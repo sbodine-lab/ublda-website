@@ -2,6 +2,7 @@ export const CRAFT_NIGHT = {
   title: 'Board Craft Night',
   description:
     'Craft night with dinner, drinks, and group pics while we make the Festifall poster board. Drop in and leave whenever.',
+  location: '[location removed]',
 } as const
 
 export type CraftNightOption = {
