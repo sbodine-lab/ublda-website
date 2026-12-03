@@ -32,6 +32,12 @@
     else if(k==='f'||k==='F'){try{if(!document.fullscreenElement){var r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){});}else document.exitFullscreen();}catch(_){}}
     else return;e.preventDefault();
   });
-  addEventListener('click',function(e){go(e.clientX<innerWidth*0.25?i-1:i+1);});
+
+  var fsb=document.getElementById('fsbtn');
+  function fsOn(){try{var r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(function(){});}catch(_){}}
+  function syncFs(){document.body.classList.toggle('fs',!!document.fullscreenElement);}
+  document.addEventListener('fullscreenchange',syncFs);
+  fsb.addEventListener('click',function(e){e.stopPropagation();fsOn();});
+  addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#fsbtn'))return;go(e.clientX<innerWidth*0.25?i-1:i+1);});
   setTimeout(function(){document.getElementById('hint').classList.add('gone')},7000);
 })();
