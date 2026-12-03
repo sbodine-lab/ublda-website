@@ -9,7 +9,7 @@
       back:'#faf9f6',
       colors:(q.get('c')||'67b8b3,0a3658,d2a54b,368981').split(',').map(function(x){return '#'+x}),
       softness:+(q.get('soft')||1),intensity:+(q.get('int')||.25),noise:.32,shape:shape,
-      scale:+(q.get('scale')||1),rotation:+(q.get('rot')||0),
+      scale:+(q.get('scale')||1),rotation:+(q.get('rot')||90),
       speed:.55,frame:12000
     });
     if(i!==0)bg.setSpeed(0);
