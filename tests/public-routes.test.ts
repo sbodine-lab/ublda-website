@@ -3,7 +3,7 @@ import test from 'node:test'
 import { canonicalPublicPath, isClubPath } from '../src/lib/publicRoutes.ts'
 
 test('public URL variants reach the current club design', () => {
-  for (const path of ['/about', '/events', '/team', '/join', '/brand', '/links']) {
+  for (const path of ['/about', '/events', '/speakers', '/team', '/join', '/brand', '/links']) {
     assert.equal(canonicalPublicPath(`${path}/`), path)
     assert.equal(canonicalPublicPath(`${path.toUpperCase()}///`), path)
     assert.ok(isClubPath(canonicalPublicPath(`${path}/`)))

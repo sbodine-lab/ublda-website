@@ -1,11 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { Speakers, SpeakerGallery } from "./Speakers";
 import { NetworkLogos } from "./NetworkLogos";
 import { RibbonJourney } from "./RibbonJourney";
 import {
   ArrowDown,
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Mail,
   Menu,
@@ -20,7 +19,6 @@ import {
   BrandParticles,
   Glyph,
   LogoStage,
-  StoryArtwork,
 } from "./BrandMotion";
 import {
   MEMBERSHIP_FORM_URL,
@@ -52,85 +50,43 @@ import "./mobile.css";
 gsap.registerPlugin(ScrollTrigger);
 const values = [
   {
-    title: <>Getting<br />{' '}hired</>,
-    icon: "inclusion",
-    a: "Can someone who uses a screen reader fill out a job application and schedule an interview?",
-    b: "Even a single unlabeled button can keep a qualified applicant from getting an interview.",
-  },
-  {
-    title: <>Finding<br />{' '}a home</>,
-    icon: "shared",
-    a: "What does it take to find a home near work, family and the services you use?",
-    b: "Ross alum Andrew Parker spoke with us about building Nestidd, a housing company for people with intellectual and developmental disabilities.",
-  },
-  {
-    title: <>Learning<br />{' '}at work</>,
-    icon: "learning",
-    a: "Arc Thrift Stores offers employees classes on everyday skills, from managing money to using a computer.",
-    b: "That program, Arc University, is the subject of our first consulting project.",
-  },
-  {
-    title: <>Planning<br />{' '}an event</>,
-    icon: "listening",
-    a: "Can everyone get into the room, follow the discussion and ask a question?",
-    b: "Access starts with decisions student organizers make, like choosing a venue and arranging captions.",
-  },
-  {
-    title: <>Life<br />{' '}at Ross</>,
+    title: "Community",
     icon: "community",
-    a: "Our MBA counterparts at Business Leaders for Diverse Abilities host the RossAbilities Conference.",
-    b: "UBLDA members have attended the conference to hear how people across industries approach disability at work.",
+    a: "People with disabilities work in every field. Whatever career you’re considering, you’re welcome here.",
+    b: "You don’t need a disability, a business major or a career plan to join. Come to a talk and meet students from across U-M.",
+  },
+  {
+    title: "Advocacy",
+    icon: "listening",
+    a: "Who can get into the room, follow a discussion or apply for a job? Those are questions we can raise in our clubs and internships today.",
+    b: "At our December panel, Justice Richard Bernstein told us what it took to challenge barriers right here at Michigan Stadium.",
+  },
+  {
+    title: "Awareness",
+    icon: "inclusion",
+    a: "When a manager says someone isn’t a good fit, what are they measuring?",
+    b: "Professor Aparna Joshi helped us unpack how unwritten expectations at work can shape whose talent gets recognized.",
+  },
+  {
+    title: "Networking",
+    icon: "shared",
+    a: "A fireside chat gives you time to ask a founder how they got started. Dinner after a panel gives you a chance to keep talking.",
+    b: "Our connection with Business Leaders for Diverse Abilities (BLDA), the MBA club at Ross, also brings undergraduates and MBA students together.",
+  },
+  {
+    title: <>Career<br /> growth</>,
+    icon: "learning",
+    a: "A founder can tell you what it took to start a company. A student project can give you a first chance to help one make a decision.",
+    b: "For students who want client experience, UBLDA Consulting offers a chance to research a business question and present a recommendation as a team.",
   },
 ];
 const programs = [
-  [
-    "Speaker events",
-    "Ask a founder how they started their company or an employer how they support workers with disabilities.",
-    "/events",
-    "See past talks",
-  ],
-  [
-    "Disability advocacy",
-    "Bring up a barrier you’ve noticed on campus or at work. It could be the starting point for a club discussion.",
-    "/about",
-    "About UBLDA",
-  ],
-  [
-    "Student consulting",
-    "Undergraduates can apply to research a business question for a client. Our first team works with Arc Thrift Stores of Colorado.",
-    "/consulting",
-    "See the project",
-  ],
-  [
-    "Career questions",
-    "Talk to speakers about their first jobs and the paths that led them into fields like housing and retail.",
-    "/events",
-    "Browse events",
-  ],
-  [
-    "Meet MBA students",
-    "Get to know members of Business Leaders for Diverse Abilities, the MBA club at Ross.",
-    "/about",
-    "About the club",
-  ],
-  [
-    "General membership",
-    "Students from every U-M school are welcome, with or without a disability. There’s no application or interview.",
-    "/join",
-    "Membership details",
-  ],
-  [
-    "Workshops",
-    "We’re developing workshops on disability in business. We’ll email members when the first one is scheduled.",
-    "/join",
-    "Get updates",
-  ],
-  [
-    "Student leadership",
-    "Have a speaker in mind or want to help plan an event? Get in touch with our student board.",
-    "/team",
-    "Meet the board",
-  ],
+  ["Attend an event", "Come to a panel or fireside chat. Bring a question for the speaker or just listen.", "/events", "See events"],
+  ["Meet our speakers", "Get to know the people who’ve joined us at Ross, from a Michigan Supreme Court justice to the founder of a housing company.", "/speakers", "Browse speaker profiles"],
+  ["Help plan a program", "Tell the board about a topic you’d like us to cover, suggest a guest or help organize an event.", "/team", "Meet the board"],
+  ["Join the club", "Sign up for event invitations and club updates. General membership is free and open to students in every U-M school.", "/join", "Membership details"],
+  ["Propose a project", "Have a decision coming up at your company or nonprofit? Tell us what you’re weighing and how a student team could help.", "/consulting/contact", "Contact the team"],
+  ["Work with a client", "Undergraduates in any major can apply to UBLDA Consulting. Analysts work in small teams with student project managers.", "/consulting", "Explore consulting"],
 ];
 
 function Words({
@@ -216,24 +172,16 @@ function Header({ home, paused, systemMotion, onToggleMotion }: { home: boolean;
       document.removeEventListener("keydown", key);
     };
   }, [open]);
-  const links = home
-    ? [
-        ["/#our-story", "Our Story"],
-        ["/#what-we-stand-for", "Topics we explore"],
-        ["/#capabilities", "What we do"],
-        ["/#our-work", "Our Community"],
-        ["/events", "Events"],
-        ["/#team", "Team"],
-        ["/consulting", "UBLDA Consulting"],
-      ]
-    : [
-        ["/about", "Our Story"],
-        ["/#what-we-stand-for", "Topics we explore"],
-        ["/events", "Events"],
-        ["/team", "Team"],
-        [MEMBERSHIP_FORM_URL, "Join UBLDA"],
-        ["/consulting", "UBLDA Consulting"],
-      ];
+  const links = [
+    [home ? "/#our-story" : "/about", "About"],
+    ["/#careers", "Careers"],
+    ["/#capabilities", "Get involved"],
+    ["/events", "Events"],
+    ["/speakers", "Speakers"],
+    [home ? "/#team" : "/team", "Team"],
+    ["/consulting", "Consulting"],
+    ["/join", "Join UBLDA"],
+  ];
   return (
     <header
       className={`eq-header ${home ? "eq-header--home" : ""} ${open ? "eq-header--open" : ""}`}
@@ -307,9 +255,10 @@ function Splash() {
       <div className="eq-splash-brand">
         <LogoStage />
         <p className="eq-affiliation">
-          Undergraduate Business Leaders for Diverse Abilities (UBLDA) is a
-          student organization affiliated
-          with the Stephen M. Ross School of Business.
+          Undergraduate Business Leaders for Diverse Abilities (UBLDA) brings
+          U-M students together to explore disability in business and advocate
+          for access. We’re a student organization affiliated with the Stephen
+          M. Ross School of Business.
         </p>
       </div>
       <a
@@ -348,34 +297,31 @@ function Story({ full = false }: { full?: boolean }) {
     <section className="eq-story" id="our-story" data-tone="cream">
       <div className="eq-story-inner">
         <Words>
-          In April 2026, students gathered at Ross to talk with Lloyd Lewis,
-          CEO of Arc Thrift Stores.
+          People with disabilities work in every profession. Our club is
+          open to students with and without disabilities, whatever your major.
+        </Words>
+        <Words indent>
+          You might come to ask a founder how they got started, or to talk
+          with other students about disclosing a disability during an internship.
         </Words>
         <Words>
-          He joined us from Colorado to discuss how the stores employ people
-          with intellectual and developmental disabilities.
-        </Words>
-        <Words indent>
-          That fall, Arc Thrift became our first consulting client.
-        </Words>
-        <Words indent>
-          Seven student analysts joined the project to study Arc University,
-          a program where employees learn skills they can use outside work.
+          We also look at decisions we can make now, like how to run a student
+          event that everyone can take part in.
         </Words>
         {full && (
           <div className="eq-story-origin" data-reveal>
             <h2>
-              The team
-              <br />{' '}
-              behind UBLDA
+              Our connection to BLDA
             </h2>
             <p>
-              We started UBLDA so undergraduates could talk about disability
-              in the business decisions we study at Ross and make in our own clubs.
+              UBLDA is the undergraduate counterpart to Business Leaders for
+              Diverse Abilities, the MBA club at Michigan Ross. We share a focus on
+              community, disability awareness, advocacy and career development.
             </p>
             <p>
-              You can join from any school at U-M. Come to a talk, suggest a
-              speaker or help us plan an event.
+              At our December panel, BLDA member Rashi Wathore shared an MBA
+              student’s perspective on disability at work. Afterward, students
+              stayed for dinner and continued the discussion.
             </p>
           </div>
         )}
@@ -461,7 +407,7 @@ function Values() {
       data-static={staticLayout || undefined}
       data-animated={!paused || undefined}
       data-tone="gold"
-      aria-label="Topics we explore"
+      aria-label="What we do"
     >
       <div className="eq-value-counter" aria-hidden="true">
         <div>
@@ -488,6 +434,40 @@ function Values() {
     </section>
   );
 }
+function Careers() {
+  return (
+    <section className="eq-careers" id="careers" data-tone="cream" aria-labelledby="careers-title">
+      <h2 id="careers-title" data-reveal>Careers in disability and business</h2>
+      <p>
+        Imagine a behavioral health provider opening a new clinic.
+        Who decides where it goes, how to pay for it and how patients book a visit?
+      </p>
+      <dl>
+        <div>
+          <dt>Founders and operators</dt>
+          <dd>A founder might start a practice offering applied behavior analysis (ABA).
+            An operations team figures out where families need services and how to staff each location.</dd>
+        </div>
+        <div>
+          <dt>Banking and investing</dt>
+          <dd>An investment banker specializing in behavioral health might help the practice raise money.
+            A healthcare private equity team considering an investment would look at demand, staffing costs and quality of care.</dd>
+        </div>
+        <div>
+          <dt>Design and accessibility</dt>
+          <dd>A product designer might test the booking system with people who use screen readers.
+            A head of accessibility could set standards for every clinic, from online forms to reception desks.</dd>
+        </div>
+      </dl>
+      <p>
+        Healthcare is one example. At our events, we’ve also heard from a housing entrepreneur,
+        a retail CEO and a disability rights advocate.
+      </p>
+      <Link className="eq-text-link" to="/speakers">Meet our speakers <ArrowUpRight size={22} /></Link>
+    </section>
+  );
+}
+
 function Programs() {
   const [opened, setOpened] = useState<number | null>(null);
   return (
@@ -500,8 +480,8 @@ function Programs() {
         Ways to get involved
       </h2>
       <p className="eq-intro" data-reveal>
-        Sign up for club emails to join UBLDA. If you’d like to work on a
-        consulting project, there’s a separate application and interview.
+        You can come to an event before you join. Membership is free,
+        and you don’t need to be a Ross student.
       </p>
       <div className="eq-program-grid">
         {programs.map(([title, text, url, label], i) => (
@@ -535,123 +515,6 @@ function Programs() {
           </article>
         ))}
       </div>
-    </section>
-  );
-}
-const stories = [
-  {
-    title: "Our first consulting client",
-    art: "arc",
-    text: "Arc Thrift Stores of Colorado employs people with intellectual and developmental disabilities. Our student team is studying its Arc University classes.",
-    link: "/consulting",
-  },
-  {
-    title: "The MBA club at Ross",
-    art: "blda",
-    text: "Business Leaders for Diverse Abilities (BLDA) hosts the annual RossAbilities Conference. Members of our undergraduate club attended the second conference.",
-    link: "/about",
-  },
-  {
-    title: "Past speakers",
-    art: "conversations",
-    text: "Lloyd Lewis discussed employment at Arc Thrift Stores. Andrew Parker shared how he built Nestidd, a housing company for people with disabilities.",
-    link: "/events",
-  },
-];
-function Community() {
-  const track = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null);
-  const [slide, setSlide] = useState(0);
-  const [atEnd, setAtEnd] = useState(false);
-  const move = (direction: number) => {
-    const card = track.current?.querySelector<HTMLElement>("article");
-    if (track.current && card)
-      track.current.scrollBy({
-        left: direction * (card.offsetWidth + 20),
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-      });
-  };
-  return (
-    <section
-      className="eq-community eq-section"
-      id="our-work"
-      data-tone="cream"
-    >
-      <h2 data-reveal>
-        Our guests and collaborators
-      </h2>
-      <div className="eq-carousel-controls">
-        <button
-          aria-label="Previous story"
-          onClick={() => move(-1)}
-          disabled={slide === 0}
-        >
-          <ArrowLeft />
-        </button>
-        <button
-          aria-label="Next story"
-          onClick={() => move(1)}
-          disabled={atEnd}
-        >
-          <ArrowRight />
-        </button>
-        <span>
-          {slide + 1} / {stories.length}
-        </span>
-      </div>
-      <div
-        className="eq-carousel"
-        ref={track}
-        onScroll={() => {
-          const el = track.current;
-          if (el) {
-            setSlide(
-              Math.round(
-                el.scrollLeft /
-                  ((el.firstElementChild as HTMLElement).offsetWidth + 20),
-              ),
-            );
-            setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 5);
-          }
-        }}
-      >
-        {stories.map((story, i) => (
-          <article
-            key={story.title}
-            className={`eq-story-card ${active === i ? "is-open" : ""}`}
-          >
-            <StoryArtwork kind={story.art} />
-            <button
-              className="eq-card-toggle"
-              onClick={() => setActive(active === i ? null : i)}
-              aria-expanded={active === i}
-              aria-controls={`story-${i}`}
-            >
-              <h3>{story.title}</h3>
-              <span className="eq-pill" aria-hidden="true">
-                {active === i ? "−" : "+"}
-              </span>
-            </button>
-            <div
-              className="eq-card-detail"
-              id={`story-${i}`}
-              inert={active !== i}
-            >
-              <p>{story.text}</p>
-              <Link to={story.link} className="eq-text-link" aria-label={`Learn more: ${story.title}`}>
-                Learn more
-                <ArrowUpRight size={18} />
-              </Link>
-            </div>
-          </article>
-        ))}
-      </div>
-      <section className="eq-network" aria-labelledby="network-heading">
-        <h3 id="network-heading">Our network</h3>
-        <NetworkLogos />
-      </section>
     </section>
   );
 }
@@ -808,6 +671,7 @@ function Footer() {
         {[
           ["/about", "Our Story"],
           ["/events", "Events"],
+          ["/speakers", "Speakers"],
           ["/team", "Team"],
           ["/consulting", "Consulting"],
           [MEMBERSHIP_FORM_URL, "Join"],
@@ -843,6 +707,7 @@ function EventsPage() {
       />
       <UpcomingEvents />
       <PastEvents />
+      <SpeakerGallery preview />
       <CTA />
     </>
   );
@@ -870,14 +735,11 @@ function JoinPage() {
         <div className="eq-join-grid">
           <article>
             <h3>
-              Be part of
-              <br />
-              the community.
+              General membership
             </h3>
             <p>
-              Join UBLDA for speaker events, club updates, and opportunities to
-              connect with students who care about disability inclusion in
-              business.
+              Meet students from across U-M and ask professionals about their
+              work in fields like finance, housing and healthcare.
             </p>
             <p>
               General membership is free and open to all U-M students. It is separate
@@ -887,15 +749,12 @@ function JoinPage() {
           </article>
           <article>
             <h3>
-              Put your learning
-              <br />
-              into practice.
+              Student consulting
             </h3>
             <p>
-              UBLDA Consulting is our pro bono student consulting program. Work
-              with a team on real business questions for a client. Analyst positions
-              are open to U-M undergraduates across all majors and class years,
-              through a separate application and interview process.
+              Work with a team to research a client’s business question and
+              recommend a course of action. U-M undergraduates in any major
+              or class year can apply and interview for an analyst role.
             </p>
             <p>
               {state === "closed"
@@ -1013,7 +872,8 @@ function LinksPage() {
       <section className="eq-section eq-quick-links" data-tone="cream">
         {[
           [MEMBERSHIP_FORM_URL, "Join UBLDA"],
-          ["/events", "Upcoming events"],
+          ["/events", "Events"],
+          ["/speakers", "Guest speakers"],
           ["/consulting", "UBLDA Consulting"],
           ["/team", "Meet the team"],
           ["https://www.instagram.com/michiganublda/", "Instagram"],
@@ -1087,6 +947,7 @@ export default function EquatorSite() {
       "/": "UBLDA | Disability Inclusion at Michigan Ross",
       "/about": "Our story | UBLDA",
       "/events": "Events | UBLDA",
+      "/speakers": "Guest speakers | UBLDA",
       "/team": "Our team | UBLDA",
       "/join": "Join UBLDA",
       "/brand": "Brand resources | UBLDA",
@@ -1191,12 +1052,16 @@ export default function EquatorSite() {
               Michigan.
             </>
           }
-          description="We host talks with business leaders and run a pro bono consulting team. Membership is free and open to every U-M student."
+          description="Meet students and professionals across the U-M community. Explore careers in disability and business, learn from advocates and find ways to get involved."
         />
         <Story />
+        <SpeakerGallery preview />
+        <Careers />
         <Values />
         <Programs />
-        <Community />
+        <section className="eq-network" data-tone="cream" aria-label="Our network">
+          <NetworkLogos />
+        </section>
         <UpcomingEvents preview />
         <PastEvents preview />
         <TeamSection />
@@ -1211,11 +1076,9 @@ export default function EquatorSite() {
           label="Our Story"
           title={
             <>
-              Business is better
+              Our club at
               <br />
-              when everyone
-              <br />
-              belongs.
+              Michigan Ross
             </>
           }
           description="We are Undergraduate Business Leaders for Diverse Abilities (UBLDA), a student organization at Michigan Ross, open to every U-M student."
@@ -1232,6 +1095,7 @@ export default function EquatorSite() {
         <CTA />
       </>
     );
+  else if (pathname === "/speakers") content = <><Speakers /><CTA /></>;
   else if (pathname === "/events") content = <EventsPage />;
   else if (pathname === "/join") content = <JoinPage />;
   else if (pathname === "/brand") content = <BrandPage />;

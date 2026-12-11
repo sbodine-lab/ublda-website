@@ -195,6 +195,7 @@ export function StudioHome() {
               by U-M students</span>
           </h1>
           <div className="st-actions" data-enter style={enterDelay(600)}>
+            <Button to="/consulting/contact" solid>Propose a project</Button>
             <Button to="/consulting/work">Our work with Arc Thrift</Button>
           </div>
         </div>
@@ -202,13 +203,14 @@ export function StudioHome() {
       <section className="st-wrap st-positioning">
         <div className="st-statement" data-enter>
           <p>
-            We help organizations make decisions about how they serve
-            and employ people with disabilities.
+            We’re the consulting team at Undergraduate Business Leaders for
+            Diverse Abilities, a student club at Michigan Ross. We work with
+            companies and nonprofits that employ or serve people with disabilities.
           </p>
           <p>
-            A client might ask whether a new program could cover its costs
-            or where customers run into trouble using a service. We research
-            the question, compare options and explain which one we’d choose and why.
+            Thinking about expanding a program or reaching new customers?
+            Tell us what you need to decide. Our analysts can research demand,
+            compare costs and recommend a next step.
           </p>
           <p className="st-campus-affiliation">{PARTNER_STATEMENT}</p>
         </div>
@@ -275,19 +277,22 @@ export function StudioHome() {
         </div>
       </section>
       <section className="st-wrap st-club-story" data-enter>
-        <h2>Joining<br />UBLDA</h2>
+        <h2>From a talk<br />to a project</h2>
         <div>
           <p>
-            Undergraduate Business Leaders for Diverse Abilities (UBLDA)
-            is open to all U-M students. Join for free to hear about events
-            like our fireside chats with business leaders.
+            In April 2026, Arc Thrift CEO Lloyd Lewis spoke with UBLDA
+            members about employing people with disabilities. By fall, our
+            first analyst team was working with his organization.
           </p>
           <p>
-            Consulting is a separate commitment. Undergraduates from any
-            major or class year can apply and interview for an analyst role.
-            You don’t need consulting experience.
+            Speaker events are open to all U-M students. Undergraduates who
+            want to work on a project can apply separately for an analyst role.
+            You don’t need prior consulting experience.
           </p>
-          <Button to="/">About UBLDA</Button>
+          <div className="st-actions">
+            <Button to="/speakers#lloyd-lewis">Meet our speakers</Button>
+            <Button to="/consulting/apply">Analyst recruiting</Button>
+          </div>
         </div>
       </section>
       <section className="st-wrap st-section" data-enter>
@@ -702,10 +707,9 @@ export function StudioContact() {
         }
       >
         <p>
-          Contact Alex Forstner about the consulting program, analyst
-          applications, or a potential project, including your organization’s
-          name and the business or accessibility question you’d like a student
-          team to research.
+          Email Alex Forstner with your organization’s name, the decision
+          you’re facing and any deadlines. You can also reach Alex with
+          questions about joining the analyst team.
         </p>
         <div className="st-contact-emails">
           <a href={CONTACT_MAILTO}>alexfors@umich.edu<ArrowUpRight size={22} /></a>
@@ -720,7 +724,9 @@ export function StudioContact() {
             ))}
           </address>
         </div>
-        <InquiryForm />
+        {window.location.hostname === "ublda.org" || window.location.hostname === "www.ublda.org" ? (
+          <Button href={CONTACT_MAILTO} solid>Email Alex Forstner</Button>
+        ) : <InquiryForm />}
       </section>
       <section className="st-join" id="join">
         <div className="st-wrap">
