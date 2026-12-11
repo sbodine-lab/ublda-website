@@ -50,7 +50,7 @@ export const events: ClubEvent[] = [
     description:
       'A panel on how businesses hire, lead, and include people with disabilities, and what that means for the careers we are about to start. Speakers include Zach Damon, Ann Arbor filmmaker and disability rights advocate, and Aparna Joshi, Professor of Business Administration and Management & Organizations at Michigan Ross. Scott E. Page, John Seely Brown Distinguished University Professor of Complexity, Social Science, and Management, will give opening remarks. More speakers will be announced soon.',
     archiveDescription:
-      'UBLDA hosted a panel on how businesses hire, lead, and include people with disabilities, with Zach Damon, Professor Aparna Joshi, and opening remarks from Professor Scott E. Page. Co-sponsored by the U-M Office of Community, Culture and Belonging.',
+      'Professor Scott E. Page opened the evening. Justice Richard H. Bernstein, Professor Aparna Joshi, filmmaker Zach Damon and MBA student Rashi Wathore discussed hiring, disability disclosure and how managers recognize talent. Co-sponsored by the U-M Office of Community, Culture and Belonging.',
     formatNote:
       'Free and open to every U-M student, whether or not you have a personal connection to disability. Food provided. Co-sponsored by the U-M Office of Community, Culture and Belonging.',
     location: 'Ross R1210, Ross School of Business',
@@ -89,7 +89,7 @@ export const events: ClubEvent[] = [
     month: 'Feb',
     day: '13',
     title: '2nd Annual RossAbilities Conference',
-    host: 'BLDA (MBA); UBLDA members attended',
+    host: 'Business Leaders for Diverse Abilities (MBA)',
     description:
       'UBLDA members attended BLDA’s annual conference on disability inclusion in business.',
     location: 'Tauber Colloquium, Ross School of Business',
@@ -103,9 +103,9 @@ export const events: ClubEvent[] = [
     day: '17',
     time: '12:00 PM - 2:00 PM',
     title: 'Adaptive Basketball Event',
-    host: 'BLDA (MBA); UBLDA members attended',
+    host: 'Business Leaders for Diverse Abilities (MBA)',
     description:
-      'UBLDA members joined BLDA for wheelchair basketball with medical students, starting with chair skills and drills.',
+      'UBLDA co-president Sam Bodine attended BLDA’s wheelchair basketball event with medical students. The session began with chair skills and drills.',
     location: 'Sports Coliseum, 721 S 5th Ave, Ann Arbor, MI',
     past: true,
   },

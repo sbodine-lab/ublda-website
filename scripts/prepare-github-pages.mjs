@@ -30,6 +30,7 @@ const CUSTOM_DOMAIN = 'ublda.org'
 const STATIC_ROUTES = [
   'about',
   'events',
+  'speakers',
   'team',
   'join',
   'brand',
