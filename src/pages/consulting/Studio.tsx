@@ -408,16 +408,16 @@ export function Studio({
         <div className="st-wrap">
           <div className="st-footer-top">
             <h2>
-              Learn about disability
+              Get invitations to
               <br />
-              and business with UBLDA.
+              UBLDA events.
             </h2>
             <div>
-              <Button href={MEMBERSHIP_FORM_URL}>Join the community</Button>
+              <Button href={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
             </div>
           </div>
           <Link className="st-footer-talk" to="/consulting/contact">
-            Contact us. <ArrowUpRight />
+            Contact us <ArrowUpRight />
           </Link>
           <div className="st-footer-grid">
             <div>
@@ -481,9 +481,9 @@ export function Callout({ join = false }: { join?: boolean }) {
         <h2>
           {join ? (
             <>
-              Interested in
+              Want to join
               <br />
-              UBLDA Consulting?
+              the analyst team?
             </>
           ) : (
             <>
