@@ -18,7 +18,7 @@ export default function ConsultingApplications() {
             <h2>Winter 2027</h2>
           </div>
           <div className="st-applications-details">
-            <p>Keep an eye out for Winter 2027 application dates and program information.</p>
+            <p>We’ll post application dates here once they’re confirmed.</p>
             <Button to="/consulting/practice">Explore the program</Button>
           </div>
         </div>

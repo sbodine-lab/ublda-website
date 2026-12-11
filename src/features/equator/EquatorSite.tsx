@@ -52,102 +52,84 @@ import "./mobile.css";
 gsap.registerPlugin(ScrollTrigger);
 const values = [
   {
-    title: (
-      <>
-        Disability inclusion
-        <br />{' '}
-        in business
-      </>
-    ),
+    title: <>Getting<br />{' '}hired</>,
     icon: "inclusion",
-    a: "We explore how businesses can support employees with disabilities and make their products and services accessible.",
-    b: "At our events, students hear from business leaders and discuss what better access looks like in practice.",
+    a: "Can someone who uses a screen reader fill out a job application and schedule an interview?",
+    b: "Even a single unlabeled button can keep a qualified applicant from getting an interview.",
   },
   {
-    title: (
-      <>
-        Connect with
-        <br />{' '}other students
-      </>
-    ),
+    title: <>Finding<br />{' '}a home</>,
     icon: "shared",
-    a: "UBLDA welcomes disabled and non-disabled students from every school at U-M. You do not need a business major to join.",
-    b: "Meet other students who care about disability inclusion and learn from each other’s experiences.",
+    a: "What does it take to find a home near work, family and the services you use?",
+    b: "Ross alum Andrew Parker spoke with us about building Nestidd, a housing company for people with intellectual and developmental disabilities.",
   },
   {
-    title: (
-      <>
-        Learn from people
-        <br />{' '}doing the work
-      </>
-    ),
+    title: <>Learning<br />{' '}at work</>,
     icon: "learning",
-    a: "Our speaker events put students in conversation with leaders working on disability in business.",
-    b: "This fall, our first consulting team will research a client’s business question and present recommendations.",
+    a: "Arc Thrift Stores offers employees classes on everyday skills, from managing money to using a computer.",
+    b: "That program, Arc University, is the subject of our first consulting project.",
   },
   {
-    title: (
-      <>
-        Listen and
-        <br />{' '}ask questions
-      </>
-    ),
+    title: <>Planning<br />{' '}an event</>,
     icon: "listening",
-    a: "You can come to an event without knowing much about disability advocacy. Listen and ask what you want to understand better.",
-    b: "What students hear at UBLDA can inform how they study and work.",
+    a: "Can everyone get into the room, follow the discussion and ask a question?",
+    b: "Access starts with decisions student organizers make, like choosing a venue and arranging captions.",
   },
   {
-    title: (
-      <>
-        A community
-        <br />{' '}at Ross
-      </>
-    ),
+    title: <>Life<br />{' '}at Ross</>,
     icon: "community",
-    a: "Our connection with BLDA, the MBA organization at Ross, brings undergraduate and graduate students into the same conversation.",
-    b: "Members can meet MBA students who also care about disability in business.",
+    a: "Our MBA counterparts at Business Leaders for Diverse Abilities host the RossAbilities Conference.",
+    b: "UBLDA members have attended the conference to hear how people across industries approach disability at work.",
   },
 ];
 const programs = [
   [
-    "Speaker conversations",
-    "Hear how business leaders think about disability in employment, technology, housing, and everyday business decisions. Bring your questions to our fireside chats.",
+    "Speaker events",
+    "Ask a founder how they started their company or an employer how they support workers with disabilities.",
     "/events",
+    "See past talks",
   ],
   [
     "Disability advocacy",
-    "Help make disability inclusion part of the conversation at Ross. Learn from different experiences and bring that perspective to the way you study and work.",
+    "Bring up a barrier you’ve noticed on campus or at work. It could be the starting point for a club discussion.",
     "/about",
+    "About UBLDA",
   ],
   [
     "Student consulting",
-    "Our first client engagement is planned for Fall 2026. Consulting has a separate application and interview process. Explore the program and current recruiting information.",
+    "Undergraduates can apply to research a business question for a client. Our first team works with Arc Thrift Stores of Colorado.",
     "/consulting",
+    "See the project",
   ],
   [
-    "Career development",
-    "Explore where disability and business intersect, meet professionals in the field, and learn through conversations and project work.",
-    "/join",
-  ],
-  [
-    "MBA connections",
-    "Connect with Business Leaders for Diverse Abilities, our MBA counterpart at Michigan Ross. We share a mission and opportunities to learn from one another.",
-    "/about",
-  ],
-  [
-    "Community & belonging",
-    "Meet students who care about inclusion. General membership welcomes all U-M students, with or without a disability or prior experience.",
-    "/join",
-  ],
-  [
-    "Education & workshops",
-    "Our education team is developing programming on business and disability. Workshops have not launched yet; join the club to hear when they’re ready.",
+    "Career questions",
+    "Talk to speakers about their first jobs and the paths that led them into fields like housing and retail.",
     "/events",
+    "Browse events",
+  ],
+  [
+    "Meet MBA students",
+    "Get to know members of Business Leaders for Diverse Abilities, the MBA club at Ross.",
+    "/about",
+    "About the club",
+  ],
+  [
+    "General membership",
+    "Students from every U-M school are welcome, with or without a disability. There’s no application or interview.",
+    "/join",
+    "Membership details",
+  ],
+  [
+    "Workshops",
+    "We’re developing workshops on disability in business. We’ll email members when the first one is scheduled.",
+    "/join",
+    "Get updates",
   ],
   [
     "Student leadership",
-    "Help organize events, contribute ideas, and shape the club’s next chapter. UBLDA is built and run by students.",
+    "Have a speaker in mind or want to help plan an event? Get in touch with our student board.",
     "/team",
+    "Meet the board",
   ],
 ];
 
@@ -237,7 +219,7 @@ function Header({ home, paused, systemMotion, onToggleMotion }: { home: boolean;
   const links = home
     ? [
         ["/#our-story", "Our Story"],
-        ["/#what-we-stand-for", "What we stand for"],
+        ["/#what-we-stand-for", "Topics we explore"],
         ["/#capabilities", "What we do"],
         ["/#our-work", "Our Community"],
         ["/events", "Events"],
@@ -246,7 +228,7 @@ function Header({ home, paused, systemMotion, onToggleMotion }: { home: boolean;
       ]
     : [
         ["/about", "Our Story"],
-        ["/#what-we-stand-for", "What we stand for"],
+        ["/#what-we-stand-for", "Topics we explore"],
         ["/events", "Events"],
         ["/team", "Team"],
         [MEMBERSHIP_FORM_URL, "Join UBLDA"],
@@ -325,9 +307,8 @@ function Splash() {
       <div className="eq-splash-brand">
         <LogoStage />
         <p className="eq-affiliation">
-          Undergraduate Business Leaders for Diverse Abilities (UBLDA) brings
-          students together to learn about disability in business through events,
-          community and consulting. UBLDA is a student organization affiliated
+          Undergraduate Business Leaders for Diverse Abilities (UBLDA) is a
+          student organization affiliated
           with the Stephen M. Ross School of Business.
         </p>
       </div>
@@ -367,21 +348,19 @@ function Story({ full = false }: { full?: boolean }) {
     <section className="eq-story" id="our-story" data-tone="cream">
       <div className="eq-story-inner">
         <Words>
-          We’re undergraduates at Michigan Ross working to make disability part
-          of the business conversation.
+          In April 2026, students gathered at Ross to talk with Lloyd Lewis,
+          CEO of Arc Thrift Stores.
         </Words>
         <Words>
-          At our events, students hear directly from people making decisions
-          about employment, products and services.
+          He joined us from Colorado to discuss how the stores employ people
+          with intellectual and developmental disabilities.
         </Words>
         <Words indent>
-          UBLDA also brings students together outside the classroom. This fall,
-          our first consulting team will research a question for Arc Thrift
-          Stores of Colorado.
+          That fall, Arc Thrift became our first consulting client.
         </Words>
         <Words indent>
-          All U-M students can join the club, whether or not they apply for
-          consulting.
+          Seven student analysts joined the project to study Arc University,
+          a program where employees learn skills they can use outside work.
         </Words>
         {full && (
           <div className="eq-story-origin" data-reveal>
@@ -391,17 +370,12 @@ function Story({ full = false }: { full?: boolean }) {
               behind UBLDA
             </h2>
             <p>
-              Our team built UBLDA for students who want to explore where
-              disability and business meet, and how business can better serve
-              people with disabilities. Whether you bring personal experience,
-              years of involvement, or a new interest in the field, there’s a
-              place for you here. What matters is that you care about our mission
-              and want to learn and contribute.
+              We started UBLDA so undergraduates could talk about disability
+              in the business decisions we study at Ross and make in our own clubs.
             </p>
             <p>
-              We bring students together through speaker conversations and
-              community events, with our first pro bono consulting engagement
-              planned for Fall 2026. Students from every school at U-M are welcome.
+              You can join from any school at U-M. Come to a talk, suggest a
+              speaker or help us plan an event.
             </p>
           </div>
         )}
@@ -487,7 +461,7 @@ function Values() {
       data-static={staticLayout || undefined}
       data-animated={!paused || undefined}
       data-tone="gold"
-      aria-label="What we stand for"
+      aria-label="Topics we explore"
     >
       <div className="eq-value-counter" aria-hidden="true">
         <div>
@@ -523,15 +497,14 @@ function Programs() {
       data-tone="cream"
     >
       <h2 data-reveal>
-        How students take part in UBLDA
+        Ways to get involved
       </h2>
       <p className="eq-intro" data-reveal>
-        Come to an event or meet students who care about disability in business.
-        UBLDA Consulting has a separate application for undergraduates who want
-        to work on a client project.
+        Sign up for club emails to join UBLDA. If you’d like to work on a
+        consulting project, there’s a separate application and interview.
       </p>
       <div className="eq-program-grid">
-        {programs.map(([title, text, url], i) => (
+        {programs.map(([title, text, url, label], i) => (
           <article
             className={`eq-program ${opened === i ? "is-open" : ""}`}
             key={title}
@@ -554,7 +527,7 @@ function Programs() {
               <div>
                 <p>{text}</p>
                 <Link to={url} className="eq-text-link">
-                  Explore
+                  {label}
                   <ArrowUpRight size={18} />
                 </Link>
               </div>
@@ -569,19 +542,19 @@ const stories = [
   {
     title: "Our first consulting client",
     art: "arc",
-    text: "Our first pro bono consulting engagement is planned for Fall 2026 with Arc Thrift Stores of Colorado. Students will research business questions and develop recommendations through UBLDA Consulting.",
+    text: "Arc Thrift Stores of Colorado employs people with intellectual and developmental disabilities. Our student team is studying its Arc University classes.",
     link: "/consulting",
   },
   {
-    title: "Our connection with BLDA",
+    title: "The MBA club at Ross",
     art: "blda",
-    text: "UBLDA is the undergraduate counterpart to BLDA at Michigan Ross. Our shared mission connects students across programs through disability advocacy and community.",
+    text: "Business Leaders for Diverse Abilities (BLDA) hosts the annual RossAbilities Conference. Members of our undergraduate club attended the second conference.",
     link: "/about",
   },
   {
-    title: "Leaders we’ve heard from",
+    title: "Past speakers",
     art: "conversations",
-    text: "Past speakers include Lloyd Lewis, CEO of Arc Thrift Stores, and Andrew Parker, CEO and co-founder of Nestidd. We learn directly from leaders working in disability-focused businesses.",
+    text: "Lloyd Lewis discussed employment at Arc Thrift Stores. Andrew Parker shared how he built Nestidd, a housing company for people with disabilities.",
     link: "/events",
   },
 ];
@@ -607,9 +580,7 @@ function Community() {
       data-tone="cream"
     >
       <h2 data-reveal>
-        Who we learn from
-        <br />{' '}
-        and work with
+        Our guests and collaborators
       </h2>
       <div className="eq-carousel-controls">
         <button
@@ -721,8 +692,7 @@ function TeamSection({ page = false }: { page?: boolean }) {
           </h2>
         )}
         <p className="eq-intro">
-          Our executive board plans events, manages the club’s programs and
-          works with speakers and project partners.
+          Have an idea for an event or a question about consulting? Here’s who to contact.
         </p>
       </div>
       <div
@@ -791,10 +761,10 @@ function CTA() {
   return (
     <section className="eq-cta" data-tone="cream">
       <BrandParticles closing />
-      <h2 data-reveal>Join the conversation about disability in business.</h2>
+      <h2 data-reveal>Get invitations to UBLDA events.</h2>
       <div className="eq-cta-buttons">
         <Button to={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
-        <Button to="/events">Come to an event</Button>
+        <Button to="/events">View events</Button>
       </div>
     </section>
   );
@@ -1214,14 +1184,14 @@ export default function EquatorSite() {
           artwork={false}
           title={
             <>
-              Disability inclusion
+              Disability in
               <br />
-              belongs in
+              business at
               <br />
-              business.
+              Michigan.
             </>
           }
-          description="A student community at Michigan Ross. We bring people together to learn, lead, and make business more inclusive."
+          description="We host talks with business leaders and run a pro bono consulting team. Membership is free and open to every U-M student."
         />
         <Story />
         <Values />
