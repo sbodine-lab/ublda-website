@@ -189,30 +189,26 @@ export function StudioHome() {
         <RossHero />
         <div className="st-wrap st-hero-content">
           <h1>
-            <span data-enter>Student consulting on</span>
+            <span data-enter>Pro bono consulting</span>
             {' '}
             <span data-enter style={enterDelay(250)}>
-              disability and business.
-            </span>
+              by U-M students</span>
           </h1>
           <div className="st-actions" data-enter style={enterDelay(600)}>
-            <Button to="/consulting/work">Meet our first client</Button>
+            <Button to="/consulting/work">Our work with Arc Thrift</Button>
           </div>
         </div>
       </section>
       <section className="st-wrap st-positioning">
         <div className="st-statement" data-enter>
           <p>
-            UBLDA Consulting launched in Fall 2026 as a pro bono program led by
-            Michigan undergraduates. Our first client is Arc Thrift Stores of
-            Colorado. Future projects could address business questions for other
-            disability-focused organizations or accessibility questions for
-            companies.
+            We help organizations make decisions about how they serve
+            and employ people with disabilities.
           </p>
           <p>
-            Student analysts research a question the client needs answered.
-            They compare options and present recommendations they can support
-            with evidence.
+            A client might ask whether a new program could cover its costs
+            or where customers run into trouble using a service. We research
+            the question, compare options and explain which one we’d choose and why.
           </p>
           <p className="st-campus-affiliation">{PARTNER_STATEMENT}</p>
         </div>
@@ -225,28 +221,28 @@ export function StudioHome() {
         <div className="st-client-copy">
           <p className="st-eyebrow">Our first client · Fall 2026</p>
           <h2 id="client-heading">Arc Thrift Stores of Colorado</h2>
-          <Button to="/consulting/work">Meet our client</Button>
+          <Button to="/consulting/work">View project</Button>
         </div>
         <div className="st-client-details">
           <div className="st-client-detail">
             <BrandLogo src="/partners-arc-thrift.png" alt="Arc Thrift Stores" />
             <div>
-              <h3>Fall 2026 client</h3>
+              <h3>What Arc Thrift does</h3>
               <p>
-                The nonprofit retailer funds disability advocacy and community
-                programs and employs people with intellectual and developmental
-                disabilities.
+                Arc Thrift employs people with intellectual and developmental
+                disabilities. Its Arc University classes cover everyday skills
+                like managing money and using a computer.
               </p>
             </div>
           </div>
           <div className="st-client-detail">
             <BrandLogo src="/client-the-arc.svg" alt="The Arc" />
             <div>
-              <h3>The wider Arc network</h3>
+              <h3>How The Arc fits in</h3>
               <p>
-                Arc Thrift funds local chapters of The Arc in Colorado and New
-                Mexico. The Arc of the United States is the national advocacy
-                organization; Arc Thrift Stores is our consulting client.
+                Arc Thrift uses proceeds from its stores to support local
+                chapters of The Arc in Colorado and New Mexico. Those chapters
+                advocate for people with disabilities and their families.
               </p>
             </div>
           </div>
@@ -255,51 +251,47 @@ export function StudioHome() {
       <section className="st-experience">
         <div className="st-wrap">
           <div className="st-section-top" data-enter>
-            <h2 className="st-section-heading">The Arc<br />{' '}project</h2>
-            <p>Four to six analysts and two project managers are preparing for an October–December 2026 engagement. The scope and schedule are being finalized with the client.</p>
+            <h2 className="st-section-heading">How we<br />{' '}work</h2>
+            <p>Our first team paired seven analysts with two student project managers. The managers review the analysts’ work each week.</p>
           </div>
           <div className="st-experience-grid">
             <article data-enter>
               <span aria-hidden="true">01</span>
-              <h3>Research the business</h3>
-              <p>Analysts investigate the client’s question and gather evidence before developing a recommendation.</p>
+              <h3>Start with a question</h3>
+              <p>We ask the client what they need to decide and what would make an option worth pursuing.</p>
             </article>
             <article data-enter>
               <span aria-hidden="true">02</span>
-              <h3>Build a recommendation</h3>
-              <p>The team compares possible approaches and uses feedback from project managers to test its assumptions and strengthen the analysis.</p>
+              <h3>Compare options</h3>
+              <p>Analysts look at how other organizations have handled similar problems. They weigh the costs and benefits of each approach for the client.</p>
             </article>
             <article data-enter>
               <span aria-hidden="true">03</span>
-              <h3>Present the findings</h3>
-              <p>The team plans to review its work at the midpoint and present its final recommendations to the client. The presentation date and audience are being confirmed.</p>
+              <h3>Make a recommendation</h3>
+              <p>We walk the client through our recommendation, the tradeoffs and what we still don’t know.</p>
             </article>
           </div>
-          <Button to="/consulting/practice">Inside the program</Button>
+          <Button to="/consulting/practice">What analysts do</Button>
         </div>
       </section>
       <section className="st-wrap st-club-story" data-enter>
-        <h2>The club behind<br />the program</h2>
+        <h2>Joining<br />UBLDA</h2>
         <div>
           <p>
-            UBLDA hosts speaker events and club activities where students can
-            learn about disability in business. The consulting program gives a
-            smaller team the chance to work through a client’s business question.
+            Undergraduate Business Leaders for Diverse Abilities (UBLDA)
+            is open to all U-M students. Join for free to hear about events
+            like our fireside chats with business leaders.
           </p>
           <p>
-            Business Leaders for Diverse Abilities is our MBA counterpart at
-            Ross. The two clubs connect undergraduate and graduate students who
-            care about disability in business.
-          </p>
-          <p>
-            General membership is free and open to all U-M students. Consulting
-            analysts apply separately and interview for a place on the team.
+            Consulting is a separate commitment. Undergraduates from any
+            major or class year can apply and interview for an analyst role.
+            You don’t need consulting experience.
           </p>
           <Button to="/">About UBLDA</Button>
         </div>
       </section>
       <section className="st-wrap st-section" data-enter>
-        <h2 className="st-section-heading">Projects we<br />{' '}can take on</h2>
+        <h2 className="st-section-heading">Project ideas</h2>
         <ServiceCards />
         <div className="st-service-inquiry">
           <Button to="/consulting/contact">Discuss a project</Button>
@@ -308,8 +300,8 @@ export function StudioHome() {
       <section className="st-team-section">
         <div className="st-wrap">
           <div className="st-section-top" data-enter>
-            <h2 className="st-section-heading">Meet our<br />team.</h2>
-            <Button to="/consulting/leadership">Meet the team</Button>
+            <h2 className="st-section-heading">Our team</h2>
+            <Button to="/consulting/leadership">Meet the project managers</Button>
           </div>
           <People />
           <Consultants />
@@ -400,18 +392,17 @@ export function StudioWork() {
       <Intro
         title={
           <>
-            Our first
+            Our work with
             <br />
-            <em>client engagement.</em>
+            <em>Arc Thrift Stores</em>
           </>
         }
       >
         <ClientLogos />
         <p>
-          Arc Thrift Stores of Colorado is UBLDA Consulting’s first client. The
-          student team is preparing for an October–December 2026 engagement
-          on Arc University. The project scope, schedule, and final presentation
-          arrangements are being confirmed with the client.
+          Our first client, Arc Thrift Stores of Colorado, runs a program
+          called Arc University. Employees take classes on practical skills,
+          from planning a trip on public transit to managing a budget.
         </p>
       </Intro>
       <section className="st-wrap st-work-row" data-enter>
@@ -427,24 +418,24 @@ export function StudioWork() {
             disabilities throughout its operations.
           </p>
           <p>
-            Arc Thrift’s CEO sponsors the engagement. Four to six analysts and
-            two project managers plan to meet each week to research the
-            client’s question and develop recommendations.
+            Arc Thrift’s CEO sponsors our work on Arc University. Seven
+            undergraduate analysts joined the project in fall 2026, led by
+            two student project managers.
           </p>
           <Button href="https://arcthrift.com">Visit Arc Thrift Stores</Button>
         </div>
       </section>
       <section className="st-wrap st-detail-body">
         <h2>
-          How we’ll work
+          How we work
           <br />
           with Arc Thrift
         </h2>
         <div>
           <p>
-            The team will use weekly sessions and a midpoint review to test its
-            research before the final presentation. Analysts will explain the
-            evidence behind their recommendations.
+            Our analysts study comparable programs and consider which
+            approaches could work for Arc University. The team’s goal is to
+            give Arc Thrift a recommendation and explain the evidence behind it.
           </p>
           <Button to="/consulting/practice">Our program</Button>
         </div>
@@ -466,36 +457,27 @@ export function StudioPractice() {
         }
       >
         <p>
-          UBLDA Consulting launched in Fall 2026 as a pro bono program for
-          Michigan undergraduates. The program is designed for small teams to
-          work on business or accessibility questions from client organizations.
+          Michigan undergraduates work in small teams on pro bono projects
+          for organizations that employ or serve people with disabilities.
         </p>
         <p>
-          Our first client is Arc Thrift Stores of Colorado. During the
-          planned October–December engagement, analysts will research a business
-          question and develop recommendations with guidance from two project
-          managers.
+          Our first team formed in fall 2026 to work with Arc Thrift Stores
+          of Colorado on its employee education program, Arc University.
         </p>
       </Intro>
       <section className="st-wrap st-detail-body" data-enter>
         <h2>
-          What analysts
-          <br />
-          will work on
+          What analysts do
         </h2>
         <div>
           <p>
-            Four to six analysts will work with two project managers. They will
-            research the client’s question, compare possible approaches and
-            develop recommendations supported by evidence.
+            Analysts research the client’s question and compare options.
+            Project managers review the work each week and help the team
+            prepare its recommendations for the client.
           </p>
           <p>
-            Project managers will give feedback on weekly work and at a midpoint
-            review. The team will then present its final recommendations.
-          </p>
-          <p>
-            Students from every undergraduate major and class year are welcome
-            to apply with no prior consulting experience required.
+            U-M undergraduates in any major or class year can apply.
+            No consulting experience is required.
           </p>
           <ApplicationButton />
         </div>
@@ -523,7 +505,7 @@ export function StudioLeadership() {
         <Button to="/team">View the full E-board</Button>
       </Intro>
       <section className="st-wrap st-leadership">
-        <h2 className="st-section-heading" data-enter>Project managers</h2>
+        <h2 className="st-section-heading" data-enter>Our team</h2>
         <People full />
         <Consultants />
       </section>
@@ -761,16 +743,15 @@ export function StudioContact() {
             <div className="st-opening">
               <div>
                 <p>
-                  Our Fall 2026 team will include four to six analysts working
-                  with two project managers. Project work is planned for October
-                  through December, with the schedule being finalized.
+                  Seven analysts joined two project managers in fall 2026 to
+                  work with Arc Thrift Stores of Colorado on Arc University.
                 </p>
                 <p>
                   {windowState === "open"
                     ? `Apply by ${APPLY_DEADLINE_LABEL}.`
                     : windowState === "before"
                       ? "Fall 2026 applications open September 2."
-                      : "Fall 2026 applications are closed. Keep an eye out for Winter 2027 recruiting information."}
+                      : "Fall 2026 applications are closed. We’ll post winter recruiting dates here when they’re confirmed."}
                 </p>
                 {windowState === "open" ? (
                   <Button href={CONSULTING_FORM_URL} solid>

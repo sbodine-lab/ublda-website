@@ -91,7 +91,7 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
         {preview ? <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link> : <Link className="eq-text-link" to="#past-events">Explore past events<ArrowDown size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
-      {!upcoming.length && <div className="eq-events-empty"><p>We’re planning what’s next. Join UBLDA to hear when new events are announced.</p><a className="eq-button" href={MEMBERSHIP_FORM_URL}>Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></a></div>}
+      {!upcoming.length && <div className="eq-events-empty"><p>No events are scheduled right now. Join UBLDA to get the next invitation by email.</p><a className="eq-button" href={MEMBERSHIP_FORM_URL}>Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></a></div>}
     </section>
   );
 }
@@ -102,7 +102,7 @@ export function PastEvents({ preview = false }: { preview?: boolean }) {
   return (
     <section className={`eq-section eq-event-archive${preview ? " eq-event-archive--preview" : ""}`} id={preview ? "recent-events" : "past-events"} data-tone="gold" aria-labelledby="past-events-title">
       <div className="eq-events-heading">
-        <h2 id="past-events-title" data-reveal>{preview ? <>Previously<br />at UBLDA.</> : <>Past events.<br />Shared experiences.</>}</h2>
+        <h2 id="past-events-title" data-reveal>{preview ? <>Recent events</> : <>Past events</>}</h2>
         {preview && <Link className="eq-text-link" to="/events#past-events">View all past events<ArrowUpRight size={22} aria-hidden="true" /></Link>}
       </div>
       {(preview ? past.slice(0, 2) : past).map(event => <EventRecap key={event.id} event={event} preview={preview} />)}

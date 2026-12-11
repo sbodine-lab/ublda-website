@@ -118,7 +118,7 @@ export const AREAS = [
   {
     id: "strategy",
     title: "Strategy & growth",
-    desc: "A student team could research a market or compare options for a new program, giving your organization evidence to use in its business decisions.",
+    desc: "Could a new program cover its costs? We can compare similar programs and estimate how many people would need to enroll.",
     detail:
       "For an organization considering a new program or a change in its business, a project could compare similar organizations, estimate demand, and examine the costs and trade-offs of different options. We would agree on the question and available information before deciding what the team can research in a semester.",
     examples: [
@@ -130,7 +130,7 @@ export const AREAS = [
   {
     id: "accessibility",
     title: "Accessible experiences",
-    desc: "A project could examine the barriers disabled people encounter when using your services or information and compare ways your organization could address them.",
+    desc: "Where do customers get stuck when they try to use your service? We can review the steps and suggest ways to remove barriers.",
     detail:
       "A student team could review the steps involved in using a service, compare how organizations publish information, or research ways to make an event or program more accessible. The work would depend on the materials and input available to the team, with recommendations limited to what the research supports.",
     examples: [
@@ -142,7 +142,7 @@ export const AREAS = [
   {
     id: "workplace",
     title: "Inclusive workplaces",
-    desc: "A student team could review hiring, onboarding, or employee communications to identify questions your organization should consider about disability access.",
+    desc: "How easy is it for a new hire to request an accommodation? We can review your onboarding materials and flag unclear instructions.",
     detail:
       "A project could compare published workplace practices or review recruiting and onboarding materials, using the findings to recommend changes for your organization to consider. We would define the question with your team and work within the information it can share.",
     examples: [
