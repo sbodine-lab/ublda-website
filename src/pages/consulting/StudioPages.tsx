@@ -195,6 +195,7 @@ export function StudioHome() {
               by U-M students</span>
           </h1>
           <div className="st-actions" data-enter style={enterDelay(600)}>
+            <Button to="/consulting/contact" solid>Propose a project</Button>
             <Button to="/consulting/work">Our work with Arc Thrift</Button>
           </div>
         </div>
@@ -202,14 +203,14 @@ export function StudioHome() {
       <section className="st-wrap st-positioning">
         <div className="st-statement" data-enter>
           <p>
-            UBLDA Consulting is the student consulting program of Undergraduate
-            Business Leaders for Diverse Abilities at Michigan Ross. We work
-            with organizations that serve or employ people with disabilities.
+            We’re the consulting team at Undergraduate Business Leaders for
+            Diverse Abilities, a student club at Michigan Ross. We work with
+            companies and nonprofits that employ or serve people with disabilities.
           </p>
           <p>
-            A client might ask whether a new program could cover its costs
-            or where customers run into trouble using a service. We research
-            the question, compare options and explain which one we’d choose and why.
+            Thinking about expanding a program or reaching new customers?
+            Tell us what you need to decide. Our analysts can research demand,
+            compare costs and recommend a next step.
           </p>
           <p className="st-campus-affiliation">{PARTNER_STATEMENT}</p>
         </div>
@@ -706,10 +707,9 @@ export function StudioContact() {
         }
       >
         <p>
-          Contact Alex Forstner about the consulting program, analyst
-          applications, or a potential project, including your organization’s
-          name and the business or accessibility question you’d like a student
-          team to research.
+          Email Alex Forstner with your organization’s name, the decision
+          you’re facing and any deadlines. You can also reach Alex with
+          questions about joining the analyst team.
         </p>
         <div className="st-contact-emails">
           <a href={CONTACT_MAILTO}>alexfors@umich.edu<ArrowUpRight size={22} /></a>
@@ -724,7 +724,9 @@ export function StudioContact() {
             ))}
           </address>
         </div>
-        <InquiryForm />
+        {window.location.hostname === "ublda.org" || window.location.hostname === "www.ublda.org" ? (
+          <Button href={CONTACT_MAILTO} solid>Email Alex Forstner</Button>
+        ) : <InquiryForm />}
       </section>
       <section className="st-join" id="join">
         <div className="st-wrap">

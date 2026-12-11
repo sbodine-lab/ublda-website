@@ -52,8 +52,8 @@ const values = [
   {
     title: "Community",
     icon: "community",
-    a: "We bring disabled and non-disabled students together across U-M. You can come on your own, even if you’ve never been to Ross.",
-    b: "Some of us met on a basketball court, learning wheelchair skills alongside MBA and medical students.",
+    a: "People with disabilities work in every field. Whatever career you’re considering, you’re welcome here.",
+    b: "You don’t need a disability, a business major or a career plan to join. Come to a talk and meet students from across U-M.",
   },
   {
     title: "Advocacy",
@@ -76,7 +76,7 @@ const values = [
   {
     title: <>Career<br /> growth</>,
     icon: "learning",
-    a: "Students explore careers in fields like housing, retail and law by meeting people who work there.",
+    a: "A founder can tell you what it took to start a company. A student project can give you a first chance to help one make a decision.",
     b: "For students who want client experience, UBLDA Consulting offers a chance to research a business question and present a recommendation as a team.",
   },
 ];
@@ -85,7 +85,7 @@ const programs = [
   ["Meet our speakers", "Get to know the people who’ve joined us at Ross, from a Michigan Supreme Court justice to the founder of a housing company.", "/speakers", "Browse speaker profiles"],
   ["Help plan a program", "Tell the board about a topic you’d like us to cover, suggest a guest or help organize an event.", "/team", "Meet the board"],
   ["Join the club", "Sign up for event invitations and club updates. General membership is free and open to students in every U-M school.", "/join", "Membership details"],
-  ["Find a career connection", "Meet MBA students and professionals who can speak to the choices you’ll face in recruiting and at work.", "/speakers#panel", "Read about the panel"],
+  ["Propose a project", "Have a decision coming up at your company or nonprofit? Tell us what you’re weighing and how a student team could help.", "/consulting/contact", "Contact the team"],
   ["Work with a client", "Undergraduates in any major can apply to UBLDA Consulting. Analysts work in small teams with student project managers.", "/consulting", "Explore consulting"],
 ];
 
@@ -174,6 +174,7 @@ function Header({ home, paused, systemMotion, onToggleMotion }: { home: boolean;
   }, [open]);
   const links = [
     [home ? "/#our-story" : "/about", "About"],
+    ["/#careers", "Careers"],
     ["/#capabilities", "Get involved"],
     ["/events", "Events"],
     ["/speakers", "Speakers"],
@@ -254,10 +255,10 @@ function Splash() {
       <div className="eq-splash-brand">
         <LogoStage />
         <p className="eq-affiliation">
-          Undergraduate Business Leaders for Diverse Abilities brings U-M
-          students together to advocate for disability access on campus and at
-          work. We’re a student organization affiliated with the Stephen M. Ross
-          School of Business.
+          Undergraduate Business Leaders for Diverse Abilities (UBLDA) brings
+          U-M students together to explore disability in business and advocate
+          for access. We’re a student organization affiliated with the Stephen
+          M. Ross School of Business.
         </p>
       </div>
       <a
@@ -296,13 +297,16 @@ function Story({ full = false }: { full?: boolean }) {
     <section className="eq-story" id="our-story" data-tone="cream">
       <div className="eq-story-inner">
         <Words>
-          What makes it easier to speak up about access in a classroom, at a club meeting or on your first day of work?
+          People with disabilities work in every profession. Our club is
+          open to students with and without disabilities, whatever your major.
         </Words>
         <Words indent>
-          At UBLDA, disabled and non-disabled students work through questions like these together.
+          You might come to ask a founder how they got started, or to talk
+          with other students about disclosing a disability during an internship.
         </Words>
         <Words>
-          We’ve joined MBA students for wheelchair basketball, heard from a Michigan Supreme Court justice and stayed after a panel to talk about disclosing a disability at work.
+          We also look at decisions we can make now, like how to run a student
+          event that everyone can take part in.
         </Words>
         {full && (
           <div className="eq-story-origin" data-reveal>
@@ -315,9 +319,9 @@ function Story({ full = false }: { full?: boolean }) {
               community, disability awareness, advocacy and career development.
             </p>
             <p>
-              Our members have joined BLDA for adaptive basketball and the
-              RossAbilities Conference. MBA student Rashi Wathore joined our
-              December panel to discuss disability in the workplace.
+              At our December panel, BLDA member Rashi Wathore shared an MBA
+              student’s perspective on disability at work. Afterward, students
+              stayed for dinner and continued the discussion.
             </p>
           </div>
         )}
@@ -430,6 +434,40 @@ function Values() {
     </section>
   );
 }
+function Careers() {
+  return (
+    <section className="eq-careers" id="careers" data-tone="cream" aria-labelledby="careers-title">
+      <h2 id="careers-title" data-reveal>Careers in disability and business</h2>
+      <p>
+        Imagine a behavioral health provider opening a new clinic.
+        Who decides where it goes, how to pay for it and how patients book a visit?
+      </p>
+      <dl>
+        <div>
+          <dt>Founders and operators</dt>
+          <dd>A founder might start a practice offering applied behavior analysis (ABA).
+            An operations team figures out where families need services and how to staff each location.</dd>
+        </div>
+        <div>
+          <dt>Banking and investing</dt>
+          <dd>An investment banker specializing in behavioral health might help the practice raise money.
+            A healthcare private equity team considering an investment would look at demand, staffing costs and quality of care.</dd>
+        </div>
+        <div>
+          <dt>Design and accessibility</dt>
+          <dd>A product designer might test the booking system with people who use screen readers.
+            A head of accessibility could set standards for every clinic, from online forms to reception desks.</dd>
+        </div>
+      </dl>
+      <p>
+        Healthcare is one example. At our events, we’ve also heard from a housing entrepreneur,
+        a retail CEO and a disability rights advocate.
+      </p>
+      <Link className="eq-text-link" to="/speakers">Meet our speakers <ArrowUpRight size={22} /></Link>
+    </section>
+  );
+}
+
 function Programs() {
   const [opened, setOpened] = useState<number | null>(null);
   return (
@@ -697,14 +735,11 @@ function JoinPage() {
         <div className="eq-join-grid">
           <article>
             <h3>
-              Be part of
-              <br />
-              the community.
+              General membership
             </h3>
             <p>
-              Join UBLDA for speaker events, club updates, and opportunities to
-              connect with students who care about disability inclusion in
-              business.
+              Meet students from across U-M and ask professionals about their
+              work in fields like finance, housing and healthcare.
             </p>
             <p>
               General membership is free and open to all U-M students. It is separate
@@ -714,15 +749,12 @@ function JoinPage() {
           </article>
           <article>
             <h3>
-              Put your learning
-              <br />
-              into practice.
+              Student consulting
             </h3>
             <p>
-              UBLDA Consulting is our pro bono student consulting program. Work
-              with a team on real business questions for a client. Analyst positions
-              are open to U-M undergraduates across all majors and class years,
-              through a separate application and interview process.
+              Work with a team to research a client’s business question and
+              recommend a course of action. U-M undergraduates in any major
+              or class year can apply and interview for an analyst role.
             </p>
             <p>
               {state === "closed"
@@ -1020,10 +1052,11 @@ export default function EquatorSite() {
               Michigan.
             </>
           }
-          description="Meet students across U-M, learn from disability advocates and talk with business leaders about the careers you’re considering. Membership is free."
+          description="Meet students and professionals across the U-M community. Explore careers in disability and business, learn from advocates and find ways to get involved."
         />
         <Story />
         <SpeakerGallery preview />
+        <Careers />
         <Values />
         <Programs />
         <section className="eq-network" data-tone="cream" aria-label="Our network">

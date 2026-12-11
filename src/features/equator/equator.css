@@ -1812,3 +1812,34 @@
   transform: scaleX(1);
   transform-origin: left;
 }
+
+.eq-careers {
+  padding: clamp(64px, 8vw, 144px) max(20px, var(--eq-margin));
+}
+.eq-site .eq-careers h2 {
+  max-width: 20ch;
+  text-wrap: balance;
+}
+.eq-site .eq-careers > p {
+  max-width: 64ch;
+  margin: 1.3em 0;
+  line-height: 1.45;
+}
+.eq-careers dl { margin: 2.5em 0; border-bottom: 1px solid #0a36584d; }
+.eq-careers dl div {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 5vw;
+  border-top: 1px solid #0a36584d;
+  padding: 1.6em 0;
+}
+.eq-careers dt {
+  font-size: clamp(26px, 2.65vw, 46px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+.eq-careers dd { margin: 0; max-width: 60ch; line-height: 1.45; }
+@media (max-width: 760px) {
+  .eq-careers dl div { grid-template-columns: 1fr; gap: 16px; }
+}
