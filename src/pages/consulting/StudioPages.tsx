@@ -202,8 +202,9 @@ export function StudioHome() {
       <section className="st-wrap st-positioning">
         <div className="st-statement" data-enter>
           <p>
-            We help organizations make decisions about how they serve
-            and employ people with disabilities.
+            UBLDA Consulting is the student consulting program of Undergraduate
+            Business Leaders for Diverse Abilities at Michigan Ross. We work
+            with organizations that serve or employ people with disabilities.
           </p>
           <p>
             A client might ask whether a new program could cover its costs
@@ -275,19 +276,22 @@ export function StudioHome() {
         </div>
       </section>
       <section className="st-wrap st-club-story" data-enter>
-        <h2>Joining<br />UBLDA</h2>
+        <h2>From a talk<br />to a project</h2>
         <div>
           <p>
-            Undergraduate Business Leaders for Diverse Abilities (UBLDA)
-            is open to all U-M students. Join for free to hear about events
-            like our fireside chats with business leaders.
+            In April 2026, Arc Thrift CEO Lloyd Lewis spoke with UBLDA
+            members about employing people with disabilities. By fall, our
+            first analyst team was working with his organization.
           </p>
           <p>
-            Consulting is a separate commitment. Undergraduates from any
-            major or class year can apply and interview for an analyst role.
-            You don’t need consulting experience.
+            Speaker events are open to all U-M students. Undergraduates who
+            want to work on a project can apply separately for an analyst role.
+            You don’t need prior consulting experience.
           </p>
-          <Button to="/">About UBLDA</Button>
+          <div className="st-actions">
+            <Button to="/speakers#lloyd-lewis">Meet our speakers</Button>
+            <Button to="/consulting/apply">Analyst recruiting</Button>
+          </div>
         </div>
       </section>
       <section className="st-wrap st-section" data-enter>

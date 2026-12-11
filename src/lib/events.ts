@@ -50,7 +50,7 @@ export const events: ClubEvent[] = [
     description:
       'A panel on how businesses hire, lead, and include people with disabilities, and what that means for the careers we are about to start. Speakers include Zach Damon, Ann Arbor filmmaker and disability rights advocate, and Aparna Joshi, Professor of Business Administration and Management & Organizations at Michigan Ross. Scott E. Page, John Seely Brown Distinguished University Professor of Complexity, Social Science, and Management, will give opening remarks. More speakers will be announced soon.',
     archiveDescription:
-      'UBLDA hosted a panel on how businesses hire, lead, and include people with disabilities, with Zach Damon, Professor Aparna Joshi, and opening remarks from Professor Scott E. Page. Co-sponsored by the U-M Office of Community, Culture and Belonging.',
+      'Professor Scott E. Page opened the evening. Justice Richard H. Bernstein, Professor Aparna Joshi, filmmaker Zach Damon and MBA student Rashi Wathore discussed hiring, disability disclosure and how managers recognize talent. Co-sponsored by the U-M Office of Community, Culture and Belonging.',
     formatNote:
       'Free and open to every U-M student, whether or not you have a personal connection to disability. Food provided. Co-sponsored by the U-M Office of Community, Culture and Belonging.',
     location: 'Ross R1210, Ross School of Business',

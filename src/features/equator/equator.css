@@ -1754,22 +1754,10 @@
   }
 }
 .eq-linkedin-icon {
-  font-weight: 500;
+  color: inherit;
   font-size: 17px;
-  line-height: 16px;
-  background: currentColor;
-  width: 16px;
-  height: 16px;
-  border-radius: 1px;
-  position: relative;
-  color: transparent;
-}
-.eq-linkedin-icon::after {
-  content: "in";
-  color: var(--eq-navy);
-  position: absolute;
-  inset: 0;
-  font-weight: 500;
+  line-height: 1;
+  font-weight: 700;
 }
 .eq-person-close {
   position: absolute;
