@@ -189,7 +189,7 @@ export function StudioHome() {
         <RossHero />
         <div className="st-wrap st-hero-content">
           <h1>
-            <span data-enter>Pro bono consulting</span>
+            <span data-enter>Student consulting</span>
             {' '}
             <span data-enter style={enterDelay(250)}>
               by U-M students</span>
@@ -205,7 +205,7 @@ export function StudioHome() {
           <p>
             UBLDA Consulting is a program of Undergraduate Business Leaders
             for Diverse Abilities at Michigan Ross. Our student teams work
-            with businesses and nonprofits at no charge.
+            with businesses and nonprofits.
           </p>
           <p>
             We help organizations decide how to expand programs, reach customers
@@ -323,7 +323,7 @@ export function StudioServices() {
     <Studio title="How we can help" dark>
       <Intro title="How we can help">
         <p>
-          We take on pro bono projects that fit into one semester.
+          We take on projects that fit into one semester.
           Companies and nonprofits can ask us to research a new market,
           review how customers use a service or identify barriers in hiring.
           We agree on the question and what you can share before we start.
@@ -459,7 +459,7 @@ export function StudioPractice() {
         }
       >
         <p>
-          Michigan undergraduates work in small teams on pro bono projects
+          Michigan undergraduates work in small teams on client projects
           for organizations that employ or serve people with disabilities.
         </p>
         <p>
@@ -769,11 +769,11 @@ export function StudioContact() {
           </details>
           <details>
             <summary>
-              General membership <span>Free for U-M students</span>
+              General membership <span>Open to all U-M students</span>
             </summary>
             <div className="st-opening">
               <p>
-                Join the club for free to receive event invitations. All U-M
+                Join the club to receive event invitations. All U-M
                 students are welcome, and joining the club doesn’t require
                 an analyst application.
               </p>
