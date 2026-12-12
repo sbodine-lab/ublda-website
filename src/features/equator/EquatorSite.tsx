@@ -71,7 +71,7 @@ const values = [
   },
 ];
 const programs = [
-  ["Join the club", "Sign up for event invitations and club updates. Membership is free and open to every U-M student.", "/join", "How to join"],
+  ["Join the club", "Sign up for event invitations and club updates. Membership is open to every U-M student.", "/join", "How to join"],
   ["Attend an event", "Ask a guest speaker a question or stay afterward to meet other students. You can attend before you join.", "/events", "See events"],
   ["Meet our speakers", "Read about the people behind our panels and fireside chats, including a Michigan Supreme Court justice and two CEOs.", "/speakers", "Read speaker profiles"],
   ["Help plan an event", "Have a topic or speaker in mind? Contact our student board to share an idea or help organize a talk.", "/team", "Meet the board"],
@@ -610,7 +610,7 @@ function CTA() {
   return (
     <section className="eq-cta" data-tone="cream">
       <BrandParticles closing />
-      <h2 data-reveal>Join UBLDA for free.</h2>
+      <h2 data-reveal>Get involved with UBLDA</h2>
       <div className="eq-cta-buttons">
         <Button to={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
         <Button to="/events">View events</Button>
@@ -714,7 +714,7 @@ function JoinPage() {
             UBLDA
           </>
         }
-        description="All U-M students can join for free. Sign up for club emails to get event invitations. Consulting analysts apply separately."
+        description="All U-M students can join. Sign up for club emails to get event invitations. Consulting analysts apply separately."
       />
       <section className="eq-section eq-join" data-tone="cream">
         <h2 data-reveal>Ways to take part</h2>
