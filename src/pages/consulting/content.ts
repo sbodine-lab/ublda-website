@@ -6,10 +6,10 @@
 import { APPLY_WINDOW_SHORT, APPLY_DEADLINE_LABEL, INTERVIEW_WINDOW_SHORT, INTERVIEW_FORMAT, OFFERS_SHORT, KICKOFF_SHORT } from '../../lib/applyForm'
 
 export const HERO_DESCRIPTION =
-  'Work with fellow Michigan students on pro bono client projects in business strategy and accessibility.'
+  'Work with fellow Michigan students on client projects in business strategy and accessibility.'
 
 export const STATEMENT_1 =
-  'UBLDA Consulting is the pro bono consulting program of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. Our first client is Arc Thrift Stores of Colorado.'
+  'UBLDA Consulting is the student consulting program of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. Our first client is Arc Thrift Stores of Colorado.'
 
 export const STATEMENT_2 =
   'As an analyst, you’ll work in a team of four to six with two project managers. You’ll research the client’s business question and develop recommendations for a final presentation.'
