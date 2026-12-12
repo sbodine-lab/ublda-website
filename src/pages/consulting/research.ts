@@ -120,11 +120,11 @@ export const AREAS = [
     title: "Strategy & growth",
     desc: "Could a new program cover its costs? We can compare similar programs and estimate how many people would need to enroll.",
     detail:
-      "For an organization considering a new program or a change in its business, a project could compare similar organizations, estimate demand, and examine the costs and trade-offs of different options. We would agree on the question and available information before deciding what the team can research in a semester.",
+      "If you’re considering a new program, we can estimate demand and compare its costs with similar programs. We’ll show how the numbers change if fewer people enroll than expected.",
     examples: [
-      "Market and competitor research",
-      "Program and growth opportunities",
-      "Business cases and decision criteria",
+      "Compare prices at similar organizations",
+      "Estimate potential enrollment",
+      "Calculate how many participants would cover costs",
     ],
   },
   {
@@ -132,11 +132,11 @@ export const AREAS = [
     title: "Accessible experiences",
     desc: "Where do customers get stuck when they try to use your service? We can review the steps and suggest ways to remove barriers.",
     detail:
-      "A student team could review the steps involved in using a service, compare how organizations publish information, or research ways to make an event or program more accessible. The work would depend on the materials and input available to the team, with recommendations limited to what the research supports.",
+      "Choose one task, such as signing up for an event. Our analysts can follow the steps from the invitation to the confirmation email, flag barriers and recommend changes.",
     examples: [
-      "Websites and app experiences",
-      "Documents and communications",
-      "Events and program participation",
+      "Review online registration forms",
+      "Compare how venues share access information",
+      "Identify missing instructions for requesting accommodations",
     ],
   },
   {
@@ -144,11 +144,11 @@ export const AREAS = [
     title: "Inclusive workplaces",
     desc: "How easy is it for a new hire to request an accommodation? We can review your onboarding materials and flag unclear instructions.",
     detail:
-      "A project could compare published workplace practices or review recruiting and onboarding materials, using the findings to recommend changes for your organization to consider. We would define the question with your team and work within the information it can share.",
+      "Share your job postings or new employee materials. We can identify places where candidates or employees might struggle to find information about accessibility and suggest clearer wording.",
     examples: [
-      "Recruiting and hiring experiences",
-      "Onboarding and employee communication",
-      "Workplace practices and support",
+      "Review job descriptions",
+      "Check interview invitations for accommodation contacts",
+      "Compare new hire guides",
     ],
   },
 ] as const;

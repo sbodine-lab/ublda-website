@@ -203,14 +203,14 @@ export function StudioHome() {
       <section className="st-wrap st-positioning">
         <div className="st-statement" data-enter>
           <p>
-            We’re the consulting team at Undergraduate Business Leaders for
-            Diverse Abilities, a student club at Michigan Ross. We work with
-            companies and nonprofits that employ or serve people with disabilities.
+            UBLDA Consulting is a program of Undergraduate Business Leaders
+            for Diverse Abilities at Michigan Ross. Our student teams work
+            with businesses and nonprofits at no charge.
           </p>
           <p>
-            Thinking about expanding a program or reaching new customers?
-            Tell us what you need to decide. Our analysts can research demand,
-            compare costs and recommend a next step.
+            We help organizations decide how to expand programs, reach customers
+            with disabilities or improve hiring. Each project starts with one
+            question a team can research in a semester.
           </p>
           <p className="st-campus-affiliation">{PARTNER_STATEMENT}</p>
         </div>
@@ -254,23 +254,23 @@ export function StudioHome() {
         <div className="st-wrap">
           <div className="st-section-top" data-enter>
             <h2 className="st-section-heading">How we<br />{' '}work</h2>
-            <p>Our first team paired seven analysts with two student project managers. The managers review the analysts’ work each week.</p>
+            <p>Suppose your organization wants to offer a class in a new city. Here’s how our team could help you decide whether to go ahead.</p>
           </div>
           <div className="st-experience-grid">
             <article data-enter>
               <span aria-hidden="true">01</span>
-              <h3>Start with a question</h3>
-              <p>We ask the client what they need to decide and what would make an option worth pursuing.</p>
+              <h3>Define the decision</h3>
+              <p>We’d ask who the class is for, what it would cost to run and how many people you’d need to enroll.</p>
             </article>
             <article data-enter>
               <span aria-hidden="true">02</span>
               <h3>Compare options</h3>
-              <p>Analysts look at how other organizations have handled similar problems. They weigh the costs and benefits of each approach for the client.</p>
+              <p>Our analysts could compare local programs, estimate demand and look at the costs of teaching online or in person.</p>
             </article>
             <article data-enter>
               <span aria-hidden="true">03</span>
               <h3>Make a recommendation</h3>
-              <p>We walk the client through our recommendation, the tradeoffs and what we still don’t know.</p>
+              <p>We’d present the option we recommend, show how we reached it and explain what would change our advice.</p>
             </article>
           </div>
           <Button to="/consulting/practice">What analysts do</Button>
@@ -296,7 +296,7 @@ export function StudioHome() {
         </div>
       </section>
       <section className="st-wrap st-section" data-enter>
-        <h2 className="st-section-heading">Project ideas</h2>
+        <h2 className="st-section-heading">Questions we can research</h2>
         <ServiceCards />
         <div className="st-service-inquiry">
           <Button to="/consulting/contact">Discuss a project</Button>
@@ -323,11 +323,10 @@ export function StudioServices() {
     <Studio title="How we can help" dark>
       <Intro title="How we can help">
         <p>
-          Arc Thrift Stores of Colorado is our first client. For future pro bono
-          projects, student teams could research business questions for
-          disability-focused organizations or accessibility questions for
-          companies. Each project would need a scope the team can complete in
-          one semester.
+          We take on pro bono projects that fit into one semester.
+          Companies and nonprofits can ask us to research a new market,
+          review how customers use a service or identify barriers in hiring.
+          We agree on the question and what you can share before we start.
         </p>
       </Intro>
       <div className="st-wrap st-service-rows">
@@ -348,10 +347,8 @@ export function StudioServices() {
       </div>
       <section className="st-wrap st-scope-note">
         <p>
-          Before accepting a project, we would agree on the question, available
-          information and timeline with your team. Student research can inform
-          business recommendations; it does not provide legal advice or
-          compliance certification.
+          We provide student research and business recommendations. We can’t
+          certify compliance or give legal advice.
         </p>
       </section>
       <Callout />
@@ -372,18 +369,18 @@ export function StudioServiceDetail() {
       </div>
       <section className="st-wrap st-detail-body" data-enter>
         <h2>
-          What a project
-          <br />could look like.
+          How we’d approach
+          <br />the project
         </h2>
         <div>
           <p>{area.detail}</p>
-          <h3>Possible project topics</h3>
+          <h3>What a team could do</h3>
           <ul>
             {area.examples.map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ul>
-          <p>We would agree on a research question and project scope with your organization before taking on any of these topics.</p>
+          <p>Tell us what you need to decide and when. We’ll discuss what a student team can complete in one semester.</p>
           <Button to="/consulting/contact">Discuss a project</Button>
         </div>
       </section>
@@ -476,9 +473,9 @@ export function StudioPractice() {
         </h2>
         <div>
           <p>
-            Analysts research the client’s question and compare options.
-            Project managers review the work each week and help the team
-            prepare its recommendations for the client.
+            As an analyst, you’ll research similar organizations, compare costs
+            and explain your findings to the team. Student project managers
+            review your work each week and help you prepare for the client presentation.
           </p>
           <p>
             U-M undergraduates in any major or class year can apply.
@@ -772,14 +769,13 @@ export function StudioContact() {
           </details>
           <details>
             <summary>
-              General member <span>Fall 2026 signup</span>
+              General membership <span>Free for U-M students</span>
             </summary>
             <div className="st-opening">
               <p>
-                General members take part in speaker events and club activities
-                with other students interested in disability in business.
-                Membership is free and open to all U-M students without a
-                selection process.
+                Join the club for free to receive event invitations. All U-M
+                students are welcome, and joining the club doesn’t require
+                an analyst application.
               </p>
               <Button href={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
             </div>

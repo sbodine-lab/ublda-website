@@ -32,7 +32,7 @@ try{
   const canvas=page.locator('.eq-ribbon-flight');
   const paints=locator=>locator.evaluate(el=>window.__paints.get(el)||0);
   let positions=[];
-  for(let i=0;i<5;i++){
+  for(let i=0,count=await page.locator('.eq-value-zone').count();i<count;i++){
    await show(page,i);await page.waitForFunction(()=>Number(document.querySelector('.eq-ribbon-flight')?.dataset.progress)>=0);await settle(page);
    const state=await canvas.evaluate(el=>({progress:Number(el.dataset.progress),opacity:getComputedStyle(el).opacity,rect:el.getBoundingClientRect().toJSON()}));
    check(`Value ${i+1} matches its sculpture ${width}x${height}`,Math.abs(state.progress-i)<.04&&state.opacity==='1',state.progress);
@@ -49,7 +49,7 @@ try{
   const current=page.locator('.eq-brand-current');const ambient=await paints(current);await settle(page);check(`Hero background animates ${width}`,(await paints(current))>ambient);
   await page.locator('footer').scrollIntoViewIfNeeded();await settle(page);const still=await paints(current);await settle(page);check(`Offscreen background stops ${width}`,(await paints(current))===still);
   await show(page,1);await page.locator('.eq-motion-toggle').click();await settle(page);
-  check(`Pause restores all five static sculptures ${width}`,await page.locator('.eq-values').evaluate(el=>[...el.querySelectorAll('.eq-value-zone .eq-ribbon-anchor svg')].every(svg=>getComputedStyle(svg).opacity==='1')));
+  check(`Pause restores all static sculptures ${width}`,await page.locator('.eq-values').evaluate(el=>[...el.querySelectorAll('.eq-value-zone .eq-ribbon-anchor svg')].every(svg=>getComputedStyle(svg).opacity==='1')));
   await page.locator('#intro').scrollIntoViewIfNeeded();await settle(page);const paused=await paints(current);await settle(page);check(`Pause stops background ${width}`,(await paints(current))===paused);
   await page.emulateMedia({reducedMotion:'reduce'});await settle(page);
   check(`Reduced motion respected ${width}`,await page.locator('.eq-motion-toggle').isDisabled());
@@ -62,7 +62,7 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
  await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...rest){return type==='webgl'||type==='webgl2'?null:get.call(this,type,...rest);};});
  await page.goto(base);await page.evaluate(()=>document.fonts.ready);await settle(page);
- for(let i=0;i<5;i++){
+ for(let i=0,count=await page.locator('.eq-value-zone').count();i<count;i++){
   await show(page,i);check(`No WebGL fallback matches value ${i+1}`,await page.locator('.eq-ribbon-rail > .eq-ribbon-anchor').nth(i).evaluate(el=>getComputedStyle(el).opacity==='1'));
  }
  await page.screenshot({path:`${output}/no-webgl.png`});
