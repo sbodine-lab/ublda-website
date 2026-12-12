@@ -393,7 +393,7 @@
   --slide-height: 100svh;
   --slide-spacing: 170px;
   position: relative;
-  height: calc(80px + var(--slide-height) * 5 - var(--slide-spacing) * 4);
+  height: calc(80px + var(--slide-height) * var(--count) - var(--slide-spacing) * (var(--count) - 1));
 }
 .eq-value-zone {
   position: absolute;

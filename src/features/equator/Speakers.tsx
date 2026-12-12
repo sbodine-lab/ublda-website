@@ -139,7 +139,7 @@ export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
             <p>{person.role}</p>
             <h3>{person.topic}</h3>
             <p>{person.bio}</p>
-            <a href={person.url}>Speaker background <ArrowUpRight /></a>
+            <a href={person.url}>More about {person.name} <ArrowUpRight /></a>
           </div>
         </div>
       </dialog>
