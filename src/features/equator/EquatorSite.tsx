@@ -48,45 +48,35 @@ import "./accessibility.css";
 import "./mobile.css";
 
 gsap.registerPlugin(ScrollTrigger);
+const mission = "We bring U-M students together to advocate for equal access at work and create career opportunities at the intersection of disability and business.";
+
 const values = [
   {
     title: "Community",
-    icon: "community",
-    a: "People with disabilities work in every field. Whatever career you’re considering, you’re welcome here.",
-    b: "You don’t need a disability, a business major or a career plan to join. Come to a talk and meet students from across U-M.",
+    icon: "inclusion",
+    a: "Our events give you a place to talk with other students about disability in class, during recruiting and on the job.",
+    b: "At our December panel, students stayed for dinner to talk about internships and the choice to share a disability with an employer.",
   },
   {
     title: "Advocacy",
-    icon: "listening",
-    a: "Who can get into the room, follow a discussion or apply for a job? Those are questions we can raise in our clubs and internships today.",
-    b: "At our December panel, Justice Richard Bernstein told us what it took to challenge barriers right here at Michigan Stadium.",
-  },
-  {
-    title: "Awareness",
-    icon: "inclusion",
-    a: "When a manager says someone isn’t a good fit, what are they measuring?",
-    b: "Professor Aparna Joshi helped us unpack how unwritten expectations at work can shape whose talent gets recognized.",
-  },
-  {
-    title: "Networking",
     icon: "shared",
-    a: "A fireside chat gives you time to ask a founder how they got started. Dinner after a panel gives you a chance to keep talking.",
-    b: "Our connection with Business Leaders for Diverse Abilities (BLDA), the MBA club at Ross, also brings undergraduates and MBA students together.",
+    a: "We learn from people who have challenged barriers to access. Justice Richard Bernstein told us about his work to make Michigan Stadium more accessible.",
+    b: "We bring those lessons back to campus. One place to start is asking who might be left out by the way a student club recruits or runs meetings.",
   },
   {
-    title: <>Career<br /> growth</>,
+    title: <>Career<br /> opportunities</>,
     icon: "learning",
-    a: "A founder can tell you what it took to start a company. A student project can give you a first chance to help one make a decision.",
-    b: "For students who want client experience, UBLDA Consulting offers a chance to research a business question and present a recommendation as a team.",
+    a: "Meet founders and employers at our talks. For hands-on experience, apply to work on a client project with UBLDA Consulting.",
+    b: "As we grow, we want to connect more students with employers offering internships and full-time jobs.",
   },
 ];
 const programs = [
-  ["Attend an event", "Come to a panel or fireside chat. Bring a question for the speaker or just listen.", "/events", "See events"],
-  ["Meet our speakers", "Get to know the people who’ve joined us at Ross, from a Michigan Supreme Court justice to the founder of a housing company.", "/speakers", "Browse speaker profiles"],
-  ["Help plan a program", "Tell the board about a topic you’d like us to cover, suggest a guest or help organize an event.", "/team", "Meet the board"],
-  ["Join the club", "Sign up for event invitations and club updates. General membership is free and open to students in every U-M school.", "/join", "Membership details"],
-  ["Propose a project", "Have a decision coming up at your company or nonprofit? Tell us what you’re weighing and how a student team could help.", "/consulting/contact", "Contact the team"],
-  ["Work with a client", "Undergraduates in any major can apply to UBLDA Consulting. Analysts work in small teams with student project managers.", "/consulting", "Explore consulting"],
+  ["Join the club", "Sign up for event invitations and club updates. Membership is free and open to every U-M student.", "/join", "How to join"],
+  ["Attend an event", "Ask a guest speaker a question or stay afterward to meet other students. You can attend before you join.", "/events", "See events"],
+  ["Meet our speakers", "Read about the people behind our panels and fireside chats, including a Michigan Supreme Court justice and two CEOs.", "/speakers", "Read speaker profiles"],
+  ["Help plan an event", "Have a topic or speaker in mind? Contact our student board to share an idea or help organize a talk.", "/team", "Meet the board"],
+  ["Apply for consulting", "Undergraduates in any major can apply to research a client’s business decision. Analyst roles require a separate application and interview.", "/consulting/apply", "Check application dates"],
+  ["Propose a project", "If your company or nonprofit has a question a student team could research in one semester, tell us about it.", "/consulting/contact", "Contact the team"],
 ];
 
 function Words({
@@ -173,7 +163,7 @@ function Header({ home, paused, systemMotion, onToggleMotion }: { home: boolean;
     };
   }, [open]);
   const links = [
-    [home ? "/#our-story" : "/about", "About"],
+    ["/about", "About"],
     ["/#careers", "Careers"],
     ["/#capabilities", "Get involved"],
     ["/events", "Events"],
@@ -255,10 +245,10 @@ function Splash() {
       <div className="eq-splash-brand">
         <LogoStage />
         <p className="eq-affiliation">
-          Undergraduate Business Leaders for Diverse Abilities (UBLDA) brings
-          U-M students together to explore disability in business and advocate
-          for access. We’re a student organization affiliated with the Stephen
-          M. Ross School of Business.
+          Undergraduate Business Leaders for Diverse Abilities (UBLDA) is a
+          student club at Michigan Ross. We host panels and fireside chats
+          with employers and disability advocates. Our consulting team works
+          on projects for businesses and nonprofits.
         </p>
       </div>
       <a
@@ -292,42 +282,40 @@ function Hero({
     </section>
   );
 }
-function Story({ full = false }: { full?: boolean }) {
+function Mission() {
+  return (
+    <section className="eq-story eq-mission" id="our-story" data-tone="teal">
+      <div className="eq-story-inner" id="intro">
+        <h1>Our mission</h1>
+        <Words>{mission}</Words>
+        <p>People with disabilities work in every profession. UBLDA is open to
+          all U-M students, with or without a disability, in any major.</p>
+        <div className="eq-cta-buttons">
+          <Button to="/join">Join UBLDA</Button>
+          <Button to="/events">View events</Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Story() {
   return (
     <section className="eq-story" id="our-story" data-tone="cream">
       <div className="eq-story-inner">
-        <Words>
-          People with disabilities work in every profession. Our club is
-          open to students with and without disabilities, whatever your major.
-        </Words>
-        <Words indent>
-          You might come to ask a founder how they got started, or to talk
-          with other students about disclosing a disability during an internship.
-        </Words>
-        <Words>
-          We also look at decisions we can make now, like how to run a student
-          event that everyone can take part in.
-        </Words>
-        {full && (
-          <div className="eq-story-origin" data-reveal>
-            <h2>
-              Our connection to BLDA
-            </h2>
-            <p>
-              UBLDA is the undergraduate counterpart to Business Leaders for
-              Diverse Abilities, the MBA club at Michigan Ross. We share a focus on
-              community, disability awareness, advocacy and career development.
-            </p>
-            <p>
-              At our December panel, BLDA member Rashi Wathore shared an MBA
-              student’s perspective on disability at work. Afterward, students
-              stayed for dinner and continued the discussion.
-            </p>
-          </div>
-        )}
-        <Link className="eq-text-link" to={full ? "/join" : "/about"}>
-          {full ? "Join UBLDA" : "More about UBLDA"}
-          <ArrowUpRight size={22} />
+        <Words>Our first fireside chat brought Ross alum Andrew Parker back to campus to talk about starting a housing company for people with disabilities.</Words>
+        <Words indent>Our next guest was Lloyd Lewis, CEO of Arc Thrift Stores. That fall, seven student analysts began working with Arc Thrift on its employee education program.</Words>
+        <div className="eq-story-origin" data-reveal>
+          <h2>Our connection to BLDA</h2>
+          <p>UBLDA is the undergraduate counterpart to Business Leaders for
+            Diverse Abilities (BLDA), the MBA club at Michigan Ross. We focus on
+            community, advocacy and career opportunities.</p>
+          <p>At our December panel, BLDA member Rashi Wathore joined a filmmaker,
+            a professor and a Michigan Supreme Court justice to discuss hiring
+            and disability at work.</p>
+        </div>
+        <Link className="eq-text-link" to="/speakers">
+          Meet our speakers <ArrowUpRight size={22} />
         </Link>
       </div>
     </section>
@@ -404,6 +392,7 @@ function Values() {
       ref={ref}
       id="what-we-stand-for"
       className="eq-values"
+      style={{ "--count": values.length } as React.CSSProperties}
       data-static={staticLayout || undefined}
       data-animated={!paused || undefined}
       data-tone="gold"
@@ -411,7 +400,7 @@ function Values() {
     >
       <div className="eq-value-counter" aria-hidden="true">
         <div>
-          <span>1</span>/5
+          <span>1</span>/{values.length}
         </div>
       </div>
       <RibbonJourney />
@@ -437,21 +426,19 @@ function Values() {
 function Careers() {
   return (
     <section className="eq-careers" id="careers" data-tone="cream" aria-labelledby="careers-title">
-      <h2 id="careers-title" data-reveal>Careers in disability and business</h2>
+      <h2 id="careers-title" data-reveal>Where disability and business meet</h2>
       <p>
-        Imagine a behavioral health provider opening a new clinic.
-        Who decides where it goes, how to pay for it and how patients book a visit?
+        Consider a behavioral health provider opening a clinic. It takes people in several different careers to get the doors open.
       </p>
       <dl>
         <div>
           <dt>Founders and operators</dt>
           <dd>A founder might start a practice offering applied behavior analysis (ABA).
-            An operations team figures out where families need services and how to staff each location.</dd>
+            Operations managers decide where to open and how many staff to hire.</dd>
         </div>
         <div>
           <dt>Banking and investing</dt>
-          <dd>An investment banker specializing in behavioral health might help the practice raise money.
-            A healthcare private equity team considering an investment would look at demand, staffing costs and quality of care.</dd>
+          <dd>An investment banker who works with behavioral health companies could help finance the clinic. A healthcare private equity investor might study local demand, staffing costs and quality of care before investing.</dd>
         </div>
         <div>
           <dt>Design and accessibility</dt>
@@ -460,8 +447,7 @@ function Careers() {
         </div>
       </dl>
       <p>
-        Healthcare is one example. At our events, we’ve also heard from a housing entrepreneur,
-        a retail CEO and a disability rights advocate.
+        Curious about other fields? Our speakers have shared how they got into housing, retail and disability law.
       </p>
       <Link className="eq-text-link" to="/speakers">Meet our speakers <ArrowUpRight size={22} /></Link>
     </section>
@@ -480,8 +466,8 @@ function Programs() {
         Ways to get involved
       </h2>
       <p className="eq-intro" data-reveal>
-        You can come to an event before you join. Membership is free,
-        and you don’t need to be a Ross student.
+        Students can join, attend a talk or apply to the consulting team.
+        Companies and nonprofits can propose a project.
       </p>
       <div className="eq-program-grid">
         {programs.map(([title, text, url, label], i) => (
@@ -624,7 +610,7 @@ function CTA() {
   return (
     <section className="eq-cta" data-tone="cream">
       <BrandParticles closing />
-      <h2 data-reveal>Get invitations to UBLDA events.</h2>
+      <h2 data-reveal>Join UBLDA for free.</h2>
       <div className="eq-cta-buttons">
         <Button to={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
         <Button to="/events">View events</Button>
@@ -640,8 +626,8 @@ function Footer() {
       </div>
       <div className="eq-footer-info">
         <p>
-          UBLDA is a student organization at Michigan Ross focused on disability
-          inclusion in business.
+          Undergraduate Business Leaders for Diverse Abilities is a student
+          organization affiliated with the Stephen M. Ross School of Business.
         </p>
         <a href="https://maps.google.com/?q=701+Tappan+Avenue+Ann+Arbor">
           Michigan Ross · University of Michigan
@@ -669,7 +655,7 @@ function Footer() {
       </Link>
       <nav className="eq-footer-nav" aria-label="Footer navigation">
         {[
-          ["/about", "Our Story"],
+          ["/about", "About UBLDA"],
           ["/events", "Events"],
           ["/speakers", "Speakers"],
           ["/team", "Team"],
@@ -703,7 +689,7 @@ function EventsPage() {
             UBLDA
           </>
         }
-        description="Hear from business leaders working on disability and meet students who want to learn more."
+        description="At our panels and fireside chats, students ask guests about running a business, hiring people with disabilities and starting a career. All U-M students are welcome."
       />
       <UpcomingEvents />
       <PastEvents />
@@ -728,7 +714,7 @@ function JoinPage() {
             UBLDA
           </>
         }
-        description="Membership is open to all U-M students. You do not need to study business or have prior experience in disability advocacy."
+        description="All U-M students can join for free. Sign up for club emails to get event invitations. Consulting analysts apply separately."
       />
       <section className="eq-section eq-join" data-tone="cream">
         <h2 data-reveal>Ways to take part</h2>
@@ -742,8 +728,7 @@ function JoinPage() {
               work in fields like finance, housing and healthcare.
             </p>
             <p>
-              General membership is free and open to all U-M students. It is separate
-              from the consulting team application.
+              You can join at any time. There’s no interview for general membership.
             </p>
             <Button to={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
           </article>
@@ -780,7 +765,7 @@ function JoinPage() {
           ],
           [
             "Do I need to have a disability?",
-            "No. Disabled and non-disabled students are welcome. A shared interest in disability inclusion is what brings us together.",
+            "No. Students with and without disabilities are welcome.",
           ],
           [
             "Is general membership the consulting application?",
@@ -945,7 +930,7 @@ export default function EquatorSite() {
   useEffect(() => {
     const pageTitles: Record<string, string> = {
       "/": "UBLDA | Disability Inclusion at Michigan Ross",
-      "/about": "Our story | UBLDA",
+      "/about": "About UBLDA",
       "/events": "Events | UBLDA",
       "/speakers": "Guest speakers | UBLDA",
       "/team": "Our team | UBLDA",
@@ -1041,23 +1026,10 @@ export default function EquatorSite() {
     content = (
       <>
         <Splash />
-        <Hero
-          artwork={false}
-          title={
-            <>
-              Disability in
-              <br />
-              business at
-              <br />
-              Michigan.
-            </>
-          }
-          description="Meet students and professionals across the U-M community. Explore careers in disability and business, learn from advocates and find ways to get involved."
-        />
-        <Story />
+        <Mission />
+        <Values />
         <SpeakerGallery preview />
         <Careers />
-        <Values />
         <Programs />
         <section className="eq-network" data-tone="cream" aria-label="Our network">
           <NetworkLogos />
@@ -1073,17 +1045,15 @@ export default function EquatorSite() {
       <>
         <Hero
           artwork={false}
-          label="Our Story"
+          label="About UBLDA"
           title={
             <>
-              Our club at
-              <br />
-              Michigan Ross
+              About UBLDA
             </>
           }
-          description="We are Undergraduate Business Leaders for Diverse Abilities (UBLDA), a student organization at Michigan Ross, open to every U-M student."
+          description={mission}
         />
-        <Story full />
+        <Story />
         <Values />
         <CTA />
       </>
