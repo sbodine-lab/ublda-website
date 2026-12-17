@@ -1843,3 +1843,31 @@
 @media (max-width: 760px) {
   .eq-careers dl div { grid-template-columns: 1fr; gap: 16px; }
 }
+
+.eq-consulting-team {
+  scroll-margin-top: 95px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  border-top: 1px solid currentColor;
+  margin-top: clamp(60px, 9vw, 144px);
+  padding-top: clamp(36px, 5vw, 80px);
+}
+.eq-team .eq-consulting-team h2 { font-size: clamp(40px, 6vw, 96px); }
+.eq-consulting-team p { margin: 18px 0 24px; }
+.eq-team .eq-consulting-team h3 { font-size: 18px; letter-spacing: normal; margin-bottom: 16px; }
+.eq-consulting-team ul { font-size: clamp(24px, 2.8vw, 46px); line-height: 1.23; letter-spacing: -.03em; }
+.eq-consulting-team ul + h3 { margin-top: 36px; }
+.eq-consulting-team > div:last-child { text-align: right; }
+@media (max-width: 760px) {
+  .eq-consulting-team { grid-template-columns: 1fr; }
+  .eq-consulting-team > div:last-child { text-align: left; }
+}
+.eq-consulting-team li i {
+  display: inline-block;
+  font-size: clamp(16px, 1.35vw, 22px);
+  font-style: italic;
+  letter-spacing: normal;
+  margin-inline-start: .15em;
+}
+.eq-consulting-team li + li { margin-top: .22em; }

@@ -479,7 +479,6 @@ export function StudioPractice() {
           </p>
           <p>
             U-M undergraduates in any major or class year can apply.
-            No consulting experience is required.
           </p>
           <ApplicationButton />
         </div>

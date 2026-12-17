@@ -1,14 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import logoSource from "../../../public/logo-mark.svg?raw";
 import { useMotionPaused } from "./motionPreference";
 
-type Particle = { x: number; y: number; color: string; seed: number };
-type LogoArtwork = { particles: Particle[]; image: HTMLImageElement };
-let sampledLogo: Promise<LogoArtwork> | undefined;
+type Particle = { x: number; y: number; color: string; seed: number; strand: number; along: number };
+let sampledLogo: Promise<Particle[]> | undefined;
 
 /** Sample the actual artwork so the flock retains the club's exact silhouette. */
 function getParticles() {
-  return (sampledLogo ??= new Promise<LogoArtwork>((resolve, reject) => {
+  return (sampledLogo ??= new Promise<Particle[]>((resolve, reject) => {
     const image = new Image();
     const source = logoSource.replace(
       'width="1000" height="1000"',
@@ -33,11 +32,14 @@ function getParticles() {
             x: px,
             y: py,
             seed: (seed % 10000) / 10000,
+            along: 0.84 * (py / 460) + 0.16 * (seed / 2 ** 32),
+            // Keep the blue, teal and gold parts of the mark together in flight.
+            strand: data[index] > 160 ? 1 : data[index + 1] > 125 ? 0 : -1,
             color: `rgb(${data[index]},${data[index + 1]},${data[index + 2]})`,
           });
         }
       }
-      resolve({ particles: points, image });
+      resolve(points);
     };
     image.onerror = reject;
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
@@ -55,11 +57,47 @@ const settle = (value: number) => {
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
 
-/** An organic flock, not a tiled texture: every fleck has its own flight path. */
+// Three strands sweep through one another, then gather into the original SVG.
+const entranceDuration = 2.25;
+
+function drawEntrance(
+  ink: CanvasRenderingContext2D,
+  particles: Particle[],
+  seconds: number,
+  fleckScale: number,
+) {
+  const progress = seconds / entranceDuration;
+  const spread = 1 - smooth(progress / 0.89);
+  const sweep = 2.7 * smooth(progress / 0.75);
+  for (const { x, y, strand, along, seed, color } of particles) {
+    const phase = along * 5.4 - sweep + strand * 1.55;
+    const arc = Math.sin(phase);
+    const depth = Math.cos(phase);
+    const flight = 1 - settle((progress - 0.27 * along - 0.04 * seed) / 0.65);
+    const startX = (along - 0.5) * 540 + strand * 14;
+    const startY = 112 * arc + (seed - 0.5) * (35 + 44 * depth ** 2);
+    const radius = (2.7 + seed - spread * 1.3 + depth * 0.35) * fleckScale;
+    ink.fillStyle = color;
+    ink.globalAlpha = 0.80 + depth * 0.18;
+    ink.beginPath();
+    ink.ellipse(
+      300 + (x - 230) * (456 / 460) * (1 - flight) + startX * flight,
+      300 + (y - 230) * (456 / 460) * (1 - flight) + startY * flight,
+      radius * (1 + 1.7 * spread),
+      radius * (0.95 - 0.23 * spread),
+      Math.atan(1.25 * depth) * flight,
+      0,
+      Math.PI * 2,
+    );
+    ink.fill();
+  }
+  ink.globalAlpha = 1;
+}
+
 export function ParticleLogo({ colored = false }: { colored?: boolean }) {
   const paused = useMotionPaused();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
     const context = canvas?.getContext("2d");
@@ -78,7 +116,8 @@ export function ParticleLogo({ colored = false }: { colored?: boolean }) {
     let aimX = 0;
     let aimY = 0;
     let fleckScale = 1;
-    let solidPainted = false;
+    // Keep the vector visible for reduced motion and when sampling fails.
+    if (colored && staticMark && !paused && !motion.matches) staticMark.style.opacity = "0";
     const resize = new ResizeObserver(([entry]) => {
       // Keep individual flecks legible when the canvas is scaled down on phones.
       fleckScale = Math.max(1, Math.min(2, 380 / entry.contentRect.width));
@@ -88,73 +127,35 @@ export function ParticleLogo({ colored = false }: { colored?: boolean }) {
     const size = Math.round(600 * Math.min(devicePixelRatio || 1, 1.5));
     canvas.width = canvas.height = size;
     context.setTransform(size / 600, 0, 0, size / 600, 0, 0);
-    // Composite the flock and the original artwork in the same pixel space.
-    // The DOM SVG is a fallback only; there is no renderer switch at the end.
-    const particleLayer = document.createElement("canvas");
-    const logoLayer = document.createElement("canvas");
-    particleLayer.width = logoLayer.width = size;
-    particleLayer.height = logoLayer.height = size;
-    const particleContext = particleLayer.getContext("2d");
-    const logoContext = logoLayer.getContext("2d");
-    if (!particleContext || !logoContext) return;
-    particleContext.setTransform(size / 600, 0, 0, size / 600, 0, 0);
-    logoContext.setTransform(size / 600, 0, 0, size / 600, 0, 0);
     resize.observe(parent);
 
     const paint = (seconds: number, still = false) => {
-      // Assemble, hold, release into a rippling flock, and return without a loop cut.
-      const cycle = seconds % (colored ? 12.4 : 16);
-      const disperse = still
-        ? 0
-        : colored
-          ? cycle < 2.7
-            ? 1 - smooth(cycle / 2.7)
-            : cycle < 8.7
-              ? 0
-              : smooth((cycle - 8.7) / 2.7)
-          : cycle < 3
-            ? 0
-            : cycle < 8
-              ? smooth((cycle - 3) / 5)
-              : cycle < 10
-                ? 1
-                : 1 - smooth((cycle - 10) / 6);
-      const solid = colored ? 1 - settle(disperse / 0.36) : 0;
-      // Both layers share the exact final geometry throughout the optical blend.
-      const drift = colored ? disperse * (1 - solid) ** 2 : disperse;
-      if (staticMark) {
-        staticMark.style.opacity = "0";
-        staticMark.style.transform = "none";
-      }
-      const hold = Math.max(0, Math.min(1, (cycle - 3.05) / 5.3));
-      const tilt =
-        still || solid < 1
-          ? 0
-          : Math.sin(hold * Math.PI * 2) * Math.sin(hold * Math.PI) ** 2;
-      canvas.style.opacity = "1";
-      canvas.style.transform = colored
-        ? `perspective(1000px) rotateY(${tilt * 5}deg) rotateX(${tilt * -2}deg)`
-        : "none";
-      if (solid === 1) {
-        if (!solidPainted) {
-          context.clearRect(0, 0, 600, 600);
-          context.drawImage(logoLayer, 0, 0, 600, 600);
-          solidPainted = true;
-        }
+      context.clearRect(0, 0, 600, 600);
+      if (colored) {
+        const solid = still ? 1 : settle((seconds / entranceDuration - 0.71) / 0.29);
+        if (staticMark) staticMark.style.opacity = String(solid);
+        // Keep the strands dense until the vector can cover the spaces between them.
+        canvas.style.opacity = String(1 - solid ** 3);
+        if (solid < 1) drawEntrance(context, particles, seconds, fleckScale);
         return;
       }
-      solidPainted = false;
-      context.clearRect(0, 0, 600, 600);
-      const ink = colored ? particleContext : context;
-      if (colored) ink.clearRect(0, 0, 600, 600);
+
+      // The white marks in the other sections keep their continuous wave.
+      if (staticMark) staticMark.style.opacity = "0";
+      canvas.style.opacity = "1";
+      const cycle = seconds % 16;
+      const disperse = still || cycle < 3 ? 0
+        : cycle < 8 ? smooth((cycle - 3) / 5)
+        : cycle < 10 ? 1 : 1 - smooth((cycle - 10) / 6);
+      const ink = context;
       pointerX += (aimX - pointerX) * 0.04;
       pointerY += (aimY - pointerY) * 0.04;
       for (const point of particles) {
         const seed = point.seed;
-        const sx = (point.x - 230) * (colored ? 456 / 460 : 1.06);
-        const sy = (point.y - 230) * (colored ? 456 / 460 : 1.06);
+        const sx = (point.x - 230) * 1.06;
+        const sy = (point.y - 230) * 1.06;
         const phase = seed * Math.PI * 2;
-        const depth = Math.sin(phase + seconds * 0.45 * (1 - solid));
+        const depth = Math.sin(phase + seconds * 0.45);
         const ripple = Math.sin(
           point.x * 0.021 + seconds * 1.8 + point.y * 0.008,
         );
@@ -164,19 +165,19 @@ export function ParticleLogo({ colored = false }: { colored?: boolean }) {
           83 * Math.sin(sx * 0.012 + seconds * 0.7) + (seed - 0.5) * 85;
         const x =
           300 +
-          sx * (1 - drift) +
-          waveX * drift +
-          ripple * (colored ? 8 : 15) * drift +
-          pointerX * depth * (colored ? drift : 1);
+          sx * (1 - disperse) +
+          waveX * disperse +
+          ripple * 15 * disperse +
+          pointerX * depth;
         const y =
           300 +
-          sy * (1 - drift) +
-          waveY * drift +
-          flutter * (colored ? 5 * drift : 10 * (drift + 0.12)) +
-          pointerY * depth * (colored ? drift : 1);
+          sy * (1 - disperse) +
+          waveY * disperse +
+          flutter * 10 * (disperse + 0.12) +
+          pointerY * depth;
         const radius = (0.75 + seed * 0.85 + (depth + 1) * 0.22) * fleckScale;
         ink.globalAlpha = 0.48 + (depth + 1) * 0.22;
-        ink.fillStyle = colored ? point.color : "#ffffff";
+        ink.fillStyle = "#ffffff";
         // Short elliptical strokes capture the original bird's feather-like texture.
         ink.beginPath();
         ink.ellipse(
@@ -184,24 +185,13 @@ export function ParticleLogo({ colored = false }: { colored?: boolean }) {
           y,
           radius * (1.2 + disperse * 1.5),
           radius * 0.65,
-          (ripple * 0.6 + disperse * Math.cos(phase + seconds) * 0.6) *
-            (1 - solid),
+          ripple * 0.6 + disperse * Math.cos(phase + seconds) * 0.6,
           0,
           Math.PI * 2,
         );
         ink.fill();
       }
       ink.globalAlpha = 1;
-      if (colored) {
-        context.globalAlpha = 1 - solid;
-        context.drawImage(particleLayer, 0, 0, 600, 600);
-        // Add premultiplied layers so the blend never dims or doubles its edges.
-        context.globalCompositeOperation = "lighter";
-        context.globalAlpha = solid;
-        context.drawImage(logoLayer, 0, 0, 600, 600);
-        context.globalCompositeOperation = "source-over";
-        context.globalAlpha = 1;
-      }
     };
     const tick = (now: number) => {
       if (disposed || !visible || document.hidden || paused || motion.matches) {
@@ -210,7 +200,12 @@ export function ParticleLogo({ colored = false }: { colored?: boolean }) {
       }
       if (previous) elapsed += Math.min((now - previous) / 1000, 0.08);
       previous = now;
-      const interval = 1000 / (colored && innerWidth > 768 ? 60 : 30);
+      if (colored && elapsed >= entranceDuration) {
+        paint(0, true);
+        frame = 0;
+        return;
+      }
+      const interval = 1000 / (colored ? 60 : 30);
       if (now - lastPaint >= interval) {
         paint(elapsed);
         lastPaint = now - ((now - lastPaint) % interval);
@@ -223,7 +218,7 @@ export function ParticleLogo({ colored = false }: { colored?: boolean }) {
       previous = 0;
       if (!particles.length) return;
       if (paused || motion.matches) paint(0, true);
-      else if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+      else if (visible && !document.hidden && (!colored || elapsed < entranceDuration)) frame = requestAnimationFrame(tick);
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -242,21 +237,22 @@ export function ParticleLogo({ colored = false }: { colored?: boolean }) {
     const leave = () => {
       aimX = aimY = 0;
     };
-    parent.addEventListener("pointermove", pointer);
-    parent.addEventListener("pointerleave", leave);
+    if (!colored) {
+      parent.addEventListener("pointermove", pointer);
+      parent.addEventListener("pointerleave", leave);
+    }
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     getParticles()
       .then((artwork) => {
         if (disposed) return;
-        particles = artwork.particles;
-        logoContext.drawImage(artwork.image, 72, 72, 456, 456);
+        particles = artwork;
         parent.dataset.particlesReady = "true";
         paint(0, paused || motion.matches);
         sync();
       })
       .catch(() => {
-        /* The official SVG stays visible if canvas cannot initialize. */
+        if (!disposed && staticMark) staticMark.style.opacity = "1";
       });
     return () => {
       disposed = true;

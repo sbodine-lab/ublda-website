@@ -116,3 +116,11 @@ No actionable P0, P1, or P2 findings remain.
 No P3 follow-up is required for the selected treatment.
 
 final result: passed
+
+## UBLDA Consulting · Winter 2027
+
+Compared the desktop and mobile layouts against Duke Investment Club at 1280 × 720 and 390 × 844. The cover uses the UBLDA mark and consulting wordmark, Michigan photography and a stronger gradient behind text. The revised brief replaces the pinned panels with a freely scrolling Arc University story. Checked the Lewis portrait, paired store photographs and story link to the Fall 2026 roster.
+
+Verified keyboard entry, mobile menu, Escape focus return, About disclosures, recruitment and legacy links. Checked the two project managers and seven analysts at desktop and phone widths. The browser console showed no errors. Automated checks found no violations on the six consulting pages at 320, 768 and 1440 pixels or in the public site checks at 320 and 1440. Automated results alone cannot establish full WCAG conformance.
+
+final result: passed
