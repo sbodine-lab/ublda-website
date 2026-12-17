@@ -221,6 +221,7 @@
 }
 .uc-pair img { width: 100%; aspect-ratio: 4/3; height: auto; object-fit: cover; }
 .uc-pair figcaption { grid-column: 1/-1; padding-inline: 0; }
+.uc-pair figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .uc-next {
   padding: 60px 5% 0;
   border-top: 1px solid #b3b9bb;
