@@ -43,6 +43,7 @@ const STATIC_ROUTES = [
   'consulting/practice',
   'consulting/leadership',
   'consulting/work',
+  'consulting/team',
   'consulting/services',
   'consulting/insights',
   'consulting/partners',
