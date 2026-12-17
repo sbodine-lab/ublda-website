@@ -10,7 +10,7 @@ const client = 'Our next client is a large company that owns several consumer br
 const team = 'Each semester, we form one project team of about six student consultants and two project managers.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
-  practice: ['About Us', 'We’re the consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. We advise companies on accessibility and work with nonprofits that put disability inclusion at the center of their mission.', 'law-2'],
+  practice: ['About Us', 'We’re the consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross.', 'law-2'],
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: ['Recruitment', recruitment, 'law-1'],
@@ -115,13 +115,6 @@ function Overview() {
   </>
 }
 
-const questions = [
-  ['Our Project Team', team + ' The project managers coordinate with the client and guide the team’s research.'],
-  ['Accessibility Consulting', 'We help companies identify barriers for people with disabilities. For example, where might a customer who uses a screen reader get stuck while placing an order?'],
-  ['Nonprofit Projects', 'We work with nonprofits that expand opportunities for people with disabilities. For Arc Thrift Stores, we explored whether its employee classes could reach adults nationwide.'],
-  ['Client Recommendations', 'We compare approaches, weigh the evidence for each and explain which option we recommend. At the end of the semester, the team presents its findings directly to the client.'],
-]
-
 function Content({ page }: { page: Page }) {
   if (!page) return <Overview />
   if (page === 'team') return <section className="uc-team">
@@ -139,11 +132,10 @@ function Content({ page }: { page: Page }) {
     </div>
     <Link to="/consulting/apply">Winter 2027 recruitment</Link>
   </section>
-  if (page === 'practice') return <section className="uc-faq">
+  if (page === 'practice') return <section className="uc-overview">
     <h2>What We Do</h2>
-    {questions.map(([title, answer]) => <details key={title}>
-      <summary>{title}</summary><p>{answer}</p>
-    </details>)}
+    <p>We help companies make their products and services more accessible. We also advise nonprofits that expand opportunities for people with disabilities.</p>
+    <Link to="/consulting/work">See our work with Arc Thrift Stores</Link>
   </section>
   if (page === 'work') return <Projects standalone />
   if (page === 'apply') return <section className="uc-body">
