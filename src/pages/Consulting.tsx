@@ -134,7 +134,7 @@ function Content({ page }: { page: Page }) {
   </section>
   if (page === 'practice') return <section className="uc-overview">
     <h2>What We Do</h2>
-    <p>We help companies make their products and services more accessible. We also advise nonprofits that expand opportunities for people with disabilities.</p>
+    <p>We help companies remove barriers for employees and customers across their workplaces, products and services. We also advise nonprofits that expand opportunities for people with disabilities.</p>
     <Link to="/consulting/work">See our work with Arc Thrift Stores</Link>
   </section>
   if (page === 'work') return <Projects standalone />
