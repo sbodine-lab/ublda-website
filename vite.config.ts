@@ -180,4 +180,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  // scripts/prepare-github-pages.mjs reads dist/.vite/manifest.json to preload
+  // each route's page chunk from its HTML.
+  build: { manifest: true },
 })
