@@ -6,7 +6,9 @@
 // 2. Writes dist/404.html so any unknown path still loads the single-page app.
 // 3. Writes a copy of index.html for each known route (for example dist/about.html)
 //    so those pages return HTTP 200 instead of 404 for visitors, link previews, and search engines.
-// 4. Checks that dist/CNAME (copied from public/CNAME) names the ublda.org custom domain.
+// 4. Adds <link rel="modulepreload"> for each route's page chunk, so the browser fetches it
+//    alongside the main bundle instead of after React starts (one less round trip).
+// 5. Checks that dist/CNAME (copied from public/CNAME) names the ublda.org custom domain.
 //
 // Usage: node --experimental-strip-types scripts/prepare-github-pages.mjs  (run after `npm run build`)
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs'
@@ -86,7 +88,8 @@ if (csp) {
 const referrer = headerValue('Referrer-Policy')
 if (referrer) metaTags.push(`<meta name="referrer" content="${escapeAttr(referrer)}" />`)
 
-let html = readFileSync(indexPath, 'utf8')
+// Drop route preloads from an earlier run, so running this twice is harmless.
+let html = readFileSync(indexPath, 'utf8').replace(/\n\s*<link [^>]*data-route-preload[^>]*>/g, '')
 if (metaTags.length && !html.includes('http-equiv="Content-Security-Policy"')) {
   html = html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    ${metaTags.join('\n    ')}`)
 }
@@ -95,13 +98,52 @@ if (csp && !html.includes('http-equiv="Content-Security-Policy"')) {
   console.error('Could not add the Content-Security-Policy meta tag: <meta charset="UTF-8" /> not found in dist/index.html.')
   process.exit(1)
 }
-writeFileSync(indexPath, html)
+// Route-level preloads. The club pages share one chunk and Consulting has its own;
+// other routes (and 404.html) keep the plain shell.
+const manifestPath = path.join(dist, '.vite', 'manifest.json')
+const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
+// Vite keys a lazily imported page by its source path or, when it shares the chunk, by
+// `_<name>-<hash>.js`; match on either.
+const PAGE_ENTRIES = {
+  club: ['src/features/equator/EquatorSite.tsx', 'EquatorSite'],
+  consulting: ['src/pages/Consulting.tsx', 'Consulting'],
+}
+const findChunk = ([source, name]) => manifest[source]
+  ?? Object.values(manifest).find((chunk) => chunk.isDynamicEntry && chunk.name === name)
+const CLUB_ROUTES = new Set(['', 'about', 'events', 'speakers', 'team', 'join', 'brand', 'links'])
+// Fonts the club pages draw above the fold (declared in src/features/equator/equator.css).
+const PAGE_FONTS = {
+  club: ['/equator-local/national-2-regular.woff2', '/equator-local/national-2-medium.woff2'],
+  consulting: [],
+}
+const preloadsFor = (entry, fonts = []) => {
+  const chunk = findChunk(entry)
+  if (!chunk) return ''
+  // The page chunk plus the shared chunks it imports (the main bundle is already in the HTML).
+  const files = [chunk.file, ...(chunk.imports ?? []).filter((key) => key !== 'index.html').map((key) => manifest[key]?.file).filter(Boolean)]
+  const tags = files.map((file) => `<link rel="modulepreload" crossorigin href="/${file}" data-route-preload />`)
+  for (const css of chunk.css ?? []) tags.push(`<link rel="preload" as="style" crossorigin href="/${css}" data-route-preload />`)
+  for (const font of fonts) tags.push(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" data-route-preload />`)
+  return tags.join('\n    ')
+}
+const htmlFor = (route) => {
+  const key = CLUB_ROUTES.has(route) ? 'club'
+    : route === 'consulting' || route.startsWith('consulting/') || route === 'advisory' ? 'consulting'
+    : null
+  const tags = key ? preloadsFor(PAGE_ENTRIES[key], PAGE_FONTS[key]) : ''
+  return tags ? html.replace('</head>', `  ${tags}\n  </head>`) : html
+}
+for (const [key, entry] of Object.entries(PAGE_ENTRIES)) {
+  if (!findChunk(entry)) console.warn(`No manifest entry for ${entry[0]}; ${key} pages ship without a preload.`)
+}
+
+writeFileSync(indexPath, htmlFor(''))
 writeFileSync(path.join(dist, '404.html'), html)
 
 for (const route of ROUTES) {
   const target = path.join(dist, `${route}.html`)
   mkdirSync(path.dirname(target), { recursive: true })
-  writeFileSync(target, html)
+  writeFileSync(target, htmlFor(route))
 }
 // If a route is also a folder (for example /consulting, which has public/consulting/ assets),
 // GitHub Pages may redirect /consulting to /consulting/. Give that folder an index.html too;
@@ -109,7 +151,7 @@ for (const route of ROUTES) {
 for (const route of ROUTES) {
   const folder = path.join(dist, route)
   if (existsSync(folder) && statSync(folder).isDirectory() && !existsSync(path.join(folder, 'index.html'))) {
-    writeFileSync(path.join(folder, 'index.html'), html)
+    writeFileSync(path.join(folder, 'index.html'), htmlFor(route))
   }
 }
 

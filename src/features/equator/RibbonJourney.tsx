@@ -187,6 +187,17 @@ export function RibbonJourney() {
       } else measure();
     });
     observer.observe(section);
+    // Fetch the WebGL renderer (three.js) a screen or so before the section
+    // arrives, so the download and parse don't stall scrolling at the boundary.
+    const prefetch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        prefetch.disconnect();
+        import("./ribbonRenderer").catch(() => {});
+      },
+      { rootMargin: "150% 0px" },
+    );
+    prefetch.observe(section);
     const resize = new ResizeObserver(scheduleMeasure);
     resize.observe(section);
     resize.observe(rail);
@@ -206,6 +217,7 @@ export function RibbonJourney() {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(measurement);
       observer.disconnect();
+      prefetch.disconnect();
       resize.disconnect();
       removeEventListener("scroll", scheduleMeasure);
       removeEventListener("resize", scheduleMeasure);
