@@ -132,20 +132,7 @@ export const PARTNERS = [
   { src: '/partners-wso.png', alt: 'Wall Street Oasis — club partner', role: 'Club partner' },
 ]
 
-export const CONSULTANTS = [
-  { name: 'Abram Freilich', role: 'Consultant' },
-  { name: 'Alex Cohen', role: 'Consultant' },
-  { name: 'Anthony Cavallario', role: 'Consultant' },
-  { name: 'Colin Park', role: 'Consultant' },
-  { name: 'Laith Kasim', role: 'Consultant' },
-  { name: 'Lena Sbaschnig', role: 'Consultant' },
-  { name: "Paige O'Neill", role: 'Consultant' },
-]
-
-export const LEADERS = [
-  { name: 'Alex Forstner', role: 'VP of Education, project manager', email: 'alexfors@umich.edu', linkedin: 'https://www.linkedin.com/in/alex-forstner/' },
-  { name: 'Solomon DeYoung', role: 'VP Outreach and Partnerships, project manager', email: 'sdeyoun@umich.edu', linkedin: 'https://www.linkedin.com/in/solomon-deyoung/' },
-]
+export { CONSULTANTS, LEADERS } from '../../lib/consultingTeam'
 
 export const CONTACT_MAILTO =
   'mailto:alexfors@umich.edu?subject=UBLDA%20Consulting%20inquiry'

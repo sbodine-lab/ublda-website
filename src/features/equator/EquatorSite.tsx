@@ -1,3 +1,4 @@
+import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Speakers, SpeakerGallery } from "./Speakers";
@@ -597,9 +598,24 @@ function TeamSection({ page = false }: { page?: boolean }) {
           </div>
         </>}
       </dialog>
+      <section id="consulting-team" className="eq-consulting-team" aria-labelledby="consulting-team-title">
+        <div>
+          <h2 id="consulting-team-title">Consulting</h2>
+          <p>Fall 2026 · Arc Thrift Stores</p>
+          <Link to="/consulting/work" className="eq-text-link">
+            Read the project story <ArrowUpRight size={20} aria-hidden="true" />
+          </Link>
+        </div>
+        <div>
+          <h3>Project managers</h3>
+          <ul>{LEADERS.map(({ name, program }) => <li key={name}>{name} <i>{program}</i></li>)}</ul>
+          <h3>Analysts</h3>
+          <ul>{CONSULTANTS.map(({ name, program }) => <li key={name}>{name} <i>{program}</i></li>)}</ul>
+        </div>
+      </section>
       {!page && (
         <Link to="/team" className="eq-text-link eq-team-link">
-          Meet the executive board
+          View the full team
           <ArrowUpRight size={20} />
         </Link>
       )}
@@ -743,8 +759,8 @@ function JoinPage() {
             </p>
             <p>
               {state === "closed"
-                ? "Fall 2026 consulting applications are closed."
-                : `Fall 2026 applications run ${APPLY_WINDOW_PROSE}. No consulting experience is required.`}
+                ? "Winter 2027 consulting recruitment is coming soon."
+                : `Fall 2026 applications run ${APPLY_WINDOW_PROSE}.`}
             </p>
             <Button to="/consulting">Explore UBLDA Consulting</Button>
             {state === "open" && (

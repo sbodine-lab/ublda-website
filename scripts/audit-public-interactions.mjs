@@ -11,6 +11,14 @@ await mkdir(output, { recursive: true });
 try {
   await page.goto(base + '/');
   await page.getByRole('button', { name: 'Pause animations', exact: true }).waitFor();
+  const splash = page.locator('.eq-logo-stage');
+  const mark = splash.locator('.eq-particle-static');
+  const canvas = splash.locator('canvas');
+  await page.locator('.eq-logo-stage[data-particles-ready="true"]').waitFor();
+  const start = await canvas.evaluate(el => el.toDataURL());
+  await page.waitForFunction(frame => document.querySelector('.eq-logo-stage canvas').toDataURL() !== frame, start, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('.eq-logo-stage canvas').style.opacity === '0', null, { timeout: 6000 });
+  check('Opening settles into the official logo', await mark.evaluate(el => getComputedStyle(el).opacity === '1'));
   await page.keyboard.press('Tab');
   check('Skip link is first in keyboard order', await page.locator('.eq-skip').evaluate(el => el === document.activeElement));
   await page.keyboard.press('Enter');
@@ -18,7 +26,6 @@ try {
   check('Skip link transfers focus to main', await page.evaluate(() => document.activeElement.id === 'main-content'));
   await page.getByRole('button', { name: 'Pause animations', exact: true }).click();
   await page.waitForTimeout(400);
-  const canvas = page.locator('.eq-logo-stage canvas');
   const still = await canvas.evaluate(el => el.toDataURL());
   await page.waitForTimeout(300);
   check('Pause stops canvas and CSS animation', still === await canvas.evaluate(el => el.toDataURL()) && await page.evaluate(() => document.getAnimations().every(a => a.playState !== 'running')));
@@ -27,6 +34,10 @@ try {
   await page.getByRole('button', { name: 'Resume animations', exact: true }).click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   check('Device reduced motion is respected', await page.getByRole('button', { name: 'Animations paused by device preference', exact: true }).isDisabled());
+
+  await page.reload();
+  await page.locator('.eq-logo-stage[data-particles-ready="true"]').waitFor();
+  check('Reduced motion skips the opening', await mark.evaluate(el => getComputedStyle(el).opacity === '1') && await canvas.evaluate(el => getComputedStyle(el).opacity === '0'));
 
   await page.goto(base + '/events');
   await page.getByRole('button', { name: 'Open menu', exact: true }).click();
@@ -49,13 +60,19 @@ try {
   check('Profile Escape restores its trigger', await person.evaluate(el => el === document.activeElement) && !(await dialog.isVisible()));
 
   await page.goto(base + '/#capabilities');
-  const program = page.getByRole('button', { name: 'Speaker conversations', exact: true });
+  const program = page.getByRole('button', { name: 'Apply for consulting', exact: true });
   await program.click();
-  check('Program accordion exposes its details', await program.getAttribute('aria-expanded') === 'true' && !(await page.locator('#program-0').evaluate(el => el.inert)));
-  await page.getByRole('button', { name: 'Our first consulting client', exact: true }).click();
-  check('Community card details remain inside their card', await page.locator('.eq-story-card.is-open').evaluate(el => { const card = el.getBoundingClientRect(); const text = el.querySelector('.eq-card-detail').getBoundingClientRect(); return text.bottom <= card.bottom + 1; }));
-  for (let i = 1; i < await page.locator('.eq-story-card').count(); i++) { await page.getByRole('button', { name: 'Next story', exact: true }).click(); await page.waitForTimeout(100); }
-  check('Carousel works without dragging', await page.getByRole('button', { name: 'Next story', exact: true }).isDisabled());
+  check('Program accordion exposes its details', await program.getAttribute('aria-expanded') === 'true' && await page.getByRole('link', { name: 'Check application dates' }).isVisible());
+  const next = page.getByRole('button', { name: 'Next speaker' });
+  const cards = page.locator('.guest-card');
+  for (let i = 1; i < await cards.count(); i++) {
+    await next.click();
+    await page.waitForFunction(index => document.querySelector('.guest-controls span').textContent.startsWith(String(index).padStart(2, '0')), i + 1, { timeout: 3000 });
+  }
+  check('Carousel reaches the last speaker without dragging', await cards.last().evaluate(el => el.getBoundingClientRect().right <= innerWidth));
+  await page.getByRole('button', { name: /Read about Lloyd Lewis/ }).click();
+  check('Arc speaker details open in a named dialog', await page.getByRole('dialog', { name: 'Lloyd Lewis' }).isVisible());
+  await page.keyboard.press('Escape');
 
   for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
