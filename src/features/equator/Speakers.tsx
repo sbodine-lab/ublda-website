@@ -40,19 +40,19 @@ const panel = [
 
 const speakers = [
   ...panel.map((person) => ({
-    ...person, photo: `/guests/${person.id}.jpg`, date: "Dec 3, 2026",
+    ...person, photo: `/guests/${person.id}.webp`, date: "Dec 3, 2026",
     event: person.id === "page" ? "Opening remarks" : "Panelist",
     topic: "Disability, Business & Opportunity",
   })),
   {
-    id: "lewis", name: "Lloyd Lewis", photo: "/guests/lewis.png",
+    id: "lewis", name: "Lloyd Lewis", photo: "/guests/lewis.webp",
     date: "Apr 16, 2026", event: "Fireside chat", topic: "Employment at Arc Thrift Stores",
     role: "CEO, Arc Thrift Stores",
     bio: "Lewis joined us from Colorado to talk about employing people with intellectual and developmental disabilities in retail. That fall, Arc Thrift became UBLDA’s first consulting client. Our student team studied Arc University, where employees take classes on practical skills such as budgeting.",
     url: "https://arcthrift.com/about",
   },
   {
-    id: "parker", name: "Andrew Parker", photo: "/guests/parker.png",
+    id: "parker", name: "Andrew Parker", photo: "/guests/parker.webp",
     date: "Mar 11, 2026", event: "Fireside chat", topic: "Building Nestidd",
     role: "Co-founder and CEO, Nestidd",
     bio: "Parker returned to Ross for our first fireside chat. After earning his BBA at Michigan and working in law and affordable housing, he co-founded Nestidd in 2017. He spoke about building a real estate company around the housing needs of people with intellectual and developmental disabilities.",
@@ -117,7 +117,7 @@ export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
           <button className="guest-card" key={speaker.id} aria-haspopup="dialog" aria-label={`Read about ${speaker.name}, ${speaker.role}`}
             onClick={() => { setPerson(speaker); dialog.current?.showModal(); }}>
             <span className="guest-date">{speaker.date}<b>{number(index+1)}</b></span>
-            <span className="guest-arch"><img src={speaker.photo} alt="" loading={preview ? "lazy" : "eager"} /></span>
+            <span className="guest-arch"><img src={speaker.photo} alt="" width="900" height="900" decoding="async" loading={preview || index > 2 ? "lazy" : "eager"} /></span>
             <strong>{speaker.name}</strong>
             <span className="guest-role">{speaker.role}<Plus aria-hidden="true" /></span>
           </button>
@@ -132,7 +132,7 @@ export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
       }}>
         <div>
           <button aria-label="Close profile" onClick={() => dialog.current?.close()}><X /></button>
-          <img src={person.photo} alt="" />
+          <img src={person.photo} alt="" loading="lazy" decoding="async" />
           <div>
             <p>{person.event} · {person.date}</p>
             <h2 id="guest-name">{person.name}</h2>
@@ -165,14 +165,14 @@ export function Speakers() {
         <h2>Fireside chats</h2>
         <div>
           <article id="lloyd-lewis">
-            <img src="/guests/lloyd_wide.png" width="1200" height="720" loading="lazy" alt="UBLDA students gathered at Ross for the Lloyd Lewis fireside chat" />
+            <img src="/guests/lloyd_wide.webp" width="1200" height="720" loading="lazy" decoding="async" alt="UBLDA students gathered at Ross for the Lloyd Lewis fireside chat" />
             <time dateTime="2026-04-16">April 16, 2026</time>
             <h3>Lloyd Lewis</h3>
             <p>Lewis joined students at Ross by video from Colorado to discuss jobs for people with intellectual and developmental disabilities. By fall, seven UBLDA analysts were working with Arc Thrift on its employee education program.</p>
             <Link to="/consulting/work">Our work with Arc Thrift <ArrowUpRight /></Link>
           </article>
           <article id="andrew-parker">
-            <img src="/guests/andrew_wide.png" width="1400" height="820" loading="lazy" alt="Andrew Parker’s fireside chat with students at Michigan Ross" />
+            <img src="/guests/andrew_wide.webp" width="1400" height="820" loading="lazy" decoding="async" alt="Andrew Parker’s fireside chat with students at Michigan Ross" />
             <time dateTime="2026-03-11">March 11, 2026</time>
             <h3>Andrew Parker</h3>
             <p>For our first fireside chat, Ross alum Andrew Parker came back to campus to talk about starting Nestidd and finding homes for people with intellectual and developmental disabilities.</p>

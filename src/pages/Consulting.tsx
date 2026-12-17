@@ -26,15 +26,26 @@ function Navigation() {
   return links.map(([label, path]) => <NavLink key={path} to={path} end>{label}</NavLink>)
 }
 
+// Phones held upright only show a narrow slice of each wide cover photo, so they
+// get a 3:4 crop instead of the full desktop photo (about a fifth of the bytes).
+const phonePortrait = '(max-width: 700px) and (orientation: portrait)'
+
 function CampusImage({ photo, cover = false }: { photo: string, cover?: boolean }) {
+  const priority = cover ? 'high' : 'low'
   if (photo === 'ross-courtyard') {
-    return <img className="uc-photo" src="/consulting/ross-courtyard.webp" alt="" fetchPriority="high" />
+    return <picture>
+      <source media={phonePortrait} srcSet="/consulting/ross-courtyard-mobile.webp" />
+      <img className="uc-photo" src="/consulting/ross-courtyard.webp" alt="" fetchPriority={priority} />
+    </picture>
   }
   const width = 3240
-  return <img className="uc-photo" alt="" fetchPriority={cover ? 'high' : 'low'}
-    src={`/consulting/${photo}-${width}.webp`}
-    srcSet={`/consulting/${photo}-1440.webp 1440w, /consulting/${photo}-${width}.webp ${width}w`}
-    sizes="max(100vw, 145vh)" />
+  return <picture>
+    <source media={phonePortrait} srcSet={`/consulting/${photo}-mobile.webp`} />
+    <img className="uc-photo" alt="" fetchPriority={priority}
+      src={`/consulting/${photo}-${width}.webp`}
+      srcSet={`/consulting/${photo}-1440.webp 1440w, /consulting/${photo}-${width}.webp ${width}w`}
+      sizes="max(100vw, 135vh)" />
+  </picture>
 }
 
 function Wordmark() {
@@ -81,8 +92,8 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <p>Arc sells donated goods to fund disability advocacy. Its stores also double as classrooms. Once a month, employees gather for lunch and an Arc University class on a skill like managing a budget or planning a bus trip.</p>
     </div>
     <figure className="uc-pair">
-      <img src="/consulting/arc-store-portrait.jpg" width="1444" height="960" loading="lazy" alt="An Arc employee holds up an ornate frame in a store aisle" />
-      <img src="/consulting/arc-class.jpg" width="1600" height="1135" loading="lazy" alt="An instructor leads a class on social media safety" />
+      <img src="/consulting/arc-store-1400.webp" srcSet="/consulting/arc-store-1400.webp 1400w, /consulting/arc-store-2400.webp 2400w" sizes="(max-width: 660px) 92vw, min(46vw, 713px)" width="2400" height="1800" loading="lazy" decoding="async" alt="A smiling Arc employee hangs bagged toys on a store display" />
+      <img src="/consulting/arc-class.jpg" width="1600" height="1135" loading="lazy" decoding="async" alt="An instructor leads a class on social media safety" />
       <figcaption>At work and in class at Arc. <span>Photos from <a href="https://arcthrift.com/working-with-a-purpose">Arc Thrift Stores</a></span></figcaption>
     </figure>
     <div className="uc-prose">
