@@ -81,9 +81,9 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <p>Arc sells donated goods to fund disability advocacy. Its stores also double as classrooms. Once a month, employees gather for lunch and an Arc University class on a skill like managing a budget or planning a bus trip.</p>
     </div>
     <figure className="uc-pair">
-      <img src="/consulting/arc-exterior.webp" width="2048" height="1588" loading="lazy" alt="Entrance to an Arc Thrift Store and donation center" />
-      <img src="/consulting/arc-interior.webp" width="2048" height="1536" loading="lazy" alt="Sweaters sorted by color along an aisle inside an Arc store" />
-      <figcaption>Arc Thrift Stores in Colorado. <span>Photos from 303 Magazine and Fresh Chalk</span></figcaption>
+      <img src="/consulting/arc-store-portrait.jpg" width="1444" height="960" loading="lazy" alt="An Arc employee holds up an ornate frame in a store aisle" />
+      <img src="/consulting/arc-class.jpg" width="1600" height="1135" loading="lazy" alt="An instructor leads a class on social media safety" />
+      <figcaption>At work and in class at Arc. <span>Photos from <a href="https://arcthrift.com/working-with-a-purpose">Arc Thrift Stores</a></span></figcaption>
     </figure>
     <div className="uc-prose">
       <p>Lewis wanted to know whether adults across the country could join online. The challenge was to cover the cost of teaching without losing the sense of belonging that comes from learning together.</p>
