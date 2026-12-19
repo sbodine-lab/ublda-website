@@ -78,7 +78,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
       <Title id="arc-title">Could Arc University bring its classes online?</Title>
-      <p>Arc Thrift Stores runs dozens of stores in Colorado and New Mexico. About 600 of its employees have intellectual and developmental disabilities.</p>
+      <p>Arc Thrift Stores teaches its employees with disabilities in monthly classes at work. UBLDA analysts are building the business case for opening those classes to adults across the country.</p>
     </div>
     <figure>
       <img className="uc-portrait" src="/consulting/lewis-3600.webp"
@@ -88,8 +88,8 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>Lloyd Lewis, president and CEO of Arc Thrift Stores. <span>Photo from Chicago Booth</span></figcaption>
     </figure>
     <div className="uc-prose">
-      <p>In July 2026, Lloyd Lewis shared those workforce figures with UBLDA and told us about a program called Arc University. That fall, Arc Thrift became our first consulting client.</p>
-      <p>Arc Thrift sells donated goods to fund disability advocacy. Its stores also double as classrooms. Once a month, employees gather for lunch and an Arc University class on a skill like managing a budget or planning a bus trip.</p>
+      <p>Once a month, employees at Arc Thrift Stores step away from the sales floor for lunch and a class. The lessons are practical: managing a budget, planning a bus trip, staying safe on social media. Arc calls the program Arc University, and it has run since 2012.</p>
+      <p>The classes grew out of the company’s workforce. Arc Thrift sells donated goods to fund disability advocacy and runs dozens of stores across Colorado and New Mexico. In July 2026, president and CEO Lloyd Lewis told UBLDA that about 600 of its employees have intellectual and developmental disabilities.</p>
     </div>
     <figure className="uc-pair">
       <img src="/consulting/arc-store-1400.webp" srcSet="/consulting/arc-store-1400.webp 1400w, /consulting/arc-store-2400.webp 2400w" sizes="(max-width: 660px) 92vw, min(46vw, 713px)" width="2400" height="1800" loading="lazy" decoding="async" alt="A smiling Arc Thrift employee hangs bagged toys on a store display" />
@@ -97,8 +97,8 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>At work and in class at Arc Thrift. <span>Photos from <a href="https://arcthrift.com/working-with-a-purpose">Arc Thrift Stores</a></span></figcaption>
     </figure>
     <div className="uc-prose">
-      <p>Lewis wanted to know whether adults across the country could join online. The challenge was to cover the cost of teaching without losing the sense of belonging that comes from learning together.</p>
-      <p>Our seven analysts studied who might enroll, who would pay and how much it would cost to teach live classes compared with recording lessons. The project concludes in December 2026.</p>
+      <p>Lewis wanted to know whether Arc University could reach adults beyond Arc’s own stores. Moving classes online could open them to learners in other states. It also raises harder questions. Who would enroll? Who would pay? And could an online class keep the sense of belonging that comes from learning together?</p>
+      <p>Seven UBLDA analysts took on those questions this fall. They are modeling the business case for expansion: how many adults might enroll, which partners and funders could cover the cost and how live online classes compare with recorded lessons on cost and experience. The project concludes in December 2026.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
