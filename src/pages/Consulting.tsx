@@ -13,7 +13,7 @@ const pages = {
   practice: ['About Us', 'We’re the consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross.', 'law-2'],
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
-  apply: ['Recruitment', recruitment, 'law-1'],
+  apply: [recruitment, '', 'law-1'],
   contact: ['Contact Us', 'Have a project in mind or a question about joining the team? Get in touch with our project managers.', 'diag'],
 }
 type Page = keyof typeof pages
@@ -121,7 +121,7 @@ function Overview() {
       <p>We help companies address barriers to accessibility and advise nonprofits that advance disability inclusion.</p>
       <h2>About Us</h2>
       <p>UBLDA Consulting is the student consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. {team} Together, we research a question for our client, compare possible solutions and present our recommendation at the end of the semester.</p>
-      <div className="uc-actions"><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/practice">How projects work</Link></div>
+      <div className="uc-actions"><Link to="/consulting/practice">How projects work</Link></div>
     </section>
     <Projects />
   </>
@@ -158,12 +158,9 @@ function Content({ page }: { page: Page }) {
   </section>
   if (page === 'work') return <Projects standalone />
   if (page === 'apply') return <section className="uc-body">
-    <h2>Winter 2027 Recruitment</h2>
-    <h3>Joining the team</h3>
-    <p>U-M undergraduates of any major or class year can apply. We’ll post application dates and the application link here when recruitment opens.</p>
-    <p>Want a reminder? Send our project managers a request for an email when applications open.</p>
+    <h2>Joining the team</h2>
+    <p>U-M undergraduates of any major or class year can apply. We’ll post dates here when applications open.</p>
     <a href="mailto:alexfors@umich.edu?subject=Winter%202027%20recruitment%20reminder&amp;body=Please%20email%20me%20when%20Winter%202027%20consulting%20applications%20open.">Request a reminder by email</a>
-    <a href={CONTACT_MAILTO}>Ask a Recruiting Question</a>
     <h3>The winter project</h3>
     <p>{client} {team} You’ll research the client’s question and present your findings with the team.</p>
     <Link to="/consulting/work">Explore Our Projects</Link>
@@ -222,7 +219,7 @@ export default function Consulting() {
         <CampusImage photo={photo} cover />
         <div className="uc-caption">
           <h1>{title}</h1>
-          {page ? <p>{subtitle}</p> : <><p>The student consulting team of UBLDA at Michigan Ross</p><div className="uc-actions"><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/apply">{subtitle}</Link></div></>}
+          {page ? subtitle && <p>{subtitle}</p> : <div className="uc-actions"><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/apply">{subtitle}</Link></div>}
         </div>
       </section>}
       <Content page={page} />
