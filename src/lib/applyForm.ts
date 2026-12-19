@@ -1,6 +1,5 @@
-/* Shared contract for the Fall 2026 consulting application form.
-   Used by src/pages/Apply.tsx (client) and api/apply.ts (server); the
-   Convex mutation in convex/applications.ts re-checks the same caps. */
+/* Dates for the Fall 2026 consulting application window, shared by the
+   Consulting pages, the announcement banner and api/join.ts. */
 
 export const APPLY_TERM_LABEL = 'Fall 2026'
 export const APPLY_OPENS_LABEL = 'Wednesday, September 2 at 12:00 PM ET'
