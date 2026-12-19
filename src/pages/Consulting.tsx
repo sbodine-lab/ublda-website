@@ -119,7 +119,7 @@ function Overview() {
   return <>
     <section className="uc-intro">
       <p>We work with businesses of every kind on accessibility and disability-related initiatives, and with nonprofits that support people with disabilities.</p>
-      <p>We’re the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization affiliated with Michigan Ross. On each project, we research a client’s decision, compare options and recommend a course of action.</p>
+      <p>We’re the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization affiliated with Michigan Ross. Each project ends with a recommendation the client can act on.</p>
       <div className="uc-actions"><Link to="/consulting/practice">How projects work</Link></div>
     </section>
     <Projects />
@@ -145,14 +145,14 @@ function Content({ page }: { page: Page }) {
   </section>
   if (page === 'practice') return <section className="uc-overview">
     <h2>What can we investigate?</h2>
-    <p>Where do customers encounter barriers at checkout? Which part of a hiring process makes it harder for applicants to participate? We study access across workplaces, products, services and programs for companies and nonprofits alike.</p>
+    <p>Projects can cover hiring, the workplace, customer experience, products, services or programs.</p>
     <p>We offer research and recommendations. We do not give legal advice or certify accessibility compliance.</p>
     <Link to="/consulting/work">See our work with Arc Thrift Stores</Link>
     <div className="uc-process">
       <h2>How a project works</h2>
-      <h3>Define the decision</h3><p>Tell us what you need to decide, which options you’re considering and what would make an option workable.</p>
-      <h3>Compare the options</h3><p>We weigh each option against your priorities. For Arc University, the question was how to cover teaching costs while preserving the experience of learning together.</p>
-      <h3>Present a recommendation</h3><p>At the end of the project, we explain what we recommend, why and what tradeoffs to expect.</p>
+      <h3>Define the question</h3><p>We start with the decision you face and what a good outcome looks like.</p>
+      <h3>Research the options</h3><p>We study each option against your goals.</p>
+      <h3>Recommend a path</h3><p>We share what we recommend and why.</p>
       <Link to="/consulting/contact">Propose a project</Link>
     </div>
   </section>
