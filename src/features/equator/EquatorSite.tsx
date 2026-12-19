@@ -23,16 +23,8 @@ import {
 } from "./BrandMotion";
 import {
   MEMBERSHIP_FORM_URL,
-  CONSULTING_FORM_URL,
   REMOVAL_FORM_URL,
 } from "../../lib/forms";
-import {
-  applyWindow,
-  APPLY_OPENS_AT_MS,
-  APPLY_DEADLINE_AT_MS,
-  APPLY_WINDOW_PROSE,
-} from "../../lib/applyForm";
-import { useClock } from "../../lib/useClock";
 import { board } from "./content";
 import { UpcomingEvents, PastEvents } from "./EventSections";
 import { EventPromo } from "./EventPromo";
@@ -63,21 +55,21 @@ const values = [
     title: "Advocacy",
     icon: "shared",
     a: "We learn from people who have challenged barriers to access. Justice Richard Bernstein told us about his work to make Michigan Stadium more accessible.",
-    b: "We bring those lessons back to campus. One place to start is asking who might be left out by the way a student club recruits or runs meetings.",
+    b: "On campus, we can ask who might be left out by the way a club recruits or runs meetings.",
   },
   {
     title: <>Career<br /> opportunities</>,
     icon: "learning",
     a: "Meet founders and employers at our talks. For hands-on experience, apply to work on a client project with UBLDA Consulting.",
-    b: "As we grow, we want to connect more students with employers offering internships and full-time jobs.",
+    b: "Our first consulting team studied how Arc Thrift Stores could offer classes online.",
   },
 ];
 const programs = [
   ["Join the club", "Sign up for event invitations and club updates. Membership is open to every U-M student.", "/join", "How to join"],
-  ["Attend an event", "Ask a guest speaker a question or stay afterward to meet other students. You can attend before you join.", "/events", "See events"],
+  ["Attend an event", "Come with a question for a speaker or stay after the talk to meet other students.", "/events", "See events"],
   ["Meet our speakers", "Read about the people behind our panels and fireside chats, including a Michigan Supreme Court justice and two CEOs.", "/speakers", "Read speaker profiles"],
   ["Help plan an event", "Have a topic or speaker in mind? Contact our student board to share an idea or help organize a talk.", "/team", "Meet the board"],
-  ["Apply for consulting", "Undergraduates in any major can apply to research a client’s business decision. Analyst roles require a separate application and interview.", "/consulting/apply", "Check application dates"],
+  ["Apply for consulting", "U-M undergraduates in any major can apply to work on a client project.", "/consulting/apply", "Recruitment details"],
   ["Propose a project", "If your company or nonprofit has a question a student team could research in one semester, tell us about it.", "/consulting/contact", "Contact the team"],
 ];
 
@@ -248,9 +240,8 @@ function Splash() {
         <LogoStage />
         <p className="eq-affiliation">
           Undergraduate Business Leaders for Diverse Abilities (UBLDA) is a
-          student club at Michigan Ross. We host panels and fireside chats
-          with employers and disability advocates. Our consulting team works
-          on projects for businesses and nonprofits.
+          student club at Michigan Ross. Join students from across U-M to talk
+          with employers and advocates about disability at work.
         </p>
       </div>
       <a
@@ -714,10 +705,6 @@ function EventsPage() {
   );
 }
 function JoinPage() {
-  const state = applyWindow(
-    useClock(APPLY_OPENS_AT_MS, APPLY_DEADLINE_AT_MS),
-    APPLY_DEADLINE_AT_MS,
-  );
   return (
     <>
       <Hero
@@ -729,7 +716,7 @@ function JoinPage() {
             UBLDA
           </>
         }
-        description="All U-M students can join. Consulting analysts apply separately."
+        description="All U-M students can join, with or without a disability."
       />
       <section className="eq-section eq-join" data-tone="cream">
         <h2 data-reveal>Ways to take part</h2>
@@ -739,11 +726,8 @@ function JoinPage() {
               General membership
             </h3>
             <p>
-              Meet students from across U-M and ask professionals about their
-              work in fields like finance, housing and healthcare.
-            </p>
-            <p>
-              You can join at any time. There’s no interview for general membership.
+              Sign up any time to get invitations to panels and fireside chats.
+              You can attend before you join. There’s no interview.
             </p>
             <Button to={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
           </article>
@@ -752,22 +736,11 @@ function JoinPage() {
               Student consulting
             </h3>
             <p>
-              Work with a team to research a client’s business question and
-              recommend a course of action. U-M undergraduates in any major
-              or class year can apply and interview for an analyst role.
+              U-M undergraduates in any major or class year can apply separately
+              for an analyst role. You’ll research a client’s question and
+              present a recommendation with your team.
             </p>
-            <p>
-              {state === "closed"
-                ? "Winter 2027 consulting recruitment is coming soon."
-                : `Fall 2026 applications run ${APPLY_WINDOW_PROSE}.`}
-            </p>
-            <Button to="/consulting">Explore UBLDA Consulting</Button>
-            {state === "open" && (
-              <a className="eq-text-link" href={CONSULTING_FORM_URL}>
-                Open the application
-                <ArrowUpRight size={18} />
-              </a>
-            )}
+            <Button to="/consulting/apply">Consulting recruitment</Button>
           </article>
         </div>
       </section>
@@ -783,8 +756,8 @@ function JoinPage() {
             "No. Students with and without disabilities are welcome.",
           ],
           [
-            "Is general membership the consulting application?",
-            "No. General membership connects you with the club and its events. UBLDA Consulting has a separate application and interview process.",
+            "Do I have to apply for consulting to join the club?",
+            "No. Only students seeking an analyst role need to apply and interview.",
           ],
           [
             "How can I request accessibility support?",
@@ -850,7 +823,7 @@ function Partnerships() {
     </section>
     <section className="eq-feature" data-tone="cream">
       <div><h2>Support an event</h2><p>Interested in sponsoring a panel or running an event together? Tell us about your organization, the students you hope to reach and what you have in mind.</p><Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership">Discuss a partnership</Button></div>
-      <div><h2>Work with students</h2><p>UBLDA Consulting researches one client question over a semester. Share the decision you’re facing and the options you’re considering.</p><Button to="/consulting/contact">Propose a project</Button></div>
+      <div><h2>Work with students</h2><p>UBLDA Consulting researches one client question over a semester. Tell us about a decision your organization needs to make.</p><Button to="/consulting/contact">Propose a project</Button></div>
     </section>
   </>;
 }
