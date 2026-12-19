@@ -289,3 +289,11 @@
 .uc-campus .uc-process h3 { font-size: 25px; line-height: 1.25; margin-top: 36px; }
 .uc-process p { font-size: 20px; line-height: 1.5; text-wrap: wrap; margin: 12px 0 24px; }
 .uc-campus .uc-body p, .uc-campus .uc-intro > p:last-of-type { line-height: 1.45; }
+
+/* UI audit, Dec 2026 */
+.uc-intro > p + p { margin: 28px auto 0; max-width: 720px; text-align: center; }
+.uc-body { margin-top: clamp(48px, 6vw, 80px); }
+.uc-body h3 { margin-bottom: 8px; }
+@media (max-width: 767px) {
+  .uc-intro > p:first-child { font-size: 24px; line-height: 1.35; }
+}

@@ -169,11 +169,6 @@
   transform: scaleX(1);
   transform-origin: left;
 }
-.eq-site[data-nav-visible="false"] .eq-header nav {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
 .eq-site[data-header-tone="teal"][data-nav-visible="true"] .eq-header {
   background: var(--eq-teal);
 }
