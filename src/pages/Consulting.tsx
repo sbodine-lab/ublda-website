@@ -5,7 +5,7 @@ import { CONSULTANTS, LEADERS } from '../lib/consultingTeam'
 import './consulting/Campus.css'
 
 const home = '/consulting'
-const recruitment = 'W’27 recruitment coming soon'
+const recruitment = 'Winter 2027 recruitment'
 const client = 'Our next client is a large company that owns several consumer brands.'
 const team = 'Each semester, we form one project team of about six student consultants and two project managers.'
 const pages = {
@@ -118,9 +118,10 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
 function Overview() {
   return <>
     <section className="uc-intro">
-      <p>We solve problems for companies working to improve accessibility and nonprofits that advance disability inclusion.</p>
+      <p>We help companies address barriers to accessibility and advise nonprofits that advance disability inclusion.</p>
       <h2>About Us</h2>
       <p>UBLDA Consulting is the student consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. {team} Together, we research a question for our client, compare possible solutions and present our recommendation at the end of the semester.</p>
+      <div className="uc-actions"><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/practice">How projects work</Link></div>
     </section>
     <Projects />
   </>
@@ -147,12 +148,21 @@ function Content({ page }: { page: Page }) {
     <h2>What We Do</h2>
     <p>We help companies remove barriers for employees and customers across their workplaces, products and services. We also advise nonprofits that expand opportunities for people with disabilities.</p>
     <Link to="/consulting/work">See our work with Arc Thrift Stores</Link>
+    <div className="uc-process">
+      <h2>How a semester works</h2>
+      <h3>Define the decision</h3><p>Tell us what needs to change. A retailer might ask where customers encounter barriers at checkout. A nonprofit might ask how to reach more people with a training program.</p>
+      <h3>Compare the options</h3><p>Our student team researches the question and compares the options against the client’s priorities. For Arc University, those included the cost of teaching and the experience of learning together.</p>
+      <h3>Present a recommendation</h3><p>At the end of the semester, the team presents its findings, the tradeoffs and a recommended course of action.</p>
+      <Link to="/consulting/contact">Propose a project</Link>
+    </div>
   </section>
   if (page === 'work') return <Projects standalone />
   if (page === 'apply') return <section className="uc-body">
     <h2>Winter 2027 Recruitment</h2>
     <h3>Joining the team</h3>
     <p>U-M undergraduates of any major or class year can apply. We’ll post application dates and the application link here when recruitment opens.</p>
+    <p>Want a reminder? Send our project managers a request for an email when applications open.</p>
+    <a href="mailto:alexfors@umich.edu?subject=Winter%202027%20recruitment%20reminder&amp;body=Please%20email%20me%20when%20Winter%202027%20consulting%20applications%20open.">Request a reminder by email</a>
     <a href={CONTACT_MAILTO}>Ask a Recruiting Question</a>
     <h3>The winter project</h3>
     <p>{client} {team} You’ll research the client’s question and present your findings with the team.</p>
@@ -162,14 +172,14 @@ function Content({ page }: { page: Page }) {
     <Link to="/join">Join UBLDA</Link>
   </section>
   return <section className="uc-body">
-    <h2>Project Managers</h2>
+    <h2>Propose a project</h2>
+    <p>Tell us about your organization, the decision you’re facing and what you’d like a student team to investigate over one semester.</p>
+    <a href={CONTACT_MAILTO}>Contact UBLDA Consulting</a>
+    <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
       <h3>{person.name} <i>{person.program}</i></h3><p>{person.role}</p>
       <a href={`mailto:${person.email}`}>{person.email}</a>
     </div>)}
-    <h3>Propose a project</h3>
-    <p>Tell us about your organization, the decision you’re facing and what you’d like a student team to investigate over one semester.</p>
-    <a href={CONTACT_MAILTO}>Contact UBLDA Consulting</a>
   </section>
 }
 
@@ -212,7 +222,7 @@ export default function Consulting() {
         <CampusImage photo={photo} cover />
         <div className="uc-caption">
           <h1>{title}</h1>
-          <p>{page ? subtitle : <Link to="/consulting/apply">{subtitle}</Link>}</p>
+          {page ? <p>{subtitle}</p> : <><p>The student consulting team of UBLDA at Michigan Ross</p><div className="uc-actions"><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/apply">{subtitle}</Link></div></>}
         </div>
       </section>}
       <Content page={page} />
