@@ -270,7 +270,7 @@ function Hero({
   artwork = true,
 }: {
   title: ReactNode;
-  description: string;
+  description?: string;
   label?: string;
   artwork?: boolean;
 }) {
@@ -278,9 +278,7 @@ function Hero({
     <section className={`eq-hero${artwork ? "" : " eq-hero--text"}`} id="intro" data-tone="teal" aria-label={label}>
       {artwork && <BrandParticles />}
       <h1>{title}</h1>
-      <p className="eq-hero-sub">
-        {description}
-      </p>
+      {description && <p className="eq-hero-sub">{description}</p>}
     </section>
   );
 }
@@ -707,7 +705,7 @@ function EventsPage() {
             UBLDA
           </>
         }
-        description="At our panels and fireside chats, students ask guests about running a business, hiring people with disabilities and starting a career. All U-M students are welcome."
+        description="All U-M students are welcome at our panels and fireside chats."
       />
       <UpcomingEvents />
       <PastEvents />
@@ -732,7 +730,7 @@ function JoinPage() {
             UBLDA
           </>
         }
-        description="All U-M students can join. Sign up for club emails to get event invitations. Consulting analysts apply separately."
+        description="All U-M students can join. Consulting analysts apply separately."
       />
       <section className="eq-section eq-join" data-tone="cream">
         <h2 data-reveal>Ways to take part</h2>
@@ -845,7 +843,7 @@ function Recap({ path }: { path: string }) {
 
 function Partnerships() {
   return <>
-    <Hero artwork={false} title="Partner with us" description="Share a decision you faced at work, help students attend a campus program or bring a business question to our consulting team." />
+    <Hero artwork={false} title="Partner with us" description="Speak at Ross, sponsor an event or propose a consulting project." />
     <section className="eq-feature" data-tone="cream">
       <img src="/guests/andrew_wide.webp" alt="Andrew Parker in conversation with U-M students at Ross" />
       <div><h2>Speak at Ross</h2><p>Students want to hear how you hire, design products or run a business. Tell us what you’d like to discuss and when you could join us in person or online.</p>
@@ -864,7 +862,7 @@ function Identity({ consulting = false }: { consulting?: boolean }) {
   return <article className={consulting ? "eq-identity practice" : "eq-identity"}>
     <img src={`/${file}-lockup.svg`} alt={name} />
     <h3>{consulting ? "Client work and recruiting" : "Club and campus events"}</h3>
-    <p>{consulting ? "Use Palatino on white with navy #001C43 and charcoal #191918. Lead with the client’s question. Credit photographs and confirm results with the client." : "Use EquatorNational or Arial. Set navy text on cream and use teal and gold as accents. Tell students what they can do and how to take part."}</p>
+    <p>{consulting ? "Palatino on white with navy #001C43 and charcoal #191918." : "EquatorNational or Arial. Navy on cream with teal and gold accents."}</p>
     <div>{["svg", "png"].map(ext => <a key={ext} href={`/${file}-lockup.${ext}`} download aria-label={`Download ${name} ${ext.toUpperCase()}`}>{ext.toUpperCase()} <ArrowDown size={16} aria-hidden="true" /></a>)}</div>
   </article>;
 }
@@ -881,7 +879,6 @@ function BrandPage() {
             brand
           </>
         }
-        description="Choose the club or Consulting logo to match the team behind your message. Both use the same symbol."
       />
       <section className="eq-section" data-tone="cream">
         <h2>Choose your logo</h2>
@@ -906,8 +903,7 @@ function BrandPage() {
           <div>
             <h2>Our mark.</h2>
             <p>
-              Use the official UBLDA logo with its proportions and colors
-              intact. Leave clear space around it. Include key details in text, describe images, caption videos and tell guests how to request accommodations.
+              Keep the original colors and proportions. Leave space around the mark.
             </p>
             <a className="eq-button" href="/logo-mark.svg" download>
               Download SVG
@@ -935,7 +931,6 @@ function LinksPage() {
             links
           </>
         }
-        description="Find club events, the membership form and information about UBLDA Consulting."
       />
       <section className="eq-section eq-quick-links" data-tone="cream">
         {[
@@ -1122,8 +1117,8 @@ export default function EquatorSite() {
         </section>
         <section className="eq-feature" data-tone="cream">
           <img loading="lazy" src="/guests/lloyd_wide.webp" alt="Students at Ross attending the Arc Thrift Stores fireside chat" />
-          <div><small>Inside UBLDA · Fall 2026</small><h2>From a fireside chat to a client project</h2>
-          <p>After students met Arc Thrift Stores CEO Lloyd Lewis, Alex Forstner and Solomon DeYoung led a team of seven analysts exploring how Arc could bring classes online.</p>
+          <div><h2>How Arc became our first client</h2>
+          <p>Lloyd Lewis spoke at Ross in April. That fall, Alex Forstner and Solomon DeYoung led seven analysts studying how Arc Thrift Stores could bring classes online.</p>
           <Button to="/events/arc-thrift">Read the story</Button><Button to="/partnerships">Partner with us</Button></div>
         </section>
         <UpcomingEvents preview />
