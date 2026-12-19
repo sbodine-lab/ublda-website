@@ -42,7 +42,7 @@ import "./mobile.css";
 import "./library.css";
 
 gsap.registerPlugin(ScrollTrigger);
-const mission = "We bring U-M students together to learn about disability in business, advocate for equal access at work and grow as leaders.";
+const mission = "We bring U-M students together to build community, advocate for equal access at work and explore careers where disability and business meet.";
 
 const values = [
   {
@@ -424,12 +424,12 @@ function Careers() {
       <dl>
         <div>
           <dt>Founders and operators</dt>
-          <dd>A founder decides what the business offers and who it serves.
-            Operations managers plan staffing, schedules and workplace accommodations.</dd>
+          <dd>A founder decides who the business is built to serve.
+            Operations managers plan staffing and respond to accommodation requests.</dd>
         </div>
         <div>
           <dt>Banking and investing</dt>
-          <dd>An investment banker could help finance the expansion. An investor might study local demand, staffing costs and customer experience before committing capital.</dd>
+          <dd>An investment banker could help finance the expansion. An investor might ask how many customers a company loses when its stores or website are hard to use, and what it would cost to fix.</dd>
         </div>
         <div>
           <dt>Design and accessibility</dt>
@@ -522,7 +522,7 @@ function TeamSection({ page = false }: { page?: boolean }) {
           <h1>
             Meet the people
             <br />
-            behind UBLDA.
+            behind UBLDA
           </h1>
         ) : (
           <h2 data-reveal>
@@ -632,8 +632,8 @@ function Footer() {
       </div>
       <div className="eq-footer-info">
         <p>
-          Undergraduate Business Leaders for Diverse Abilities is a student-run
-          organization at the Stephen M. Ross School of Business.
+          Undergraduate Business Leaders for Diverse Abilities is a student
+          organization affiliated with the Stephen M. Ross School of Business.
         </p>
         <a href="https://maps.google.com/?q=701+Tappan+Avenue+Ann+Arbor">
           Michigan Ross · University of Michigan
@@ -781,7 +781,7 @@ const stories: Record<string, {title: string; date: string; intro: string; body:
     title: "Who gets noticed?",
     date: "December 3, 2026",
     intro: "How much of a hiring decision comes down to unwritten rules? At our December panel, Michigan Ross professor Aparna Joshi asked students to think about how managers recognize talent.",
-    body: "After opening remarks from Professor Scott E. Page, Justice Richard Bernstein shared his experience advocating for access at Michigan Stadium. Filmmaker Zach Damon and Ross MBA student Rashi Wathore joined the discussion. Over dinner, students kept talking about internships and whether to disclose a disability at work. The U-M Office of Community, Culture and Belonging co-sponsored the evening.",
+    body: "After opening remarks from Professor Scott E. Page, Justice Richard Bernstein shared his experience advocating for access at Michigan Stadium. Filmmaker Zach Damon and Ross MBA student Rashi Wathore joined the discussion. Over dinner, students kept talking about internships and whether to disclose a disability at work. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the evening.",
   },
   "/events/arc-thrift": {
     title: "Learning at work",
@@ -806,7 +806,7 @@ function Recap({ path }: { path: string }) {
     <article className="eq-feature" data-tone="cream">
       {story.photo && <img src={`/guests/${story.photo}.webp`} alt={story.alt} />}
       <div><small>{story.date}</small><p>{story.body}</p>
-        <Button to={path === "/events/arc-thrift" ? "/consulting/work" : "/speakers"}>{path === "/events/arc-thrift" ? "Read the Arc project story" : "Meet the speakers"}</Button>
+        <Button to={path === "/events/arc-thrift" ? "/consulting/work" : "/speakers"}>{path === "/events/arc-thrift" ? "Read the Arc Thrift project story" : "Meet the speakers"}</Button>
         <Button to="/events">All events</Button>
       </div>
     </article>
@@ -1026,7 +1026,7 @@ export default function EquatorSite() {
         <section className="eq-feature" data-tone="cream">
           <img loading="lazy" src="/guests/lloyd_wide.webp" alt="Students at Ross attending the Arc Thrift Stores fireside chat" />
           <div><h2>From fireside chat to consulting client</h2>
-          <p>Lloyd Lewis, CEO of Arc Thrift Stores, spoke at Ross in April 2026. That fall, project managers Alex Forstner and Solomon DeYoung led seven analysts studying how Arc Thrift could bring its employee classes online.</p>
+          <p>Lloyd Lewis, CEO of Arc Thrift Stores, joined students at Ross by video in April 2026. That fall, project managers Alex Forstner and Solomon DeYoung led seven analysts studying how Arc Thrift could bring its employee classes online.</p>
           <Button to="/events/arc-thrift">Read the story</Button><Button to="/partnerships">Partner with us</Button></div>
         </section>
         <UpcomingEvents preview />
