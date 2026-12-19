@@ -31,7 +31,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   about: club(
     'About UBLDA',
-    'We bring U-M students together to learn about disability in business, advocate for equal access at work and grow as leaders.',
+    'We build a community of U-M students who advocate for disability inclusion in business, and we connect them with recruiting, career opportunities and hands-on consulting experience.',
   ),
   events: club(
     'Events | UBLDA',
@@ -68,7 +68,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   consulting: consulting(
     'UBLDA Consulting',
-    'The student-run consulting team of UBLDA, a student organization at Michigan Ross. We help companies and nonprofits find barriers to access and weigh options for removing them.',
+    'The student-run consulting team of UBLDA at Michigan Ross. We work with businesses on accessibility and disability-related initiatives, and with nonprofits that support people with disabilities.',
   ),
   'consulting/practice': consulting(
     'About Us | UBLDA Consulting',

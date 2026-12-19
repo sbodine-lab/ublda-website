@@ -78,7 +78,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
       <Title id="arc-title">Could Arc University bring its classes online?</Title>
-      <p>Arc Thrift Stores has 40 locations across Colorado, New Mexico and Texas. Of its more than 2,000 employees, about 600 have intellectual and developmental disabilities.</p>
+      <p>Arc Thrift Stores runs dozens of stores in Colorado and New Mexico. About 600 of its employees have intellectual and developmental disabilities.</p>
     </div>
     <figure>
       <img className="uc-portrait" src="/consulting/lewis-3600.webp"
@@ -98,7 +98,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
     </figure>
     <div className="uc-prose">
       <p>Lewis wanted to know whether adults across the country could join online. The challenge was to cover the cost of teaching without losing the sense of belonging that comes from learning together.</p>
-      <p>Our seven analysts studied who might enroll, who would pay and how much it would cost to teach live classes compared with recording lessons. The project took place during the Fall 2026 semester.</p>
+      <p>Our seven analysts studied who might enroll, who would pay and how much it would cost to teach live classes compared with recording lessons. The project concludes in December 2026.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
@@ -118,8 +118,8 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
 function Overview() {
   return <>
     <section className="uc-intro">
-      <p>We research questions about disability and access for companies and nonprofits, then compare options and recommend what to do.</p>
-      <p>We’re the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization at Michigan Ross. On each project, we research a client’s decision, compare options and recommend a course of action.</p>
+      <p>We work with businesses of every kind on accessibility and disability-related initiatives, and with nonprofits that support people with disabilities.</p>
+      <p>We’re the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization affiliated with Michigan Ross. On each project, we research a client’s decision, compare options and recommend a course of action.</p>
       <div className="uc-actions"><Link to="/consulting/practice">How projects work</Link></div>
     </section>
     <Projects />
