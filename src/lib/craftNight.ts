@@ -1,8 +1,6 @@
 export const CRAFT_NIGHT = {
   title: 'Board Craft Night',
-  description:
-    'Craft night at Sam and Andrew’s place with dinner, drinks, and group pics while we build the board we use for both Festifall and BBA Meet the Clubs. Drop in and leave whenever.',
-  location: 'Z West, 4th floor, Room 408',
+  description: 'Build the board we use for both Festifall and BBA Meet the Clubs.',
 } as const
 
 export type CraftNightOption = {
