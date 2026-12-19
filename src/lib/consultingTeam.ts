@@ -10,5 +10,5 @@ export const CONSULTANTS = [
 
 export const LEADERS = [
   { name: 'Alex Forstner', program: 'BBA ’29', role: 'VP of Education, project manager', email: 'alexfors@umich.edu', linkedin: 'https://www.linkedin.com/in/alex-forstner/' },
-  { name: 'Solomon DeYoung', program: 'BBA ’29', role: 'VP Outreach and Partnerships, project manager', email: 'sdeyoun@umich.edu', linkedin: 'https://www.linkedin.com/in/solomon-deyoung/' },
+  { name: 'Solomon DeYoung', program: 'BBA ’29', role: 'VP of Outreach & Partnerships, project manager', email: 'sdeyoun@umich.edu', linkedin: 'https://www.linkedin.com/in/solomon-deyoung/' },
 ]

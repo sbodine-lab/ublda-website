@@ -118,7 +118,7 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
 function Overview() {
   return <>
     <section className="uc-intro">
-      <p>We help companies and nonprofits find the barriers that disabled employees, customers and communities face, and weigh options for removing them.</p>
+      <p>We research questions about disability and access for companies and nonprofits, then compare options and recommend what to do.</p>
       <p>We’re the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization at Michigan Ross. On each project, we research a client’s decision, compare options and recommend a course of action.</p>
       <div className="uc-actions"><Link to="/consulting/practice">How projects work</Link></div>
     </section>
@@ -145,7 +145,8 @@ function Content({ page }: { page: Page }) {
   </section>
   if (page === 'practice') return <section className="uc-overview">
     <h2>What can we investigate?</h2>
-    <p>Where do customers encounter barriers at checkout? Which part of a hiring process makes it harder for applicants to participate? We study access across workplaces, products, services and programs for companies and nonprofits alike. We’re a student team: we offer research and recommendations, not legal advice or accessibility compliance certification.</p>
+    <p>Where do customers encounter barriers at checkout? Which part of a hiring process makes it harder for applicants to participate? We study access across workplaces, products, services and programs for companies and nonprofits alike.</p>
+    <p>We offer research and recommendations. We do not give legal advice or certify accessibility compliance.</p>
     <Link to="/consulting/work">See our work with Arc Thrift Stores</Link>
     <div className="uc-process">
       <h2>How a project works</h2>
@@ -187,7 +188,7 @@ function Footer() {
       <div><Link to="/join">Join UBLDA</Link><a href={CONTACT_MAILTO}>Email us</a>
         <a href="/consulting/photos.txt">Photo credits</a></div>
     </div>
-    <div><span>A student organization at Michigan Ross · Ann Arbor, MI</span><span>© {new Date().getFullYear()} UBLDA Consulting</span></div>
+    <div><span>A student organization affiliated with Michigan Ross · Ann Arbor, MI</span><span>© {new Date().getFullYear()} UBLDA Consulting</span></div>
   </footer>
 }
 
