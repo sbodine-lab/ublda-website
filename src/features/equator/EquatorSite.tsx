@@ -42,32 +42,32 @@ import "./mobile.css";
 import "./library.css";
 
 gsap.registerPlugin(ScrollTrigger);
-const mission = "We bring U-M students together to advocate for equal access at work and create career opportunities at the intersection of disability and business.";
+const mission = "We bring U-M students together to learn about disability in business, advocate for equal access at work and grow as leaders.";
 
 const values = [
   {
     title: "Community",
     icon: "inclusion",
     a: "Our events give you a place to talk with other students about disability in class, during recruiting and on the job.",
-    b: "At our December panel, students stayed for dinner to talk about internships and the choice to share a disability with an employer.",
+    b: "At our December panel, students stayed for dinner to talk about internships and whether to disclose a disability to an employer.",
   },
   {
     title: "Advocacy",
     icon: "shared",
     a: "We learn from people who have challenged barriers to access. Justice Richard Bernstein told us about his work to make Michigan Stadium more accessible.",
-    b: "On campus, we can ask who might be left out by the way a club recruits or runs meetings.",
+    b: "On campus, we ask who gets left out when a club recruits new members or runs meetings.",
   },
   {
     title: <>Career<br /> opportunities</>,
     icon: "learning",
     a: "Meet founders and employers at our talks. For hands-on experience, apply to work on a client project with UBLDA Consulting.",
-    b: "Our first consulting team studied how Arc Thrift Stores could offer classes online.",
+    b: "In Fall 2026, our consulting team studied how Arc Thrift Stores could bring its employee classes online.",
   },
 ];
 const programs = [
   ["Join the club", "Sign up for event invitations and club updates. Membership is open to every U-M student.", "/join", "How to join"],
   ["Attend an event", "Come with a question for a speaker or stay after the talk to meet other students.", "/events", "See events"],
-  ["Meet our speakers", "Read about the people behind our panels and fireside chats, including a Michigan Supreme Court justice and two CEOs.", "/speakers", "Read speaker profiles"],
+  ["Meet our speakers", "Read about the founders, executives, scholars and advocates who have joined our panels and fireside chats.", "/speakers", "Read speaker profiles"],
   ["Help plan an event", "Have a topic or speaker in mind? Contact our student board to share an idea or help organize a talk.", "/team", "Meet the board"],
   ["Apply for consulting", "U-M undergraduates in any major can apply to work on a client project.", "/consulting/apply", "Recruitment details"],
   ["Propose a project", "If your company or nonprofit has a question a student team could research in one semester, tell us about it.", "/consulting/contact", "Contact the team"],
@@ -240,8 +240,8 @@ function Splash() {
         <LogoStage />
         <p className="eq-affiliation">
           Undergraduate Business Leaders for Diverse Abilities (UBLDA) is a
-          student club at Michigan Ross. Join students from across U-M to talk
-          with employers and advocates about disability at work.
+          student club at Michigan Ross. Join students from across U-M to explore
+          disability, business and leadership with employers and advocates.
         </p>
       </div>
       <a
@@ -419,26 +419,26 @@ function Careers() {
     <section className="eq-careers" id="careers" data-tone="cream" aria-labelledby="careers-title">
       <h2 id="careers-title" data-reveal>Where disability and business meet</h2>
       <p>
-        Consider a behavioral health provider opening a clinic. It takes people in several different careers to get the doors open.
+        Picture a growing company opening a new location. Making it work for every customer and employee takes people in many different careers.
       </p>
       <dl>
         <div>
           <dt>Founders and operators</dt>
-          <dd>A founder might start a practice offering applied behavior analysis (ABA).
-            Operations managers decide where to open and how many staff to hire.</dd>
+          <dd>A founder decides what the business offers and who it serves.
+            Operations managers plan staffing, schedules and workplace accommodations.</dd>
         </div>
         <div>
           <dt>Banking and investing</dt>
-          <dd>An investment banker who works with behavioral health companies could help finance the clinic. A healthcare private equity investor might study local demand, staffing costs and quality of care before investing.</dd>
+          <dd>An investment banker could help finance the expansion. An investor might study local demand, staffing costs and customer experience before committing capital.</dd>
         </div>
         <div>
           <dt>Design and accessibility</dt>
-          <dd>A product designer might test the booking system with people who use screen readers.
-            A head of accessibility could set standards for every clinic, from online forms to reception desks.</dd>
+          <dd>A product designer might test the website with people who use screen readers.
+            A head of accessibility could set standards for every location, from online forms to front counters.</dd>
         </div>
       </dl>
       <p>
-        Curious about other fields? Our speakers have shared how they got into housing, retail and disability law.
+        Curious about other fields? Our speakers have shared their paths in housing, retail, law, film and research.
       </p>
       <Link className="eq-text-link" to="/speakers">Meet our speakers <ArrowUpRight size={22} /></Link>
     </section>
@@ -458,7 +458,7 @@ function Programs() {
       </h2>
       <p className="eq-intro" data-reveal>
         Students can join, attend a talk or apply to the consulting team.
-        Companies and nonprofits can propose a project.
+        Organizations can propose a project or partner on an event.
       </p>
       <div className="eq-program-grid">
         {programs.map(([title, text, url, label], i) => (
@@ -632,8 +632,8 @@ function Footer() {
       </div>
       <div className="eq-footer-info">
         <p>
-          Undergraduate Business Leaders for Diverse Abilities is a student
-          organization affiliated with the Stephen M. Ross School of Business.
+          Undergraduate Business Leaders for Diverse Abilities is a student-run
+          organization at the Stephen M. Ross School of Business.
         </p>
         <a href="https://maps.google.com/?q=701+Tappan+Avenue+Ann+Arbor">
           Michigan Ross · University of Michigan
@@ -695,7 +695,7 @@ function EventsPage() {
             UBLDA
           </>
         }
-        description="All U-M students are welcome at our panels and fireside chats."
+        description="All U-M students are welcome at our events."
       />
       <UpcomingEvents />
       <PastEvents />
@@ -726,8 +726,8 @@ function JoinPage() {
               General membership
             </h3>
             <p>
-              Sign up any time to get invitations to panels and fireside chats.
-              You can attend before you join. There’s no interview.
+              Sign up any time for event invitations and club updates.
+              You can attend an event before you join, and there’s no interview.
             </p>
             <Button to={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
           </article>
@@ -781,13 +781,13 @@ const stories: Record<string, {title: string; date: string; intro: string; body:
     title: "Who gets noticed?",
     date: "December 3, 2026",
     intro: "How much of a hiring decision comes down to unwritten rules? At our December panel, Michigan Ross professor Aparna Joshi asked students to think about how managers recognize talent.",
-    body: "After opening remarks from Professor Scott E. Page, Justice Richard Bernstein shared his experience advocating for access at Michigan Stadium. Filmmaker Zach Damon and Ross MBA student Rashi Wathore joined the discussion. Over dinner, students kept talking about internships and the choice to disclose a disability at work. The U-M Office of Community, Culture and Belonging co-sponsored the evening.",
+    body: "After opening remarks from Professor Scott E. Page, Justice Richard Bernstein shared his experience advocating for access at Michigan Stadium. Filmmaker Zach Damon and Ross MBA student Rashi Wathore joined the discussion. Over dinner, students kept talking about internships and whether to disclose a disability at work. The U-M Office of Community, Culture and Belonging co-sponsored the evening.",
   },
   "/events/arc-thrift": {
     title: "Learning at work",
     date: "April 16, 2026",
     intro: "Students gathered at Ross to hear Lloyd Lewis, CEO of Arc Thrift Stores, talk about employing people with intellectual and developmental disabilities in retail.",
-    body: "Lewis joined us from Colorado. That fall, Arc became our first consulting client. Seven student analysts explored whether Arc University could offer its classes online while keeping the sense of community employees found in stores.",
+    body: "Lewis joined us from Colorado. That fall, Arc Thrift Stores became our first consulting client. Seven student analysts explored whether Arc University could offer its classes online while keeping the sense of community employees found in stores.",
     photo: "lloyd_wide", alt: "Students at Ross watching Lloyd Lewis speak remotely",
   },
   "/events/nestidd": {
@@ -815,15 +815,15 @@ function Recap({ path }: { path: string }) {
 
 function Partnerships() {
   return <>
-    <Hero artwork={false} title="Partner with us" description="Speak at Ross, sponsor an event or propose a consulting project." />
+    <Hero artwork={false} title="Partner with us" description="Speak at an event, sponsor a program or propose a consulting project." />
     <section className="eq-feature" data-tone="cream">
       <img src="/guests/andrew_wide.webp" alt="Andrew Parker in conversation with U-M students at Ross" />
-      <div><h2>Speak at Ross</h2><p>Students want to hear how you hire, design products or run a business. Tell us what you’d like to discuss and when you could join us in person or online.</p>
+      <div><h2>Speak with students</h2><p>Students want to hear how you hire, design products or run a business. Tell us what you’d like to discuss and when you could join us in person or online.</p>
       <Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea">Suggest a speaker</Button></div>
     </section>
     <section className="eq-feature" data-tone="cream">
       <div><h2>Support an event</h2><p>Interested in sponsoring a panel or running an event together? Tell us about your organization, the students you hope to reach and what you have in mind.</p><Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership">Discuss a partnership</Button></div>
-      <div><h2>Work with students</h2><p>UBLDA Consulting researches one client question over a semester. Tell us about a decision your organization needs to make.</p><Button to="/consulting/contact">Propose a project</Button></div>
+      <div><h2>Work with students</h2><p>UBLDA Consulting student teams research a client’s question over a semester. Tell us about a decision your organization is facing.</p><Button to="/consulting/contact">Propose a project</Button></div>
     </section>
   </>;
 }
@@ -1025,8 +1025,8 @@ export default function EquatorSite() {
         </section>
         <section className="eq-feature" data-tone="cream">
           <img loading="lazy" src="/guests/lloyd_wide.webp" alt="Students at Ross attending the Arc Thrift Stores fireside chat" />
-          <div><h2>How Arc became our first client</h2>
-          <p>Lloyd Lewis spoke at Ross in April. That fall, Alex Forstner and Solomon DeYoung led seven analysts studying how Arc Thrift Stores could bring classes online.</p>
+          <div><h2>From fireside chat to consulting client</h2>
+          <p>Lloyd Lewis, CEO of Arc Thrift Stores, spoke at Ross in April 2026. That fall, project managers Alex Forstner and Solomon DeYoung led seven analysts studying how Arc Thrift could bring its employee classes online.</p>
           <Button to="/events/arc-thrift">Read the story</Button><Button to="/partnerships">Partner with us</Button></div>
         </section>
         <UpcomingEvents preview />

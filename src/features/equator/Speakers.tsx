@@ -15,7 +15,7 @@ const panel = [
   {
     id: "bernstein", name: "Richard H. Bernstein",
     role: "Justice, Michigan Supreme Court",
-    bio: "Bernstein was elected as the Michigan Supreme Court’s first blind justice in 2014. He brought advocacy close to home for Michigan students, recalling his work on access at the Big House and his case involving Delta Air Lines.",
+    bio: "Bernstein was elected to the Michigan Supreme Court in 2014 as its first blind justice. He spoke about his advocacy for access at Michigan Stadium and his case involving Delta Air Lines.",
     url: "https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0442-p0448.pdf#page=2",
   },
   {
@@ -27,13 +27,13 @@ const panel = [
   {
     id: "damon", name: "Zach Damon",
     role: "Filmmaker and disability rights advocate",
-    bio: "Damon directed Resilience Revealed, a documentary about Ann Arbor’s disability rights movement. His work tells the stories of local advocates who changed the city students live in today. He also helped bring this panel together by connecting UBLDA with Justice Bernstein.",
+    bio: "Damon directed Resilience Revealed, a documentary about Ann Arbor’s disability rights movement. The film tells the stories of local advocates who changed the city. Damon also helped bring the panel together by connecting UBLDA with Justice Bernstein.",
     url: "https://filmfreeway.com/ResilienceRevealed",
   },
   {
     id: "wathore", name: "Rashi Wathore",
     role: "MBA student, Michigan Ross · BLDA",
-    bio: "Wathore worked in audit and technology consulting at PwC before coming to Ross for her MBA. As a member of Business Leaders for Diverse Abilities, she brought an MBA student’s perspective to the panel on internships and disability at work.",
+    bio: "Wathore worked in audit and technology consulting before coming to Ross for her MBA. As a member of Business Leaders for Diverse Abilities, she brought an MBA student’s perspective on internships and disability at work.",
     url: "https://michiganross.umich.edu/ambassadors/rashi-wathore",
   },
 ];
@@ -157,7 +157,7 @@ export function Speakers() {
           <time dateTime="2026-12-03">December 3, 2026</time>
           <div>
             <p>How do you decide whether to disclose a disability at work? After Professor Scott Page’s opening remarks, students put questions about hiring and workplace expectations to Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore.</p>
-            <p>Students stayed for dinner and an open discussion about changes they could make in their own organizations. The Ross Office of Community, Culture, and Belonging co-sponsored the evening.</p>
+            <p>Students stayed for dinner and an open discussion about changes they could make in their own organizations. The U-M Office of Community, Culture and Belonging co-sponsored the evening.</p>
           </div>
         </div>
       </section>
