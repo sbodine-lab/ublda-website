@@ -780,13 +780,14 @@ const stories: Record<string, {title: string; date: string; intro: string; body:
     date: "December 3, 2026",
     intro: "How much of a hiring decision comes down to unwritten rules? At our December panel, Michigan Ross professor Aparna Joshi asked students to think about how managers recognize talent.",
     body: "After opening remarks from Professor Scott E. Page, Justice Richard Bernstein shared his experience advocating for access at Michigan Stadium. Filmmaker Zach Damon and Ross MBA student Rashi Wathore joined the discussion. Over dinner, students kept talking about internships and whether to disclose a disability at work. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the evening.",
+    photo: "panel_room", alt: "Students listening to the December panel in a Michigan Ross classroom",
   },
   "/events/arc-thrift": {
     title: "Learning at work",
     date: "April 16, 2026",
     intro: "Students gathered at Ross to hear Lloyd Lewis, CEO of Arc Thrift Stores, talk about employing people with intellectual and developmental disabilities in retail.",
     body: "Lewis joined us by video from Colorado. That fall, UBLDA Consulting began an engagement with Arc Thrift on the future of Arc University.",
-    photo: "lloyd_wide", alt: "Students at Ross watching Lloyd Lewis speak remotely",
+    photo: "lloyd_wide", alt: "UBLDA students together after the Lloyd Lewis fireside chat",
   },
   "/events/nestidd": {
     title: "Building Nestidd",
@@ -814,7 +815,7 @@ function Partnerships() {
   return <>
     <Hero artwork={false} title="Partner with us" description="Speak at an event, sponsor a program or propose a consulting project." />
     <section className="eq-feature" data-tone="cream">
-      <img src="/guests/lloyd_wide.webp" alt="UBLDA members together after an event at Michigan Ross" />
+      <img src="/guests/panel_group.webp" alt="Panelists and UBLDA students together after the December 2026 panel" />
       <div><h2>Speak with students</h2><p>Share how you hire, build products or lead a business. Join us in person or online.</p>
       <Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea">Suggest a speaker</Button></div>
     </section>
