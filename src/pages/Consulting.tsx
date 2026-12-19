@@ -156,7 +156,7 @@ function Content({ page }: { page: Page }) {
     <p>{client} {team}</p>
     <Link to="/consulting/work">See our projects</Link>
     <h3>Getting involved with UBLDA</h3>
-    <p>Membership in the club and its events is open to all U-M students.</p>
+    <p>The club and its events are open to all U-M students.</p>
     <Link to="/join">Join UBLDA</Link>
   </section>
   return <section className="uc-body">
