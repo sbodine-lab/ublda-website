@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMotionPaused } from "./motionPreference";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Plus, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import "./speakers.css";
 
@@ -116,10 +116,10 @@ export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
         {speakers.map((speaker, index) => (
           <button className="guest-card" key={speaker.id} aria-haspopup="dialog" aria-label={`Read about ${speaker.name}, ${speaker.role}`}
             onClick={() => { setPerson(speaker); dialog.current?.showModal(); }}>
-            <span className="guest-date">{speaker.date}<b>{number(index+1)}</b></span>
-            <span className="guest-arch"><img src={speaker.photo} alt="" width="900" height="900" decoding="async" loading={preview || index > 2 ? "lazy" : "eager"} /></span>
+            <span className="guest-photo"><img src={speaker.photo} alt="" width="900" height="1125" decoding="async" loading={preview || index > 2 ? "lazy" : "eager"} /></span>
+            <span className="guest-date">{speaker.date}</span>
             <strong>{speaker.name}</strong>
-            <span className="guest-role">{speaker.role}<Plus aria-hidden="true" /></span>
+            <span className="guest-role">{speaker.role}</span>
           </button>
         ))}
       </div>
@@ -165,14 +165,12 @@ export function Speakers() {
         <h2>Fireside chats</h2>
         <div>
           <article id="lloyd-lewis">
-            <img src="/guests/lloyd_wide.webp" width="1200" height="720" loading="lazy" decoding="async" alt="UBLDA students gathered at Ross for the Lloyd Lewis fireside chat" />
             <time dateTime="2026-04-16">April 16, 2026</time>
             <h3>Lloyd Lewis</h3>
             <p>Lewis joined students at Ross by video from Colorado to discuss jobs for people with intellectual and developmental disabilities. By fall, seven UBLDA analysts were working with Arc Thrift on its employee education program.</p>
             <Link to="/consulting/work">Our work with Arc Thrift <ArrowUpRight /></Link>
           </article>
           <article id="andrew-parker">
-            <img src="/guests/andrew_wide.webp" width="1400" height="820" loading="lazy" decoding="async" alt="Andrew Parker’s fireside chat with students at Michigan Ross" />
             <time dateTime="2026-03-11">March 11, 2026</time>
             <h3>Andrew Parker</h3>
             <p>For our first fireside chat, Ross alum Andrew Parker came back to campus to talk about starting Nestidd and finding homes for people with intellectual and developmental disabilities.</p>

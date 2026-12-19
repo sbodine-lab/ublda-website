@@ -88,7 +88,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>Lloyd Lewis, president and CEO of Arc Thrift Stores. <span>Photo from Chicago Booth</span></figcaption>
     </figure>
     <div className="uc-prose">
-      <p>Once a month, employees at Arc Thrift Stores step away from the sales floor for lunch and a class. The lessons are practical: managing a budget, planning a bus trip, staying safe on social media. Arc calls the program Arc University, and it has run since 2012.</p>
+      <p>Once a month, employees at Arc Thrift Stores step away from the sales floor for lunch and a class. Topics range from finance and transportation to photography, sign language and social media safety. Arc calls the program Arc University, and it has run since 2012.</p>
       <p>The classes grew out of the company’s workforce. Arc Thrift sells donated goods to fund disability advocacy and runs dozens of stores across Colorado and New Mexico. In July 2026, president and CEO Lloyd Lewis told UBLDA that about 600 of its employees have intellectual and developmental disabilities.</p>
     </div>
     <figure className="uc-pair">
