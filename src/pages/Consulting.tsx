@@ -6,15 +6,15 @@ import './consulting/Campus.css'
 
 const home = '/consulting'
 const recruitment = 'Winter 2027 recruitment'
-const client = 'We’re preparing our Winter 2027 project with a new client.'
-const team = 'Each project team pairs student analysts with student project managers.'
+const client = 'Our next engagement begins in Winter 2027.'
+const team = 'Student analysts work under the guidance of student project managers.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
-  practice: ['About Us', 'UBLDA Consulting is the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization at Michigan Ross.', 'law-2'],
+  practice: ['About Us', 'The student consulting practice of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross.', 'law-2'],
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: [recruitment, '', 'law-1'],
-  contact: ['Contact Us', 'Contact our project managers about a project or analyst recruitment.', 'diag'],
+  contact: ['Contact Us', 'Reach our project managers about an engagement or recruitment.', 'diag'],
 }
 type Page = keyof typeof pages
 const links = [
@@ -78,7 +78,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
       <Title id="arc-title">Could Arc University bring its classes online?</Title>
-      <p>Arc Thrift Stores teaches its employees with disabilities in monthly classes at work. UBLDA analysts are building the business case for opening those classes to adults across the country.</p>
+      <p>For more than a decade, Arc Thrift Stores has offered classes to its employees at work. UBLDA is studying whether the program could reach learners nationwide.</p>
     </div>
     <figure>
       <img className="uc-portrait" src="/consulting/lewis-3600.webp"
@@ -88,8 +88,8 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>Lloyd Lewis, president and CEO of Arc Thrift Stores. <span>Photo from Chicago Booth</span></figcaption>
     </figure>
     <div className="uc-prose">
-      <p>Once a month, employees at Arc Thrift Stores step away from the sales floor for lunch and a class. Topics range from finance and transportation to photography, sign language and social media safety. Arc calls the program Arc University, and it has run since 2012.</p>
-      <p>The classes grew out of the company’s workforce. Arc Thrift sells donated goods to fund disability advocacy and runs dozens of stores across Colorado and New Mexico. In July 2026, president and CEO Lloyd Lewis told UBLDA that about 600 of its employees have intellectual and developmental disabilities.</p>
+      <p>Arc Thrift Stores sells donated goods to fund disability advocacy and operates dozens of stores in Colorado and New Mexico. About 600 of its employees have intellectual and developmental disabilities, according to president and CEO Lloyd Lewis.</p>
+      <p>Since 2012, many of those employees have attended Arc University, a monthly program of classes held at work. Topics range from finance and transportation to photography and sign language.</p>
     </div>
     <figure className="uc-pair">
       <img src="/consulting/arc-store-1400.webp" srcSet="/consulting/arc-store-1400.webp 1400w, /consulting/arc-store-2400.webp 2400w" sizes="(max-width: 660px) 92vw, min(46vw, 713px)" width="2400" height="1800" loading="lazy" decoding="async" alt="A smiling Arc Thrift employee hangs bagged toys on a store display" />
@@ -97,8 +97,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>At work and in class at Arc Thrift. <span>Photos from <a href="https://arcthrift.com/working-with-a-purpose">Arc Thrift Stores</a></span></figcaption>
     </figure>
     <div className="uc-prose">
-      <p>Lewis wanted to know whether Arc University could reach adults beyond Arc’s own stores. Moving classes online could open them to learners in other states. It also raises harder questions. Who would enroll? Who would pay? And could an online class keep the sense of belonging that comes from learning together?</p>
-      <p>Seven UBLDA analysts took on those questions this fall. They are modeling the business case for expansion: how many adults might enroll, which partners and funders could cover the cost and how live online classes compare with recorded lessons on cost and experience. The project concludes in December 2026.</p>
+      <p>Lewis asked whether the program could extend beyond Arc’s own stores. This fall, a team of UBLDA analysts is evaluating the business case for offering it online. The engagement concludes in December 2026.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
@@ -118,9 +117,9 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
 function Overview() {
   return <>
     <section className="uc-intro">
-      <p>We work with businesses of every kind on accessibility and disability-related initiatives, and with nonprofits that support people with disabilities.</p>
-      <p>We’re the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization affiliated with Michigan Ross. Each project ends with a recommendation the client can act on.</p>
-      <div className="uc-actions"><Link to="/consulting/practice">How projects work</Link></div>
+      <p>We advise businesses on accessibility and disability inclusion, and we partner with nonprofits that serve people with disabilities.</p>
+      <p>UBLDA Consulting is the student consulting practice of Undergraduate Business Leaders for Diverse Abilities, a student organization affiliated with Michigan Ross.</p>
+      <div className="uc-actions"><Link to="/consulting/practice">How we work</Link></div>
     </section>
     <Projects />
   </>
@@ -144,33 +143,33 @@ function Content({ page }: { page: Page }) {
     <Link to="/consulting/apply">Winter 2027 recruitment</Link>
   </section>
   if (page === 'practice') return <section className="uc-overview">
-    <h2>What can we investigate?</h2>
-    <p>Projects can cover hiring, the workplace, customer experience, products, services or programs.</p>
-    <p>We offer research and recommendations. We do not give legal advice or certify accessibility compliance.</p>
-    <Link to="/consulting/work">See our work with Arc Thrift Stores</Link>
+    <h2>Our work</h2>
+    <p>Engagements may address hiring, the workplace, customer experience or new programs.</p>
+    <p>We provide research and recommendations. We do not provide legal advice or certify accessibility compliance.</p>
+    <Link to="/consulting/work">Arc Thrift Stores</Link>
     <div className="uc-process">
-      <h2>How a project works</h2>
-      <h3>Define the question</h3><p>We start with the decision you face and what a good outcome looks like.</p>
-      <h3>Research the options</h3><p>We study each option against your goals.</p>
-      <h3>Recommend a path</h3><p>We share what we recommend and why.</p>
+      <h2>Our approach</h2>
+      <h3>Define</h3><p>We begin with the decision before you.</p>
+      <h3>Research</h3><p>We evaluate the options against your goals.</p>
+      <h3>Recommend</h3><p>We present a recommendation and its rationale.</p>
       <Link to="/consulting/contact">Propose a project</Link>
     </div>
   </section>
   if (page === 'work') return <Projects standalone />
   if (page === 'apply') return <section className="uc-body">
     <h2>Joining the team</h2>
-    <p>U-M undergraduates of any major or class year can apply. We’ll post dates here when applications open.</p>
+    <p>U-M undergraduates of any major or class year may apply. Dates will be posted here when applications open.</p>
     <a href="mailto:alexfors@umich.edu?subject=Winter%202027%20recruitment%20reminder&amp;body=Please%20email%20me%20when%20Winter%202027%20consulting%20applications%20open.">Request a reminder by email</a>
-    <h3>The winter project</h3>
-    <p>{client} {team} You’ll research the client’s question and present findings with your team.</p>
+    <h3>Winter 2027</h3>
+    <p>{client} {team}</p>
     <Link to="/consulting/work">See our projects</Link>
     <h3>Getting involved with UBLDA</h3>
-    <p>You can join the broader club and attend events without applying for the consulting team.</p>
+    <p>Membership in the club and its events is open to all U-M students.</p>
     <Link to="/join">Join UBLDA</Link>
   </section>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>What decision does your organization face? Tell us which options you’re considering and what you’d like to learn by the end of the project.</p>
+    <p>We welcome inquiries from businesses and nonprofits. Tell us about the decision your organization faces.</p>
     <a href={CONTACT_MAILTO}>Contact UBLDA Consulting</a>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
