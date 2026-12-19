@@ -289,7 +289,3 @@
 .uc-campus .uc-process h3 { font-size: 25px; line-height: 1.25; margin-top: 36px; }
 .uc-process p { font-size: 20px; line-height: 1.5; text-wrap: wrap; margin: 12px 0 24px; }
 .uc-campus .uc-body p, .uc-campus .uc-intro > p:last-of-type { line-height: 1.45; }
-.uc-campus .uc-body a + a { margin-left: 12px; }
-@media(max-width: 800px) {
-  .uc-campus .uc-body a + a { margin-left: 0; }
-}
