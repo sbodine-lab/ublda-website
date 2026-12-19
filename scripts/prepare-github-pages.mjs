@@ -58,8 +58,6 @@ const STATIC_ROUTES = [
   'consulting/insights',
   'consulting/partners',
   'consulting/contact',
-  'housing',
-  'housing-intelligence',
   'table',
   'auth/callback',
   'signin',
