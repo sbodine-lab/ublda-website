@@ -48,29 +48,29 @@ const values = [
   {
     title: "Community",
     icon: "inclusion",
-    a: "Our events give you a place to talk with other students about disability in class, during recruiting and on the job.",
+    a: "Our events bring students together to talk about disability in class, in recruiting and at work.",
     b: "At our December panel, students stayed for dinner to talk about internships and whether to disclose a disability to an employer.",
   },
   {
     title: "Advocacy",
     icon: "shared",
-    a: "We learn from people who have challenged barriers to access. Justice Richard Bernstein told us about his work to make Michigan Stadium more accessible.",
+    a: "We learn from people who have challenged barriers to access, including Justice Richard Bernstein.",
     b: "On campus, we ask who gets left out when a club recruits new members or runs meetings.",
   },
   {
     title: <>Career<br /> opportunities</>,
     icon: "learning",
-    a: "Meet founders and employers at our talks. For hands-on experience, apply to work on a client project with UBLDA Consulting.",
-    b: "In Fall 2026, our consulting team studied how Arc Thrift Stores could bring its employee classes online.",
+    a: "Meet founders and employers at our events, or apply to join a UBLDA Consulting project.",
+    b: "In Fall 2026, our consulting team began work with Arc Thrift Stores.",
   },
 ];
 const programs = [
   ["Join the club", "Sign up for event invitations and club updates. Membership is open to every U-M student.", "/join", "How to join"],
   ["Attend an event", "Come with a question for a speaker or stay after the talk to meet other students.", "/events", "See events"],
-  ["Meet our speakers", "Read about the founders, executives, scholars and advocates who have joined our panels and fireside chats.", "/speakers", "Read speaker profiles"],
-  ["Help plan an event", "Have a topic or speaker in mind? Contact our student board to share an idea or help organize a talk.", "/team", "Meet the board"],
+  ["Meet our speakers", "Read about the leaders and advocates who have joined our events.", "/speakers", "Read speaker profiles"],
+  ["Help plan an event", "Share an idea for a topic or speaker with our student board.", "/team", "Meet the board"],
   ["Apply for consulting", "U-M undergraduates in any major can apply to work on a client project.", "/consulting/apply", "Recruitment details"],
-  ["Propose a project", "If your company or nonprofit has a question a student team could research in one semester, tell us about it.", "/consulting/contact", "Contact the team"],
+  ["Propose a project", "Tell us about a question your company or nonprofit faces.", "/consulting/contact", "Contact the team"],
 ];
 
 function Words({
@@ -420,26 +420,24 @@ function Careers() {
     <section className="eq-careers" id="careers" data-tone="cream" aria-labelledby="careers-title">
       <h2 id="careers-title" data-reveal>Where disability and business meet</h2>
       <p>
-        Picture a growing company opening a new location. Making it work for every customer and employee takes people in many different careers.
+        A growing business needs people in many careers to serve every customer and employee.
       </p>
       <dl>
         <div>
           <dt>Founders and operators</dt>
-          <dd>A founder decides who the business is built to serve.
-            Operations managers plan staffing and respond to accommodation requests.</dd>
+          <dd>Founders decide who a business serves. Operations leaders plan staffing and accommodations.</dd>
         </div>
         <div>
           <dt>Banking and investing</dt>
-          <dd>An investment banker could help finance the expansion. An investor might ask how many customers a company loses when its stores or website are hard to use, and what it would cost to fix.</dd>
+          <dd>Bankers finance growth. Investors weigh what inaccessible stores and websites cost a company.</dd>
         </div>
         <div>
           <dt>Design and accessibility</dt>
-          <dd>A product designer might test the website with people who use screen readers.
-            A head of accessibility could set standards for every location, from online forms to front counters.</dd>
+          <dd>Designers test products with people who use assistive technology. Accessibility leaders set standards across the business.</dd>
         </div>
       </dl>
       <p>
-        Curious about other fields? Our speakers have shared their paths in housing, retail, law, film and research.
+        Our speakers have also worked in housing, retail, law, film and research.
       </p>
       <Link className="eq-text-link" to="/speakers">Meet our speakers <ArrowUpRight size={22} /></Link>
     </section>
@@ -787,7 +785,7 @@ const stories: Record<string, {title: string; date: string; intro: string; body:
     title: "Learning at work",
     date: "April 16, 2026",
     intro: "Students gathered at Ross to hear Lloyd Lewis, CEO of Arc Thrift Stores, talk about employing people with intellectual and developmental disabilities in retail.",
-    body: "Lewis joined us by video from Colorado. That fall, seven UBLDA Consulting analysts explored whether Arc University could offer its classes online while keeping the sense of community employees found in stores.",
+    body: "Lewis joined us by video from Colorado. That fall, UBLDA Consulting began an engagement with Arc Thrift on the future of Arc University.",
     photo: "lloyd_wide", alt: "Students at Ross watching Lloyd Lewis speak remotely",
   },
   "/events/nestidd": {
@@ -817,12 +815,12 @@ function Partnerships() {
     <Hero artwork={false} title="Partner with us" description="Speak at an event, sponsor a program or propose a consulting project." />
     <section className="eq-feature" data-tone="cream">
       <img src="/guests/lloyd_wide.webp" alt="UBLDA members together after an event at Michigan Ross" />
-      <div><h2>Speak with students</h2><p>Students want to hear how you hire, design products or run a business. Tell us what you’d like to discuss and when you could join us in person or online.</p>
+      <div><h2>Speak with students</h2><p>Share how you hire, build products or lead a business. Join us in person or online.</p>
       <Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea">Suggest a speaker</Button></div>
     </section>
     <section className="eq-feature" data-tone="cream">
-      <div><h2>Support an event</h2><p>Interested in sponsoring a panel or running an event together? Tell us about your organization, the students you hope to reach and what you have in mind.</p><Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership">Discuss a partnership</Button></div>
-      <div><h2>Work with students</h2><p>UBLDA Consulting student teams research a client’s question over a semester. Tell us about a decision your organization is facing.</p><Button to="/consulting/contact">Propose a project</Button></div>
+      <div><h2>Support an event</h2><p>Partner with us on a panel or event. Tell us about your organization and what you have in mind.</p><Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership">Discuss a partnership</Button></div>
+      <div><h2>Work with students</h2><p>Bring a question your organization faces to a UBLDA Consulting team.</p><Button to="/consulting/contact">Propose a project</Button></div>
     </section>
   </>;
 }
