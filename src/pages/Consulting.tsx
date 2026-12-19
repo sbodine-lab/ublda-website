@@ -117,9 +117,8 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
 function Overview() {
   return <>
     <section className="uc-intro">
-      <p>We advise businesses on accessibility and disability inclusion, and we partner with nonprofits that serve people with disabilities.</p>
       <p>UBLDA Consulting is the student consulting practice of Undergraduate Business Leaders for Diverse Abilities, a student organization affiliated with Michigan Ross.</p>
-      <div className="uc-actions"><Link to="/consulting/practice">How we work</Link></div>
+      <div className="uc-actions"><Link to="/consulting/practice">About us</Link></div>
     </section>
     <Projects />
   </>
@@ -147,13 +146,6 @@ function Content({ page }: { page: Page }) {
     <p>Engagements may address hiring, the workplace, customer experience or new programs.</p>
     <p>We provide research and recommendations. We do not provide legal advice or certify accessibility compliance.</p>
     <Link to="/consulting/work">Arc Thrift Stores</Link>
-    <div className="uc-process">
-      <h2>Our approach</h2>
-      <h3>Define</h3><p>We begin with the decision before you.</p>
-      <h3>Research</h3><p>We evaluate the options against your goals.</p>
-      <h3>Recommend</h3><p>We present a recommendation and its rationale.</p>
-      <Link to="/consulting/contact">Propose a project</Link>
-    </div>
   </section>
   if (page === 'work') return <Projects standalone />
   if (page === 'apply') return <section className="uc-body">
