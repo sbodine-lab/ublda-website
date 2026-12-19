@@ -103,11 +103,10 @@ export default function Table() {
 
         <div className="tb-grid">
           <section className="tb-card tb-card--primary" aria-labelledby="tb-apply">
-            <h2 id="tb-apply" className="tb-card__title">Apply to UBLDA Consulting</h2>
+            <h2 id="tb-apply" className="tb-card__title">UBLDA Consulting</h2>
             <div className="tb-qrwrap">
               <Qr qr={QR_CONSULTING} label="QR code that opens ublda.org/consulting" />
             </div>
-            <p className="tb-card__note">Closes Sept 22</p>
           </section>
 
           <section className="tb-card" aria-labelledby="tb-join">
