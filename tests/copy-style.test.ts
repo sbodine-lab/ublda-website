@@ -7,10 +7,7 @@ const copyRoots = [
   path.join(process.cwd(), 'src'),
 ]
 
-const copyStores = [
-  path.join(process.cwd(), 'server', 'operationsStore.ts'),
-  path.join(process.cwd(), 'server', 'speakerOpsStore.ts'),
-]
+const copyStores: string[] = []
 
 const bannedCopy = [
   'delve', 'tapestry', 'landscape', 'testament', 'vibrant', 'pivotal', 'crucial', 'intricate',

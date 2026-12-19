@@ -671,7 +671,6 @@ function Footer() {
           ["/partnerships", "Partner with us"],
           ["/links", "Links"],
           [REMOVAL_FORM_URL, "Unsubscribe"],
-          ["/workspace", "Leadership login"],
         ].map(([url, label]) => (
           <Link key={url} to={url}>
             {label}

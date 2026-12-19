@@ -32,13 +32,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          # Public, browser-visible settings for the leadership Decision Center.
-          # Set them under Settings > Secrets and variables > Actions > Variables.
-          # The public site builds and works without them.
-          VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
-          VITE_LOGTO_ENDPOINT: ${{ vars.VITE_LOGTO_ENDPOINT }}
-          VITE_LOGTO_APP_ID: ${{ vars.VITE_LOGTO_APP_ID }}
 
       - name: Prepare static files for GitHub Pages
         run: node --experimental-strip-types scripts/prepare-github-pages.mjs
