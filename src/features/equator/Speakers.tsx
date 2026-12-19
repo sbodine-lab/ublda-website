@@ -160,6 +160,7 @@ export function Speakers() {
             <p>Students stayed for dinner and an open discussion about changes they could make in their own organizations. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the evening.</p>
           </div>
         </div>
+        <img className="guest-panel-photo" src="/guests/panel_group.webp" alt="Panelists and UBLDA students together after the panel" width="1800" height="900" loading="lazy" decoding="async" />
       </section>
       <section className="guest-chats" id="fireside" data-tone="gold">
         <h2>Fireside chats</h2>

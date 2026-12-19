@@ -72,3 +72,4 @@ body:has(.guest-dialog[open]) { overflow:hidden; }
   .guest-gallery:has(h1) .guest-heading h1 { font-size:clamp(54px,5.4vw,88px); }
   .guest-gallery:has(h1) .guest-progress { margin-top:24px; }
 }
+.eq-site .guest-panel-photo { display:block; width:100%; height:auto; margin-top:clamp(32px,5vw,72px); border-radius:6px; }
