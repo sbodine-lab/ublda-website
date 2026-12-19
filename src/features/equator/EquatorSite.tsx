@@ -787,7 +787,7 @@ const stories: Record<string, {title: string; date: string; intro: string; body:
     title: "Learning at work",
     date: "April 16, 2026",
     intro: "Students gathered at Ross to hear Lloyd Lewis, CEO of Arc Thrift Stores, talk about employing people with intellectual and developmental disabilities in retail.",
-    body: "Lewis joined us from Colorado. That fall, Arc Thrift Stores became our first consulting client. Seven student analysts explored whether Arc University could offer its classes online while keeping the sense of community employees found in stores.",
+    body: "Lewis joined us by video from Colorado. That fall, seven UBLDA Consulting analysts explored whether Arc University could offer its classes online while keeping the sense of community employees found in stores.",
     photo: "lloyd_wide", alt: "Students at Ross watching Lloyd Lewis speak remotely",
   },
   "/events/nestidd": {

@@ -48,7 +48,7 @@ const speakers = [
     id: "lewis", name: "Lloyd Lewis", photo: "/guests/lewis.webp",
     date: "Apr 16, 2026", event: "Fireside chat", topic: "Employment at Arc Thrift Stores",
     role: "CEO, Arc Thrift Stores",
-    bio: "Lewis joined us from Colorado to talk about employing people with intellectual and developmental disabilities in retail. That fall, Arc Thrift became UBLDA’s first consulting client. Our student team studied Arc University, where employees take classes on practical skills such as budgeting.",
+    bio: "Lewis joined us by video from Colorado to talk about employing people with intellectual and developmental disabilities in retail. That fall, a UBLDA Consulting team studied Arc University, where employees take classes on practical skills such as budgeting.",
     url: "https://arcthrift.com/about",
   },
   {

@@ -9,7 +9,7 @@ export const HERO_DESCRIPTION =
   'Work with fellow Michigan students on client projects in business strategy and accessibility.'
 
 export const STATEMENT_1 =
-  'UBLDA Consulting is the student consulting program of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. Our first client is Arc Thrift Stores of Colorado.'
+  'UBLDA Consulting is the student consulting program of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross.'
 
 export const STATEMENT_2 =
   'As an analyst, you’ll work on a team with student project managers. You’ll research the client’s business question and develop recommendations for a final presentation.'
