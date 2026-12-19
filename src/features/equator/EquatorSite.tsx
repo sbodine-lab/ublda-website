@@ -795,7 +795,6 @@ const stories: Record<string, {title: string; date: string; intro: string; body:
     date: "March 11, 2026",
     intro: "What can a real estate company do about barriers to housing? Ross alum Andrew Parker returned to campus for UBLDA’s first fireside chat.",
     body: "Parker worked in law and affordable housing before co-founding Nestidd in 2017. He spoke with students about building a company around the housing needs of people with intellectual and developmental disabilities.",
-    photo: "andrew_wide", alt: "Andrew Parker speaking with students at Michigan Ross",
   },
 };
 
@@ -817,7 +816,7 @@ function Partnerships() {
   return <>
     <Hero artwork={false} title="Partner with us" description="Speak at an event, sponsor a program or propose a consulting project." />
     <section className="eq-feature" data-tone="cream">
-      <img src="/guests/andrew_wide.webp" alt="Andrew Parker in conversation with U-M students at Ross" />
+      <img src="/guests/lloyd_wide.webp" alt="UBLDA members together after an event at Michigan Ross" />
       <div><h2>Speak with students</h2><p>Students want to hear how you hire, design products or run a business. Tell us what you’d like to discuss and when you could join us in person or online.</p>
       <Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea">Suggest a speaker</Button></div>
     </section>
@@ -1023,15 +1022,15 @@ export default function EquatorSite() {
         <section className="eq-network" data-tone="cream" aria-label="Our network">
           <NetworkLogos />
         </section>
-        <section className="eq-feature" data-tone="cream">
-          <img loading="lazy" src="/guests/lloyd_wide.webp" alt="Students at Ross attending the Arc Thrift Stores fireside chat" />
-          <div><h2>From fireside chat to consulting client</h2>
-          <p>Lloyd Lewis, CEO of Arc Thrift Stores, joined students at Ross by video in April 2026. That fall, project managers Alex Forstner and Solomon DeYoung led seven analysts studying how Arc Thrift could bring its employee classes online.</p>
-          <Button to="/events/arc-thrift">Read the story</Button><Button to="/partnerships">Partner with us</Button></div>
-        </section>
         <UpcomingEvents preview />
         <PastEvents preview />
-        <TeamSection />
+        <section className="eq-team eq-section eq-team-teaser" id="team" data-tone="teal">
+          <div className="eq-team-intro">
+            <h2 data-reveal>Meet UBLDA’s<br />{' '}student leaders</h2>
+            <p className="eq-intro">Have an idea for an event or a question about consulting? Here’s who to contact.</p>
+            <Link className="eq-text-link" to="/team">Meet the team<ArrowUpRight size={22} aria-hidden="true" /></Link>
+          </div>
+        </section>
         <CTA />
       </>
     );
