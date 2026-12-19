@@ -14,7 +14,7 @@ const pages = {
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: [recruitment, '', 'law-1'],
-  contact: ['Contact Us', 'Have a project in mind or a question about joining the team? Get in touch with our project managers.', 'diag'],
+  contact: ['Contact Us', 'Contact our project managers about a project or analyst recruitment.', 'diag'],
 }
 type Page = keyof typeof pages
 const links = [
@@ -77,7 +77,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
   const Title = standalone ? 'h1' : 'h2'
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
-      <Title id="arc-title">Could Arc University reach beyond the stores?</Title>
+      <Title id="arc-title">Could Arc University bring its classes online?</Title>
       <p>Arc Thrift Stores has 40 locations across Colorado, New Mexico and Texas. Of its more than 2,000 employees, about 600 have intellectual and developmental disabilities.</p>
     </div>
     <figure>
@@ -98,7 +98,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
     </figure>
     <div className="uc-prose">
       <p>Lewis wanted to know whether adults across the country could join online. The challenge was to cover the cost of teaching without losing the sense of belonging that comes from learning together.</p>
-      <p>Our seven analysts focused on three questions. Who would sign up, who would pay, and how would the cost of live classes compare with recorded lessons? Our team will conclude the engagement in December 2026.</p>
+      <p>Our seven analysts studied who might enroll, who would pay and how much it would cost to teach live classes compared with recording lessons. The project runs through December 2026.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
@@ -118,9 +118,8 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
 function Overview() {
   return <>
     <section className="uc-intro">
-      <p>We help companies address barriers to accessibility and advise nonprofits that advance disability inclusion.</p>
-      <h2>About Us</h2>
-      <p>UBLDA Consulting is the student consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. {team} Together, we research a question for our client, compare possible solutions and present our recommendation at the end of the semester.</p>
+      <p>We help companies identify barriers for employees and customers. We also advise nonprofits that expand opportunities for people with disabilities.</p>
+      <p>We’re the consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. Each semester, we work with one client to research a decision, compare options and recommend a course of action.</p>
       <div className="uc-actions"><Link to="/consulting/practice">How projects work</Link></div>
     </section>
     <Projects />
@@ -145,14 +144,14 @@ function Content({ page }: { page: Page }) {
     <Link to="/consulting/apply">Winter 2027 recruitment</Link>
   </section>
   if (page === 'practice') return <section className="uc-overview">
-    <h2>What We Do</h2>
-    <p>We help companies remove barriers for employees and customers across their workplaces, products and services. We also advise nonprofits that expand opportunities for people with disabilities.</p>
+    <h2>What can we investigate?</h2>
+    <p>Where do customers encounter barriers at checkout? Which part of a hiring process makes it harder for applicants to participate? We study access across workplaces, products and services, including how nonprofits can reach more people with disabilities.</p>
     <Link to="/consulting/work">See our work with Arc Thrift Stores</Link>
     <div className="uc-process">
       <h2>How a semester works</h2>
-      <h3>Define the decision</h3><p>Tell us what needs to change. A retailer might ask where customers encounter barriers at checkout. A nonprofit might ask how to reach more people with a training program.</p>
-      <h3>Compare the options</h3><p>Our student team researches the question and compares the options against the client’s priorities. For Arc University, those included the cost of teaching and the experience of learning together.</p>
-      <h3>Present a recommendation</h3><p>At the end of the semester, the team presents its findings, the tradeoffs and a recommended course of action.</p>
+      <h3>Define the decision</h3><p>Tell us what you need to decide, which options you’re considering and what would make an option workable.</p>
+      <h3>Compare the options</h3><p>We weigh each option against your priorities. For Arc University, the question was how to cover teaching costs while preserving the experience of learning together.</p>
+      <h3>Present a recommendation</h3><p>At the end of the semester, we explain what we recommend, why and what tradeoffs to expect.</p>
       <Link to="/consulting/contact">Propose a project</Link>
     </div>
   </section>
@@ -170,7 +169,7 @@ function Content({ page }: { page: Page }) {
   </section>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>Tell us about your organization, the decision you’re facing and what you’d like a student team to investigate over one semester.</p>
+    <p>What decision does your organization face? Tell us which options you’re considering and what you’d like to learn by the end of the semester.</p>
     <a href={CONTACT_MAILTO}>Contact UBLDA Consulting</a>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
