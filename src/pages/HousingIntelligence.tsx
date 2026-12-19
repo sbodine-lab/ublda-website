@@ -1550,11 +1550,14 @@ export default function HousingIntelligence() {
 
   return (
     <main id="main-content" className="housing-intelligence" aria-label="Michigan I/DD Housing Intelligence Platform">
+      <p className="hi-sample-banner" role="note">
+        <strong>Sample data.</strong> This is a prototype. The facilities, capacity figures and findings below are made up and do not describe real homes.
+      </p>
       <header className="hi-commandbar">
         <div className="hi-commandbar__title">
           <span className="hi-product-mark">I/DD Housing</span>
           <h1>Michigan Housing Intelligence</h1>
-          <p>Operational MVP · facility directory · live capacity review · admin data quality queue</p>
+          <p>Prototype · facility directory · capacity review · data quality queue</p>
         </div>
 
         <div className="hi-commandbar__controls">
@@ -1567,7 +1570,7 @@ export default function HousingIntelligence() {
           </Field>
           <div className="hi-sync-status">
             <Icon name="sync" />
-            <span>Last data refresh 2026-05-07</span>
+            <span>Sample data</span>
           </div>
         </div>
       </header>
