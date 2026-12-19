@@ -6,8 +6,7 @@ import { resolve } from 'node:path'
 const root = resolve(import.meta.dirname, '..')
 
 test('retired recruiting routes and implementation files stay removed', () => {
-  // api/apply.ts and src/pages/Apply.tsx returned in Fall 2026 for the
-  // consulting application; the rest of the retired stack stays deleted.
+  // The leadership workspace and its Convex backend were retired in December 2026.
   const retiredFiles = [
     'api/interview-booking.ts',
     'api/recruiting.ts',
@@ -15,6 +14,9 @@ test('retired recruiting routes and implementation files stay removed', () => {
     'src/pages/InterviewBooking.tsx',
     'src/pages/InterviewerAvailability.tsx',
     'src/styles/portal.css',
+    'src/features/decisions',
+    'src/features/workspace',
+    'convex',
   ]
 
   for (const file of retiredFiles) {

@@ -55,10 +55,6 @@ export default function Footer() {
           <div className="footer__utility">
             <a href={REMOVAL_FORM_URL} className="footer__a11y-link">Unsubscribe from emails</a>
             <a href="mailto:snaber@umich.edu?subject=Accessibility%20support" className="footer__a11y-link">Accessibility support</a>
-            <Link to="/workspace" className="footer__leadership-link">
-              Leadership login
-              <ArrowRight aria-hidden="true" size={12} strokeWidth={1.5} />
-            </Link>
           </div>
         </div>
       </div>

@@ -18,15 +18,8 @@ const Consulting = lazy(() => import('./pages/Consulting'))
 const Join = lazy(() => import('./pages/Join'))
 const Links = lazy(() => import('./pages/Links'))
 
-const DecisionCenterEntry = lazy(() => (
-  import('./features/decisions/DecisionCenterEntry').then((module) => ({
-    default: module.DecisionCenterEntry,
-  }))
-))
-
 /** Pages that own their full-bleed chrome and skip the marketing nav and footer. */
 const STANDALONE_PREFIXES = ['/apply', '/links', '/table', '/table.html', '/consulting', '/advisory']
-const DECISION_PREFIXES = ['/auth/callback', '/workspace', '/decision', '/decisions', '/d', '/results', '/schedule', '/scheduling', '/s', '/calendar', '/projects', '/people', '/leadership/speakers', '/speaker-ops', '/operations', '/signin', '/dashboard', '/members']
 
 const matchesPrefix = (pathname: string, prefixes: string[]) => (
   prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
@@ -60,7 +53,7 @@ export default function App() {
   const location = useLocation()
   const pathname = canonicalPublicPath(location.pathname)
   // Public club and Consulting pages use local fonts. Fetch the older Google
-  // font families only for routes that actually use them (workspace, table, etc.).
+  // font families only for routes that actually use them (table, links).
   const publicPage = isClubPath(pathname)
   const consultingPage = matchesPrefix(pathname, ['/consulting', '/advisory'])
   useTabEasterEgg(!publicPage && !consultingPage)
@@ -73,36 +66,17 @@ export default function App() {
     document.head.append(stylesheet)
   }, [publicPage, consultingPage])
   const inStandalone = matchesPrefix(pathname, STANDALONE_PREFIXES)
-  const inDecisionCenter = matchesPrefix(pathname, DECISION_PREFIXES)
   // `/links` has a <main> with no id; everywhere else the global link has a real
   // `#main-content` target.
   const hideGlobalSkipLink = pathname === '/links'
   if (pathname !== location.pathname) {
     return <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />
   }
-  // The club design is scoped to public pages; Consulting and operations retain their own UI.
+  // The club design is scoped to public pages; Consulting keeps its own UI.
   if (pathname === '/unsubscribe') return <ExternalRedirect to={REMOVAL_FORM_URL} />
   if (publicPage) {
     return <Suspense fallback={<PageFallback />}><EquatorSite /></Suspense>
   }
-  if (inDecisionCenter) {
-    return (
-      <>
-        <a href="#main-content" className="skip-nav">
-          Skip to main content
-        </a>
-        <ScrollToTop enabled />
-        <Suspense fallback={(
-          <main id="main-content" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
-            <p>Opening Decision Center…</p>
-          </main>
-        )}>
-          <DecisionCenterEntry />
-        </Suspense>
-      </>
-    )
-  }
-
   return (
     <>
       {!hideGlobalSkipLink && (
