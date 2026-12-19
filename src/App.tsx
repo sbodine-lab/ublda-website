@@ -18,8 +18,6 @@ const Consulting = lazy(() => import('./pages/Consulting'))
 const Join = lazy(() => import('./pages/Join'))
 const Links = lazy(() => import('./pages/Links'))
 const HousingIntelligence = lazy(() => import('./pages/HousingIntelligence'))
-const CraftNight = lazy(() => import('./pages/CraftNight'))
-const BbaMtcShifts = lazy(() => import('./pages/BbaMtcShifts'))
 
 const DecisionCenterEntry = lazy(() => (
   import('./features/decisions/DecisionCenterEntry').then((module) => ({
@@ -28,7 +26,7 @@ const DecisionCenterEntry = lazy(() => (
 ))
 
 /** Pages that own their full-bleed chrome and skip the marketing nav and footer. */
-const STANDALONE_PREFIXES = ['/apply', '/links', '/table', '/table.html', '/housing-intelligence', '/housing', '/consulting', '/advisory', '/craft-night', '/mtc']
+const STANDALONE_PREFIXES = ['/apply', '/links', '/table', '/table.html', '/housing-intelligence', '/housing', '/consulting', '/advisory']
 const DECISION_PREFIXES = ['/auth/callback', '/workspace', '/decision', '/decisions', '/d', '/results', '/schedule', '/scheduling', '/s', '/calendar', '/projects', '/people', '/leadership/speakers', '/speaker-ops', '/operations', '/signin', '/dashboard', '/members']
 
 const matchesPrefix = (pathname: string, prefixes: string[]) => (
@@ -131,8 +129,6 @@ export default function App() {
           <Route path="/housing-intelligence" element={<HousingIntelligence />} />
           <Route path="/housing" element={<HousingIntelligence />} />
           <Route path="/links" element={<Links />} />
-          <Route path="/craft-night" element={<CraftNight />} />
-          <Route path="/mtc" element={<BbaMtcShifts />} />
         {/* Self-serve screen for the laptop at recruiting tables. */}
         <Route path="/table" element={<Table />} />
         <Route path="/table.html" element={<Table />} />
