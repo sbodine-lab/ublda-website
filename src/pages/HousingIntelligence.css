@@ -1234,3 +1234,14 @@
     width: 100%;
   }
 }
+
+.hi-sample-banner {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--hi-amber);
+  border-radius: 6px;
+  background: #fff6e6;
+  color: var(--hi-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
