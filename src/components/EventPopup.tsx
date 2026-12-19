@@ -66,7 +66,7 @@ export default function EventPopup() {
       <p className="evp__label">Apr 16 · Ross R1240</p>
       <h3 id="evp-title" className="evp__title">Lloyd Lewis<br/>joins us Thursday.</h3>
       <p className="evp__body">
-        CEO of Arc Thrift Stores — 1,600 employees, $2.3B Colorado impact, live from Denver. Dinner's catered.
+        The CEO of Arc Thrift Stores joins us live from Colorado. Dinner provided.
       </p>
 
       <div className="evp__actions">

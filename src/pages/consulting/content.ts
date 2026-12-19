@@ -12,7 +12,7 @@ export const STATEMENT_1 =
   'UBLDA Consulting is the student consulting program of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. Our first client is Arc Thrift Stores of Colorado.'
 
 export const STATEMENT_2 =
-  'As an analyst, you’ll work in a team of four to six with two project managers. You’ll research the client’s business question and develop recommendations for a final presentation.'
+  'As an analyst, you’ll work on a team with student project managers. You’ll research the client’s business question and develop recommendations for a final presentation.'
 
 export interface Service {
   id: string
@@ -34,7 +34,7 @@ export const SERVICES: Service[] = [
   {
     id: 'hiring',
     title: 'Hiring & workplace',
-    desc: 'Look at how an organization recruits, hires, and supports disabled employees, and recommend changes.',
+    desc: 'Look at how an organization recruits, hires and supports disabled employees, and recommend changes.',
   },
   {
     id: 'events',
@@ -44,7 +44,7 @@ export const SERVICES: Service[] = [
   {
     id: 'strategy',
     title: 'Strategy & business cases',
-    desc: 'Research a market or opportunity and recommend a direction for an organization with a disability mission.',
+    desc: 'Research a market or opportunity and recommend a direction.',
   },
 ]
 
@@ -61,44 +61,37 @@ export interface Step {
 export const STEPS: Step[] = [
   {
     num: '01',
-    title: 'Campus events',
-    when: 'Sep 2 & Sep 8',
-    desc: 'We met students at Festifall on September 2 and BBA Meet the Clubs on September 8. Both events have ended; you can still apply online.',
-    tone: 'teal',
-  },
-  {
-    num: '02',
     title: 'Apply',
     when: APPLY_WINDOW_SHORT,
     desc: `Apply by ${APPLY_DEADLINE_LABEL}. Three short answers and an optional resume. No consulting experience needed.`,
     tone: 'navy',
   },
   {
-    num: '03',
+    num: '02',
     title: 'Interviews',
     when: INTERVIEW_WINDOW_SHORT,
     desc: `${INTERVIEW_FORMAT} Invited applicants will receive confirmed dates and times.`,
     tone: 'gold',
   },
   {
-    num: '04',
+    num: '03',
     title: 'Decisions',
     when: OFFERS_SHORT,
     desc: 'Final decisions follow interviews.',
     tone: 'cream',
   },
   {
-    num: '05',
+    num: '04',
     title: 'Kickoff',
     when: KICKOFF_SHORT,
-    desc: 'Begin project work with four to six analysts and two project managers.',
+    desc: 'Begin project work with your analyst team and project managers.',
     tone: 'teal',
   },
   {
-    num: '06',
+    num: '05',
     title: 'Deliver',
     when: 'Through the semester',
-    desc: 'Weekly deliverables, a midpoint review, and a final presentation.',
+    desc: 'Regular deliverables and a final presentation.',
     tone: 'navy',
   },
 ]
@@ -114,11 +107,11 @@ export const CLIENT = {
     { src: '/partners-arc-thrift.png', alt: 'arc Thrift Stores', role: 'Arc Thrift Stores of Colorado, our client' },
   ],
   /* Rechecked Sept 9: thearc.org/about-us (549 chapters), KGNU's April 3,
-     2026 Arc interview (600 employees), lloydlewis.net ($120M+ enterprise). */
+     2026 Arc interview (600 employees). The $120M+ figure from a personal
+     website was dropped in the December 2026 copy audit as unverified. */
   stats: [
     { value: '549', label: 'The Arc chapters nationwide' },
-    { value: '600', label: 'Arc Thrift employees with IDD' },
-    { value: '$120M+', label: 'Arc Thrift social enterprise' },
+    { value: '600', label: 'Arc Thrift employees with intellectual and developmental disabilities' },
   ],
 }
 
@@ -128,8 +121,8 @@ export const PARTNER_STATEMENT =
 export const PARTNERS = [
   { src: '/partners-blda.webp', alt: 'Business Leaders for Diverse Abilities', role: 'MBA community' },
   { src: '/partners-nestidd.png', alt: 'Nestidd', role: 'Past speaker’s organization' },
-  { src: '/partners-arc-thrift.png', alt: 'Arc Thrift Stores — Fall 2026 client', role: 'Fall 2026 consulting client' },
-  { src: '/partners-wso.png', alt: 'Wall Street Oasis — club partner', role: 'Club partner' },
+  { src: '/partners-arc-thrift.png', alt: 'Arc Thrift Stores', role: 'Fall 2026 consulting client' },
+  { src: '/partners-wso.png', alt: 'Wall Street Oasis', role: 'Club partner' },
 ]
 
 export { CONSULTANTS, LEADERS } from '../../lib/consultingTeam'
