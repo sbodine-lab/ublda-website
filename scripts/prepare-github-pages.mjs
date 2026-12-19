@@ -8,13 +8,17 @@
 //    so those pages return HTTP 200 instead of 404 for visitors, link previews, and search engines.
 // 4. Adds <link rel="modulepreload"> for each route's page chunk, so the browser fetches it
 //    alongside the main bundle instead of after React starts (one less round trip).
-// 5. Checks that dist/CNAME (copied from public/CNAME) names the ublda.org custom domain.
+// 5. Gives each public route its own <title>, description, canonical URL and link-preview
+//    tags from src/lib/routeMeta.ts, marks private and retired routes noindex, and writes
+//    sitemap.xml plus Organization structured data on the home page.
+// 6. Checks that dist/CNAME (copied from public/CNAME) names the ublda.org custom domain.
 //
 // Usage: node --experimental-strip-types scripts/prepare-github-pages.mjs  (run after `npm run build`)
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AREAS, RESEARCH } from '../src/pages/consulting/research.ts'
+import { ROUTE_META, SITE_ORIGIN } from '../src/lib/routeMeta.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
@@ -93,7 +97,9 @@ const referrer = headerValue('Referrer-Policy')
 if (referrer) metaTags.push(`<meta name="referrer" content="${escapeAttr(referrer)}" />`)
 
 // Drop route preloads from an earlier run, so running this twice is harmless.
-let html = readFileSync(indexPath, 'utf8').replace(/\n\s*<link [^>]*data-route-preload[^>]*>/g, '')
+let html = readFileSync(indexPath, 'utf8')
+  .replace(/\n\s*<link [^>]*data-route-preload[^>]*>/g, '')
+  .replace(/\n\s*<(?:link|meta|script) [^>]*data-route-meta[^>]*>(?:[^<]*<\/script>)?/g, '')
 if (metaTags.length && !html.includes('http-equiv="Content-Security-Policy"')) {
   html = html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    ${metaTags.join('\n    ')}`)
 }
@@ -130,19 +136,58 @@ const preloadsFor = (entry, fonts = []) => {
   for (const font of fonts) tags.push(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" data-route-preload />`)
   return tags.join('\n    ')
 }
+const escapeText = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const urlFor = (route) => `${SITE_ORIGIN}/${route}`
+const ORGANIZATION = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'UBLDA',
+  alternateName: 'Undergraduate Business Leaders for Diverse Abilities',
+  url: `${SITE_ORIGIN}/`,
+  logo: `${SITE_ORIGIN}/logo-1000.png`,
+  sameAs: ['https://www.linkedin.com/company/ublda/', 'https://www.instagram.com/michiganublda/'],
+}
+// Swap the shell's default title, description and share tags for the route's own.
+// Routes without an entry (private tools, retired redirects, 404) keep the defaults and get noindex.
+const withMeta = (source, route) => {
+  const meta = ROUTE_META[route]
+  if (!meta) return source.replace(/<title>[^<]*<\/title>/, '<title>UBLDA</title>\n    <meta name="robots" content="noindex" data-route-meta />')
+  const url = urlFor(route)
+  const image = SITE_ORIGIN + meta.image
+  const set = (pattern, replacement) => {
+    if (!pattern.test(source)) throw new Error(`index.html is missing ${pattern} needed for ${route || 'home'} metadata.`)
+    source = source.replace(pattern, replacement)
+  }
+  set(/<title>[^<]*<\/title>/, `<title>${escapeText(meta.title)}</title>`)
+  set(/(<meta name="description" content=")[^"]*/, `$1${escapeAttr(meta.description)}`)
+  set(/(<meta property="og:title" content=")[^"]*/, `$1${escapeAttr(meta.title)}`)
+  set(/(<meta property="og:description" content=")[^"]*/, `$1${escapeAttr(meta.description)}`)
+  set(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+  set(/(<meta property="og:image" content=")[^"]*/, `$1${image}`)
+  set(/(<meta property="og:image:alt" content=")[^"]*/, `$1${escapeAttr(meta.imageAlt)}`)
+  set(/(<meta name="twitter:title" content=")[^"]*/, `$1${escapeAttr(meta.title)}`)
+  set(/(<meta name="twitter:description" content=")[^"]*/, `$1${escapeAttr(meta.description)}`)
+  set(/(<meta name="twitter:image" content=")[^"]*/, `$1${image}`)
+  const extra = [`<link rel="canonical" href="${url}" data-route-meta />`]
+  if (meta.noindex) extra.push('<meta name="robots" content="noindex" data-route-meta />')
+  if (route === '') extra.push(`<script type="application/ld+json" data-route-meta>${JSON.stringify(ORGANIZATION)}</script>`)
+  return source.replace('</title>', `</title>\n    ${extra.join('\n    ')}`)
+}
+
 const htmlFor = (route) => {
+  const page = withMeta(html, route)
   const key = CLUB_ROUTES.has(route) ? 'club'
     : route === 'consulting' || route.startsWith('consulting/') || route === 'advisory' ? 'consulting'
     : null
   const tags = key ? preloadsFor(PAGE_ENTRIES[key], PAGE_FONTS[key]) : ''
-  return tags ? html.replace('</head>', `  ${tags}\n  </head>`) : html
+  return tags ? page.replace('</head>', `  ${tags}\n  </head>`) : page
 }
 for (const [key, entry] of Object.entries(PAGE_ENTRIES)) {
   if (!findChunk(entry)) console.warn(`No manifest entry for ${entry[0]}; ${key} pages ship without a preload.`)
 }
 
 writeFileSync(indexPath, htmlFor(''))
-writeFileSync(path.join(dist, '404.html'), html)
+writeFileSync(path.join(dist, '404.html'), withMeta(html, '404'))
 
 for (const route of ROUTES) {
   const target = path.join(dist, `${route}.html`)
@@ -159,6 +204,17 @@ for (const route of ROUTES) {
   }
 }
 
+for (const route of Object.keys(ROUTE_META)) {
+  if (route && !ROUTES.includes(route)) {
+    console.error(`src/lib/routeMeta.ts lists /${route}, which is not in ROUTES.`)
+    process.exit(1)
+  }
+}
+const sitemapUrls = Object.entries(ROUTE_META)
+  .filter(([, meta]) => !meta.noindex)
+  .map(([route]) => `  <url><loc>${urlFor(route)}</loc></url>`)
+writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.join('\n')}\n</urlset>\n`)
+
 const cnamePath = path.join(dist, 'CNAME')
 if (!existsSync(cnamePath) || readFileSync(cnamePath, 'utf8').trim() !== CUSTOM_DOMAIN) {
   console.error(`dist/CNAME must contain ${CUSTOM_DOMAIN}. Check public/CNAME.`)
@@ -166,4 +222,4 @@ if (!existsSync(cnamePath) || readFileSync(cnamePath, 'utf8').trim() !== CUSTOM_
 }
 writeFileSync(path.join(dist, '.nojekyll'), '')
 
-console.log(`GitHub Pages files ready: 404.html, ${ROUTES.length} route pages, CNAME (${CUSTOM_DOMAIN}).`)
+console.log(`GitHub Pages files ready: 404.html, ${ROUTES.length} route pages, sitemap.xml (${sitemapUrls.length} URLs), CNAME (${CUSTOM_DOMAIN}).`)
