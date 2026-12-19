@@ -122,7 +122,6 @@ export const PARTNERS = [
   { src: '/partners-blda.webp', alt: 'Business Leaders for Diverse Abilities', role: 'MBA community' },
   { src: '/partners-nestidd.png', alt: 'Nestidd', role: 'Past speaker’s organization' },
   { src: '/partners-arc-thrift.png', alt: 'Arc Thrift Stores', role: 'Fall 2026 consulting client' },
-  { src: '/partners-wso.png', alt: 'Wall Street Oasis', role: 'Club partner' },
 ]
 
 export { CONSULTANTS, LEADERS } from '../../lib/consultingTeam'
