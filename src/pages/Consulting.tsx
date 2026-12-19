@@ -78,7 +78,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
       <Title id="arc-title">Could Arc University bring its classes online?</Title>
-      <p>For more than a decade, Arc Thrift Stores has offered classes to its employees at work. UBLDA is studying whether the program could reach learners nationwide.</p>
+      <p>For more than a decade, Arc Thrift Stores has offered classes to its employees at work. In 2026, UBLDA took up the question of whether the program could reach learners nationwide.</p>
     </div>
     <figure>
       <img className="uc-portrait" src="/consulting/lewis-3600.webp"
@@ -97,7 +97,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>At work and in class at Arc Thrift. <span>Photos from <a href="https://arcthrift.com/working-with-a-purpose">Arc Thrift Stores</a></span></figcaption>
     </figure>
     <div className="uc-prose">
-      <p>Lewis asked whether the program could extend beyond Arc’s own stores. This fall, a team of UBLDA analysts is evaluating the business case for offering it online. The engagement concludes in December 2026.</p>
+      <p>Lewis asked whether the program could extend beyond Arc’s own stores. In fall 2026, a team of UBLDA analysts took on the business case for offering it online. The engagement concludes in December 2026.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>

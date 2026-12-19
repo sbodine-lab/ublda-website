@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import path from 'node:path'
-import { housingApiPayloadForRoute } from './server/housingApi.ts'
 import { sendContactInquiry } from './server/contactService.ts'
 
 const readJsonBody = (req: IncomingMessage) =>
@@ -40,35 +39,6 @@ const devApiPlugin = () => ({
       sendJson(res, result.status, result.body)
     })
 
-    server.middlewares.use('/api', async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-      const url = new URL(req.url || '/', 'http://localhost')
-      const housingPath = url.pathname
-      const isHousingApi = [
-        /^\/facilities(?:\/|$)/,
-        /^\/map\/layers(?:\/|$)/,
-        /^\/analytics\/geographies(?:\/|$)/,
-        /^\/provider\/claim-facility$/,
-        /^\/submissions\/facility-correction$/,
-        /^\/referrals$/,
-        /^\/admin\/review-queue$/,
-        /^\/housing(?:\/|$)/,
-      ].some((pattern) => pattern.test(housingPath))
-
-      if (!isHousingApi) {
-        next()
-        return
-      }
-
-      const body = req.method && ['GET', 'HEAD'].includes(req.method) ? undefined : await readJsonBody(req)
-      const query = Object.fromEntries(url.searchParams.entries())
-      const payload = housingApiPayloadForRoute(req.method, housingPath, {
-        query,
-        body,
-        headers: req.headers as Record<string, string | string[] | undefined>,
-      })
-
-      sendJson(res, payload.status, payload)
-    })
 
   },
 })
