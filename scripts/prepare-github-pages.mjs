@@ -40,7 +40,6 @@ const STATIC_ROUTES = [
   'speakers',
   'team',
   'join',
-  'brand',
   'links',
   'apply',
   'advisory',
@@ -115,7 +114,7 @@ const PAGE_ENTRIES = {
 }
 const findChunk = ([source, name]) => manifest[source]
   ?? Object.values(manifest).find((chunk) => chunk.isDynamicEntry && chunk.name === name)
-const CLUB_ROUTES = new Set(['', 'about', 'events', 'speakers', 'team', 'join', 'brand', 'links', 'partnerships', 'events/december-panel', 'events/arc-thrift', 'events/nestidd'])
+const CLUB_ROUTES = new Set(['', 'about', 'events', 'speakers', 'team', 'join', 'links', 'partnerships', 'events/december-panel', 'events/arc-thrift', 'events/nestidd'])
 // Fonts the club pages draw above the fold (declared in src/features/equator/equator.css).
 const PAGE_FONTS = {
   club: ['/equator-local/national-2-regular.woff2', '/equator-local/national-2-medium.woff2'],
