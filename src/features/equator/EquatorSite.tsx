@@ -236,6 +236,7 @@ function Splash() {
       data-tone="cream"
       aria-label="Welcome to UBLDA"
     >
+      <h1 className="eq-sr-only">UBLDA: Undergraduate Business Leaders for Diverse Abilities</h1>
       <div className="eq-splash-brand">
         <LogoStage />
         <p className="eq-affiliation">
@@ -277,7 +278,7 @@ function Mission() {
   return (
     <section className="eq-story eq-mission" id="our-story" data-tone="teal">
       <div className="eq-story-inner" id="intro">
-        <h1>Our mission</h1>
+        <h2 className="eq-mission-label">Our mission</h2>
         <Words>{mission}</Words>
         <p>People with disabilities work in every profession. UBLDA is open to
           all U-M students, with or without a disability, in any major.</p>
@@ -618,7 +619,7 @@ function CTA() {
       <BrandParticles closing />
       <h2 data-reveal>Get involved with UBLDA</h2>
       <div className="eq-cta-buttons">
-        <Button to={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
+        <Button to="/join">Join UBLDA</Button>
         <Button to="/events">View events</Button>
       </div>
     </section>
@@ -666,7 +667,7 @@ function Footer() {
           ["/speakers", "Speakers"],
           ["/team", "Team"],
           ["/consulting", "Consulting"],
-          [MEMBERSHIP_FORM_URL, "Join"],
+          ["/join", "Join"],
           ["/partnerships", "Partner with us"],
           ["/links", "Links"],
           [REMOVAL_FORM_URL, "Unsubscribe"],
