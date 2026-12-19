@@ -16,6 +16,8 @@
 }
 .eq-values[data-static="true"][data-animated="true"] .eq-ribbon-flight {
   position: absolute; left: 50%; top: 0;
+  /* Match measure()'s compact layout before it first runs, so the canvas never widens the page. */
+  width: min(220px, 24svh); height: min(220px, 24svh); transform: translateX(-50%);
 }
 .eq-values[data-static="true"][data-animated="true"] .eq-ribbon-rail > .eq-ribbon-anchor {
   display: block; position: absolute; inset: 0; margin: auto;
