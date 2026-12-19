@@ -31,8 +31,7 @@ if (!existsSync(indexPath)) {
 
 const CUSTOM_DOMAIN = 'ublda.org'
 
-// Routes from src/App.tsx (public pages) plus the entry points of the leadership
-// Decision Center. Any other path is still served through 404.html.
+// Routes from src/App.tsx. Any other path is still served through 404.html.
 const STATIC_ROUTES = [
   'about',
   'events',
@@ -59,13 +58,6 @@ const STATIC_ROUTES = [
   'consulting/partners',
   'consulting/contact',
   'table',
-  'auth/callback',
-  'signin',
-  'workspace',
-  'dashboard',
-  'decisions',
-  'operations',
-  'speaker-ops',
 ]
 const ROUTES = [
   ...STATIC_ROUTES,
