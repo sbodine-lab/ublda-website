@@ -47,6 +47,7 @@ import "./refinement.css";
 import "./events.css";
 import "./accessibility.css";
 import "./mobile.css";
+import "./library.css";
 
 gsap.registerPlugin(ScrollTrigger);
 const mission = "We bring U-M students together to advocate for equal access at work and create career opportunities at the intersection of disability and business.";
@@ -677,6 +678,7 @@ function Footer() {
           ["/team", "Team"],
           ["/consulting", "Consulting"],
           [MEMBERSHIP_FORM_URL, "Join"],
+          ["/partnerships", "Partner with us"],
           ["/brand", "Brand"],
           ["/links", "Links"],
           [REMOVAL_FORM_URL, "Unsubscribe"],
@@ -804,6 +806,69 @@ function JoinPage() {
     </>
   );
 }
+const stories: Record<string, {title: string; date: string; intro: string; body: string; photo?: string; alt?: string}> = {
+  "/events/december-panel": {
+    title: "Who gets noticed?",
+    date: "December 3, 2026",
+    intro: "How much of a hiring decision comes down to unwritten rules? At our December panel, Michigan Ross professor Aparna Joshi asked students to think about how managers recognize talent.",
+    body: "After opening remarks from Professor Scott E. Page, Justice Richard Bernstein shared his experience advocating for access at Michigan Stadium. Filmmaker Zach Damon and Ross MBA student Rashi Wathore joined the discussion. Over dinner, students kept talking about internships and the choice to disclose a disability at work. The U-M Office of Community, Culture and Belonging co-sponsored the evening.",
+  },
+  "/events/arc-thrift": {
+    title: "Learning at work",
+    date: "April 16, 2026",
+    intro: "Students gathered at Ross to hear Lloyd Lewis, CEO of Arc Thrift Stores, talk about employing people with intellectual and developmental disabilities in retail.",
+    body: "Lewis joined us from Colorado. That fall, Arc became our first consulting client. Seven student analysts explored whether Arc University could offer its classes online while keeping the sense of community employees found in stores.",
+    photo: "lloyd_wide", alt: "Students at Ross watching Lloyd Lewis speak remotely",
+  },
+  "/events/nestidd": {
+    title: "Building Nestidd",
+    date: "March 11, 2026",
+    intro: "What can a real estate company do about barriers to housing? Ross alum Andrew Parker returned to campus for UBLDA’s first fireside chat.",
+    body: "Parker worked in law and affordable housing before co-founding Nestidd in 2017. He spoke with students about building a company around the housing needs of people with intellectual and developmental disabilities.",
+    photo: "andrew_wide", alt: "Andrew Parker speaking with students at Michigan Ross",
+  },
+};
+
+function Recap({ path }: { path: string }) {
+  const story = stories[path];
+  return <>
+    <Hero artwork={false} title={story.title} description={story.intro} />
+    <article className="eq-feature" data-tone="cream">
+      {story.photo && <img src={`/guests/${story.photo}.webp`} alt={story.alt} />}
+      <div><small>{story.date}</small><p>{story.body}</p>
+        <Button to={path === "/events/arc-thrift" ? "/consulting/work" : "/speakers"}>{path === "/events/arc-thrift" ? "Read the Arc project story" : "Meet the speakers"}</Button>
+        <Button to="/events">All events</Button>
+      </div>
+    </article>
+  </>;
+}
+
+function Partnerships() {
+  return <>
+    <Hero artwork={false} title="Partner with us" description="Share a decision you faced at work, help students attend a campus program or bring a business question to our consulting team." />
+    <section className="eq-feature" data-tone="cream">
+      <img src="/guests/andrew_wide.webp" alt="Andrew Parker in conversation with U-M students at Ross" />
+      <div><h2>Speak at Ross</h2><p>Students want to hear how you hire, design products or run a business. Tell us what you’d like to discuss and when you could join us in person or online.</p>
+      <Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea">Suggest a speaker</Button></div>
+    </section>
+    <section className="eq-feature" data-tone="cream">
+      <div><h2>Support an event</h2><p>Interested in sponsoring a panel or running an event together? Tell us about your organization, the students you hope to reach and what you have in mind.</p><Button to="mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership">Discuss a partnership</Button></div>
+      <div><h2>Work with students</h2><p>UBLDA Consulting researches one client question over a semester. Share the decision you’re facing and the options you’re considering.</p><Button to="/consulting/contact">Propose a project</Button></div>
+    </section>
+  </>;
+}
+
+function Identity({ consulting = false }: { consulting?: boolean }) {
+  const file = consulting ? "consulting" : "club";
+  const name = consulting ? "UBLDA Consulting" : "UBLDA Michigan Ross";
+  return <article className={consulting ? "eq-identity practice" : "eq-identity"}>
+    <img src={`/${file}-lockup.svg`} alt={name} />
+    <h3>{consulting ? "Client work and recruiting" : "Club and campus events"}</h3>
+    <p>{consulting ? "Use Palatino on white with navy #001C43 and charcoal #191918. Lead with the client’s question. Credit photographs and confirm results with the client." : "Use EquatorNational or Arial. Set navy text on cream and use teal and gold as accents. Tell students what they can do and how to take part."}</p>
+    <div>{["svg", "png"].map(ext => <a key={ext} href={`/${file}-lockup.${ext}`} download aria-label={`Download ${name} ${ext.toUpperCase()}`}>{ext.toUpperCase()} <ArrowDown size={16} aria-hidden="true" /></a>)}</div>
+  </article>;
+}
+
 function BrandPage() {
   return (
     <>
@@ -816,10 +881,12 @@ function BrandPage() {
             brand
           </>
         }
-        description="Use these colors and logo files when creating materials for the club."
+        description="Choose the club or Consulting logo to match the team behind your message. Both use the same symbol."
       />
       <section className="eq-section" data-tone="cream">
-        <h2>Our colors.</h2>
+        <h2>Choose your logo</h2>
+        <div className="eq-identities"><Identity /><Identity consulting /></div>
+        <h2>Club colors</h2>
         <div className="eq-swatches">
           {[
             ["Navy", "#0A3658"],
@@ -840,7 +907,7 @@ function BrandPage() {
             <h2>Our mark.</h2>
             <p>
               Use the official UBLDA logo with its proportions and colors
-              intact. Leave clear space around it.
+              intact. Leave clear space around it. Include key details in text, describe images, caption videos and tell guests how to request accommodations.
             </p>
             <a className="eq-button" href="/logo-mark.svg" download>
               Download SVG
@@ -872,11 +939,13 @@ function LinksPage() {
       />
       <section className="eq-section eq-quick-links" data-tone="cream">
         {[
-          [MEMBERSHIP_FORM_URL, "Join UBLDA"],
+          ["/join", "Join UBLDA"],
+          ["/consulting/apply", "Consulting recruitment"],
           ["/events", "Events"],
           ["/speakers", "Guest speakers"],
           ["/consulting", "UBLDA Consulting"],
           ["/team", "Meet the team"],
+          ["/partnerships", "Partner with us"],
           ["https://www.instagram.com/michiganublda/", "Instagram"],
           ["https://www.linkedin.com/company/ublda/", "LinkedIn"],
           ["mailto:snaber@umich.edu", "Get in touch"],
@@ -952,9 +1021,10 @@ export default function EquatorSite() {
       "/team": "Our team | UBLDA",
       "/join": "Join UBLDA",
       "/brand": "Brand resources | UBLDA",
+      "/partnerships": "Partner with us | UBLDA",
       "/links": "Club links | UBLDA",
     };
-    document.title = pageTitles[pathname] || "UBLDA";
+    document.title = pageTitles[pathname] || (stories[pathname] ? stories[pathname].title + " | UBLDA" : "UBLDA");
     let disposed = false;
     let frame = 0;
     const el = root.current;
@@ -1050,6 +1120,12 @@ export default function EquatorSite() {
         <section className="eq-network" data-tone="cream" aria-label="Our network">
           <NetworkLogos />
         </section>
+        <section className="eq-feature" data-tone="cream">
+          <img loading="lazy" src="/guests/lloyd_wide.webp" alt="Students at Ross attending the Arc Thrift Stores fireside chat" />
+          <div><small>Inside UBLDA · Fall 2026</small><h2>From a fireside chat to a client project</h2>
+          <p>After students met Arc Thrift Stores CEO Lloyd Lewis, Alex Forstner and Solomon DeYoung led a team of seven analysts exploring how Arc could bring classes online.</p>
+          <Button to="/events/arc-thrift">Read the story</Button><Button to="/partnerships">Partner with us</Button></div>
+        </section>
         <UpcomingEvents preview />
         <PastEvents preview />
         <TeamSection />
@@ -1082,6 +1158,8 @@ export default function EquatorSite() {
       </>
     );
   else if (pathname === "/speakers") content = <><Speakers /><CTA /></>;
+  else if (pathname === "/partnerships") content = <Partnerships />;
+  else if (stories[pathname]) content = <Recap path={pathname} />;
   else if (pathname === "/events") content = <EventsPage />;
   else if (pathname === "/join") content = <JoinPage />;
   else if (pathname === "/brand") content = <BrandPage />;
