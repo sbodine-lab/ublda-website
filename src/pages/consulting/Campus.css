@@ -297,3 +297,4 @@
 @media (max-width: 767px) {
   .uc-intro > p:first-child { font-size: 24px; line-height: 1.35; }
 }
+.uc-body h3 + div > h3:first-child { margin-top: 24px; }
