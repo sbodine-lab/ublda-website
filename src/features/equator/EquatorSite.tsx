@@ -42,7 +42,7 @@ import "./mobile.css";
 import "./library.css";
 
 gsap.registerPlugin(ScrollTrigger);
-const mission = "We bring U-M students together to build community, advocate for equal access at work and explore careers where disability and business meet.";
+const mission = "We build a community of U-M students who advocate for disability inclusion in business, and we connect them with recruiting, career opportunities and hands-on consulting experience.";
 
 const values = [
   {

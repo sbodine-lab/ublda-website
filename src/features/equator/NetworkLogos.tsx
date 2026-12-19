@@ -4,7 +4,6 @@ const logos = [
   ["/partners-blda.webp", "BLDA", "MBA counterpart"],
   ["/consulting/logos/arc-thrift.svg", "Arc Thrift Stores", "Fall 2026 consulting client"],
   ["/partners-nestidd.png", "Nestidd", "Past speaker’s organization"],
-  ["/partners-wso.png", "Wall Street Oasis", "Club partner"],
 ];
 
 export function NetworkLogos() {
