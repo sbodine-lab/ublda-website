@@ -17,7 +17,6 @@ const ShaderStudy = import.meta.env.DEV ? lazy(() => import('./pages/consulting/
 const Consulting = lazy(() => import('./pages/Consulting'))
 const Join = lazy(() => import('./pages/Join'))
 const Links = lazy(() => import('./pages/Links'))
-const Brand = lazy(() => import('./pages/Brand'))
 const HousingIntelligence = lazy(() => import('./pages/HousingIntelligence'))
 const CraftNight = lazy(() => import('./pages/CraftNight'))
 const BbaMtcShifts = lazy(() => import('./pages/BbaMtcShifts'))
@@ -134,7 +133,6 @@ export default function App() {
           <Route path="/links" element={<Links />} />
           <Route path="/craft-night" element={<CraftNight />} />
           <Route path="/mtc" element={<BbaMtcShifts />} />
-          <Route path="/brand" element={<Brand />} />
         {/* Self-serve screen for the laptop at recruiting tables. */}
         <Route path="/table" element={<Table />} />
         <Route path="/table.html" element={<Table />} />

@@ -677,7 +677,6 @@ function Footer() {
           ["/consulting", "Consulting"],
           [MEMBERSHIP_FORM_URL, "Join"],
           ["/partnerships", "Partner with us"],
-          ["/brand", "Brand"],
           ["/links", "Links"],
           [REMOVAL_FORM_URL, "Unsubscribe"],
           ["/workspace", "Leadership login"],
@@ -856,69 +855,6 @@ function Partnerships() {
   </>;
 }
 
-function Identity({ consulting = false }: { consulting?: boolean }) {
-  const file = consulting ? "consulting" : "club";
-  const name = consulting ? "UBLDA Consulting" : "UBLDA Michigan Ross";
-  return <article className={consulting ? "eq-identity practice" : "eq-identity"}>
-    <img src={`/${file}-lockup.svg`} alt={name} />
-    <h3>{consulting ? "Client work and recruiting" : "Club and campus events"}</h3>
-    <p>{consulting ? "Palatino on white with navy #001C43 and charcoal #191918." : "EquatorNational or Arial. Navy on cream with teal and gold accents."}</p>
-    <div>{["svg", "png"].map(ext => <a key={ext} href={`/${file}-lockup.${ext}`} download aria-label={`Download ${name} ${ext.toUpperCase()}`}>{ext.toUpperCase()} <ArrowDown size={16} aria-hidden="true" /></a>)}</div>
-  </article>;
-}
-
-function BrandPage() {
-  return (
-    <>
-      <Hero
-        label="UBLDA Brand"
-        title={
-          <>
-            The UBLDA
-            <br />{' '}
-            brand
-          </>
-        }
-      />
-      <section className="eq-section" data-tone="cream">
-        <h2>Choose your logo</h2>
-        <div className="eq-identities"><Identity /><Identity consulting /></div>
-        <h2>Club colors</h2>
-        <div className="eq-swatches">
-          {[
-            ["Navy", "#0A3658"],
-            ["Teal", "#67B8B3"],
-            ["Gold", "#D2A54B"],
-            ["Cream", "#FAF9F6"],
-          ].map(([name, hex]) => (
-            <article key={hex}>
-              <div style={{ background: hex }} />
-              <h3>{name}</h3>
-              <span>{hex}</span>
-            </article>
-          ))}
-        </div>
-        <div className="eq-brand-assets">
-          <AnimatedMark />
-          <div>
-            <h2>Our mark.</h2>
-            <p>
-              Keep the original colors and proportions. Leave space around the mark.
-            </p>
-            <a className="eq-button" href="/logo-mark.svg" download>
-              Download SVG
-              <ArrowDown size={18} />
-            </a>
-            <a className="eq-button" href="/logo-1000.png" download>
-              Download PNG
-              <ArrowDown size={18} />
-            </a>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
 function LinksPage() {
   return (
     <>
@@ -1015,7 +951,6 @@ export default function EquatorSite() {
       "/speakers": "Guest speakers | UBLDA",
       "/team": "Our team | UBLDA",
       "/join": "Join UBLDA",
-      "/brand": "Brand resources | UBLDA",
       "/partnerships": "Partner with us | UBLDA",
       "/links": "Club links | UBLDA",
     };
@@ -1157,7 +1092,6 @@ export default function EquatorSite() {
   else if (stories[pathname]) content = <Recap path={pathname} />;
   else if (pathname === "/events") content = <EventsPage />;
   else if (pathname === "/join") content = <JoinPage />;
-  else if (pathname === "/brand") content = <BrandPage />;
   else if (pathname === "/links") content = <LinksPage />;
   else content = null;
   return (

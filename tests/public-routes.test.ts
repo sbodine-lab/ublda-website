@@ -3,7 +3,7 @@ import test from 'node:test'
 import { canonicalPublicPath, isClubPath } from '../src/lib/publicRoutes.ts'
 
 test('public URL variants reach the current club design', () => {
-  for (const path of ['/about', '/events', '/speakers', '/team', '/join', '/brand', '/links', '/partnerships', '/events/december-panel', '/events/arc-thrift', '/events/nestidd']) {
+  for (const path of ['/about', '/events', '/speakers', '/team', '/join', '/links', '/partnerships', '/events/december-panel', '/events/arc-thrift', '/events/nestidd']) {
     assert.equal(canonicalPublicPath(`${path}/`), path)
     assert.equal(canonicalPublicPath(`${path.toUpperCase()}///`), path)
     assert.ok(isClubPath(canonicalPublicPath(`${path}/`)))
@@ -18,7 +18,7 @@ test('consulting URL variants retain their destination', () => {
 })
 
 test('unrelated routes and case-sensitive identifiers remain untouched', () => {
-  for (const path of ['/workspace/', '/auth/callback/', '/d/CaseSensitiveToken/', '/about-us/', '/consulting-private/']) {
+  for (const path of ['/brand', '/brand/', '/workspace/', '/auth/callback/', '/d/CaseSensitiveToken/', '/about-us/', '/consulting-private/']) {
     assert.equal(canonicalPublicPath(path), path)
     assert.equal(isClubPath(path), false)
   }
