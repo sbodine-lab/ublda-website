@@ -76,7 +76,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   'consulting/work': consulting(
     'Projects | UBLDA Consulting',
-    'How seven student analysts studied whether Arc Thrift Stores could bring its employee classes online.',
+    'UBLDA analysts are building the business case for opening Arc Thrift Stores’ employee classes to adults across the country.',
   ),
   'consulting/team': consulting(
     'Meet the Team | UBLDA Consulting',
