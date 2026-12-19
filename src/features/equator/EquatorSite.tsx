@@ -619,7 +619,7 @@ function CTA() {
       <BrandParticles closing />
       <h2 data-reveal>Get involved with UBLDA</h2>
       <div className="eq-cta-buttons">
-        <Button to={MEMBERSHIP_FORM_URL}>Join UBLDA</Button>
+        <Button to="/join">Join UBLDA</Button>
         <Button to="/events">View events</Button>
       </div>
     </section>
@@ -667,7 +667,7 @@ function Footer() {
           ["/speakers", "Speakers"],
           ["/team", "Team"],
           ["/consulting", "Consulting"],
-          [MEMBERSHIP_FORM_URL, "Join"],
+          ["/join", "Join"],
           ["/partnerships", "Partner with us"],
           ["/links", "Links"],
           [REMOVAL_FORM_URL, "Unsubscribe"],
