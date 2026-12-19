@@ -68,7 +68,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   consulting: consulting(
     'UBLDA Consulting',
-    'The student-run consulting team of UBLDA at Michigan Ross. We help companies and nonprofits find barriers to access and weigh options for removing them.',
+    'The student-run consulting team of UBLDA, a student organization at Michigan Ross. We help companies and nonprofits find barriers to access and weigh options for removing them.',
   ),
   'consulting/practice': consulting(
     'About Us | UBLDA Consulting',
