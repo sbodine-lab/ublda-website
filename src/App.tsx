@@ -17,7 +17,6 @@ const ShaderStudy = import.meta.env.DEV ? lazy(() => import('./pages/consulting/
 const Consulting = lazy(() => import('./pages/Consulting'))
 const Join = lazy(() => import('./pages/Join'))
 const Links = lazy(() => import('./pages/Links'))
-const HousingIntelligence = lazy(() => import('./pages/HousingIntelligence'))
 
 const DecisionCenterEntry = lazy(() => (
   import('./features/decisions/DecisionCenterEntry').then((module) => ({
@@ -26,7 +25,7 @@ const DecisionCenterEntry = lazy(() => (
 ))
 
 /** Pages that own their full-bleed chrome and skip the marketing nav and footer. */
-const STANDALONE_PREFIXES = ['/apply', '/links', '/table', '/table.html', '/housing-intelligence', '/housing', '/consulting', '/advisory']
+const STANDALONE_PREFIXES = ['/apply', '/links', '/table', '/table.html', '/consulting', '/advisory']
 const DECISION_PREFIXES = ['/auth/callback', '/workspace', '/decision', '/decisions', '/d', '/results', '/schedule', '/scheduling', '/s', '/calendar', '/projects', '/people', '/leadership/speakers', '/speaker-ops', '/operations', '/signin', '/dashboard', '/members']
 
 const matchesPrefix = (pathname: string, prefixes: string[]) => (
@@ -76,7 +75,7 @@ export default function App() {
   const inStandalone = matchesPrefix(pathname, STANDALONE_PREFIXES)
   const inDecisionCenter = matchesPrefix(pathname, DECISION_PREFIXES)
   // `/links` has a <main> with no id; everywhere else the global link has a real
-  // `#main-content` target, including `/housing-intelligence`.
+  // `#main-content` target.
   const hideGlobalSkipLink = pathname === '/links'
   if (pathname !== location.pathname) {
     return <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />
@@ -126,8 +125,6 @@ export default function App() {
           <Route path="/advisory" element={<Navigate to="/consulting" replace />} />
           <Route path="/join" element={<Join />} />
           <Route path="/apply" element={<Navigate to="/consulting/apply" replace />} />
-          <Route path="/housing-intelligence" element={<HousingIntelligence />} />
-          <Route path="/housing" element={<HousingIntelligence />} />
           <Route path="/links" element={<Links />} />
         {/* Self-serve screen for the laptop at recruiting tables. */}
         <Route path="/table" element={<Table />} />
