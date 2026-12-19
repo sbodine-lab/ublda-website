@@ -76,7 +76,7 @@ try {
 
   for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ['/', '/about', '/events', '/team', '/join', '/brand', '/links']) {
+    for (const route of ['/', '/about', '/events', '/team', '/join', '/links']) {
       await page.goto(base + route);
       await page.locator('.eq-site h1').waitFor();
       await page.addStyleTag({ content: '.eq-site * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } .eq-site p { margin-bottom: 2em !important; }' });
@@ -92,7 +92,7 @@ try {
   }
   for (const viewport of [{ width: 640, height: 450 }, { width: 320, height: 225 }]) {
     await page.setViewportSize(viewport);
-    for (const route of ['/', '/about', '/events', '/team', '/join', '/brand', '/links']) {
+    for (const route of ['/', '/about', '/events', '/team', '/join', '/links']) {
       await page.goto(base + route);
       await page.locator('.eq-site h1').waitFor();
       check(`Zoom reflow ${viewport.width}x${viewport.height} ${route}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

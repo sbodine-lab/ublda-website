@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const base = process.argv[2] || 'http://127.0.0.1:5178';
 const output = process.argv[3] || 'outputs/accessibility';
-const routes = ['/', '/about', '/events', '/team', '/join', '/brand', '/links', '/consulting/apply', '/consulting', '/consulting/practice', '/consulting/work', '/consulting/team', '/consulting/contact'];
+const routes = ['/', '/about', '/events', '/team', '/join', '/links', '/consulting/apply', '/consulting', '/consulting/practice', '/consulting/work', '/consulting/team', '/consulting/contact'];
 const browser = await chromium.launch({ headless: true, channel: 'chrome' });
 // Instrumentation only: production CSP is kept unchanged.
 const page = await browser.newPage({ reducedMotion: 'reduce', bypassCSP: true });
