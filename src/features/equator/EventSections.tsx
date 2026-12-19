@@ -92,6 +92,9 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
 export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
   const now = useClock(...EVENT_BOUNDARIES);
   const upcoming = events.filter(event => !isPastEvent(event, now)).sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+  // On the home page, skip the section between seasons rather than lead with "nothing scheduled".
+  // The Events page keeps the empty state and its sign-up link.
+  if (preview && !upcoming.length) return null;
   return (
     <section className="eq-section eq-upcoming-events" id={preview ? "events" : "upcoming-events"} data-tone={preview ? "teal" : "cream"} aria-labelledby="upcoming-events-title">
       <div className="eq-events-heading">
