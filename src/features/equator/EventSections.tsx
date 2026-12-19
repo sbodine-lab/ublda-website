@@ -57,6 +57,12 @@ function UpcomingEvent({ event, preview }: { event: ClubEvent; preview: boolean 
   );
 }
 
+const recaps: Record<string, string> = {
+  "disability-business-opportunity-panel": "/events/december-panel",
+  "lloyd-lewis-arc-thrift": "/events/arc-thrift",
+  "andrew-parker-nestidd": "/events/nestidd",
+};
+
 function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) {
   const { hash, key: locationKey } = useLocation();
   const detail = useRef<HTMLDetailsElement>(null);
@@ -74,7 +80,9 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
         <span className="eq-event-expand" aria-hidden="true"><Plus /></span>
       </summary>
       <div className="eq-event-recap-copy">
-        <p>{event.archiveDescription || event.description}</p>
+        <div><p>{event.archiveDescription || event.description}</p>
+          {recaps[event.id] && <Link className="eq-text-link" to={recaps[event.id]}>Read the recap <ArrowUpRight size={18} aria-hidden="true" /></Link>}
+        </div>
         <p className="eq-event-location">{event.location}{event.time && <><br />{event.time.replace(" - ", " – ")} ET</>}</p>
       </div>
     </details>
