@@ -6,11 +6,11 @@ import './consulting/Campus.css'
 
 const home = '/consulting'
 const recruitment = 'Winter 2027 recruitment'
-const client = 'Our next client is a large company that owns several consumer brands.'
-const team = 'Each semester, we form one project team of about six student consultants and two project managers.'
+const client = 'We’re preparing our Winter 2027 project with a new client.'
+const team = 'Each project team pairs student analysts with student project managers.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
-  practice: ['About Us', 'We’re the consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross.', 'law-2'],
+  practice: ['About Us', 'UBLDA Consulting is the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization at Michigan Ross.', 'law-2'],
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: [recruitment, '', 'law-1'],
@@ -88,17 +88,17 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>Lloyd Lewis, president and CEO of Arc Thrift Stores. <span>Photo from Chicago Booth</span></figcaption>
     </figure>
     <div className="uc-prose">
-      <p>In July 2026, Lloyd Lewis shared those workforce figures with UBLDA and told us about a program called Arc University. That fall, Arc became our first consulting client.</p>
-      <p>Arc sells donated goods to fund disability advocacy. Its stores also double as classrooms. Once a month, employees gather for lunch and an Arc University class on a skill like managing a budget or planning a bus trip.</p>
+      <p>In July 2026, Lloyd Lewis shared those workforce figures with UBLDA and told us about a program called Arc University. That fall, Arc Thrift became our first consulting client.</p>
+      <p>Arc Thrift sells donated goods to fund disability advocacy. Its stores also double as classrooms. Once a month, employees gather for lunch and an Arc University class on a skill like managing a budget or planning a bus trip.</p>
     </div>
     <figure className="uc-pair">
-      <img src="/consulting/arc-store-1400.webp" srcSet="/consulting/arc-store-1400.webp 1400w, /consulting/arc-store-2400.webp 2400w" sizes="(max-width: 660px) 92vw, min(46vw, 713px)" width="2400" height="1800" loading="lazy" decoding="async" alt="A smiling Arc employee hangs bagged toys on a store display" />
+      <img src="/consulting/arc-store-1400.webp" srcSet="/consulting/arc-store-1400.webp 1400w, /consulting/arc-store-2400.webp 2400w" sizes="(max-width: 660px) 92vw, min(46vw, 713px)" width="2400" height="1800" loading="lazy" decoding="async" alt="A smiling Arc Thrift employee hangs bagged toys on a store display" />
       <img src="/consulting/arc-class.jpg" width="1600" height="1135" loading="lazy" decoding="async" alt="An instructor leads a class on social media safety" />
-      <figcaption>At work and in class at Arc. <span>Photos from <a href="https://arcthrift.com/working-with-a-purpose">Arc Thrift Stores</a></span></figcaption>
+      <figcaption>At work and in class at Arc Thrift. <span>Photos from <a href="https://arcthrift.com/working-with-a-purpose">Arc Thrift Stores</a></span></figcaption>
     </figure>
     <div className="uc-prose">
       <p>Lewis wanted to know whether adults across the country could join online. The challenge was to cover the cost of teaching without losing the sense of belonging that comes from learning together.</p>
-      <p>Our seven analysts studied who might enroll, who would pay and how much it would cost to teach live classes compared with recording lessons. The project runs through December 2026.</p>
+      <p>Our seven analysts studied who might enroll, who would pay and how much it would cost to teach live classes compared with recording lessons. The project took place during the Fall 2026 semester.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
@@ -118,8 +118,8 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
 function Overview() {
   return <>
     <section className="uc-intro">
-      <p>We help companies identify barriers for employees and customers. We also advise nonprofits that expand opportunities for people with disabilities.</p>
-      <p>We’re the consulting team of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross. Each semester, we work with one client to research a decision, compare options and recommend a course of action.</p>
+      <p>We help companies and nonprofits find the barriers that disabled employees, customers and communities face, and weigh options for removing them.</p>
+      <p>We’re the student-run consulting team of Undergraduate Business Leaders for Diverse Abilities, a student organization at Michigan Ross. On each project, we research a client’s decision, compare options and recommend a course of action.</p>
       <div className="uc-actions"><Link to="/consulting/practice">How projects work</Link></div>
     </section>
     <Projects />
@@ -145,13 +145,13 @@ function Content({ page }: { page: Page }) {
   </section>
   if (page === 'practice') return <section className="uc-overview">
     <h2>What can we investigate?</h2>
-    <p>Where do customers encounter barriers at checkout? Which part of a hiring process makes it harder for applicants to participate? We study access across workplaces, products and services, including how nonprofits can reach more people with disabilities.</p>
+    <p>Where do customers encounter barriers at checkout? Which part of a hiring process makes it harder for applicants to participate? We study access across workplaces, products, services and programs for companies and nonprofits alike. We’re a student team: we offer research and recommendations, not legal advice or accessibility compliance certification.</p>
     <Link to="/consulting/work">See our work with Arc Thrift Stores</Link>
     <div className="uc-process">
-      <h2>How a semester works</h2>
+      <h2>How a project works</h2>
       <h3>Define the decision</h3><p>Tell us what you need to decide, which options you’re considering and what would make an option workable.</p>
       <h3>Compare the options</h3><p>We weigh each option against your priorities. For Arc University, the question was how to cover teaching costs while preserving the experience of learning together.</p>
-      <h3>Present a recommendation</h3><p>At the end of the semester, we explain what we recommend, why and what tradeoffs to expect.</p>
+      <h3>Present a recommendation</h3><p>At the end of the project, we explain what we recommend, why and what tradeoffs to expect.</p>
       <Link to="/consulting/contact">Propose a project</Link>
     </div>
   </section>
@@ -161,15 +161,15 @@ function Content({ page }: { page: Page }) {
     <p>U-M undergraduates of any major or class year can apply. We’ll post dates here when applications open.</p>
     <a href="mailto:alexfors@umich.edu?subject=Winter%202027%20recruitment%20reminder&amp;body=Please%20email%20me%20when%20Winter%202027%20consulting%20applications%20open.">Request a reminder by email</a>
     <h3>The winter project</h3>
-    <p>{client} {team} You’ll research the client’s question and present your findings with the team.</p>
-    <Link to="/consulting/work">Explore Our Projects</Link>
+    <p>{client} {team} You’ll research the client’s question and present findings with your team.</p>
+    <Link to="/consulting/work">See our projects</Link>
     <h3>Getting involved with UBLDA</h3>
     <p>You can join the broader club and attend events without applying for the consulting team.</p>
     <Link to="/join">Join UBLDA</Link>
   </section>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>What decision does your organization face? Tell us which options you’re considering and what you’d like to learn by the end of the semester.</p>
+    <p>What decision does your organization face? Tell us which options you’re considering and what you’d like to learn by the end of the project.</p>
     <a href={CONTACT_MAILTO}>Contact UBLDA Consulting</a>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
@@ -187,7 +187,7 @@ function Footer() {
       <div><Link to="/join">Join UBLDA</Link><a href={CONTACT_MAILTO}>Email us</a>
         <a href="/consulting/photos.txt">Photo credits</a></div>
     </div>
-    <div><span>Ann Arbor, MI</span><span>© {new Date().getFullYear()} UBLDA Consulting</span></div>
+    <div><span>A student organization at Michigan Ross · Ann Arbor, MI</span><span>© {new Date().getFullYear()} UBLDA Consulting</span></div>
   </footer>
 }
 

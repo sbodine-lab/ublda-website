@@ -20,7 +20,7 @@ export const RESEARCH = [
     takeaway:
       "Accessibility shapes who can use a company’s products and services and whose needs are reflected in its decisions. Including disabled people in early research helps businesses understand those experiences before choosing a direction.",
     context:
-      "WHO’s estimate covers significant disability worldwide and encompasses a wide range of needs and experiences that business research should account for.",
+      "WHO’s estimate covers a wide range of disabilities and experiences, which business research should account for. It is a global estimate, not a measure of any one market.",
   },
   {
     id: "the-business-case",
@@ -70,9 +70,9 @@ export const RESEARCH = [
     id: "disability-in-the-workforce",
     topic: "Teams & workplaces",
     studentRelevance:
-      "As you join internships and lead student teams, knowing how to make meetings, documents, and shared tools accessible helps you support people without assuming everyone works the same way.",
+      "As you join internships and lead student teams, knowing how to make meetings, documents and shared tools accessible helps you support people without assuming everyone works the same way.",
     studentApplication:
-      "For a group project or student organization, review how people receive information and contribute to meetings, and provide a way to request adjustments privately.",
+      "For a group project or student organization, review how people receive information and contribute to meetings. Provide a way to request adjustments privately.",
     category: "Data",
     source: "Boston Consulting Group",
     date: "May 2023",
@@ -102,13 +102,13 @@ export const RESEARCH = [
     checkedAt: "October 1, 2026",
     value: "85%",
     metricLabel:
-      "of surveyed employers who made accommodations reported improved employee retention",
-    title: "Accommodations help employers retain talent.",
+      "of employers who reported benefits from accommodations cited improved retention",
+    title: "Accommodations and employee retention.",
     summary:
       "In the Job Accommodation Network’s employer survey, 85% of those reporting benefits after making workplace accommodations cited increased employee retention.",
     url: "https://askjan.org/topics/costs.cfm",
     takeaway:
-      "Helping an employee stay in their role can preserve experience and working relationships that take time to replace, giving managers a business reason to understand and respond to individual access needs.",
+      "Keeping an employee in their role preserves experience and working relationships that take time to rebuild. That gives managers a business reason, alongside their legal and ethical obligations, to respond well to individual access needs.",
     context:
       "JAN’s September 2025 report draws on 5,406 responses from employers who contacted the service between 2019 and 2024. The retention figure is a self-reported benefit among employers who made accommodations, not an 85% increase in retention or a result representative of every employer. The survey does not establish causation.",
   },
@@ -118,7 +118,7 @@ export const AREAS = [
   {
     id: "strategy",
     title: "Strategy & growth",
-    desc: "Could a new program cover its costs? We can compare similar programs and estimate how many people would need to enroll.",
+    desc: "Should you launch a new program, product or service? We can compare similar offerings and estimate demand and costs.",
     detail:
       "If you’re considering a new program, we can estimate demand and compare its costs with similar programs. We’ll show how the numbers change if fewer people enroll than expected.",
     examples: [

@@ -534,7 +534,7 @@ export function StudioPartners() {
             <div>
               <BrandLogo src={partner.src} alt="" />
             </div>
-            <h2>{partner.alt.split(" — ")[0]}</h2>
+            <h2>{partner.alt}</h2>
             <p>{partner.role}</p>
           </article>
         ))}
@@ -558,7 +558,7 @@ export function StudioInsights() {
       >
         <p>
           These studies examine how disability and accessibility relate to
-          customers, employment, and company performance. Each article connects
+          customers, employment and company performance. Each article connects
           the findings to decisions organizations make and questions students
           can explore, with links to the original research and its limitations.
         </p>
