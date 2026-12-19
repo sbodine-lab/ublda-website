@@ -157,7 +157,7 @@ export function Speakers() {
           <time dateTime="2026-12-03">December 3, 2026</time>
           <div>
             <p>How do you decide whether to disclose a disability at work? After Professor Scott Page’s opening remarks, students put questions about hiring and workplace expectations to Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore.</p>
-            <p>Students stayed for dinner and an open discussion about changes they could make in their own organizations. The U-M Office of Community, Culture and Belonging co-sponsored the evening.</p>
+            <p>Students stayed for dinner and an open discussion about changes they could make in their own organizations. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the evening.</p>
           </div>
         </div>
       </section>

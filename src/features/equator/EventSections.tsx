@@ -98,7 +98,7 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
   return (
     <section className="eq-section eq-upcoming-events" id={preview ? "events" : "upcoming-events"} data-tone={preview ? "teal" : "cream"} aria-labelledby="upcoming-events-title">
       <div className="eq-events-heading">
-        <h2 id="upcoming-events-title" data-reveal>Upcoming<br />events.</h2>
+        <h2 id="upcoming-events-title" data-reveal>Upcoming<br />events</h2>
         {preview ? <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link> : <Link className="eq-text-link" to="#past-events">Explore past events<ArrowDown size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
