@@ -483,7 +483,7 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
           </i>
           <span>
             Build for access
-            <small>A UBLDA film · 0:34</small>
+            <small>A UBLDA film · 0:30</small>
           </span>
         </button>
       </div>
@@ -531,7 +531,7 @@ function FilmPlayer({
           playsInline
           preload="none"
           poster="/film/hero.jpg"
-          aria-label="Build for access, 34 seconds, no sound, with on-screen text"
+          aria-label="Build for access, 30 seconds, no sound, with on-screen text"
           src="/film/build-for-access.mp4"
         />
         <details>

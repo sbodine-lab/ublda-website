@@ -43,13 +43,18 @@ LINES = [
 def caption(text, big=False):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    f = ImageFont.truetype(SERIF, 58 if big else 34)
-    x, y = 72, H - (230 if big else 150)
+    f = ImageFont.truetype(SERIF, 58 if big else 40)
+    x, y = 72, H - (230 if big else 160)
+    # soft dark scrim under the text so it reads on the light scenes too
+    g = np.zeros((H, W, 4), np.uint8)
+    ramp = np.clip((np.arange(H) - (H - 340)) / 340, 0, 1) ** 1.4
+    g[..., 3] = (ramp[:, None] * 150 * np.clip(1.25 - np.arange(W)[None, :] / W, 0, 1)).astype(np.uint8)
+    im = Image.alpha_composite(Image.fromarray(g, "RGBA"), im)
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).multiline_text((x, y), text, font=f, fill=(0, 0, 0, 170), spacing=12)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(10))
+    ImageDraw.Draw(shadow).multiline_text((x, y), text, font=f, fill=(0, 0, 0, 200), spacing=14)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(12))
     im = Image.alpha_composite(shadow, im)
-    ImageDraw.Draw(im).multiline_text((x, y), text, font=f, fill=(255, 255, 255, 255), spacing=12)
+    ImageDraw.Draw(im).multiline_text((x, y), text, font=f, fill=(255, 255, 255, 255), spacing=14)
     a = np.asarray(im).astype(np.float32)
     return a[..., 2::-1], a[..., 3:4] / 255.0
 
