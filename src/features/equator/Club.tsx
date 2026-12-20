@@ -287,7 +287,7 @@ function HeroFilm() {
     if (!el || paused) return;
     const mobile = matchMedia("(max-width:767px)");
     const changeFilm = () => {
-      el.poster = mobile.matches ? "/film/hero-portrait.jpg" : "/film/hero.jpg";
+      el.poster = mobile.matches ? "/film/trailer-portrait.jpg" : "/film/trailer-clean.jpg";
       el.load();
       if (el.getBoundingClientRect().bottom > 0) void el.play().catch(() => {});
     };
@@ -310,18 +310,19 @@ function HeroFilm() {
           ref={film}
           poster={
             matchMedia("(max-width:767px)").matches
-              ? "/film/hero-portrait.jpg"
-              : "/film/hero.jpg"
+              ? "/film/trailer-portrait.jpg"
+              : "/film/trailer-clean.jpg"
           }
           muted
+          loop
           playsInline
         >
           <source
             media="(max-width:767px)"
-            src="/film/hero-portrait.mp4"
+            src="/film/trailer-portrait.mp4"
             type="video/mp4"
           />
-          <source src="/film/hero.mp4" type="video/mp4" />
+          <source src="/film/trailer-clean.mp4" type="video/mp4" />
         </video>
       )}
       <div className="film-glass" />
@@ -351,33 +352,33 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
         <span>The film</span>
         <div>
           <h2 id="reel-title">
-            Build for access,
+            The business case and
             <br />
-            build for everyone.
+            the moral case are the same case.
           </h2>
           <p>
-            A typewriter, a ramp, a peeler and a line of captions. Each one
-            started with disability and ended up serving everyone. We made a
-            short film about why that keeps happening.
+            Thirty seconds, from the day the Americans with Disabilities Act was
+            signed to the research our speakers bring to Ross. Real footage, no
+            renders.
           </p>
         </div>
         <button className="reel-link" onClick={onWatch}>
-          Watch with captions
+          Watch with sound
         </button>
       </div>
       <div className="reel-frame">
         {paused ? (
-          <img src="/film/reel.jpg" alt="" />
+          <img src="/film/trailer-clean.jpg" alt="" />
         ) : (
           <video
             ref={film}
-            poster="/film/reel.jpg"
+            poster="/film/trailer-clean.jpg"
             muted
             loop
             playsInline
             preload="metadata"
             aria-hidden="true"
-            src="/film/reel.mp4"
+            src="/film/trailer-clean.mp4"
           />
         )}
         <button className="reel-pill" onClick={onWatch}>
@@ -385,7 +386,7 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
             <Play size={14} fill="currentColor" />
           </i>
           <span>
-            Build for access
+            The same case
             <small>A UBLDA film · 0:30</small>
           </span>
         </button>
@@ -394,13 +395,14 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
   );
 }
 export const FILM_LINES = [
-  "Early 1800s, Italy. One of the first typewriters was built so a woman losing her sight could keep writing letters.",
-  "Disability activists fought for ramps and curb cuts. Today everyone with a stroller, a suitcase or a delivery cart uses them.",
-  "1990. A peeler designed with a cook who had arthritis set a new standard for kitchen tools.",
-  "1972. Captions came to television for deaf viewers. Now millions of people watch with them on.",
-  "One in six people in the world lives with a significant disability. That is 1.3 billion people.",
-  "Build for access and you build for everyone. The business case and the moral case are the same case.",
-  "Build for access. UBLDA, Michigan Ross.",
+  "July 26, 1990. President George H. W. Bush, signing the Americans with Disabilities Act: \u201cLet the shameful wall of exclusion finally come tumbling down.\u201d",
+  "The Americans with Disabilities Act becomes law.",
+  "Headlines: \u201cFor Disabled Workers, a Tight Labor Market Opens New Doors\u201d (The New York Times, October 25, 2022). \u201cRemote work boosts opportunities for workers with disabilities\u201d (Axios, October 13, 2022).",
+  "One in six people on earth lives with a significant disability.",
+  "Companies that lead on disability inclusion earned 28% more revenue.",
+  "Teams that think differently can outperform teams of the best individuals.",
+  "The business case and the moral case are the same case.",
+  "Build for everyone. Join UBLDA.",
 ];
 function FilmPlayer({
   dialog,
@@ -412,7 +414,7 @@ function FilmPlayer({
     <dialog
       ref={dialog}
       className="club-player"
-      aria-label="Build for access, a UBLDA film"
+      aria-label="The same case, a UBLDA film"
       onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close();
       }}
@@ -433,22 +435,27 @@ function FilmPlayer({
           controls
           playsInline
           preload="none"
-          poster="/film/hero.jpg"
-          aria-label="Build for access, 30 seconds, no sound, with on-screen text"
-          src="/film/build-for-access.mp4"
+          poster="/film/trailer.jpg"
+          aria-label="The same case, a 30 second UBLDA film with sound and on-screen text"
+          src="/film/trailer.mp4"
         />
         <details>
           <summary>Film transcript</summary>
           <p>
-            No sound. Every scene was modelled and rendered in Blender by
-            UBLDA.
+            Real footage: the 1990 signing of the Americans with Disabilities
+            Act (White House film, National Archives, public domain), licensed
+            stock clips from Pexels, and UBLDA's own photo from our December
+            panel. Music and sound effects from Pixabay.
           </p>
           {FILM_LINES.map((line) => (
             <p key={line}>{line}</p>
           ))}
           <p>
-            Sources: WHO disability fact sheet (2023), Cooper Hewitt on OXO Good
-            Grips, WGBH on The French Chef captions.{" "}
+            Sources: National Archives transcript of the ADA signing remarks;
+            The New York Times (Oct. 25, 2022); Axios (Oct. 13, 2022); World
+            Health Organization, Global report on health equity for persons
+            with disabilities (2022); Accenture, Getting to Equal (2018); Lu
+            Hong and Scott E. Page, PNAS (2004).{" "}
             <Link to="/join">Join UBLDA</Link>
           </p>
         </details>
