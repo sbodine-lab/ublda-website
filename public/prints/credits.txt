@@ -1,11 +1,20 @@
-Tree City A2 (2015) • Steve Winchester
-Aerial footage of Burton Memorial Tower, University of Michigan, Ann Arbor.
-Original https://vimeo.com/129467874
-Source https://commons.wikimedia.org/wiki/File:Tree_City_A2.webm
-Creative Commons Attribution-ShareAlike 3.0 Unported
-https://creativecommons.org/licenses/by-sa/3.0/
+UBLDA media credits
 
-UBLDA campus film and still frames adapted from Tree City A2 by Steve Winchester.
-Selected and crossfaded excerpts, removed audio, adjusted color and clarity,
-and reframed for desktop and phone. These edits are distributed under CC BY-SA 3.0.
-https://creativecommons.org/licenses/by-sa/3.0/
+Build for access (2026), the home page film, and the club object images
+(pin, membership card, tickets, consulting folio, Arc University report)
+were modelled and rendered in Blender by UBLDA. Source files are in the
+website repository under studio-src/.
+
+The phone screen in the film shows a photo from UBLDA's December 2026 panel
+at Michigan Ross.
+
+Facts in the film:
+- WHO, Disability fact sheet, 7 March 2023: 1.3 billion people (about 1 in 6)
+  live with significant disability.
+  https://www.who.int/news-room/fact-sheets/detail/disability-and-health
+- Cooper Hewitt and MoMA on the OXO Good Grips swivel peeler (1990).
+  https://www.cooperhewitt.org/2015/12/17/getting-a-grip-on-user-inspired-design/
+- WGBH on The French Chef, the first regularly captioned TV program (1972).
+  https://www.wgbh.org/foundation/services/ncam/about-ncam/access-for-all-major-milestones-in-media-accessibility
+- Pellegrino Turri's early typewriter for Countess Carolina Fantoni (dates in
+  sources range from 1801 to 1808).

@@ -41,7 +41,7 @@ export function scrollScenes(root: HTMLElement) {
             0.05,
           )
           .to(
-            ".club-hero .club-thread,.club-facts,.club-hero .club-btn",
+            ".club-hero .club-thread,.club-facts,.club-hero .film-actions",
             { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )
@@ -233,6 +233,47 @@ export function scrollScenes(root: HTMLElement) {
         );
       });
     });
+  // The film card grows to full width and its corners tighten as it arrives.
+  const reel = root.querySelector<HTMLElement>(".reel-frame");
+  if (reel)
+    gsap.fromTo(
+      reel,
+      { "--reel-scale": 0.84, "--reel-radius": "56px" },
+      {
+        "--reel-scale": 1,
+        "--reel-radius": "20px",
+        ease: "none",
+        scrollTrigger: {
+          trigger: reel,
+          start: "top bottom",
+          end: "top 25%",
+          scrub: 0.6,
+        },
+      },
+    );
+  // Photos and object renders drift inside their frames, as on the reference.
+  gsap.utils
+    .toArray<HTMLElement>(
+      ".chapter-frame .chapter-image, .report-grid .img-frame > img, .photo-grid img",
+      root,
+    )
+    .forEach((img) =>
+      gsap.fromTo(
+        img,
+        { scale: 1.12, yPercent: -4 },
+        {
+          scale: 1,
+          yPercent: 4,
+          ease: "none",
+          scrollTrigger: {
+            trigger: img.parentElement,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        },
+      ),
+    );
   const team = root.querySelector(".club-team");
   if (team)
     gsap.fromTo(

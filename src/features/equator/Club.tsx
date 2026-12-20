@@ -6,23 +6,26 @@ import {
   ChevronRight,
   Pause,
   Play,
+  X,
 } from "lucide-react";
+import { AnimatedMark } from "./BrandMotion";
 import { useMotionPaused } from "./motionPreference";
 import { MEMBERSHIP_FORM_URL, REMOVAL_FORM_URL } from "../../lib/forms";
 import { MeshGradient } from "@paper-design/shaders-react";
 
+// Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
-  ["About UBLDA", "/about", "/studio/detail/flag.webp"],
-  ["Guest speakers", "/speakers", "/studio/detail/ticket.webp"],
-  ["Our team", "/team", "/studio/detail/badge.webp"],
-  ["Consulting", "/consulting", "/studio/detail/folio.webp"],
-  ["Partner with us", "/partnerships", "/studio/detail/pin.webp"],
-  ["Club links", "/links", "/studio/detail/note.webp"],
+  ["About UBLDA", "/about", "/objects/pin-sm.webp"],
+  ["Guest speakers", "/speakers", "/objects/ticket-sm.webp"],
+  ["Our team", "/team", "/objects/card-sm.webp"],
+  ["Consulting", "/consulting", "/objects/folio-sm.webp"],
+  ["Partner with us", "/partnerships", "/objects/report-sm.webp"],
+  ["Club links", "/links", "/objects/pin-sm.webp"],
 ];
 function Brand() {
   return (
     <Link to="/" className="club-brand" aria-label="UBLDA home">
-      <img src="/studio/tiers.png" width="28" height="28" alt="" />
+      <AnimatedMark />
       UBLDA
     </Link>
   );
@@ -153,8 +156,8 @@ export function Header({
           <img
             src={
               home || consulting
-                ? "/studio/detail/folio.webp"
-                : "/studio/detail/flag.webp"
+                ? "/objects/folio-sm.webp"
+                : "/objects/card-sm.webp"
             }
             alt=""
           />
@@ -320,7 +323,7 @@ const chapters = [
     "Community",
     "Find peers who understand what it’s like to navigate Ross with a disability.",
     "Share what works for you, ask for advice and advocate for changes on campus. Students from every major are welcome, with or without a disability.",
-    "badge",
+    "/guests/panel_group.webp",
     "Join UBLDA",
     "/join",
     "what-we-stand-for",
@@ -329,7 +332,7 @@ const chapters = [
     "Events",
     "Bring a question you wouldn’t ask in a job interview.",
     "At our December panel, students stayed over dinner to discuss whether to tell an employer about a disability.",
-    "ticket",
+    "/guests/panel_room.webp",
     "Read the recap",
     "/events/december-panel",
     "events",
@@ -338,7 +341,7 @@ const chapters = [
     "Careers",
     "Find out how a Ross alum turned a housing problem into a company.",
     "Andrew Parker went from law and affordable housing to co-founding Nestidd. We asked how he made the transition.",
-    "note",
+    "/guests/parker.webp",
     "Explore the conversation",
     "/events/nestidd",
     "careers",
@@ -347,7 +350,7 @@ const chapters = [
     "Consulting",
     "Advise a company or nonprofit on a business decision.",
     "Our consulting program has a separate application. Analysts research a question, compare options and present a recommendation to the client.",
-    "folio",
+    "/objects/folio.webp",
     "Explore consulting",
     "/consulting",
     "consulting",
@@ -356,13 +359,13 @@ const chapters = [
     "Client work",
     "Could Arc University reach learners nationwide and cover its costs?",
     "Seven UBLDA analysts studied enrollment, funding and the costs of live and recorded classes for Arc Thrift Stores.",
-    "case",
+    "/objects/report.webp",
     "Read the project story",
     "/consulting/work",
     "recent-events",
   ],
 ];
-function CampusFilm() {
+function HeroFilm() {
   const paused = useMotionPaused();
   const film = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
@@ -371,7 +374,7 @@ function CampusFilm() {
     if (!el || paused) return;
     const mobile = matchMedia("(max-width:767px)");
     const changeFilm = () => {
-      el.poster = mobile.matches ? "/prints/portrait.jpg" : "/prints/mark.jpg";
+      el.poster = mobile.matches ? "/film/hero-portrait.jpg" : "/film/hero.jpg";
       el.load();
       if (el.getBoundingClientRect().bottom > 0) void el.play().catch(() => {});
     };
@@ -395,19 +398,18 @@ function CampusFilm() {
           ref={film}
           poster={
             matchMedia("(max-width:767px)").matches
-              ? "/prints/portrait.jpg"
-              : "/prints/mark.jpg"
+              ? "/film/hero-portrait.jpg"
+              : "/film/hero.jpg"
           }
           muted
-          loop
           playsInline
         >
           <source
             media="(max-width:767px)"
-            src="/prints/portrait.mp4"
+            src="/film/hero-portrait.mp4"
             type="video/mp4"
           />
-          <source src="/prints/mark.mp4" type="video/mp4" />
+          <source src="/film/hero.mp4" type="video/mp4" />
         </video>
       )}
       <div className="film-glass" />
@@ -424,11 +426,149 @@ function CampusFilm() {
     </div>
   );
 }
+function FilmReel({ onWatch }: { onWatch: () => void }) {
+  const paused = useMotionPaused();
+  const film = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = film.current;
+    if (!el || paused) return;
+    const observer = new IntersectionObserver(
+      ([e]) => (e.isIntersecting ? void el.play().catch(() => {}) : el.pause()),
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      el.pause();
+    };
+  }, [paused]);
+  return (
+    <section className="club-reel" aria-labelledby="reel-title">
+      <div className="club-row">
+        <span>The film</span>
+        <div>
+          <h2 id="reel-title">
+            Build for access,
+            <br />
+            build for everyone.
+          </h2>
+          <p>
+            A typewriter, a ramp, a peeler and a line of captions. Each one
+            started with disability and ended up serving everyone. We made a
+            short film about why that keeps happening.
+          </p>
+        </div>
+        <button className="reel-link" onClick={onWatch}>
+          Watch with captions
+        </button>
+      </div>
+      <div className="reel-frame">
+        {paused ? (
+          <img src="/film/reel.jpg" alt="" />
+        ) : (
+          <video
+            ref={film}
+            poster="/film/reel.jpg"
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            src="/film/reel.mp4"
+          />
+        )}
+        <button className="reel-pill" onClick={onWatch}>
+          <i>
+            <Play size={14} fill="currentColor" />
+          </i>
+          <span>
+            Build for access
+            <small>A UBLDA film · 0:34</small>
+          </span>
+        </button>
+      </div>
+    </section>
+  );
+}
+export const FILM_LINES = [
+  "Early 1800s, Italy. One of the first typewriters was built so a woman losing her sight could keep writing letters.",
+  "Disability activists fought for ramps and curb cuts. Today everyone with a stroller, a suitcase or a delivery cart uses them.",
+  "1990. A peeler designed with a cook who had arthritis set a new standard for kitchen tools.",
+  "1972. Captions came to television for deaf viewers. Now millions of people watch with them on.",
+  "One in six people in the world lives with a significant disability. That is 1.3 billion people.",
+  "Build for access and you build for everyone. The business case and the moral case are the same case.",
+  "Build for access. UBLDA, Michigan Ross.",
+];
+function FilmPlayer({
+  dialog,
+}: {
+  dialog: React.RefObject<HTMLDialogElement | null>;
+}) {
+  const video = useRef<HTMLVideoElement>(null);
+  return (
+    <dialog
+      ref={dialog}
+      className="club-player"
+      aria-label="Build for access, a UBLDA film"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current?.close();
+      }}
+      onClose={() => {
+        video.current?.pause();
+        const background =
+          document.querySelector<HTMLVideoElement>(".club-film video");
+        if (background && background.getBoundingClientRect().bottom > 0)
+          void background.play().catch(() => {});
+      }}
+    >
+      <div>
+        <button aria-label="Close film" onClick={() => dialog.current?.close()}>
+          <X />
+        </button>
+        <video
+          ref={video}
+          controls
+          playsInline
+          preload="none"
+          poster="/film/hero.jpg"
+          aria-label="Build for access, 34 seconds, no sound, with on-screen text"
+          src="/film/build-for-access.mp4"
+        />
+        <details>
+          <summary>Film transcript</summary>
+          <p>
+            No sound. Every scene was modelled and rendered in Blender by
+            UBLDA.
+          </p>
+          {FILM_LINES.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          <p>
+            Sources: WHO disability fact sheet (2023), Cooper Hewitt on OXO Good
+            Grips, WGBH on The French Chef captions.{" "}
+            <Link to="/join">Join UBLDA</Link>
+          </p>
+        </details>
+      </div>
+    </dialog>
+  );
+}
 export function ClubHome() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  function watchFilm() {
+    const player = dialog.current;
+    const film = player?.querySelector("video");
+    if (!player || !film) return;
+    document.querySelector<HTMLVideoElement>(".club-film video")?.pause();
+    player.showModal();
+    film.currentTime = 0;
+    void film.play().catch(() => {});
+  }
   return (
     <>
+      <FilmPlayer dialog={dialog} />
       <div className="club-opening">
-        <CampusFilm />
+        <HeroFilm />
         <div className="club-first">
           <section className="club-hero">
             <Thread>Michigan Ross</Thread>
@@ -438,9 +578,18 @@ export function ClubHome() {
                 <br />
                 how we do business.
               </h1>
-              <Link className="club-btn" to="/join">
-                Join UBLDA
-              </Link>
+              <div className="film-actions">
+                <Link className="club-btn" to="/join">
+                  Join UBLDA
+                </Link>
+                <button
+                  className="watch-film"
+                  aria-haspopup="dialog"
+                  onClick={watchFilm}
+                >
+                  <Play size={16} fill="currentColor" /> Watch the film
+                </button>
+              </div>
             </div>
             <div className="club-facts">
               <span>
@@ -484,6 +633,7 @@ export function ClubHome() {
         </section>
       </div>
       <div className="club-book">
+        <FilmReel onWatch={watchFilm} />
         <Conversations />
         <section id="capabilities">
           <div className="club-row">
@@ -502,7 +652,7 @@ export function ClubHome() {
                   <figure key={tag} className={i === 0 ? "current" : ""}>
                     <img
                       className="chapter-image"
-                      src={`/studio/${print}.webp`}
+                      src={print}
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -518,7 +668,9 @@ export function ClubHome() {
             <div>
               {chapters.map(([tag, title, body, print, label, url, id], i) => (
                 <article className="club-step" key={tag} id={id}>
-                  <img className="chapter-image" src={`/studio/${print}.webp`} alt="" loading="lazy" decoding="async" />
+                  <div className="chapter-frame">
+                    <img className="chapter-image" src={print} alt="" loading="lazy" decoding="async" />
+                  </div>
                   <div>
                     <span>0{i + 1}</span>
                     <span>{tag}</span>
@@ -547,7 +699,7 @@ export function ClubHome() {
           invite and what you’d ask them.
         </p>
         <div className="club-board">
-          <img src="/studio/tiers.png" width="52" height="52" alt="" />
+          <AnimatedMark />
           <span>Undergraduate Business Leaders for Diverse Abilities</span>
           <Link to="/team">Meet the board</Link>
         </div>
