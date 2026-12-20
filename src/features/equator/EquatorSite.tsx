@@ -32,6 +32,7 @@ import "./library.css";
 import "./club.css";
 import { scrollScenes } from "./scrollScenes";
 import { Resources } from "./Resources";
+import { Opportunities } from "./Opportunities";
 import "./motion.css";
 import "./editions.css";
 
@@ -276,6 +277,7 @@ export default function EquatorSite() {
       "/partnerships": "Partner with us | UBLDA",
       "/links": "Club links | UBLDA",
       "/resources": "Disability resources at U-M | UBLDA",
+      "/opportunities": "Opportunities | UBLDA",
     };
     if (!pathname.startsWith("/consulting"))
       document.title =
@@ -355,6 +357,7 @@ export default function EquatorSite() {
   else if (pathname === "/join") content = <JoinPage />;
   else if (pathname === "/links") content = <LinksPage />;
   else if (pathname === "/resources") content = <Resources />;
+  else if (pathname === "/opportunities") content = <Opportunities />;
   else content = null;
   return (
     <MotionPreference value={motionPaused}>
