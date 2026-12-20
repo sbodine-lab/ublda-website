@@ -267,9 +267,9 @@ export function Membership() {
         </fieldset>
         <details>
           <summary>
-            Accessibility support <Plus />
+            Disability resources at U-M <Plus />
           </summary>
-          <a href="mailto:snaber@umich.edu">Email Samantha Naber</a>
+          <Link to="/resources">See the resource guide</Link>
         </details>
         <details>
           <summary>
