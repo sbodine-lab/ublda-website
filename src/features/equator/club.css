@@ -203,7 +203,7 @@
 .club-thread span,
 .club-row > span,
 .club-team > span,
-.club-step span,
+.club-step > div:first-of-type span,
 .eq-site .club-why h2 {
   display: inline-flex;
   align-items: center;
@@ -326,7 +326,7 @@
   background: #ffffffb5;
 }
 .club-deck img,
-.club-step img {
+.club-step .print-icon {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
@@ -368,7 +368,7 @@
 .club-step > div:first-of-type {
   text-align: right;
 }
-.club-step span {
+.club-step > div:first-of-type span {
   margin: 0 2px 4px;
   padding: 6px 12px;
 }
@@ -679,7 +679,7 @@
   margin-inline: -9px;
 }
 .club-deck img,
-.club-step img {
+.club-step .print-icon {
   background: #b2d8d3;
 }
 
