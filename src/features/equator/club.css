@@ -1015,3 +1015,70 @@ body:has(.club-player[open]) {
 }
 @media (min-width: 768px) { .club-why .club-story-copy { grid-column: 2; } }
 @media (max-width: 767px) { .eq-site .club-why .story-ask { font-size: clamp(44px, 13vw, 60px); } }
+
+/* Footer, after Traced: a blurred film behind the invitation, an inset white
+   card with a big wordmark, link columns, social icons and a ruled base row,
+   then the legal line on the film. */
+.club-end { background: #0a3658; padding: 0 24px 24px; overflow: hidden; }
+.club-end .end-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.club-end::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#06213c66, #06213c33 40%, #06213c99); }
+.club-invite { padding: 332px 0 188px; }
+.eq-site .club-invite h2 { font-size: 48px; line-height: 1; }
+.eq-site .club-invite p { max-width: 432px; margin: 24px auto 32px; }
+.club-directory {
+  grid-template-columns: 1.6fr 1fr 1fr 1fr auto; padding: 48px 48px 40px; border-radius: 32px;
+  background: #faf9f6; gap: 24px 40px;
+}
+.club-directory .end-brand .club-brand { font-size: 44px; }
+.eq-site .club-directory .end-brand p { margin-top: 36px; font-size: 16px; line-height: 1.2; max-width: none; }
+.end-social { display: flex; gap: 20px; align-items: start; }
+.eq-site .end-social a { color: var(--navy); transition: opacity .2s, transform .2s; }
+.eq-site .end-social a:hover { opacity: .7; transform: translateY(-1px); }
+.end-base {
+  grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 24px;
+  margin-top: 56px; padding-top: 40px; border-top: 1px solid #0a365822; font-size: 13px;
+}
+.end-base small { font-size: 13px; opacity: .8; }
+.end-base span { display: flex; gap: 20px; }
+.eq-site .club-end .end-legal {
+  max-width: 1040px; margin: 28px 20px 8px; font-size: 12px; line-height: 1.35; color: #ffffff8c;
+}
+@media (max-width: 767px) {
+  .club-invite { padding: 200px 0 120px; }
+  .club-directory { grid-template-columns: 1fr 1fr; padding: 28px; border-radius: 24px; }
+  .club-directory .end-brand { grid-column: 1 / -1; }
+  .end-social { grid-column: 1 / -1; }
+  .end-base { flex-direction: column; align-items: start; margin-top: 24px; padding-top: 24px; }
+}
+.club-directory .end-base small { grid-column: auto; padding-top: 0; border-top: 0; }
+
+/* "What members did this year" in Traced's how-it-works layout. */
+.year-steps { display: grid; grid-template-columns: 688fr 704fr; margin: 120px calc(-1 * var(--edge) + 24px) 0; }
+.year-media { position: sticky; top: 112px; height: 675px; max-height: calc(100svh - 160px); border-radius: 24px; overflow: hidden; }
+.year-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.04; transition: opacity .7s ease, scale 1.2s cubic-bezier(.2,.7,.2,1); }
+.year-media img.on { opacity: 1; scale: 1; }
+.year-steps ol { list-style: none; margin: 0; padding: 0 0 0 134px; }
+.year-steps li {
+  display: grid; grid-template-columns: 203px 272px; min-height: 830px; align-content: start;
+  opacity: .35; transition: opacity .5s; scroll-margin-top: 112px;
+}
+.year-steps li:last-child { min-height: 675px; }
+.year-steps li.on { opacity: 1; }
+.year-pills { display: flex; gap: 8px; align-items: start; }
+.year-pills > * {
+  font: 12px/1 ui-monospace, "SF Mono", monospace; letter-spacing: .1em; text-transform: uppercase;
+  border: 1px solid currentColor; border-radius: 99px; padding: 7px 12px 6px; white-space: nowrap;
+}
+.year-steps li > div:last-child { border-left: 1px solid #0a365833; padding-left: 20px; }
+.eq-site .year-steps h3 { font: 400 28px/1.1 var(--serif); margin: 0 0 120px; letter-spacing: -.01em; }
+.eq-site .year-steps h3 a { color: inherit; }
+.eq-site .year-steps p { font-size: 16px; line-height: 1.2; color: #0a3658a8; margin: 0; }
+.eq-site .year-steps .club-btn { margin-top: 24px; display: inline-flex; }
+@media (max-width: 767px) {
+  .year-steps { grid-template-columns: 1fr; margin: 48px 0 0; }
+  .year-media { position: relative; top: 0; height: 60vw; margin-bottom: 32px; }
+  .year-steps ol { padding: 0; }
+  .year-steps li { grid-template-columns: 1fr; min-height: 0; gap: 16px; padding: 28px 0; opacity: 1; }
+  .eq-site .year-steps h3 { margin-bottom: 16px; }
+}
+.eq-site .club-year .year-pills time { font: 12px/1 ui-monospace, "SF Mono", monospace; letter-spacing: .1em; }
