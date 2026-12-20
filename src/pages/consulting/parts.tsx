@@ -252,8 +252,8 @@ export function ConsultingFooter() {
       <div className="pc-footer__bottom">
         <div className="pc-footer__legal">
           <a href={REMOVAL_FORM_URL} className="pc-footer__small">Unsubscribe from emails</a>
-          <a href="mailto:alexfors@umich.edu?subject=Accessibility%20support" className="pc-footer__small">
-            Accessibility support
+          <a href="/resources" className="pc-footer__small">
+            U-M disability resources
           </a>
           <span className="pc-footer__small pc-footer__legal-mid">University of Michigan</span>
           <span className="pc-footer__small">Stephen M. Ross School of Business</span>

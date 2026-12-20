@@ -18,6 +18,7 @@ const pages = [
   ["Our team", "/team"],
   ["Consulting", "/consulting"],
   ["Partner with us", "/partnerships"],
+  ["Disability resources", "/resources"],
   ["Club links", "/links"],
 ];
 function Brand() {
@@ -675,9 +676,7 @@ export function Footer() {
         </nav>
         <nav aria-label="Contact">
           <a href="mailto:snaber@umich.edu">Contact us</a>
-          <a href="mailto:snaber@umich.edu?subject=Accessibility%20support">
-            Accessibility support
-          </a>
+          <Link to="/resources">Disability resources</Link>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
         <div className="end-social">
@@ -693,7 +692,7 @@ export function Footer() {
           <small>701 Tappan Avenue, Ann Arbor</small>
           <span>
             <a href="/prints/credits.txt">Media credits</a>
-            <a href="mailto:snaber@umich.edu?subject=Accessibility%20support">Accessibility</a>
+            <Link to="/resources">U-M disability resources</Link>
           </span>
         </div>
       </div>
