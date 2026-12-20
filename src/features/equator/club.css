@@ -988,3 +988,30 @@ body:has(.club-player[open]) {
   .club-year .year-list li { grid-template-columns:1fr; gap:10px; }
   .club-year li strong { justify-self:start; font-size:88px; }
 }
+
+/* Less microcopy, more variety: no eyebrow pills, italic turns in headlines,
+   one big question, one big number. */
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.club-row > div:first-child, .club-row > h2:first-child { grid-column: 2; }
+.eq-site :is(.club-row, .club-team, .club-year) h2 em,
+.eq-site .club-team h2 em { font-style: italic; color: #216762; }
+.eq-site .club-why .story-ask {
+  font: italic 400 clamp(54px, 7vw, 120px)/.95 var(--serif);
+  letter-spacing: -.035em; max-width: 12ch; margin-bottom: .35em;
+}
+.eq-site .club-why .story-ask + p { font-size: clamp(22px, 2vw, 30px); line-height: 1.25; max-width: 30ch; opacity: .82; }
+.club-stat {
+  display: grid; grid-template-columns: auto minmax(0, 360px); gap: clamp(20px, 3vw, 56px);
+  align-items: end; padding: clamp(80px, 12vw, 180px) 0 clamp(40px, 6vw, 90px) 16vw;
+}
+.club-stat strong { font: 400 clamp(110px, 17vw, 280px)/.78 var(--serif); letter-spacing: -.06em; color: #0a3658; }
+.eq-site .club-stat p { margin: 0; font: 400 clamp(20px, 1.8vw, 26px)/1.25 var(--serif); }
+.club-stat small { display: block; margin-top: 14px; font: 12px/1.2 ClubSans, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.eq-site .club-year h3 a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s; }
+.eq-site .club-year h3 a:hover { background-size: 100% 1px; }
+.eq-site .reel-pill span { font-size: 15px; }
+@media (max-width: 767px) {
+  .club-stat { grid-template-columns: 1fr; padding-left: 0; }
+}
+@media (min-width: 768px) { .club-why .club-story-copy { grid-column: 2; } }
+@media (max-width: 767px) { .eq-site .club-why .story-ask { font-size: clamp(44px, 13vw, 60px); } }
