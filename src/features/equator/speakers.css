@@ -119,3 +119,4 @@ body:has(.guest-dialog[open]) { overflow:hidden; }
 @keyframes guest-open { from { opacity:0; translate:0 24px; scale:.97; filter:blur(12px); } }
 @keyframes guest-fade { from { opacity:0; } }
 @media (prefers-reduced-motion:reduce) { .eq-site .guest-dialog[open], .guest-dialog[open]::backdrop { animation:none; } }
+.guest-track { padding-top:8px; margin-top:-8px; }
