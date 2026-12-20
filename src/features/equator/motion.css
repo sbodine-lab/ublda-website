@@ -327,8 +327,7 @@
 }
 .club-track article[aria-hidden="true"] {
   transform: translateY(28%) scale(0.78);
-  opacity: 0.55;
-  filter: blur(11px);
+  opacity: 0.35;
 }
 .club-deck .club-track article :is(p, h3) {
   visibility: visible;
@@ -401,8 +400,7 @@
 }
 .club-film .film-glass {
   --wipe: 0%;
-  background: linear-gradient(120deg, #082942a8, #14385678);
-  backdrop-filter: blur(36px);
+  background: linear-gradient(120deg, #082942e0, #143856c4);
   clip-path: inset(0 calc(50% - var(--wipe) * 0.5) 0 0);
 }
 .club-film .film-color {
@@ -426,8 +424,7 @@
   }
   .club-film .film-glass {
     clip-path: none;
-    backdrop-filter: blur(5px);
-    background: linear-gradient(#0a284245, #09243eb5 45%, #081f3a97);
+    background: linear-gradient(#0a284266, #09243ed0 45%, #081f3ab8);
   }
   .club-hero .club-thread {
     top: 26.7%;
@@ -559,7 +556,7 @@
 @media (hover:hover) {
   .club-track article[aria-hidden="true"] { cursor:pointer; }
   .club-track article[aria-hidden="true"]:hover {
-    opacity:.9; filter:blur(2px); transform:translateY(22%) scale(.82);
+    opacity:.75; transform:translateY(22%) scale(.82);
   }
   .club-track article[aria-hidden="false"] .portrait-frame img { transition:scale .8s cubic-bezier(.2,.7,.2,1); }
   .club-track article[aria-hidden="false"]:hover .portrait-frame img { scale:1.05; }

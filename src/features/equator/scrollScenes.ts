@@ -308,10 +308,9 @@ export function scrollScenes(root: HTMLElement) {
         const split = SplitText.create(heading, { type: "chars", tag: "span" });
         gsap.fromTo(
           split.chars,
-          { opacity: 0.25, filter: "blur(2px)" },
+          { opacity: 0.25 },
           {
             opacity: 1,
-            filter: "blur(0px)",
             stagger: { amount: 0.6 },
             ease: "none",
             scrollTrigger: { trigger: heading, start: "top 85%", end: "top 45%", scrub: 1 },

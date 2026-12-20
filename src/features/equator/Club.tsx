@@ -49,12 +49,13 @@ export function Header({
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    let last = -1;
     const scroll = () => {
       setMoved(window.scrollY > 50);
-      head.current?.style.setProperty(
-        "--card-y",
-        Math.max(0, innerHeight - 118 - scrollY) + "px",
-      );
+      const y = Math.max(0, innerHeight - 118 - scrollY);
+      if (y === last) return;
+      last = y;
+      head.current?.style.setProperty("--card-y", y + "px");
     };
     const close = (e: PointerEvent) => {
       if (!menu.current?.contains(e.target as Node)) {
@@ -282,7 +283,6 @@ const year: [string, string, string, string?, string?, string?][] = [
 function HeroFilm() {
   const paused = useMotionPaused();
   const film = useRef<HTMLVideoElement>(null);
-  const [inView, setInView] = useState(false);
   useEffect(() => {
     const el = film.current;
     if (!el || paused) return;
@@ -294,7 +294,6 @@ function HeroFilm() {
     };
     mobile.addEventListener("change", changeFilm);
     const observer = new IntersectionObserver(([e]) => {
-      setInView(e.isIntersecting);
       if (e.isIntersecting) void el.play().catch(() => {});
       else el.pause();
     });
@@ -327,16 +326,7 @@ function HeroFilm() {
         </video>
       )}
       <div className="film-glass" />
-      <div className="film-color">
-        {inView && !paused && (
-          <MeshGradient
-            colors={["#082d4c", "#21716f", "#0a3658", "#ac8048"]}
-            speed={0.26}
-            maxPixelCount={550000}
-            grainOverlay={0.09}
-          />
-        )}
-      </div>
+      <div className="film-color" />
     </div>
   );
 }
@@ -607,6 +597,7 @@ export function Footer() {
           className="club-mesh"
           colors={["#0a3658", "#347579", "#0a3658", "#886528"]}
           speed={0.35}
+          maxPixelCount={160000}
           grainMixer={0.3}
           grainOverlay={0.08}
         />
