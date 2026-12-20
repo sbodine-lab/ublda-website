@@ -112,10 +112,6 @@
   background: #0a3658;
 }
 @media (max-width: 767px) {
-  .club-film div {
-    mask: none;
-    backdrop-filter: blur(30px);
-  }
   .club-why > div {
     display: grid;
     grid-template-columns: 100%;
@@ -403,140 +399,51 @@
   opacity: clamp(0, calc(var(--opacity, 0) * 4), 1);
 }
 .club-film {
-  background: #103951 url("/prints/mark.jpg") center / 100% 100% no-repeat;
+  background: #173854 url("/prints/mark.jpg") center / cover;
 }
 .club-film video {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: cover;
 }
-.club-film div {
+.club-film .film-glass {
   --wipe: 0%;
-  background: linear-gradient(to right, #08294478, #092c458f);
-  backdrop-filter: blur(15px);
+  background: linear-gradient(120deg, #082942a8, #14385678);
+  backdrop-filter: blur(36px);
+  clip-path: inset(0 calc(50% - var(--wipe) * 0.5) 0 0);
+}
+.club-film .film-color {
+  opacity: 0;
+  background: #082d4c77;
+}
+.club-film .film-color > div {
+  opacity: 0.69;
 }
 .club-hero .club-thread {
-  right: 45%;
-  mask-image: linear-gradient(to right, black 85%, transparent);
+  right: 0;
 }
-@media (min-width: 768px) {
-  .club-film video {
-    object-fit: cover;
-    object-position: 75% center;
-  }
-  .club-film {
-    background-size: cover;
-    background-position: 75% center;
-  }
-  .club-film div {
-    background: linear-gradient(to right, #06243d7d, #103c569e);
-    mask-image: linear-gradient(
-      90deg,
-      black calc(48% + var(--wipe) * 0.52),
-      transparent calc(56% + var(--wipe) * 0.68)
-    );
-  }
-}
-@media (max-width: 767px) {
-  .club-film video,
-  .club-film {
-    object-fit: cover;
-    object-position: 50% 50%;
-    background-size: auto 100%;
-    background-position: 88% center;
-  }
-  .club-film video {
-    position: absolute;
-    inset: 0;
-    height: 40svh;
-    object-fit: cover;
-    object-position: center;
-  }
-  .club-film {
-    background: #0a3658 url("/prints/portrait.jpg") center top/auto 40svh
-      no-repeat;
-  }
-  .club-film div {
-    mask-image: linear-gradient(
-      transparent calc(28% - var(--wipe) * 0.48),
-      black calc(40% - var(--wipe) * 0.42)
-    );
-    background: linear-gradient(#0a365882, #0a3658 46%);
-    backdrop-filter: blur(26px);
-  }
-  .club-hero .club-thread {
-    right: 0;
-    top: 37%;
-    mask: none;
-  }
-  .club-hero {
-    padding-top: 24svh;
-  }
-  .club-facts {
-    bottom: 28px;
-  }
-}
-@media (max-height: 680px) and (max-width: 767px) {
-  .club-hero .club-thread {
-    display: none;
-  }
-}
-.club-film span {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: linear-gradient(100deg, #092940d6, #0b354ca3);
-}
-.club-film span:before {
-  content: "";
-  position: absolute;
-  inset: -35%;
-  background:
-    radial-gradient(ellipse 34% 42% at 72% 50%, #53b8b06b, transparent),
-    radial-gradient(ellipse 30% 42% at 30% 55%, #ce994e55, transparent);
-  animation: light-shift 12s linear infinite;
-}
-@keyframes light-shift {
-  to {
-    transform: rotate(1turn);
-  }
-}
-@media (max-width: 767px) {
-  .club-film video {
-    max-width: 58svh;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .club-film {
-    background-color: #f1f0df;
-  }
-  .club-film div {
-    background: linear-gradient(#113754a6, #0a3658 40%);
-  }
-  .club-hero .club-thread span {
-    background: #0a365899;
-  }
-}
-/* Keep the paper edges off screen without cropping the club mark. */
-@media (min-width: 768px) and (max-aspect-ratio: 7/5) {
-  .club-film {
-    background: linear-gradient(90deg, #183951, #fff9e9 70%);
-  }
-  .club-film:before,
-  .club-film video {
-    content: "";
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 100%;
-    height: 62.5vw;
-    mask-image: linear-gradient(transparent, black 12% 88%, transparent);
-  }
-  .club-film:before {
-    background: url("/prints/mark.jpg") center / cover;
-  }
+@media (min-width: 768px) and (max-width: 1240px) {
   .club-head nav {
     gap: 10px;
+  }
+}
+@media (max-width: 767px) {
+  .club-film {
+    background-image: url("/prints/portrait.jpg");
+  }
+  .club-film .film-glass {
+    clip-path: none;
+    backdrop-filter: blur(5px);
+    background: linear-gradient(#0a284245, #09243eb5 45%, #081f3a97);
+  }
+  .club-hero .club-thread {
+    top: 26.7%;
+  }
+}
+@media (max-height: 680px) {
+  .club-hero .club-thread {
+    display: none;
   }
 }
 @media (min-width: 768px) and (max-width: 1240px) {
@@ -545,25 +452,6 @@
   }
   .eq-site .club-hero h1 {
     font-size: min(4vw, 48px);
-  }
-}
-@media (min-width: 768px) and (min-aspect-ratio: 2/1) {
-  .club-film video {
-    object-fit: contain;
-    object-position: 100% center;
-    background: #173758;
-  }
-  .club-film {
-    background-size: contain;
-    background-position: right center;
-  }
-}
-@media (max-width: 767px) and (max-height: 680px) {
-  .club-hero {
-    padding-top: 35svh;
-  }
-  .club-film video {
-    height: 44svh;
   }
 }
 @media (min-width: 768px) {
@@ -603,48 +491,14 @@
     background: var(--navy);
   }
 }
-@media (max-height: 599px) and (max-width: 767px) {
-  .club-film {
-    background: #0a3658;
-  }
-  .club-film:before,
-  .club-film video {
-    content: "";
-    position: absolute;
-    top: calc(50% + 36px);
-    left: 75%;
-    transform: translate(-50%, -50%);
-    width: min(39vw, 62svh);
-    height: min(39vw, 62svh);
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  .club-film:before {
-    background: url("/prints/portrait.jpg") center / cover no-repeat;
-  }
-  .club-film div {
-    display: none;
-  }
-  .club-hero {
-    justify-items: start;
-    text-align: left;
-    padding-inline: 4vw;
-  }
-  .eq-site .club-hero .club-btn {
-    width: min(44vw, 210px);
-  }
-}
-
 /* One ink drawing per subject. Preserve the same breathing room in all six menu rows. */
 #club-menu img,
 .club-head .club-float img {
-  object-fit: contain;
+  object-fit: cover;
   background: #f6f2e6;
-  padding: 10px;
   flex-shrink: 0;
 }
 #club-menu img {
-  padding: 13px;
   transition: transform 0.4s;
 }
 #club-menu a:is(:hover, :focus-visible) img {
@@ -712,4 +566,11 @@
   82% {
     transform: translate(-9px, -7px);
   }
+}
+
+#club-menu img,
+.club-head .club-float img {
+  padding: 0;
+  object-fit: cover;
+  filter: saturate(0.72);
 }

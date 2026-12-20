@@ -58,8 +58,8 @@ function EventsPage() {
       <div className="journal">
         <PageHeading>Events at Michigan Ross</PageHeading>
         <p>
-          Meet speakers, ask questions and stay for the conversation after the
-          talk. All U-M students are welcome.
+          Ask a founder how they built a company or a professor how managers
+          judge talent. All U-M students are welcome.
         </p>
         <nav>
           <Link to="#upcoming-events">Upcoming</Link>
@@ -149,7 +149,7 @@ const stories: Record<
     date: "April 16, 2026",
     intro:
       "Students gathered at Ross to hear Lloyd Lewis, CEO of Arc Thrift Stores, talk about employing people with intellectual and developmental disabilities in retail.",
-    body: "Lewis joined us by video from Colorado. That fall, UBLDA Consulting began an engagement with Arc Thrift on the future of Arc University.",
+    body: "Lewis joined us by video from Colorado. That fall, seven UBLDA analysts studied what it would cost to offer Arc’s employee classes to a national audience.",
     photo: "lewis",
     alt: "Lloyd Lewis, CEO of Arc Thrift Stores",
   },
@@ -362,6 +362,22 @@ export default function EquatorSite() {
         data-nav-visible={!home}
         data-motion-paused={motionPaused}
       >
+        <svg
+          width="0"
+          height="0"
+          aria-hidden="true"
+          style={{ position: "absolute" }}
+        >
+          <defs>
+            <filter id="photo-detail" colorInterpolationFilters="sRGB">
+              <feConvolveMatrix
+                order="3"
+                kernelMatrix="0 -.09 0 -.09 1.36 -.09 0 -.09 0"
+                preserveAlpha="true"
+              />
+            </filter>
+          </defs>
+        </svg>
         <a className="eq-skip" href="#main-content">
           Skip to content
         </a>

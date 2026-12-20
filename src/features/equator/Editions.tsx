@@ -15,20 +15,20 @@ export function Scene({ program = false }: { program?: boolean }) {
     ? [
         [
           "Our program",
-          "UBLDA Consulting brings students together to help companies and nonprofits make decisions about disability inclusion.",
-          "Research a client’s question, compare options and present a recommendation. Analyst roles have a separate application.",
+          "UBLDA Consulting advises companies and nonprofits on access for employees and customers with disabilities.",
+          "Our student teams study the client’s operations, compare the costs and benefits of each option and recommend a course of action.",
         ],
       ]
     : [
         [
           "Our story",
-          "Our first fireside chat brought a Ross graduate back to campus.",
-          "Andrew Parker told us how he started Nestidd to help people with disabilities find homes. Our next guest, Lloyd Lewis, runs Arc Thrift Stores. That conversation led to our first consulting project.",
+          "A question from a guest speaker became our first consulting project.",
+          "Lloyd Lewis, CEO of Arc Thrift Stores, asked whether an education program for his employees could reach people across the country. Seven UBLDA analysts studied what it would cost.",
         ],
         [
           "Our club",
-          "What makes it easier for someone to take part?",
-          "We ask that question about job interviews, campus events and the way student organizations recruit. At UBLDA you can meet employers, learn from advocates and bring your own questions to the conversation. Every U-M student can join.",
+          "How can a job interview give every candidate a fair chance?",
+          "Students bring their experiences with recruiting to our panels and fireside chats. We ask employers how they assess talent and learn from advocates who have challenged barriers at work. Every U-M student can join.",
         ],
         [
           "Michigan Ross",
@@ -43,30 +43,32 @@ export function Scene({ program = false }: { program?: boolean }) {
     >
       <div className="scene-screen">
         <div className="scene-cover">
-          <img
-            src={
-              program
-                ? "/consulting/ross-courtyard.webp"
-                : "/consulting/diag-1440.webp"
-            }
-            alt=""
-          />
-          {program && !paused && (
-            <FlutedGlass
-              className="ross-glass"
-              image="/consulting/ross-courtyard.webp"
-              fit="cover"
-              size={0.59}
-              distortionShape="lens"
-              distortion={0.32}
-              shadows={0.14}
-              highlights={0.12}
-              colorShadow="#06263c"
-              grainOverlay={0.15}
-              maxPixelCount={2200000}
-              speed={0}
+          <div className={program ? "ross-horizon" : undefined}>
+            <img
+              src={
+                program
+                  ? "/consulting/ross-courtyard.webp"
+                  : "/consulting/diag-1440.webp"
+              }
+              alt=""
             />
-          )}
+            {program && !paused && (
+              <FlutedGlass
+                className="ross-glass"
+                image="/consulting/ross-courtyard.webp"
+                fit="cover"
+                size={0.59}
+                distortionShape="lens"
+                distortion={0.32}
+                shadows={0.14}
+                highlights={0.12}
+                colorShadow="#06263c"
+                grainOverlay={0.15}
+                maxPixelCount={2200000}
+                speed={0}
+              />
+            )}
+          </div>
         </div>
         <div className="scene-opening">
           {program ? (
@@ -77,19 +79,18 @@ export function Scene({ program = false }: { program?: boolean }) {
                 Consulting
               </span>
               <span>
-                Student teams.
+                Disability and access
                 <br />
-                Real client decisions.
+                in business.
               </span>
             </h1>
           ) : (
             <>
               <h1 className="eq-sr-only">About UBLDA</h1>
               <p>
-                What happens when students get to ask employers the questions
-                that rarely come up in an interview? At Michigan Ross, we
-                started a club to talk about disability, business and the way we
-                work.
+                We started UBLDA at Michigan Ross to give students a say in how
+                businesses hire, serve customers and design workplaces for
+                people with disabilities.
               </p>
             </>
           )}
@@ -312,7 +313,7 @@ export function Membership() {
 const ways = [
   [
     "Speak with students",
-    "Share how you hire, build products or lead a business. Join us in person or online.",
+    "Walk students through a decision that changed how you hire people or serve customers with disabilities.",
     "voice",
     "mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea",
     "Suggest a speaker",
@@ -341,7 +342,8 @@ export function Partnerships() {
           <span className="folio">UBLDA</span>
           <h2>Ways to get involved</h2>
           <p>
-            Meet students from across Michigan who care about access at work.
+            Bring a hiring challenge, a project or a lesson from your
+            organization to students at Michigan Ross.
           </p>
         </div>
         <div>
