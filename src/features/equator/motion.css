@@ -239,7 +239,7 @@
   .club-step:not(:last-child) {
     margin-bottom: 150px;
   }
-  .club-step .chapter-image {
+  .club-step .chapter-frame {
     display: none;
   }
   .club-step > div:first-of-type {
@@ -391,7 +391,7 @@
   opacity: clamp(0, calc(var(--opacity, 0) * 4), 1);
 }
 .club-film {
-  background: #173854 url("/prints/mark.jpg") center / cover;
+  background: #173854 url("/film/hero.jpg") center / cover;
 }
 .club-film video {
   display: block;
@@ -422,7 +422,7 @@
 }
 @media (max-width: 767px) {
   .club-film {
-    background-image: url("/prints/portrait.jpg");
+    background-image: url("/film/hero-portrait.jpg");
   }
   .club-film .film-glass {
     clip-path: none;
@@ -456,7 +456,7 @@
   .eq-site[data-motion-paused="true"] .club-step {
     grid-template-columns: 46% 16% 32%;
   }
-  .eq-site[data-motion-paused="true"] .club-step .chapter-image {
+  .eq-site[data-motion-paused="true"] .club-step .chapter-frame {
     display: block;
   }
 }

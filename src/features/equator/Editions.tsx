@@ -202,8 +202,8 @@ export function Roster({ program = false }: { program?: boolean }) {
 
 const gallery = [
   ["/guests/panel_room.webp", "An audience at the UBLDA panel"],
-  ["/studio/badge.webp", "A UBLDA membership pass on a navy lanyard"],
-  ["/studio/ticket.webp", "Tickets for the December panel at Michigan Ross"],
+  ["/objects/card.webp", "A UBLDA membership card with the club logo"],
+  ["/objects/ticket.webp", "Tickets for the December panel at Michigan Ross"],
 ];
 export function Membership() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -269,7 +269,7 @@ export function Membership() {
                       : "Get event invitations and club news by email. No application or interview is required."}
                   </p>
                   <div>
-                    <img src="/studio/tiers.png" width="27" height="27" alt="" />
+                    <img src="/logo-64.png" width="27" height="27" alt="" />
                     {program
                       ? "Winter 2027 recruitment"
                       : "Open to all U-M students"}
@@ -311,14 +311,14 @@ const ways = [
   [
     "Support an event",
     "Partner with us on a panel or workshop. Tell us about your organization and what you have in mind.",
-    "pin",
+    "card",
     "mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership",
     "Discuss a partnership",
   ],
   [
     "Work with students",
     "Bring a question your organization faces to a UBLDA Consulting team.",
-    "folio",
+    "report",
     "/consulting/contact",
     "Propose a project",
   ],
@@ -339,7 +339,9 @@ export function Partnerships() {
         <div>
           {ways.map(([title, copy, print, url, label]) => (
             <article key={title} data-reveal>
-              <img src={`/studio/${print}.webp`} alt="" loading="lazy" />
+              <div className="img-frame">
+                <img src={`/objects/${print}.webp`} alt="" loading="lazy" />
+              </div>
               <div>
                 <h3>{title}</h3>
                 <p>{copy}</p>
