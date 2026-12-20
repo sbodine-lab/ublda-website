@@ -1,0 +1,240 @@
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+// Sticky stages retain native wheel, touch and keyboard scrolling. The scene
+// lengths live in CSS so the page also has stable geometry before fonts load.
+export function scrollScenes(root: HTMLElement) {
+  const opening = root.querySelector<HTMLElement>(".club-opening");
+  const scenes = gsap.matchMedia();
+  if (opening)
+    scenes.add(
+      "(min-height:600px) and (prefers-reduced-motion:no-preference)",
+      () => {
+        const title = SplitText.create(opening.querySelector("h1")!, {
+          type: "words",
+          tag: "span",
+        });
+        const story = SplitText.create(
+          opening.querySelectorAll(".club-story-copy p"),
+          { type: "words,chars", tag: "span" },
+        );
+        const duration = () =>
+          opening.querySelector<HTMLElement>(".club-film")!.offsetHeight;
+        const phone = () => matchMedia("(max-width:767px)").matches;
+        const exit = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: opening,
+            start: "top top",
+            end: () => "+=" + duration() * (phone() ? 2 : 2.25),
+            scrub: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+        exit
+          .to(
+            title.words,
+            { opacity: 0, filter: "blur(16px)", stagger: 0.08, duration: 0.4 },
+            0.05,
+          )
+          .to(
+            ".club-hero .club-thread,.club-facts,.club-hero .club-btn",
+            { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
+            0.51,
+          )
+          .to(".club-film div", { "--wipe": "100%", duration: 0.6 }, 0.05)
+          .to(".club-film span", { opacity: 1, duration: 1.1 }, 0.4)
+          .to({}, { duration: 3 }, 0.91);
+        gsap.set(story.words, { opacity: 0, y: 24 });
+        gsap.set(story.chars, { opacity: 0.28, filter: "blur(2px)" });
+        const video = opening.querySelector("video");
+        const rate = (speed: number) => {
+          if (video)
+            gsap.to(video, {
+              playbackRate: speed,
+              duration: 1,
+              ease: "power2.out",
+              overwrite: true,
+            });
+        };
+        const read = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: opening,
+            onToggle: (e) => rate(e.isActive ? 0.5 : 1),
+            start: () => "top -=" + duration() * (phone() ? 0.5 : 1),
+            end: () => "+=" + duration() * (phone() ? 1.5 : 2.5),
+            scrub: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+        read
+          .from(
+            ".club-why h2",
+            { opacity: 0, y: 32, filter: "blur(12px)", duration: 1 },
+            0.2,
+          )
+          .to(
+            story.words,
+            { opacity: 1, y: 0, stagger: { amount: 1 }, duration: 0.6 },
+            0.9,
+          )
+          .to(
+            story.chars,
+            {
+              opacity: 1,
+              filter: "blur(0px)",
+              stagger: { amount: 3 },
+              duration: 0.6,
+            },
+            2.8,
+          )
+          .fromTo(
+            ".club-story-copy",
+            { "--read": "0%" },
+            { "--opacity": 1, "--read": "100%", duration: 3.6 },
+            2.8,
+          );
+        return () => {
+          title.revert();
+          story.revert();
+        };
+      },
+    );
+  const scene = root.querySelector<HTMLElement>(".scene");
+  if (scene)
+    scenes.add("(min-height:680px) and (min-width:350px)", () => {
+      const panels = gsap.utils.toArray<HTMLElement>(".scene-panel", scene);
+      const screen = scene.querySelector<HTMLElement>(".scene-screen")!;
+      // Fall back to flowing panels for zoomed text or a short viewport.
+      if (panels.some((panel) => panel.scrollHeight > innerHeight - 40)) return;
+      scene.classList.add("playing");
+      const panelsIn = panels.map((panel) =>
+        gsap.fromTo(
+          panel,
+          { yPercent: 110, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            ease: "power2.out",
+            duration: 1.1,
+            paused: true,
+          },
+        ),
+      );
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: scene,
+          start: "top top",
+          end: () => "+=" + (scene.offsetHeight - screen.offsetHeight),
+          scrub: 1,
+          onUpdate: ({ progress }) => {
+            panelsIn.forEach((animation, i) => {
+              if (progress * panels.length >= i + 0.4)
+                animation.timeScale(1).play();
+              else animation.timeScale(2.4).reverse();
+            });
+          },
+        },
+      });
+      timeline
+        .to(".scene-opening", {
+          opacity: 0,
+          filter: "blur(16px)",
+          duration: 1,
+          ease: "none",
+        })
+        .to({}, { duration: panels.length - 1 });
+      return () => scene.classList.remove("playing");
+    });
+  const oval = root.querySelector<HTMLElement>(".speaker-window");
+  if (oval)
+    scenes.add("(min-height:680px) and (min-width:350px)", () => {
+      oval.classList.add("playing");
+      const reveal = gsap.timeline({
+        scrollTrigger: {
+          trigger: oval,
+          start: "top top",
+          end: () => "+=" + (oval.offsetHeight - innerHeight),
+          scrub: 1,
+        },
+      });
+      reveal
+        .to(".window-color", { scale: 4, duration: 0.8, ease: "none" }, 0)
+        .to(
+          ".window-words,.window-sticky h1",
+          { opacity: 0, filter: "blur(12px)", duration: 0.32 },
+          0,
+        )
+        .fromTo(
+          ".window-profile",
+          { autoAlpha: 0, filter: "blur(12px)" },
+          { autoAlpha: 1, filter: "blur(0px)", duration: 0.33 },
+          0.38,
+        )
+        .fromTo(
+          ".speaker-tabs button",
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, stagger: 0.035, duration: 0.23 },
+          0.42,
+        )
+        .to({}, { duration: 0.2 }, 0.8);
+      return () => oval.classList.remove("playing");
+    });
+  const rows = gsap.utils.toArray<HTMLElement>(".club-step", root);
+  if (rows.length)
+    scenes.add("(min-width:768px)", () => {
+      const slides = gsap.utils.toArray<HTMLElement>(
+        ".club-stage figure",
+        root,
+      );
+      const activate = (index: number) => {
+        slides.forEach((slide, i) =>
+          slide.classList.toggle("current", i === index),
+        );
+      };
+      rows.forEach((row, i) => {
+        ScrollTrigger.create({
+          trigger: row,
+          start: "top center",
+          end: "bottom center",
+          onEnter: () => activate(i),
+          onEnterBack: () => activate(i),
+        });
+        gsap.fromTo(
+          row,
+          { "--step": "0%" },
+          {
+            "--step": "100%",
+            ease: "none",
+            scrollTrigger: {
+              trigger: row,
+              start: "top center",
+              end: "bottom center",
+              scrub: 0.45,
+            },
+          },
+        );
+      });
+    });
+  const team = root.querySelector(".club-team");
+  if (team)
+    gsap.fromTo(
+      ".club-team img",
+      { clipPath: "inset(0 30% round 400px)" },
+      {
+        clipPath: "inset(0 0% round 400px)",
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: team,
+          start: "top 60%",
+          end: "center 55%",
+          scrub: 1,
+        },
+      },
+    );
+  return () => scenes.revert();
+}
