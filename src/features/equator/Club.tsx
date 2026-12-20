@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronRight, Pause, Play } from "lucide-react";
 import { AnimatedMark } from "./BrandMotion";
 import { useMotionPaused } from "./motionPreference";
+import { PrintIcon, type PrintName } from "./PrintIcon";
 import { MEMBERSHIP_FORM_URL, REMOVAL_FORM_URL } from "../../lib/forms";
 import { MeshGradient } from "@paper-design/shaders-react";
 
@@ -313,7 +314,7 @@ const chapters = [
     "Community",
     "Meet students from across Michigan who care about disability and business.",
     "Every U-M student can join, with or without a disability.",
-    "/prints/community.webp",
+    "community",
     "Join UBLDA",
     "/join",
     "what-we-stand-for",
@@ -322,7 +323,7 @@ const chapters = [
     "Events",
     "Bring a question you wouldn’t ask in a job interview.",
     "At our December panel, students stayed over dinner to discuss whether to tell an employer about a disability.",
-    "/prints/voice.webp",
+    "voice",
     "Read the recap",
     "/events/december-panel",
     "events",
@@ -331,7 +332,7 @@ const chapters = [
     "Careers",
     "Find out how a Ross alum turned a housing problem into a company.",
     "Andrew Parker founded Nestidd to help people with disabilities find homes. We asked how he got started.",
-    "/prints/home.webp",
+    "home",
     "Explore the conversation",
     "/events/nestidd",
     "careers",
@@ -340,7 +341,7 @@ const chapters = [
     "Consulting",
     "Work with a company or nonprofit on a decision it faces.",
     "Our consulting program has a separate application. Analysts research a question, compare options and present a recommendation to the client.",
-    "/prints/work.webp",
+    "work",
     "Explore consulting",
     "/consulting",
     "consulting",
@@ -349,7 +350,7 @@ const chapters = [
     "Client work",
     "Could Arc take classes online and keep the sense of community employees found in stores?",
     "Seven UBLDA analysts studied enrollment, funding and the costs of live and recorded classes for Arc Thrift Stores.",
-    "/prints/education.webp",
+    "education",
     "Read the project story",
     "/consulting/work",
     "recent-events",
@@ -479,9 +480,13 @@ export function ClubHome() {
           <div className="club-chapters">
             <div className="club-stage" aria-hidden="true">
               <div>
-                {chapters.map(([tag, , , img], i) => (
+                {chapters.map(([tag, , , print], i) => (
                   <figure key={tag} className={i === 0 ? "current" : ""}>
-                    <img loading="lazy" alt="" src={img} />
+                    <PrintIcon
+                      name={print as PrintName}
+                      landOn="current"
+                      breathe
+                    />
                     <figcaption>
                       <AnimatedMark />
                       {tag}
@@ -492,9 +497,9 @@ export function ClubHome() {
               </div>
             </div>
             <div>
-              {chapters.map(([tag, title, body, img, label, url, id], i) => (
+              {chapters.map(([tag, title, body, print, label, url, id], i) => (
                 <article className="club-step" key={tag} id={id}>
-                  <img loading="lazy" src={img} alt="" />
+                  <PrintIcon name={print as PrintName} />
                   <div>
                     <span>0{i + 1}</span>
                     <span>{tag}</span>

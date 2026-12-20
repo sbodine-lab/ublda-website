@@ -512,11 +512,21 @@
   align-items: end;
   margin-bottom: 48px;
 }
-.report-grid img {
+.report-grid .print-icon {
   width: 100%;
   aspect-ratio: 1.54;
-  object-fit: cover;
   border-radius: 28px;
+}
+/* The artwork itself (about two thirds of its canvas) fills roughly 60% of
+   the card's shorter side. */
+.report-grid .print-icon .print-icon__plate {
+  position: absolute;
+  inset: 4.5% auto;
+  left: 50%;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% 0;
 }
 .eq-site .report-grid article p {
   margin: 14px 0;
@@ -555,7 +565,12 @@
   object-fit: cover;
   transition: scale 0.7s;
 }
-.photo-grid button:hover img {
+.photo-grid .print-icon {
+  width: 100%;
+  height: 100%;
+  transition: scale 0.7s;
+}
+.photo-grid button:hover > :is(img, .print-icon) {
   scale: 1.04;
 }
 .photo-grid svg,
@@ -1002,20 +1017,24 @@
   max-width: 1000px;
   margin-inline: auto;
 }
-.eq-site .report-grid img,
-.photo-grid img[src^="/prints/"],
+.photo-grid .print-icon,
+.membership dialog img[src^="/prints/"] {
+  padding: 16%;
+  background: #f8f5eb;
+}
 .membership dialog img[src^="/prints/"] {
   object-fit: contain;
-  padding: 16%;
+}
+.eq-site .report-grid .print-icon {
   background: #f8f5eb;
 }
 .membership dialog img[src^="/prints/"] {
   width: min(80vw, 72svh);
 }
-.eq-site .report-grid article:nth-child(2) img {
+.eq-site .report-grid article:nth-child(2) .print-icon {
   background: #d3e9e4;
 }
-.eq-site .report-grid article:nth-child(3) img {
+.eq-site .report-grid article:nth-child(3) .print-icon {
   background: #e9e6d8;
 }
 .edition .window-color {
