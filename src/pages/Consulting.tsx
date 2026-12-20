@@ -8,7 +8,7 @@ import './consulting/Campus.css'
 const home = '/consulting'
 const recruitment = 'Winter 2027 recruitment'
 const client = 'Our next engagement begins in Winter 2027.'
-const team = 'Student analysts work under the guidance of student project managers.'
+const team = 'Project managers supervise analysts as they conduct research and prepare client recommendations.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
   practice: ['About Us', 'The student consulting practice of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross.', 'law-2'],
@@ -31,8 +31,8 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
   const Title = standalone ? 'h1' : 'h2'
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
-      <img className="arc-client" src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores"/><Title id="arc-title">Could Arc University bring its classes online?</Title>
-      <p>For more than a decade, Arc Thrift Stores has offered classes to its employees at work. In 2026, UBLDA took up the question of whether the program could reach learners nationwide.</p>
+      <img className="arc-client" src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores"/><Title id="arc-title">Could Arc University reach a national audience?</Title>
+      <p>Arc Thrift Stores asked UBLDA to assess whether an online version of its employee education program could reach learners nationwide and cover its costs.</p>
     </div>
     <figure className="arc-portrait">
       <div className="portrait-frame">
@@ -41,7 +41,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>
         <span className="folio">Arc Thrift Stores</span>
         <h3>Lloyd Lewis</h3>
-        <p>In April 2026, students at Ross met Arc’s president and CEO by video. His question about employee education became the club’s first consulting project.</p>
+        <p>In April 2026, Arc’s president and CEO joined students at Michigan Ross by video to discuss employment in retail. The conversation led to UBLDA’s first consulting engagement.</p>
         <small>Photo from Chicago Booth</small>
       </figcaption>
     </figure>
@@ -55,7 +55,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <span aria-hidden="true">↗</span>
     </a>
     <div className="uc-prose">
-      <p>Lewis asked whether the program could extend beyond Arc’s own stores. In fall 2026, a team of UBLDA analysts took on the business case for offering it online. The engagement concludes in December 2026.</p>
+      <p>In fall 2026, seven UBLDA analysts examined how enrollment and funding would affect the financial case for expansion. They compared the costs of live instruction and recorded classes. The engagement concludes in December 2026.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
@@ -83,7 +83,7 @@ function Content({ page }: { page: Page }) {
   if (page === 'team') return <Roster program />
   if (page === 'practice') return <section className="uc-overview">
     <h2>Our work</h2>
-    <p>Engagements may address hiring, the workplace, customer experience or new programs.</p>
+    <p>We help clients identify barriers for employees and customers with disabilities. Our work can include evaluating hiring practices, assessing access to products and services or estimating the cost of expanding a program.</p>
     <p>We provide research and recommendations. We do not provide legal advice or certify accessibility compliance.</p>
     <Link to="/consulting/work">Arc Thrift Stores</Link>
   </section>
@@ -101,7 +101,7 @@ function Content({ page }: { page: Page }) {
   </section>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>We welcome inquiries from businesses and nonprofits. Tell us about the decision your organization faces.</p>
+    <p>We welcome project proposals from businesses and nonprofits. Describe the decision you face, the people it affects and when you need a recommendation.</p>
     <a href={CONTACT_MAILTO}>Contact UBLDA Consulting</a>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>

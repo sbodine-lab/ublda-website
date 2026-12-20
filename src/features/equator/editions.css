@@ -218,13 +218,39 @@
 }
 /* Both layers use the same camera move. The center remains clear. */
 .scene-program .scene-cover {
-  animation: camera 19s infinite alternate ease-in-out;
-  filter: saturate(0.82) brightness(0.62);
-  opacity: 0.9;
+  background: linear-gradient(
+    165deg,
+    #092949 0%,
+    #196390 38%,
+    #78afb9 76%,
+    #d2be92 100%
+  );
+}
+.ross-horizon {
+  position: absolute;
+  inset: 43% 0 auto;
+  height: max(66svh, 56.25vw);
+  mask-image: linear-gradient(transparent, black 24%);
+  filter: saturate(0.82) brightness(0.8);
 }
 .scene-program .scene-cover img {
   animation: none;
   filter: none;
+  object-position: 23% top;
+}
+.scene-program .scene-opening {
+  background: linear-gradient(transparent 24%, #06234542 58%, transparent);
+}
+@media (max-width: 767px) {
+  .ross-horizon {
+    top: 49%;
+  }
+  .scene-program .scene-opening {
+    background: linear-gradient(transparent 30%, #09294280 68%, transparent);
+  }
+  .scene-program .ross-glass {
+    display: none;
+  }
 }
 .ross-glass {
   position: absolute;
@@ -903,7 +929,7 @@
 }
 /* Preserve skin tones. Align eye lines within the two carousel crops. */
 .eq-site img[src^="/guests/"] {
-  filter: saturate(0.85) contrast(0.98) brightness(1.015);
+  filter: url(#photo-detail) saturate(0.87) contrast(1.02) brightness(1.035);
 }
 .eq-site :is(.portrait-frame, .guest-photo) img {
   display: block;
@@ -1011,7 +1037,7 @@
 }
 .eq-site .edition .guest-panel-photo,
 .eq-site img[src$="/panel_room.webp"] {
-  filter: saturate(0.77) brightness(1.08);
+  filter: url(#photo-detail) saturate(0.76) brightness(1.12);
 }
 .eq-site .edition .guest-panel-photo {
   max-width: 1000px;

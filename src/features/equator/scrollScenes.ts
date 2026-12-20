@@ -45,8 +45,8 @@ export function scrollScenes(root: HTMLElement) {
             { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )
-          .to(".club-film div", { "--wipe": "100%", duration: 0.6 }, 0.05)
-          .to(".club-film span", { opacity: 1, duration: 1.1 }, 0.4)
+          .to(".film-glass", { "--wipe": "100%", duration: 0.6 }, 0.05)
+          .to(".film-color", { opacity: 1, duration: 1.1 }, 0.4)
           .to({}, { duration: 3 }, 0.91);
         gsap.set(story.words, { opacity: 0, y: 24 });
         gsap.set(story.chars, { opacity: 0.28, filter: "blur(2px)" });
@@ -148,6 +148,19 @@ export function scrollScenes(root: HTMLElement) {
           ease: "none",
         })
         .to({}, { duration: panels.length - 1 });
+      if (scene.classList.contains("scene-program")) {
+        timeline.to(
+          ".ross-horizon",
+          {
+            yPercent: 36,
+            scale: 1.17,
+            transformOrigin: "50% 0%",
+            ease: "power1.inOut",
+            duration: 1,
+          },
+          0,
+        );
+      }
       return () => scene.classList.remove("playing");
     });
   const oval = root.querySelector<HTMLElement>(".speaker-window");

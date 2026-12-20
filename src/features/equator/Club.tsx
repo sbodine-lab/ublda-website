@@ -8,12 +8,12 @@ import { MEMBERSHIP_FORM_URL, REMOVAL_FORM_URL } from "../../lib/forms";
 import { MeshGradient } from "@paper-design/shaders-react";
 
 const pages = [
-  ["About UBLDA", "/about", "/prints/community.webp"],
-  ["Guest speakers", "/speakers", "/prints/voice.webp"],
-  ["Our team", "/team", "/prints/team.webp"],
-  ["Consulting", "/consulting", "/prints/work.webp"],
-  ["Partner with us", "/partnerships", "/prints/partner.webp"],
-  ["Club links", "/links", "/prints/links.webp"],
+  ["About UBLDA", "/about", "/prints/menu/about.jpg"],
+  ["Guest speakers", "/speakers", "/prints/menu/speakers.jpg"],
+  ["Our team", "/team", "/prints/menu/team.jpg"],
+  ["Consulting", "/consulting", "/prints/menu/consulting.jpg"],
+  ["Partner with us", "/partnerships", "/prints/menu/partner.jpg"],
+  ["Club links", "/links", "/prints/menu/links.jpg"],
 ];
 function Brand() {
   return (
@@ -121,7 +121,7 @@ export function Header({
                   setHover(false);
                 }}
               >
-                <img src={img.replace(".webp", "-sm.webp")} alt="" />
+                <img src={img} alt="" />
                 {label}
                 <ChevronRight size={16} />
               </Link>
@@ -149,7 +149,9 @@ export function Header({
         >
           <img
             src={
-              home || consulting ? "/prints/work-sm.webp" : "/prints/community-sm.webp"
+              home || consulting
+                ? "/prints/menu/consulting.jpg"
+                : "/prints/menu/about.jpg"
             }
             alt=""
           />
@@ -189,7 +191,7 @@ const guests = [
     "Richard H. Bernstein",
     "bernstein",
     "Michigan Supreme Court Justice",
-    "How do you get a stadium to change who can sit where? Justice Bernstein told us about his fight for accessible seating at Michigan Stadium.",
+    "Justice Bernstein described his fight for accessible seating at Michigan Stadium and the role of the courts in disability rights.",
   ],
   [
     "Aparna Joshi",
@@ -207,7 +209,7 @@ const guests = [
     "Zach Damon",
     "damon",
     "Filmmaker and disability rights advocate",
-    "Damon brought the history of disability rights in Ann Arbor into the room through his work as a documentary filmmaker.",
+    "Damon’s documentary Resilience Revealed tells the story of Ann Arbor’s disability rights movement through the people who led it.",
   ],
   [
     "Lloyd Lewis",
@@ -224,8 +226,8 @@ const guests = [
   [
     "Andrew Parker",
     "parker",
-    "Ross alum and founder of Nestidd",
-    "Parker came back to campus to talk about starting a housing company for people with disabilities.",
+    "Ross alum and co-founder of Nestidd",
+    "Parker returned to Ross to explain how he built a real estate business around the housing needs of people with disabilities.",
   ],
 ];
 function Conversations() {
@@ -242,13 +244,13 @@ function Conversations() {
         <span>Our speakers</span>
         <div>
           <h2>
-            Who gets a chance at work?
+            Who gets hired?
             <br />
-            Ask the people changing that.
+            Who gets promoted?
           </h2>
           <p>
-            We invite founders, advocates and researchers to Michigan Ross. Here
-            are a few questions we’ve explored together.
+            At Michigan Ross, students ask founders, researchers and advocates
+            how decisions about talent and access get made.
           </p>
         </div>
         <Link to="/speakers">Meet our speakers</Link>
@@ -312,8 +314,8 @@ function Conversations() {
 const chapters = [
   [
     "Community",
-    "Meet students from across Michigan who care about disability and business.",
-    "Every U-M student can join, with or without a disability.",
+    "Meet students across U-M who want to make work more accessible.",
+    "All majors are welcome. You can join with or without a disability.",
     "community",
     "Join UBLDA",
     "/join",
@@ -331,7 +333,7 @@ const chapters = [
   [
     "Careers",
     "Find out how a Ross alum turned a housing problem into a company.",
-    "Andrew Parker founded Nestidd to help people with disabilities find homes. We asked how he got started.",
+    "Andrew Parker went from law and affordable housing to co-founding Nestidd. We asked how he made the transition.",
     "home",
     "Explore the conversation",
     "/events/nestidd",
@@ -339,7 +341,7 @@ const chapters = [
   ],
   [
     "Consulting",
-    "Work with a company or nonprofit on a decision it faces.",
+    "Advise a company or nonprofit on a business decision.",
     "Our consulting program has a separate application. Analysts research a question, compare options and present a recommendation to the client.",
     "work",
     "Explore consulting",
@@ -348,7 +350,7 @@ const chapters = [
   ],
   [
     "Client work",
-    "Could Arc take classes online and keep the sense of community employees found in stores?",
+    "Could Arc University reach learners nationwide and cover its costs?",
     "Seven UBLDA analysts studied enrollment, funding and the costs of live and recorded classes for Arc Thrift Stores.",
     "education",
     "Read the project story",
@@ -356,9 +358,10 @@ const chapters = [
     "recent-events",
   ],
 ];
-function MarkFilm() {
+function CampusFilm() {
   const paused = useMotionPaused();
   const film = useRef<HTMLVideoElement>(null);
+  const [inView, setInView] = useState(false);
   useEffect(() => {
     const el = film.current;
     if (!el || paused) return;
@@ -370,6 +373,7 @@ function MarkFilm() {
     };
     mobile.addEventListener("change", changeFilm);
     const observer = new IntersectionObserver(([e]) => {
+      setInView(e.isIntersecting);
       if (e.isIntersecting) void el.play().catch(() => {});
       else el.pause();
     });
@@ -402,8 +406,17 @@ function MarkFilm() {
           <source src="/prints/mark.mp4" type="video/mp4" />
         </video>
       )}
-      <div />
-      <span />
+      <div className="film-glass" />
+      <div className="film-color">
+        {inView && !paused && (
+          <MeshGradient
+            colors={["#082d4c", "#21716f", "#0a3658", "#ac8048"]}
+            speed={0.26}
+            maxPixelCount={550000}
+            grainOverlay={0.09}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -411,14 +424,15 @@ export function ClubHome() {
   return (
     <>
       <div className="club-opening">
-        <MarkFilm />
+        <CampusFilm />
         <div className="club-first">
           <section className="club-hero">
             <Thread>Michigan Ross</Thread>
             <div>
               <h1>
                 Disability and business.
-                <br />A club for every major.
+                <br />
+                Change how we work.
               </h1>
               <Link className="club-btn" to="/join">
                 Join UBLDA
@@ -452,14 +466,14 @@ export function ClubHome() {
             <h2>Why UBLDA?</h2>
             <div className="club-story-copy">
               <p>
-                When should you tell a recruiter about a disability? What if you
-                can do the job, but the interview itself gets in the way?
+                An interview can screen out someone who could excel in the job.
+                What would it take to change how employers hire?
               </p>
               <p>
-                At Undergraduate Business Leaders for Diverse Abilities, we
-                bring those questions to employers and advocates. We meet other
-                students navigating the same decisions and work together to make
-                hiring more accessible.
+                At Undergraduate Business Leaders for Diverse Abilities,
+                students from every major question hiring practices, learn from
+                disability advocates and advise organizations through our
+                consulting program.
               </p>
             </div>
           </div>
@@ -521,11 +535,11 @@ export function ClubHome() {
       </div>
       <section className="club-team" id="team">
         <span>Our team</span>
-        <h2>Who would you like to hear from on campus?</h2>
+        <h2>Who should speak at Ross next?</h2>
         <img loading="lazy" src="/prints/team.webp" alt="" />
         <p>
-          Our student board plans events and invites guest speakers. Tell us
-          whose work you’re curious about or what you’d like to help organize.
+          Our student board selects speakers and plans events. Tell us who you’d
+          invite and what you’d ask them.
         </p>
         <div className="club-board">
           <AnimatedMark />
@@ -598,6 +612,7 @@ export function Footer() {
           <a href="mailto:snaber@umich.edu?subject=Accessibility%20support">
             Accessibility support
           </a>
+          <a href="/prints/credits.txt">Film credits</a>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
         <nav aria-label="Social">
