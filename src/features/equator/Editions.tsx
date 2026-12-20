@@ -202,8 +202,8 @@ export function Roster({ program = false }: { program?: boolean }) {
 
 const gallery = [
   ["/guests/panel_room.webp", "An audience at the UBLDA panel"],
-  ["/objects/card.webp", "A UBLDA membership card with the club logo"],
-  ["/objects/ticket.webp", "Tickets for the December panel at Michigan Ross"],
+  ["/guests/panel_group.webp", "Panelists and students after the December panel"],
+  ["/guests/lloyd_wide.webp", "UBLDA members after a fireside chat"],
 ];
 export function Membership() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -337,11 +337,8 @@ export function Partnerships() {
           </p>
         </div>
         <div>
-          {ways.map(([title, copy, print, url, label]) => (
+          {ways.map(([title, copy, , url, label]) => (
             <article key={title} data-reveal>
-              <div className="img-frame">
-                <img src={`/objects/${print}.webp`} alt="" loading="lazy" />
-              </div>
               <div>
                 <h3>{title}</h3>
                 <p>{copy}</p>

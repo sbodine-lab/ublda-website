@@ -971,3 +971,21 @@ body:has(.club-player[open]) {
 @media (prefers-reduced-motion: reduce) {
   .eq-site .club-head nav > a, .eq-site .club-head nav > button, .eq-site .club-directory nav a { transition: none; }
 }
+
+/* "What members did this year": a dated list, type first, one real photo. */
+.club-year .year-list { list-style:none; margin:clamp(40px,5vw,80px) 0 0; padding:0; border-top:1px solid #00274c26; }
+.club-year .year-list li {
+  display:grid; grid-template-columns:minmax(120px,1fr) 3fr minmax(0,2fr); gap:clamp(16px,3vw,48px);
+  align-items:start; padding:clamp(24px,3vw,44px) 0; border-bottom:1px solid #00274c26; scroll-margin-top:96px;
+}
+.club-year time { font:clamp(28px,3.2vw,52px)/1 var(--serif); letter-spacing:-.03em; }
+.eq-site .club-year h3 { margin:0 0 .4em; font-size:clamp(22px,2vw,32px); letter-spacing:-.02em; }
+.eq-site .club-year p { margin:0; max-width:56ch; opacity:.8; }
+.eq-site .club-year li a { display:inline-block; margin-top:1em; }
+.club-year li img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:20px; transition:scale .6s cubic-bezier(.2,.7,.2,1); }
+.club-year li strong { justify-self:end; font:clamp(96px,12vw,200px)/.8 var(--serif); letter-spacing:-.06em; color:#216762; }
+@media (hover:hover) { .club-year li:hover img { scale:1.03; } }
+@media (max-width:767px) {
+  .club-year .year-list li { grid-template-columns:1fr; gap:10px; }
+  .club-year li strong { justify-self:start; font-size:88px; }
+}

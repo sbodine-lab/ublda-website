@@ -50,7 +50,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <p>Since 2012, many of those employees have attended Arc University, a monthly program of classes held at work. Topics range from finance and transportation to photography and sign language.</p>
     </div>
     <a className="arc-book" href="https://arcthrift.com/university">
-      <img src="/objects/report-sm.webp" width="64" height="64" loading="lazy" alt="" />
+      <img src="/consulting/arc-class.jpg" width="64" height="64" loading="lazy" alt="" style={{ objectFit: "cover" }} />
       Explore Arc University
       <span aria-hidden="true">↗</span>
     </a>
