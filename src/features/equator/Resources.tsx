@@ -125,8 +125,8 @@ function Feedback() {
       <h2 id={`${id}-h`}>Tell us anything</h2>
       <form onSubmit={submit}>
         <p className="res-anon">
-          We want UBLDA to be as welcoming and useful as it can be, so tell us
-          what’s working and what isn’t. It’s anonymous: we never see your name or email.
+          We want UBLDA to be a welcoming and valuable community for everyone, and
+          your feedback helps us get there. Responses are anonymous, so please share openly.
         </p>
         <fieldset>
           <legend>What is this about?</legend>
