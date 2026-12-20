@@ -290,5 +290,46 @@ export function scrollScenes(root: HTMLElement) {
         },
       },
     );
+  // Traced-style arrivals: cards rise out of a blur in a short stagger, and
+  // section headlines read in character by character as they cross the fold.
+  scenes.add("(prefers-reduced-motion:no-preference)", () => {
+    const cards = gsap.utils.toArray<HTMLElement>(
+      ".guest-card, .report-grid > *, .photo-grid > *, .guest-chats article",
+      root,
+    );
+    if (cards.length) {
+      gsap.set(cards, { autoAlpha: 0, y: 32, filter: "blur(12px)" });
+      ScrollTrigger.batch(cards, {
+        start: "top 88%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            autoAlpha: 1,
+            y: 0,
+            filter: "blur(0px)",
+            stagger: 0.15,
+            duration: 1,
+            ease: "power2.out",
+            clearProps: "filter,transform",
+          }),
+      });
+    }
+    gsap.utils
+      .toArray<HTMLElement>(".club-row h2, .guest-panel > h2, .guest-chats > h2", root)
+      .forEach((heading) => {
+        const split = SplitText.create(heading, { type: "chars", tag: "span" });
+        gsap.fromTo(
+          split.chars,
+          { opacity: 0.25, filter: "blur(2px)" },
+          {
+            opacity: 1,
+            filter: "blur(0px)",
+            stagger: { amount: 0.6 },
+            ease: "none",
+            scrollTrigger: { trigger: heading, start: "top 85%", end: "top 45%", scrub: 1 },
+          },
+        );
+      });
+  });
   return () => scenes.revert();
 }

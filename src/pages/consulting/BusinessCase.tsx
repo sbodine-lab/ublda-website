@@ -4,10 +4,10 @@ import { RESEARCH } from "./research";
 import "./business-case.css";
 
 const CARDS = [
-  { id: "disability-is-not-a-niche", theme: "reach", image: "workplace-meeting" },
+  { id: "disability-is-not-a-niche", theme: "reach", image: "/guests/panel_room.webp" },
   { id: "disability-in-the-workforce", theme: "workforce" },
   { id: "the-business-case", theme: "performance" },
-  { id: "accommodations-and-retention", theme: "talent", image: "strategy-meeting" },
+  { id: "accommodations-and-retention", theme: "talent", image: "/consulting/arc-store-1400.webp" },
 ];
 
 export function BusinessCase() {
@@ -28,11 +28,9 @@ export function BusinessCase() {
               {image && (
                 <img
                   className="st-evidence-photo"
-                  src={`/consulting/${image}-960.jpg`}
-                  srcSet={`/consulting/${image}-960.jpg 960w, /consulting/${image}-2400.jpg 2400w`}
-                  sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1024px) 50vw, 65vw"
-                  width={2400}
-                  height={1600}
+                  src={image}
+                  width={1800}
+                  height={1013}
                   alt=""
                   loading="lazy"
                   decoding="async"

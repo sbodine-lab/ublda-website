@@ -116,9 +116,16 @@ export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
         {speakers.map((speaker, index) => (
           <button className="guest-card" key={speaker.id} aria-haspopup="dialog" aria-label={`Read about ${speaker.name}, ${speaker.role}`}
             onClick={() => { setPerson(speaker); dialog.current?.showModal(); }}>
-            <span className="guest-photo"><img src={speaker.photo} alt="" width="900" height="1125" decoding="async" loading={preview || index > 2 ? "lazy" : "eager"} /></span>
+            <span className="guest-photo">
+              <img src={speaker.photo} alt="" width="900" height="1125" decoding="async" loading={preview || index > 2 ? "lazy" : "eager"} />
+              <span className="guest-peek" aria-hidden="true">
+                <span className="guest-peek-tag">{speaker.event}</span>
+                <span className="guest-peek-topic">{speaker.topic}</span>
+                <span className="guest-peek-more">Read the profile <ArrowUpRight /></span>
+              </span>
+            </span>
             <span className="guest-date">{speaker.date}</span>
-            <strong>{speaker.name}</strong>
+            <strong><span>{speaker.name}</span></strong>
             <span className="guest-role">{speaker.role}</span>
           </button>
         ))}

@@ -553,3 +553,14 @@
   object-fit: cover;
 
 }
+
+/* Speaker deck hover, after traced.life: the next portraits sharpen when the
+   pointer reaches them, and the current one eases in 5%. */
+@media (hover:hover) {
+  .club-track article[aria-hidden="true"] { cursor:pointer; }
+  .club-track article[aria-hidden="true"]:hover {
+    opacity:.9; filter:blur(2px); transform:translateY(22%) scale(.82);
+  }
+  .club-track article[aria-hidden="false"] .portrait-frame img { transition:scale .8s cubic-bezier(.2,.7,.2,1); }
+  .club-track article[aria-hidden="false"]:hover .portrait-frame img { scale:1.05; }
+}
