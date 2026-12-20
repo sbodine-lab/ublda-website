@@ -568,3 +568,16 @@
     background: linear-gradient(#08294226, #0829427a 55%, #082942c4);
   }
 }
+
+/* Hero, after traced.life: the left half is the same footage seen through
+   frosted glass, the right half is clear. */
+.club-film { background-image: url("/film/hero.jpg"); }
+.club-film .film-glass {
+  background: linear-gradient(120deg, #0a2a44b8, #12385a9e);
+  -webkit-backdrop-filter: blur(34px) saturate(1.15);
+  backdrop-filter: blur(34px) saturate(1.15);
+}
+@media (max-width: 767px) {
+  .club-film { background-image: url("/film/hero-portrait.jpg"); }
+  .club-film .film-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
