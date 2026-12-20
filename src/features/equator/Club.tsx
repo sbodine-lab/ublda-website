@@ -343,7 +343,7 @@ function HeroFilm() {
     if (!el || paused) return;
     const mobile = matchMedia("(max-width:767px)");
     const changeFilm = () => {
-      el.poster = mobile.matches ? "/film/trailer-portrait.jpg" : "/film/trailer-clean.jpg";
+      el.poster = mobile.matches ? "/film/hero-portrait.jpg" : "/film/hero.jpg";
       el.load();
       if (el.getBoundingClientRect().bottom > 0) void el.play().catch(() => {});
     };
@@ -366,8 +366,8 @@ function HeroFilm() {
           ref={film}
           poster={
             matchMedia("(max-width:767px)").matches
-              ? "/film/trailer-portrait.jpg"
-              : "/film/trailer-clean.jpg"
+              ? "/film/hero-portrait.jpg"
+              : "/film/hero.jpg"
           }
           muted
           loop
@@ -375,10 +375,10 @@ function HeroFilm() {
         >
           <source
             media="(max-width:767px)"
-            src="/film/trailer-portrait.mp4"
+            src="/film/hero-portrait.mp4"
             type="video/mp4"
           />
-          <source src="/film/trailer-clean.mp4" type="video/mp4" />
+          <source src="/film/hero.mp4" type="video/mp4" />
         </video>
       )}
       <div className="film-glass" />
@@ -409,7 +409,7 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
           <h2 id="reel-title">
             The business case and
             <br />
-            <em>the moral case are the same case.</em>
+            the moral case are the same case.
           </h2>
         </div>
         <button className="reel-link" onClick={onWatch}>
@@ -435,7 +435,7 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
           <i>
             <Play size={14} fill="currentColor" />
           </i>
-          <span>Watch · 0:30</span>
+          <span>Watch with sound · 0:36</span>
         </button>
       </div>
     </section>
