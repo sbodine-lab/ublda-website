@@ -133,6 +133,8 @@ def put(f, layer, a):
 
 
 def scrim(f, strength=0.55):
+    if CLEAN:
+        return f
     g = np.clip((yy / H - 0.35) / 0.65, 0, 1)[..., None] ** 1.4
     return f * (1 - strength * g)
 
@@ -252,15 +254,15 @@ def write_video(path, n):
 
 CLEAN = True
 raw = os.path.join(OUT, "trailer-clean-raw.mp4")
-write_video(raw, 27 * FPS)  # backgrounds stop before the end card and skip the black open
+write_video(raw, 27 * FPS)  # backgrounds loop the modern footage (12 to 27 s): sharp on phones, no type
 clean = os.path.join(OUT, "trailer-clean.mp4")
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "2", "-i", raw, "-c:v", "libx264", "-crf", "25", "-pix_fmt", "yuv420p",
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "12", "-i", raw, "-c:v", "libx264", "-crf", "25", "-pix_fmt", "yuv420p",
                 "-movflags", "+faststart", "-an", clean], check=True)
 os.remove(raw)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", clean, "-vf", "crop=ih*0.75:ih,scale=608:810", "-c:v", "libx264", "-crf", "26",
                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", os.path.join(OUT, "trailer-portrait.mp4")], check=True)
 for name, vf in [("trailer-clean.jpg", "scale=1440:810"), ("trailer-portrait.jpg", "crop=ih*0.75:ih,scale=608:810")]:
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.5", "-i", clean, "-vf", vf, "-frames:v", "1", "-q:v", "3", os.path.join(OUT, name)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "4.5", "-i", clean, "-vf", vf, "-frames:v", "1", "-q:v", "3", os.path.join(OUT, name)], check=True)
 CLEAN = False
 silent = os.path.join(OUT, "trailer-silent.mp4")
 write_video(silent, 30 * FPS)

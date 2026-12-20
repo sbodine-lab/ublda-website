@@ -565,6 +565,6 @@
 /* Phones: the film sits behind the headline, so the glass only needs to darken it. */
 @media (max-width: 767px) {
   .club-film .film-glass {
-    background: linear-gradient(#0829425c, #082942a8 55%, #082942d9);
+    background: linear-gradient(#08294226, #0829427a 55%, #082942c4);
   }
 }
