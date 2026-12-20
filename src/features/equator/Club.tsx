@@ -266,6 +266,66 @@ function Conversations() {
   );
 }
 // Dates and facts follow the club's own records (areas/events, areas/consulting).
+const yearImages = [
+  ["/guests/parker.webp", "Andrew Parker"],
+  ["/guests/lloyd_wide.webp", "Lloyd Lewis with UBLDA members"],
+  ["/consulting/arc-store-1400.webp", "An Arc Thrift store"],
+  ["/guests/panel_group.webp", "Panelists and students after the December panel"],
+  ["/guests/panel_room.webp", "Students at the December panel at Ross"],
+];
+// Traced's "how it works": a sticky photo on the left that changes as each
+// dated step on the right reaches the middle of the screen.
+function YearSteps() {
+  const [active, setActive] = useState(0);
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const items = [...(list.current?.children ?? [])];
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach(
+          (e) => e.isIntersecting && setActive(items.indexOf(e.target)),
+        ),
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="year-steps">
+      <div className="year-media">
+        {yearImages.map(([src, alt], i) => (
+          <img
+            key={src}
+            src={src}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            className={i === active ? "on" : ""}
+          />
+        ))}
+      </div>
+      <ol ref={list}>
+        {year.map(([date, title, body, id, url, label], i) => (
+          <li key={title} id={id} className={i === active ? "on" : ""}>
+            <div className="year-pills">
+              <span>0{i + 1}</span>
+              <time>{date}</time>
+            </div>
+            <div>
+              <h3>{url ? <Link to={url}>{title}</Link> : title}</h3>
+              <p>{body}</p>
+              {label === "Join UBLDA" && (
+                <Link className="club-btn" to={url!}>
+                  {label}
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 const year: [string, string, string, string?, string?, string?][] = [
   ["Mar 11", "A founder on building a company", "Andrew Parker, a Ross BBA alum, told us how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
   ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores joined our second fireside chat to talk about the hundreds of people with disabilities his stores employ.", "events"],
@@ -519,22 +579,7 @@ export function ClubHome() {
             </h2>
             <Link to="/events">View events</Link>
           </div>
-          <ol className="year-list">
-            {year.map(([date, title, body, id, url, label]) => (
-              <li key={title} id={id}>
-                <time>{date}</time>
-                <div>
-                  <h3>{url ? <Link to={url}>{title}</Link> : title}</h3>
-                  <p>{body}</p>
-                  {label === "Join UBLDA" && <Link to={url!}>{label}</Link>}
-                </div>
-                {date === "Dec 3" && (
-                  <img src="/guests/panel_group.webp" alt="Panelists and students after the December panel" loading="lazy" decoding="async" />
-                )}
-                {date === "October" && <strong aria-hidden="true">7</strong>}
-              </li>
-            ))}
-          </ol>
+          <YearSteps />
         </section>
       </div>
       <section className="club-team" id="team">
@@ -549,16 +594,54 @@ export function ClubHome() {
     </>
   );
 }
+function FooterFilm() {
+  const paused = useMotionPaused();
+  const film = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = film.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) =>
+      e.isIntersecting ? void el.play().catch(() => {}) : el.pause(),
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [paused]);
+  return paused ? (
+    <img className="end-film" src="/film/footer-blur.jpg" alt="" />
+  ) : (
+    <video
+      ref={film}
+      className="end-film"
+      src="/film/footer-blur.mp4"
+      poster="/film/footer-blur.jpg"
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+    />
+  );
+}
+const LinkedInIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+    <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.64-1.61-2.64-1.61 0-1.86 1.26-1.86 2.56v4.91h-4v-11Z" />
+  </svg>
+);
+const InstagramIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none" />
+  </svg>
+);
 export function Footer() {
   const { pathname } = useLocation();
   return (
     <footer className="club-end">
+      <FooterFilm />
       <div className="club-invite">
         <h2>Join UBLDA</h2>
-        <p>
-          Open to every U-M student, with or without a disability. Sign up for
-          event invitations and club news.
-        </p>
+        <p>Free, and open to every U-M student, with or without a disability.</p>
         {pathname === "/join" ? (
           <a href={MEMBERSHIP_FORM_URL} className="club-btn">
             Open membership form
@@ -570,11 +653,15 @@ export function Footer() {
         )}
       </div>
       <div className="club-directory">
-        <div>
+        <div className="end-brand">
           <Brand />
-          <p>Undergraduate Business Leaders for Diverse Abilities</p>
+          <p>
+            Disability changes
+            <br />
+            how we do business.
+          </p>
         </div>
-        <nav aria-label="Membership">
+        <nav aria-label="Club">
           <Link to="/">Home</Link>
           <Link to="/join">Join UBLDA</Link>
           <Link to="/events">Events</Link>
@@ -591,18 +678,31 @@ export function Footer() {
           <a href="mailto:snaber@umich.edu?subject=Accessibility%20support">
             Accessibility support
           </a>
-          <a href="/prints/credits.txt">Media credits</a>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
-        <nav aria-label="Social">
-          <a href="https://www.linkedin.com/company/ublda/">LinkedIn</a>
-          <a href="https://www.instagram.com/michiganublda/">Instagram</a>
-        </nav>
-        <small>
-          © {new Date().getFullYear()} UBLDA · Michigan Ross · 701 Tappan
-          Avenue, Ann Arbor
-        </small>
+        <div className="end-social">
+          <a href="https://www.instagram.com/michiganublda/" aria-label="UBLDA on Instagram">
+            <InstagramIcon />
+          </a>
+          <a href="https://www.linkedin.com/company/ublda/" aria-label="UBLDA on LinkedIn">
+            <LinkedInIcon />
+          </a>
+        </div>
+        <div className="end-base">
+          <small>© {new Date().getFullYear()} UBLDA. All rights reserved.</small>
+          <small>701 Tappan Avenue, Ann Arbor</small>
+          <span>
+            <a href="/prints/credits.txt">Media credits</a>
+            <a href="mailto:snaber@umich.edu?subject=Accessibility%20support">Accessibility</a>
+          </span>
+        </div>
       </div>
+      <p className="end-legal">
+        UBLDA (Undergraduate Business Leaders for Diverse Abilities) is a
+        student organization at the University of Michigan. Speaker views are
+        their own. Film footage: National Archives (public domain), Pexels and
+        Pixabay licences; photos by UBLDA members.
+      </p>
     </footer>
   );
 }
