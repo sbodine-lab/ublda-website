@@ -561,3 +561,10 @@
   .club-track article[aria-hidden="false"] .portrait-frame img { transition:scale .8s cubic-bezier(.2,.7,.2,1); }
   .club-track article[aria-hidden="false"]:hover .portrait-frame img { scale:1.05; }
 }
+
+/* Phones: the film sits behind the headline, so the glass only needs to darken it. */
+@media (max-width: 767px) {
+  .club-film .film-glass {
+    background: linear-gradient(#0829425c, #082942a8 55%, #082942d9);
+  }
+}
