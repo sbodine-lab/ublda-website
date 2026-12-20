@@ -58,3 +58,9 @@
   .st-evidence-photo, .st-evidence-card::before { display: none; }
   .st .st-evidence-card:focus-visible { outline-color: Highlight; }
 }
+
+/* Photo eases in on hover, after traced.life's journal rows. */
+.st-evidence-card { overflow: hidden; isolation: isolate; }
+.st-evidence-photo { transition: scale .6s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) { .st-evidence-card:is(:hover, :focus-visible) .st-evidence-photo { scale: 1.05; } }
+@media (prefers-reduced-motion: reduce) { .st-evidence-photo { transition: none; } }

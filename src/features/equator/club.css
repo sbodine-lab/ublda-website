@@ -950,3 +950,24 @@ body:has(.club-player[open]) {
 .chapter-frame .chapter-image {
   border-radius: 0;
 }
+
+/* Nav and directory links, after traced.life: a 2% lift and an underline
+   that draws in from the left and leaves to the right. */
+.eq-site .club-head nav > a:not(.club-brand),
+.eq-site .club-head nav > button,
+.eq-site .club-directory nav a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 100% calc(100% - 8px) / 0 1px no-repeat;
+  transition: scale .25s cubic-bezier(.4,0,.2,1), background-size .3s cubic-bezier(0,0,.2,1);
+}
+.eq-site .club-head nav > a:not(.club-brand):hover,
+.eq-site .club-head nav > button:hover,
+.eq-site .club-directory nav a:hover {
+  text-decoration: none;
+  scale: 1.02;
+  background-position-x: 0;
+  background-size: 100% 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq-site .club-head nav > a, .eq-site .club-head nav > button, .eq-site .club-directory nav a { transition: none; }
+}

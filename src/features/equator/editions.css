@@ -926,17 +926,6 @@
   object-position: 50% 25%;
   transition: scale 0.6s;
 }
-.eq-site :is(.club-deck, .guest-photo) img[src$="/page.webp"] {
-  transform: scale(1.19);
-  transform-origin: 50% 72%;
-}
-.eq-site :is(.club-deck, .guest-photo) img[src$="/parker.webp"] {
-  transform: scale(1.15);
-  transform-origin: 48% 38%;
-}
-.eq-site .guest-card:hover img {
-  scale: 1.025;
-}
 .eq-site .guest-dialog button {
   z-index: 1;
 }

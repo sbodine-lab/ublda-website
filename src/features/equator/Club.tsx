@@ -281,7 +281,7 @@ function Conversations() {
           {guests.map((_, i) => {
             const [name, img, role, story] = guests[i];
             return (
-              <article key={name} aria-hidden={i !== index}>
+              <article key={name} aria-hidden={i !== index} onClick={i !== index ? () => setIndex(i) : undefined}>
                 <div>
                   <div className="portrait-frame">
                     <img

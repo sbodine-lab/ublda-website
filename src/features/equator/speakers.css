@@ -73,3 +73,49 @@ body:has(.guest-dialog[open]) { overflow:hidden; }
   .guest-gallery:has(h1) .guest-progress { margin-top:24px; }
 }
 .eq-site .guest-panel-photo { display:block; width:100%; height:auto; margin-top:clamp(32px,5vw,72px); border-radius:6px; }
+
+/* Speaker hover, after traced.life: the portrait warms from mono to colour,
+   eases in 5%, and a frosted note blurs up from the bottom of the frame. */
+.eq-site .guest-card { transition:translate .5s cubic-bezier(.2,.7,.2,1); }
+.guest-photo { position:relative; border-radius:20px; isolation:isolate; }
+.eq-site .guest-card .guest-photo img {
+  filter:grayscale(1) contrast(1.04) brightness(1.02);
+  transition:filter .6s cubic-bezier(.4,0,.2,1), scale .8s cubic-bezier(.2,.7,.2,1);
+}
+.guest-peek {
+  position:absolute; inset:auto 10px 10px; display:grid; gap:4px; padding:14px 16px 16px;
+  border-radius:14px; color:var(--eq-navy,#00274c);
+  background:linear-gradient(90deg,#ffffffd9,#ffffffb3);
+  -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px);
+  opacity:0; translate:0 14px; filter:blur(10px);
+  transition:opacity .45s cubic-bezier(.4,0,.2,1), translate .55s cubic-bezier(.2,.7,.2,1), filter .5s cubic-bezier(.4,0,.2,1);
+  font-size:max(13px,4.4cqw); line-height:1.25; pointer-events:none;
+}
+.guest-peek-tag { font-size:.78em; letter-spacing:.08em; text-transform:uppercase; opacity:.62; font-weight:600; }
+.guest-peek-topic { font-weight:600; letter-spacing:-.01em; text-wrap:balance; }
+.guest-peek-more { display:flex; align-items:center; gap:.3em; margin-top:4px; font-size:.86em; opacity:.75; }
+.guest-peek-more svg { width:1em; height:1em; transition:rotate .35s ease; }
+.eq-site .guest-card strong span {
+  background:linear-gradient(currentColor,currentColor) 0 100% / 0 1px no-repeat;
+  transition:background-size .4s cubic-bezier(0,0,.2,1);
+}
+.eq-site .guest-card:hover strong { text-decoration:none; }
+@media (hover:hover) {
+  .eq-site .guest-card:is(:hover,:focus-visible) { translate:0 -6px; }
+  .eq-site .guest-card:is(:hover,:focus-visible) .guest-photo img { filter:saturate(.95) contrast(1.02); scale:1.05; }
+  .guest-card:is(:hover,:focus-visible) .guest-peek { opacity:1; translate:0 0; filter:blur(0); }
+  .guest-card:is(:hover,:focus-visible) .guest-peek-more svg { rotate:45deg; }
+  .eq-site .guest-card:is(:hover,:focus-visible) strong span { background-size:100% 1px; }
+}
+@media (hover:none) { .eq-site .guest-card .guest-photo img { filter:saturate(.95); } }
+@media (prefers-reduced-motion:reduce) {
+  .eq-site .guest-card, .eq-site .guest-card .guest-photo img, .guest-peek { transition:none; }
+  .guest-peek { filter:none; translate:none; }
+}
+
+/* Profile dialog opens with the same blur-in. */
+.eq-site .guest-dialog[open] { animation:guest-open .55s cubic-bezier(.2,.7,.2,1); }
+.guest-dialog[open]::backdrop { animation:guest-fade .4s ease; }
+@keyframes guest-open { from { opacity:0; translate:0 24px; scale:.97; filter:blur(12px); } }
+@keyframes guest-fade { from { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .eq-site .guest-dialog[open], .guest-dialog[open]::backdrop { animation:none; } }
