@@ -79,3 +79,6 @@
 }
 .res-name { display: block; }
 .res-name svg { display: inline-block; vertical-align: -1px; margin-left: 6px; }
+.res-feedback form { grid-column: 2; }
+.eq-site .res-feedback form > label { font: 400 24px/1.2 var(--serif); color: #0a3658; margin: 0 0 4px; }
+@media (max-width: 767px) { .res-feedback form { grid-column: 1; } }

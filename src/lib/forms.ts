@@ -7,6 +7,5 @@ export const REMOVAL_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScSq8U
 // form's prefilled link (each question has an entry.NNN id).
 export const FEEDBACK_FORM = {
   action: 'https://docs.google.com/forms/d/e/1FAIpQLSd0VWNvb1fFHluCQyVUUn2BitF738HRbUKPJE2v7stA2Bzkhg/formResponse',
-  topic: 'entry.154607977', // "What is this about?"
   message: 'entry.1283452211', // "Your feedback"
 }
