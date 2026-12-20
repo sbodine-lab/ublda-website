@@ -18,6 +18,7 @@ STILL = arg("--still", -1)
 SAMPLES = arg("--samples", 96)
 SCALE = arg("--scale", 100)
 START = arg("--start", 1)
+STOP = arg("--end", 0)
 HERE = os.path.dirname(os.path.abspath(__file__))
 POLYS = json.load(open(os.path.join(HERE, "mark_polys.json")))
 
@@ -254,4 +255,6 @@ if STILL >= 0:
     bpy.ops.render.render(write_still=True)
 elif "--render" in argv:
     scene.frame_start = START
+    if STOP:
+        scene.frame_end = STOP
     bpy.ops.render.render(animation=True)
