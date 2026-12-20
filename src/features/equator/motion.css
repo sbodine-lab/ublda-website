@@ -400,7 +400,7 @@
 }
 .club-film .film-glass {
   --wipe: 0%;
-  background: linear-gradient(120deg, #082942e0, #143856c4);
+  background: linear-gradient(120deg, #082942f5, #143856ea);
   clip-path: inset(0 calc(50% - var(--wipe) * 0.5) 0 0);
 }
 .club-film .film-color {
