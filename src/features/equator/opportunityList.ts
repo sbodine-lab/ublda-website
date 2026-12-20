@@ -1,6 +1,7 @@
 // Each entry was checked on the organization's own page on 2026-12-20.
 // Photos: Pexels License (see studio-src/opportunities-photos.md).
 export type Opportunity = { category: string; name: string; summary: string; url: string; when: string; hook?: string };
+export type Logo = { src: string; dark: boolean };
 export const opportunities: Opportunity[] = [
   {
     "category": "Internships and programs",
@@ -289,3 +290,131 @@ export const rows = ["Apply this winter", "Internships and programs", "Conferenc
   title,
   image: (i: number) => `/opportunities/theme-${pools[title][i % pools[title].length]}-800.webp`,
 }));
+
+// Official logos, used only to identify the organization behind each linked program.
+export const logos: Record<string, Logo> = {
+  "AAPD Summer Internship Program": {
+    "src": "/opportunities/logos/aapd.png",
+    "dark": false
+  },
+  "AAPD Fall Internship Program": {
+    "src": "/opportunities/logos/aapd.png",
+    "dark": false
+  },
+  "Lime Connect Fellowship Program": {
+    "src": "/opportunities/logos/lime-connect.svg",
+    "dark": false
+  },
+  "Disability:IN NextGen Leaders": {
+    "src": "/opportunities/logos/disability-in.png",
+    "dark": false
+  },
+  "Entry Point! (AAAS)": {
+    "src": "/opportunities/logos/aaas.svg",
+    "dark": false
+  },
+  "Workforce Recruitment Program (WRP)": {
+    "src": "/opportunities/logos/us-dol.png",
+    "dark": false
+  },
+  "Fehribach Center Internship Program": {
+    "src": "/opportunities/logos/eskenazi-health.svg",
+    "dark": false
+  },
+  "Coelho Law Fellowship": {
+    "src": "/opportunities/logos/lmu.svg",
+    "dark": false
+  },
+  "Microsoft Neurodiversity Hiring Program": {
+    "src": "/opportunities/logos/microsoft.svg",
+    "dark": false
+  },
+  "JPMorganChase Autism at Work": {
+    "src": "/opportunities/logos/jpmorganchase.svg",
+    "dark": false
+  },
+  "SAP Autism at Work": {
+    "src": "/opportunities/logos/sap.svg",
+    "dark": false
+  },
+  "Mentra": {
+    "src": "/opportunities/logos/mentra.png",
+    "dark": true
+  },
+  "Paul G. Hearne Emerging Leader Award (AAPD)": {
+    "src": "/opportunities/logos/aapd.png",
+    "dark": false
+  },
+  "Johnson & Johnson Access-Ability Lime Scholarship": {
+    "src": "/opportunities/logos/johnson-johnson.svg",
+    "dark": false
+  },
+  "In the Limelight Video Contest (Lime Connect)": {
+    "src": "/opportunities/logos/lime-connect.svg",
+    "dark": false
+  },
+  "Tom Wilson Leadership in Disability Award": {
+    "src": "/opportunities/logos/lime-connect.svg",
+    "dark": false
+  },
+  "Disability:IN Global Conference & Expo": {
+    "src": "/opportunities/logos/disability-in.png",
+    "dark": false
+  },
+  "CSUN Assistive Technology Conference": {
+    "src": "/opportunities/logos/csun.svg",
+    "dark": false
+  },
+  "Open Source Assistive Technology Hackathon": {
+    "src": "/opportunities/logos/uw-create.png",
+    "dark": false
+  },
+  "Zero Project Conference": {
+    "src": "/opportunities/logos/zero-project.svg",
+    "dark": false
+  },
+  "M-Enabling Summit": {
+    "src": "/opportunities/logos/g3ict.png",
+    "dark": false
+  },
+  "Sight Tech Global": {
+    "src": "/opportunities/logos/sight-tech-global.png",
+    "dark": true
+  },
+  "Abilities Expo Chicago": {
+    "src": "/opportunities/logos/abilities-expo.svg",
+    "dark": true
+  },
+  "ReelAbilities Film Festival: New York": {
+    "src": "/opportunities/logos/reelabilities.png",
+    "dark": false
+  },
+  "Global Accessibility Awareness Day (GAAD)": {
+    "src": "/opportunities/logos/gaad.svg",
+    "dark": false
+  },
+  "Disability Mentoring Day (AAPD)": {
+    "src": "/opportunities/logos/aapd.png",
+    "dark": false
+  },
+  "LA28 Games-Time Volunteer Program": {
+    "src": "/opportunities/logos/la28.png",
+    "dark": false
+  },
+  "Disability:IN DOBE Certification": {
+    "src": "/opportunities/logos/disability-in.png",
+    "dark": false
+  },
+  "2Gether-International Accelerators": {
+    "src": "/opportunities/logos/2gether-international.png",
+    "dark": false
+  },
+  "Disability as a Source of Competitive Advantage (HBR)": {
+    "src": "/opportunities/logos/hbr.svg",
+    "dark": false
+  },
+  "The Global Economics of Disability Report (Return on Disability)": {
+    "src": "/opportunities/logos/return-on-disability.svg",
+    "dark": true
+  }
+};

@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { featured, opportunities, rows, type Opportunity } from "./opportunityList";
+import { featured, logos, opportunities, rows, type Opportunity } from "./opportunityList";
 import "./opportunities.css";
 
 // Laid out like a streaming or app-store front page: one large featured
@@ -23,6 +23,11 @@ export function Opportunities() {
                 <a href={o.url} className="opps-feature">
                   <img src={image} alt="" loading="eager" decoding="async" />
                   <span className="opps-feature-text">
+                    {logos[o.name] && (
+                      <span className={logos[o.name].dark ? "opps-chip is-dark" : "opps-chip"}>
+                        <img src={logos[o.name].src} alt="" />
+                      </span>
+                    )}
                     {o.hook && <span className="opps-hook">{o.hook}</span>}
                     <span className="opps-feature-name">{o.name}</span>
                     {o.when && <span className="opps-feature-when">{o.when}</span>}
@@ -44,8 +49,8 @@ export function Opportunities() {
         const items = opportunities.filter((o) => o.category === row.title);
         return items.length ? (
           <Shelf key={row.title} title={row.title}>
-            {items.map((o, i) => (
-              <Card key={o.url + o.name} o={o} image={row.image(i)} />
+            {items.map((o) => (
+              <Card key={o.url + o.name} o={o} />
             ))}
           </Shelf>
         ) : null;
@@ -54,12 +59,17 @@ export function Opportunities() {
   );
 }
 
-function Card({ o, image }: { o: Opportunity; image: string }) {
+function Card({ o }: { o: Opportunity }) {
+  const logo = logos[o.name];
   return (
     <li>
       <a href={o.url} className="opps-card">
-        <span className="opps-img">
-          <img src={image} alt="" loading="lazy" decoding="async" />
+        <span className={logo?.dark ? "opps-tile is-dark" : "opps-tile"}>
+          {logo ? (
+            <img src={logo.src} alt="" loading="lazy" decoding="async" />
+          ) : (
+            <span className="opps-tile-text">University of Michigan</span>
+          )}
         </span>
         <span className="opps-name">{o.name}</span>
         {o.when && <span className="opps-when">{o.when}</span>}
