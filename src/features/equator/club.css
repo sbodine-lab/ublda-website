@@ -263,8 +263,7 @@
 .club-why {
   position: relative;
   min-height: 265vh;
-  backdrop-filter: blur(46px);
-  background: #06213ca6;
+  background: #06213cee;
 }
 .club-why > div {
   position: sticky;
@@ -536,7 +535,7 @@
   }
   .club-film div {
     width: 100%;
-    backdrop-filter: blur(19px);
+    background: #08294299;
   }
   .club-thread {
     top: 26.7%;

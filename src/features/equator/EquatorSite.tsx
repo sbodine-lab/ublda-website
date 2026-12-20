@@ -369,13 +369,6 @@ export default function EquatorSite() {
           style={{ position: "absolute" }}
         >
           <defs>
-            <filter id="photo-detail" colorInterpolationFilters="sRGB">
-              <feConvolveMatrix
-                order="3"
-                kernelMatrix="0 -.09 0 -.09 1.36 -.09 0 -.09 0"
-                preserveAlpha="true"
-              />
-            </filter>
           </defs>
         </svg>
         <a className="eq-skip" href="#main-content">

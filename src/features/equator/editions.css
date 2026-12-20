@@ -919,7 +919,7 @@
 }
 /* Preserve skin tones. Align eye lines within the two carousel crops. */
 .eq-site img[src^="/guests/"] {
-  filter: url(#photo-detail) saturate(0.87) contrast(1.02) brightness(1.035);
+  filter: saturate(0.87) contrast(1.02) brightness(1.035);
 }
 .eq-site :is(.portrait-frame, .guest-photo) img {
   display: block;
@@ -1016,7 +1016,7 @@
 }
 .eq-site .edition .guest-panel-photo,
 .eq-site img[src$="/panel_room.webp"] {
-  filter: url(#photo-detail) saturate(0.76) brightness(1.12);
+  filter: saturate(0.76) brightness(1.12);
 }
 .eq-site .edition .guest-panel-photo {
   max-width: 1000px;
