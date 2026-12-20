@@ -18,6 +18,7 @@ const pages = [
   ["Our team", "/team"],
   ["Consulting", "/consulting"],
   ["Partner with us", "/partnerships"],
+  ["Opportunities", "/opportunities"],
   ["Disability resources", "/resources"],
   ["Club links", "/links"],
 ];
