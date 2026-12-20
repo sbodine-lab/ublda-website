@@ -1061,3 +1061,6 @@
 @media (max-width: 767px) {
   .eq-site .speaker-window .window-color { clip-path: inset(20svh 12% round 999px); height: 100svh; width: auto; }
 }
+@media (max-width: 767px) {
+  .eq-site .speaker-window .window-sticky h1 { color: #fff; text-shadow: 0 2px 18px #0009; }
+}
