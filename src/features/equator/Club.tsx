@@ -7,12 +7,12 @@ import { MEMBERSHIP_FORM_URL, REMOVAL_FORM_URL } from "../../lib/forms";
 import { MeshGradient } from "@paper-design/shaders-react";
 
 const pages = [
-  ["About UBLDA", "/about", "/prints/community.svg"],
-  ["Guest speakers", "/speakers", "/prints/voice.svg"],
-  ["Our team", "/team", "/prints/team.svg"],
-  ["Consulting", "/consulting", "/prints/work.svg"],
-  ["Partner with us", "/partnerships", "/prints/partner.svg"],
-  ["Club links", "/links", "/prints/links.svg"],
+  ["About UBLDA", "/about", "/prints/community.webp"],
+  ["Guest speakers", "/speakers", "/prints/voice.webp"],
+  ["Our team", "/team", "/prints/team.webp"],
+  ["Consulting", "/consulting", "/prints/work.webp"],
+  ["Partner with us", "/partnerships", "/prints/partner.webp"],
+  ["Club links", "/links", "/prints/links.webp"],
 ];
 function Brand() {
   return (
@@ -120,7 +120,7 @@ export function Header({
                   setHover(false);
                 }}
               >
-                <img src={img} alt="" />
+                <img src={img.replace(".webp", "-sm.webp")} alt="" />
                 {label}
                 <ChevronRight size={16} />
               </Link>
@@ -148,7 +148,7 @@ export function Header({
         >
           <img
             src={
-              home || consulting ? "/prints/work.svg" : "/prints/community.svg"
+              home || consulting ? "/prints/work-sm.webp" : "/prints/community-sm.webp"
             }
             alt=""
           />
@@ -313,7 +313,7 @@ const chapters = [
     "Community",
     "Meet students from across Michigan who care about disability and business.",
     "Every U-M student can join, with or without a disability.",
-    "/prints/community.svg",
+    "/prints/community.webp",
     "Join UBLDA",
     "/join",
     "what-we-stand-for",
@@ -322,7 +322,7 @@ const chapters = [
     "Events",
     "Bring a question you wouldn’t ask in a job interview.",
     "At our December panel, students stayed over dinner to discuss whether to tell an employer about a disability.",
-    "/prints/voice.svg",
+    "/prints/voice.webp",
     "Read the recap",
     "/events/december-panel",
     "events",
@@ -331,7 +331,7 @@ const chapters = [
     "Careers",
     "Find out how a Ross alum turned a housing problem into a company.",
     "Andrew Parker founded Nestidd to help people with disabilities find homes. We asked how he got started.",
-    "/prints/home.svg",
+    "/prints/home.webp",
     "Explore the conversation",
     "/events/nestidd",
     "careers",
@@ -340,7 +340,7 @@ const chapters = [
     "Consulting",
     "Work with a company or nonprofit on a decision it faces.",
     "Our consulting program has a separate application. Analysts research a question, compare options and present a recommendation to the client.",
-    "/prints/work.svg",
+    "/prints/work.webp",
     "Explore consulting",
     "/consulting",
     "consulting",
@@ -349,7 +349,7 @@ const chapters = [
     "Client work",
     "Could Arc take classes online and keep the sense of community employees found in stores?",
     "Seven UBLDA analysts studied enrollment, funding and the costs of live and recorded classes for Arc Thrift Stores.",
-    "/prints/education.svg",
+    "/prints/education.webp",
     "Read the project story",
     "/consulting/work",
     "recent-events",
@@ -517,7 +517,7 @@ export function ClubHome() {
       <section className="club-team" id="team">
         <span>Our team</span>
         <h2>Who would you like to hear from on campus?</h2>
-        <img loading="lazy" src="/prints/team.svg" alt="" />
+        <img loading="lazy" src="/prints/team.webp" alt="" />
         <p>
           Our student board plans events and invites guest speakers. Tell us
           whose work you’re curious about or what you’d like to help organize.
