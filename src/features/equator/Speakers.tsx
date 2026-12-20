@@ -63,7 +63,7 @@ const speakers = [
 const number = (value: number) => String(value).padStart(2, "0");
 
 export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
-  const Heading = preview ? "h2" : "h1";
+  const Heading = "h2";
   const track = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [person, setPerson] = useState(speakers[0]);
@@ -147,9 +147,24 @@ export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
   );
 }
 
+function SpeakerWindow(){
+ const [index,setIndex]=useState(0)
+ const guest=speakers[index]
+ return <section className="speaker-window">
+ <div className="window-sticky">
+ <div className="window-color"/>
+ <h1><span>Seven speakers</span><span>Three conversations</span></h1>
+ <div className="window-words" aria-hidden="true">{speakers.map(s=><span key={s.id}>{s.name}</span>)}</div>
+ <div className="window-profile">
+ <span className="folio">Guest speakers</span>
+ <div className="speaker-tabs">{speakers.map((s,i)=><button key={s.id} aria-pressed={index===i} onClick={()=>setIndex(i)}>{s.name}</button>)}</div>
+ <div key={guest.id} aria-live="polite"><img src={guest.photo} alt=""/><p>{guest.bio}</p></div>
+ </div></div></section>
+}
 export function Speakers() {
   return (
     <>
+      <SpeakerWindow/>
       <SpeakerGallery />
       <section className="guest-panel" id="panel" data-tone="cream">
         <h2>Disability, Business &amp; Opportunity</h2>
@@ -160,7 +175,7 @@ export function Speakers() {
             <p>Students stayed for dinner and an open discussion about changes they could make in their own organizations. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the evening.</p>
           </div>
         </div>
-        <img className="guest-panel-photo" src="/guests/panel_group.webp" alt="Panelists and UBLDA students together after the panel" width="1800" height="900" loading="lazy" decoding="async" />
+        <img className="guest-panel-photo" src="/guests/panel_room.webp" alt="A view from the audience at the December panel at Ross" width="1800" height="1013" loading="lazy" decoding="async" />
       </section>
       <section className="guest-chats" id="fireside" data-tone="gold">
         <h2>Fireside chats</h2>

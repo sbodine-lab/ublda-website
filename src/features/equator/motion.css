@@ -1,0 +1,717 @@
+/* Opening sequence. One sticky film layer behind two independent tracks. */
+.club-film:after,
+.club-end:after,
+.scene-cover:after,
+.club-stage figure:after,
+.club-talks:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.19;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23grain)' opacity='1' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
+}
+.club-end:after {
+  z-index: -1;
+}
+.club-first {
+  position: relative;
+}
+.club-opening .club-why {
+  min-height: auto;
+  background: transparent;
+  backdrop-filter: none;
+}
+.club-why > div {
+  grid-template-columns: calc(18.5vw) min(810px, 68vw);
+  padding: 110px 24px;
+  align-content: center;
+}
+.eq-site .club-story-copy p {
+  font: 40px/44px var(--serif);
+  letter-spacing: -0.017em;
+  text-wrap: pretty;
+}
+.club-story-copy {
+  position: relative;
+}
+.club-story-copy:before,
+.club-step > div:last-child:before {
+  content: "";
+  position: absolute;
+  left: -32px;
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background: linear-gradient(currentColor var(--read, 0%), #ffffff36 0);
+}
+.club-step > div:last-child:before {
+  left: -1px;
+  background: linear-gradient(var(--navy) var(--step, 0%), #0a365820 0);
+}
+.club-hero h1,
+.club-facts,
+.club-story-copy {
+  text-shadow: 0 1px 8px #09274460;
+}
+.club-why > div:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #05182e70 25% 80%, transparent);
+  z-index: -1;
+}
+.club-thread i {
+  background: #ffffff6b;
+  display: flex;
+  align-items: center;
+  overflow: visible;
+}
+.club-thread i:before {
+  content: "";
+  height: 8px;
+  width: 100%;
+  background: white;
+  mask: url("data:image/svg+xml,%3Csvg width='800' height='8' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='white'%3E%3Crect x='10' width='40' height='8' rx='4'/%3E%3Crect x='84' width='116' height='8' rx='4'/%3E%3Crect x='228' width='88' height='8' rx='4'/%3E%3Crect x='506' width='128' height='8' rx='4'/%3E%3Crect x='670' width='18' height='8' rx='4'/%3E%3Crect x='760' width='12' height='8' rx='4'/%3E%3C/g%3E%3C/svg%3E")
+    repeat-x;
+  animation: thread-travel 16s linear infinite;
+}
+@keyframes thread-travel {
+  to {
+    mask-position: -800px 0;
+  }
+}
+.club-thread span:before {
+  animation: glint 3s ease-in-out infinite alternate;
+}
+@keyframes glint {
+  to {
+    background: #fde1a0;
+    box-shadow: 0 0 14px #ffcc5a;
+  }
+}
+@media (min-height: 600px) {
+  .eq-site[data-motion-paused="false"] .club-first {
+    height: 325svh;
+    margin-bottom: -225svh;
+  }
+  .eq-site[data-motion-paused="false"] .club-hero {
+    position: sticky;
+    top: 0;
+  }
+  .eq-site[data-motion-paused="false"] .club-why {
+    min-height: 350svh;
+    pointer-events: none;
+  }
+  .eq-site[data-motion-paused="false"] .club-story-copy {
+    pointer-events: auto;
+  }
+}
+.eq-site[data-motion-paused="true"] .club-why,
+.eq-site .club-opening:has(.club-btn:focus-visible) .club-why {
+  background: #0a3658;
+}
+@media (max-width: 767px) {
+  .club-film div {
+    mask: none;
+    backdrop-filter: blur(30px);
+  }
+  .club-why > div {
+    display: grid;
+    grid-template-columns: 100%;
+    padding: 96px 18px;
+    gap: 24px;
+  }
+  .eq-site .club-story-copy p {
+    font-size: clamp(22px, 6.8vw, 28px);
+    line-height: 1.1;
+    margin: 0;
+  }
+  .club-story-copy {
+    margin-left: 32px;
+  }
+  .club-story-copy:before {
+    left: -30px;
+  }
+}
+@media (max-width: 767px) and (min-height: 600px) {
+  .eq-site[data-motion-paused="false"] .club-first {
+    height: 300svh;
+    margin-bottom: -250svh;
+  }
+  .eq-site[data-motion-paused="false"] .club-why {
+    min-height: 250svh;
+  }
+}
+@media (min-width: 768px) {
+  .club-head .club-float,
+  .club-head.at-top .club-float {
+    top: 16px;
+    transform: translateY(var(--card-y));
+    transition: none;
+    right: 32px;
+  }
+  .club-head nav {
+    transition:
+      transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+      left 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+      top 0.55s;
+  }
+  .club-head .club-float:not(.on-home .club-float) {
+    max-width: 370px;
+  }
+  .club-head .club-float:hover i {
+    transform: translateX(5px);
+  }
+  .club-head .club-float i {
+    transition: transform 0.3s;
+  }
+  .club-head nav {
+    gap: clamp(10px, 1.5vw, 23px);
+  }
+  .eq-site .club-row h2,
+  .eq-site .club-team h2 {
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -0.018em;
+  }
+  .club-row {
+    grid-template-columns: calc((100vw - 32px) / 6) 1fr auto;
+  }
+  .club-talks {
+    min-height: clamp(1100px, 90.4vw, 1320px);
+  }
+  .club-chapters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 80px 0;
+  }
+  .club-stage > div {
+    position: sticky;
+    top: 108px;
+    width: 100%;
+    max-width: min(686px, calc(100svh - 124px));
+    aspect-ratio: 668/655;
+    border-radius: 32px;
+    overflow: hidden;
+  }
+  .club-stage figure {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .club-stage figure.current {
+    opacity: 1;
+    z-index: 1;
+  }
+  .club-stage figure img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    background: #c1dcd7;
+    transform: scale(1.09);
+    transition: transform 1.3s cubic-bezier(0.16, 0.76, 0.3, 1);
+  }
+  .club-stage figure.current img {
+    transform: none;
+  }
+  .club-stage figcaption {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(280px, 90%);
+    background: #ffffffdf;
+    backdrop-filter: blur(14px);
+    border-radius: 42px;
+    padding: 18px 22px;
+  }
+  .club-stage figcaption svg {
+    width: 26px;
+    height: 26px;
+  }
+  .club-stage small {
+    margin-left: auto;
+    font: 12px monospace;
+  }
+  .club-step {
+    grid-template-columns: 38% minmax(0, 306px);
+    justify-content: center;
+    gap: 18px;
+    min-height: min(673px, calc(49vw - 32px));
+    margin: 0;
+  }
+  .club-step:not(:last-child) {
+    margin-bottom: 150px;
+  }
+  .club-step img {
+    display: none;
+  }
+  .club-step > div:first-of-type {
+    position: sticky;
+    top: 108px;
+    align-self: start;
+  }
+  .club-step > div:last-child > div {
+    position: sticky;
+    top: 108px;
+  }
+  .eq-site .club-step h3 {
+    font-size: clamp(23px, 2vw, 28px);
+    line-height: 1.1;
+  }
+  .club-step > div:last-child {
+    padding-left: 32px;
+    border: 0;
+  }
+  .club-controls {
+    margin-bottom: 0;
+  }
+  .club-team {
+    padding: 220px 24px 124px;
+  }
+  .club-team:before {
+    display: block;
+    content: "";
+    width: 2px;
+    height: 128px;
+    background: linear-gradient(#0a365825, #0a36588a, #0a365825);
+    margin: 0 auto 24px;
+  }
+}
+.club-step > div:last-child {
+  position: relative;
+}
+.club-board {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  text-align: left;
+  margin: 76px auto 0;
+  background: white;
+  max-width: 924px;
+  padding: 32px;
+  border-radius: 24px;
+}
+.club-board svg {
+  width: 72px;
+  height: 72px;
+}
+.club-board span {
+  max-width: 310px;
+}
+.eq-site .club-board a {
+  margin-left: auto;
+  border: 1px solid;
+  border-radius: 32px;
+  padding: 16px 24px;
+}
+.club-deck {
+  --unit: min(32vw, 466px);
+  --g: 3vw;
+  display: block;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.club-track {
+  display: flex;
+  width: var(--unit);
+  gap: var(--g);
+  transform: translate3d(calc(-1 * var(--slide) * (100% + var(--g))), 0, 0);
+  transition: transform 0.85s cubic-bezier(0.22, 0.7, 0.16, 1);
+}
+.club-track article[aria-hidden] {
+  flex: 0 0 100%;
+  align-self: start;
+  transition:
+    transform 0.8s,
+    filter 0.65s,
+    opacity 0.65s;
+  animation: none;
+}
+.club-track article[aria-hidden="false"] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.club-track article[aria-hidden="true"] {
+  transform: translateY(28%) scale(0.78);
+  opacity: 0.55;
+  filter: blur(11px);
+}
+.club-deck .club-track article :is(p, h3) {
+  visibility: visible;
+  transition: opacity 0.45s;
+}
+.club-track article[aria-hidden="true"] :is(p, h3) {
+  opacity: 0;
+}
+.club-deck .club-track article > div {
+  transition: background 0.5s;
+}
+.club-track article[aria-hidden="true"] > div {
+  background: transparent;
+}
+@media (max-width: 767px) {
+  .club-deck {
+    --unit: min(74vw, 394px);
+    --g: 18px;
+    margin-top: 104px;
+  }
+  .club-stage {
+    display: none;
+  }
+  .club-board {
+    display: grid;
+    padding: 24px;
+  }
+  .eq-site .club-board a {
+    margin: 0 auto 0 0;
+  }
+  .club-team img {
+    width: min(272px, 100%);
+    aspect-ratio: 2/3;
+  }
+  .club-step > div:last-child {
+    min-height: 268px;
+  }
+  .club-step > div:first-of-type {
+    margin: 40px 0 26px;
+  }
+  .club-step {
+    margin: 40px 0;
+  }
+  .club-head .club-float {
+    transition:
+      opacity 0.35s,
+      transform 0.35s;
+  }
+  .club-head.at-top .club-float {
+    display: flex;
+    visibility: hidden;
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+.eq-site[data-motion-paused="false"] .club-opening .club-why > div:before {
+  display: none;
+}
+.club-story-copy:before {
+  opacity: clamp(0, calc(var(--opacity, 0) * 4), 1);
+}
+.club-film {
+  background: #103951 url("/prints/mark.jpg") center / 100% 100% no-repeat;
+}
+.club-film video {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.club-film div {
+  --wipe: 0%;
+  background: linear-gradient(to right, #08294478, #092c458f);
+  backdrop-filter: blur(15px);
+}
+.club-hero .club-thread {
+  right: 45%;
+  mask-image: linear-gradient(to right, black 85%, transparent);
+}
+@media (min-width: 768px) {
+  .club-film video {
+    object-fit: cover;
+    object-position: 75% center;
+  }
+  .club-film {
+    background-size: cover;
+    background-position: 75% center;
+  }
+  .club-film div {
+    background: linear-gradient(to right, #06243d7d, #103c569e);
+    mask-image: linear-gradient(
+      90deg,
+      black calc(48% + var(--wipe) * 0.52),
+      transparent calc(56% + var(--wipe) * 0.68)
+    );
+  }
+}
+@media (max-width: 767px) {
+  .club-film video,
+  .club-film {
+    object-fit: cover;
+    object-position: 50% 50%;
+    background-size: auto 100%;
+    background-position: 88% center;
+  }
+  .club-film video {
+    position: absolute;
+    inset: 0;
+    height: 40svh;
+    object-fit: cover;
+    object-position: center;
+  }
+  .club-film {
+    background: #0a3658 url("/prints/portrait.jpg") center top/auto 40svh
+      no-repeat;
+  }
+  .club-film div {
+    mask-image: linear-gradient(
+      transparent calc(28% - var(--wipe) * 0.48),
+      black calc(40% - var(--wipe) * 0.42)
+    );
+    background: linear-gradient(#0a365882, #0a3658 46%);
+    backdrop-filter: blur(26px);
+  }
+  .club-hero .club-thread {
+    right: 0;
+    top: 37%;
+    mask: none;
+  }
+  .club-hero {
+    padding-top: 24svh;
+  }
+  .club-facts {
+    bottom: 28px;
+  }
+}
+@media (max-height: 680px) and (max-width: 767px) {
+  .club-hero .club-thread {
+    display: none;
+  }
+}
+.club-film span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(100deg, #092940d6, #0b354ca3);
+}
+.club-film span:before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  background:
+    radial-gradient(ellipse 34% 42% at 72% 50%, #53b8b06b, transparent),
+    radial-gradient(ellipse 30% 42% at 30% 55%, #ce994e55, transparent);
+  animation: light-shift 12s linear infinite;
+}
+@keyframes light-shift {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (max-width: 767px) {
+  .club-film video {
+    max-width: 58svh;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .club-film {
+    background-color: #f1f0df;
+  }
+  .club-film div {
+    background: linear-gradient(#113754a6, #0a3658 40%);
+  }
+  .club-hero .club-thread span {
+    background: #0a365899;
+  }
+}
+/* Keep the paper edges off screen without cropping the club mark. */
+@media (min-width: 768px) and (max-aspect-ratio: 7/5) {
+  .club-film {
+    background: linear-gradient(90deg, #183951, #fff9e9 70%);
+  }
+  .club-film:before,
+  .club-film video {
+    content: "";
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 62.5vw;
+    mask-image: linear-gradient(transparent, black 12% 88%, transparent);
+  }
+  .club-film:before {
+    background: url("/prints/mark.jpg") center / cover;
+  }
+  .club-head nav {
+    gap: 10px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1240px) {
+  .eq-site {
+    --align: 5vw;
+  }
+  .eq-site .club-hero h1 {
+    font-size: min(4vw, 48px);
+  }
+}
+@media (min-width: 768px) and (min-aspect-ratio: 2/1) {
+  .club-film video {
+    object-fit: contain;
+    object-position: 100% center;
+    background: #173758;
+  }
+  .club-film {
+    background-size: contain;
+    background-position: right center;
+  }
+}
+@media (max-width: 767px) and (max-height: 680px) {
+  .club-hero {
+    padding-top: 35svh;
+  }
+  .club-film video {
+    height: 44svh;
+  }
+}
+@media (min-width: 768px) {
+  .eq-site[data-motion-paused="true"] .club-stage {
+    display: none;
+  }
+  .eq-site[data-motion-paused="true"] .club-chapters {
+    display: block;
+  }
+  .eq-site[data-motion-paused="true"] .club-step {
+    grid-template-columns: 46% 16% 32%;
+  }
+  .eq-site[data-motion-paused="true"] .club-step img {
+    display: block;
+  }
+}
+
+@media (max-height: 599px) {
+  .club-hero {
+    min-height: 100svh;
+    padding-top: 72px;
+  }
+  .club-hero .club-thread,
+  .club-facts,
+  .club-head.at-top .club-float {
+    display: none;
+  }
+  .eq-site .club-hero h1 {
+    font-size: min(4.6vw, 36px);
+    max-width: none;
+  }
+  .eq-site .club-hero .club-btn {
+    margin-top: 16px;
+    height: 46px;
+  }
+  .club-opening .club-why {
+    background: var(--navy);
+  }
+}
+@media (max-height: 599px) and (max-width: 767px) {
+  .club-film {
+    background: #0a3658;
+  }
+  .club-film:before,
+  .club-film video {
+    content: "";
+    position: absolute;
+    top: calc(50% + 36px);
+    left: 75%;
+    transform: translate(-50%, -50%);
+    width: min(39vw, 62svh);
+    height: min(39vw, 62svh);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .club-film:before {
+    background: url("/prints/portrait.jpg") center / cover no-repeat;
+  }
+  .club-film div {
+    display: none;
+  }
+  .club-hero {
+    justify-items: start;
+    text-align: left;
+    padding-inline: 4vw;
+  }
+  .eq-site .club-hero .club-btn {
+    width: min(44vw, 210px);
+  }
+}
+
+/* One ink drawing per subject. Preserve the same breathing room in all six menu rows. */
+#club-menu img,
+.club-head .club-float img {
+  object-fit: contain;
+  background: #f6f2e6;
+  padding: 10px;
+  flex-shrink: 0;
+}
+#club-menu img {
+  padding: 13px;
+  transition: transform 0.4s;
+}
+#club-menu a:is(:hover, :focus-visible) img {
+  transform: scale(0.93);
+}
+.club-head .club-float i {
+  flex-shrink: 0;
+}
+.club-head .club-float > span {
+  min-width: 0;
+}
+.club-stage figure img,
+.club-step img {
+  object-fit: contain;
+  padding: 24%;
+  background: linear-gradient(145deg, #d7ebdf, #faf5e8 72%);
+}
+.club-stage figure:nth-child(even) img,
+.club-step:nth-child(even) img {
+  background: linear-gradient(150deg, #eee0bd, #faf8f3 60%, #e6f0ed);
+}
+.club-stage figcaption {
+  z-index: 1;
+}
+.club-stage figure:after {
+  opacity: 0.14;
+}
+.club-talks {
+  position: relative;
+  isolation: isolate;
+}
+.club-talks:before {
+  z-index: -1;
+  opacity: 0.1;
+}
+.club-team img {
+  object-fit: contain;
+  padding: 60px;
+  background: linear-gradient(135deg, #a9dcd7, #f8f5e8 65%, #f2d5a3);
+}
+@media (max-width: 767px) {
+  .club-team img {
+    padding: 36px;
+  }
+}
+/* A small shift of the grain plate keeps it independent of the film compression. */
+.club-film:after {
+  inset: -12px;
+  animation: film-grain 1s steps(1, end) infinite;
+  opacity: 0.155;
+}
+@keyframes film-grain {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  19% {
+    transform: translate(9px, -4px);
+  }
+  38% {
+    transform: translate(-5px, 7px);
+  }
+  58% {
+    transform: translate(4px, 9px);
+  }
+  82% {
+    transform: translate(-9px, -7px);
+  }
+}
