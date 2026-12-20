@@ -91,7 +91,6 @@ export function Resources() {
   );
 }
 
-const topics = ["This website", "An event", "The club", "Accessibility", "Something else"];
 
 // Anonymous feedback. Posts straight to a Google Form that collects no
 // sign-in, email or name; the page adds nothing that identifies the sender.
@@ -110,7 +109,6 @@ function Feedback() {
     }
     setState("sending");
     const body = new URLSearchParams();
-    body.set(FEEDBACK_FORM.topic, String(data.get("topic") ?? ""));
     body.set(FEEDBACK_FORM.message, message);
     try {
       await fetch(FEEDBACK_FORM.action, { method: "POST", mode: "no-cors", body });
@@ -122,24 +120,13 @@ function Feedback() {
   };
   return (
     <section className="res-feedback" aria-labelledby={`${id}-h`} id="feedback">
-      <h2 id={`${id}-h`}>Tell us anything</h2>
+      <h2 id={`${id}-h`} className="sr-only">Share feedback</h2>
       <form onSubmit={submit}>
         <p className="res-anon">
           We want UBLDA to be a welcoming and valuable community for everyone, and
           your feedback helps us get there. Responses are anonymous, so please share openly.
         </p>
-        <fieldset>
-          <legend>What is this about?</legend>
-          <div className="res-topics">
-            {topics.map((t, i) => (
-              <label key={t}>
-                <input type="radio" name="topic" value={t} defaultChecked={i === 0} />
-                <span>{t}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <label htmlFor={`${id}-m`}>Your feedback</label>
+        <label htmlFor={`${id}-m`}>Where can we improve, and what would you like UBLDA to do next?</label>
         <textarea id={`${id}-m`} name="message" rows={6} required maxLength={4000} />
         <button type="submit" disabled={state === "sending"}>
           {state === "sending" ? "Sending" : "Send anonymously"}
