@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronRight,
   Pause,
   Play,
   X,
@@ -15,12 +14,12 @@ import { MeshGradient } from "@paper-design/shaders-react";
 
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
-  ["About UBLDA", "/about", "/objects/pin-sm.webp"],
-  ["Guest speakers", "/speakers", "/objects/ticket-sm.webp"],
-  ["Our team", "/team", "/objects/card-sm.webp"],
-  ["Consulting", "/consulting", "/objects/folio-sm.webp"],
-  ["Partner with us", "/partnerships", "/objects/report-sm.webp"],
-  ["Club links", "/links", "/objects/pin-sm.webp"],
+  ["About UBLDA", "/about"],
+  ["Guest speakers", "/speakers"],
+  ["Our team", "/team"],
+  ["Consulting", "/consulting"],
+  ["Partner with us", "/partnerships"],
+  ["Club links", "/links"],
 ];
 function Brand() {
   return (
@@ -46,10 +45,6 @@ export function Header({
   const expanded = open || hover;
   const [moved, setMoved] = useState(false);
   const head = useRef<HTMLElement>(null);
-  const { pathname } = useLocation();
-  const consulting = pathname.startsWith("/consulting");
-  const showCard =
-    pathname !== "/join" && (!consulting || pathname === "/consulting");
 
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -119,7 +114,7 @@ export function Header({
             Explore
           </button>
           <div hidden={!expanded} id="club-menu">
-            {pages.map(([label, url, img]) => (
+            {pages.map(([label, url]) => (
               <Link
                 key={url}
                 to={url}
@@ -128,7 +123,6 @@ export function Header({
                   setHover(false);
                 }}
               >
-                <img src={img} alt="" />
                 {label}
               </Link>
             ))}
@@ -148,48 +142,7 @@ export function Header({
           </button>
         )}
       </nav>
-      {showCard && (
-        <Link
-          className="club-float"
-          to={home ? "/consulting" : consulting ? "/consulting/apply" : "/join"}
-        >
-          <img
-            src={
-              home || consulting
-                ? "/objects/folio-sm.webp"
-                : "/objects/card-sm.webp"
-            }
-            alt=""
-          />
-          <span>
-            {home
-              ? "UBLDA Consulting"
-              : consulting
-                ? "Winter 2027 recruitment"
-                : "Join UBLDA"}
-            <small>
-              {home
-                ? "Explore the program"
-                : consulting
-                  ? "Analyst opportunities"
-                  : "Open to all U-M students"}
-            </small>
-          </span>
-          <i>
-            <ChevronRight size={18} />
-          </i>
-        </Link>
-      )}
     </header>
-  );
-}
-function Thread({ children }: { children: string }) {
-  return (
-    <div className="club-thread" aria-hidden="true">
-      <i />
-      <span>{children}</span>
-      <i />
-    </div>
   );
 }
 const guests = [
@@ -318,52 +271,13 @@ function Conversations() {
     </section>
   );
 }
-const chapters = [
-  [
-    "Community",
-    "Find peers who understand what it’s like to navigate Ross with a disability.",
-    "Share what works for you, ask for advice and advocate for changes on campus. Students from every major are welcome, with or without a disability.",
-    "/guests/panel_group.webp",
-    "Join UBLDA",
-    "/join",
-    "what-we-stand-for",
-  ],
-  [
-    "Events",
-    "Bring a question you wouldn’t ask in a job interview.",
-    "At our December panel, students stayed over dinner to discuss whether to tell an employer about a disability.",
-    "/guests/panel_room.webp",
-    "Read the recap",
-    "/events/december-panel",
-    "events",
-  ],
-  [
-    "Careers",
-    "Find out how a Ross alum turned a housing problem into a company.",
-    "Andrew Parker went from law and affordable housing to co-founding Nestidd. We asked how he made the transition.",
-    "/guests/parker.webp",
-    "Explore the conversation",
-    "/events/nestidd",
-    "careers",
-  ],
-  [
-    "Consulting",
-    "Advise a company or nonprofit on a business decision.",
-    "Our consulting program has a separate application. Analysts research a question, compare options and present a recommendation to the client.",
-    "/objects/folio.webp",
-    "Explore consulting",
-    "/consulting",
-    "consulting",
-  ],
-  [
-    "Client work",
-    "Could Arc University reach learners nationwide and cover its costs?",
-    "Seven UBLDA analysts studied enrollment, funding and the costs of live and recorded classes for Arc Thrift Stores.",
-    "/objects/report.webp",
-    "Read the project story",
-    "/consulting/work",
-    "recent-events",
-  ],
+// Dates and facts follow the club's own records (areas/events, areas/consulting).
+const year: [string, string, string, string?, string?, string?][] = [
+  ["Mar 11", "A founder on building a company", "Andrew Parker, a Ross BBA alum, told us how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
+  ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores joined our second fireside chat to talk about the hundreds of people with disabilities his stores employ.", "events"],
+  ["October", "Seven analysts, one real client", "Our consulting team studied whether Arc University could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
+  ["Dec 3", "A Michigan Supreme Court justice at Ross", "Justice Richard Bernstein, Professor Aparna Joshi and Zach Damon talked about disability and careers after opening remarks from Professor Scott Page. Students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
+  ["Jan 13", "Find us at Winterfest", "Membership is free and open to every U-M student, with or without a disability.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
 function HeroFilm() {
   const paused = useMotionPaused();
@@ -571,7 +485,6 @@ export function ClubHome() {
         <HeroFilm />
         <div className="club-first">
           <section className="club-hero">
-            <Thread>Michigan Ross</Thread>
             <div>
               <h1>
                 Disability changes
@@ -606,11 +519,6 @@ export function ClubHome() {
                 <br />
                 career events
               </span>
-              <span>
-                Michigan Ross
-                <br />
-                Ann Arbor
-              </span>
             </div>
           </section>
         </div>
@@ -635,59 +543,32 @@ export function ClubHome() {
       <div className="club-book">
         <FilmReel onWatch={watchFilm} />
         <Conversations />
-        <section id="capabilities">
+        <section id="capabilities" className="club-year">
           <div className="club-row">
-            <span>Club life</span>
+            <span>This year</span>
             <h2>
-              What you can do
+              What members
               <br />
-              at UBLDA
+              did this year
             </h2>
             <Link to="/events">View events</Link>
           </div>
-          <div className="club-chapters">
-            <div className="club-stage" aria-hidden="true">
-              <div>
-                {chapters.map(([tag, , , print], i) => (
-                  <figure key={tag} className={i === 0 ? "current" : ""}>
-                    <img
-                      className="chapter-image"
-                      src={print}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <figcaption>
-                      {tag}
-                      <small>0{i + 1} / 05</small>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
-            <div>
-              {chapters.map(([tag, title, body, print, label, url, id], i) => (
-                <article className="club-step" key={tag} id={id}>
-                  <div className="chapter-frame">
-                    <img className="chapter-image" src={print} alt="" loading="lazy" decoding="async" />
-                  </div>
-                  <div>
-                    <span>0{i + 1}</span>
-                    <span>{tag}</span>
-                  </div>
-                  <div>
-                    <div>
-                      <h3>{title}</h3>
-                    </div>
-                    <p>
-                      {body}
-                      <Link to={url}>{label}</Link>
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
+          <ol className="year-list">
+            {year.map(([date, title, body, id, url, label]) => (
+              <li key={title} id={id}>
+                <time>{date}</time>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                  {url && <Link to={url}>{label}</Link>}
+                </div>
+                {date === "Dec 3" && (
+                  <img src="/guests/panel_room.webp" alt="Students at the December panel at Ross" loading="lazy" decoding="async" />
+                )}
+                {date === "October" && <strong aria-hidden="true">7</strong>}
+              </li>
+            ))}
+          </ol>
         </section>
       </div>
       <section className="club-team" id="team">
@@ -731,7 +612,6 @@ export function Footer() {
         />
       )}
       <div className="club-invite">
-        <Thread>Michigan Ross</Thread>
         <h2>Join UBLDA</h2>
         <p>
           Open to every U-M student, with or without a disability. Sign up for

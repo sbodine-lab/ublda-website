@@ -29,7 +29,7 @@ export function scrollScenes(root: HTMLElement) {
           scrollTrigger: {
             trigger: opening,
             start: "top top",
-            end: () => "+=" + duration() * (phone() ? 2 : 2.25),
+            end: () => "+=" + duration() * (phone() ? 1 : 1.1),
             scrub: 1,
             invalidateOnRefresh: true,
           },
@@ -41,32 +41,21 @@ export function scrollScenes(root: HTMLElement) {
             0.05,
           )
           .to(
-            ".club-hero .club-thread,.club-facts,.club-hero .film-actions",
+            ".club-facts,.club-hero .film-actions",
             { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )
           .to(".film-glass", { "--wipe": "100%", duration: 0.6 }, 0.05)
           .to(".film-color", { opacity: 1, duration: 1.1 }, 0.4)
-          .to({}, { duration: 3 }, 0.91);
+          .to({}, { duration: 1 }, 0.91);
         gsap.set(story.words, { opacity: 0, y: 24 });
-        gsap.set(story.chars, { opacity: 0.28, filter: "blur(2px)" });
-        const video = opening.querySelector("video");
-        const rate = (speed: number) => {
-          if (video)
-            gsap.to(video, {
-              playbackRate: speed,
-              duration: 1,
-              ease: "power2.out",
-              overwrite: true,
-            });
-        };
+        gsap.set(story.chars, { opacity: 0.28 });
         const read = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: opening,
-            onToggle: (e) => rate(e.isActive ? 0.5 : 1),
-            start: () => "top -=" + duration() * (phone() ? 0.5 : 1),
-            end: () => "+=" + duration() * (phone() ? 1.5 : 2.5),
+                        start: () => "top -=" + duration() * (phone() ? 0.3 : 0.45),
+            end: () => "+=" + duration() * (phone() ? 0.9 : 1.2),
             scrub: 1,
             invalidateOnRefresh: true,
           },
@@ -79,24 +68,23 @@ export function scrollScenes(root: HTMLElement) {
           )
           .to(
             story.words,
-            { opacity: 1, y: 0, stagger: { amount: 1 }, duration: 0.6 },
-            0.9,
+            { opacity: 1, y: 0, stagger: { amount: 0.6 }, duration: 0.5 },
+            0.6,
           )
           .to(
             story.chars,
             {
               opacity: 1,
-              filter: "blur(0px)",
-              stagger: { amount: 3 },
-              duration: 0.6,
+              stagger: { amount: 1.6 },
+              duration: 0.5,
             },
-            2.8,
+            1.6,
           )
           .fromTo(
             ".club-story-copy",
             { "--read": "0%" },
-            { "--opacity": 1, "--read": "100%", duration: 3.6 },
-            2.8,
+            { "--opacity": 1, "--read": "100%", duration: 2 },
+            2.2,
           );
         return () => {
           title.revert();
