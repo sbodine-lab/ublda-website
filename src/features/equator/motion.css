@@ -390,7 +390,7 @@
   opacity: clamp(0, calc(var(--opacity, 0) * 4), 1);
 }
 .club-film {
-  background: #173854 url("/film/hero.jpg") center / cover;
+  background: #173854 url("/film/trailer-clean.jpg") center / cover;
 }
 .club-film video {
   display: block;
@@ -420,7 +420,7 @@
 }
 @media (max-width: 767px) {
   .club-film {
-    background-image: url("/film/hero-portrait.jpg");
+    background-image: url("/film/trailer-portrait.jpg");
   }
   .club-film .film-glass {
     clip-path: none;
