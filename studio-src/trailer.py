@@ -159,6 +159,7 @@ def paper(headlines):
 bush = clip("20-ada-speech-close-1990.mp4", 24.4, archival=True)
 sign = clip("21-ada-signing-pen-1990.mp4", 38.0, archival=True)
 office = clip("01-wheelchair-office.mp4", 6.4)
+laptop = clip("02-wheelchair-laptop.mp4", 3.0)
 board = clip("03-whiteboard-team.mp4", 4.0)
 hands = clip("05-sign-language-conversation.mp4", 2.0)
 panel = still(os.path.join(SITE, "guests", "panel_group.webp"))
@@ -212,6 +213,9 @@ def frame(i):
         u = t - 9.6
         f = scrim(grade(sign(u), True), 0.55)
         return finish(put(f, T_LAW, ease(u, 0.2, 0.6) * (1 - ease(u, 2.0, 2.4))), i, True)
+    if t < 15.0 and CLEAN:  # backgrounds get footage here, not type
+        u = t - 12.0
+        return finish(grade(laptop(u)) * ease(u, 0, 0.25), i)
     if t < 15.0:
         u = t - 12.0
         k = 0 if u < 1.5 else 1
@@ -247,12 +251,16 @@ def write_video(path, n):
 
 
 CLEAN = True
+raw = os.path.join(OUT, "trailer-clean-raw.mp4")
+write_video(raw, 27 * FPS)  # backgrounds stop before the end card and skip the black open
 clean = os.path.join(OUT, "trailer-clean.mp4")
-write_video(clean, 27 * FPS)  # backgrounds stop before the end card
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "2", "-i", raw, "-c:v", "libx264", "-crf", "25", "-pix_fmt", "yuv420p",
+                "-movflags", "+faststart", "-an", clean], check=True)
+os.remove(raw)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", clean, "-vf", "crop=ih*0.75:ih,scale=608:810", "-c:v", "libx264", "-crf", "26",
                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", os.path.join(OUT, "trailer-portrait.mp4")], check=True)
 for name, vf in [("trailer-clean.jpg", "scale=1440:810"), ("trailer-portrait.jpg", "crop=ih*0.75:ih,scale=608:810")]:
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "4", "-i", clean, "-vf", vf, "-frames:v", "1", "-q:v", "3", os.path.join(OUT, name)], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.5", "-i", clean, "-vf", vf, "-frames:v", "1", "-q:v", "3", os.path.join(OUT, name)], check=True)
 CLEAN = False
 silent = os.path.join(OUT, "trailer-silent.mp4")
 write_video(silent, 30 * FPS)
