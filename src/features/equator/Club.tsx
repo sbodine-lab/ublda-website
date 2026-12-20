@@ -200,18 +200,12 @@ function Conversations() {
       aria-roledescription="carousel"
     >
       <div className="club-row">
-        <span>Our speakers</span>
         <div>
           <h2>
             What did you notice
             <br />
-            that your team missed?
+            <em>that your team missed?</em>
           </h2>
-          <p>
-            A founder spotted a gap in housing. An advocate challenged a
-            stadium’s seating plan. Meet the people who saw a barrier and
-            decided to change it.
-          </p>
         </div>
         <Link to="/speakers">Meet our speakers</Link>
       </div>
@@ -349,18 +343,12 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
   return (
     <section className="club-reel" aria-labelledby="reel-title">
       <div className="club-row">
-        <span>The film</span>
         <div>
           <h2 id="reel-title">
             The business case and
             <br />
-            the moral case are the same case.
+            <em>the moral case are the same case.</em>
           </h2>
-          <p>
-            Thirty seconds, from the day the Americans with Disabilities Act was
-            signed to the research our speakers bring to Ross. Real footage, no
-            renders.
-          </p>
         </div>
         <button className="reel-link" onClick={onWatch}>
           Watch with sound
@@ -385,10 +373,7 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
           <i>
             <Play size={14} fill="currentColor" />
           </i>
-          <span>
-            The same case
-            <small>A UBLDA film · 0:30</small>
-          </span>
+          <span>Watch · 0:30</span>
         </button>
       </div>
     </section>
@@ -500,37 +485,16 @@ export function ClubHome() {
                 </button>
               </div>
             </div>
-            <div className="club-facts">
-              <span>
-                Open to all <br />
-                U-M students
-              </span>
-              <span>
-                No application
-                <br />
-                to join
-              </span>
-              <span>
-                Speakers and
-                <br />
-                career events
-              </span>
-            </div>
           </section>
         </div>
         <section className="club-why" id="our-story">
           <div id="intro">
-            <h2>Why UBLDA?</h2>
+            <h2 className="sr-only">Why UBLDA?</h2>
             <div className="club-story-copy">
+              <p className="story-ask">Who gets to shape a business?</p>
               <p>
-                Who gets to shape a business? A founder who tests checkout with
-                a screen reader user can catch a problem before it costs a sale.
-                A team that captions a pitch can hear from more of its members.
-              </p>
-              <p>
-                At Michigan Ross, students with and without disabilities join
-                UBLDA to learn from each other, advocate for access on campus
-                and build businesses that serve more people.
+                Students with and without disabilities, learning from each
+                other and building companies that serve more people.
               </p>
             </div>
           </div>
@@ -538,14 +502,20 @@ export function ClubHome() {
       </div>
       <div className="club-book">
         <FilmReel onWatch={watchFilm} />
+        <section className="club-stat" aria-label="One in six">
+          <strong>1 in 6</strong>
+          <p>
+            people on earth live with a significant disability.
+            <small>World Health Organization, 2022</small>
+          </p>
+        </section>
         <Conversations />
         <section id="capabilities" className="club-year">
           <div className="club-row">
-            <span>This year</span>
             <h2>
               What members
               <br />
-              did this year
+              <em>did this year</em>
             </h2>
             <Link to="/events">View events</Link>
           </div>
@@ -554,9 +524,9 @@ export function ClubHome() {
               <li key={title} id={id}>
                 <time>{date}</time>
                 <div>
-                  <h3>{title}</h3>
+                  <h3>{url ? <Link to={url}>{title}</Link> : title}</h3>
                   <p>{body}</p>
-                  {url && <Link to={url}>{label}</Link>}
+                  {label === "Join UBLDA" && <Link to={url!}>{label}</Link>}
                 </div>
                 {date === "Dec 3" && (
                   <img src="/guests/panel_group.webp" alt="Panelists and students after the December panel" loading="lazy" decoding="async" />
@@ -568,16 +538,11 @@ export function ClubHome() {
         </section>
       </div>
       <section className="club-team" id="team">
-        <span>Our team</span>
-        <h2>Who should speak at Ross next?</h2>
+        <h2>Who should speak <em>at Ross next?</em></h2>
         <img loading="lazy" src="/guests/panel_room.webp" alt="Students at UBLDA’s December panel at Ross" />
-        <p>
-          Our student board selects speakers and plans events. Tell us who you’d
-          invite and what you’d ask them.
-        </p>
+        <p>Tell the board who you’d invite.</p>
         <div className="club-board">
           <AnimatedMark />
-          <span>Undergraduate Business Leaders for Diverse Abilities</span>
           <Link to="/team">Meet the board</Link>
         </div>
       </section>
