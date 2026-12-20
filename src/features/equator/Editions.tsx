@@ -27,8 +27,8 @@ export function Scene({ program = false }: { program?: boolean }) {
         ],
         [
           "Our club",
-          "How can a job interview give every candidate a fair chance?",
-          "Students bring their experiences with recruiting to our panels and fireside chats. We ask employers how they assess talent and learn from advocates who have challenged barriers at work. Every U-M student can join.",
+          "Who gets to shape the way we work?",
+          "A teammate might notice that the meeting format cuts them out of the conversation. A customer might find a barrier that a founder missed. We bring those experiences to our events, support one another and advocate for access on campus and at work.",
         ],
         [
           "Michigan Ross",

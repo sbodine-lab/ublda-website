@@ -1,6 +1,13 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronRight,
+  Pause,
+  Play,
+  X,
+} from "lucide-react";
 import { AnimatedMark } from "./BrandMotion";
 import { useMotionPaused } from "./motionPreference";
 import { PrintIcon, type PrintName } from "./PrintIcon";
@@ -244,13 +251,14 @@ function Conversations() {
         <span>Our speakers</span>
         <div>
           <h2>
-            Who gets hired?
+            What did you notice
             <br />
-            Who gets promoted?
+            that your team missed?
           </h2>
           <p>
-            At Michigan Ross, students ask founders, researchers and advocates
-            how decisions about talent and access get made.
+            A founder spotted a gap in housing. An advocate challenged a
+            stadium’s seating plan. Meet the people who saw a barrier and
+            decided to change it.
           </p>
         </div>
         <Link to="/speakers">Meet our speakers</Link>
@@ -314,8 +322,8 @@ function Conversations() {
 const chapters = [
   [
     "Community",
-    "Meet students across U-M who want to make work more accessible.",
-    "All majors are welcome. You can join with or without a disability.",
+    "Find peers who understand what it’s like to navigate Ross with a disability.",
+    "Share what works for you, ask for advice and advocate for changes on campus. Students from every major are welcome, with or without a disability.",
     "community",
     "Join UBLDA",
     "/join",
@@ -420,9 +428,88 @@ function CampusFilm() {
     </div>
   );
 }
+function FilmPlayer({
+  dialog,
+}: {
+  dialog: React.RefObject<HTMLDialogElement | null>;
+}) {
+  const video = useRef<HTMLVideoElement>(null);
+  return (
+    <dialog
+      ref={dialog}
+      className="club-player"
+      aria-label="Build for access, a UBLDA film"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current?.close();
+      }}
+      onClose={() => {
+        video.current?.pause();
+        const background =
+          document.querySelector<HTMLVideoElement>(".club-film video");
+        if (background && background.getBoundingClientRect().bottom > 0)
+          void background.play().catch(() => {});
+      }}
+    >
+      <div>
+        <button aria-label="Close film" onClick={() => dialog.current?.close()}>
+          <X />
+        </button>
+        <video
+          ref={video}
+          controls
+          playsInline
+          preload="none"
+          aria-label="Build for access, 38 seconds, instrumental music with on-screen text"
+          src="/prints/access.mp4"
+        />
+        <details>
+          <summary>Film transcript</summary>
+          <p>
+            Instrumental music. The UBLDA mark opens onto the University of
+            Michigan campus.
+          </p>
+          <p>Who gets a say in what you build?</p>
+          <p>
+            On your team. Caption the pitch. A deaf teammate can follow the
+            video and weigh in.
+          </p>
+          <p>
+            In your business. Make checkout work with a keyboard. A customer can
+            finish the order.
+          </p>
+          <p>
+            At Michigan Ross, students with and without disabilities find
+            community and advocate for access together.
+          </p>
+          <p>
+            UBLDA Consulting. Arc Thrift Stores asked us whether its employee
+            classes could reach learners nationwide and cover their costs. Seven
+            student analysts studied enrollment, funding and the cost of live
+            vs. recorded classes.
+          </p>
+          <p>
+            Build for access. Join UBLDA, Undergraduate Business Leaders for
+            Diverse Abilities. <Link to="/join">ublda.org/join</Link>
+          </p>
+        </details>
+      </div>
+    </dialog>
+  );
+}
 export function ClubHome() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  function watchFilm() {
+    const player = dialog.current;
+    const trailer = player?.querySelector("video");
+    if (!player || !trailer) return;
+    document.querySelector<HTMLVideoElement>(".club-film video")?.pause();
+    player.showModal();
+    trailer.currentTime = 0;
+    void trailer.play().catch(() => {});
+  }
   return (
     <>
+      <FilmPlayer dialog={dialog} />
       <div className="club-opening">
         <CampusFilm />
         <div className="club-first">
@@ -434,9 +521,18 @@ export function ClubHome() {
                 <br />
                 Change how we work.
               </h1>
-              <Link className="club-btn" to="/join">
-                Join UBLDA
-              </Link>
+              <div className="film-actions">
+                <Link className="club-btn" to="/join">
+                  Join UBLDA
+                </Link>
+                <button
+                  className="watch-film"
+                  aria-haspopup="dialog"
+                  onClick={watchFilm}
+                >
+                  <Play size={16} fill="currentColor" /> Watch the film
+                </button>
+              </div>
             </div>
             <div className="club-facts">
               <span>
@@ -466,14 +562,14 @@ export function ClubHome() {
             <h2>Why UBLDA?</h2>
             <div className="club-story-copy">
               <p>
-                An interview can screen out someone who could excel in the job.
-                What would it take to change how employers hire?
+                A teammate who uses a screen reader can spot a problem in your
+                checkout before it costs you a customer. Who do you involve when
+                you build a business?
               </p>
               <p>
-                At Undergraduate Business Leaders for Diverse Abilities,
-                students from every major question hiring practices, learn from
-                disability advocates and advise organizations through our
-                consulting program.
+                At UBLDA, students with and without disabilities find community,
+                advocate for access at Michigan and learn to lead teams where
+                different perspectives shape decisions.
               </p>
             </div>
           </div>

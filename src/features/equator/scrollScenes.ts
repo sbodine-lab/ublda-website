@@ -41,7 +41,7 @@ export function scrollScenes(root: HTMLElement) {
             0.05,
           )
           .to(
-            ".club-hero .club-thread,.club-facts,.club-hero .club-btn",
+            ".club-hero .club-thread,.club-facts,.club-hero .film-actions",
             { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )

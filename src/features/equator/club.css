@@ -731,3 +731,116 @@
     height: 46px;
   }
 }
+
+.film-actions {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  margin-top: 32px;
+}
+.eq-site .film-actions a.club-btn {
+  margin: 0;
+}
+.eq-site .watch-film {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font:
+    16px/1.2 ClubSans,
+    sans-serif;
+  min-height: 46px;
+  color: white;
+  background: none;
+  text-shadow: 0 1px 4px #07243d;
+}
+.watch-film:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+body:has(.club-player[open]) {
+  overflow: hidden;
+}
+.eq-site .club-player {
+  width: min(1120px, 94vw);
+  max-width: none;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #061e32;
+  color: white;
+  font:
+    16px/1.45 ClubSans,
+    sans-serif;
+}
+.club-player::backdrop {
+  background: #041626eb;
+  backdrop-filter: blur(12px);
+}
+.club-player video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 78dvh;
+  background: black;
+}
+.eq-site .club-player button {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: #062944dd;
+  color: white;
+  border-radius: 50%;
+}
+.club-player details {
+  padding: 12px 22px;
+}
+.club-player summary {
+  cursor: pointer;
+}
+.club-player details p {
+  max-width: 65ch;
+  margin: 16px 0;
+}
+.club-player details a {
+  color: #8cded7;
+}
+@media (max-width: 767px) {
+  .film-actions {
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 22px;
+  }
+  .eq-site .watch-film {
+    font-size: 15px;
+  }
+  .club-hero > div:has(.film-actions) {
+    transform: translateY(22px);
+  }
+  .eq-site .club-player button {
+    position: static;
+    margin: 4px 6px 4px auto;
+  }
+}
+@media (max-height: 599px) {
+  .film-actions {
+    flex-direction: row;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .eq-site .film-actions a.club-btn {
+    min-width: 122px;
+    width: auto;
+    padding: 0 16px;
+  }
+  .club-hero > div:has(.film-actions) {
+    transform: none;
+  }
+}
