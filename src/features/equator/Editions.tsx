@@ -202,8 +202,8 @@ export function Roster({ program = false }: { program?: boolean }) {
 
 const gallery = [
   ["/guests/panel_room.webp", "An audience at the UBLDA panel"],
-  ["/prints/community.svg", "UBLDA community print"],
-  ["/prints/education.svg", "UBLDA education print"],
+  ["/prints/community.webp", "UBLDA community print"],
+  ["/prints/education.webp", "UBLDA education print"],
 ];
 export function Membership() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -304,21 +304,21 @@ const ways = [
   [
     "Speak with students",
     "Share how you hire, build products or lead a business. Join us in person or online.",
-    "/prints/voice.svg",
+    "/prints/voice.webp",
     "mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea",
     "Suggest a speaker",
   ],
   [
     "Support an event",
     "Partner with us on a panel or workshop. Tell us about your organization and what you have in mind.",
-    "/prints/partner.svg",
+    "/prints/partner.webp",
     "mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership",
     "Discuss a partnership",
   ],
   [
     "Work with students",
     "Bring a question your organization faces to a UBLDA Consulting team.",
-    "/prints/work.svg",
+    "/prints/work.webp",
     "/consulting/contact",
     "Propose a project",
   ],
