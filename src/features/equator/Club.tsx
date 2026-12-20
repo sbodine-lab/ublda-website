@@ -443,13 +443,12 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
 }
 export const FILM_LINES = [
   "July 26, 1990. President George H. W. Bush, signing the Americans with Disabilities Act: \u201cLet the shameful wall of exclusion finally come tumbling down.\u201d",
-  "The Americans with Disabilities Act becomes law.",
-  "Headlines: \u201cFor Disabled Workers, a Tight Labor Market Opens New Doors\u201d (The New York Times, October 25, 2022). \u201cRemote work boosts opportunities for workers with disabilities\u201d (Axios, October 13, 2022).",
+  "A brick wall falls and light comes through.",
   "One in six people on earth lives with a significant disability.",
   "Companies that lead on disability inclusion earned 28% more revenue.",
   "Teams that think differently can outperform teams of the best individuals.",
-  "The business case and the moral case are the same case.",
-  "Build for everyone. Join UBLDA.",
+  "The business case. The moral case. Same case.",
+  "Join UBLDA.",
 ];
 function FilmPlayer({
   dialog,
@@ -483,7 +482,7 @@ function FilmPlayer({
           playsInline
           preload="none"
           poster="/film/trailer.jpg"
-          aria-label="The same case, a 30 second UBLDA film with sound and on-screen text"
+          aria-label="Same case, a 36 second UBLDA film with sound and on-screen text"
           src="/film/trailer.mp4"
         />
         <details>
@@ -491,15 +490,15 @@ function FilmPlayer({
           <p>
             Real footage: the 1990 signing of the Americans with Disabilities
             Act (White House film, National Archives, public domain), licensed
-            stock clips from Pexels, and UBLDA's own photo from our December
-            panel. Music and sound effects from Pixabay.
+            other U.S. government footage in the public domain, licensed stock
+            clips from Pexels, and animation made by UBLDA in Blender. Music
+            from Pixabay; sound effects are CC0.
           </p>
           {FILM_LINES.map((line) => (
             <p key={line}>{line}</p>
           ))}
           <p>
-            Sources: National Archives transcript of the ADA signing remarks;
-            The New York Times (Oct. 25, 2022); Axios (Oct. 13, 2022); World
+            Sources: National Archives transcript of the ADA signing remarks; World
             Health Organization, Global report on health equity for persons
             with disabilities (2022); Accenture, Getting to Equal (2018); Lu
             Hong and Scott E. Page, PNAS (2004).{" "}
