@@ -10,7 +10,6 @@ import {
 import { AnimatedMark } from "./BrandMotion";
 import { useMotionPaused } from "./motionPreference";
 import { MEMBERSHIP_FORM_URL, REMOVAL_FORM_URL } from "../../lib/forms";
-import { MeshGradient } from "@paper-design/shaders-react";
 
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
@@ -553,7 +552,7 @@ export function ClubHome() {
                   {url && <Link to={url}>{label}</Link>}
                 </div>
                 {date === "Dec 3" && (
-                  <img src="/guests/panel_room.webp" alt="Students at the December panel at Ross" loading="lazy" decoding="async" />
+                  <img src="/guests/panel_group.webp" alt="Panelists and students after the December panel" loading="lazy" decoding="async" />
                 )}
                 {date === "October" && <strong aria-hidden="true">7</strong>}
               </li>
@@ -580,28 +579,8 @@ export function ClubHome() {
 }
 export function Footer() {
   const { pathname } = useLocation();
-  const paused = useMotionPaused();
-  const footer = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
-    observer.observe(footer.current!);
-    return () => observer.disconnect();
-  }, []);
   return (
-    <footer className="club-end" ref={footer}>
-      {visible && !paused && (
-        <MeshGradient
-          className="club-mesh"
-          colors={["#0a3658", "#347579", "#0a3658", "#886528"]}
-          speed={0.35}
-          maxPixelCount={160000}
-          grainMixer={0.3}
-          grainOverlay={0.08}
-        />
-      )}
+    <footer className="club-end">
       <div className="club-invite">
         <h2>Join UBLDA</h2>
         <p>

@@ -2,13 +2,10 @@ import { useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Plus, X } from "lucide-react";
 import { MEMBERSHIP_FORM_URL } from "../../lib/forms";
-import { FlutedGlass } from "@paper-design/shaders-react";
-import { useMotionPaused } from "./motionPreference";
 import { board } from "./content";
 import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
 
 export function Scene({ program = false }: { program?: boolean }) {
-  const paused = useMotionPaused();
   const panels = program
     ? [
         [
@@ -50,22 +47,6 @@ export function Scene({ program = false }: { program?: boolean }) {
               }
               alt=""
             />
-            {program && !paused && (
-              <FlutedGlass
-                className="ross-glass"
-                image="/consulting/ross-courtyard.webp"
-                fit="cover"
-                size={0.59}
-                distortionShape="lens"
-                distortion={0.32}
-                shadows={0.14}
-                highlights={0.12}
-                colorShadow="#06263c"
-                grainOverlay={0.15}
-                maxPixelCount={2200000}
-                speed={0}
-              />
-            )}
           </div>
         </div>
         <div className="scene-opening">
