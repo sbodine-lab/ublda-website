@@ -4,8 +4,6 @@ import { ArrowUpRight, Plus, X } from "lucide-react";
 import { MEMBERSHIP_FORM_URL } from "../../lib/forms";
 import { FlutedGlass } from "@paper-design/shaders-react";
 import { useMotionPaused } from "./motionPreference";
-import { AnimatedMark } from "./BrandMotion";
-import { PrintIcon, type PrintName } from "./PrintIcon";
 import { board } from "./content";
 import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
 
@@ -204,8 +202,8 @@ export function Roster({ program = false }: { program?: boolean }) {
 
 const gallery = [
   ["/guests/panel_room.webp", "An audience at the UBLDA panel"],
-  ["/prints/community.webp", "UBLDA community print"],
-  ["/prints/education.webp", "UBLDA education print"],
+  ["/studio/badge.webp", "A UBLDA membership pass on a navy lanyard"],
+  ["/studio/ticket.webp", "Tickets for the December panel at Michigan Ross"],
 ];
 export function Membership() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -223,15 +221,7 @@ export function Membership() {
               dialog.current?.showModal();
             }}
           >
-            {url.startsWith("/prints/") ? (
-              <PrintIcon
-                name={url.slice(8, -5) as PrintName}
-                alt={alt}
-                landOn="view"
-              />
-            ) : (
-              <img src={url} alt={alt} />
-            )}
+            <img src={url} alt={alt} />
             <Plus />
           </button>
         ))}
@@ -279,7 +269,7 @@ export function Membership() {
                       : "Get event invitations and club news by email. No application or interview is required."}
                   </p>
                   <div>
-                    <AnimatedMark />
+                    <img src="/studio/tiers.png" width="27" height="27" alt="" />
                     {program
                       ? "Winter 2027 recruitment"
                       : "Open to all U-M students"}
@@ -314,21 +304,21 @@ const ways = [
   [
     "Speak with students",
     "Walk students through a decision that changed how you hire people or serve customers with disabilities.",
-    "voice",
+    "ticket",
     "mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea",
     "Suggest a speaker",
   ],
   [
     "Support an event",
     "Partner with us on a panel or workshop. Tell us about your organization and what you have in mind.",
-    "partner",
+    "pin",
     "mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership",
     "Discuss a partnership",
   ],
   [
     "Work with students",
     "Bring a question your organization faces to a UBLDA Consulting team.",
-    "work",
+    "folio",
     "/consulting/contact",
     "Propose a project",
   ],
@@ -349,7 +339,7 @@ export function Partnerships() {
         <div>
           {ways.map(([title, copy, print, url, label]) => (
             <article key={title} data-reveal>
-              <PrintIcon name={print as PrintName} />
+              <img src={`/studio/${print}.webp`} alt="" loading="lazy" />
               <div>
                 <h3>{title}</h3>
                 <p>{copy}</p>

@@ -6,26 +6,23 @@ import {
   ChevronRight,
   Pause,
   Play,
-  X,
 } from "lucide-react";
-import { AnimatedMark } from "./BrandMotion";
 import { useMotionPaused } from "./motionPreference";
-import { PrintIcon, type PrintName } from "./PrintIcon";
 import { MEMBERSHIP_FORM_URL, REMOVAL_FORM_URL } from "../../lib/forms";
 import { MeshGradient } from "@paper-design/shaders-react";
 
 const pages = [
-  ["About UBLDA", "/about", "/prints/menu/about.jpg"],
-  ["Guest speakers", "/speakers", "/prints/menu/speakers.jpg"],
-  ["Our team", "/team", "/prints/menu/team.jpg"],
-  ["Consulting", "/consulting", "/prints/menu/consulting.jpg"],
-  ["Partner with us", "/partnerships", "/prints/menu/partner.jpg"],
-  ["Club links", "/links", "/prints/menu/links.jpg"],
+  ["About UBLDA", "/about", "/studio/detail/flag.webp"],
+  ["Guest speakers", "/speakers", "/studio/detail/ticket.webp"],
+  ["Our team", "/team", "/studio/detail/badge.webp"],
+  ["Consulting", "/consulting", "/studio/detail/folio.webp"],
+  ["Partner with us", "/partnerships", "/studio/detail/pin.webp"],
+  ["Club links", "/links", "/studio/detail/note.webp"],
 ];
 function Brand() {
   return (
     <Link to="/" className="club-brand" aria-label="UBLDA home">
-      <AnimatedMark />
+      <img src="/studio/tiers.png" width="28" height="28" alt="" />
       UBLDA
     </Link>
   );
@@ -130,7 +127,6 @@ export function Header({
               >
                 <img src={img} alt="" />
                 {label}
-                <ChevronRight size={16} />
               </Link>
             ))}
           </div>
@@ -157,8 +153,8 @@ export function Header({
           <img
             src={
               home || consulting
-                ? "/prints/menu/consulting.jpg"
-                : "/prints/menu/about.jpg"
+                ? "/studio/detail/folio.webp"
+                : "/studio/detail/flag.webp"
             }
             alt=""
           />
@@ -324,7 +320,7 @@ const chapters = [
     "Community",
     "Find peers who understand what it’s like to navigate Ross with a disability.",
     "Share what works for you, ask for advice and advocate for changes on campus. Students from every major are welcome, with or without a disability.",
-    "community",
+    "badge",
     "Join UBLDA",
     "/join",
     "what-we-stand-for",
@@ -333,7 +329,7 @@ const chapters = [
     "Events",
     "Bring a question you wouldn’t ask in a job interview.",
     "At our December panel, students stayed over dinner to discuss whether to tell an employer about a disability.",
-    "voice",
+    "ticket",
     "Read the recap",
     "/events/december-panel",
     "events",
@@ -342,7 +338,7 @@ const chapters = [
     "Careers",
     "Find out how a Ross alum turned a housing problem into a company.",
     "Andrew Parker went from law and affordable housing to co-founding Nestidd. We asked how he made the transition.",
-    "home",
+    "note",
     "Explore the conversation",
     "/events/nestidd",
     "careers",
@@ -351,7 +347,7 @@ const chapters = [
     "Consulting",
     "Advise a company or nonprofit on a business decision.",
     "Our consulting program has a separate application. Analysts research a question, compare options and present a recommendation to the client.",
-    "work",
+    "folio",
     "Explore consulting",
     "/consulting",
     "consulting",
@@ -360,7 +356,7 @@ const chapters = [
     "Client work",
     "Could Arc University reach learners nationwide and cover its costs?",
     "Seven UBLDA analysts studied enrollment, funding and the costs of live and recorded classes for Arc Thrift Stores.",
-    "education",
+    "case",
     "Read the project story",
     "/consulting/work",
     "recent-events",
@@ -428,88 +424,9 @@ function CampusFilm() {
     </div>
   );
 }
-function FilmPlayer({
-  dialog,
-}: {
-  dialog: React.RefObject<HTMLDialogElement | null>;
-}) {
-  const video = useRef<HTMLVideoElement>(null);
-  return (
-    <dialog
-      ref={dialog}
-      className="club-player"
-      aria-label="Build for access, a UBLDA film"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dialog.current?.close();
-      }}
-      onClose={() => {
-        video.current?.pause();
-        const background =
-          document.querySelector<HTMLVideoElement>(".club-film video");
-        if (background && background.getBoundingClientRect().bottom > 0)
-          void background.play().catch(() => {});
-      }}
-    >
-      <div>
-        <button aria-label="Close film" onClick={() => dialog.current?.close()}>
-          <X />
-        </button>
-        <video
-          ref={video}
-          controls
-          playsInline
-          preload="none"
-          aria-label="Build for access, 38 seconds, instrumental music with on-screen text"
-          src="/prints/access.mp4"
-        />
-        <details>
-          <summary>Film transcript</summary>
-          <p>
-            Instrumental music. The UBLDA mark opens onto the University of
-            Michigan campus.
-          </p>
-          <p>Who gets a say in what you build?</p>
-          <p>
-            On your team. Caption the pitch. A deaf teammate can follow the
-            video and weigh in.
-          </p>
-          <p>
-            In your business. Make checkout work with a keyboard. A customer can
-            finish the order.
-          </p>
-          <p>
-            At Michigan Ross, students with and without disabilities find
-            community and advocate for access together.
-          </p>
-          <p>
-            UBLDA Consulting. Arc Thrift Stores asked us whether its employee
-            classes could reach learners nationwide and cover their costs. Seven
-            student analysts studied enrollment, funding and the cost of live
-            vs. recorded classes.
-          </p>
-          <p>
-            Build for access. Join UBLDA, Undergraduate Business Leaders for
-            Diverse Abilities. <Link to="/join">ublda.org/join</Link>
-          </p>
-        </details>
-      </div>
-    </dialog>
-  );
-}
 export function ClubHome() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  function watchFilm() {
-    const player = dialog.current;
-    const trailer = player?.querySelector("video");
-    if (!player || !trailer) return;
-    document.querySelector<HTMLVideoElement>(".club-film video")?.pause();
-    player.showModal();
-    trailer.currentTime = 0;
-    void trailer.play().catch(() => {});
-  }
   return (
     <>
-      <FilmPlayer dialog={dialog} />
       <div className="club-opening">
         <CampusFilm />
         <div className="club-first">
@@ -517,22 +434,13 @@ export function ClubHome() {
             <Thread>Michigan Ross</Thread>
             <div>
               <h1>
-                Disability and business.
+                Disability changes
                 <br />
-                Change how we work.
+                how we do business.
               </h1>
-              <div className="film-actions">
-                <Link className="club-btn" to="/join">
-                  Join UBLDA
-                </Link>
-                <button
-                  className="watch-film"
-                  aria-haspopup="dialog"
-                  onClick={watchFilm}
-                >
-                  <Play size={16} fill="currentColor" /> Watch the film
-                </button>
-              </div>
+              <Link className="club-btn" to="/join">
+                Join UBLDA
+              </Link>
             </div>
             <div className="club-facts">
               <span>
@@ -562,14 +470,14 @@ export function ClubHome() {
             <h2>Why UBLDA?</h2>
             <div className="club-story-copy">
               <p>
-                A teammate who uses a screen reader can spot a problem in your
-                checkout before it costs you a customer. Who do you involve when
-                you build a business?
+                Who gets to shape a business? A founder who tests checkout with
+                a screen reader user can catch a problem before it costs a sale.
+                A team that captions a pitch can hear from more of its members.
               </p>
               <p>
-                At UBLDA, students with and without disabilities find community,
-                advocate for access at Michigan and learn to lead teams where
-                different perspectives shape decisions.
+                At Michigan Ross, students with and without disabilities join
+                UBLDA to learn from each other, advocate for access on campus
+                and build businesses that serve more people.
               </p>
             </div>
           </div>
@@ -592,13 +500,14 @@ export function ClubHome() {
               <div>
                 {chapters.map(([tag, , , print], i) => (
                   <figure key={tag} className={i === 0 ? "current" : ""}>
-                    <PrintIcon
-                      name={print as PrintName}
-                      landOn="current"
-                      breathe
+                    <img
+                      className="chapter-image"
+                      src={`/studio/${print}.webp`}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
                     />
                     <figcaption>
-                      <AnimatedMark />
                       {tag}
                       <small>0{i + 1} / 05</small>
                     </figcaption>
@@ -609,7 +518,7 @@ export function ClubHome() {
             <div>
               {chapters.map(([tag, title, body, print, label, url, id], i) => (
                 <article className="club-step" key={tag} id={id}>
-                  <PrintIcon name={print as PrintName} />
+                  <img className="chapter-image" src={`/studio/${print}.webp`} alt="" loading="lazy" decoding="async" />
                   <div>
                     <span>0{i + 1}</span>
                     <span>{tag}</span>
@@ -632,13 +541,13 @@ export function ClubHome() {
       <section className="club-team" id="team">
         <span>Our team</span>
         <h2>Who should speak at Ross next?</h2>
-        <img loading="lazy" src="/prints/team.webp" alt="" />
+        <img loading="lazy" src="/guests/panel_room.webp" alt="Students at UBLDA’s December panel at Ross" />
         <p>
           Our student board selects speakers and plans events. Tell us who you’d
           invite and what you’d ask them.
         </p>
         <div className="club-board">
-          <AnimatedMark />
+          <img src="/studio/tiers.png" width="52" height="52" alt="" />
           <span>Undergraduate Business Leaders for Diverse Abilities</span>
           <Link to="/team">Meet the board</Link>
         </div>
@@ -708,7 +617,7 @@ export function Footer() {
           <a href="mailto:snaber@umich.edu?subject=Accessibility%20support">
             Accessibility support
           </a>
-          <a href="/prints/credits.txt">Film credits</a>
+          <a href="/prints/credits.txt">Media credits</a>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
         <nav aria-label="Social">

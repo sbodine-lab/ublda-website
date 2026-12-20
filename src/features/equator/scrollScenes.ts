@@ -41,7 +41,7 @@ export function scrollScenes(root: HTMLElement) {
             0.05,
           )
           .to(
-            ".club-hero .club-thread,.club-facts,.club-hero .film-actions",
+            ".club-hero .club-thread,.club-facts,.club-hero .club-btn",
             { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )
@@ -236,7 +236,7 @@ export function scrollScenes(root: HTMLElement) {
   const team = root.querySelector(".club-team");
   if (team)
     gsap.fromTo(
-      ".club-team img",
+      ".club-team > img",
       { clipPath: "inset(0 30% round 400px)" },
       {
         clipPath: "inset(0 0% round 400px)",
