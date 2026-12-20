@@ -1,55 +1,74 @@
 import { useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
-import { opportunities, rows } from "./opportunityList";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { featured, opportunities, rows, type Opportunity } from "./opportunityList";
 import "./opportunities.css";
 
-// A browsable catalog of disability and business opportunities: a category bar
-// up top, then one horizontally scrolling row of photo cards per category.
-// Every entry links to the organization's own page.
+// Laid out like a streaming or app-store front page: one large featured
+// carousel, then a shelf of smaller cards per category. Every card links to
+// the organization's own page.
+const byName = new Map(opportunities.map((o) => [o.name, o]));
+
 export function Opportunities() {
-  const [filter, setFilter] = useState<string>("All");
+  const [filter, setFilter] = useState("All");
   const shown = filter === "All" ? rows : rows.filter((r) => r.title === filter);
   return (
     <div className="opps">
-      <header className="opps-hero">
-        <h1>
-          Change your life. <em>Change the lives of others.</em>
-        </h1>
-        <p>Fellowships, paid internships, pitch competitions and conferences in disability and business.</p>
-      </header>
+      <h1 className="opps-title">Change your life. Change the lives of others.</h1>
+      {filter === "All" && (
+        <Shelf title="Featured" big>
+          {featured.map(({ name, image }) => {
+            const o = byName.get(name)!;
+            return (
+              <li key={name}>
+                <a href={o.url} className="opps-feature">
+                  <img src={image} alt="" loading="eager" decoding="async" />
+                  <span className="opps-feature-text">
+                    {o.hook && <span className="opps-hook">{o.hook}</span>}
+                    <span className="opps-feature-name">{o.name}</span>
+                    {o.when && <span className="opps-feature-when">{o.when}</span>}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </Shelf>
+      )}
       <nav className="opps-bar" aria-label="Filter by category">
         {["All", ...rows.map((r) => r.title)].map((t) => (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={filter === t}
-            onClick={() => setFilter(t)}
-          >
+          <button key={t} type="button" aria-pressed={filter === t} onClick={() => setFilter(t)}>
             {t}
           </button>
         ))}
       </nav>
-      {shown.map((row) => (
-        <Row key={row.title} title={row.title} image={row.image}
-          items={opportunities.filter((o) => o.category === row.title)} />
-      ))}
-      <p className="opps-note">
-        Know something that belongs here?{" "}
-        <a href="/resources#feedback">Tell us</a>.
-      </p>
+      {shown.map((row) => {
+        const items = opportunities.filter((o) => o.category === row.title);
+        return items.length ? (
+          <Shelf key={row.title} title={row.title}>
+            {items.map((o, i) => (
+              <Card key={o.url + o.name} o={o} image={row.image(i)} />
+            ))}
+          </Shelf>
+        ) : null;
+      })}
     </div>
   );
 }
 
-function Row({
-  title,
-  items,
-  image,
-}: {
-  title: string;
-  items: typeof opportunities;
-  image: (i: number) => string;
-}) {
+function Card({ o, image }: { o: Opportunity; image: string }) {
+  return (
+    <li>
+      <a href={o.url} className="opps-card">
+        <span className="opps-img">
+          <img src={image} alt="" loading="lazy" decoding="async" />
+        </span>
+        <span className="opps-name">{o.name}</span>
+        {o.when && <span className="opps-when">{o.when}</span>}
+      </a>
+    </li>
+  );
+}
+
+function Shelf({ title, big = false, children }: { title: string; big?: boolean; children: React.ReactNode }) {
   const track = useRef<HTMLUListElement>(null);
   const id = useId();
   const scroll = (dir: number) => {
@@ -58,38 +77,21 @@ function Row({
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" });
   };
-  if (!items.length) return null;
   return (
-    <section className="opps-row" aria-labelledby={`${id}-h`}>
+    <section className={big ? "opps-row is-big" : "opps-row"} aria-labelledby={`${id}-h`}>
       <div className="opps-row-head">
         <h2 id={`${id}-h`}>{title}</h2>
         <div className="opps-arrows">
-          <button type="button" onClick={() => scroll(-1)} aria-label={`Scroll ${title} back`}>
+          <button type="button" onClick={() => scroll(-1)} aria-label={`Previous ${title}`}>
             <ArrowLeft aria-hidden="true" />
           </button>
-          <button type="button" onClick={() => scroll(1)} aria-label={`Scroll ${title} forward`}>
+          <button type="button" onClick={() => scroll(1)} aria-label={`Next ${title}`}>
             <ArrowRight aria-hidden="true" />
           </button>
         </div>
       </div>
       <ul ref={track} className="opps-track">
-        {items.map((o, i) => (
-          <li key={o.url + o.name}>
-            <a href={o.url} className="opps-card">
-              <span className="opps-img">
-                <img src={image(i)} alt="" loading="lazy" decoding="async" />
-                {o.when && <span className="opps-when">{o.when}</span>}
-              </span>
-              {o.hook && <span className="opps-hook">{o.hook}</span>}
-              <span className="opps-name">
-                {o.name}
-                <ArrowUpRight aria-hidden="true" />
-              </span>
-              <span className="opps-sum">{o.summary}</span>
-              <span className="opps-host">{new URL(o.url).hostname.replace(/^www\./, "")}</span>
-            </a>
-          </li>
-        ))}
+        {children}
       </ul>
     </section>
   );

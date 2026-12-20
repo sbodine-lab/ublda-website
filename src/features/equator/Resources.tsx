@@ -25,9 +25,7 @@ export function Resources() {
     : resources;
   return (
     <div className="resources">
-      <PageHeading aside="Offices, services and groups at the University of Michigan, in one place.">
-        Disability resources at U-M
-      </PageHeading>
+      <PageHeading>Disability resources at U-M</PageHeading>
       <div className="res-tools">
         <label htmlFor={searchId}>Search resources</label>
         <input
@@ -35,7 +33,7 @@ export function Resources() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Try “testing”, “parking” or “career”"
+          placeholder="Search"
           autoComplete="off"
         />
         <p role="status" aria-live="polite">
@@ -67,7 +65,6 @@ export function Resources() {
                       {r.name}
                       <ArrowUpRight aria-hidden="true" />
                     </span>
-                    <span className="res-summary">{r.summary}</span>
                     <span className="res-host">{new URL(r.url).hostname.replace(/^www\./, "")}</span>
                   </a>
                 </li>
@@ -83,10 +80,6 @@ export function Resources() {
         </p>
       )}
       <Feedback />
-      <p className="res-note">
-        UBLDA is a student club, not a university office. For accommodations,
-        start with Services for Students with Disabilities.
-      </p>
     </div>
   );
 }
