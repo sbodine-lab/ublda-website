@@ -1866,3 +1866,7 @@
   margin-inline-start: .15em;
 }
 .eq-consulting-team li + li { margin-top: .22em; }
+
+/* No italics anywhere on the site: emphasis is set upright in the body colour. */
+.eq-site em, .eq-site i, .eq-site cite, .eq-site q, .eq-site blockquote, .eq-site [class] { font-style: normal !important; }
+.eq-site h1 em, .eq-site h2 em, .eq-site h3 em, .eq-site p em { color: inherit !important; }

@@ -276,6 +276,15 @@ export const opportunities: Opportunity[] = [
   }
 ];
 const pools: Record<string, number[]> = {"Apply this winter": [1, 5, 7, 3, 8, 2, 15, 9], "Internships and programs": [2, 8, 1, 7, 15, 5, 11, 3], "Conferences and events": [6, 15, 16, 2, 9, 5, 1, 13], "Scholarships and awards": [3, 12, 10, 4], "Build something": [8, 5, 7], "Here at Michigan": [14, 13, 9], "The business case": [11, 10]};
+// The biggest names get the large cards at the top of the page.
+export const featured: { name: string; image: string }[] = [
+  { name: "AAPD Summer Internship Program", image: "/opportunities/theme-1.webp" },
+  { name: "Disability:IN Global Conference & Expo", image: "/opportunities/theme-6.webp" },
+  { name: "Lime Connect Fellowship Program", image: "/opportunities/theme-7.webp" },
+  { name: "Zero Project Conference", image: "/opportunities/theme-15.webp" },
+  { name: "2Gether-International Accelerators", image: "/opportunities/theme-8.webp" },
+  { name: "LA28 Games-Time Volunteer Program", image: "/opportunities/theme-16.webp" },
+];
 export const rows = ["Apply this winter", "Internships and programs", "Conferences and events", "Scholarships and awards", "Build something", "Here at Michigan", "The business case"].map((title) => ({
   title,
   image: (i: number) => `/opportunities/theme-${pools[title][i % pools[title].length]}-800.webp`,

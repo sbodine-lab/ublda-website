@@ -82,3 +82,7 @@
 .res-feedback form { grid-column: 2; }
 .eq-site .res-feedback form > label { font: 400 24px/1.2 var(--serif); color: #0a3658; margin: 0 0 4px; }
 @media (max-width: 767px) { .res-feedback form { grid-column: 1; } }
+/* Simplified: names and sites only. */
+.eq-site .res-group li a { grid-template-columns: minmax(0, 1fr) auto; padding: 16px 0; }
+.res-name { font: 400 20px/1.25 var(--serif); }
+.res-tools label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
