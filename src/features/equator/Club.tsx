@@ -204,9 +204,9 @@ function Conversations() {
       <div className="club-row">
         <div>
           <h2>
-            What did you notice
+            Who we heard from
             <br />
-            <em>that your team missed?</em>
+            <em>this year</em>
           </h2>
         </div>
         <Link to="/speakers">Meet our speakers</Link>
@@ -566,7 +566,8 @@ export function ClubHome() {
         <section className="club-stat" aria-label="One in six">
           <strong>1 in 6</strong>
           <p>
-            people on earth live with a significant disability.
+            people live with a significant disability. They are customers,
+            coworkers and founders.
             <small>World Health Organization, 2022</small>
           </p>
         </section>
@@ -637,9 +638,22 @@ const InstagramIcon = () => (
 );
 export function Footer() {
   const { pathname } = useLocation();
+  // Consulting pages open on the Ross courtyard photo, so they close on it too.
+  const consulting = pathname.startsWith("/consulting");
   return (
-    <footer className="club-end">
-      <FooterFilm />
+    <footer className={consulting ? "club-end is-photo" : "club-end"}>
+      {consulting ? (
+        <img
+          className="end-film"
+          src="/consulting/ross-court-1600.webp"
+          srcSet="/consulting/ross-court-1600.webp 1600w, /consulting/ross-court-2880.webp 2880w"
+          sizes="100vw"
+          loading="lazy"
+          alt=""
+        />
+      ) : (
+        <FooterFilm />
+      )}
       <div className="club-invite">
         <h2>Join UBLDA</h2>
         <p>Free, and open to every U-M student, with or without a disability.</p>
@@ -676,7 +690,6 @@ export function Footer() {
         </nav>
         <nav aria-label="Contact">
           <a href="mailto:snaber@umich.edu">Contact us</a>
-          <Link to="/resources">Disability resources</Link>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
         <div className="end-social">
@@ -692,7 +705,6 @@ export function Footer() {
           <small>701 Tappan Avenue, Ann Arbor</small>
           <span>
             <a href="/prints/credits.txt">Media credits</a>
-            <Link to="/resources">U-M disability resources</Link>
           </span>
         </div>
       </div>

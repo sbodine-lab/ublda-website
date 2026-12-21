@@ -1082,3 +1082,44 @@ body:has(.club-player[open]) {
   .eq-site .year-steps h3 { margin-bottom: 16px; }
 }
 .eq-site .club-year .year-pills time { font: 12px/1 ui-monospace, "SF Mono", monospace; letter-spacing: .1em; }
+
+/* Consulting footer: the header photograph again, sky behind the invitation. */
+.club-end.is-photo { background: #1d5fa8; }
+.club-end.is-photo .end-film { object-position: 50% 0; }
+.club-end.is-photo::before { background: linear-gradient(#0a2f5a59, #0a2f5a1f 45%, #06213c8c); }
+.club-end.is-photo::after { opacity: 0; }
+.club-end.is-photo .club-invite { padding: 200px 0 320px; text-shadow: 0 1px 18px #0b2c5280; }
+.club-end.is-photo .club-invite .club-btn { text-shadow: none; }
+@media (max-width: 767px) { .club-end.is-photo .club-invite { padding: 140px 0 220px; } }
+
+/* One in six: a supporting fact, not a billboard. */
+.club-stat { padding: clamp(64px, 8vw, 120px) 0 clamp(24px, 4vw, 56px) 16vw; align-items: center; }
+.club-stat strong { font-size: clamp(64px, 7vw, 112px); line-height: .9; letter-spacing: -.04em; }
+
+/* Photographs come from many cameras and sources, so they rest in black and
+   white with a little grain and return to colour under the pointer. */
+.eq-site .club-track .portrait-frame img,
+.eq-site .club-year .year-media img,
+.eq-site .club-team > img {
+  filter: grayscale(1) contrast(1.06) brightness(1.02);
+  transition: filter .7s cubic-bezier(.4,0,.2,1), opacity .7s ease, scale 1.2s cubic-bezier(.2,.7,.2,1);
+}
+.eq-site .club-track article[aria-hidden="false"]:hover .portrait-frame img,
+.eq-site .club-track article[aria-hidden="false"]:focus-within .portrait-frame img,
+.eq-site .club-year .year-media:hover img,
+.eq-site .club-team > img:hover {
+  filter: grayscale(0) contrast(1.02) brightness(1.02);
+}
+.year-media::after,
+.club-track .portrait-frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23g)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
+}
+@media (hover: none) {
+  .eq-site .club-track article[aria-hidden="false"] .portrait-frame img,
+  .eq-site .club-year .year-media img.on { filter: grayscale(0) contrast(1.02) brightness(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq-site .club-track .portrait-frame img, .eq-site .year-media img, .eq-site .club-team > img { transition: none; }
+}
+.club-stat { justify-content: start; }

@@ -1064,3 +1064,47 @@
 @media (max-width: 767px) {
   .eq-site .speaker-window .window-sticky h1 { color: #fff; text-shadow: 0 2px 18px #0009; }
 }
+
+/* Consulting opening: the full Ross courtyard photograph, uncropped at the
+   top so the sky in the frame is the photographer's own sky. */
+.scene-program .scene-cover {
+  background: #1d5fa8;
+}
+.scene-program .ross-photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.scene-program .scene-cover .ross-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  animation: none;
+  filter: none;
+}
+.scene-program .scene-cover:after {
+  opacity: 0;
+}
+.scene-program .scene-opening {
+  align-items: start;
+  padding-top: clamp(120px, 19svh, 220px);
+  background: linear-gradient(#0a2f5a4d, transparent 34%);
+}
+.eq-site .scene-program .scene-opening h1 {
+  align-items: start;
+  text-shadow: 0 1px 18px #0b2c5280;
+}
+@media (max-width: 767px) {
+  .scene-program .scene-opening {
+    padding-top: 104px;
+    background: linear-gradient(#0a2f5a4d, transparent 40%);
+  }
+  .eq-site .scene-program .scene-opening h1 {
+    height: auto;
+    gap: 14px;
+    align-items: center;
+  }
+}
