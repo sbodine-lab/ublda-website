@@ -1131,3 +1131,10 @@ body:has(.club-player[open]) {
 .eq-site .club-proof p { margin: 0; font: 400 clamp(17px, 1.4vw, 21px)/1.3 var(--serif); max-width: 26ch; }
 .club-proof small { font: 12px/1.2 ClubSans, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
 @media (max-width: 767px) { .club-proof { grid-template-columns: 1fr; } }
+
+/* Phones have no hover, so photos stay black and white there too. */
+@media (hover: none) {
+  .eq-site .club-track article[aria-hidden="false"] .portrait-frame img,
+  .eq-site .club-year .year-media img.on { filter: grayscale(1) contrast(1.06); }
+}
+.eq-site .club-team p a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }

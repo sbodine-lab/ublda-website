@@ -270,7 +270,7 @@ function Conversations() {
 // Dates and facts follow the club's own records (areas/events, areas/consulting).
 const yearImages = [
   ["/guests/parker.webp", "Andrew Parker"],
-  ["/guests/lloyd_wide.webp", "Lloyd Lewis with UBLDA members"],
+  ["/guests/lloyd_wide.webp", "UBLDA members after a fireside chat"],
   ["/consulting/arc-store-1400.webp", "An Arc Thrift store"],
   ["/guests/panel_group.webp", "Panelists and students after the December panel"],
   ["/guests/panel_room.webp", "Students at the December panel at Ross"],
@@ -555,8 +555,7 @@ export function ClubHome() {
               <p className="story-ask">Disability is a business question.</p>
               <p>
                 Who a company hires, who it serves and what it builds decide
-                whether one in six people are customers and colleagues or
-                left out. We study those decisions.
+                who gets to take part. We study those decisions.
               </p>
             </div>
           </div>
@@ -577,9 +576,9 @@ export function ClubHome() {
         <section id="capabilities" className="club-year">
           <div className="club-row">
             <h2>
-              What members
+              This year
               <br />
-              <em>did this year</em>
+              <em>at UBLDA</em>
             </h2>
             <Link to="/events">View events</Link>
           </div>
@@ -589,7 +588,9 @@ export function ClubHome() {
       <section className="club-team" id="team">
         <h2>Who should speak <em>at Ross next?</em></h2>
         <img loading="lazy" src="/guests/panel_room.webp" alt="Students at UBLDA’s December panel at Ross" />
-        <p>Tell the board who you’d invite.</p>
+        <p>
+          <a href="mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea">Tell the board who you’d invite.</a>
+        </p>
         <div className="club-board">
           <AnimatedMark />
           <Link to="/team">Meet the board</Link>
@@ -602,7 +603,7 @@ export function ClubHome() {
    across Disability Equality Index companies, not a cause. */
 const PROOF = [
   ["1.3B", "people live with a significant disability. That is one in six of us.", "World Health Organization, 2022"],
-  ["1.6×", "the revenue of their peers at companies that lead on disability inclusion.", "Accenture and Disability:IN, 2023"],
+  ["1.6×", "the revenue of peers, reported by companies that lead on disability inclusion.", "Accenture and Disability:IN, 2023"],
   ["2×", "the unemployment rate for Americans with a disability compared with those without.", "U.S. Bureau of Labor Statistics, 2025"],
 ];
 function FooterFilm() {
@@ -721,7 +722,7 @@ export function Footer() {
         UBLDA (Undergraduate Business Leaders for Diverse Abilities) is a
         student organization at the University of Michigan. Speaker views are
         their own. Film footage: National Archives (public domain), Pexels and
-        Pixabay licences; photos by UBLDA members.
+        Pixabay licences; photos by UBLDA members unless credited.
       </p>
     </footer>
   );

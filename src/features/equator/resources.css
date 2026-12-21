@@ -86,3 +86,12 @@
 .eq-site .res-group li a { grid-template-columns: minmax(0, 1fr) auto; padding: 16px 0; }
 .res-name { font: 400 20px/1.25 var(--serif); }
 .res-tools label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 2026-12-21: on phones the web address sits under the name and words stay whole. */
+.res-host { color: #0a3658c2; }
+.res-tools [role="status"], .res-anon { color: #0a3658d1; }
+@media (max-width: 767px) {
+  .eq-site .res-group li a { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .res-host { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .eq-site .res-name { word-break: normal; overflow-wrap: break-word; hyphens: manual; }
+}
