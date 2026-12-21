@@ -103,3 +103,5 @@
 .eq-site .res-needs button[aria-pressed="true"] { background: #0a3658; color: #faf9f6; border-color: #0a3658; }
 .eq-site .res-needs button:focus-visible { outline: 3px solid #216762; outline-offset: 3px; }
 .eq-site .res-group li a .res-summary { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: #0a3658d1; max-width: 60ch; order: 3; }
+.res-empty p { margin: 0 0 12px; }
+.res-tools input::placeholder { color: #0a36589e; }

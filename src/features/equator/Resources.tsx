@@ -1,7 +1,8 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeading } from "./Editions";
 import { resources } from "./resourceList";
+import { matcher, readParams, writeParams } from "./search";
 import { FEEDBACK_FORM } from "../../lib/forms";
 import "./resources.css";
 
@@ -22,18 +23,33 @@ const slug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 export function Resources() {
-  const [query, setQuery] = useState("");
-  const [need, setNeed] = useState("");
+  const [query, setQuery] = useState(() => readParams().get("q") ?? "");
+  const [need, setNeed] = useState(() => readParams().get("need") ?? "");
+  const input = useRef<HTMLInputElement>(null);
+  // The address bar carries the search, so a narrowed list can be shared.
+  useEffect(() => writeParams({ q: query.trim(), need }), [query, need]);
+  // Press / to jump to search.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      e.preventDefault();
+      input.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const searchId = useId();
   const categories = useMemo(
     () => [...new Set(resources.map((r) => r.category))],
     [],
   );
   const q = query.trim().toLowerCase();
+  const match = useMemo(() => matcher(query), [query]);
   const shown = resources.filter(
     (r) =>
       (!need || r.needs.includes(need)) &&
-      (!q || [r.name, r.summary, r.category].some((t) => t.toLowerCase().includes(q))),
+      (!match || match(`${r.name} ${r.summary} ${r.category} ${new URL(r.url).hostname}`)),
   );
   const narrowed = Boolean(q || need);
   return (
@@ -43,10 +59,11 @@ export function Resources() {
         <label htmlFor={searchId}>Search resources</label>
         <input
           id={searchId}
+          ref={input}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search"
+          placeholder="Search: extra time, crutches, ADHD"
           autoComplete="off"
         />
         <p role="status" aria-live="polite">
@@ -84,10 +101,19 @@ export function Resources() {
         );
       })}
       {narrowed && !shown.length && (
-        <p className="res-empty">
-          Nothing matches. Try a shorter word, or{" "}
-          <a href="https://studentaccessibility.umich.edu/ssd">contact Services for Students with Disabilities</a>.
-        </p>
+        <div className="res-empty" role="status">
+          <p>Nothing matches. Try one of these:</p>
+          <p className="res-needs">
+            {["extra time", "note-taking", "therapy", "parking", "scholarships"].map((t) => (
+              <button key={t} type="button" onClick={() => { setNeed(""); setQuery(t); }}>
+                {t}
+              </button>
+            ))}
+          </p>
+          <p>
+            Or <a href="https://studentaccessibility.umich.edu/ssd">ask Services for Students with Disabilities</a>.
+          </p>
+        </div>
       )}
       <Feedback />
     </div>
