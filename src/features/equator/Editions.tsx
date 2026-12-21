@@ -10,8 +10,8 @@ export function Scene({ program = false }: { program?: boolean }) {
     ? [
         [
           "Our program",
-          "UBLDA Consulting advises companies and nonprofits on access for employees and customers with disabilities.",
-          "Our student teams study the client’s operations, compare the costs and benefits of each option and recommend a course of action.",
+          "Access is an operating decision with a cost and a return.",
+          "UBLDA Consulting advises companies and nonprofits on employees and customers with disabilities. Our student teams study the client’s operations, measure each option and recommend a course of action.",
         ],
       ]
     : [
@@ -22,8 +22,9 @@ export function Scene({ program = false }: { program?: boolean }) {
         ],
         [
           "Our club",
-          "Who gets to shape the way we work?",
-          "A teammate might notice that the meeting format cuts them out of the conversation. A customer might find a barrier that a founder missed. We bring those experiences to our events, support one another and advocate for access on campus and at work.",
+          "What works for disabled people tends to work for everyone.",
+          "Curb cuts were built for wheelchair users. They now serve anyone with a stroller, a cart or a suitcase. Captions and audiobooks took the same path. We apply that logic to hiring, products and workplaces.",
+          "The curb-cut effect: Angela Glover Blackwell, Stanford Social Innovation Review, 2017",
         ],
         [
           "Michigan Ross",
@@ -76,19 +77,20 @@ export function Scene({ program = false }: { program?: boolean }) {
             <>
               <h1 className="eq-sr-only">About UBLDA</h1>
               <p>
-                We started UBLDA at Michigan Ross to give students a say in how
-                businesses hire, serve customers and design workplaces for
-                people with disabilities.
+                UBLDA is where Michigan students study disability as a matter
+                of strategy: who a company hires, who it serves and what it
+                builds.
               </p>
             </>
           )}
         </div>
-        {panels.map(([label, title, copy], i) => (
+        {panels.map(([label, title, copy, source], i) => (
           <article className="scene-panel" key={label}>
             <span className="folio">{label}</span>
             <div>
               <h2>{title}</h2>
               <p>{copy}</p>
+              {source && <small className="scene-source">{source}</small>}
               {!program && i === 0 && (
                 <div className="scene-numbers">
                   <span>
@@ -137,9 +139,9 @@ export function Roster({ program = false }: { program?: boolean }) {
           </>
         ) : (
           <>
-            Meet the people
+            Who runs
             <br />
-            behind UBLDA
+            UBLDA
           </>
         )}
       </PageHeading>
@@ -234,9 +236,8 @@ export function Membership() {
         </h1>
         <p>Undergraduate Business Leaders for Diverse Abilities</p>
         <p>
-          Every U-M student is welcome, with or without a disability. Come to an
-          event before you join, or sign up today to meet students, advocates
-          and employers.
+          Open to every U-M student, with or without a disability. Membership
+          is free.
         </p>
         <fieldset>
           <legend className="eq-sr-only">Ways to take part</legend>
@@ -256,7 +257,7 @@ export function Membership() {
                   <p>
                     {program
                       ? "Undergraduates from every major can apply separately to work with a company or nonprofit."
-                      : "Get event invitations and club news by email. No application or interview is required."}
+                      : "Event invitations and club news by email. No application."}
                   </p>
                   <div>
                     <img src="/logo-64.png" width="27" height="27" alt="" />
@@ -274,18 +275,6 @@ export function Membership() {
             </div>
           ))}
         </fieldset>
-        <details>
-          <summary>
-            Disability resources at U-M <Plus />
-          </summary>
-          <Link to="/resources">See the resource guide</Link>
-        </details>
-        <details>
-          <summary>
-            Before you join <Plus />
-          </summary>
-          <Link to="/events">Explore our events</Link>
-        </details>
       </div>
     </div>
   );
@@ -293,21 +282,21 @@ export function Membership() {
 const ways = [
   [
     "Speak with students",
-    "Walk students through a decision that changed how you hire people or serve customers with disabilities.",
+    "Walk students through a decision that changed how you hire or who you serve.",
     "ticket",
     "mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea",
     "Suggest a speaker",
   ],
   [
     "Support an event",
-    "Partner with us on a panel or workshop. Tell us about your organization and what you have in mind.",
+    "Co-host a panel or workshop at Michigan Ross.",
     "card",
     "mailto:sdeyoun@umich.edu?subject=UBLDA%20event%20partnership",
     "Discuss a partnership",
   ],
   [
     "Work with students",
-    "Bring a question your organization faces to a UBLDA Consulting team.",
+    "Bring a question to a UBLDA Consulting team.",
     "report",
     "/consulting/contact",
     "Propose a project",
@@ -322,9 +311,11 @@ export function Partnerships() {
           <span className="folio">UBLDA</span>
           <h2>Ways to get involved</h2>
           <p>
-            Bring a hiring challenge, a project or a lesson from your
-            organization to students at Michigan Ross.
+            Research in Harvard Business Review finds that employing people
+            with disabilities can be a source of competitive advantage. Show
+            our students how that works in your organization.
           </p>
+          <small className="scene-source">Alemany and Vermeulen, Harvard Business Review, 2023</small>
         </div>
         <div>
           {ways.map(([title, copy, , url, label]) => (

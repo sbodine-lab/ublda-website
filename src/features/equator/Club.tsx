@@ -331,7 +331,7 @@ function YearSteps() {
 const year: [string, string, string, string?, string?, string?][] = [
   ["Mar 11", "A founder on building a company", "Andrew Parker, a Ross BBA alum, told us how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
   ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores joined our second fireside chat to talk about the hundreds of people with disabilities his stores employ.", "events"],
-  ["October", "Seven analysts, one real client", "Our consulting team studied whether Arc University could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
+  ["October", "Seven analysts, one client", "Our consulting team studied whether Arc University could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Justice Richard Bernstein, Professor Aparna Joshi and Zach Damon talked about disability and careers after opening remarks from Professor Scott Page. Students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
   ["Jan 13", "Find us at Winterfest", "Membership is free and open to every U-M student, with or without a disability.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
@@ -552,10 +552,11 @@ export function ClubHome() {
           <div id="intro">
             <h2 className="sr-only">Why UBLDA?</h2>
             <div className="club-story-copy">
-              <p className="story-ask">Who gets to shape a business?</p>
+              <p className="story-ask">Disability is a business question.</p>
               <p>
-                Students with and without disabilities, learning from each
-                other and building companies that serve more people.
+                Who a company hires, who it serves and what it builds decide
+                whether one in six people are customers and colleagues or
+                left out. We study those decisions.
               </p>
             </div>
           </div>
@@ -563,13 +564,14 @@ export function ClubHome() {
       </div>
       <div className="club-book">
         <FilmReel onWatch={watchFilm} />
-        <section className="club-stat" aria-label="One in six">
-          <strong>1 in 6</strong>
-          <p>
-            people live with a significant disability. They are customers,
-            coworkers and founders.
-            <small>World Health Organization, 2022</small>
-          </p>
+        <section className="club-proof" aria-label="The evidence">
+          {PROOF.map(([figure, claim, source]) => (
+            <div key={figure}>
+              <strong>{figure}</strong>
+              <p>{claim}</p>
+              <small>{source}</small>
+            </div>
+          ))}
         </section>
         <Conversations />
         <section id="capabilities" className="club-year">
@@ -596,6 +598,13 @@ export function ClubHome() {
     </>
   );
 }
+/* Each figure is from the named source. Accenture reports an association
+   across Disability Equality Index companies, not a cause. */
+const PROOF = [
+  ["1.3B", "people live with a significant disability. That is one in six of us.", "World Health Organization, 2022"],
+  ["1.6×", "the revenue of their peers at companies that lead on disability inclusion.", "Accenture and Disability:IN, 2023"],
+  ["2×", "the unemployment rate for Americans with a disability compared with those without.", "U.S. Bureau of Labor Statistics, 2025"],
+];
 function FooterFilm() {
   const paused = useMotionPaused();
   const film = useRef<HTMLVideoElement>(null);
