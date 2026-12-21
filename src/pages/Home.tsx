@@ -349,7 +349,7 @@ export default function Home() {
             </Reveal>
             <Reveal delay={0.15}>
               <p className="cta__sub">
-                Membership is free and open to all U-M students. Sign up for
+                Membership is open to all U-M students. Sign up for
                 event updates and opportunities to get involved.
               </p>
             </Reveal>

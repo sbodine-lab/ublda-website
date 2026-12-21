@@ -83,7 +83,7 @@ export default function Links() {
         <p className="links__section-label">Join UBLDA</p>
         <div className="links__form-section">
           <p className="links__form-success-desc">
-            Membership is free and open to all U-M students. Sign up for event updates and ways to get involved.
+            Membership is open to all U-M students. Sign up for event updates and ways to get involved.
           </p>
           <a href={MEMBERSHIP_FORM_URL} target="_blank" rel="noopener noreferrer" className="links__btn links__btn--primary">
             Join UBLDA

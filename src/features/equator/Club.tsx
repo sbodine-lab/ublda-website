@@ -333,7 +333,7 @@ const year: [string, string, string, string?, string?, string?][] = [
   ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores joined our second fireside chat to talk about the hundreds of people with disabilities his stores employ.", "events"],
   ["October", "Seven analysts, one client", "Our consulting team studied whether Arc University could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Justice Richard Bernstein, Professor Aparna Joshi and Zach Damon talked about disability and careers after opening remarks from Professor Scott Page. Students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
-  ["Jan 13", "Find us at Winterfest", "Membership is free and open to every U-M student, with or without a disability.", "what-we-stand-for", "/join", "Join UBLDA"],
+  ["Jan 13", "Find us at Winterfest", "Membership is open to every U-M student, with or without a disability.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
 function HeroFilm() {
   const paused = useMotionPaused();
@@ -665,7 +665,7 @@ export function Footer() {
       )}
       <div className="club-invite">
         <h2>Join UBLDA</h2>
-        <p>Free, and open to every U-M student, with or without a disability.</p>
+        <p>Open to every U-M student, with or without a disability.</p>
         {pathname === "/join" ? (
           <a href={MEMBERSHIP_FORM_URL} className="club-btn">
             Open membership form

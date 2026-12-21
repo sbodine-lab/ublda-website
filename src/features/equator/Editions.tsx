@@ -236,8 +236,7 @@ export function Membership() {
         </h1>
         <p>Undergraduate Business Leaders for Diverse Abilities</p>
         <p>
-          Open to every U-M student, with or without a disability. Membership
-          is free.
+          Open to every U-M student, with or without a disability.
         </p>
         <fieldset>
           <legend className="eq-sr-only">Ways to take part</legend>
