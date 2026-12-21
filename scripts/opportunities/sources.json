@@ -1,0 +1,19 @@
+[
+  { "name": "Lime Connect opportunities", "url": "https://limeconnect.com/opportunities/", "look_for": "fellowships, scholarships, receptions and partner internships" },
+  { "name": "AAPD programs", "url": "https://www.aapd.com/programs/", "look_for": "internships, scholarships and awards" },
+  { "name": "Disability:IN students", "url": "https://disabilityin.org/what-we-do/nextgen-leaders-initiatives/", "look_for": "NextGen programs and conference student rates" },
+  { "name": "National Organization on Disability events", "url": "https://nod.org/events/", "look_for": "virtual career fairs" },
+  { "name": "Disability Belongs", "url": "https://www.disabilitybelongs.org/", "look_for": "leadership program and Entertainment Lab cycles" },
+  { "name": "The Neurodiversity Alliance", "url": "https://thendalliance.org/", "look_for": "internships and scholarship" },
+  { "name": "BroadFutures", "url": "https://broadfutures.org/", "look_for": "paid internship cohorts and employer deadlines" },
+  { "name": "Specialisterne USA roles", "url": "https://us.specialisterne.com/", "look_for": "Goldman Sachs and other neurodiversity hiring cohorts" },
+  { "name": "U-M Student Accessibility and Accommodation Services", "url": "https://studentaccessibility.umich.edu/", "look_for": "scholarship rounds", "needs_browser": false },
+  { "name": "MDisability education", "url": "https://medschool.umich.edu/departments/family-medicine/programs/mdisability/education", "look_for": "summer internship dates", "needs_browser": true },
+  { "name": "Zell Lurie Institute", "url": "https://zli.umich.edu/", "look_for": "Michigan Business Challenge and Dare to Dream dates", "needs_browser": true },
+  { "name": "National Federation of the Blind scholarships", "url": "https://nfb.org/programs-services/scholarships-and-awards/scholarship-program", "look_for": "award amounts and deadline", "needs_browser": true },
+  { "name": "American Foundation for the Blind", "url": "https://www.afb.org/", "look_for": "AFB Scholars and Digital Accessibility Bootcamp" },
+  { "name": "Synergies Work", "url": "https://synergieswork.org/", "look_for": "accelerator cohorts and EDDIE Awards" },
+  { "name": "Remarkable", "url": "https://www.remarkable.org/", "look_for": "Launcher and accelerator applications" },
+  { "name": "2Gether-International", "url": "https://2gether-international.org/", "look_for": "accelerator cohorts for disabled founders" },
+  { "name": "U.S. Department of Labor WRP", "url": "https://www.dol.gov/agencies/odep/wrp/students", "look_for": "registration window" }
+]

@@ -1,0 +1,1410 @@
+[
+  {
+    "id": "aapd-summer-internship-program",
+    "name": "AAPD Summer Internship Program",
+    "category": "Internships and programs",
+    "hook": "Paid summer in Washington, DC",
+    "summary": "Paid DC internships in Congress, federal agencies, nonprofits and companies, with housing.",
+    "when": "Opens fall 2027",
+    "url": "https://www.aapd.com/summer-internship-program/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/aapd.png",
+    "logoDark": false,
+    "featured": 1
+  },
+  {
+    "id": "aapd-fall-internship-program",
+    "name": "AAPD Fall Internship Program",
+    "category": "Internships and programs",
+    "hook": "Remote internship, real placement",
+    "summary": "Paid part-time virtual internship with mentoring, August to December 2027.",
+    "when": "Apply by Feb 4",
+    "url": "https://www.aapd.com/fall-internship-program/",
+    "checked": "2026-12-20",
+    "deadline": "2027-02-04",
+    "logo": "/opportunities/logos/aapd.png",
+    "logoDark": false
+  },
+  {
+    "id": "lime-connect-fellowship-program",
+    "name": "Lime Connect Fellowship Program",
+    "category": "Internships and programs",
+    "hook": "Leadership symposium in New York",
+    "summary": "Flagship program for sophomores with disabilities, connecting Fellows to corporate partners.",
+    "when": "Deadline usually February",
+    "url": "https://limeconnect.com/opportunities/leadership-programs/fellowship-program/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/lime-connect.svg",
+    "logoDark": false,
+    "featured": 3
+  },
+  {
+    "id": "disability-in-nextgen-leaders",
+    "name": "Disability:IN NextGen Leaders",
+    "category": "Internships and programs",
+    "hook": "Mentor from a Fortune 500",
+    "summary": "Free six-month virtual mentoring program with mentors from Disability:IN partner companies.",
+    "when": "Opens each fall",
+    "url": "https://disabilityin.org/learning-and-development/nextgen",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/disability-in.png",
+    "logoDark": false
+  },
+  {
+    "id": "entry-point-aaas",
+    "name": "Entry Point! (AAAS)",
+    "category": "Internships and programs",
+    "hook": "Paid STEM internships nationwide",
+    "summary": "Places students with disabilities in 10-week paid STEM internships.",
+    "when": "Apply by Feb 12",
+    "url": "https://www.aaas.org/programs/entry-point",
+    "checked": "2026-12-20",
+    "deadline": "2027-02-12",
+    "logo": "/opportunities/logos/aaas.svg",
+    "logoDark": false
+  },
+  {
+    "id": "workforce-recruitment-program-wrp",
+    "name": "Workforce Recruitment Program (WRP)",
+    "category": "Internships and programs",
+    "hook": "Fast track to federal jobs",
+    "summary": "Federal talent database that agencies use to hire students with disabilities.",
+    "when": "Opens August 2027",
+    "url": "https://www.dol.gov/agencies/odep/wrp/students",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/us-dol.png",
+    "logoDark": false
+  },
+  {
+    "id": "fehribach-center-internship-program",
+    "name": "Fehribach Center Internship Program",
+    "category": "Internships and programs",
+    "hook": "Paid Midwest summer internship",
+    "summary": "Paid eight-week internships for Midwest college students with physical disabilities.",
+    "when": "Apply by Jan 31",
+    "url": "https://www.eskenazihealth.edu/programs/Fehribach-Center",
+    "checked": "2026-12-20",
+    "deadline": "2027-01-31",
+    "logo": "/opportunities/logos/eskenazi-health.svg",
+    "logoDark": false
+  },
+  {
+    "id": "coelho-law-fellowship",
+    "name": "Coelho Law Fellowship",
+    "category": "Internships and programs",
+    "hook": "Law school prep, $1,000 stipend",
+    "summary": "Summer program preparing students with disabilities for law and policy careers.",
+    "when": "Apply by Feb 28",
+    "url": "https://academics.lmu.edu/coelho-center/lawfellowsprogram/",
+    "checked": "2026-12-20",
+    "deadline": "2027-02-28",
+    "logo": "/opportunities/logos/lmu.svg",
+    "logoDark": false
+  },
+  {
+    "id": "microsoft-neurodiversity-hiring-program",
+    "name": "Microsoft Neurodiversity Hiring Program",
+    "category": "Internships and programs",
+    "hook": "Interview your way at Microsoft",
+    "summary": "Extended, accommodated hiring process for neurodivergent candidates at Microsoft.",
+    "when": "",
+    "url": "https://careers.microsoft.com/v2/global/en/neurodiversity.html",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/microsoft.svg",
+    "logoDark": false
+  },
+  {
+    "id": "jpmorganchase-autism-at-work",
+    "name": "JPMorganChase Autism at Work",
+    "category": "Internships and programs",
+    "hook": "40+ roles in nine countries",
+    "summary": "Recruiting and support program for autistic employees across JPMorganChase.",
+    "when": "",
+    "url": "https://www.jpmorganchase.com/newsroom/stories/autism-at-work",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/jpmorganchase.svg",
+    "logoDark": false
+  },
+  {
+    "id": "sap-autism-at-work",
+    "name": "SAP Autism at Work",
+    "category": "Internships and programs",
+    "hook": "Global program since 2013",
+    "summary": "SAP neuroinclusion program for autistic talent operating in 16 countries.",
+    "when": "",
+    "url": "https://jobs.sap.com/content/Autism-at-Work/?locale=en_US",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/sap.svg",
+    "logoDark": false
+  },
+  {
+    "id": "mentra",
+    "name": "Mentra",
+    "category": "Internships and programs",
+    "hook": "Jobs matched to how you think",
+    "summary": "Employment network matching neurodivergent job seekers with neuroinclusive employers.",
+    "when": "",
+    "url": "https://www.mentra.com/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/mentra.png",
+    "logoDark": true
+  },
+  {
+    "id": "paul-g-hearne-emerging-leader-award-aapd",
+    "name": "Paul G. Hearne Emerging Leader Award (AAPD)",
+    "category": "Scholarships and awards",
+    "hook": "$25,000 for your project",
+    "summary": "Funds emerging disabled leaders to run a year-long community project.",
+    "when": "Opens fall 2027",
+    "url": "https://www.aapd.com/paul-g-hearne-emerging-leader-award/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/aapd.png",
+    "logoDark": false
+  },
+  {
+    "id": "johnson-johnson-access-ability-lime-scholarship",
+    "name": "Johnson & Johnson Access-Ability Lime Scholarship",
+    "category": "Scholarships and awards",
+    "hook": "Scholarship plus J&J connection",
+    "summary": "Scholarship for students with disabilities pursuing health care or STEM degrees.",
+    "when": "Next cycle TBA",
+    "url": "https://limeconnect.com/awards/jnjaccessabilitylimescholarship/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/johnson-johnson.svg",
+    "logoDark": false
+  },
+  {
+    "id": "in-the-limelight-video-contest-lime-connect",
+    "name": "In the Limelight Video Contest (Lime Connect)",
+    "category": "Scholarships and awards",
+    "hook": "$10,000 for your story",
+    "summary": "Annual video contest with cash prizes for students and professionals with disabilities.",
+    "when": "Runs every year",
+    "url": "https://limeconnect.com/awards/in-the-limelight-video-contest/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/lime-connect.svg",
+    "logoDark": false
+  },
+  {
+    "id": "tom-wilson-leadership-in-disability-award",
+    "name": "Tom Wilson Leadership in Disability Award",
+    "category": "Scholarships and awards",
+    "hook": "Dinner with Lime's global board",
+    "summary": "Recognizes a young professional with a disability; includes board-member mentorship.",
+    "when": "Opens 2027",
+    "url": "https://limeconnect.com/awards/the-tom-wilson-leadership-in-disability-award/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/lime-connect.svg",
+    "logoDark": false
+  },
+  {
+    "id": "disability-in-global-conference-expo",
+    "name": "Disability:IN Global Conference & Expo",
+    "category": "Internships and programs",
+    "hook": "Largest disability business conference",
+    "summary": "Annual conference on disability inclusion for corporate leaders, with an expo.",
+    "when": "Jul 19–22 · Denver",
+    "url": "https://www.disabilityin.org/conference",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/disability-in.png",
+    "logoDark": false,
+    "featured": 7
+  },
+  {
+    "id": "csun-assistive-technology-conference",
+    "name": "CSUN Assistive Technology Conference",
+    "category": "Conferences and events",
+    "hook": "Where accessibility tech debuts",
+    "summary": "Major annual conference on assistive technology and digital accessibility.",
+    "when": "Mar 8–12 · Anaheim",
+    "url": "https://www.csun.edu/cod/conference",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/csun.svg",
+    "logoDark": false
+  },
+  {
+    "id": "open-source-assistive-technology-hackathon",
+    "name": "Open Source Assistive Technology Hackathon",
+    "category": "Build something",
+    "hook": "Build AT with GitHub",
+    "summary": "Free weekend hackathon on open source assistive technology, held before CSUN.",
+    "when": "Mar 6–7 · Anaheim",
+    "url": "https://create.uw.edu/events/hackfests/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/uw-create.png",
+    "logoDark": false
+  },
+  {
+    "id": "zero-project-conference",
+    "name": "Zero Project Conference",
+    "category": "Conferences and events",
+    "hook": "Global innovators at the UN",
+    "summary": "International conference on disability innovation held at the UN in Vienna.",
+    "when": "Feb 10–12 · Vienna",
+    "url": "https://zeroproject.org/conferences/zero-project-conference-2027",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/zero-project.svg",
+    "logoDark": false
+  },
+  {
+    "id": "m-enabling-summit",
+    "name": "M-Enabling Summit",
+    "category": "Conferences and events",
+    "hook": "Accessibility meets tech policy",
+    "summary": "Annual summit on accessible technology for industry, government and advocates.",
+    "when": "Sep 26–29 · Baltimore",
+    "url": "https://g3ict.org/what-we-do/m-enabling-summit",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/g3ict.png",
+    "logoDark": false
+  },
+  {
+    "id": "sight-tech-global",
+    "name": "Sight Tech Global",
+    "category": "Conferences and events",
+    "hook": "Free, fully virtual, AI-focused",
+    "summary": "Virtual conference on AI and accessibility for people with vision loss.",
+    "when": "December · Online",
+    "url": "https://sighttechglobal.com/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/sight-tech-global.png",
+    "logoDark": true
+  },
+  {
+    "id": "abilities-expo-chicago",
+    "name": "Abilities Expo Chicago",
+    "category": "Conferences and events",
+    "hook": "Sled hockey to new tech",
+    "summary": "Free expo of disability products, adaptive sports and community events.",
+    "when": "Jun 11–13 · Schaumburg",
+    "url": "https://www.abilities.com/chicago",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/abilities-expo.svg",
+    "logoDark": true
+  },
+  {
+    "id": "reelabilities-film-festival-new-york",
+    "name": "ReelAbilities Film Festival: New York",
+    "category": "Conferences and events",
+    "hook": "Disability on the big screen",
+    "summary": "Film festival and industry summit centered on disability in entertainment.",
+    "when": "Apr 8–14 · New York",
+    "url": "https://reelabilities.org/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/reelabilities.png",
+    "logoDark": false
+  },
+  {
+    "id": "global-accessibility-awareness-day-gaad",
+    "name": "Global Accessibility Awareness Day (GAAD)",
+    "category": "Conferences and events",
+    "hook": "One day, global impact",
+    "summary": "Annual day highlighting digital access for people with disabilities.",
+    "when": "May 20",
+    "url": "https://accessibility.day/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/gaad.svg",
+    "logoDark": false
+  },
+  {
+    "id": "disability-mentoring-day-aapd",
+    "name": "Disability Mentoring Day (AAPD)",
+    "category": "Conferences and events",
+    "hook": "Shadow a pro for a day",
+    "summary": "National career mentoring and job shadowing day for students with disabilities.",
+    "when": "October",
+    "url": "https://www.aapd.com/disability-mentoring-day/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/aapd.png",
+    "logoDark": false
+  },
+  {
+    "id": "la28-games-time-volunteer-program",
+    "name": "LA28 Games-Time Volunteer Program",
+    "category": "Internships and programs",
+    "hook": "Work the Paralympic Games",
+    "summary": "Volunteer at the LA28 Olympic or Paralympic Games.",
+    "when": "Apply now · LA 2028",
+    "url": "https://volunteer.la28.org/en",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/la28.png",
+    "logoDark": false
+  },
+  {
+    "id": "disability-in-dobe-certification",
+    "name": "Disability:IN DOBE Certification",
+    "category": "Build something",
+    "hook": "Get certified, win contracts",
+    "summary": "Certifies businesses at least 51% owned by people with disabilities.",
+    "when": "Rolling",
+    "url": "https://disabilityin.org/what-we-do/supplier-diversity/get-certified/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/disability-in.png",
+    "logoDark": false
+  },
+  {
+    "id": "2gether-international-accelerators",
+    "name": "2Gether-International Accelerators",
+    "category": "Internships and programs",
+    "hook": "Pitch to investors",
+    "summary": "Startup accelerator programs and pitch competition for founders with disabilities.",
+    "when": "Several cohorts a year",
+    "url": "https://www.2gether-international.org/programs-us",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/2gether-international.png",
+    "logoDark": false
+  },
+  {
+    "id": "disability-as-a-source-of-competitive-advantage-hbr",
+    "name": "Disability as a Source of Competitive Advantage (HBR)",
+    "category": "The business case",
+    "hook": "The business case, in HBR",
+    "summary": "Harvard Business Review article on business advantages of employing disabled people.",
+    "when": "",
+    "url": "https://hbr.org/2023/07/disability-as-a-source-of-competitive-advantage",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/hbr.svg",
+    "logoDark": false
+  },
+  {
+    "id": "the-global-economics-of-disability-report-return-on-disability",
+    "name": "The Global Economics of Disability Report (Return on Disability)",
+    "category": "The business case",
+    "hook": "The disability market, by numbers",
+    "summary": "Annual report sizing the global disability market and its spending power.",
+    "when": "",
+    "url": "https://www.rod-group.com/research-insights/annual-report-2024/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/return-on-disability.svg",
+    "logoDark": true
+  },
+  {
+    "id": "u-m-disability-equity-office-ndeam-events",
+    "name": "U-M Disability Equity Office NDEAM Events",
+    "category": "Here at Michigan",
+    "hook": "Campus events every October",
+    "summary": "U-M event series for National Disability Employment Awareness Month.",
+    "when": "Every October",
+    "url": "https://disability.umich.edu/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true
+  },
+  {
+    "id": "u-m-council-for-disability-concerns",
+    "name": "U-M Council for Disability Concerns",
+    "category": "Here at Michigan",
+    "hook": "Open to every Wolverine",
+    "summary": "Campus council connecting people, programs and resources on disability at U-M.",
+    "when": "",
+    "url": "https://cfdc.umich.edu/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true
+  },
+  {
+    "id": "u-m-accessibility-case-competition",
+    "name": "U-M Accessibility Case Competition",
+    "category": "Build something",
+    "hook": "$1,000 for inclusive design",
+    "summary": "Team case competition on accessibility, hosted by DEAC and Barger Leadership Institute.",
+    "when": "Dates TBA",
+    "url": "https://www.csg.umich.edu/events/accessibility-case-competition",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true
+  },
+  {
+    "id": "nod-virtual-career-fair",
+    "name": "NOD Virtual Career Fair",
+    "org": "National Organization on Disability",
+    "category": "Conferences and events",
+    "hook": "Recruiters, free, from your laptop",
+    "summary": "A free three hour virtual career fair where students with disabilities talk directly with company recruiters.",
+    "writeup": "NOD runs this fair on the Jobs Connected platform for students and recent graduates in all majors. Students do not pay to participate and each employer booth has two recruiters. About 150 attendees are expected, so conversations are easier to get than at a large fair.",
+    "who": "Undergraduate and graduate students, soon-to-be graduates and recent graduates in all majors",
+    "get": "Free for students; direct access to employer recruiters",
+    "when": "Mar 24, 2027, 12 to 3 PM EST, virtual",
+    "url": "https://nod.org/event/virtual-career-fair-march-24-2027/",
+    "checked": "2026-12-20",
+    "deadline": "2027-03-24",
+    "applyUrl": "https://app.jobsconnected.com/27111781-8e8e-46f6-a4ae-d88f050ca454/public",
+    "links": [
+      {
+        "label": "All NOD events",
+        "url": "https://nod.org/events/"
+      }
+    ]
+  },
+  {
+    "id": "disability-policy-seminar-2027",
+    "name": "Disability Policy Seminar 2027",
+    "org": "Disability Policy Seminar",
+    "category": "Conferences and events",
+    "hook": "Lobby Congress in Washington, DC",
+    "summary": "Two days of disability policy sessions in Washington, DC, ending with meetings on Capitol Hill.",
+    "writeup": "The seminar covers current federal disability policy, then sends attendees to meet their members of Congress on Advocacy Day, March 16. Students pay a reduced rate. It is a direct way to meet the people who work in disability policy and advocacy.",
+    "who": "Open registration; reduced rate for students and self-advocates",
+    "get": "Student rate $350 (standard $495), covering sessions, materials and advertised meals",
+    "when": "Mar 15 to 16, 2027, Washington, DC",
+    "url": "https://disabilitypolicyseminar.org/",
+    "checked": "2026-12-20",
+    "deadline": "2027-03-15",
+    "applyUrl": "https://disabilitypolicyseminar.org/registration-information/",
+    "links": [
+      {
+        "label": "Registration",
+        "url": "https://disabilitypolicyseminar.org/registration-information/"
+      }
+    ],
+    "logo": "/opportunities/logos/dps.png",
+    "logoDark": false
+  },
+  {
+    "id": "axe-con-2027",
+    "name": "axe-con 2027",
+    "org": "Deque Systems",
+    "category": "Conferences and events",
+    "hook": "Free digital accessibility conference",
+    "summary": "A free two day virtual conference on digital accessibility for developers, designers and business users.",
+    "writeup": "axe-con is a live virtual accessibility conference open to all experience levels. Attendance is free and registered attendees also get a library of past session recordings. It is a low cost way to learn what accessibility teams at companies actually work on.",
+    "who": "Open to anyone; all experience levels",
+    "get": "Free attendance plus access to past session recordings",
+    "when": "Feb 23 to 24, 2027, virtual",
+    "url": "https://www.deque.com/axe-con/",
+    "checked": "2026-12-20",
+    "deadline": "2027-02-23",
+    "applyUrl": "https://www.deque.com/axe-con/register/",
+    "links": [
+      {
+        "label": "Register",
+        "url": "https://www.deque.com/axe-con/register/"
+      }
+    ],
+    "logo": "/opportunities/logos/axe-con.svg",
+    "logoDark": false
+  },
+  {
+    "id": "disability-tech-business-accelerator",
+    "name": "Disability-Tech Business Accelerator",
+    "org": "Synergies Work",
+    "category": "Build something",
+    "hook": "Free accelerator with seed grants",
+    "summary": "A free three month online accelerator for founders building technology for people with disabilities.",
+    "writeup": "Selected founders get a full scholarship, a weekly curriculum, one-on-one coaching and mentors, ending in a public online Pitch Day. Startups that complete the program receive seed grants that are not loans or equity. Cohorts are 10 to 15 founders and the next one starts in January 2027.",
+    "who": "Founders with an early idea or early-stage tech product; needs technical skills on the team",
+    "get": "Full scholarship, mentorship and a seed grant on completion (amount not announced)",
+    "when": "Rolling; next cohort January 2027",
+    "url": "https://synergieswork.org/disability-tech-business-accelerator/",
+    "checked": "2026-12-20",
+    "applyUrl": "https://synergieswork.typeform.com/dtba-apply",
+    "links": [
+      {
+        "label": "All business training",
+        "url": "https://synergieswork.org/business-training/"
+      },
+      {
+        "label": "Igniting Ideas accelerator",
+        "url": "https://synergieswork.org/igniting-ideas/"
+      }
+    ],
+    "logo": "/opportunities/logos/synergies-work.png",
+    "logoDark": false
+  },
+  {
+    "id": "remarkable-launcher-2027",
+    "name": "Remarkable Launcher 2027",
+    "org": "Remarkable",
+    "category": "Build something",
+    "hook": "Free disability tech pre-accelerator",
+    "summary": "A free 12 week online pre-accelerator for early-stage disability tech founders.",
+    "writeup": "Launcher is a part-time online program of about 10 hours a week with weekly live sessions, coaching and customer conversations. The 2027 cohort focuses on tech for shared places like streets, buildings, transport and venues. Lived experience of disability is welcome but not required.",
+    "who": "Early-stage disability tech founders, from idea to in market with fewer than 100 users; any country",
+    "get": "Free program; possible Toyota immersion for selected startups",
+    "when": "Apply by Jan 31, 2027",
+    "url": "https://remarkable.org/launcher",
+    "checked": "2026-12-20",
+    "deadline": "2027-01-31",
+    "applyUrl": "https://forms.remarkable.org/launcher-2027-application",
+    "links": [
+      {
+        "label": "Remarkable Accelerator",
+        "url": "https://remarkable.org/accelerator"
+      }
+    ],
+    "logo": "/opportunities/logos/remarkable.png",
+    "logoDark": false,
+    "featured": 6
+  },
+  {
+    "id": "mdisability-summer-internship-program",
+    "name": "MDisability Summer Internship Program",
+    "org": "U-M Medical School Department of Family Medicine",
+    "category": "Here at Michigan",
+    "hook": "$4,000 disability health internship",
+    "summary": "A nine week paid summer internship in disability health research, education and community work at Michigan Medicine.",
+    "writeup": "Interns complete a mentored project, shadow clinicians and join a group project on a disability health need. The program is hybrid with an emphasis on in-person learning and pays a $4,000 stipend. Applicants with disabilities are strongly encouraged to apply.",
+    "who": "Undergraduates with junior or higher standing and a 3.0 GPA, post-baccalaureate or early graduate students and gap year applicants",
+    "get": "$4,000 stipend; extra support for disability-related accommodations",
+    "when": "Apply by Feb 1, 2027",
+    "url": "https://medschool.umich.edu/departments/family-medicine/programs/mdisability/education/summer-internship-program",
+    "checked": "2026-12-20",
+    "deadline": "2027-02-01",
+    "links": [
+      {
+        "label": "MDisability education",
+        "url": "https://medschool.umich.edu/departments/family-medicine/programs/mdisability/education"
+      },
+      {
+        "label": "Center for Disability Health and Wellness",
+        "url": "https://medresearch.umich.edu/labs-departments/centers/cdhw"
+      }
+    ],
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true,
+    "featured": 2
+  },
+  {
+    "id": "neilsen-scholarship-program",
+    "name": "Neilsen Scholarship Program",
+    "org": "U-M Student Accessibility and Accommodation Services",
+    "category": "Here at Michigan",
+    "hook": "Full tuition plus $16,000 a year",
+    "summary": "Full tuition and living support for U-M students with spinal cord injuries, funded by the Craig H. Neilsen Foundation.",
+    "writeup": "The scholarship covers 100% of tuition and fees for Michigan residents and 125% of in-state tuition for other students. Scholars also receive $16,000 a year for housing and basic needs and up to $15,000 a year for personal care attendant support on request.",
+    "who": "Undergraduate or master's students at U-M Ann Arbor, Dearborn or Flint with a qualifying spinal cord injury or disease",
+    "get": "Tuition and fees, $16,000 a year living support and up to $15,000 a year for PCA support",
+    "when": "Apply by Feb 26, 2027",
+    "url": "https://studentaccessibility.umich.edu/scholarships",
+    "checked": "2026-12-20",
+    "deadline": "2027-02-26",
+    "applyUrl": "https://umich.qualtrics.com/jfe/form/SV_6gqLykvPy6LSnCC",
+    "links": [
+      {
+        "label": "All SAAS scholarships",
+        "url": "https://studentaccessibility.umich.edu/scholarships"
+      }
+    ],
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true,
+    "featured": 5
+  },
+  {
+    "id": "saas-disability-scholarships",
+    "name": "SAAS Disability Scholarships",
+    "org": "U-M Student Accessibility and Accommodation Services",
+    "category": "Here at Michigan",
+    "hook": "U-M scholarships for disabled students",
+    "summary": "A set of U-M scholarships and funds for disabled students, with the winter round opening in early January 2027.",
+    "writeup": "SAAS runs more than a dozen named scholarships, including the Burt Black Scholarship with two $2,000 awards and several awards of at least $1,000. Winter scholarships open in early January 2027. Separate disability funding requests for equipment and adaptive sports are accepted most of the year.",
+    "who": "U-M students connected with SAAS who have a FAFSA on file, completed a welcome meeting and provided disability documentation",
+    "get": "Varies by award; several are $1,000 or more",
+    "when": "Winter round opens early Jan 2027",
+    "url": "https://studentaccessibility.umich.edu/scholarships",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "Mobility funding request",
+        "url": "https://umich.qualtrics.com/jfe/form/SV_0q5Co7W3vyuvqN8"
+      },
+      {
+        "label": "Adaptive sports funding request",
+        "url": "https://umich.qualtrics.com/jfe/form/SV_7Qe3HytNZWWhETs"
+      }
+    ],
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true
+  },
+  {
+    "id": "u-m-adaptive-sports-and-fitness",
+    "name": "U-M Adaptive Sports and Fitness",
+    "org": "University of Michigan Adaptive Sports and Fitness",
+    "category": "Here at Michigan",
+    "hook": "Play or compete in adaptive sports",
+    "summary": "U-M's adaptive sports program with five competitive teams plus recreational and drop-in programming.",
+    "writeup": "The program runs wheelchair basketball, wheelchair rugby, adaptive track and field, wheelchair tennis and para powerlifting for people with and without disabilities. Membership includes fitness programming, drop-in sessions and equipment access. Competitive team members also get coaching, travel and accommodations.",
+    "who": "People with and without disabilities; competitive teams are selected by coaches",
+    "get": "Coaching and equipment access; travel and accommodations for competitive team members",
+    "when": "Membership year runs Sept 1 to Aug 31",
+    "url": "https://www.umadaptivesports.com/",
+    "checked": "2026-12-20",
+    "applyUrl": "https://www.umadaptivesports.com/membership",
+    "links": [
+      {
+        "label": "Membership",
+        "url": "https://www.umadaptivesports.com/membership"
+      },
+      {
+        "label": "Recruitment",
+        "url": "https://www.umadaptivesports.com/recruitment"
+      },
+      {
+        "label": "SAAS program page",
+        "url": "https://studentaccessibility.umich.edu/asf"
+      }
+    ],
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true
+  },
+  {
+    "id": "lime-connect-discovery-a-first-year-experience",
+    "name": "Lime Connect Discovery: A First-Year Experience",
+    "org": "Lime Connect",
+    "category": "Internships and programs",
+    "hook": "First-year start with Lime",
+    "summary": "A first-year program that connects new college students with disabilities to Lime's community and career tools.",
+    "writeup": "Discovery is for students with disabilities in their first year of college. The 2026 to 2027 cohort gets virtual sessions on disclosure decisions, building a resume (February 9) and exploring majors and career pathways (March 11). It is an early way into the Lime network before the sophomore-year Fellowship.",
+    "who": "First-year undergraduates with visible or non-visible disabilities in the U.S. or Canada",
+    "get": "Community, career-skill sessions and connections through the Lime Network",
+    "when": "Sessions Feb 9 and Mar 11, 2027",
+    "url": "https://limeconnect.com/opportunities/leadership-programs/lime-connect-discovery-program-a-first-year-experience/",
+    "checked": "2026-12-20",
+    "deadline": "2027-02-09",
+    "applyUrl": "https://community.limeconnect.com/topics/19892/opportunities/523855",
+    "links": [
+      {
+        "label": "Building Your Resume session",
+        "url": "https://limeconnect.com/events/discovery-program-building-your-resume"
+      },
+      {
+        "label": "Exploring Majors session",
+        "url": "https://limeconnect.com/events/exploring-majors-career-pathways"
+      },
+      {
+        "label": "Leadership programs",
+        "url": "https://limeconnect.com/opportunities/leadership-programs/"
+      }
+    ],
+    "logo": "/opportunities/logos/lime-connect.svg",
+    "logoDark": false
+  },
+  {
+    "id": "broadfutures-dc-summer-2027-internship-program",
+    "name": "BroadFutures DC Summer 2027 Internship Program",
+    "org": "BroadFutures",
+    "category": "Internships and programs",
+    "hook": "Coached paid summer in DC",
+    "summary": "A nine-week Washington, DC program pairing a paid 20-hour-a-week internship with training and mentoring for neurodivergent young people.",
+    "writeup": "Interns work Monday through Thursday at an employer host site and train every Friday, after a week of professional training up front. Placements include nonprofits, policy, marketing and communications, office administration and IT. Interns earn at least DC minimum wage, and there is a participation fee with scholarships based on financial need.",
+    "who": "Neurodivergent young people ages 18 to 26 with a high school diploma or GED who are college-capable",
+    "get": "Stipend of at least DC minimum wage for 20 hours a week; housing not provided",
+    "when": "Apply by Mar 6, 2027",
+    "url": "https://broadfutures.org/dc-internships/",
+    "checked": "2026-12-20",
+    "deadline": "2027-03-06",
+    "applyUrl": "https://broadfutures.pinpointhq.com/en/postings/c839b66a-0745-4b61-9500-23637382deff",
+    "links": [
+      {
+        "label": "Monthly info session",
+        "url": "https://us06web.zoom.us/meeting/register/tZctdOqrpjooHtO1nppLWq0qKKfLUqgG6uyt"
+      },
+      {
+        "label": "Eligibility and housing",
+        "url": "https://broadfutures.org/resources"
+      }
+    ],
+    "logo": "/opportunities/logos/broadfutures.png",
+    "logoDark": true
+  },
+  {
+    "id": "broadfutures-national-internships",
+    "name": "BroadFutures National Internships",
+    "org": "BroadFutures",
+    "category": "Internships and programs",
+    "hook": "No-fee corporate summer internships",
+    "summary": "In-person summer 2027 internships at GE Vernova and General Dynamics Mission Systems for neurodivergent college students, with remote coaching.",
+    "writeup": "BroadFutures places neurodivergent college students with corporate employers and supports them remotely with training and coaching. Interns pay no fee and earn competitive pay set by the employer. Open now: GE Vernova in Washington, DC with its university recruiting team (apply by January 29) and General Dynamics Mission Systems engineering roles in several U.S. cities (rolling).",
+    "who": "Neurodivergent students ages 20 to 26 at four-year colleges or graduate school, or recent graduates; major must fit the role",
+    "get": "Competitive employer-set pay; no participation fee",
+    "when": "GE Vernova by Jan 29, 2027; GDMS rolling",
+    "url": "https://broadfutures.org/national-internships/",
+    "checked": "2026-12-20",
+    "deadline": "2027-01-29",
+    "applyUrl": "https://broadfutures.pinpointhq.com/",
+    "links": [
+      {
+        "label": "Apply: GE Vernova",
+        "url": "https://broadfutures.pinpointhq.com/en/postings/6583bfae-9b30-4d6f-860b-1dbcdf9ba307"
+      },
+      {
+        "label": "Apply: General Dynamics",
+        "url": "https://broadfutures.pinpointhq.com/en/postings/ec48ecf6-00bf-4e9a-b061-b3d93581b325"
+      },
+      {
+        "label": "Monthly info session",
+        "url": "https://us06web.zoom.us/meeting/register/tZctdOqrpjooHtO1nppLWq0qKKfLUqgG6uyt"
+      }
+    ],
+    "logo": "/opportunities/logos/broadfutures.png",
+    "logoDark": true
+  },
+  {
+    "id": "neurodiversity-alliance-paid-internships",
+    "name": "Neurodiversity Alliance Paid Internships",
+    "org": "The Neurodiversity Alliance",
+    "category": "Internships and programs",
+    "hook": "Paid part-time leadership internship",
+    "summary": "A part-time internship with a stipend for neurodivergent students and graduates ages 18 to 26.",
+    "writeup": "Interns give at least 18 hours a month to work such as marketing and social media, building resources for the online community or serving on the national advisory council. You get a stipend, professional development and an all-expense-paid trip to the in-person National Neurodiversity Leadership Summit. No formal diagnosis is required.",
+    "who": "Ages 18 to 26, neurodivergent or with a learning disability, living and authorized to work in the U.S.",
+    "get": "Stipend plus an all-expense-paid trip to the National Neurodiversity Leadership Summit",
+    "when": "Opens Feb 2027; final deadline Apr 2027",
+    "url": "https://thendalliance.org/paid-internships/",
+    "checked": "2026-12-20",
+    "logo": "/opportunities/logos/neurodiversity-alliance.png",
+    "logoDark": false
+  },
+  {
+    "id": "nfb-scholarship-program",
+    "name": "NFB Scholarship Program",
+    "org": "National Federation of the Blind",
+    "category": "Scholarships and awards",
+    "hook": "Thirty $10,000 merit scholarships",
+    "summary": "Thirty $10,000 merit scholarships for legally blind students, awarded at the NFB National Convention in July.",
+    "writeup": "The largest scholarship program of its kind for blind students in the US. Finalists are named in spring and attend the national convention in July with financial assistance, where individual awards are decided. Selection is based on academics, community service and leadership.",
+    "who": "Legally blind in both eyes, 18 by July 2, 2027, full-time at a US college in fall 2027",
+    "get": "$10,000 scholarship plus financial assistance to attend the national convention",
+    "when": "Apply by Mar 31",
+    "url": "https://nfb.org/programs-services/scholarships-and-awards/scholarship-program",
+    "checked": "2026-12-20",
+    "deadline": "2027-03-31",
+    "applyUrl": "https://scholarships.nfb.org/",
+    "links": [
+      {
+        "label": "Eligibility and application",
+        "url": "https://scholarships.nfb.org/"
+      },
+      {
+        "label": "State affiliates",
+        "url": "https://nfb.org/about-us/state-affiliates"
+      }
+    ],
+    "featured": 8
+  },
+  {
+    "id": "acb-scholarship-program",
+    "name": "ACB Scholarship Program",
+    "org": "American Council of the Blind",
+    "category": "Scholarships and awards",
+    "hook": "$2,000 to $7,500 awards",
+    "summary": "Scholarships of $2,000 to $7,500 for legally blind students, with a trip to the ACB national convention.",
+    "writeup": "ACB awarded $112,300 to 21 students in 2026. Winners attend the ACB National Conference and Convention in July to meet peers and see new technology. Money can go toward tuition, fees, room and board or assistive technology.",
+    "who": "Legally blind students at a US college, 3.0 GPA for most awards, full-time or part-time while working 32 hours a week",
+    "get": "$2,000 to $7,500 plus attendance at the ACB national convention in July",
+    "when": "Apply by Feb 5",
+    "url": "https://www.acb.org/scholarships",
+    "checked": "2026-12-20",
+    "deadline": "2027-02-05",
+    "applyUrl": "https://members.acb.org/",
+    "links": [
+      {
+        "label": "Create ACB account",
+        "url": "https://members.acb.org/"
+      }
+    ],
+    "logo": "/opportunities/logos/acb.png",
+    "logoDark": false
+  },
+  {
+    "id": "the-neurodiversity-scholarship",
+    "name": "The Neurodiversity Scholarship",
+    "org": "The Neurodiversity Alliance",
+    "category": "Scholarships and awards",
+    "hook": "$2,500 for neurodivergent students",
+    "summary": "25 one-year scholarships for students with learning differences such as dyslexia, ADHD or autism.",
+    "writeup": "Full-time students at four-year colleges receive $2,500 and can reapply each year for up to four years. Applications are submitted through the Neurodiversity Alliance online community, which is free to join.",
+    "who": "Ages 18 to 26 in 2027-28, enrolled or planning to enroll at a not-for-profit US college; no international students on temporary visas",
+    "get": "$2,500 for full-time four-year students, $1,000 for part-time or community and technical college students",
+    "when": "Apply by Jan 15",
+    "url": "https://thendalliance.org/scholarships/",
+    "checked": "2026-12-20",
+    "deadline": "2027-01-15",
+    "applyUrl": "https://app.thendalliance.org",
+    "links": [
+      {
+        "label": "Register (free)",
+        "url": "https://thendalliance.org/register"
+      }
+    ],
+    "logo": "/opportunities/logos/neurodiversity-alliance-icon.png",
+    "logoDark": false
+  },
+  {
+    "id": "afb-digital-accessibility-bootcamp",
+    "name": "AFB Digital Accessibility Bootcamp",
+    "org": "American Foundation for the Blind",
+    "category": "Internships and programs",
+    "hook": "Remote accessibility training, $3,000",
+    "summary": "A remote 13-week summer program in accessible design and development with a $3,000 scholarship.",
+    "writeup": "Students learn accessibility and inclusive design, work with screen readers and other assistive technology and earn digital credentials. Participants get a $3,000 scholarship, an iPad to keep and mentorship from AFB digital inclusion specialists. Accessibility skills are in demand in tech hiring and few programs pay you to learn them.",
+    "who": "Full-time undergraduate or graduate students in computer science, UX design or a related field with a 3.0 GPA and U.S. work authorization",
+    "get": "$3,000 scholarship, iPad and Udemy Business access",
+    "when": "Summer 2027 closed; applications open each fall",
+    "url": "https://afb.org/internships/bootcamp",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "FAQ",
+        "url": "https://afb.org/internships/bootcamp/faq"
+      },
+      {
+        "label": "AFB Talent Lab",
+        "url": "https://afb.org/talentlab"
+      }
+    ]
+  },
+  {
+    "id": "teach-access-student-academy-2027",
+    "name": "Teach Access Student Academy 2027",
+    "org": "Teach Access",
+    "category": "Conferences and events",
+    "hook": "Free accessibility skills day",
+    "summary": "A free one-day virtual event on accessibility in technology and design with industry professionals.",
+    "writeup": "Teach Access is backed by technology companies and universities to get accessibility into what students learn. The Student Academy is one day of workshops, industry insights and career connections with professionals and people with lived experience of disability. It is free and open to all learners.",
+    "who": "All learners interested in technology and design",
+    "get": "Free",
+    "when": "Register by Jan 31; Feb 5, 2027, virtual",
+    "url": "https://teachaccess.org/student-programs/",
+    "checked": "2026-12-20",
+    "deadline": "2027-01-31",
+    "applyUrl": "https://www.surveymonkey.com/r/TAStudentAcademy27",
+    "links": [
+      {
+        "label": "2026 recordings",
+        "url": "https://youtube.com/playlist?list=PLSf5q28qBwHCfLZvhPD6AKx_rW_-4RwhL"
+      }
+    ]
+  },
+  {
+    "id": "schedule-a-hiring-authority",
+    "name": "Schedule A Hiring Authority",
+    "org": "U.S. Office of Personnel Management",
+    "category": "Internships and programs",
+    "hook": "Skip the federal hiring line",
+    "summary": "A federal hiring path that lets agencies hire people with certain disabilities without the usual competition.",
+    "writeup": "Schedule A lets a federal agency hire a qualified person with a severe physical, psychiatric or intellectual disability without the standard competitive process. You need a short letter documenting the disability from a doctor, a vocational rehabilitation specialist or a benefits agency. After two years of satisfactory service the job may convert to permanent status.",
+    "who": "People with severe physical, psychiatric or intellectual disabilities, with documentation",
+    "get": "Noncompetitive route into federal jobs; possible conversion to permanent status after two years",
+    "when": "Rolling",
+    "url": "https://www.opm.gov/policy-data-oversight/disability-employment/hiring/",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "Agency coordinators",
+        "url": "https://www.opm.gov/policy-data-oversight/disability-employment/selective-placement-program-coordinator-directory/"
+      }
+    ]
+  },
+  {
+    "id": "john-slatin-accessu-2027",
+    "name": "John Slatin AccessU 2027",
+    "org": "Knowbility",
+    "category": "Conferences and events",
+    "hook": "Hands-on accessibility training",
+    "summary": "A four day hands-on accessibility conference with eight learning tracks and a student discount.",
+    "writeup": "AccessU is a mostly in-person conference built around practical accessibility classes. May 11 is a full day of pre-conference workshops and the general conference runs May 12 to 14. Students can email proof of enrollment for a 10% discount code.",
+    "who": "Open registration; students get a 10% discount with proof of enrollment",
+    "get": "10% student discount; general conference ticket is $450 pre-sale through Jan 12, 2027",
+    "when": "May 11 to 14, 2027",
+    "url": "https://knowbility.org/programs/john-slatin-accessu-2027",
+    "checked": "2026-12-20",
+    "deadline": "2027-05-11",
+    "applyUrl": "https://register.knowbility.org/accessu/register",
+    "links": [
+      {
+        "label": "Register",
+        "url": "https://register.knowbility.org/accessu/register"
+      },
+      {
+        "label": "About AccessU",
+        "url": "https://knowbility.org/programs/accessu"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/knowbility.svg",
+    "logoDark": false
+  },
+  {
+    "id": "lime-connect-networking-and-recruitment-receptions",
+    "name": "Lime Connect Networking and Recruitment Receptions",
+    "org": "Lime Connect",
+    "category": "Conferences and events",
+    "hook": "Meet Lime's corporate partners",
+    "summary": "Virtual receptions where Lime Network members meet Lime Connect's corporate partners, with a practice session first.",
+    "writeup": "Lime Connect holds networking and recruitment receptions with its corporate partners. A practice reception on January 12, 2027 lets you test the Radancy platform, rehearse your pitch and get resume tips from coaches. You need a free Lime Network account to register.",
+    "who": "Lime Network members; joining is free",
+    "get": "",
+    "when": "Practice reception Jan 12, 2027; spring reception dates not posted",
+    "url": "https://limeconnect.com/opportunities/events-networking/",
+    "checked": "2026-12-20",
+    "deadline": "2027-01-12",
+    "applyUrl": "https://limeconnect.com/events/prepare-for-spring-networking-recruitment-receptions",
+    "links": [
+      {
+        "label": "Join the Lime Network",
+        "url": "https://limeconnect.com/join-us/"
+      },
+      {
+        "label": "Practice reception",
+        "url": "https://limeconnect.com/events/prepare-for-spring-networking-recruitment-receptions"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/lime-connect.svg",
+    "logoDark": false
+  },
+  {
+    "id": "stanford-neurodiversity-summit",
+    "name": "Stanford Neurodiversity Summit",
+    "org": "Stanford Neurodiversity Project",
+    "category": "Conferences and events",
+    "hook": "Neurodiversity at work, low cost",
+    "summary": "An annual three day hybrid summit on neurodiversity held at Stanford and online.",
+    "writeup": "The Stanford Neurodiversity Project runs this summit every year with in-person and virtual attendance. In 2026 a virtual ticket was $25 and a hybrid ticket was $125. The 2027 dates are not posted yet.",
+    "who": "Open registration",
+    "get": "2026 pricing: $25 virtual and $125 hybrid",
+    "when": "Usually September; 2027 dates not posted",
+    "url": "https://stanfordneurodiversityproject.stanford.edu/stanford-neurodiversity-summit-2026",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "Registration information",
+        "url": "https://stanfordneurodiversityproject.stanford.edu/stanford-neurodiversity-summit-2026/registration-information"
+      },
+      {
+        "label": "Summit archive",
+        "url": "https://med.stanford.edu/neurodiversity/SNS.html"
+      }
+    ],
+    "verify": true
+  },
+  {
+    "id": "eddie-awards",
+    "name": "EDDIE Awards",
+    "org": "Synergies Work",
+    "category": "Scholarships and awards",
+    "hook": "$10,000 for disabled entrepreneurs",
+    "summary": "National awards for entrepreneurs with disabilities, with a $10,000 top prize and a gala in Atlanta.",
+    "writeup": "The EDDIE Awards recognize entrepreneurs with disabilities in six categories including Techpreneur, Social Impact and Newcomer. Entrepreneur of the Year receives $10,000. Finalists and winners get round-trip travel and a hotel stay in Atlanta plus mentorship and network connections.",
+    "who": "Entrepreneurs with disabilities",
+    "get": "$10,000 for Entrepreneur of the Year; travel and hotel in Atlanta for finalists and winners",
+    "when": "Applications open each September; gala Apr 15, 2027",
+    "url": "https://synergieswork.org/eddie-awards/",
+    "checked": "2026-12-20",
+    "deadline": "2027-04-15",
+    "applyUrl": "https://synergieswork.org/eddie-awards-application/",
+    "links": [
+      {
+        "label": "Application",
+        "url": "https://synergieswork.org/eddie-awards-application/"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/synergies-work.png",
+    "logoDark": false
+  },
+  {
+    "id": "michigan-business-challenge",
+    "name": "Michigan Business Challenge",
+    "org": "Zell Lurie Institute, Michigan Ross",
+    "category": "Here at Michigan",
+    "hook": "Pitch for $200,000 in prizes",
+    "summary": "U-M's multi-round student pitch competition, with a Seigle Impact Track for mission-driven ventures.",
+    "writeup": "Teams pitch across four rounds for up to $200,000 in cash prizes and get feedback from business leaders. The Seigle Impact Track is for business plans that prioritize social or environmental impact, a natural fit for an accessibility venture. The 2026 competition drew 96 ventures.",
+    "who": "Teams with at least one current U-M Ann Arbor student in a major role; for-profit or nonprofit",
+    "get": "Up to $200,000 in total cash prizes; finalists in 2026 each received at least $5,000",
+    "when": "Starts each fall; finals in February",
+    "url": "https://zli.umich.edu/program/michigan-business-challenge/",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "2026 winners",
+        "url": "https://zli.umich.edu/meet-the-2026-michigan-business-challenge-winners/"
+      },
+      {
+        "label": "Dare to Dream grants",
+        "url": "https://zli.umich.edu/program/dare-to-dream-program/"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true
+  },
+  {
+    "id": "eugene-applebaum-dare-to-dream-grant",
+    "name": "Eugene Applebaum Dare to Dream Grant",
+    "org": "Zell Lurie Institute, Michigan Ross",
+    "category": "Here at Michigan",
+    "hook": "$1,500 to $5,000 startup grants",
+    "summary": "Grants for U-M students who complete workshops that test and build out a business idea.",
+    "writeup": "The Assessment Phase helps you test whether a business is feasible and pays $1,500 on successful completion. The Integration Phase covers a full business plan and investor pitch deck and pays $5,000. It is grant money, so a good first step before a pitch competition.",
+    "who": "U-M students with a business idea",
+    "get": "$1,500 for the Assessment Phase; $5,000 for the Integration Phase",
+    "when": "Dates not posted; see ZLI",
+    "url": "https://zli.umich.edu/program/dare-to-dream-program/",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "Michigan Business Challenge",
+        "url": "https://zli.umich.edu/program/michigan-business-challenge/"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true
+  },
+  {
+    "id": "optimize-social-innovation-challenge",
+    "name": "optiMize Social Innovation Challenge",
+    "org": "optiMize, University of Michigan",
+    "category": "Here at Michigan",
+    "hook": "Up to $10,000 for your project",
+    "summary": "A U-M program where student teams get mentorship and pitch for up to $10,000 for social impact projects.",
+    "writeup": "Teams join in September for workshops, mentorship and feedback, then pitch for funding in February. In recent years 30 to 40% of students who pitched received funding. Winners can join the funded eight week optiMize Summer Fellowship in May and June.",
+    "who": "Individuals or teams with at least one student at any U-M campus or a Michigan community college; all majors and levels",
+    "get": "Pitch for up to $10,000; funded Summer Fellowship for winners",
+    "when": "Usually due in September; pitches in February",
+    "url": "https://www.optimizemi.org/sic",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "optiMize home",
+        "url": "https://www.optimizemi.org/"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/block-m.svg",
+    "logoDark": true
+  },
+  {
+    "id": "goldman-sachs-neurodiversity-hiring-initiative",
+    "name": "Goldman Sachs Neurodiversity Hiring Initiative",
+    "org": "Goldman Sachs",
+    "category": "Internships and programs",
+    "hook": "Paid nine weeks at Goldman",
+    "summary": "A nine-week paid internship at Goldman Sachs for neurodivergent graduates, with a path to a full-time role.",
+    "writeup": "Goldman Sachs runs this internship with the nonprofit Specialisterne, which handles sourcing and a virtual assessment stage. Interns get coaching, mentorship and time with senior leaders across several divisions, and can convert to full-time if selected. A bachelor's degree is required, so it suits graduating seniors.",
+    "who": "People who identify as neurodivergent and hold a bachelor's degree; no work experience required",
+    "get": "Nine-week paid internship, coaching and mentorship, possible full-time conversion",
+    "when": "2027 applications run through Specialisterne",
+    "url": "https://www.goldmansachs.com/careers/programs-for-professionals/neurodiversity-hiring-initiative",
+    "checked": "2026-12-20",
+    "applyUrl": "https://specialisterne.applytojob.com/apply",
+    "links": [
+      {
+        "label": "Specialisterne talent community (USA)",
+        "url": "https://specialisterne.applytojob.com/apply/sTIwGTvfkT/Specialisterne-Talent-Community-USA"
+      },
+      {
+        "label": "Are you eligible?",
+        "url": "https://us.specialisterne.com/are-you-eligible/"
+      }
+    ],
+    "verify": true,
+    "featured": 4
+  },
+  {
+    "id": "wells-fargo-neurodiversity-program",
+    "name": "Wells Fargo Neurodiversity Program",
+    "org": "Wells Fargo",
+    "category": "Internships and programs",
+    "hook": "Bank internships that convert",
+    "summary": "Wells Fargo's skills-based hiring track for neurodivergent candidates, including summer internships run with its Early Careers team.",
+    "writeup": "Launched in 2020, the program hires neurodivergent candidates into every business division using an adapted selection process. Wells Fargo reports 388 hires and 32 summer interns through mid 2026, with 96 percent of interns receiving a full-time return offer. Joining the talent community is the way to hear about openings.",
+    "who": "Neurodivergent candidates, with a focus on early to mid career",
+    "get": "Summer internships and full-time roles; 96 percent of interns received return offers",
+    "when": "Rolling; join the talent community",
+    "url": "https://www.wellsfargojobs.com/en/inclusion/neurodiversity/",
+    "checked": "2026-12-20",
+    "applyUrl": "https://talent.wellsfargojobs.com/flows/inceco",
+    "links": [
+      {
+        "label": "Learn more about the program",
+        "url": "https://www.wellsfargojobs.com/en/inclusion/neurodiversity/learn-more-about-the-neurodiversity-program-at-wells-fargo/"
+      },
+      {
+        "label": "Undergraduate programs",
+        "url": "https://www.wellsfargojobs.com/en/early-careers/undergraduate-programs/"
+      },
+      {
+        "label": "Early Careers application process",
+        "url": "https://www.wellsfargojobs.com/en/early-careers/application-process/"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/wells-fargo.svg",
+    "logoDark": false
+  },
+  {
+    "id": "careers2b",
+    "name": "Careers2B",
+    "org": "Bender Consulting Services",
+    "category": "Internships and programs",
+    "hook": "Paid placement toward direct hire",
+    "summary": "A workforce program that places people with disabilities in paid work experience at sponsor companies.",
+    "writeup": "Bender recruits and screens candidates for a position a sponsor company has reserved, then mentors them through the placement. Sponsors can hire participants directly as early as six months in. Employers that have hired alumni include PNC, Highmark, Bayer, FedEx Ground and the Social Security Administration.",
+    "who": "People with disabilities, screened by Bender on education and skills",
+    "get": "Paid work experience with mentoring; possible direct hire by the sponsor",
+    "when": "Rolling",
+    "url": "https://benderconsult.com/careers/careers2b/",
+    "checked": "2026-12-20",
+    "applyUrl": "https://benderconsult.com/careers/register/",
+    "links": [
+      {
+        "label": "Browse jobs",
+        "url": "http://benderconsult.com/jobs/"
+      },
+      {
+        "label": "Bender careers",
+        "url": "https://benderconsult.com/careers/"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/careers2b.png",
+    "logoDark": false
+  },
+  {
+    "id": "oar-postsecondary-scholarships",
+    "name": "OAR Postsecondary Scholarships",
+    "org": "Organization for Autism Research",
+    "category": "Scholarships and awards",
+    "hook": "$3,000 for autistic undergraduates",
+    "summary": "$3,000 scholarships for autistic undergraduates, including the Schwallie Family Scholarship for four-year students.",
+    "writeup": "OAR gives roughly 40 to 60 scholarships of $3,000 each year across three funds: Schwallie Family, Lisa Higgins Hussman and the Synchrony Scholarship for Autistic Students of Color. You apply to one fund per year. Applications are open now for the 2027-28 school year.",
+    "who": "Undergraduates with an established autism diagnosis enrolled full-time at an accredited US institution for fall 2027 and spring 2028",
+    "get": "$3,000",
+    "when": "Open now, closes April 2027",
+    "url": "https://researchautism.org/self-advocates/postsecondary-scholarships/",
+    "checked": "2026-12-20",
+    "applyUrl": "https://researchautism.smapply.org/res/p/scholarship/",
+    "links": [
+      {
+        "label": "Application portal",
+        "url": "https://researchautism.smapply.org/res/p/scholarship/"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/oar.png",
+    "logoDark": false
+  },
+  {
+    "id": "ucb-family-epilepsy-scholarship-program",
+    "name": "UCB Family Epilepsy Scholarship Program",
+    "org": "UCB",
+    "category": "Scholarships and awards",
+    "hook": "Up to $10,000 for epilepsy community",
+    "summary": "Scholarships of up to $5,000 or $10,000 for people living with epilepsy, family members and caregivers.",
+    "writeup": "The 2026 program offered 30 scholarships of up to $5,000 and three of up to $10,000. Family members and caregivers can apply as well as students with epilepsy. The larger awards favor advocacy and service.",
+    "who": "People living with epilepsy, their family members and caregivers pursuing an associate, undergraduate or graduate degree in the US",
+    "get": "Up to $5,000; three awards of up to $10,000",
+    "when": "Usually March",
+    "url": "https://www.ucbepilepsyscholarship.com/",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "Program details",
+        "url": "https://www.ucbepilepsyscholarship.com/program-details"
+      }
+    ],
+    "verify": true
+  },
+  {
+    "id": "cochlear-americas-academic-scholarships",
+    "name": "Cochlear Americas Academic Scholarships",
+    "org": "Cochlear Americas",
+    "category": "Scholarships and awards",
+    "hook": "$8,000 over four years",
+    "summary": "$2,000 a year for up to four years for students with a Cochlear Nucleus, Baha or Osia implant.",
+    "writeup": "The Graeme Clark Scholarship is for Nucleus recipients and the Anders Tjellstrom Scholarship is for Baha and Osia recipients. Both pay $2,000 a year for up to four consecutive years. Current undergraduates and graduate students can apply.",
+    "who": "US or Canadian citizens with a Cochlear Nucleus, Baha or Osia device, enrolled at or accepted to an accredited college, 3.0 GPA",
+    "get": "$2,000 a year for up to four years",
+    "when": "Opens about Mar 31, closes Sep 30",
+    "url": "https://www.cochlear.com/US/Scholarship",
+    "checked": "2026-12-20",
+    "deadline": "2027-09-30",
+    "applyUrl": "https://app.smarterselect.com/programs/109132-Cochlear-Americas",
+    "verify": true
+  },
+  {
+    "id": "ruby-s-rainbow-scholarship",
+    "name": "Ruby's Rainbow Scholarship",
+    "org": "Ruby's Rainbow",
+    "category": "Scholarships and awards",
+    "hook": "Up to $10,000 toward tuition",
+    "summary": "$1,000 to $10,000 for students with Down syndrome in college, community college or vocational programs.",
+    "writeup": "Ruby's Rainbow funds post-secondary education for adults with Down syndrome. Applicants request an amount in one of two tiers, up to $10,000. Worth sharing with friends, siblings and inclusive higher education programs.",
+    "who": "Students with Down syndrome, 18 by August 1, enrolling or continuing in a US post-secondary program",
+    "get": "$1,000 to $10,000",
+    "when": "Opens Jan 1, due April 2027",
+    "url": "https://rubysrainbow.org/apply/",
+    "checked": "2026-12-20",
+    "applyUrl": "https://rubysrainbow.org/scholarship-application/rubys-rainbow/",
+    "verify": true
+  },
+  {
+    "id": "tony-coelho-media-scholarship",
+    "name": "Tony Coelho Media Scholarship",
+    "org": "American Association of People with Disabilities (AAPD)",
+    "category": "Scholarships and awards",
+    "hook": "$5,625 for media students",
+    "summary": "Eight $5,625 scholarships for students with disabilities heading into media, communications or entertainment.",
+    "writeup": "AAPD awards eight scholarships each year to students with disabilities pursuing careers in media, communications or entertainment. Each recipient gets $5,625. The 2026 cycle is closed and AAPD says details for 2027 are coming.",
+    "who": "High school seniors, undergraduates and graduate students with disabilities pursuing media, communications or entertainment",
+    "get": "$5,625 each; eight awards",
+    "when": "2027 dates not posted; usually May",
+    "url": "https://www.aapd.com/nbcuniversal-tony-coelho-media-scholarship/",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "2026 scholars",
+        "url": "https://www.aapd.com/2026-tony-coelho-scholarship-recipients/"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/aapd.png",
+    "logoDark": false
+  },
+  {
+    "id": "disability-belongs-leadership-program",
+    "name": "Disability Belongs Leadership Program",
+    "org": "Disability Belongs",
+    "category": "Internships and programs",
+    "hook": "Remote fellowship at $20 an hour",
+    "summary": "A fully virtual, paid fellowship at a national disability nonprofit for students and early-career people.",
+    "writeup": "Fellows work about 15 hours a week inside Disability Belongs, formerly RespectAbility, and are paid $20 an hour. It is fully virtual, so it fits around a class schedule. It is open to people with and without disabilities and a degree is not required.",
+    "who": "U.S. residents 18 or older with work authorization, including current students and recent graduates, with or without disabilities",
+    "get": "$20 per hour for 15 hours per week",
+    "when": "Fall 2026 cohort closed; next cohort not posted",
+    "url": "https://disabilitybelongs.org/fellowship",
+    "checked": "2026-12-20",
+    "verify": true,
+    "logo": "/opportunities/logos/disability-belongs.png",
+    "logoDark": false
+  },
+  {
+    "id": "disability-belongs-entertainment-lab",
+    "name": "Disability Belongs Entertainment Lab",
+    "org": "Disability Belongs",
+    "category": "Internships and programs",
+    "hook": "Free route into film and TV",
+    "summary": "A free May to September lab connecting disabled creatives with studio, network and production company experts.",
+    "writeup": "The Lab is for people with a personal connection to disability who want behind-the-scenes careers in television, film or streaming. Weekly sessions bring in experts from major studios and networks, and fellows get feedback on a script or short film. There is no education requirement and no cost.",
+    "who": "People with a personal connection to disability pursuing writing, directing, producing, animation or other production roles; no education requirement",
+    "get": "Free; weekly sessions with industry experts, project feedback and alumni network",
+    "when": "Applications open Jan 4; Lab runs May to September 2027",
+    "url": "https://disabilitybelongs.org/Lab",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "2026 fellows",
+        "url": "https://www.disabilitybelongs.org/lab-2026/"
+      },
+      {
+        "label": "2025 fellows",
+        "url": "https://disabilitybelongs.org/lab/2025-fellows"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/disability-belongs.png",
+    "logoDark": false
+  },
+  {
+    "id": "easterseals-disability-film-challenge",
+    "name": "Easterseals Disability Film Challenge",
+    "org": "Easterseals Southern California",
+    "category": "Build something",
+    "hook": "Make a film in a week",
+    "summary": "A weeklong short film contest whose winners get cash grants and meetings with studio executives.",
+    "writeup": "Teams write, shoot and edit a one to five minute film during the contest week. In 2026 each winner received a $2,000 cash grant, a Dell computer, festival screenings and mentor meetings with executives at Netflix, Sony, Universal, NBCU and CBS. Teams are strongly encouraged to include a person with a disability in a lead creative role.",
+    "who": "Volunteer teams; strongly encouraged to include a person with a disability as writer, director, producer or actor",
+    "get": "2026 winners: $2,000 cash grant, Dell computer, festival screenings and industry mentor meetings",
+    "when": "Registration opens Jan 23; contest March 30 to April 4, 2027",
+    "url": "https://disabilityfilmchallenge.com/",
+    "checked": "2026-12-20",
+    "deadline": "2027-03-30",
+    "applyUrl": "https://disabilityfilmchallenge.com/challenge/register/",
+    "links": [
+      {
+        "label": "Rules",
+        "url": "https://disabilityfilmchallenge.com/challenge/the-rules/"
+      },
+      {
+        "label": "Awards and prizes",
+        "url": "https://disabilityfilmchallenge.com/challenge/awards-prizes/"
+      },
+      {
+        "label": "FAQ",
+        "url": "https://disabilityfilmchallenge.com/faq"
+      }
+    ],
+    "verify": true,
+    "logo": "/opportunities/logos/easterseals-film-challenge.png",
+    "logoDark": false
+  },
+  {
+    "id": "afb-scholars-program",
+    "name": "AFB Scholars Program",
+    "org": "American Foundation for the Blind",
+    "category": "Scholarships and awards",
+    "hook": "$20,000 renewable scholarship",
+    "summary": "Renewable scholarships of $20,000 for undergraduates, with mentorship from AFB leaders.",
+    "writeup": "AFB awards $8,000 to community college students, $20,000 to undergraduates and $28,000 to graduate students, renewable each year. Scholars are paired with AFB mentors and attend one approved conference a year. There are four pathways for 2027-2028: STEM, Communication Arts and Storytelling, Healthcare and Possibilities.",
+    "who": "Legally blind students enrolled or accepted full time with a 3.0 GPA",
+    "get": "$20,000 per year for undergraduates, renewable; mentorship and one conference",
+    "when": "Apply by Jan 19",
+    "url": "https://afb.org/scholarships",
+    "checked": "2026-12-20",
+    "deadline": "2027-01-19",
+    "links": [
+      {
+        "label": "STEM pathway",
+        "url": "https://afb.org/get-involved/afb-scholars-program/stem-scholarship-application"
+      },
+      {
+        "label": "Healthcare pathway",
+        "url": "https://afb.org/get-involved/afb-scholars-program/healthcare-scholarship-application"
+      },
+      {
+        "label": "Communication Arts pathway",
+        "url": "https://afb.org/get-involved/afb-scholars-program/communication-arts-storytelling-scholarship-application"
+      }
+    ],
+    "verify": true
+  },
+  {
+    "id": "vanderbilt-frist-center-autism-summer-internship",
+    "name": "Vanderbilt Frist Center Autism Summer Internship",
+    "org": "Frist Center for Autism and Innovation, Vanderbilt University",
+    "category": "Internships and programs",
+    "hook": "Paid STEM research with housing",
+    "summary": "A paid 10-week STEM research internship in Nashville for neurodivergent undergraduates from any college.",
+    "writeup": "Interns complete a STEM project with a Vanderbilt faculty mentor. In 2026 the program ran 10 weeks in person, paid interns and added a housing stipend. It is open to undergraduates at any college and self-identification is accepted.",
+    "who": "Current undergraduates who identify as neurodiverse, 18 or older, U.S. citizens or permanent residents",
+    "get": "Paid, plus a housing stipend; amounts not stated",
+    "when": "2027 dates not posted; usually mid February",
+    "url": "https://www.vanderbilt.edu/autismandinnovation/autism-summer-internship",
+    "checked": "2026-12-20",
+    "links": [
+      {
+        "label": "FAQ",
+        "url": "https://www.vanderbilt.edu/autismandinnovation/asi-faqs/"
+      }
+    ],
+    "verify": true
+  },
+  {
+    "id": "autism-campus-inclusion-leadership-academy",
+    "name": "Autism Campus Inclusion Leadership Academy",
+    "org": "Autistic Self Advocacy Network (ASAN)",
+    "category": "Internships and programs",
+    "hook": "Free advocacy training for autistic students",
+    "summary": "A free, virtual weeklong leadership program for autistic college students run by ASAN.",
+    "writeup": "Participants learn how to build student groups, understand disability policy and talk with people in power. ASAN then supports alumni as they pursue advocacy goals on their own campuses. A formal diagnosis is not required.",
+    "who": "Autistic college students with at least one year left before graduating; no formal diagnosis required",
+    "get": "Free",
+    "when": "Applications open Jan 2027; held each summer",
+    "url": "https://autisticadvocacy.org/aci/",
+    "checked": "2026-12-20",
+    "verify": true
+  }
+]
