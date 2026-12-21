@@ -1108,3 +1108,5 @@
     align-items: center;
   }
 }
+
+.eq-site .scene-source { display: block; margin-top: 14px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .65; }

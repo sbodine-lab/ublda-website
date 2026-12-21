@@ -1123,3 +1123,11 @@ body:has(.club-player[open]) {
   .eq-site .club-track .portrait-frame img, .eq-site .year-media img, .eq-site .club-team > img { transition: none; }
 }
 .club-stat { justify-content: start; }
+
+/* Evidence row: three sourced figures in place of the single stat. */
+.club-proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 64px); padding: clamp(64px, 8vw, 120px) var(--club-gutter, 24px) clamp(24px, 4vw, 56px); max-width: 1280px; margin: 0 auto; color: #0a3658; }
+.club-proof div { border-top: 1px solid #0a365833; padding-top: 20px; display: grid; gap: 12px; align-content: start; }
+.club-proof strong { font: 400 clamp(52px, 6vw, 96px)/.95 var(--serif); letter-spacing: -.03em; }
+.eq-site .club-proof p { margin: 0; font: 400 clamp(17px, 1.4vw, 21px)/1.3 var(--serif); max-width: 26ch; }
+.club-proof small { font: 12px/1.2 ClubSans, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+@media (max-width: 767px) { .club-proof { grid-template-columns: 1fr; } }

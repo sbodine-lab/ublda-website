@@ -116,10 +116,9 @@ function Feedback() {
       <h2 id={`${id}-h`} className="sr-only">Share feedback</h2>
       <form onSubmit={submit}>
         <p className="res-anon">
-          We want UBLDA to be a welcoming and valuable community for everyone, and
-          your feedback helps us get there. Responses are anonymous, so please share openly.
+          Tell the board what to fix or do next. Responses are anonymous.
         </p>
-        <label htmlFor={`${id}-m`}>Where can we improve, and what would you like UBLDA to do next?</label>
+        <label htmlFor={`${id}-m`}>Your feedback</label>
         <textarea id={`${id}-m`} name="message" rows={6} required maxLength={4000} />
         <button type="submit" disabled={state === "sending"}>
           {state === "sending" ? "Sending" : "Send anonymously"}

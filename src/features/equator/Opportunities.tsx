@@ -31,6 +31,12 @@ function paragraphs(text: string) {
   return out;
 }
 
+/** Cards carry the first clause of the date line; the write-up has all of it. */
+function brief(when: string) {
+  const first = when.split(/[.;]\s| · /)[0];
+  return first.replace(/, (?!\d{4}\b).*$/, "");
+}
+
 function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
   const base = chip ? "opps-chip" : "opps-tile";
   return (
@@ -38,7 +44,7 @@ function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
       {o.logo ? (
         <img src={o.logo} alt="" loading="lazy" decoding="async" />
       ) : (
-        <span className={o.mark ? "opps-tile-text is-mark" : "opps-tile-text"}>{o.mark ?? o.org ?? o.name}</span>
+        <span className="opps-tile-text is-mark">{o.mark ?? o.org ?? o.name}</span>
       )}
     </span>
   );
@@ -69,7 +75,7 @@ export function Opportunities() {
 
   return (
     <div className="opps">
-      <h1 className="opps-title">Change your life. Change the lives of others.</h1>
+      <h1 className="opps-title">Paid work, funding and networks.</h1>
       {browsing && (
         <Shelf title="Featured" big>
           {featuredIds.map((id, i) => {
@@ -77,11 +83,11 @@ export function Opportunities() {
             return o ? (
               <li key={id}>
                 <button type="button" className={`opps-feature tone-${i % 3}`} onClick={() => show(o)}>
-                  <Mark o={o} chip />
+                  {o.logo ? <Mark o={o} chip /> : <span className="opps-feature-org">{o.mark ?? o.org}</span>}
                   <span className="opps-feature-text">
                     {o.hook && <span className="opps-hook">{o.hook}</span>}
                     <span className="opps-feature-name">{o.name}</span>
-                    <span className="opps-feature-when">{whenLabel(o)}</span>
+                    <span className="opps-feature-when">{brief(whenLabel(o))}</span>
                   </span>
                 </button>
               </li>
@@ -93,12 +99,12 @@ export function Opportunities() {
         <section className="opps-soon" aria-labelledby="opps-soon-h">
           <h2 id="opps-soon-h">Closing soon</h2>
           <ol>
-            {soon.map((o) => (
+            {soon.slice(0, 8).map((o) => (
               <li key={o.id}>
                 <button type="button" onClick={() => show(o)}>
                   <time dateTime={o.deadline}>{shortDate(o.deadline!)}</time>
                   <span className="opps-soon-name">{o.name}</span>
-                  <span className="opps-soon-get">{o.get || o.hook}</span>
+                  <span className="opps-soon-get">{o.hook || o.get}</span>
                   <ArrowUpRight aria-hidden="true" />
                 </button>
               </li>
@@ -135,7 +141,7 @@ export function Opportunities() {
                   <Mark o={o} />
                   <span className="opps-name">{o.name}</span>
                   {(o.get || o.hook) && <span className="opps-get">{o.hook || o.get}</span>}
-                  {o.when && <span className="opps-when">{whenLabel(o)}</span>}
+                  {o.when && <span className="opps-when">{brief(whenLabel(o))}</span>}
                 </button>
               </li>
             ))}
