@@ -7,22 +7,35 @@ import "./resources.css";
 
 // A plain, searchable guide to University of Michigan disability and
 // accessibility resources. Each entry was checked against the office's own page.
+// What a student is trying to do, as a shortcut past the office names.
+const needs: [string, string][] = [
+  ["start", "I’m new to this"],
+  ["urgent", "I need help now"],
+  ["injury", "Injury or sudden illness"],
+  ["barrier", "Something is blocking me"],
+  ["money", "Money"],
+  ["career", "Jobs and internships"],
+  ["exams", "Exams"],
+];
+
 const slug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 export function Resources() {
   const [query, setQuery] = useState("");
+  const [need, setNeed] = useState("");
   const searchId = useId();
   const categories = useMemo(
     () => [...new Set(resources.map((r) => r.category))],
     [],
   );
   const q = query.trim().toLowerCase();
-  const shown = q
-    ? resources.filter((r) =>
-        [r.name, r.summary, r.category].some((t) => t.toLowerCase().includes(q)),
-      )
-    : resources;
+  const shown = resources.filter(
+    (r) =>
+      (!need || r.needs.includes(need)) &&
+      (!q || [r.name, r.summary, r.category].some((t) => t.toLowerCase().includes(q))),
+  );
+  const narrowed = Boolean(q || need);
   return (
     <div className="resources">
       <PageHeading>Disability resources at U-M</PageHeading>
@@ -37,19 +50,15 @@ export function Resources() {
           autoComplete="off"
         />
         <p role="status" aria-live="polite">
-          {q ? `${shown.length} of ${resources.length} resources` : ""}
+          {narrowed ? `${shown.length} of ${resources.length} resources` : ""}
         </p>
-        {!q && (
-          <nav aria-label="Resource categories">
-            <ul>
-              {categories.map((c) => (
-                <li key={c}>
-                  <a href={`#${slug(c)}`}>{c}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <div className="res-needs" role="group" aria-label="What do you need?">
+          {needs.map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={need === id} onClick={() => setNeed(need === id ? "" : id)}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       {categories.map((c) => {
         const list = shown.filter((r) => r.category === c);
@@ -65,6 +74,7 @@ export function Resources() {
                       {r.name}
                       <ArrowUpRight aria-hidden="true" />
                     </span>
+                    {narrowed && <span className="res-summary">{r.summary}</span>}
                     <span className="res-host">{new URL(r.url).hostname.replace(/^www\./, "")}</span>
                   </a>
                 </li>
@@ -73,10 +83,10 @@ export function Resources() {
           </section>
         );
       })}
-      {q && !shown.length && (
+      {narrowed && !shown.length && (
         <p className="res-empty">
-          Nothing matches “{query}”. Try a shorter word, or{" "}
-          <a href="https://ssd.umich.edu/">contact Services for Students with Disabilities</a>.
+          Nothing matches. Try a shorter word, or{" "}
+          <a href="https://studentaccessibility.umich.edu/ssd">contact Services for Students with Disabilities</a>.
         </p>
       )}
       <Feedback />
