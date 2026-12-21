@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test tests/**/*.test.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "opportunities:check": "node scripts/opportunities/check.mjs"
   },
   "dependencies": {
     "@paper-design/shaders": "0.0.80",
