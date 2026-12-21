@@ -18,6 +18,8 @@ export type Opportunity = {
   url: string;
   applyUrl?: string;
   links?: { label: string; url: string }[];
+  note?: string;
+  mark?: string;
   logo?: string;
   logoDark?: boolean;
   verify?: boolean;

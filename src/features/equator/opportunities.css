@@ -171,3 +171,7 @@
 .eq-site .opps .opps-chip img { height: 26px !important; width: auto !important; max-width: 150px; }
 .eq-site .opps .opps-sheet .opps-chip { height: 52px; padding: 11px 16px; }
 .eq-site .opps .opps-sheet .opps-chip img { height: 30px !important; }
+
+/* Text marks stand in where we have no logo we may use. */
+.eq-site .opps-tile-text.is-mark { font: 400 clamp(18px, 1.6vw, 22px)/1.12 var(--serif); letter-spacing: -.01em; color: #0a3658; }
+.eq-site .opps-writeup + .opps-writeup { margin-top: 12px; }

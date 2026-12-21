@@ -22,6 +22,15 @@ function whenLabel(o: Opportunity) {
   return o.when;
 }
 
+/** Long write-ups read better as short paragraphs of two sentences. */
+function paragraphs(text: string) {
+  const parts = text.match(/[^.!?]+[.!?]+(?=\s+[A-Z]|$)\s*/g) ?? [text];
+  if (parts.length < 4) return [text];
+  const out: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) out.push(parts.slice(i, i + 2).join("").trim());
+  return out;
+}
+
 function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
   const base = chip ? "opps-chip" : "opps-tile";
   return (
@@ -29,7 +38,7 @@ function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
       {o.logo ? (
         <img src={o.logo} alt="" loading="lazy" decoding="async" />
       ) : (
-        <span className="opps-tile-text">{o.org ?? o.name}</span>
+        <span className={o.mark ? "opps-tile-text is-mark" : "opps-tile-text"}>{o.mark ?? o.org ?? o.name}</span>
       )}
     </span>
   );
@@ -152,6 +161,7 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
         ["Who", o.who],
         ["What you get", o.get],
         ["When", whenLabel(o)],
+        ["Good to know", o.note],
       ].filter(([, v]) => v) as [string, string][])
     : [];
   return (
@@ -170,7 +180,9 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
           {o.logo && <Mark o={o} chip />}
           {o.org && <p className="opps-org">{o.org}</p>}
           <h2 id="opps-sheet-h">{o.name}</h2>
-          <p className="opps-writeup">{o.writeup || o.summary}</p>
+          {paragraphs(o.writeup || o.summary).map((t) => (
+            <p key={t} className="opps-writeup">{t}</p>
+          ))}
           {facts.length > 0 && (
             <dl>
               {facts.map(([k, v]) => (
