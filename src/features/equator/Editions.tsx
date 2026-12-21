@@ -38,16 +38,25 @@ export function Scene({ program = false }: { program?: boolean }) {
     >
       <div className="scene-screen">
         <div className="scene-cover">
-          <div className={program ? "ross-horizon" : undefined}>
-            <img
-              src={
-                program
-                  ? "/consulting/ross-courtyard.webp"
-                  : "/consulting/diag-1440.webp"
-              }
-              alt=""
-            />
-          </div>
+          {program ? (
+            <picture className="ross-photo">
+              <source
+                media="(max-width:767px)"
+                srcSet="/consulting/ross-court-mobile.webp"
+              />
+              <img
+                src="/consulting/ross-court-1600.webp"
+                srcSet="/consulting/ross-court-1600.webp 1600w, /consulting/ross-court-2880.webp 2880w"
+                sizes="100vw"
+                alt=""
+                fetchPriority="high"
+              />
+            </picture>
+          ) : (
+            <div>
+              <img src="/consulting/diag-1440.webp" alt="" />
+            </div>
+          )}
         </div>
         <div className="scene-opening">
           {program ? (

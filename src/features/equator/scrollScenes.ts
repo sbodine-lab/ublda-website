@@ -138,14 +138,8 @@ export function scrollScenes(root: HTMLElement) {
         .to({}, { duration: panels.length - 1 });
       if (scene.classList.contains("scene-program")) {
         timeline.to(
-          ".ross-horizon",
-          {
-            yPercent: 36,
-            scale: 1.17,
-            transformOrigin: "50% 0%",
-            ease: "power1.inOut",
-            duration: 1,
-          },
+          ".ross-photo img",
+          { scale: 1.08, transformOrigin: "50% 30%", ease: "none", duration: panels.length },
           0,
         );
       }
