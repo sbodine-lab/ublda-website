@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarPlus, Check, Link2, Search, X } from "lucide-react";
+import { matcher, readParams, writeParams } from "./search";
 import {
   categories,
   closingSoon,
@@ -49,16 +50,39 @@ function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
 }
 
 export function Opportunities() {
-  const [filter, setFilter] = useState("All");
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState(() => {
+    const c = readParams().get("in");
+    return c && categories.includes(c) ? c : "All";
+  });
+  const [query, setQuery] = useState(() => readParams().get("q") ?? "");
+  const [openOnly, setOpenOnly] = useState(() => readParams().get("open") === "1");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(
+    () => writeParams({ q: query.trim(), in: filter === "All" ? "" : filter, open: openOnly ? "1" : "" }),
+    [query, filter, openOnly],
+  );
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      e.preventDefault();
+      input.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [open, setOpen] = useState<Opportunity | null>(null);
   const [allSoon, setAllSoon] = useState(false);
   const soon = useMemo(() => closingSoon(), []);
   const q = query.trim().toLowerCase();
+  const match = useMemo(() => matcher(query), [query]);
   const matches = (o: Opportunity) =>
-    !q || [o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.category, o.note, o.tags].some((t) => t?.toLowerCase().includes(q));
+    (!openOnly || !notOpen(o)) &&
+    (!match ||
+      match([o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.category, o.note, o.tags].filter(Boolean).join(" ")));
+  const total = opportunities.filter((o) => matches(o) && (filter === "All" || o.category === filter)).length;
   const shown = categories.filter((c) => filter === "All" || filter === c);
-  const browsing = filter === "All" && !q;
+  const browsing = filter === "All" && !q && !openOnly;
 
   // Deep links: /opportunities#program-id opens that write-up.
   useEffect(() => {
@@ -132,12 +156,16 @@ export function Opportunities() {
           <span className="sr-only">Search opportunities</span>
           <input
             type="search"
+            ref={input}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search"
+            placeholder="Search: finance, remote, scholarship"
           />
         </label>
         <nav className="opps-bar" aria-label="Filter by category">
+          <button type="button" className="opps-open" aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}>
+            Open now
+          </button>
           {["All", ...categories].map((t) => (
             <button key={t} type="button" aria-pressed={filter === t} onClick={() => setFilter(t)}>
               {t}
@@ -148,7 +176,11 @@ export function Opportunities() {
       {shown.map((title) => {
         const items = opportunities
           .filter((o) => o.category === title && matches(o))
-          .sort((a, b) => Number(notOpen(a)) - Number(notOpen(b)));
+          .sort(
+            (a, b) =>
+              Number(notOpen(a)) - Number(notOpen(b)) ||
+              (openOnly ? (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999") : 0),
+          );
         return items.length ? (
           <Shelf key={title} title={title} count={items.length} wrap={!browsing}>
             {items.map((o) => (
@@ -164,11 +196,22 @@ export function Opportunities() {
           </Shelf>
         ) : null;
       })}
-      {!opportunities.some((o) => matches(o) && (filter === "All" || o.category === filter)) && (
-        <p className="opps-empty" role="status">
-          Nothing matches “{query}”{filter !== "All" ? ` in ${filter}` : ""}.
+      <p className="sr-only" role="status">
+        {browsing ? "" : `${total} opportunities`}
+      </p>
+      {total === 0 && (
+        <p className="opps-empty">
+          Nothing matches{q ? ` “${query}”` : ""}
+          {filter !== "All" ? ` in ${filter}` : ""}
+          {openOnly ? " that is open now" : ""}.{" "}
+          <button type="button" onClick={() => { setQuery(""); setFilter("All"); setOpenOnly(false); }}>
+            Clear filters
+          </button>
         </p>
       )}
+      <p className="opps-suggest">
+        <a href="mailto:snaber@umich.edu?subject=Opportunity%20for%20the%20UBLDA%20list">Suggest an opportunity</a>
+      </p>
       <Writeup o={open} onClose={() => show(null)} />
     </div>
   );
@@ -243,10 +286,52 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
             ))}
             </p>
           )}
-          {o.verify && <p className="opps-note">Confirm dates on the program page.</p>}
+          <p className="opps-util">
+            {o.deadline && (daysLeft(o) ?? -1) >= 0 && (
+              <a href={ics(o)} download={`${o.id}.ics`}>
+                <CalendarPlus aria-hidden="true" /> Add deadline to calendar
+              </a>
+            )}
+            <CopyLink id={o.id} />
+          </p>
+          <p className="opps-note">
+            {o.verify ? "Confirm dates on the program page. " : ""}
+            {o.checked ? `Checked ${shortDate(o.checked)}.` : ""}
+          </p>
         </article>
       )}
     </dialog>
+  );
+}
+
+/** A one-event calendar file for the application deadline. */
+function ics(o: Opportunity) {
+  const day = o.deadline!.replace(/-/g, "");
+  const next = new Date(Date.parse(o.deadline! + "T00:00:00Z") + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+  const esc = (t: string) => t.replace(/([,;\\])/g, "\\$1");
+  const body = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UBLDA//Opportunities//EN", "BEGIN:VEVENT",
+    `UID:${o.id}@ublda.org`, `DTSTAMP:${day}T000000Z`, `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`,
+    `SUMMARY:${esc(`Deadline: ${o.name}`)}`, `URL:${o.applyUrl ?? o.url}`,
+    `DESCRIPTION:${esc(`${o.applyUrl ?? o.url}`)}`,
+    "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", "DESCRIPTION:One week left", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR",
+  ].join("\r\n");
+  return "data:text/calendar;charset=utf-8," + encodeURIComponent(body);
+}
+
+function CopyLink({ id }: { id: string }) {
+  const [done, setDone] = useState(false);
+  useEffect(() => setDone(false), [id]);
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        navigator.clipboard?.writeText(`${location.origin}${location.pathname}#${id}`).then(() => setDone(true))
+      }
+    >
+      {done ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />} {done ? "Link copied" : "Copy link"}
+    </button>
   );
 }
 

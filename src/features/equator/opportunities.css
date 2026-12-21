@@ -205,3 +205,16 @@
 @media (max-width: 767px) { .eq-site .opps button.opps-feature { aspect-ratio: auto; min-height: 230px; } }
 .eq-site .opps-sheet .opps-more-links { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
 .eq-site .opps-sheet .opps-more-links a { color: #0a3658; text-decoration: underline; text-underline-offset: 3px; }
+
+/* 2026-12-21 tools */
+.eq-site .opps .opps-bar .opps-open { border-style: dashed; }
+.eq-site .opps .opps-bar .opps-open[aria-pressed="true"] { border-style: solid; background: #216762; border-color: #216762; color: #faf9f6; }
+.eq-site .opps .opps-empty button, .eq-site .opps-sheet .opps-util button { appearance: none; background: none; border: 0; padding: 0; color: #0a3658; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; width: auto; }
+.eq-site .opps-sheet .opps-util { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 20px 0 0; font-size: 14px; }
+.eq-site .opps-sheet .opps-util :is(a, button) { display: inline-flex; align-items: center; gap: 7px; color: #0a3658; text-decoration: none; min-height: 32px; }
+.eq-site .opps-sheet .opps-util :is(a, button):hover { text-decoration: underline; text-underline-offset: 3px; }
+.eq-site .opps-sheet .opps-util svg { width: 16px; height: 16px; }
+.eq-site .opps-sheet .opps-note { color: #0a3658c2; }
+.eq-site .opps .opps-suggest { margin: 8px 0 0; font-size: 15px; }
+.eq-site .opps .opps-suggest a { color: #0a3658; text-underline-offset: 4px; }
+.eq-site .opps .opps-sheet p.opps-note { color: #0a3658c7; opacity: 1; }
