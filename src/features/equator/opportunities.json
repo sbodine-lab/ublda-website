@@ -10,7 +10,26 @@
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/aapd.png",
     "logoDark": false,
-    "featured": 1
+    "featured": 1,
+    "org": "AAPD",
+    "writeup": "AAPD has run this program since 2002. It places disabled college students, graduate and law students and recent graduates in paid summer internships in the Washington, DC area with Congressional offices, federal agencies, nonprofits and companies. Interns work 32 hours a week for 10 weeks, Monday through Thursday, after a one-week orientation, then join Friday programming, networking events and one-on-one meetings with a mentor. AAPD covers travel to and from DC and provides accessible dorm-style housing at George Washington University, or a housing stipend for remote interns. The application asks for placement preferences, essays and a resume and AAPD makes the final placement match.",
+    "who": "Students and recent graduates (May 2022 or later) of U.S. schools who identify as having a disability. No documentation required.",
+    "get": "Stipend of at least $20 an hour for 2027, travel to DC, accessible housing at GWU or up to $2,000 a month for remote interns and a mentor.",
+    "links": [
+      {
+        "label": "FAQ",
+        "url": "https://docs.google.com/document/d/1MoFijp5_s_5tAllIn41aN50cFxaNOFzyZZ-zsxKq3zI/edit?usp=sharing"
+      },
+      {
+        "label": "Info session video",
+        "url": "https://youtu.be/SQxHClLw4mA"
+      },
+      {
+        "label": "Bobby Silverstein Fellowship",
+        "url": "https://www.aapd.com/bobby-silverstein-fellowship/"
+      }
+    ],
+    "note": "Applications for summer 2027 are closed. The summer 2028 application opens in fall 2027, and some placements require U.S. citizenship."
   },
   {
     "id": "aapd-fall-internship-program",
@@ -18,12 +37,32 @@
     "category": "Internships and programs",
     "hook": "Remote internship, real placement",
     "summary": "Paid part-time virtual internship with mentoring, August to December 2027.",
-    "when": "Apply by Feb 4",
+    "when": "Apply by Feb 4, 2027",
     "url": "https://www.aapd.com/fall-internship-program/",
     "checked": "2026-12-20",
     "deadline": "2027-02-04",
     "logo": "/opportunities/logos/aapd.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "AAPD",
+    "writeup": "AAPD's Fall Internship Program is a fully virtual, part-time internship for disabled students and recent graduates. Interns work remotely about 15 hours a week for 14 weeks at a placement such as a Congressional office, federal agency, nonprofit or company and join weekly Friday community events. Each intern is paired with a virtual mentor, and AAPD covers travel and hotel for an optional gathering in Washington, D.C. in July. The application asks for placement preferences, essays and a resume and AAPD makes the final placement match. The Fall 2027 program runs August 30 to December 3, 2027.",
+    "who": "Students and recent graduates (fall 2022 or later) of U.S. programs who identify as disabled and are based in the U.S., degree-seeking status not required",
+    "get": "At least $20 an hour, a one-on-one mentor and paid travel and hotel for an optional D.C. gathering",
+    "applyUrl": "https://www.surveymonkey.com/r/FIP27",
+    "links": [
+      {
+        "label": "Info session Jan 13 (register)",
+        "url": "https://us02web.zoom.us/webinar/register/WN_CyR9ekNYQnGlG7NoM8VbJA#/registration"
+      },
+      {
+        "label": "Preview the full application",
+        "url": "https://docs.google.com/document/d/1ejyVff809WH21hBLB1wmwC5zkHyU1PBWlzXfLmwh8to/edit?usp=sharing"
+      },
+      {
+        "label": "Placement site overview",
+        "url": "https://docs.google.com/document/d/1IhD8_QhNj4DDobWR4d9pEdE2c9d-H7qRD3dPgAPC2U4/edit?tab=t.0"
+      }
+    ],
+    "note": "No disability documentation is required, and international students may apply if they have work authorization."
   },
   {
     "id": "lime-connect-fellowship-program",
@@ -31,12 +70,29 @@
     "category": "Internships and programs",
     "hook": "Leadership symposium in New York",
     "summary": "Flagship program for sophomores with disabilities, connecting Fellows to corporate partners.",
-    "when": "Deadline usually February",
+    "when": "2027 dates not posted. Last cycle closed late Feb",
     "url": "https://limeconnect.com/opportunities/leadership-programs/fellowship-program/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/lime-connect.svg",
     "logoDark": false,
-    "featured": 3
+    "featured": 3,
+    "org": "Lime Connect",
+    "writeup": "Lime Connect's flagship U.S. program for college sophomores with disabilities who are heading into junior-year internship recruiting. Fellows start with virtual learning and coaching, then attend a 3.5 day in-person leadership symposium in New York where they meet leaders from Lime's corporate partners. After the program they join the Lime Connect Fellows Community, which offers ongoing professional development and networking. The application includes a letter of recommendation. The official page still shows the 2026 cycle, which closed in late February 2026, so 2027 dates are not yet posted.",
+    "who": "Current sophomores at four-year U.S. universities who are full-time students, eligible to work in the U.S. and have a visible or invisible disability.",
+    "get": "Coaching, a New York leadership symposium, introductions to corporate partners for internships and careers and membership in the Fellows Community.",
+    "applyUrl": "https://community.limeconnect.com/topics/19892/opportunities/54946",
+    "links": [
+      {
+        "label": "Info session recording",
+        "url": "https://youtu.be/jo_G7D-XJe8?si=M77omNIiustVxYuW"
+      },
+      {
+        "label": "Corporate partners",
+        "url": "https://limeconnect.com/about-lime/corporate-partners/"
+      }
+    ],
+    "note": "You apply through the Lime Network, and new accounts can take up to one business day to be approved.",
+    "verify": true
   },
   {
     "id": "disability-in-nextgen-leaders",
@@ -44,11 +100,24 @@
     "category": "Internships and programs",
     "hook": "Mentor from a Fortune 500",
     "summary": "Free six-month virtual mentoring program with mentors from Disability:IN partner companies.",
-    "when": "Opens each fall",
+    "when": "Closed for 2027, reopens fall 2027",
     "url": "https://disabilityin.org/learning-and-development/nextgen",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/disability-in.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Disability:IN",
+    "writeup": "NextGen Leaders is a free six-month virtual program that pairs students and recent graduates with disabilities with a mentor from a Disability:IN corporate partner. Participants meet one-on-one with their mentor, attend monthly learning sessions on career topics and join group discussions, which takes about 4 to 6 hours a month. They can also talk with recruiters from partner companies, though the program does not guarantee a job or internship. Selection is competitive and based on an application. Disability:IN may cover select costs for about 50 NextGen Leaders to attend the 2027 Disability Global Conference and Expo.",
+    "who": "Undergraduate, graduate or law students and recent graduates with disabilities at accredited schools in North or South America, plus veterans with disabilities.",
+    "get": "A corporate mentor, monthly career sessions, access to partner company recruiters and possible funded travel to the Global Conference and Expo.",
+    "applyUrl": "https://disabilityin.tfaforms.net/5025366",
+    "links": [
+      {
+        "label": "Program overview video",
+        "url": "https://vimeo.com/1231091204"
+      }
+    ],
+    "note": "The 2027 cohort deadline was Dec 11, 2026. Dates for the next cycle are not posted yet.",
+    "verify": true
   },
   {
     "id": "entry-point-aaas",
@@ -56,12 +125,32 @@
     "category": "Internships and programs",
     "hook": "Paid STEM internships nationwide",
     "summary": "Places students with disabilities in 10-week paid STEM internships.",
-    "when": "Apply by Feb 12",
+    "when": "Apply by Feb 12, 2027",
     "url": "https://www.aaas.org/programs/entry-point",
     "checked": "2026-12-20",
     "deadline": "2027-02-12",
     "logo": "/opportunities/logos/aaas.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "AAAS",
+    "writeup": "Entry Point! is a AAAS program that places undergraduate and graduate students with disabilities in 10-week paid STEM internships. Interns do laboratory work, data analysis and other research at companies, university research programs and government agencies, matched to their skills and interests. AAAS screens applicants and refers qualified candidates to its partners, who make the final hiring decisions. Applications are reviewed as they arrive, so applying early helps. AAAS reports that more than 600 people have interned since 1996 and that 85% of alumni now work as scientists and engineers.",
+    "who": "Full-time undergraduate or graduate students with a disability, a 3.0 GPA or better and U.S. work authorization, studying a STEMM field",
+    "get": "A 10-week paid internship with mentoring and support for you and your manager (pay amount not listed)",
+    "applyUrl": "https://www.aaas.org/programs/entry-point/apply",
+    "links": [
+      {
+        "label": "For students",
+        "url": "https://www.aaas.org/programs/entry-point/students"
+      },
+      {
+        "label": "Intern stories",
+        "url": "https://www.aaas.org/page/entry-point-intern-stories"
+      },
+      {
+        "label": "About Entry Point!",
+        "url": "https://www.aaas.org/programs/entry-point/about"
+      }
+    ],
+    "note": "You need a cover letter, transcript, resume and two letters of recommendation and must live in the United States."
   },
   {
     "id": "workforce-recruitment-program-wrp",
@@ -73,7 +162,26 @@
     "url": "https://www.dol.gov/agencies/odep/wrp/students",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/us-dol.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "U.S. Department of Labor, ODEP",
+    "writeup": "The Workforce Recruitment Program is a federal recruitment program run by the Department of Labor's Office of Disability Employment Policy. Students and recent graduates with disabilities register online and submit eligibility documents and a resume, which go into a talent database. Federal hiring managers search that database for one year through the USAJobs Agency Talent Portal and contact candidates directly about internships and permanent jobs. Participants can also join career development activities and learn about the Schedule A hiring authority for people with disabilities.",
+    "who": "U.S. citizens with disabilities who are current degree-seeking undergraduate or graduate students or recent graduates and who are eligible for Schedule A.",
+    "get": "A one-year listing in the database federal agencies use to fill internships and permanent jobs, plus career development events.",
+    "links": [
+      {
+        "label": "Schedule A hiring authority",
+        "url": "https://www.dol.gov/agencies/odep/wrp/resources/Schedule-A-Hiring-Authority"
+      },
+      {
+        "label": "Preparing your application documents",
+        "url": "https://www.dol.gov/sites/dolgov/files/ODEP/wrp/documents/Preparing-Your-WRP-Application-Documents.docx"
+      },
+      {
+        "label": "Create a USAJobs account",
+        "url": "https://www.usajobs.gov"
+      }
+    ],
+    "note": "U.S. citizenship is required and every candidate needs a USAJobs.gov account."
   },
   {
     "id": "fehribach-center-internship-program",
@@ -81,12 +189,23 @@
     "category": "Internships and programs",
     "hook": "Paid Midwest summer internship",
     "summary": "Paid eight-week internships for Midwest college students with physical disabilities.",
-    "when": "Apply by Jan 31",
+    "when": "Apply by Jan 31, 2027",
     "url": "https://www.eskenazihealth.edu/programs/Fehribach-Center",
     "checked": "2026-12-20",
-    "deadline": "2027-01-31",
     "logo": "/opportunities/logos/eskenazi-health.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Eskenazi Health",
+    "writeup": "The Gregory S. Fehribach Center at Eskenazi Health in Indianapolis runs paid, full-time internships for college students with physical disabilities. Most internships last eight weeks in the summer and are placed in fields related to the student's major at Eskenazi Health or partner employers such as Cummins, Eli Lilly and Company, Ice Miller and the Indiana Pacers, with weekly professional development workshops on topics like interviewing and self-advocacy. Through summer 2025, more than 250 students had completed more than 500 internships. Applicants need a resume, a cover letter and three letters of reference.",
+    "who": "Current students or graduates within the last year at a Midwestern university who have a physical disability (mobility, orthopaedic, visual or hearing) and a competitive GPA.",
+    "get": "A paid, full-time internship in your field, weekly professional development and help with housing and transportation when needed.",
+    "links": [
+      {
+        "label": "Annual report",
+        "url": "https://www.eskenazihealth.edu/docs/default-source/default-document-library/fehribach-center-annual-report.pdf?sfvrsn=b20a29d_14"
+      }
+    ],
+    "note": "The summer deadline has been Jan 31 in past years. Confirm this year's date with the center.",
+    "verify": true
   },
   {
     "id": "coelho-law-fellowship",
@@ -94,12 +213,32 @@
     "category": "Internships and programs",
     "hook": "Law school prep, $1,000 stipend",
     "summary": "Summer program preparing students with disabilities for law and policy careers.",
-    "when": "Apply by Feb 28",
+    "when": "Apply by Feb 28, 2027",
     "url": "https://academics.lmu.edu/coelho-center/lawfellowsprogram/",
     "checked": "2026-12-20",
     "deadline": "2027-02-28",
     "logo": "/opportunities/logos/lmu.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Coelho Center, LMU Loyola Law School",
+    "writeup": "The Coelho Law Fellowship is a summer program that prepares students with disabilities for law school. Fellows take a virtual Disability Rights Law course over Zoom, Monday to Thursday from June 7 to July 2, 2027, covering case reading, the Socratic method, outlining and the ADA. They also write a 3 to 5 page first-year style legal memo with workshop support and attend sessions on law school admissions and career planning. Selection is by application followed by a short interview or video submission, and the cohort is announced April 30, 2027. The 2027 fellowship runs June 7 to July 21 and ends with a virtual graduation.",
+    "who": "College students, recent graduates and career changers with disabilities who are interested in law school, including international students",
+    "get": "$1,000 stipend on completing the course, memo and graduation, plus mentorship",
+    "applyUrl": "https://app.smartsheet.com/b/form/5de60ec10c7149dc9d283d117785d67a",
+    "links": [
+      {
+        "label": "Application materials",
+        "url": "https://academics.lmu.edu/coelho-center/lawfellowsprogram/applicantmaterialslinks/"
+      },
+      {
+        "label": "Fellow testimonials",
+        "url": "https://academics.lmu.edu/coelho-center/lawfellowsprogram/testimonials/"
+      },
+      {
+        "label": "Coelho Center blog",
+        "url": "https://thecoelhocenterblog.wordpress.com/"
+      }
+    ],
+    "note": "No proof of disability is required, and you can apply by online form, document or a spoken or signed video recording."
   },
   {
     "id": "microsoft-neurodiversity-hiring-program",
@@ -107,11 +246,27 @@
     "category": "Internships and programs",
     "hook": "Interview your way at Microsoft",
     "summary": "Extended, accommodated hiring process for neurodivergent candidates at Microsoft.",
-    "when": "",
+    "when": "Rolling",
     "url": "https://careers.microsoft.com/v2/global/en/neurodiversity.html",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/microsoft.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Microsoft",
+    "writeup": "Microsoft's hiring track for neurodivergent candidates applying to full-time roles. Recruiters review your application against the role, then you complete an online technical assessment or a recruiter phone screen depending on the job. Candidates who pass are invited to a hiring event with interview preparation, sessions on working at Microsoft and time with program hires, job coaches and recruiters. Interviews have extra time and longer breaks built in, with one-on-one accommodation support. Offers are based on the skills assessment and interviewer feedback.",
+    "who": "Neurodivergent candidates who meet the requirements of the specific role they apply for.",
+    "get": "An extended interview process with built-in accommodations, interview preparation and a path to a full-time job at Microsoft.",
+    "applyUrl": "https://apply.careers.microsoft.com/careers",
+    "links": [
+      {
+        "label": "Accessibility and accommodations",
+        "url": "https://careers.microsoft.com/v2/global/en/accessibility.html"
+      },
+      {
+        "label": "Interview tips",
+        "url": "https://careers.microsoft.com/v2/global/en/hiring-tips/interview-tips.html"
+      }
+    ],
+    "note": "Program roles are posted throughout the year. Search \"Neurodiversity\" on the Microsoft Careers site to find them."
   },
   {
     "id": "jpmorganchase-autism-at-work",
@@ -119,11 +274,18 @@
     "category": "Internships and programs",
     "hook": "40+ roles in nine countries",
     "summary": "Recruiting and support program for autistic employees across JPMorganChase.",
-    "when": "",
+    "when": "Rolling",
     "url": "https://www.jpmorganchase.com/newsroom/stories/autism-at-work",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/jpmorganchase.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "JPMorganChase",
+    "writeup": "Autism at Work is JPMorganChase's program for recruiting and supporting neurodivergent employees, including people on the autism spectrum and their managers. It began as a 2015 pilot with a handful of employees in Delaware and, as of the firm's December 2023 article, covered more than 40 roles in nine countries. The program gives the firm a playbook of recruiting and interviewing practices for neurodivergent candidates and runs manager training workshops in five languages. The article does not describe a separate application, so candidates apply to open roles through the JPMorganChase careers site and can email the program with questions.",
+    "who": "Neurodivergent job seekers, including autistic candidates, applying to JPMorganChase roles.",
+    "get": "A hiring process and workplace supports designed for neurodivergent employees. No amounts are stated.",
+    "applyUrl": "https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/requisitions",
+    "note": "Program questions go to autism.at.work@jpmorgan.com.",
+    "verify": true
   },
   {
     "id": "sap-autism-at-work",
@@ -131,11 +293,23 @@
     "category": "Internships and programs",
     "hook": "Global program since 2013",
     "summary": "SAP neuroinclusion program for autistic talent operating in 16 countries.",
-    "when": "",
+    "when": "Rolling",
     "url": "https://jobs.sap.com/content/Autism-at-Work/?locale=en_US",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/sap.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "SAP",
+    "writeup": "Autism at Work is SAP's neuroinclusion hiring program, started in 2013. SAP says more than 260 colleagues are part of it across 16 countries. There is no separate cohort or deadline. Candidates apply to regular SAP job openings and can tell SAP about accessibility or sensory needs for the interview. People who are not ready to apply can join SAP's talent community to hear about matching roles.",
+    "who": "Autistic and other neurodivergent candidates applying to SAP roles",
+    "get": "A route into regular SAP jobs with interview accommodations on request",
+    "links": [
+      {
+        "label": "Browse SAP jobs",
+        "url": "https://jobs.sap.com/"
+      }
+    ],
+    "note": "The page gives application tips for neurodivergent candidates and lists no program-specific openings.",
+    "verify": true
   },
   {
     "id": "mentra",
@@ -143,11 +317,31 @@
     "category": "Internships and programs",
     "hook": "Jobs matched to how you think",
     "summary": "Employment network matching neurodivergent job seekers with neuroinclusive employers.",
-    "when": "",
+    "when": "Rolling",
     "url": "https://www.mentra.com/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/mentra.png",
-    "logoDark": true
+    "logoDark": true,
+    "org": "Mentra",
+    "writeup": "Mentra is an employment network and career app for neurodivergent job seekers. You take a short career quiz, upload your resume and build a profile that describes your cognitive strengths and workplace preferences. Recruiters at partner companies see that profile alongside your resume and are notified when you apply to one of their roles. The site lists training pathways in AI engineering, data center work, software engineering and cybersecurity and shows Boeing, Trellix, Amazon, Microsoft and Honeywell among its partner employers. Mentra says more than 70,000 job seekers across all 50 states use the network.",
+    "who": "Neurodivergent job seekers, including people with ADHD, autism, dyslexia, dyspraxia or Tourette's.",
+    "get": "A strengths-based profile shown to recruiters at partner employers, role matching and access to a private Discord community.",
+    "applyUrl": "https://mobile.mentra.com/",
+    "links": [
+      {
+        "label": "Career quiz",
+        "url": "https://bymmt5ew.paperform.co/"
+      },
+      {
+        "label": "Help center",
+        "url": "https://support.mentra.com/knowledge"
+      },
+      {
+        "label": "About Mentra",
+        "url": "https://www.mentra.com/about-us"
+      }
+    ],
+    "note": "Partner employers mainly hire for data, software and cybersecurity roles, with some openings in UX, sales, marketing and audit."
   },
   {
     "id": "paul-g-hearne-emerging-leader-award-aapd",
@@ -159,7 +353,26 @@
     "url": "https://www.aapd.com/paul-g-hearne-emerging-leader-award/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/aapd.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "AAPD",
+    "writeup": "This AAPD award, established in 1999, goes to two emerging leaders with disabilities each year, and each recipient gets $10,000 in recognition of past work and $15,000 to fund a new or existing project that benefits the disability community in the U.S. or its territories. During the project year, recipients file quarterly reports, take part in calls with AAPD staff, attend AAPD's virtual national community event and present a final report. The application asks for project details, a resume and two letters of support, then a review committee picks finalists for Zoom interviews and a selection committee of board members, past awardees and partners votes.",
+    "who": "Anyone who identifies as a person with a disability and an emerging leader. No age, education or employment requirements. Individuals or pairs.",
+    "get": "$25,000 per recipient: $10,000 personal recognition plus $15,000 in project funding.",
+    "links": [
+      {
+        "label": "FAQ",
+        "url": "https://docs.google.com/document/d/1AQ9k60Ba8P19c2UsK8z2iT7sPVKay4Px9N9dtOABXU4/edit?usp=drive_link"
+      },
+      {
+        "label": "Past awardees",
+        "url": "https://www.aapd.com/previous-aapd-paul-g-hearne-emerging-leader-award-recipients/"
+      },
+      {
+        "label": "Award impact",
+        "url": "https://www.aapd.com/paul-g-hearne-award-impact/"
+      }
+    ],
+    "note": "The 2027 application closed Sept 23, 2026. AAPD expects the 2028 cycle to open in late summer or early fall 2027."
   },
   {
     "id": "johnson-johnson-access-ability-lime-scholarship",
@@ -167,11 +380,27 @@
     "category": "Scholarships and awards",
     "hook": "Scholarship plus J&J connection",
     "summary": "Scholarship for students with disabilities pursuing health care or STEM degrees.",
-    "when": "Next cycle TBA",
+    "when": "Next cycle not announced",
     "url": "https://limeconnect.com/awards/jnjaccessabilitylimescholarship/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/johnson-johnson.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Lime Connect and Johnson & Johnson",
+    "writeup": "This scholarship from Lime Connect and Johnson & Johnson supports students with disabilities who are studying health care or STEM and want a healthcare career. The application asks for a resume, transcripts, three essay answers on your career goals and on driving disability inclusion, and one letter of reference. You must be a Lime Network member to apply, and joining is free. The 2026 application is closed and Lime has not posted dates for the next cycle.",
+    "who": "Undergraduate, graduate, MBA or PhD students with disabilities at four-year U.S. universities pursuing a health care or STEM degree, who are Lime Network members",
+    "get": "A scholarship (amount not listed on the official page)",
+    "links": [
+      {
+        "label": "Join the Lime Network",
+        "url": "https://limeconnect.com/join-us/"
+      },
+      {
+        "label": "Full listing (login required)",
+        "url": "https://community.limeconnect.com/topics/19892/opportunities/197278"
+      }
+    ],
+    "note": "The last cycle required enrollment during spring, summer or fall 2027.",
+    "verify": true
   },
   {
     "id": "in-the-limelight-video-contest-lime-connect",
@@ -179,23 +408,31 @@
     "category": "Scholarships and awards",
     "hook": "$10,000 for your story",
     "summary": "Annual video contest with cash prizes for students and professionals with disabilities.",
-    "when": "Runs every year",
+    "when": "2026 round closed. Next round expected fall 2027",
     "url": "https://limeconnect.com/awards/in-the-limelight-video-contest/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/lime-connect.svg",
-    "logoDark": false
-  },
-  {
-    "id": "tom-wilson-leadership-in-disability-award",
-    "name": "Tom Wilson Leadership in Disability Award",
-    "category": "Scholarships and awards",
-    "hook": "Dinner with Lime's global board",
-    "summary": "Recognizes a young professional with a disability; includes board-member mentorship.",
-    "when": "Opens 2027",
-    "url": "https://limeconnect.com/awards/the-tom-wilson-leadership-in-disability-award/",
-    "checked": "2026-12-20",
-    "logo": "/opportunities/logos/lime-connect.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Lime Connect",
+    "writeup": "An annual contest from Lime Connect that highlights how people with disabilities succeed as students and professionals. In round one you answer four written prompts of about 150 words each about your disability, your daily challenges and how you are succeeding. A committee picks semi-finalists, who then submit a 2 to 3 minute video. A panel of judges that includes Lime Connect board members and advisors chooses the top prizes, and a public vote decides the Viewer's Choice award. The 2026 round ran from September 15 to October 12 and is now closed.",
+    "who": "Students and professionals age 18 or older who live in the U.S. or Canada and identify as having a visible or invisible disability.",
+    "get": "$10,000 for first place, $5,000 for second, $2,500 for third, $1,000 for Viewer's Choice and $500 for honorable mentions.",
+    "links": [
+      {
+        "label": "Full contest rules",
+        "url": "https://limeconnect.com/in-the-limelight-video-contest-rules/"
+      },
+      {
+        "label": "Past winners",
+        "url": "https://limeconnect.com/news-articles/congrats-to-our-2025-2026-in-the-limelight-video-contest-winners/"
+      },
+      {
+        "label": "Join the Lime Network",
+        "url": "https://limeconnect.com/join-us/"
+      }
+    ],
+    "note": "Past entrants can enter again if they did not win a cash prize, and Lime Network membership is not required.",
+    "verify": true
   },
   {
     "id": "disability-in-global-conference-expo",
@@ -203,12 +440,28 @@
     "category": "Internships and programs",
     "hook": "Largest disability business conference",
     "summary": "Annual conference on disability inclusion for corporate leaders, with an expo.",
-    "when": "Jul 19–22 · Denver",
+    "when": "Jul 19 to 22, 2027, Denver",
     "url": "https://www.disabilityin.org/conference",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/disability-in.png",
     "logoDark": false,
-    "featured": 7
+    "featured": 7,
+    "org": "Disability:IN",
+    "writeup": "The Disability:IN Global Conference & Expo is an annual gathering on disability inclusion in business, held July 19 to 22, 2027 in Denver. Attendees go to sessions on the agenda and visit an expo, and Disability:IN reports 990 companies, more than 90 exhibitors and more than 45 countries represented. Registration is open and is paid. Early bird in-person rates run to March 16, 2027, at $1,900 for general attendees and $1,650 for corporate partners. Virtual passes are available for people who cannot travel.",
+    "who": "Open to anyone who registers, aimed at corporate and disability inclusion professionals",
+    "get": "Access to sessions and the expo, with a virtual pass option at $500 for general attendees",
+    "applyUrl": "https://www.disabilityin.org/conference/pricing-and-registration",
+    "links": [
+      {
+        "label": "Agenda",
+        "url": "https://www.disabilityin.org/conference/agenda"
+      },
+      {
+        "label": "Hotel and travel",
+        "url": "https://www.disabilityin.org/conference/hotel-and-travel"
+      }
+    ],
+    "note": "The pricing page lists no student rate, so the full fee applies unless a sponsor or program covers it."
   },
   {
     "id": "csun-assistive-technology-conference",
@@ -216,11 +469,30 @@
     "category": "Conferences and events",
     "hook": "Where accessibility tech debuts",
     "summary": "Major annual conference on assistive technology and digital accessibility.",
-    "when": "Mar 8–12 · Anaheim",
+    "when": "Mar 8 to 12, 2027 · Anaheim",
     "url": "https://www.csun.edu/cod/conference",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/csun.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "CSUN Center on Disabilities",
+    "writeup": "The CSUN Assistive Technology Conference is a long-running annual gathering on assistive technology and digital accessibility, hosted by California State University, Northridge. The 42nd edition runs March 8 to 12, 2027 at the Anaheim Marriott in Anaheim, California. The conference site lists about 400 sessions and events, along with a keynote address and an exhibit hall. Registration opens January 5, 2027. Prices and any student rate are not posted yet.",
+    "who": "Open to anyone who registers, including students, researchers, accessibility professionals and assistive technology users.",
+    "get": "Access to about 400 sessions and events, a keynote and exhibitors working in accessibility.",
+    "links": [
+      {
+        "label": "Conference site",
+        "url": "https://conference.csun.at/event/2027/summary"
+      },
+      {
+        "label": "Session schedule",
+        "url": "https://csun.at/sessions"
+      },
+      {
+        "label": "Hotel and venue",
+        "url": "https://csun.at/venue"
+      }
+    ],
+    "note": "Registration opens January 5, 2027."
   },
   {
     "id": "open-source-assistive-technology-hackathon",
@@ -228,11 +500,27 @@
     "category": "Build something",
     "hook": "Build AT with GitHub",
     "summary": "Free weekend hackathon on open source assistive technology, held before CSUN.",
-    "when": "Mar 6–7 · Anaheim",
+    "when": "Mar 6-7, 2027 · Anaheim",
     "url": "https://create.uw.edu/events/hackfests/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/uw-create.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "GitHub and UW CREATE",
+    "writeup": "GitHub and the University of Washington's CREATE center host this free two-day hackathon on Saturday and Sunday, March 6 and 7, 2027, at the Braille Institute in Anaheim, California. It takes place the weekend before the CSUN conference and close to its venue. Participants build skills and contribute to open source assistive technology projects alongside project maintainers, developers with disabilities and assistive technology specialists. Partners include the Braille Institute of America and the American Printing House for the Blind.",
+    "who": "Open source AT maintainers, developers with disabilities, people with lived experience, AT specialists and other developers and professionals who want to improve assistive technology.",
+    "get": "Free attendance and hands-on work on assistive technology tools with their maintainers.",
+    "applyUrl": "https://events.humanitix.com/open-source-assistive-technology-hackathon-2027/tickets",
+    "links": [
+      {
+        "label": "Event details",
+        "url": "https://events.humanitix.com/open-source-assistive-technology-hackathon-2027"
+      },
+      {
+        "label": "Submit an AT project",
+        "url": "https://forms.gle/j9w28pAfvt1oYyQX7"
+      }
+    ],
+    "note": "ASL interpretation and CART captioning are provided. The page does not mention travel support or a registration deadline."
   },
   {
     "id": "zero-project-conference",
@@ -240,11 +528,26 @@
     "category": "Conferences and events",
     "hook": "Global innovators at the UN",
     "summary": "International conference on disability innovation held at the UN in Vienna.",
-    "when": "Feb 10–12 · Vienna",
+    "when": "Feb 10 to 12, 2027, Vienna",
     "url": "https://zeroproject.org/conferences/zero-project-conference-2027",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/zero-project.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Zero Project",
+    "writeup": "The Zero Project Conference is an international meeting on disability innovation held at the United Nations Office at Vienna on February 10 to 12, 2027. The 2027 edition focuses on independent living, political participation and assistive technology, and presents the 2027 Zero Project Awardees. Zero Project says more than 1,000 participants from around 100 countries attend each year. Registration details and costs are not posted yet. A hybrid event at the Austrian Parliament takes place on February 9, 2027.",
+    "who": "Registration details not yet posted",
+    "get": "Three days of sessions with awardees and practitioners from around 100 countries",
+    "links": [
+      {
+        "label": "Past conferences archive",
+        "url": "https://zeroproject.org/archive"
+      },
+      {
+        "label": "Media lounge",
+        "url": "https://zeroproject.org/conferences/zero-project-conference-2027/zerocon27-media-lounge"
+      }
+    ],
+    "note": "Registration details are not posted yet."
   },
   {
     "id": "m-enabling-summit",
@@ -252,11 +555,30 @@
     "category": "Conferences and events",
     "hook": "Accessibility meets tech policy",
     "summary": "Annual summit on accessible technology for industry, government and advocates.",
-    "when": "Sep 26–29 · Baltimore",
+    "when": "Sep 26 to 29, 2027 · Baltimore",
     "url": "https://g3ict.org/what-we-do/m-enabling-summit",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/g3ict.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "G3ict",
+    "writeup": "The M-Enabling Summit is an annual conference and showcase on accessible technology run by G3ict and co-hosted by the International Association of Accessibility Professionals. The 15th edition is set for September 26 to 29, 2027 at the Hilton Baltimore Inner Harbor. The program has more than 40 sessions, with keynotes, roundtables, fireside chats, lightning talks, workshops and an innovation showcase. Attendees include executives, accessibility professionals, policymakers and disability community leaders, so it is a useful place to see how industry and government approach accessibility. Registration details and prices for 2027 are not posted yet.",
+    "who": "Open to registered attendees. The audience is mostly accessibility professionals, industry, policymakers and disability advocates.",
+    "get": "More than 40 sessions on accessibility innovation and policy, an innovation showcase and contact with industry and government decision-makers.",
+    "links": [
+      {
+        "label": "Summit site",
+        "url": "https://m-enabling.com/"
+      },
+      {
+        "label": "Program overview",
+        "url": "https://www.m-enabling.com/event/c303ac78-b6b9-45b3-a375-10f9ea7bc56b/program-overview"
+      },
+      {
+        "label": "Past session videos",
+        "url": "http://www.m-enabling.com/event/c303ac78-b6b9-45b3-a375-10f9ea7bc56b/webcasts-videos"
+      }
+    ],
+    "note": "No registration link, price or student rate was posted for 2027 when this was checked."
   },
   {
     "id": "sight-tech-global",
@@ -264,11 +586,28 @@
     "category": "Conferences and events",
     "hook": "Free, fully virtual, AI-focused",
     "summary": "Virtual conference on AI and accessibility for people with vision loss.",
-    "when": "December · Online",
+    "when": "December 2027 · Online, dates TBA",
     "url": "https://sighttechglobal.com/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/sight-tech-global.png",
-    "logoDark": true
+    "logoDark": true,
+    "org": "Vista Center for the Blind and Visually Impaired",
+    "writeup": "Sight Tech Global is a free virtual conference on how AI and related technologies are changing assistive technology and accessibility for people with vision loss. It is produced by the nonprofit Vista Center for the Blind and Visually Impaired in Silicon Valley. Sessions are one-on-one interviews, panels and demos with technologists, researchers, founders and advocates, streamed live and available on demand afterward. The 2026 event ran December 8 and 9 with speakers from Microsoft's Seeing AI, Glidance and GuideDot. Dates for 2027 are not announced, but the site has a pre-registration form that notifies you when registration opens.",
+    "who": "Open to anyone. Registration is free.",
+    "get": "Free live sessions and on-demand recordings on AI and accessibility.",
+    "applyUrl": "https://sighttechglobal.com/2027-conference-pre-registration/",
+    "links": [
+      {
+        "label": "Agenda and recordings",
+        "url": "https://sighttechglobal.com/agenda/"
+      },
+      {
+        "label": "Speakers",
+        "url": "https://sighttechglobal.com/speakers/"
+      }
+    ],
+    "note": "Recordings from past years are free to watch on the agenda page.",
+    "verify": true
   },
   {
     "id": "abilities-expo-chicago",
@@ -276,11 +615,31 @@
     "category": "Conferences and events",
     "hook": "Sled hockey to new tech",
     "summary": "Free expo of disability products, adaptive sports and community events.",
-    "when": "Jun 11–13 · Schaumburg",
+    "when": "Jun 11 to 13, 2027, Schaumburg",
     "url": "https://www.abilities.com/chicago",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/abilities-expo.svg",
-    "logoDark": true
+    "logoDark": true,
+    "org": "Abilities Expo",
+    "writeup": "Abilities Expo Chicago is a free three-day expo of disability products, technology and services at the Renaissance Schaumburg Convention Center, June 11 to 13, 2027. Visitors can try adaptive sports such as sled hockey and an inclusive climbing wall, and attend free workshops on topics like self-advocacy, home accessibility and travel. The show offers free loaner scooters and a free wheelchair repair pavilion for minor maintenance. Hours are 10am to 5pm Friday and Saturday and 11am to 4pm Sunday. The 2027 speaker lineup has not been announced.",
+    "who": "Open to everyone, registration is free",
+    "get": "Free admission, workshops, adaptive activities and loaner scooters",
+    "applyUrl": "https://www.abilities.com/chicago/register",
+    "links": [
+      {
+        "label": "Show info",
+        "url": "https://www.abilities.com/chicago/show-info"
+      },
+      {
+        "label": "Agenda",
+        "url": "https://www.abilities.com/chicago/agenda"
+      },
+      {
+        "label": "Travel hub",
+        "url": "https://www.abilities.com/chicago/travel-hub"
+      }
+    ],
+    "note": "A sensory-friendly early access hour runs Sunday, June 13 from 10 to 11am with dimmed lights and less noise."
   },
   {
     "id": "reelabilities-film-festival-new-york",
@@ -288,11 +647,29 @@
     "category": "Conferences and events",
     "hook": "Disability on the big screen",
     "summary": "Film festival and industry summit centered on disability in entertainment.",
-    "when": "Apr 8–14 · New York",
+    "when": "Apr 8 to 14, 2027 · New York",
     "url": "https://reelabilities.org/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/reelabilities.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "ReelAbilities",
+    "writeup": "ReelAbilities is a film festival focused on disability, with the tagline Reframing Disability. The 19th New York edition is scheduled for April 8 to 14, 2027. The organization also runs an Industry Summit on inclusion in the entertainment industry, a streaming service with accessible films and an online film archive. Filmmakers can submit work through FilmFreeway, and the New York festival has a volunteer page. Venues, tickets and the schedule for 2027 are not posted yet.",
+    "who": "Open to the public. Filmmakers can submit films and the New York festival takes volunteers.",
+    "get": "Screenings and conversations about disability in film, with chances to submit a film, volunteer or attend the Industry Summit.",
+    "links": [
+      {
+        "label": "New York festival",
+        "url": "https://reelabilities.org/newyork"
+      },
+      {
+        "label": "Volunteer",
+        "url": "https://reelabilities.org/newyork/volunteer"
+      },
+      {
+        "label": "Submit a film",
+        "url": "https://filmfreeway.com/reelabilities"
+      }
+    ]
   },
   {
     "id": "global-accessibility-awareness-day-gaad",
@@ -300,11 +677,29 @@
     "category": "Conferences and events",
     "hook": "One day, global impact",
     "summary": "Annual day highlighting digital access for people with disabilities.",
-    "when": "May 20",
+    "when": "May 20, 2027",
     "url": "https://accessibility.day/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/gaad.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "GAAD Foundation",
+    "writeup": "Global Accessibility Awareness Day is an annual day focused on digital access for people with disabilities, meaning that web and mobile apps and content work for people with visual, hearing, motor and cognitive disabilities. The sixteenth GAAD is Thursday, May 20, 2027. It is a program of the GAAD Foundation, which launched in 2021. There is nothing to apply for. People take part by attending a public or virtual event listed on the site, hosting their own event and submitting it to the listing or running an accessibility activity or project.",
+    "who": "Open to anyone.",
+    "get": "A global event listing to join or add your own event to, plus free resources and downloads.",
+    "links": [
+      {
+        "label": "Events",
+        "url": "https://accessibility.day/events"
+      },
+      {
+        "label": "Submit your event",
+        "url": "https://accessibility.day/submit-your-event"
+      },
+      {
+        "label": "Resources",
+        "url": "https://accessibility.day/resources"
+      }
+    ]
   },
   {
     "id": "disability-mentoring-day-aapd",
@@ -312,11 +707,27 @@
     "category": "Conferences and events",
     "hook": "Shadow a pro for a day",
     "summary": "National career mentoring and job shadowing day for students with disabilities.",
-    "when": "October",
+    "when": "Third Wednesday of October, 2027 events not yet listed",
     "url": "https://www.aapd.com/disability-mentoring-day/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/aapd.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "AAPD",
+    "writeup": "Disability Mentoring Day is a national career development effort coordinated by AAPD for students and job seekers with disabilities. It launches on the third Wednesday of October, during National Disability Employment Awareness Month, with local events run by volunteer coordinators, employers and schools. Events include job shadowing, one-on-one mentoring, panels, workshops and informational interviews. It began in 1999 as a White House initiative. To take part you register for a local event, or you can sign up as a coordinator and host one using AAPD's toolkit.",
+    "who": "Students and job seekers with disabilities, plus mentors, employers and schools that want to host",
+    "get": "Job shadowing and mentoring with working professionals",
+    "links": [
+      {
+        "label": "Coordinator sign-up",
+        "url": "https://docs.google.com/forms/d/e/1FAIpQLSfdN50v8awBeDnkbgbS2T8ZytEnHVzaxjEFZ1eA-2Gm7wp1Xg/viewform"
+      },
+      {
+        "label": "DMD Toolkit",
+        "url": "https://drive.google.com/drive/folders/15k6pGil5fGOEDlyDjIqXfB6eiSEnNmZw"
+      }
+    ],
+    "note": "Questions go to DMD@aapd.com.",
+    "verify": true
   },
   {
     "id": "la28-games-time-volunteer-program",
@@ -324,11 +735,27 @@
     "category": "Internships and programs",
     "hook": "Work the Paralympic Games",
     "summary": "Volunteer at the LA28 Olympic or Paralympic Games.",
-    "when": "Apply now · LA 2028",
+    "when": "Apply now · Games in summer 2028",
     "url": "https://volunteer.la28.org/en",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/la28.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "LA28",
+    "writeup": "LA28 is recruiting volunteers for the 2028 Olympic and Paralympic Games in Los Angeles. Applications opened on July 14, 2026 through the LA28 volunteer portal and the Paralympic Games run August 15 to 27, 2028. Roles fall into eight categories: communications, driving, experience, medical, ceremonies, operations, sport and technology. According to the International Paralympic Committee, LA28 plans a crew of up to 60,000 volunteers and gives no priority based on when you apply. News coverage of the LA28 criteria says volunteers must be 18 or older when they apply and commit to at least 10 shifts of about eight hours, and that the roles are unpaid with travel and lodging not covered.",
+    "who": "Anyone 18 or older at the time of application. U.S. citizenship and California residency are not required, according to coverage of the LA28 criteria.",
+    "get": "A volunteer role at the Olympic or Paralympic Games. The role is unpaid and travel and lodging are not covered.",
+    "links": [
+      {
+        "label": "Paralympic.org announcement",
+        "url": "https://www.paralympic.org/news/role-lifetime-la28-volunteer-application"
+      },
+      {
+        "label": "LA28 volunteer announcement",
+        "url": "https://la28.org/en/newsroom/la28-calls-on-the-world-to-volunteer.html"
+      }
+    ],
+    "note": "No closing date has been set. LA28 has said it will announce one at least seven days before applications close.",
+    "verify": true
   },
   {
     "id": "disability-in-dobe-certification",
@@ -340,7 +767,22 @@
     "url": "https://disabilityin.org/what-we-do/supplier-diversity/get-certified/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/disability-in.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Disability:IN",
+    "writeup": "DOBE certification is Disability:IN's third-party credential confirming that a business is disability-owned. To qualify, a for-profit business must be at least 51% owned, operated, managed and controlled by one or more people with disabilities. Applicants start with a certification form on the Disability:IN site, then the team reviews it and recommends next steps. Certified businesses get exposure to companies looking for suppliers, plus mentorship, matchmaking and pitch opportunities. There are also V-DOBE and SDV-DOBE designations for veteran and service-disabled veteran owners.",
+    "who": "For-profit businesses at least 51% owned, operated, managed and controlled by people with disabilities, headquartered in the country where they apply.",
+    "get": "A certification valid for 3 years, visibility to corporate buyers and access to mentorship, networking and matchmaking.",
+    "links": [
+      {
+        "label": "Economic impact of DOBEs",
+        "url": "https://disabilityin.org/resource/the-economic-impact-of-dobes"
+      },
+      {
+        "label": "Certification form help",
+        "url": "https://disabilityin.tfaforms.net/forms/help/5025294"
+      }
+    ],
+    "note": "The application fee is $300."
   },
   {
     "id": "2gether-international-accelerators",
@@ -348,11 +790,31 @@
     "category": "Internships and programs",
     "hook": "Pitch to investors",
     "summary": "Startup accelerator programs and pitch competition for founders with disabilities.",
-    "when": "Several cohorts a year",
+    "when": "2027 cohort dates not posted",
     "url": "https://www.2gether-international.org/programs-us",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/2gether-international.png",
-    "logoDark": false
+    "logoDark": false,
+    "org": "2Gether-International",
+    "writeup": "2Gether-International runs startup accelerators for founders with disabilities at three stages: Venture Labs for early validation, an MVP cohort for building a first product and a Growth Accelerator for scaling customers and sales. The Growth Accelerator is an 8-week program covering marketing, sales, operations, financials, pitching and funding, with workshops and mentoring. At the end, five startups are chosen to compete in a pitch competition with a $10,000 grand prize. Applications for the 2026 cohorts are closed and 2027 dates are not posted.",
+    "who": "Founders with disabilities building tech startups, mainly U.S. residents with some international founders accepted",
+    "get": "Training, mentoring and a chance at a $10,000 pitch prize (Growth Accelerator)",
+    "links": [
+      {
+        "label": "Growth Accelerator",
+        "url": "https://www.2gether-international.org/growth-accelerator"
+      },
+      {
+        "label": "Venture Labs",
+        "url": "https://www.2gether-international.org/us/venture-labs"
+      },
+      {
+        "label": "MVP cohort",
+        "url": "https://www.2gether-international.org/mvp"
+      }
+    ],
+    "note": "The Growth Accelerator requires a launched product and is sponsored by Comcast NBCUniversal.",
+    "verify": true
   },
   {
     "id": "disability-as-a-source-of-competitive-advantage-hbr",
@@ -360,11 +822,22 @@
     "category": "The business case",
     "hook": "The business case, in HBR",
     "summary": "Harvard Business Review article on business advantages of employing disabled people.",
-    "when": "",
+    "when": "Read anytime",
     "url": "https://hbr.org/2023/07/disability-as-a-source-of-competitive-advantage",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/hbr.svg",
-    "logoDark": false
+    "logoDark": false,
+    "org": "Harvard Business Review",
+    "writeup": "An article by Luisa Alemany and Freek Vermeulen of London Business School, published in the July-August 2023 issue of Harvard Business Review. It argues that diversity efforts tend to focus on gender and ethnicity and overlook disability, and that employing people with disabilities can improve an organization. The authors describe four advantages: distinctive talents suited to particular jobs, a more collaborative culture, a stronger social reputation and closer customer relationships. They add that the benefits hold only when hiring is not done cynically for public relations. It is a useful source to cite when making the business case to recruiters or in class.",
+    "who": "Anyone. Most useful for students in business, HR or policy who want evidence for disability inclusion.",
+    "get": "A research-based argument and four specific advantages you can cite.",
+    "links": [
+      {
+        "label": "London Business School summary",
+        "url": "https://www.london.edu/faculty-and-research/research/research-highlights/disability-as-a-source-of-competitive-advantage"
+      }
+    ],
+    "note": "The full article on hbr.org sits behind HBR's subscription prompts. The London Business School summary is free to read."
   },
   {
     "id": "the-global-economics-of-disability-report-return-on-disability",
@@ -372,11 +845,26 @@
     "category": "The business case",
     "hook": "The disability market, by numbers",
     "summary": "Annual report sizing the global disability market and its spending power.",
-    "when": "",
+    "when": "Published Sept 2024",
     "url": "https://www.rod-group.com/research-insights/annual-report-2024/",
     "checked": "2026-12-20",
     "logo": "/opportunities/logos/return-on-disability.svg",
-    "logoDark": true
+    "logoDark": true,
+    "org": "Return on Disability Group",
+    "writeup": "This free market study comes from the Return on Disability Group, a Toronto-based consultancy formed in 2008. Its 2024 edition, published in September 2024, is the most recent one on the group's site. It estimates that about 1.6 billion people, or 22% of the world's population, have a disability and that the market including their friends and family controls $18.3 trillion. It puts the disposable income of working-age people with disabilities in Canada, the EU, the UK and the U.S. at more than $2.6 trillion and draws on a survey of more than 11,000 people with disabilities and is useful for citing numbers in a pitch, paper or case competition.",
+    "who": "Open to anyone. Free to download.",
+    "get": "A free PDF with market size, population and income figures for the global disability market.",
+    "links": [
+      {
+        "label": "Report PDF",
+        "url": "https://www.rod-group.com/wp-content/uploads/2024/09/The-Global-Economics-of-Disability-2024-The-Return-on-Disability-Group-September-24-2024.pdf"
+      },
+      {
+        "label": "2020 edition",
+        "url": "https://www.rod-group.com/research-insights/annual-report-2020/"
+      }
+    ],
+    "note": "No 2025 or 2026 edition was found, so the 2024 report is the current one."
   },
   {
     "id": "u-m-disability-equity-office-ndeam-events",
@@ -384,11 +872,15 @@
     "category": "Here at Michigan",
     "hook": "Campus events every October",
     "summary": "U-M event series for National Disability Employment Awareness Month.",
-    "when": "Every October",
+    "when": "Every October, 2027 schedule not posted",
     "url": "https://disability.umich.edu/",
     "checked": "2026-12-20",
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true
+    "mark": "Disability Equity Office",
+    "org": "U-M Disability Equity Office",
+    "writeup": "Each October the University of Michigan's Disability Equity Office marks National Disability Employment Awareness Month with a keynote and a series of workshops. The 2026 series included a keynote address and resource fair along with in-person and virtual sessions in early October. The 2027 schedule has not been posted. Check the office's NDEAM page as October approaches.",
+    "who": "U-M students, faculty and staff",
+    "get": "A keynote, a resource fair and workshops on accessibility and disability inclusion",
+    "verify": true
   },
   {
     "id": "u-m-council-for-disability-concerns",
@@ -396,11 +888,16 @@
     "category": "Here at Michigan",
     "hook": "Open to every Wolverine",
     "summary": "Campus council connecting people, programs and resources on disability at U-M.",
-    "when": "",
+    "when": "Ongoing",
     "url": "https://cfdc.umich.edu/",
     "checked": "2026-12-20",
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true
+    "mark": "Council for Disability Concerns",
+    "org": "University of Michigan",
+    "writeup": "The Council for Disability Concerns is a self-directing volunteer group at the University of Michigan that is open to anyone. Its members include U-M staff, faculty, students and alumni and its site reports more than 500 people on its mailing list. The council holds meetings that are open to the university community and organizes the Investing in Ability event series each October. It also presents the James T. Neubacher Award, given each year to a faculty member, staff member, student or alum for work that empowers people with disabilities. To get involved, the council asks people to email CfDC-advisory@umich.edu.",
+    "who": "Open to U-M students, staff, faculty and alumni.",
+    "get": "A campus network on disability issues, open meetings and a role in events such as Investing in Ability.",
+    "note": "Neubacher Award nominations have been due July 31 in recent years, with the award presented in October.",
+    "verify": true
   },
   {
     "id": "u-m-accessibility-case-competition",
@@ -411,8 +908,13 @@
     "when": "Dates TBA",
     "url": "https://www.csg.umich.edu/events/accessibility-case-competition",
     "checked": "2026-12-20",
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true
+    "mark": "Central Student Government",
+    "org": "U-M DEAC and Barger Leadership Institute",
+    "writeup": "This is a team case competition on accessibility and inclusive design at the University of Michigan, hosted by DEAC and the Barger Leadership Institute and listed by Central Student Government. The edition on the CSG page ran April 5, 2025, from 4 to 7 PM in the Pond Room of the Michigan Union. Teams worked on a real-world accessibility challenge and competed for a $1,000 prize. Registration was required. No 2027 date has been posted.",
+    "who": "University of Michigan students interested in inclusive design, working in teams.",
+    "get": "A chance at a $1,000 prize, as offered in the 2025 competition.",
+    "note": "The last posted event was April 2025. Confirm with DEAC whether it will run in 2027.",
+    "verify": true
   },
   {
     "id": "nod-virtual-career-fair",
@@ -560,9 +1062,8 @@
         "url": "https://medresearch.umich.edu/labs-departments/centers/cdhw"
       }
     ],
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true,
-    "featured": 2
+    "featured": 2,
+    "mark": "MDisability"
   },
   {
     "id": "neilsen-scholarship-program",
@@ -585,9 +1086,8 @@
         "url": "https://studentaccessibility.umich.edu/scholarships"
       }
     ],
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true,
-    "featured": 5
+    "featured": 5,
+    "mark": "Neilsen Scholars"
   },
   {
     "id": "saas-disability-scholarships",
@@ -612,8 +1112,7 @@
         "url": "https://umich.qualtrics.com/jfe/form/SV_7Qe3HytNZWWhETs"
       }
     ],
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true
+    "mark": "SAAS"
   },
   {
     "id": "u-m-adaptive-sports-and-fitness",
@@ -643,8 +1142,7 @@
         "url": "https://studentaccessibility.umich.edu/asf"
       }
     ],
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true
+    "mark": "Adaptive Sports"
   },
   {
     "id": "lime-connect-discovery-a-first-year-experience",
@@ -931,10 +1429,10 @@
     "category": "Conferences and events",
     "hook": "Meet Lime's corporate partners",
     "summary": "Virtual receptions where Lime Network members meet Lime Connect's corporate partners, with a practice session first.",
-    "writeup": "Lime Connect holds networking and recruitment receptions with its corporate partners. A practice reception on January 12, 2027 lets you test the Radancy platform, rehearse your pitch and get resume tips from coaches. You need a free Lime Network account to register.",
-    "who": "Lime Network members; joining is free",
-    "get": "",
-    "when": "Practice reception Jan 12, 2027; spring reception dates not posted",
+    "writeup": "Lime Connect holds virtual networking and recruitment receptions where Lime Network members meet its corporate partners. A practice reception on Tuesday, January 12, 2027, from 4 to 6pm ET, lets you test the Radancy platform, rehearse your pitch, get resume tips and talk with coaches in a low-pressure setting. Dates and partner companies for the spring receptions are not posted yet. You need a free Lime Network account to register.",
+    "who": "Lime Network members, joining is free",
+    "get": "Practice and coaching, then direct conversations with recruiters at Lime's corporate partners",
+    "when": "Practice reception Jan 12, 2027, spring reception dates not posted",
     "url": "https://limeconnect.com/opportunities/events-networking/",
     "checked": "2026-12-20",
     "deadline": "2027-01-12",
@@ -945,8 +1443,8 @@
         "url": "https://limeconnect.com/join-us/"
       },
       {
-        "label": "Practice reception",
-        "url": "https://limeconnect.com/events/prepare-for-spring-networking-recruitment-receptions"
+        "label": "All Lime events",
+        "url": "https://limeconnect.com/opportunities/events-networking/"
       }
     ],
     "verify": true,
@@ -1027,8 +1525,7 @@
       }
     ],
     "verify": true,
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true
+    "mark": "Zell Lurie Institute"
   },
   {
     "id": "eugene-applebaum-dare-to-dream-grant",
@@ -1050,8 +1547,7 @@
       }
     ],
     "verify": true,
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true
+    "mark": "Zell Lurie Institute"
   },
   {
     "id": "optimize-social-innovation-challenge",
@@ -1073,8 +1569,7 @@
       }
     ],
     "verify": true,
-    "logo": "/opportunities/logos/block-m.svg",
-    "logoDark": true
+    "mark": "optiMize"
   },
   {
     "id": "goldman-sachs-neurodiversity-hiring-initiative",
@@ -1271,7 +1766,7 @@
     "category": "Internships and programs",
     "hook": "Remote fellowship at $20 an hour",
     "summary": "A fully virtual, paid fellowship at a national disability nonprofit for students and early-career people.",
-    "writeup": "Fellows work about 15 hours a week inside Disability Belongs, formerly RespectAbility, and are paid $20 an hour. It is fully virtual, so it fits around a class schedule. It is open to people with and without disabilities and a degree is not required.",
+    "writeup": "Fellows work about 15 hours a week inside Disability Belongs, formerly RespectAbility and are paid $20 an hour. It is fully virtual, so it fits around a class schedule. It is open to people with and without disabilities and a degree is not required.",
     "who": "U.S. residents 18 or older with work authorization, including current students and recent graduates, with or without disabilities",
     "get": "$20 per hour for 15 hours per week",
     "when": "Fall 2026 cohort closed; next cohort not posted",

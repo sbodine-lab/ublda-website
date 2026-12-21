@@ -11,7 +11,7 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 
 ## Fields
 
-`id`, `name`, `org`, `category`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences in our words), `who`, `get`, `when` (label), `deadline` (YYYY-MM-DD, optional), `url`, `applyUrl`, `links` (up to 3 quick links), `logo`, `logoDark`, `verify` (dates not confirmed), `featured` (order in the top carousel), `checked` (date last read).
+`id`, `name`, `org`, `category`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences in our words), `who`, `get`, `when` (label), `deadline` (YYYY-MM-DD, optional), `url`, `applyUrl`, `links` (up to 3 quick links), `logo`, `logoDark`, `mark` (short text for the tile when there is no logo), `note` (one good to know line), `verify` (dates not confirmed), `featured` (order in the top carousel), `checked` (date last read).
 
 Categories: Internships and programs, Scholarships and awards, Conferences and events, Build something, Here at Michigan, The business case.
 
@@ -22,3 +22,5 @@ Plain and factual. No italics, no em dashes, no Oxford commas. Never state an am
 ## Photos
 
 Cards use the organization's logo, not stock photos. Add a photo only when the organization has given permission or published it for press use, and record the source in `public/prints/credits.txt`.
+
+Do not use the Block M or any U-M or Ross logo. Michigan listings use a text mark.
