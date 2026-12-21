@@ -11,7 +11,7 @@ export function Scene({ program = false }: { program?: boolean }) {
         [
           "Our program",
           "Access is an operating decision with a cost and a return.",
-          "UBLDA Consulting advises companies and nonprofits on employees and customers with disabilities. Our student teams study the client’s operations, measure each option and recommend a course of action.",
+          "UBLDA Consulting studies how organizations employ and serve people with disabilities. Our student teams examine the client’s operations, measure each option and recommend a course of action.",
         ],
       ]
     : [
@@ -23,7 +23,7 @@ export function Scene({ program = false }: { program?: boolean }) {
         [
           "Our club",
           "What works for disabled people tends to work for everyone.",
-          "Curb cuts were built for wheelchair users. They now serve anyone with a stroller, a cart or a suitcase. Captions and audiobooks took the same path. We apply that logic to hiring, products and workplaces.",
+          "Curb cuts were built for wheelchair users. They now serve anyone with a stroller, a cart or a suitcase. We apply that logic to hiring, products and workplaces.",
           "The curb-cut effect: Angela Glover Blackwell, Stanford Social Innovation Review, 2017",
         ],
         [
@@ -91,16 +91,6 @@ export function Scene({ program = false }: { program?: boolean }) {
               <h2>{title}</h2>
               <p>{copy}</p>
               {source && <small className="scene-source">{source}</small>}
-              {!program && i === 0 && (
-                <div className="scene-numbers">
-                  <span>
-                    7<small>Student analysts</small>
-                  </span>
-                  <span>
-                    1<small>Project with Arc Thrift Stores</small>
-                  </span>
-                </div>
-              )}
               {!program && i === 2 && (
                 <img src="/guests/wathore.webp" alt="Rashi Wathore" />
               )}

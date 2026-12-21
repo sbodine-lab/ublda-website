@@ -1110,3 +1110,12 @@
 }
 
 .eq-site .scene-source { display: block; margin-top: 14px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .65; }
+
+/* 2026-12-21 review fixes */
+.eq-site .speaker-window .window-color { background-position: 50% 16svh; }
+.eq-site .speaker-window h1 span { max-width: 19vw; }
+@media (max-width: 767px) { .eq-site .speaker-window h1 span { max-width: none; } }
+.eq-site .edition .uc-campus .uc-story-head :is(h1, h2) { margin-inline: auto; text-align: center; }
+.eq-site .uc-prose p + p { margin-top: 1em; }
+.eq-site .scene-about .scene-panel img[src$="wathore.webp"], .eq-site .arc-portrait img { filter: grayscale(1) contrast(1.06); transition: filter .5s; }
+.eq-site .scene-about .scene-panel img[src$="wathore.webp"]:hover, .eq-site .arc-portrait:hover img { filter: none; }

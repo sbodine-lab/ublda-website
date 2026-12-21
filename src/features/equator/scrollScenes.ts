@@ -158,7 +158,7 @@ export function scrollScenes(root: HTMLElement) {
         },
       });
       reveal
-        .to(".window-color", { clipPath: "inset(0svh 0% round 0px)", duration: 0.8, ease: "none" }, 0)
+        .to(".window-color", { clipPath: "inset(0svh 0% round 0px)", backgroundPosition: "50% 0svh", duration: 0.8, ease: "none" }, 0)
         .to(
           ".window-words,.window-sticky h1",
           { opacity: 0, filter: "blur(12px)", duration: 0.32 },

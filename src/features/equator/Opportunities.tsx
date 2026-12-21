@@ -22,19 +22,17 @@ function whenLabel(o: Opportunity) {
   return o.when;
 }
 
-/** Long write-ups read better as short paragraphs of two sentences. */
-function paragraphs(text: string) {
-  const parts = text.match(/[^.!?]+[.!?]+(?=\s+[A-Z]|$)\s*/g) ?? [text];
-  if (parts.length < 4) return [text];
-  const out: string[] = [];
-  for (let i = 0; i < parts.length; i += 2) out.push(parts.slice(i, i + 2).join("").trim());
-  return out;
-}
-
 /** Cards carry the first clause of the date line; the write-up has all of it. */
 function brief(when: string) {
   const first = when.split(/[.;]\s| · /)[0];
   return first.replace(/, (?!\d{4}\b).*$/, "");
+}
+
+/** Not taking applications right now: closed, not yet open or dates unknown. */
+function notOpen(o: Opportunity) {
+  const left = daysLeft(o);
+  if (left !== null) return left < 0;
+  return /closed|not posted|not announced|not yet|open each|opens|tba|expected|usually/i.test(o.when);
 }
 
 function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
@@ -54,10 +52,11 @@ export function Opportunities() {
   const [filter, setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Opportunity | null>(null);
+  const [allSoon, setAllSoon] = useState(false);
   const soon = useMemo(() => closingSoon(), []);
   const q = query.trim().toLowerCase();
   const matches = (o: Opportunity) =>
-    !q || [o.name, o.org, o.hook, o.summary, o.get, o.who].some((t) => t?.toLowerCase().includes(q));
+    !q || [o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.category, o.note, o.tags].some((t) => t?.toLowerCase().includes(q));
   const shown = categories.filter((c) => filter === "All" || filter === c);
   const browsing = filter === "All" && !q;
 
@@ -66,11 +65,21 @@ export function Opportunities() {
     const fromHash = () => setOpen(byId.get(decodeURIComponent(location.hash.slice(1))) ?? null);
     fromHash();
     window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
+    window.addEventListener("popstate", fromHash);
+    return () => {
+      window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener("popstate", fromHash);
+    };
   }, []);
+  // Opening adds a history entry so the browser Back button closes the write-up.
   const show = (o: Opportunity | null) => {
-    history.replaceState(null, "", o ? `#${o.id}` : location.pathname + location.search);
-    setOpen(o);
+    if (o) {
+      history.pushState(null, "", `#${o.id}`);
+      setOpen(o);
+    } else if (location.hash) {
+      history.replaceState(null, "", location.pathname + location.search);
+      setOpen(null);
+    } else setOpen(null);
   };
 
   return (
@@ -99,7 +108,7 @@ export function Opportunities() {
         <section className="opps-soon" aria-labelledby="opps-soon-h">
           <h2 id="opps-soon-h">Closing soon</h2>
           <ol>
-            {soon.slice(0, 8).map((o) => (
+            {(allSoon ? soon : soon.slice(0, 6)).map((o) => (
               <li key={o.id}>
                 <button type="button" onClick={() => show(o)}>
                   <time dateTime={o.deadline}>{shortDate(o.deadline!)}</time>
@@ -110,6 +119,11 @@ export function Opportunities() {
               </li>
             ))}
           </ol>
+          {soon.length > 6 && (
+            <button type="button" className="opps-more" aria-expanded={allSoon} onClick={() => setAllSoon(!allSoon)}>
+              {allSoon ? "Show fewer" : `Show all ${soon.length}`}
+            </button>
+          )}
         </section>
       )}
       <div className="opps-tools">
@@ -132,12 +146,14 @@ export function Opportunities() {
         </nav>
       </div>
       {shown.map((title) => {
-        const items = opportunities.filter((o) => o.category === title && matches(o));
+        const items = opportunities
+          .filter((o) => o.category === title && matches(o))
+          .sort((a, b) => Number(notOpen(a)) - Number(notOpen(b)));
         return items.length ? (
           <Shelf key={title} title={title} count={items.length} wrap={!browsing}>
             {items.map((o) => (
               <li key={o.id}>
-                <button type="button" className="opps-card" onClick={() => show(o)}>
+                <button type="button" className={notOpen(o) ? "opps-card is-later" : "opps-card"} onClick={() => show(o)}>
                   <Mark o={o} />
                   <span className="opps-name">{o.name}</span>
                   {(o.get || o.hook) && <span className="opps-get">{o.hook || o.get}</span>}
@@ -148,7 +164,11 @@ export function Opportunities() {
           </Shelf>
         ) : null;
       })}
-      {q && !opportunities.some(matches) && <p className="opps-empty">Nothing matches “{query}”.</p>}
+      {!opportunities.some((o) => matches(o) && (filter === "All" || o.category === filter)) && (
+        <p className="opps-empty" role="status">
+          Nothing matches “{query}”{filter !== "All" ? ` in ${filter}` : ""}.
+        </p>
+      )}
       <Writeup o={open} onClose={() => show(null)} />
     </div>
   );
@@ -161,6 +181,12 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
     if (!el) return;
     if (o && !el.open) el.showModal();
     if (!o && el.open) el.close();
+    // Keep the page behind the write-up from scrolling.
+    document.documentElement.style.overflow = o ? "hidden" : "";
+    if (o) el.scrollTop = 0;
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
   }, [o]);
   const facts = o
     ? ([
@@ -186,9 +212,18 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
           {o.logo && <Mark o={o} chip />}
           {o.org && <p className="opps-org">{o.org}</p>}
           <h2 id="opps-sheet-h">{o.name}</h2>
-          {paragraphs(o.writeup || o.summary).map((t) => (
-            <p key={t} className="opps-writeup">{t}</p>
-          ))}
+          <div className="opps-actions">
+            {o.applyUrl && (
+              <a className="opps-go" href={o.applyUrl}>
+                Apply <ArrowUpRight aria-hidden="true" />
+              </a>
+            )}
+            <a className={o.applyUrl ? "opps-link" : "opps-go"} href={o.url}>
+              Program page <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+
+          <p className="opps-writeup">{o.writeup || o.summary}</p>
           {facts.length > 0 && (
             <dl>
               {facts.map(([k, v]) => (
@@ -199,21 +234,15 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
               ))}
             </dl>
           )}
-          <div className="opps-actions">
-            {o.applyUrl && (
-              <a className="opps-go" href={o.applyUrl}>
-                Apply <ArrowUpRight aria-hidden="true" />
-              </a>
-            )}
-            <a className={o.applyUrl ? "opps-link" : "opps-go"} href={o.url}>
-              Program page <ArrowUpRight aria-hidden="true" />
-            </a>
+          {o.links && (
+            <p className="opps-more-links">
             {o.links?.map((l) => (
-              <a key={l.url} className="opps-link" href={l.url}>
+              <a key={l.url} href={l.url}>
                 {l.label}
               </a>
             ))}
-          </div>
+            </p>
+          )}
           {o.verify && <p className="opps-note">Confirm dates on the program page.</p>}
         </article>
       )}
@@ -236,6 +265,16 @@ function Shelf({
 }) {
   const track = useRef<HTMLUListElement>(null);
   const id = useId();
+  const [scrolls, setScrolls] = useState(true);
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const check = () => setScrolls(el.scrollWidth > el.clientWidth + 4);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [children]);
   const scroll = (dir: number) => {
     const el = track.current;
     if (!el) return;
@@ -252,7 +291,7 @@ function Shelf({
           {title}
           {count !== undefined && <span className="opps-count">{count}</span>}
         </h2>
-        {!wrap && (
+        {!wrap && scrolls && (
           <div className="opps-arrows">
             <button type="button" onClick={() => scroll(-1)} aria-label={`Previous ${title}`}>
               <ArrowLeft aria-hidden="true" />

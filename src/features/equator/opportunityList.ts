@@ -20,6 +20,7 @@ export type Opportunity = {
   links?: { label: string; url: string }[];
   note?: string;
   mark?: string;
+  tags?: string;
   logo?: string;
   logoDark?: boolean;
   verify?: boolean;
@@ -30,7 +31,7 @@ export type Opportunity = {
 export const opportunities = data as Opportunity[];
 
 export const categories = [
-  "Internships and programs",
+  "Internships and jobs",
   "Scholarships and awards",
   "Conferences and events",
   "Build something",
