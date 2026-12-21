@@ -95,3 +95,11 @@
   .res-host { text-align: left; white-space: normal; overflow-wrap: anywhere; }
   .eq-site .res-name { word-break: normal; overflow-wrap: break-word; hyphens: manual; }
 }
+
+/* Need shortcuts */
+.res-needs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.eq-site .res-needs button { appearance: none; min-height: 40px; padding: 0 16px; border: 1px solid #0a365855; border-radius: 99px; background: none; color: #0a3658; font: 400 15px/1 ClubSans, system-ui, sans-serif; cursor: pointer; width: auto; }
+.eq-site .res-needs button:hover { border-color: #0a3658; background: #0a36580d; }
+.eq-site .res-needs button[aria-pressed="true"] { background: #0a3658; color: #faf9f6; border-color: #0a3658; }
+.eq-site .res-needs button:focus-visible { outline: 3px solid #216762; outline-offset: 3px; }
+.eq-site .res-group li a .res-summary { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: #0a3658d1; max-width: 60ch; order: 3; }
