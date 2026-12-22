@@ -114,13 +114,12 @@
   background: linear-gradient(#0a2a4470, #06192b99) , #0a3658 url("/film/wash.jpg") center / cover;
 }
 .eq-site .club-evidence::before { opacity: .26; }
-.eq-site .club-evidence h2 { margin: 0; max-width: 17em; font-size: 40px; line-height: 44px; letter-spacing: -.018em; }
+.eq-site .club-evidence h2 { margin: 0; max-width: 17em; font-size: 2.5rem; line-height: 2.75rem; letter-spacing: -.018em; }
 .club-evidence .club-proof { width: 100%; max-width: none; margin: 0; padding: 0; color: inherit; }
 .club-evidence .club-proof div { border-top-color: #ffffff59; }
-.club-evidence .club-proof small { opacity: .82; }
 @media (max-width: 767px) {
   .club-evidence { margin: 0 -8px; border-radius: 25px; gap: 64px; min-height: 0; }
-  .eq-site .club-book .club-evidence h2 { margin: 0; font-size: 30px; line-height: 33px; }
+  .eq-site .club-book .club-evidence h2 { margin: 0; font-size: 1.875rem; line-height: 2.0625rem; }
   .club-evidence .club-proof { gap: 36px; }
 }
 
@@ -150,8 +149,8 @@
 
 /* Smaller corrections. */
 .eq-site .club-team p a { border-bottom: 0; }
-.eq-site .club-end .end-legal { color: #ffffffd1; }
-.eq-site .edition .guest-card strong { font: 400 max(24px, 9.4cqw)/1.08 var(--serif); letter-spacing: -.02em; }
+.eq-site .club-end .end-legal { color: #fff; }
+.eq-site .edition .guest-card strong { font: 400 max(1.5rem, 9.4cqw)/1.08 var(--serif); letter-spacing: -.02em; }
 .eq-site .eq-event-expand { width: 44px; height: 44px; border-radius: 50%; justify-self: end; }
 .eq-site .eq-event-expand svg { width: 20px; height: 20px; }
 .eq-site .opps .opps-more { display: inline-block; white-space: nowrap; width: max-content; }
@@ -161,11 +160,11 @@
 /* The first about panel has a portrait; the second is denser so it doesn't show through. */
 .eq-site .scene-about.playing .scene-panel:nth-last-child(2) { background: #0b2f45eb; }
 .eq-site .eq-events-empty p { text-wrap: balance; }
-.eq-site .edition .resources .res-group h2, .eq-site .edition .res-group h2 { font-size: 28px; line-height: 1.1; }
+.eq-site .edition .resources .res-group h2, .eq-site .edition .res-group h2 { font-size: 1.75rem; line-height: 1.1; }
 .eq-site .speaker-window .window-color { filter: grayscale(1) contrast(1.04) brightness(1.2); }
 @media (max-width: 767px) {
-  .eq-site .edition .res-group h2 { font-size: 24px; }
-  .eq-site .res-tools input { font-size: 20px; }
+  .eq-site .edition .res-group h2 { font-size: 1.5rem; }
+  .eq-site .res-tools input { font-size: 1.25rem; }
   .eq-site .scene-about .scene-panel img { width: 72%; height: 36svh; margin-top: 40px; }
 }
 /* The consulting team page has its section links above the title, so the colour starts behind them. */
@@ -220,13 +219,13 @@
 /* Upright tablets, and any window too narrow for the film beside the words. */
 @media (min-width: 768px) and (max-aspect-ratio: 11/10) and (min-height: 600px) {
   .eq-site .club-hero { justify-items: center; padding: 0 24px clamp(36px, 6svh, 80px); text-align: center; }
-  .eq-site .club-hero h1 { font-size: clamp(44px, 5.4vw, 64px); }
+  .eq-site .club-hero h1 { font-size: clamp(2.75rem, 5.4vw, 4rem); }
   .eq-site .club-hero .hero-what { max-width: 27em; margin-inline: auto; }
   .eq-site .club-hero .film-actions { justify-content: center; max-width: none; }
   .eq-site .club-film .film-glass { --clear: 50%; }
 }
 @media (min-width: 768px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 11/10) and (min-height: 600px) {
   .eq-site .club-hero { padding-bottom: 28px; }
-  .eq-site .club-hero h1 { font-size: 44px; }
+  .eq-site .club-hero h1 { font-size: 2.75rem; }
   .eq-site .club-film .film-glass { --clear: 57%; }
 }

@@ -20,8 +20,16 @@ export function scrollScenes(root: HTMLElement) {
         const story = SplitText.create(
           // Splitting would hide the link inside from screen readers.
           opening.querySelectorAll(".club-story-copy p:not(.story-blda)"),
-          { type: "words,chars", tag: "span" },
+          { type: "words,chars", tag: "span", aria: "hidden" },
         );
+        // Screen readers get each paragraph whole instead of letter by letter.
+        const spoken = [...opening.querySelectorAll(".club-story-copy p:not(.story-blda)")].map((p) => {
+          const copy = document.createElement("p");
+          copy.className = "sr-only";
+          copy.textContent = p.textContent;
+          p.after(copy);
+          return copy;
+        });
         const duration = () =>
           opening.querySelector<HTMLElement>(".club-film")!.offsetHeight;
         const phone = () => matchMedia("(max-width:767px)").matches;
@@ -50,7 +58,7 @@ export function scrollScenes(root: HTMLElement) {
           .to(".film-color", { opacity: 1, duration: 1.1 }, 0.4)
           .to({}, { duration: 1 }, 0.91);
         gsap.set(story.words, { opacity: 0, y: 24 });
-        gsap.set(story.chars, { opacity: 0.28 });
+        gsap.set(story.chars, { opacity: 0.62 });
         const read = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -91,6 +99,7 @@ export function scrollScenes(root: HTMLElement) {
         return () => {
           title.revert();
           story.revert();
+          spoken.forEach((copy) => copy.remove());
         };
       },
     );
@@ -293,7 +302,7 @@ export function scrollScenes(root: HTMLElement) {
   // section headlines read in character by character as they cross the fold.
   scenes.add("(prefers-reduced-motion:no-preference)", () => {
     const cards = gsap.utils.toArray<HTMLElement>(
-      ".guest-card, .report-grid > :not(.sform-card), .photo-grid > *, .guest-chats article",
+      ".guest-card, .report:not(.access) .report-grid > :not(.sform-card), .photo-grid > *, .guest-chats article",
       root,
     );
     if (cards.length) {
@@ -320,7 +329,7 @@ export function scrollScenes(root: HTMLElement) {
         const split = SplitText.create(heading, { type: "chars", tag: "span" });
         gsap.fromTo(
           split.chars,
-          { opacity: 0.25 },
+          { opacity: 0.68 },
           {
             opacity: 1,
             stagger: { amount: 0.6 },

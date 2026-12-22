@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, Plus, X } from "lucide-react";
 import { SiteForm } from "./SiteForm";
+import { useMotionPaused } from "./motionPreference";
 import { BLDA_URL, board } from "./content";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
@@ -254,11 +255,11 @@ const ways: [title: string, copy: string][] = [
   ["Recruit our members", "Tell students who care about disability inclusion where they can work with you."],
 ];
 export function Partnerships() {
+  const paused = useMotionPaused();
   const [way, setWay] = useState("");
   const pick = (title: string) => {
     setWay(title);
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("write")?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    document.getElementById("write")?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
     document.querySelector<HTMLElement>("#write input[name=name]")?.focus({ preventScroll: true });
   };
   return (

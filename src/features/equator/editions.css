@@ -1,6 +1,6 @@
 .eq-site main.edition {
   font:
-    16px/1.32 ClubSans,
+    1rem/1.32 ClubSans,
     Arial,
     sans-serif;
   letter-spacing: normal;
@@ -9,16 +9,16 @@
   --wash: radial-gradient(ellipse 70% 390px at 95% 450px, #d6e6d9, transparent);
 }
 .eq-site .edition :is(h1, h2, h3) {
-  font: 400 40px/1.1 var(--serif);
+  font: 400 2.5rem/1.1 var(--serif);
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
 .eq-site .edition h1 {
-  font-size: 48px;
+  font-size: 3rem;
   line-height: 1;
 }
 .eq-site .edition h3 {
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 .edition a {
   text-underline-offset: 4px;
@@ -28,9 +28,8 @@
   align-self: start;
   justify-self: start;
   padding: 7px 14px;
-  font: 12px/1 monospace;
+  font: 0.875rem/1 monospace;
   letter-spacing: 0.09em;
-  text-transform: uppercase;
   border-radius: 50px;
   border: 1px solid;
 }
@@ -68,7 +67,7 @@
   border-radius: 44px;
   border: 1px solid #0a365821;
   padding: 10px 20px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--navy);
   transition: background 0.25s;
 }
@@ -119,7 +118,7 @@
 }
 .eq-site .scene-opening p,
 .eq-site .scene-opening h1:not(.eq-sr-only) {
-  font: 40px/44px var(--serif);
+  font: 2.5rem/2.75rem var(--serif);
   max-width: 806px;
   letter-spacing: -0.016em;
   text-shadow: 0 1px 12px #0006;
@@ -133,8 +132,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 40px;
-  line-height: 44px;
+  font-size: 2.5rem;
+  line-height: 2.75rem;
 }
 .scene-opening span + span {
   text-align: right;
@@ -178,11 +177,11 @@
   display: flex;
   gap: 12vw;
   margin-top: 12vh;
-  font: 48px/1 var(--serif);
+  font: 3rem/1 var(--serif);
 }
 .scene-numbers small {
   display: block;
-  font: 14px/1.2 ClubSans;
+  font: 0.875rem/1.2 ClubSans;
   margin-top: 12px;
 }
 .scene.playing {
@@ -302,8 +301,7 @@
   display: grid;
   gap: 25px;
   text-align: center;
-  text-transform: uppercase;
-  font: 13px monospace;
+  font: 0.875rem monospace;
   letter-spacing: 0.09em;
   color: white;
   mask-image: linear-gradient(transparent, black, transparent);
@@ -344,7 +342,7 @@
 }
 .eq-site .speaker-tabs button {
   background: none;
-  font: clamp(32px, 4.4vw, 74px)/1.04 var(--serif);
+  font: clamp(2rem, 4.4vw, 4.625rem)/1.04 var(--serif);
   letter-spacing: -0.035em;
   opacity: 0.62;
   transition: opacity 0.35s;
@@ -375,7 +373,7 @@
 }
 .eq-site .ledger h2,
 .eq-site .journal h2 {
-  font-size: 28px;
+  font-size: 1.75rem;
   margin: 16px 0;
 }
 .ledger details,
@@ -390,14 +388,14 @@
   display: flex;
   align-items: center;
   gap: 20px;
-  font: 20px/1.2 ClubSans;
+  font: 1.25rem/1.2 ClubSans;
   cursor: pointer;
   list-style: none;
 }
 .ledger :is(summary, .person-row) small {
   margin-left: auto;
   text-align: right;
-  font-size: 15px;
+  font-size: 0.9375rem;
   max-width: 50%;
 }
 .ledger summary > svg,
@@ -447,7 +445,7 @@
   background: none;
 }
 .eq-site .journal > p {
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.6;
   max-width: 800px;
   margin: 24px 0;
@@ -484,7 +482,7 @@
   justify-self: end;
 }
 .eq-site .journal-cards h3 {
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 .eq-site
   .edition
@@ -508,7 +506,7 @@
 }
 .eq-site .edition .eq-button {
   border-radius: 48px;
-  font: 16px/1.2 ClubSans;
+  font: 1rem/1.2 ClubSans;
 }
 .report {
   background: linear-gradient(#dceaf5, #e6ecdf);
@@ -551,7 +549,7 @@
 }
 .eq-site .report-grid article p {
   margin: 14px 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .report-grid a {
   border-bottom: 1px dotted;
@@ -614,11 +612,11 @@
   position: sticky;
   align-self: start;
   top: 98px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .eq-site .enroll h1 {
-  font-size: 40px;
-  line-height: 44px;
+  font-size: 2.5rem;
+  line-height: 2.75rem;
   margin-bottom: 48px;
 }
 .eq-site .enroll p {
@@ -667,14 +665,13 @@
   text-align: center;
   border-radius: 40px;
   color: var(--navy);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .enroll summary {
   justify-content: space-between;
   min-height: 65px;
-  font: 12px monospace;
+  font: 0.875rem monospace;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .enroll summary svg {
   width: 18px;
@@ -682,7 +679,7 @@
 .edition .uc-campus {
   background: transparent;
   color: var(--navy);
-  font: 16px/1.4 ClubSans;
+  font: 1rem/1.4 ClubSans;
 }
 .eq-site
   .edition
@@ -693,7 +690,7 @@
   max-width: 920px;
 }
 .eq-site .edition .uc-campus .uc-story-head :is(h1, h2) {
-  font: 42px/1.08 var(--serif);
+  font: 2.625rem/1.08 var(--serif);
   margin-bottom: 24px;
 }
 .eq-site .uc-campus .uc-body :is(h3, h2) {
@@ -704,12 +701,12 @@
 }
 @media (max-width: 767px) {
   .eq-site .edition h1 {
-    font-size: 40px;
+    font-size: 2.5rem;
   }
   .eq-site .edition h2,
   .eq-site .edition h3,
   .eq-site .ledger h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .edition-title {
     display: block;
@@ -724,7 +721,7 @@
   .eq-site .scene-opening p,
   .eq-site .scene-program .scene-opening h1,
   .eq-site .speaker-window h1 {
-    font: 28px/28px var(--serif);
+    font: 1.75rem/1.75rem var(--serif);
   }
   .eq-site .scene-program .scene-opening h1,
   .eq-site .speaker-window h1 {
@@ -754,7 +751,7 @@
     columns: auto;
     max-width: none;
     margin-top: 30px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   .scene-panel img {
     position: static;
@@ -765,7 +762,7 @@
   .scene-numbers {
     margin-top: 28px;
     gap: 26px;
-    font-size: 36px;
+    font-size: 2.25rem;
   }
   .scene-program .scene-panel p {
     bottom: 100px;
@@ -790,11 +787,11 @@
     gap: 5px 12px;
   }
   .eq-site .speaker-tabs button {
-    font-size: clamp(23px, 6.6vw, 32px);
+    font-size: clamp(1.4375rem, 6.6vw, 2rem);
   }
   .window-profile > div:last-child {
     gap: 16px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .window-profile img {
     width: 22vw;
@@ -807,7 +804,7 @@
   .ledger summary,
   .person-row {
     gap: 10px;
-    font-size: 17px;
+    font-size: 1.0625rem;
     min-height: 80px;
   }
   .ledger summary > svg,
@@ -817,7 +814,7 @@
     padding: 7px;
   }
   .ledger :is(summary, .person-row) small {
-    font-size: 12px;
+    font-size: 0.875rem;
     max-width: 37%;
   }
   .ledger div + div {
@@ -833,7 +830,7 @@
     padding: 213px 24px 44px;
   }
   .eq-site .journal h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .eq-site .journal > p {
     min-height: 252px;
@@ -845,16 +842,16 @@
   .journal nav a,
   .program-nav a {
     padding: 10px 13px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .journal-cards a {
     width: 202px;
   }
   .eq-site .journal-cards h3 {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   .eq-site .journal h2 {
-    font: 16px/1.4 ClubSans;
+    font: 1rem/1.4 ClubSans;
   }
   .membership {
     display: block;
@@ -877,7 +874,7 @@
     position: static;
   }
   .eq-site .enroll h1 {
-    font: 24px/26.4px var(--serif);
+    font: 1.5rem/1.65rem var(--serif);
     margin: 24px 0 48px;
   }
   .report-grid,
@@ -895,7 +892,7 @@
     margin-top: 20px;
   }
   .eq-site .edition .uc-campus .uc-story-head :is(h1, h2) {
-    font-size: 34px;
+    font-size: 2.125rem;
   }
   .scene-links,
   .program-nav {
@@ -967,18 +964,18 @@
 .edition .arc-portrait figcaption {
   padding: clamp(24px, 4vw, 64px);
   font:
-    17px/1.45 ClubSans,
+    1.0625rem/1.45 ClubSans,
     sans-serif;
   color: inherit;
 }
 .eq-site .arc-portrait h3 {
-  font-size: clamp(34px, 4vw, 48px);
+  font-size: clamp(2.125rem, 4vw, 3rem);
   margin: 28px 0 12px;
 }
 .arc-portrait small {
   display: block;
   margin-top: 24px;
-  font-size: 12px;
+  font-size: 0.875rem;
 }
 .eq-site .arc-book {
   display: flex;
@@ -989,7 +986,7 @@
   padding: 16px 24px;
   border-block: 1px solid #13395630;
   color: var(--navy);
-  font: 24px/1.1 var(--serif);
+  font: 1.5rem/1.1 var(--serif);
 }
 .arc-book span {
   margin-left: auto;
@@ -1011,7 +1008,7 @@
   .eq-site .arc-book {
     padding: 12px 0;
     gap: 14px;
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
 }
 .eq-site .edition .guest-panel-photo,
@@ -1070,7 +1067,7 @@
 .scene-program .scene-opening {
   align-items: start;
   padding-top: clamp(120px, 19svh, 220px);
-  background: linear-gradient(#0a2f5a4d, transparent 34%);
+  background: linear-gradient(#072444bf, #07244480 32%, transparent 54%);
 }
 .eq-site .scene-program .scene-opening h1 {
   align-items: start;
@@ -1079,7 +1076,7 @@
 @media (max-width: 767px) {
   .scene-program .scene-opening {
     padding-top: 104px;
-    background: linear-gradient(#0a2f5a4d, transparent 40%);
+    background: linear-gradient(#072444bf, #07244480 36%, transparent 58%);
   }
   .eq-site .scene-program .scene-opening h1 {
     height: auto;
@@ -1088,7 +1085,7 @@
   }
 }
 
-.eq-site .scene-source { display: block; margin-top: 14px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+.eq-site .scene-source { display: block; margin-top: 14px; font-size: 0.875rem; letter-spacing: .06em; }
 
 /* 2026-12-21 review fixes */
 .eq-site .speaker-window .window-color { background-position: 50% 16svh; }

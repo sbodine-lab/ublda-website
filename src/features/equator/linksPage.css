@@ -2,23 +2,23 @@
 .hub-join { position: sticky; top: 98px; border-radius: 24px; overflow: hidden; background: #fff; }
 .hub-join img { display: block; width: 100%; height: auto; }
 .hub-join > div { padding: 26px 26px 28px; }
-.eq-site .edition .hub-join h2 { font-size: 34px; margin: 0 0 8px; }
+.eq-site .edition .hub-join h2 { font-size: 2.125rem; margin: 0 0 8px; }
 .eq-site .hub-join p { margin: 0 0 20px; }
-.hub-join a, .eq-site .hub-join button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; border-radius: 40px; font: 16px/1 ClubSans, Arial, sans-serif; color: var(--navy); }
+.hub-join a, .eq-site .hub-join button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 54px; border-radius: 40px; font: 1rem/1 ClubSans, Arial, sans-serif; color: var(--navy); }
 .hub-join a { background: #b0d9cf; transition: background .25s; }
 .hub-join a:hover { background: #96cbbe; }
 .eq-site .hub-join button { margin-top: 8px; background: none; border: 0; cursor: pointer; }
 .hub-join button svg { width: 17px; }
 .hub section + section { margin-top: 40px; }
-.eq-site .edition .hub section h2 { font-size: 24px; margin: 0 0 12px; }
+.eq-site .edition .hub section h2 { font-size: 1.5rem; margin: 0 0 12px; }
 .hub ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #0a365826; }
 .hub li { border-bottom: 1px solid #0a365826; }
 .hub li a { display: flex; align-items: center; gap: 18px; min-height: 64px; padding: 14px 4px; color: var(--navy); transition: padding .3s, background .3s; }
 .hub li a:hover { background: #fff; padding-inline: 16px; }
 .hub li span { flex: 1; min-width: 0; }
-.hub li strong { display: block; font-weight: 400; font-size: 19px; line-height: 1.25; }
-.hub li small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; color: #0a3658c4; }
-.hub li em { font: 12px/1 monospace; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.hub li strong { display: block; font-weight: 400; font-size: 1.1875rem; line-height: 1.25; }
+.hub li small { display: block; margin-top: 4px; font-size: 0.875rem; line-height: 1.35; color: #1f4560; }
+.hub li em { font: 0.875rem/1 monospace; letter-spacing: .05em; white-space: nowrap; }
 .hub li svg { width: 18px; flex: none; }
 @media (max-width: 767px) {
   .hub-grid { grid-template-columns: minmax(0, 1fr); padding: 28px 16px 72px; gap: 44px; }
