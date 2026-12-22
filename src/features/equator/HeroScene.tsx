@@ -23,7 +23,8 @@ function compile(gl: WebGL2RenderingContext, shader: Shader) {
   return program;
 }
 
-export function HeroScene({ scene }: { scene: Scene }) {
+/** With `whole`, the camera takes the length of its section to glide in. */
+export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   const { shader: source, still, start, focus, day, samples, dive } = SCENES[scene];
   const paused = useMotionPaused();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -120,8 +121,10 @@ export function HeroScene({ scene }: { scene: Scene }) {
     };
     // How far scrolling has taken the camera in, from 0 to 1.
     const scrolled = () => {
-      const box = dive && el.closest(".club-opening")?.getBoundingClientRect();
+      const box = dive && el.closest("section")?.getBoundingClientRect();
       if (!box) return 0;
+      if (whole)
+        return Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - el.clientHeight)));
       // Upright, the glass has less of the picture left to close over.
       const way = el.clientHeight * dive * (upright.matches ? 0.75 : 1);
       return Math.min(1, Math.max(0, -box.top / way));
@@ -246,7 +249,7 @@ export function HeroScene({ scene }: { scene: Scene }) {
       document.removeEventListener("visibilitychange", run);
       gl.deleteProgram(program);
     };
-  }, [paused, restored, shader, day, samples, dive]);
+  }, [paused, restored, shader, day, samples, dive, whole]);
 
   return (
     <div
