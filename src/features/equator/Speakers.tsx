@@ -117,8 +117,8 @@ const nights = [
     date: "March 11, 2026",
     text: "Parker walked students through starting a company that provides housing for people with intellectual and developmental disabilities.",
     to: "/events/nestidd",
-    image: "/events/parker-crowd.webp", width: 1605, height: 1067,
-    alt: "Students watch Andrew Parker on a classroom screen",
+    image: "/guests/parker-wide.webp", width: 2400, height: 1600,
+    alt: "Andrew Parker",
   },
 ];
 
@@ -153,15 +153,15 @@ export function Speakers() {
   );
 }
 
-/* A photo from the evening each person spoke. */
-const evening: Record<string, { image: string; width: number; height: number; alt: string; to: string }> = {
+/* A photo from the evening each person spoke, when there is a good one. */
+const evening: Record<string, { image?: string; width?: number; height?: number; alt?: string; to: string }> = {
   page: { image: "/events/page-panel.webp", width: 1862, height: 1135, alt: "Scott Page holds a microphone beside Aparna Joshi and Zach Damon at the December panel", to: "/events/december-panel" },
   bernstein: { image: "/events/bernstein-group.webp", width: 2000, height: 1263, alt: "Richard Bernstein stands with Scott Page, Zach Damon and students after the December panel", to: "/events/december-panel" },
   joshi: { image: "/events/joshi-panel.webp", width: 1413, height: 785, alt: "Aparna Joshi answers a student at the December panel", to: "/events/december-panel" },
   damon: { image: "/events/damon.webp", width: 1450, height: 1000, alt: "Zach Damon smiles between Richard Bernstein and Aparna Joshi", to: "/events/december-panel" },
   wathore: { image: "/events/wathore.webp", width: 1450, height: 822, alt: "Rashi Wathore speaks on the panel beside Richard Bernstein", to: "/events/december-panel" },
   lewis: { image: "/events/after-lewis-close.webp", width: 1600, height: 1067, alt: "Students together after the fireside chat with Lloyd Lewis", to: "/events/arc-thrift" },
-  parker: { image: "/events/parker-crowd.webp", width: 1605, height: 1067, alt: "Students watch Andrew Parker on a classroom screen", to: "/events/nestidd" },
+  parker: { to: "/events/nestidd" },
 };
 
 export function SpeakerPage({ id }: { id: string }) {
@@ -200,8 +200,8 @@ export function SpeakerPage({ id }: { id: string }) {
           </section>
         )) ?? <section><h2>Work</h2><div>{person.story.map((p) => <p key={p}>{p}</p>)}</div></section>}
       </div>
-      <section className="speaker-night" aria-labelledby="night-title">
-        <img src={night.image} alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />
+      <section className={night.image ? "speaker-night" : "speaker-night is-plain"} aria-labelledby="night-title">
+        {night.image && <img src={night.image} alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />}
         <div>
           <h2 id="night-title">At UBLDA</h2>
           <time>{person.date}</time>
