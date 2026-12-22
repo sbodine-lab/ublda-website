@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowDown, ArrowUpRight, Check, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useClock } from "../../lib/useClock";
 import { buildGCalUrl } from "../../lib/calendarLinks";
@@ -102,7 +102,7 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
     <section className="eq-section eq-upcoming-events" id={preview ? "events" : "upcoming-events"} data-tone={preview ? "teal" : "cream"} aria-labelledby="upcoming-events-title">
       <div className="eq-events-heading">
         <h2 id="upcoming-events-title" data-reveal>Upcoming<br />events</h2>
-        {preview ? <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link> : <Link className="eq-text-link" to="#past-events">Explore past events<ArrowDown size={22} aria-hidden="true" /></Link>}
+        {preview && <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
       {!upcoming.length && <div className="eq-events-empty"><p>{now < WINTERFEST_OVER ? "Find us at Winterfest on January 13." : "Members get the next invitation by email."}</p><Link className="eq-button" to="/join#sign-up">Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}

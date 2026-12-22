@@ -352,7 +352,7 @@ function Urgent() {
       <div>
       <ul>
         <li><a href="tel:911">911</a><span>If anyone is in danger</span></li>
-        <li><a href="tel:7347648312">734-764-8312</a><span>CAPS, day or night. Press 0</span></li>
+        <li><a href="tel:7347648312">734-764-8312</a><span>CAPS, day or night. Press{"\u00a0"}0</span></li>
         <li><a href="tel:988">988</a><span>Crisis line. Call or text</span></li>
       </ul>
       <Link to={`/resources#${CRISIS}`}>More urgent help<ArrowRight aria-hidden="true" /></Link>

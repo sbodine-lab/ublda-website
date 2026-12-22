@@ -457,33 +457,6 @@
   border-block: 1px solid #0a365817;
   margin-bottom: 60px;
 }
-.journal-cards {
-  display: flex;
-  gap: 16px;
-  overflow: auto;
-  scroll-snap-type: x mandatory;
-}
-.journal-cards a {
-  flex: none;
-  display: grid;
-  gap: 16px;
-  padding: 24px;
-  width: clamp(220px, 21vw, 340px);
-  background: #ffffffbd;
-  border-radius: 20px;
-  scroll-snap-align: start;
-  color: inherit;
-  transition: background 0.3s;
-}
-.journal-cards a:hover {
-  background: white;
-}
-.journal-cards a svg {
-  justify-self: end;
-}
-.eq-site .journal-cards h3 {
-  font-size: 1.4375rem;
-}
 .eq-site
   .edition
   :is(.eq-section, .guest-gallery, .guest-panel, .guest-chats, .eq-feature) {
@@ -844,12 +817,6 @@
     padding: 10px 13px;
     font-size: 0.875rem;
   }
-  .journal-cards a {
-    width: 202px;
-  }
-  .eq-site .journal-cards h3 {
-    font-size: 1.25rem;
-  }
   .eq-site .journal h2 {
     font: 1rem/1.4 ClubSans;
   }
@@ -1096,3 +1063,13 @@
 .eq-site .scene-about .scene-panel img[src$="wathore.webp"], .eq-site .arc-portrait img { filter: grayscale(1) contrast(1.06); transition: filter .5s; }
 .eq-site .scene-about .scene-panel img[src$="wathore.webp"]:hover, .eq-site .arc-portrait:hover img { filter: none; }
 .eq-site .scene-panel p a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+
+/* The label column holds its longest label beside the heading. */
+@media (min-width: 768px) {
+  .scene-panel { grid-template-columns: max(12.5vw, 172px) minmax(0, 1fr); }
+  .scene-panel .folio { white-space: nowrap; }
+}
+/* On phones the panels run down the page, so the photo stays put behind them. */
+@media (max-width: 767px) {
+  .scene-about:not(.playing) .scene-cover { position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; }
+}
