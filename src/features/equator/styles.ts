@@ -3,6 +3,7 @@
    visits. Add a new page's sheet above equator.css. */
 import "./about.css";
 import "./siteForm.css";
+import "./partnerships.css";
 import "./welcome.css";
 import "./guidedForm.css";
 import "./recruiting.css";

@@ -56,15 +56,8 @@ fieldset .sform-error, fieldset .sform-hint { display: block; margin-top: 10px; 
 .report-grid.contact > div:first-child { position: static; }
 .report-grid.contact .desk { margin-top: 0; }
 .report-grid.write > .sform-card { align-self: start; }
-.report-grid.partner-ways { padding-bottom: 70px; }
 .report-grid.write { padding-top: 60px; padding-bottom: 120px; }
 .report-grid.write .sform-card { max-width: 760px; }
-.partner-ways button { display: flex; align-items: center; gap: 24px; width: 100%; max-width: 760px; padding: 26px 4px; border: 0; border-top: 1px solid #0a365833; background: none; color: var(--navy); font: 1rem/1.4 ClubSans, Arial, sans-serif; text-align: left; cursor: pointer; transition: padding .3s, background .3s; }
-.partner-ways button:last-child { border-bottom: 1px solid #0a365833; }
-.partner-ways button:hover { background: #ffffff80; padding-inline: 18px; }
-.partner-ways button span { flex: 1; }
-.partner-ways button strong { display: block; font: 400 1.75rem/1.15 var(--serif); letter-spacing: -.02em; margin-bottom: 6px; }
-.partner-ways button svg { flex: none; width: 22px; }
 .desk { list-style: none; margin: 26px 0; padding: 0; }
 .desk li { padding: 16px 0; border-top: 1px solid #0a365826; font-size: 0.9375rem; line-height: 1.45; }
 .desk strong { display: block; font-size: 1rem; }
@@ -73,11 +66,9 @@ fieldset .sform-error, fieldset .sform-hint { display: block; margin-top: 10px; 
 .eq-site .edition .uc-campus .uc-body .sform-card a { display: inline-flex; width: auto; margin: 0; background: none; color: var(--navy); padding: 0; font-weight: 400; border-radius: 0; }
 .eq-site .edition .uc-campus .uc-body .sform-card .sform-done h2 { text-align: left; margin: 18px 0 10px; }
 @media (max-width: 767px) {
-  .report-grid.write, .report-grid.partner-ways { padding-inline: 16px; }
+  .report-grid.write { padding-inline: 16px; }
   .report-grid.contact { padding-top: 24px; }
   .report-grid.contact > div:first-child { margin: 0 0 40px; }
-  .partner-ways button strong { font-size: 1.5rem; }
 }
-@media (prefers-reduced-motion: reduce) { .partner-ways button { transition: none; } }
 .eq-site .sform legend { float: left; margin-bottom: 10px; }
 .eq-site .sform .sform-field legend + .sform-choices { clear: both; padding-top: 10px; }

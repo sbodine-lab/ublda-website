@@ -1,0 +1,83 @@
+/* Corporate relations: pick one of four ways, then answer one question about it.
+   On wide screens the chosen card runs into the panel that holds its form. */
+.relate { display: flow-root; }
+.eq-site .relate .edition-title { padding-top: clamp(150px, 21vh, 230px); }
+.eq-site .relate .edition-title p { max-width: 34em; font-size: 1.125rem; line-height: 1.45; text-wrap: pretty; }
+
+.eq-site .rel-ways { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0 24px; border: 0; min-width: 0; }
+.eq-site .rel-ways legend { float: left; grid-column: 1 / -1; width: 100%; margin: 0; padding: 28px 0 14px; font: 400 clamp(1.75rem, 2.4vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.02em; color: var(--navy); }
+.rel-way { position: relative; display: block; cursor: pointer; }
+.rel-way input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.rel-card { position: relative; display: flex; flex-direction: column; height: 100%; padding: 10px 10px 22px; border-radius: 24px; background: #fff; color: var(--navy); transition: background .35s, color .35s; }
+.rel-photo { position: relative; display: block; overflow: hidden; aspect-ratio: 5 / 4; border-radius: 16px; background: #d8ebe6; }
+.eq-site .rel-photo img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.04); transition: filter .5s; }
+.rel-way:hover .rel-photo img, .rel-way input:checked + .rel-card .rel-photo img { filter: none; }
+.rel-members { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 2px; width: 100%; height: 100%; }
+.eq-site .rel-members img { min-height: 0; object-position: 50% 22%; }
+.rel-words { position: relative; display: block; padding: 18px 12px 0; font-size: 1rem; line-height: 1.45; }
+.rel-words > * { display: block; }
+.rel-words strong { margin-bottom: 8px; font: 400 1.625rem/1.12 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+.rel-whole { white-space: nowrap; }
+/* Sits on the photo's lower edge so it never covers a face. */
+.rel-words .rel-tick { position: absolute; top: -16px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--navy); outline: 4px solid #fff; background: #fff; color: transparent; transition: background .35s, color .35s, outline-color .35s; }
+.rel-tick svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.rel-way input:checked + .rel-card { background: var(--navy); color: #fff; }
+.rel-way input:checked + .rel-card .rel-tick { background: #b0d9cf; border-color: #b0d9cf; outline-color: var(--navy); color: var(--navy); }
+.rel-way input:focus-visible + .rel-card { outline: 3px solid #1a5651; outline-offset: 3px; }
+
+.rel-panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 12px; margin: 12px 24px 120px; padding: 12px; border-radius: 24px; background: var(--navy); color: #fff; }
+.eq-site .rel-panel.write { scroll-margin-top: 84px; }
+.rel-about { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 28px 28px 26px; }
+.eq-site .rel-about h2 { margin: 0; max-width: 10em; font: 400 clamp(2rem, 3.2vw, 3rem)/1.04 var(--serif); letter-spacing: -.025em; color: #fff; text-wrap: balance; }
+.eq-site .rel-about p { margin: 0; max-width: 26em; font-size: 1.125rem; line-height: 1.45; color: #fff; text-wrap: pretty; }
+.eq-site .rel-about a { display: flex; width: fit-content; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.eq-site .rel-about a:hover { text-decoration-thickness: 2px; }
+.rel-about a svg { width: 18px; }
+.rel-panel .sform-card { border-radius: 16px; }
+
+@media (min-width: 1024px) {
+  /* The chosen card reaches down to the panel, with rounded inside corners. */
+  .rel-card::before, .rel-card::after { content: ""; position: absolute; bottom: -12px; width: 12px; height: 12px; opacity: 0; }
+  .rel-card::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 11.5px, var(--navy) 12px); }
+  .rel-card::after { left: 100%; background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--navy) 12px); }
+  .rel-way input:checked + .rel-card { border-radius: 24px 24px 0 0; box-shadow: 0 12px 0 var(--navy); }
+  .rel-way input:checked + .rel-card::before, .rel-way input:checked + .rel-card::after { opacity: 1; }
+  .rel-way:first-of-type .rel-card::before, .rel-way:last-of-type .rel-card::after { content: none; }
+  .rel-panel[data-at="0"] { border-top-left-radius: 0; }
+  .rel-panel[data-at="3"] { border-top-right-radius: 0; }
+}
+@media (max-width: 1023px) {
+  .eq-site .rel-ways { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .eq-site .relate .edition-title { padding: 150px 16px 20px; }
+  .eq-site .relate .edition-title p { margin-top: 18px; }
+  .eq-site .rel-ways { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-inline: 16px; }
+  .eq-site .rel-ways legend { padding: 20px 0 8px; }
+  .rel-card { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 20px; }
+  .rel-photo { aspect-ratio: auto; height: 100%; min-height: 104px; border-radius: 14px; }
+  .rel-photo > img { position: absolute; inset: 0; }
+  .rel-members { position: absolute; inset: 0; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+  .rel-members img:nth-child(n + 5) { display: none !important; }
+  .rel-words { display: flex; flex-direction: column; justify-content: center; align-self: stretch; padding: 6px 0 8px; font-size: 0.9375rem; line-height: 1.4; }
+  .rel-words strong { margin-bottom: 4px; font-size: 1.375rem; }
+  .rel-words .rel-tick { top: auto; bottom: 6px; right: auto; left: -38px; width: 26px; height: 26px; outline-width: 3px; }
+  .rel-photo img[src*="project"] { object-position: 14% 50%; }
+  .rel-tick svg { width: 14px; height: 14px; }
+  .rel-panel { grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 12px 16px 80px; padding: 8px; border-radius: 22px; }
+  .rel-about { gap: 14px; padding: 20px 16px 14px; }
+  .eq-site .rel-about p { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-site:not([data-motion-paused="true"]) .rel-way { animation: rel-rise .8s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i) * 70ms); }
+  .eq-site:not([data-motion-paused="true"]) .rel-about { animation: rel-fade .45s ease-out; }
+}
+@keyframes rel-rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes rel-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .rel-card, .rel-tick, .eq-site .rel-photo img { transition: none; } }
+@media (forced-colors: active) {
+  .rel-card, .rel-panel { border: 1px solid CanvasText; }
+  .rel-way input:checked + .rel-card { outline: 3px solid Highlight; }
+  .rel-way input:checked + .rel-card .rel-tick { color: CanvasText; }
+}

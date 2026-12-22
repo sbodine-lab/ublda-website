@@ -123,7 +123,7 @@ const SHELL = 'src/features/equator/EquatorSite.tsx'
 const club = (name) => `src/features/equator/${name}.tsx`
 const PAGE_FILES = {
   '': SHELL, about: club('About'), events: club('EventsPage'), join: club('JoinPage'),
-  team: club('Editions'), contact: club('Editions'), partnerships: club('Editions'),
+  team: club('Editions'), contact: club('Editions'), partnerships: club('Partnerships'),
   opportunities: club('Opportunities'), resources: club('Resources'), 'resources/did-you-know': club('DidYouKnow'),
   community: club('Community'), roadmap: club('Roadmap'), accessibility: club('Accessibility'), privacy: club('Privacy'),
   speakers: club('Speakers'), consulting: 'src/pages/Consulting.tsx',
