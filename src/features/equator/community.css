@@ -10,7 +10,7 @@
 .eq-site :is(.commons, .growing) a:not(.club-btn, .commons-clubs a, .commons-sponsor a):hover { text-decoration-thickness: 2px; }
 
 /* Home: growing */
-.growing { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(40px, 8vw, 140px); align-items: end; padding: clamp(80px, 10vw, 168px) max(var(--edge, 24px), 9vw) 0; color: #0a3658; }
+.growing { padding: clamp(80px, 10vw, 168px) max(var(--edge, 24px), 9vw) 0; color: #0a3658; }
 .eq-site .growing h2 { font-size: clamp(3rem, 7.4vw, 7rem); line-height: .96; }
 .eq-site :is(.growing, .commons) .club-btn { background: #0a3658; color: #faf9f6; }
 .eq-site :is(.growing, .commons) .club-btn:hover { background: #1a5651; }
@@ -44,7 +44,7 @@
   .commons-clubs details[open]::details-content { height: auto; }
 }
 @media (max-width: 1023px) {
-  .growing, .commons > section { grid-template-columns: minmax(0, 1fr); }
+  .commons > section { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
   .growing { padding-inline: var(--edge, 24px); }
