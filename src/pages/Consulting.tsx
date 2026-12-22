@@ -27,20 +27,22 @@ function Navigation() {
   return links.map(([label, path]) => <NavLink key={path} to={path} end>{label}</NavLink>)
 }
 
-function ArcStory({ standalone = false }: { standalone?: boolean }) {
-  const Title = standalone ? 'h1' : 'h2'
+const question = 'Could Arc University reach a national audience?'
+const summary = 'Arc Thrift Stores asked UBLDA to assess whether an online version of its employee education program could reach learners nationwide and cover its costs.'
+
+function ArcStory() {
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
-      <img className="arc-client" src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores"/><Title id="arc-title">Could Arc University reach a national audience?</Title>
-      <p>Arc Thrift Stores asked UBLDA to assess whether an online version of its employee education program could reach learners nationwide and cover its costs.</p>
+      <img className="arc-client" src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores"/><h1 id="arc-title">{question}</h1>
+      <p>{summary}</p>
     </div>
     <figure className="arc-portrait">
       <div className="portrait-frame">
-        <img src="/guests/lewis.webp" width="960" height="1200" loading={standalone ? 'eager' : 'lazy'} alt="Lloyd Lewis" />
+        <img src="/guests/lewis.webp" width="960" height="1200" alt="Lloyd Lewis" />
       </div>
       <figcaption>
         <span className="folio">Arc Thrift Stores</span>
-        <h3 aria-level={standalone ? 2 : 3}>Lloyd Lewis</h3>
+        <h3 aria-level={2}>Lloyd Lewis</h3>
         <p>In April 2026, Arc’s president and CEO joined students at Michigan Ross by video to discuss employment in retail. The conversation led to our first consulting project.</p>
         <small>Photo from Chicago Booth</small>
       </figcaption>
@@ -61,9 +63,9 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
   </article>
 }
 
-function Projects({ standalone = false }: { standalone?: boolean }) {
+function Projects() {
   return <>
-    <ArcStory standalone={standalone} />
+    <ArcStory />
     <section className="uc-next">
       <h2>Winter 2027</h2>
       <p>{client}</p>
@@ -90,7 +92,13 @@ function Offer() {
 function Overview() {
   return <>
     <Offer />
-    <Projects />
+    <section className="uc-story" aria-labelledby="arc-title">
+      <div className="uc-story-head">
+        <img className="arc-client" src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores"/><h2 id="arc-title">{question}</h2>
+        <p>{summary}</p>
+      </div>
+      <p className="uc-story-more"><Link className="uc-door" to="/consulting/work">Read about the project</Link></p>
+    </section>
   </>
 }
 
@@ -99,11 +107,11 @@ function Content({ page }: { page: Page }) {
   if (page === 'team') return <Roster program />
   if (page === 'practice') return <section className="uc-overview">
     <h2>Our work</h2>
-    <p>A project might look at how a client hires, whether customers with disabilities can use what it sells or what it would cost to expand a program. The first one came out of our April talk with Lloyd Lewis of Arc Thrift Stores.</p>
+    <p>A project might look at how a client hires, whether customers with disabilities can use what it sells or what it would cost to expand a program.</p>
     <p>Our work is research and advice from students. It is not legal advice or an accessibility certification.</p>
     <Link to="/consulting/work">Read about the Arc Thrift project</Link>
   </section>
-  if (page === 'work') return <Projects standalone />
+  if (page === 'work') return <Projects />
   if (page === 'apply') return <section className="uc-body">
     <h2>Joining the team</h2>
     <p>Applications for Winter 2027 are not open yet. When they open, every major and class year is welcome. Leave your name and we will email you.</p>
@@ -152,7 +160,7 @@ export default function Consulting() {
     <nav className="program-nav" aria-label="Consulting"><NavLink to={home} end>Consulting</NavLink><Navigation/></nav>
     <div className="uc-campus">
       <Content page={page} />
-      <div className="scene-links"><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/apply">{recruitment}</Link><a href="/consulting/photos.txt">Photo credits</a></div>
+      <div className="scene-links">{page === 'practice' && <><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/apply">{recruitment}</Link></>}<a href="/consulting/photos.txt">Photo credits</a></div>
     </div>
   </>
 }

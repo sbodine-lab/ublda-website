@@ -317,3 +317,13 @@
   .uc-campus .uc-doors { width: calc(100% - 32px); }
   .uc-doors { grid-template-columns: 1fr; }
 }
+
+/* Paragraph spacing and plain links on the consulting pages. */
+.eq-site .edition .uc-campus .uc-overview p { margin: 16px auto; }
+.eq-site .edition .uc-campus .uc-body h2 { text-align: left; margin-bottom: 16px; }
+.eq-site .edition .uc-campus .uc-body > a,
+.eq-site .edition .uc-campus .uc-body > div > a[href^="mailto:"] {
+  display: inline-flex; align-items: center; width: auto; min-height: 44px; margin: 0; padding: 0;
+  background: none; border-radius: 0; color: #0a3658; font-weight: 400; text-decoration: underline; text-underline-offset: 4px;
+}
+.eq-site .edition .uc-campus .uc-story-more { margin: 0 auto 48px; max-width: none; text-align: center; }

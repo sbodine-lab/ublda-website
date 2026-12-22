@@ -29,7 +29,7 @@ const ARC_REPORT = "https://ss-usa.s3.amazonaws.com/c/204801/media/19006b2966d93
 export const speakers: Profile[] = [
   {
     id: "page", name: "Scott E. Page", ...PANEL, event: "Opening remarks",
-    role: "Distinguished University Professor, U-M",
+    role: "Distinguished University Professor, U\u2060-\u2060M",
     fullRole: "John Seely Brown Distinguished University Professor of Complexity, Social Science and Management, University of Michigan",
     short: "Page studies how groups solve problems and opened our December panel on why a team gains from people who see a challenge differently.",
     lead: "Page studies how groups of people, and now groups that include AI, solve problems too big for any single expert.",

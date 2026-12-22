@@ -18,7 +18,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Speakers, SpeakerGallery, SpeakerPage } from "./Speakers";
+import { Speakers, SpeakerPage } from "./Speakers";
 import { speakers } from "./speakerProfiles";
 import { ClubHome, Header, Footer } from "./Club";
 import { BLDA_URL } from "./content";
@@ -74,21 +74,9 @@ function EventsPage() {
           <Link to="#past-events">Past events</Link>
           <Link to="/speakers">Speakers</Link>
         </nav>
-        <h2>Recaps</h2>
-        <div className="journal-cards">
-          {Object.entries(stories).map(([path, story]) => (
-            <Link key={path} to={path}>
-              <h3>{story.title}</h3>
-              <p>{story.intro}</p>
-              <span>{story.date}</span>
-              <ArrowUpRight size={18} />
-            </Link>
-          ))}
-        </div>
       </div>
       <UpcomingEvents />
       <PastEvents />
-      <SpeakerGallery />
     </>
   );
 }
@@ -98,7 +86,6 @@ function JoinPage() {
       <Membership />
       <section className="ledger">
         <div>
-          <span className="folio">01</span>
           <h2>Questions</h2>
         </div>
         <div>
@@ -133,7 +120,7 @@ function JoinPage() {
 type Story = {
   title: string;
   date: string;
-  /** Said once, on the events page and at the top of the recap. */
+  /** Said once, at the top of the recap. */
   intro: string;
   where: string;
   body: string[];

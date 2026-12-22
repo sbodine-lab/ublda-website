@@ -60,7 +60,4 @@
 .recap li span { flex: 1; }
 .recap li strong { display: block; font: 400 1.1875rem/1.25 var(--serif); }
 .eq-site .recap li a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.eq-site .journal-cards p { margin: 0; font-size: 1rem; line-height: 1.4; }
-.eq-site .journal-cards a { width: clamp(270px, 29vw, 440px); grid-template-rows: auto 1fr auto; grid-template-columns: 1fr auto; }
-.journal-cards a :is(h3, p) { grid-column: 1 / -1; }
 @media (max-width: 767px) { .eq-site .edition .recap > img { position: static; } }

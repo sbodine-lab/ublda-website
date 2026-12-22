@@ -1,43 +1,3 @@
-/* Speaker carousel on the events page. */
-.eq-site .guest-gallery {
-  padding:clamp(40px,4vw,90px) max(20px,3.5vw);
-  font-size:clamp(1.125rem,1.48vw,1.5rem); line-height:1.45;
-}
-.guest-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; margin-bottom:clamp(24px,2.6vw,55px); }
-.eq-site .guest-heading h2 { font-size:clamp(2.4375rem,6.7vw,8.375rem); line-height:1.04; font-weight:750; letter-spacing:-.05em; }
-.guest-controls { display:flex; align-items:center; font-size:clamp(1.0625rem,1.85vw,2.1875rem); font-weight:650; gap:1em; font-variant-numeric:tabular-nums; }
-.eq-site .guest-controls button { display:grid; place-items:center; width:max(44px,2.35em); aspect-ratio:1; border-radius:50%; border:2px solid; background:transparent; }
-.eq-site .guest-controls button:hover { background:var(--eq-cream); color:var(--eq-navy); }
-.guest-controls svg { width:1.3em; height:1.3em; }
-.guest-track { --space:clamp(12px,1.2vw,24px); display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 3 * var(--space)) / 4); gap:var(--space); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding-top:8px; margin-top:-8px; }
-.guest-track::-webkit-scrollbar { display:none; }
-.eq-site .guest-card {
-  scroll-snap-align:start; position:relative; min-width:0; color:var(--eq-cream);
-  display:flex; flex-direction:column; container-type:inline-size;
-  transition:translate .5s cubic-bezier(.2,.7,.2,1);
-}
-.eq-site .guest-card:focus-visible { outline:3px solid var(--eq-cream); outline-offset:-3px; }
-.guest-photo { display:block; width:100%; aspect-ratio:4/5; overflow:hidden; border-radius:20px; background:#0d3f66; }
-.eq-site .edition .guest-photo img {
-  width:100%; height:100%; object-fit:cover; object-position:50% 20%; display:block;
-  filter:grayscale(1) contrast(1.04) brightness(1.02);
-  transition:filter .6s cubic-bezier(.4,0,.2,1), scale .8s cubic-bezier(.2,.7,.2,1);
-}
-.guest-card strong { margin-top:6%; font-size:max(1.375rem,8.6cqw); font-weight:600; letter-spacing:-.02em; line-height:1.1; text-wrap:balance; }
-.guest-card strong span { background:linear-gradient(currentColor,currentColor) 0 100% / 0 1px no-repeat; transition:background-size .4s cubic-bezier(0,0,.2,1); }
-.guest-role { margin-top:2%; font-size:max(0.9375rem,5.2cqw); line-height:1.3; font-weight:400; }
-@media (hover:hover) {
-  .eq-site .guest-card:is(:hover,:focus-visible) { translate:0 -6px; }
-  .eq-site .edition .guest-card:is(:hover,:focus-visible) .guest-photo img { filter:saturate(.95) contrast(1.02); scale:1.05; }
-  .guest-card:is(:hover,:focus-visible) strong span { background-size:100% 1px; }
-}
-@media (max-width:1200px) { .guest-track { grid-auto-columns:calc((100% - 2 * var(--space)) / 3); } }
-@media (max-width:1000px) { .guest-track { grid-auto-columns:calc((100% - var(--space)) / 2); } }
-@media (max-width:700px) {
-  .guest-track { grid-auto-columns:82%; }
-  .guest-controls { width:100%; justify-content:space-between; }
-}
-
 /* Opening of the speakers page. Resting styles come first and stand on their
    own when motion is off; .playing adds the pinned scene from scrollScenes.ts. */
 .strips { background:#fafafa; }
@@ -207,7 +167,7 @@
   .speaker-night.is-plain h2 { grid-row:auto; }
   .speaker-night.is-plain time { margin-top:14px; }
   .speaker-work { padding-inline:16px; }
-  .speaker-work li small { width:56px; }
+  .speaker-work li small { width:66px; }
   .nights { grid-template-columns:minmax(0,1fr); padding-inline:16px; }
   .nights article:first-child .night-photo img { aspect-ratio:3/2; object-fit:cover; }
   .profile-invite { padding-inline:16px; }
@@ -222,5 +182,17 @@
 ::view-transition-old(speaker-photo), ::view-transition-new(speaker-photo) { height:100%; object-fit:cover; object-position:50% 20%; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.35s; }
 @media (prefers-reduced-motion:reduce) {
-  .strips-row li, .strip-back img, .guest-photo img, .eq-site .guest-card, .night-photo img { transition:none; }
+  .strips-row li, .strip-back img, .night-photo img { transition:none; }
+}
+
+/* A talk without a photo. */
+.nights a > time:first-child { margin-top:0; }
+.nights article:not(:has(.night-photo)) { border-top:1px solid #0a365826; padding-top:24px; }
+
+/* Whole words in the narrowest columns. */
+@media (min-width:768px) and (max-width:1000px) {
+  .strip-label small { font-size:0.8125rem; hyphens:auto; hyphenate-limit-chars:12 5 5; }
+}
+@media (max-width:359px) {
+  .eq-site .edition .strips-stage h1, .eq-site .edition .strips.playing h1 { font-size:2.25rem; }
 }

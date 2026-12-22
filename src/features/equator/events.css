@@ -143,3 +143,4 @@
 @media (prefers-reduced-motion: reduce) {
   .eq-event-recap::details-content, .eq-event-expand, .eq-event-expand svg { transition: none; }
 }
+.eq-site .eq-event-recap-copy .eq-event-location { margin-top: 20px; }

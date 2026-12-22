@@ -1300,23 +1300,13 @@
     "fields": [],
     "michigan": true,
     "hook": "U-M scholarships for disabled students",
-    "summary": "A set of U-M scholarships and funds for disabled students, with the winter round opening in early January 2027.",
-    "writeup": "SAAS runs more than a dozen named scholarships, including the Burt Black Scholarship with two $2,000 awards and several awards of at least $1,000. Winter scholarships open in early January 2027. Separate disability funding requests for equipment and adaptive sports are accepted most of the year.",
+    "summary": "A set of U-M scholarships for disabled students, with the winter round opening in early January 2027.",
+    "writeup": "SAAS runs more than a dozen named scholarships, including the Burt Black Scholarship with two $2,000 awards and several awards of at least $1,000. Winter scholarships open in early January 2027.",
     "who": "U-M students connected with SAAS who have a FAFSA on file, completed a welcome meeting and provided disability documentation",
     "get": "Varies by award; several are $1,000 or more",
     "when": "Winter round opens early Jan 2027",
     "url": "https://studentaccessibility.umich.edu/scholarships",
     "checked": "2026-12-21",
-    "links": [
-      {
-        "label": "Mobility funding request",
-        "url": "https://umich.qualtrics.com/jfe/form/SV_0q5Co7W3vyuvqN8"
-      },
-      {
-        "label": "Adaptive sports funding request",
-        "url": "https://umich.qualtrics.com/jfe/form/SV_7Qe3HytNZWWhETs"
-      }
-    ],
     "mark": "SAAS",
     "pay": "Several of $1,000 or more",
     "open": "Disabled students"
@@ -3055,6 +3045,16 @@
     "when": "Rolling, except April, August and December",
     "url": "https://studentaccessibility.umich.edu/scholarships",
     "checked": "2026-12-21",
+    "links": [
+      {
+        "label": "Mobility funding request",
+        "url": "https://umich.qualtrics.com/jfe/form/SV_0q5Co7W3vyuvqN8"
+      },
+      {
+        "label": "Adaptive sports funding request",
+        "url": "https://umich.qualtrics.com/jfe/form/SV_7Qe3HytNZWWhETs"
+      }
+    ],
     "mark": "SAAS",
     "note": "Adaptive device money ran out on November 13, 2026.",
     "pay": "Amount varies by request",
