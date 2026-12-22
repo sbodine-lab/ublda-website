@@ -3,8 +3,8 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import {
-  applyBy, areas, byDate, calendarDates, calendarFile, closingSoon, countdown, daysUntil, eventDates, fields, inPerson,
-  notOpen, oldTypes, opportunities, readSaved, types, writeSaved, type Opportunity,
+  applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, daysUntil, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
+  notOpen, oldTypes, opportunities, readSaved, types, whoLabel, writeSaved, type Opportunity,
 } from '../src/features/equator/opportunityList.ts'
 
 const now = new Date(2026, 11, 21, 21, 0)
@@ -37,19 +37,31 @@ test('every photo keeps its credit, licence and source and exists on disk', () =
   }
 })
 
-test('every logo exists on disk with its shape, and each area card shows its own programs', () => {
+test('every logo exists on disk with its shape, and every career has its accessibility work', () => {
   for (const o of opportunities) {
     if (!o.logo) continue
     assert.ok(existsSync(path.join(process.cwd(), 'public', o.logo)), o.logo)
     assert.ok(o.logoRatio && o.logoRatio > 0.5, o.id)
   }
-  for (const a of areas) {
-    assert.ok(fields.includes(a.field), a.field)
-    for (const id of a.ids) assert.ok(get(id)?.logo && !get(id).logoDark && get(id).fields.includes(a.field), id)
-  }
+  assert.deepEqual(niches.map(n => n.field), fields)
+  for (const n of niches) assert.equal(n.work.length, 3, n.field)
 })
 
-test('the in-person shelf runs in date order and drops events once they end', () => {
+test('eligibility is stated for every listing', () => {
+  const unposted = ['zero-project-conference', 'ncil-annual-conference']
+  for (const o of opportunities) {
+    assert.ok(o.open || unposted.includes(o.id), o.id)
+    assert.ok(!(forEveryone(o) && forDisabled(o)), o.id)
+    if (o.open === 'Specific disability') assert.ok(o.only, o.id)
+    if (o.only) assert.ok(forDisabled(o), o.id)
+    if (o.general) assert.ok(forEveryone(o), o.id)
+  }
+  assert.equal(whoLabel(get('nod-virtual-career-fair')), 'For people with disabilities')
+  assert.equal(whoLabel(get('nfb-scholarship-program')), 'For legally blind students')
+  assert.equal(whoLabel(get('debut-challenge')), 'No disability required')
+})
+
+test('the in-person list runs in date order and drops events once they end', () => {
   const shelf = inPerson(now)
   assert.equal(shelf[0].id, 'nfb-washington-seminar')
   assert.deepEqual(shelf.map(o => o.starts), shelf.map(o => o.starts).sort())
