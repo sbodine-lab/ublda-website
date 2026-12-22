@@ -340,44 +340,51 @@ const year: [string, string, string, string?, string?, string?][] = [
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
   ["Jan 13", "Find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
-/* The film is being remade. Until it is ready the opening plays a short
-   stand-in loop of licensed footage (public/film/hero*.mp4) and the film card
-   and player stay out of the page. When the new film is done, replace the
-   hero files, add trailer.mp4, trailer-clean.mp4 and their posters, and set
-   this to true. */
+/* The hero plays a short silent film made in Blender (public/film/hero*). This
+   switch is for a separate film with sound. To show its card and player, add
+   trailer.mp4, trailer-clean.mp4 and their posters, then set it to true. */
 const FILM_READY = false;
+
+// The upright cut of the hero film. grain.css moves the glass at the same sizes.
+const UPRIGHT = "(max-width:767px), (max-aspect-ratio:11/10)";
+// Browsers that can play AV1 get the smaller file. The rest get H.264.
+const AV1 = 'video/mp4; codecs="av01.0.08M.10"';
 
 function HeroFilm() {
   const paused = useMotionPaused();
+  // Pausing holds the film on its current frame. If motion was already off
+  // when the page opened, the film is never loaded and the poster stays.
+  const [loaded, setLoaded] = useState(!paused);
+  if (!paused && !loaded) setLoaded(true);
   const film = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = film.current;
     if (!el || paused) return;
-    const mobile = matchMedia("(max-width:767px)");
+    const upright = matchMedia(UPRIGHT);
     const changeFilm = () => {
-      el.poster = mobile.matches ? "/film/hero-portrait.jpg" : "/film/hero.jpg";
+      el.poster = upright.matches ? "/film/hero-portrait.jpg" : "/film/hero.jpg";
       el.load();
       if (el.getBoundingClientRect().bottom > 0) void el.play().catch(() => {});
     };
-    mobile.addEventListener("change", changeFilm);
+    upright.addEventListener("change", changeFilm);
     const observer = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) void el.play().catch(() => {});
       else el.pause();
     });
     observer.observe(el);
     return () => {
-      mobile.removeEventListener("change", changeFilm);
+      upright.removeEventListener("change", changeFilm);
       observer.disconnect();
       el.pause();
     };
   }, [paused]);
   return (
     <div className="club-film" aria-hidden="true">
-      {!paused && (
+      {loaded && (
         <video
           ref={film}
           poster={
-            matchMedia("(max-width:767px)").matches
+            matchMedia(UPRIGHT).matches
               ? "/film/hero-portrait.jpg"
               : "/film/hero.jpg"
           }
@@ -386,10 +393,16 @@ function HeroFilm() {
           playsInline
         >
           <source
-            media="(max-width:767px)"
+            media={UPRIGHT}
+            src="/film/hero-portrait.av1.mp4"
+            type={AV1}
+          />
+          <source
+            media={UPRIGHT}
             src="/film/hero-portrait.mp4"
             type="video/mp4"
           />
+          <source src="/film/hero.av1.mp4" type={AV1} />
           <source src="/film/hero.mp4" type="video/mp4" />
         </video>
       )}
