@@ -10,6 +10,7 @@ import {
 import { AnimatedMark } from "./BrandMotion";
 import { useMotionPaused } from "./motionPreference";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
+import { BLDA_URL } from "./content";
 
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
@@ -577,7 +578,8 @@ function WhatWeDo() {
         ))}
       </ul>
       <p className="work-open">
-        Open to every U-M student in any major, with or without a disability.
+        Open to every U-M student in any major. People with visible and
+        invisible disabilities and allies are all welcome.
       </p>
     </section>
   );
@@ -608,8 +610,8 @@ export function ClubHome() {
               </h1>
               <p className="hero-what">
                 We are Undergraduate Business Leaders for Diverse Abilities, a
-                student club at Michigan Ross. We bring speakers to campus and
-                run a student consulting team.
+                student club at Michigan Ross. We advance disability inclusion
+                in business through speakers, careers and student consulting.
               </p>
               <div className="film-actions">
                 <Link className="club-btn" to="/join">
@@ -637,9 +639,14 @@ export function ClubHome() {
             <div className="club-story-copy">
               <p className="story-ask">Disability is a business question.</p>
               <p>
-                Disability is part of how a business hires, sells and builds.
-                Business students will soon be making those decisions, so they
-                should understand it.
+                Accessibility and disability inclusion affect how a business
+                hires, sells and builds. Business students will soon be making
+                those decisions, so they should understand both.
+              </p>
+              <p className="story-blda">
+                We are the undergraduate counterpart to{" "}
+                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>{" "}
+                (BLDA), the MBA club at Ross.
               </p>
             </div>
           </div>

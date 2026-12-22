@@ -999,7 +999,7 @@ body:has(.club-player[open]) {
   font: italic 400 clamp(54px, 7vw, 120px)/.95 var(--serif);
   letter-spacing: -.035em; max-width: 12ch; margin-bottom: .35em;
 }
-.eq-site .club-why .story-ask + p { font-size: clamp(22px, 2vw, 30px); line-height: 1.25; max-width: 30ch; opacity: .82; }
+.eq-site .club-why .story-ask ~ p { font-size: clamp(22px, 2vw, 30px); line-height: 1.25; max-width: 30ch; opacity: .82; }
 .club-stat {
   display: grid; grid-template-columns: auto minmax(0, 360px); gap: clamp(20px, 3vw, 56px);
   align-items: end; padding: clamp(80px, 12vw, 180px) 0 clamp(40px, 6vw, 90px) 16vw;
@@ -1165,3 +1165,5 @@ body:has(.club-player[open]) {
 .club-track article > div:first-child { position: relative; }
 .club-track .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .eq-site .club-track .card-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.eq-site .club-why p a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+.eq-site .club-why p a:hover { text-decoration-thickness: 2px; }

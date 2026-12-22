@@ -18,7 +18,8 @@ export function scrollScenes(root: HTMLElement) {
           tag: "span",
         });
         const story = SplitText.create(
-          opening.querySelectorAll(".club-story-copy p"),
+          // Splitting would hide the link inside from screen readers.
+          opening.querySelectorAll(".club-story-copy p:not(.story-blda)"),
           { type: "words,chars", tag: "span" },
         );
         const duration = () =>
@@ -80,6 +81,7 @@ export function scrollScenes(root: HTMLElement) {
             },
             1.6,
           )
+          .from(".story-blda", { opacity: 0, y: 24, duration: 0.6 }, 2.4)
           .fromTo(
             ".club-story-copy",
             { "--read": "0%" },
