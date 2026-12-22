@@ -7,6 +7,17 @@ import "./community.css";
 /** How long the building takes to go up, however fast the page is scrolled. */
 const BUILD = 10_000;
 
+/** Waits until the reader stops scrolling for a moment, or two seconds at most.
+    Making the model takes a few frames, which would show in the scroll. */
+const quiet = () => new Promise<void>((done) => {
+  let timer = 0;
+  const finish = () => { clearTimeout(timer); clearTimeout(limit); removeEventListener("scroll", wait); done(); };
+  const wait = () => { clearTimeout(timer); timer = setTimeout(finish, 200); };
+  const limit = setTimeout(finish, 2000);
+  addEventListener("scroll", wait, { passive: true });
+  wait();
+});
+
 /** A paper model of Ross that goes up one floor at a time, once, while it is on
     screen. With motion off, a picture of the finished building stands in. */
 function Building() {
@@ -38,6 +49,7 @@ function Building() {
       started = true;
       try {
         const [{ createStage }, { models }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/roadmap")]);
+        await quiet();
         if (gone) return;
         const made = createStage(surface, models);
         stage = made;
@@ -55,7 +67,7 @@ function Building() {
     const sizes = new ResizeObserver(fit);
     const lost = () => setFailed(true); // the picture takes over
     surface.addEventListener("webglcontextlost", lost);
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) void start(); }, { rootMargin: "900px 0px" });
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) void start(); }, { rootMargin: "2400px 0px" });
     const inView = new IntersectionObserver(([e]) => { inSight = e.isIntersecting; stage?.watch(inSight); go(); }, { threshold: 0.3 });
     near.observe(holder); inView.observe(holder);
     return () => {
