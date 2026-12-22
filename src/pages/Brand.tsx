@@ -731,7 +731,7 @@ export default function Brand() {
             <div className="brand-voice-card">
               <h4>Make Joining Clear</h4>
               <div className="brand-voice-card__example">
-                <span className="brand-voice-card__yes">Yes:</span> "Membership is open to all U-M students."
+                <span className="brand-voice-card__yes">Yes:</span> "Membership is open to all U-M undergraduates."
               </div>
               <div className="brand-voice-card__example">
                 <span className="brand-voice-card__no">No:</span> "Come hang!! We're super chill and love having a good time lol"
