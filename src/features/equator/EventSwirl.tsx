@@ -103,10 +103,11 @@ export function EventSwirl() {
         ))}
       </div>
       <div className="swirl-words" aria-live={touched ? "polite" : "off"}>
-        <p className="swirl-lead" data-on={!pick} aria-hidden={!!pick}>Everything we’ve hosted and joined so far. Pick one to look inside.</p>
-        {rows.map(({ id, line, to, link, event }, i) => (
+        <p className="swirl-lead" data-on={!pick} aria-hidden={!!pick}>Three events we hosted and two by BLDA, the Ross MBA club. Pick one to look inside.</p>
+        {rows.map(({ id, line, to, link, event, blda }, i) => (
           <div key={id} data-on={pick === i + 1} aria-hidden={pick !== i + 1}>
             <h2>{event.title}</h2>
+            {blda && <p className="swirl-host">Hosted by BLDA, the Ross MBA club</p>}
             <p>{line}</p>
             <time dateTime={event.isoDate}>{event.date}</time>
             <Link className="swirl-link" to={to}>{link}<span className="eq-sr-only"> about {event.title}</span><ArrowUpRight aria-hidden="true" /></Link>
