@@ -14,6 +14,7 @@ import { HeroFacade } from "./HeroFacade";
 import { useMotionPaused } from "./motionPreference";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { BLDA_URL } from "./content";
+import { FilmFeature, Growing } from "./HomeCommunity";
 
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
@@ -23,6 +24,7 @@ const pages = [
   ["Consulting", "/consulting"],
   ["Partner with us", "/partnerships"],
   ["Opportunities", "/opportunities"],
+  ["Community and clubs", "/community"],
   ["Disability resources", "/resources"],
   ["Club links", "/links"],
   ["Contact us", "/contact"],
@@ -597,6 +599,7 @@ export function ClubHome() {
         </section>
       </div>
       <div className="club-book">
+        <FilmFeature />
         <WhatWeDo />
         {FILM_READY && <FilmReel onWatch={watchFilm} />}
         <section className="club-evidence" aria-label="Evidence">
@@ -626,6 +629,7 @@ export function ClubHome() {
           <YearSteps />
         </section>
       </div>
+      <Growing />
       <section className="club-team" id="team">
         <h2>Who should speak <em>at Ross next?</em></h2>
         <img loading="lazy" src="/guests/panel_group.webp" alt="Speakers and UBLDA members after the December panel at Ross" />

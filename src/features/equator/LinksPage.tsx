@@ -4,7 +4,7 @@ import { ArrowUpRight, Check, Link2 } from "lucide-react";
 import { PageHeading } from "./Editions";
 import { closingSoon, shortDate } from "./opportunityList";
 import { events, isPastEvent } from "../../lib/events";
-import { BLDA_URL } from "./content";
+import { BLDA_URL, FILM_URL, OCCB_URL } from "./content";
 import "./linksPage.css";
 
 type Row = [label: string, to: string, about?: string, tag?: string];
@@ -25,6 +25,10 @@ function groups(): [string, Row[]][] {
       ...due.map((o) => [o.name, `/opportunities#${o.id}`, undefined, `Due ${shortDate(o.deadline!)}`] as Row),
       ["All opportunities", "/opportunities"],
     ]],
+    ["Community", [
+      ["Networking and campus clubs", "/community"],
+      ["Resilience Revealed", FILM_URL, "Zach Damon’s film on disability rights in Ann Arbor"],
+    ]],
     ["Support", [["Disability resources at U-M", "/resources"]]],
     ["Club", [
       ["Guest speakers", "/speakers"],
@@ -32,6 +36,7 @@ function groups(): [string, Row[]][] {
       ["Executive board", "/team"],
       ["Partner with us", "/partnerships"],
       ["Business Leaders for Diverse Abilities", BLDA_URL, "The disability affinity club for Ross MBA students"],
+      ["Office of Community, Culture and Belonging", OCCB_URL, "The Michigan Ross office that has sponsored most of our events"],
     ]],
     ["Follow", [
       ["Instagram", "https://www.instagram.com/michiganublda/"],
