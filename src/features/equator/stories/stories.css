@@ -4,6 +4,8 @@
 [data-ground="sea"] { --ground:#a5d6cf; }
 [data-ground="honey"] { --ground:#ebcb8b; }
 [data-ground="sand"] { --ground:#ead69f; }
+[data-ground="pine"] { --ground:#1a5651; }
+[data-ground="paper"] { --ground:#f7f4ec; }
 [data-ground] { background-color:var(--ground); }
 .story, .is-flow .story-words > section { --ink:#0a3658; --paper:#fff; color:var(--ink); }
 .story[data-dark="true"], .is-flow .story-words > section[data-dark="true"] { --ink:#fff; --paper:#0a3658; }

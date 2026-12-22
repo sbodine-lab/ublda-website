@@ -96,7 +96,8 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     });
     lean.x = near(lean.x, lean.tx, 3); lean.y = near(lean.y, lean.ty, 3);
     if (current) {
-      const [from, to] = current.model.views;
+      const way = current.model.look?.(current.p);
+      const [from, to] = way ? [way, way] : current.model.views;
       const t = current.p * current.p * (3 - 2 * current.p);
       a.fromArray(from.eye).lerp(b.fromArray(to.eye), t);
       const arrive = 1 + (1 - smooth(clamp(current.shown))) * 0.14;

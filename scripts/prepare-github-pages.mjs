@@ -34,6 +34,7 @@ const CUSTOM_DOMAIN = 'ublda.org'
 // Routes from src/App.tsx. Any other path is still served through 404.html.
 const STATIC_ROUTES = [
   'about',
+  'roadmap',
   'events',
   'partnerships',
   'resources',

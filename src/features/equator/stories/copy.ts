@@ -1,13 +1,13 @@
-export type Option = { label: string; figure?: string; text: string };
+export type Option = { label: string; figure?: string; text: string; source?: { label: string; url: string } };
 export type Beat = {
   key: string;
   /** Short label on the timeline, and the date line above the heading. */
-  stop: string; when: string;
+  stop: string; when?: string;
   title: string;
   /** What everyone reads. The rest waits behind "Read more". */
   line: string;
   more?: string[]; note?: string;
-  ground: "navy" | "mint" | "sea" | "honey" | "sand";
+  ground: "navy" | "mint" | "sea" | "honey" | "sand" | "pine" | "paper";
   /** What the model shows, for people who can't see it. */
   picture: string;
   link?: { label: string; url: string };
