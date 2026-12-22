@@ -1098,3 +1098,4 @@
 .eq-site .uc-prose p + p { margin-top: 1em; }
 .eq-site .scene-about .scene-panel img[src$="wathore.webp"], .eq-site .arc-portrait img { filter: grayscale(1) contrast(1.06); transition: filter .5s; }
 .eq-site .scene-about .scene-panel img[src$="wathore.webp"]:hover, .eq-site .arc-portrait:hover img { filter: none; }
+.eq-site .scene-panel p a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }

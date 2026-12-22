@@ -20,6 +20,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Speakers, SpeakerGallery, SpeakerPage } from "./Speakers";
 import { speakers } from "./speakerProfiles";
 import { ClubHome, Header, Footer } from "./Club";
+import { BLDA_URL } from "./content";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -102,14 +103,19 @@ function JoinPage() {
           {[
             [
               "Can graduate students join?",
-              "Yes. Graduate students can be members. The consulting program is for undergraduates.",
+              <>
+                Yes. Graduate students can be members. The consulting program is
+                for undergraduates. MBA students also have{" "}
+                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>{" "}
+                at Ross.
+              </>,
             ],
             [
               "How can I request accessibility support?",
               "Tell us on the contact page before the event or email snaber@umich.edu.",
             ],
-          ].map(([q, a]) => (
-            <details key={q}>
+          ].map(([q, a], i) => (
+            <details key={i}>
               <summary>
                 {q}
                 <span aria-hidden="true">+</span>

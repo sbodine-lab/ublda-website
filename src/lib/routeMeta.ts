@@ -27,7 +27,7 @@ const consulting = (title: string, description: string): RouteMeta => ({ title, 
 export const ROUTE_META: Record<string, RouteMeta> = {
   '': club(
     'UBLDA | Disability and Business at Michigan Ross',
-    'A Michigan Ross student club on disability and business. We bring speakers to campus and run a student consulting team. Open to all U-M students.',
+    'A Michigan Ross student club for disability inclusion in business. Speakers, careers and student consulting. Open to all U-M students.',
   ),
   about: club(
     'About UBLDA',

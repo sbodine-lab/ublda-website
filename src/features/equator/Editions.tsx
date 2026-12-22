@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, Plus, X } from "lucide-react";
 import { SiteForm } from "./SiteForm";
-import { board } from "./content";
+import { BLDA_URL, board } from "./content";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_TOPICS } from "../../lib/siteForms";
@@ -13,7 +13,7 @@ export function Scene({ program = false }: { program?: boolean }) {
     ? [
         [
           "Our program",
-          "We research questions about disability for companies and nonprofits.",
+          "We research accessibility and disability inclusion for companies and nonprofits.",
           "Undergraduates study how you hire, serve and build, then recommend what to do. Our first project is for Arc Thrift Stores and came out of a talk its CEO gave to our members in April.",
         ],
       ]
@@ -32,7 +32,7 @@ export function Scene({ program = false }: { program?: boolean }) {
         [
           "Michigan Ross",
           "We are the undergraduate counterpart to Business Leaders for Diverse Abilities, the MBA club at Ross.",
-          "At our December panel, BLDA member Rashi Wathore joined a filmmaker, a professor and a Michigan Supreme Court justice to discuss hiring and disability at work.",
+          "BLDA works toward a more inclusive and accessible Ross and runs RossAbilities, a yearly conference on accessibility and business. At our December panel, BLDA member Rashi Wathore joined a filmmaker, a professor and a Michigan Supreme Court justice to discuss hiring and disability at work.",
         ],
       ];
   return (
@@ -81,8 +81,8 @@ export function Scene({ program = false }: { program?: boolean }) {
               <h1 className="eq-sr-only">About UBLDA</h1>
               <p>
                 UBLDA stands for Undergraduate Business Leaders for Diverse
-                Abilities. We are a student club at Michigan Ross for anyone
-                interested in disability and business.
+                Abilities. We are a student club at Michigan Ross building
+                community, awareness and advocacy around disability in business.
               </p>
             </>
           )}
@@ -93,6 +93,11 @@ export function Scene({ program = false }: { program?: boolean }) {
             <div>
               <h2>{title}</h2>
               <p>{copy}</p>
+              {!program && i === 2 && (
+                <p>
+                  <a href={BLDA_URL}>Visit BLDA</a>
+                </p>
+              )}
               {source && <small className="scene-source">{source}</small>}
               {!program && i === 0 && (
                 <img src="/guests/lewis.webp" alt="Lloyd Lewis" />
@@ -209,7 +214,8 @@ export function Membership() {
           Michigan Ross
         </h1>
         <p>
-          Any U-M student can join, in any major, with or without a disability.
+          Any U-M student can join, in any major. People with visible and
+          invisible disabilities and allies are all welcome.
         </p>
         <fieldset>
           <legend className="eq-sr-only">Ways to take part</legend>
@@ -245,7 +251,7 @@ const ways: [title: string, copy: string][] = [
   ["Speak with students", "Walk students through a decision that changed how you hire or who you serve."],
   ["Support an event", "Co-host a panel or workshop at Michigan Ross."],
   ["Propose a consulting project", "Give our student consulting team a question to research."],
-  ["Recruit our members", "Tell students who care about access where they can work with you."],
+  ["Recruit our members", "Tell students who care about disability inclusion where they can work with you."],
 ];
 export function Partnerships() {
   const [way, setWay] = useState("");
