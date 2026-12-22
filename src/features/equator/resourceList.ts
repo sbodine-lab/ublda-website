@@ -510,72 +510,6 @@ export const resources: Resource[] = [
     "phone": "800-288-5923"
   },
   {
-    "category": "Community and student groups",
-    "name": "Neurodiversity Alliance at the University of Michigan",
-    "find": "neurodivergent, neurodiversity, friends, community",
-    "summary": "Meet students who think and learn differently and hear about internships and scholarships.",
-    "url": "https://maizepages.umich.edu/organization/nd_allianceum",
-    "needs": []
-  },
-  {
-    "category": "Community and student groups",
-    "name": "ADHD Student Group",
-    "find": "adhd group, adhd club, adhd friends",
-    "summary": "Meet other students and share tools for managing college. You do not need a diagnosis.",
-    "url": "https://maizepages.umich.edu/organization/adhd_student_group",
-    "needs": []
-  },
-  {
-    "category": "Community and student groups",
-    "name": "Autism Spectrum Club",
-    "find": "autism, autistic, asperger, spectrum, autism club",
-    "summary": "Join a space for autistic people that is run by autistic people.",
-    "url": "https://maizepages.umich.edu/organization/autismspectrumclub",
-    "needs": []
-  },
-  {
-    "category": "Community and student groups",
-    "name": "The Chronic Network at the University of Michigan",
-    "find": "chronic, chronic illness, chronic pain, friends, community, pots, crohns, diabetes",
-    "summary": "Connect with students who live with chronic illness or know it well.",
-    "url": "https://maizepages.umich.edu/organization/thechronicnetworkatuofm",
-    "needs": []
-  },
-  {
-    "category": "Community and student groups",
-    "name": "American Sign Language Club",
-    "find": "learn asl, asl club",
-    "summary": "Practice ASL and learn about Deaf culture.",
-    "url": "https://maizepages.umich.edu/organization/aslclub",
-    "needs": []
-  },
-  {
-    "category": "Community and student groups",
-    "name": "Business Leaders for Diverse Abilities at Ross",
-    "find": "club, clubs, friends, community, meet people, business club, join",
-    "summary": "Join a Ross MBA community for disability awareness, career preparation and networking.",
-    "url": "https://mbablda.org/",
-    "needs": []
-  },
-  {
-    "category": "Community and student groups",
-    "name": "Visionaries Run Club",
-    "find": "run, running",
-    "summary": "Join an adaptive running group that pairs visually impaired runners with trained guides.",
-    "url": "https://maizepages.umich.edu/organization/visionariesrunclub",
-    "needs": []
-  },
-  {
-    "category": "Community and student groups",
-    "name": "Michigan Association of Blind Students (MIABS)",
-    "find": "blind",
-    "summary": "Meet blind students from around the state on monthly Zoom calls and find state scholarships.",
-    "url": "https://nfbmi.org/chapters-divisions/michigan-association-blind-students-miabs",
-    "needs": [
-      "money"
-    ]
-  },
-  {
     "category": "Ann Arbor and beyond",
     "name": "Disability Network Washtenaw Monroe Livingston",
     "find": "independent living, wheelchair",
@@ -634,6 +568,16 @@ export const resources: Resource[] = [
     "url": "https://www.michigan.gov/mdcr/divisions/doddbhh",
     "needs": [
       "barrier"
+    ]
+  },
+  {
+    "category": "Ann Arbor and beyond",
+    "name": "Michigan Association of Blind Students (MIABS)",
+    "find": "blind",
+    "summary": "Meet blind students from around the state on monthly Zoom calls and find state scholarships.",
+    "url": "https://nfbmi.org/chapters-divisions/michigan-association-blind-students-miabs",
+    "needs": [
+      "money"
     ]
   }
 ];
