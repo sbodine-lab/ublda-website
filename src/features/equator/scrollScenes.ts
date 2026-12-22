@@ -62,7 +62,7 @@ export function scrollScenes(root: HTMLElement) {
             { scale: 1.3, duration: 1.6, ease: "sine.inOut" },
             0,
           )
-          .to(".film-glass", { "--wipe": "100%", duration: 0.7 }, 0.9)
+          .to(".film-glass", { "--wipe": "100%", duration: 0.62 }, 0.98)
           .to(".film-color", { opacity: 1, duration: 1.1 }, 1.1)
           .to({}, { duration: 0.5 }, 2.2);
         gsap.set(story.words, { opacity: 0, y: 24 });
