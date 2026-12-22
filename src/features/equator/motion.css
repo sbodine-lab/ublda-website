@@ -389,7 +389,7 @@
 .club-story-copy:before {
   opacity: clamp(0, calc(var(--opacity, 0) * 4), 1);
 }
-.club-film:not(.is-photo) {
+.club-film {
   background: #173854 url("/film/trailer-clean.jpg") center / cover;
 }
 .club-film video {
@@ -419,7 +419,7 @@
   }
 }
 @media (max-width: 767px) {
-  .club-film:not(.is-photo) {
+  .club-film {
     background-image: url("/film/trailer-portrait.jpg");
   }
   .club-film .film-glass {
@@ -571,14 +571,14 @@
 
 /* Hero, after traced.life: the left half is the same footage seen through
    frosted glass, the right half is clear. */
-.club-film:not(.is-photo) { background-image: url("/film/hero.jpg"); }
+.club-film { background-image: url("/film/hero.jpg"); }
 .club-film .film-glass {
   background: linear-gradient(120deg, #0a2a44b8, #12385a9e);
   -webkit-backdrop-filter: blur(34px) saturate(1.15);
   backdrop-filter: blur(34px) saturate(1.15);
 }
 @media (max-width: 767px) {
-  .club-film:not(.is-photo) { background-image: url("/film/hero-portrait.jpg"); }
+  .club-film { background-image: url("/film/hero-portrait.jpg"); }
   .club-film .film-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
@@ -598,15 +598,40 @@
   }
 }
 
-/* Launch without the film: the opening is a photograph of the December panel
-   behind the same half pane of frosted glass. */
-.club-film.is-photo { background: #0a2740; }
-.club-film.is-photo picture, .club-film.is-photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.club-film.is-photo img { object-fit: cover; object-position: 50% 42%; }
-.club-film.is-photo .film-glass { background: linear-gradient(120deg, #06192bb3, #0a243a8f); -webkit-backdrop-filter: blur(40px) saturate(1.2); backdrop-filter: blur(40px) saturate(1.2); }
-.club-film.is-photo .film-color { background: linear-gradient(#06192b59, #06192b14 30%, #06192b47); opacity: 1; }
-@media (max-width: 767px) {
-  .club-film.is-photo .film-glass { background: linear-gradient(#06192b73, #06192bb8 50%, #06192bd9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-}
 .club-reel.is-text { padding: 120px 24px 8px; }
 .eq-site .club-reel.is-text h2 { max-width: 20ch; }
+
+/* Grain, after traced.life: a desaturated fractal-noise plate at about a
+   fifth opacity sits on the frosted pane and on the other dark photo and
+   video surfaces, so they read as film and not as flat gradients. */
+.club-film .film-glass::before,
+.club-end::after,
+.scene-cover::after,
+.club-stage figure::after,
+.club-talks::before,
+.eq-site .speaker-window .window-color::before,
+.eq-site .opps-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  animation: none;
+  transform: none;
+}
+.club-end::after { opacity: 0.18; }
+.eq-site .opps-feature::after { opacity: 0.14; border-radius: inherit; }
+.eq-site .opps-feature { position: relative; overflow: hidden; }
+/* The moving plate over the clear half of the film stays, a little stronger. */
+.club-film::after { opacity: 0.2; }
+.club-film .film-glass { background: linear-gradient(120deg, #0a2a4494, #0a2f4f70); }
+/* The pale title bands carry the same plate, fainter, so light pages have
+   the same tooth as the dark ones. */
+.eq-site .edition-title { position: relative; isolation: isolate; }
+.eq-site .edition-title::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.13; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.62' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.journal .edition-title::before { content: none; }
