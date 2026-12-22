@@ -7,23 +7,26 @@ import {
   byDate,
   calendarDates,
   calendarFile,
-  categories,
   closingSoon,
   countdown,
   daysUntil,
   eventDates,
+  fields,
   inPerson,
   notOpen,
+  oldTypes,
   opportunities,
   readSaved,
   shortDate,
+  types,
   writeSaved,
   type Opportunity,
 } from "./opportunityList";
 import { PageHeading } from "./Editions";
 import "./opportunities.css";
 
-// Events with people in them first, then what is due, then the whole list.
+// Events with people in them first, then the ways to browse: by the field a
+// student wants to go into, by type, or both. What is due soon opens the list.
 // Every card opens our own short write-up with buttons out to the program.
 const byId = new Map(opportunities.map((o) => [o.id, o]));
 
@@ -78,10 +81,16 @@ function SaveButton({ o, saved, onToggle }: { o: Opportunity; saved: boolean; on
 }
 
 export function Opportunities() {
-  const [filter, setFilter] = useState(() => {
-    const c = readParams().get("in");
-    return c && categories.includes(c) ? c : "All";
+  const [type, setType] = useState(() => {
+    const t = readParams().get("in") ?? "";
+    const now = oldTypes[t] ?? t;
+    return types.includes(now) ? now : "";
   });
+  const [field, setField] = useState(() => {
+    const f = readParams().get("field") ?? "";
+    return fields.includes(f) ? f : "";
+  });
+  const [michigan, setMichigan] = useState(() => readParams().get("um") === "1" || readParams().get("in") === "Here at Michigan");
   const [query, setQuery] = useState(() => readParams().get("q") ?? "");
   const [openOnly, setOpenOnly] = useState(() => readParams().get("open") === "1");
   const [paidOnly, setPaidOnly] = useState(() => readParams().get("paid") === "1");
@@ -99,14 +108,14 @@ export function Opportunities() {
   const toolsTop = useRef<number | null>(null);
 
   useEffect(
-    () => writeParams({ q: query.trim(), in: filter === "All" ? "" : filter, open: openOnly ? "1" : "", paid: paidOnly ? "1" : "", who: everyone ? "everyone" : "" }),
-    [query, filter, openOnly, paidOnly, everyone],
+    () => writeParams({ q: query.trim(), field, in: type, um: michigan ? "1" : "", open: openOnly ? "1" : "", paid: paidOnly ? "1" : "", who: everyone ? "everyone" : "" }),
+    [query, field, type, michigan, openOnly, paidOnly, everyone],
   );
-  // On a phone the categories slide, so bring the chosen one into view.
+  // On a phone the types slide, so bring the chosen one into view.
   useEffect(() => {
     const on = tabs.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (on) tabs.current!.scrollLeft = on.offsetLeft - tabs.current!.offsetLeft - 24;
-  }, [filter]);
+  }, [type]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
@@ -133,14 +142,21 @@ export function Opportunities() {
   const match = useMemo(() => matcher(query), [query]);
   const matches = (o: Opportunity) =>
     (!shortlist || shortlist.includes(o.id) || saved.includes(o.id)) &&
+    (!type || o.type === type) &&
+    (!michigan || o.michigan) &&
     (!openOnly || !notOpen(o)) &&
     (!paidOnly || Boolean(o.pay)) &&
     (!everyone || o.open === "Everyone" || o.open === "U-M students") &&
     (!match ||
-      match([o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.category, o.note, o.tags, o.pay, o.place].filter(Boolean).join(" ")));
-  const found = opportunities.filter((o) => (filter === "All" || o.category === filter) && matches(o)).sort(byDate());
-  const browsing = filter === "All" && !q && !openOnly && !paidOnly && !everyone && !shortlist;
-  const datedSaves = shortlist ? found.filter((o) => saved.includes(o.id) && calendarDates(o).length > 0) : [];
+      match([o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.type, ...o.fields, o.note, o.tags, o.pay, o.place].filter(Boolean).join(" ")));
+  const fits = opportunities.filter(matches).sort(byDate());
+  const found = field ? fits.filter((o) => o.fields.includes(field)) : fits;
+  // Most scholarships take any major, so a field also shows what is open to all.
+  const anyField = field ? fits.filter((o) => o.fields.length === 0) : [];
+  const browsing = !field && !type && !michigan && !q && !openOnly && !paidOnly && !everyone && !shortlist;
+  const none = found.length + anyField.length === 0;
+  const counted = `${found.length === 1 ? "1 result" : `${found.length} results`}${field ? ` in ${field}` : ""}`;
+  const datedSaves = shortlist ? [...found, ...anyField].filter((o) => saved.includes(o.id) && calendarDates(o).length > 0) : [];
 
   // The shelves above the search bar step aside while someone is filtering.
   // Keep the bar where it was on screen so the page does not jump.
@@ -157,15 +173,17 @@ export function Opportunities() {
   const clear = () =>
     narrow(() => {
       setQuery("");
-      setFilter("All");
+      setField("");
+      setType("");
+      setMichigan(false);
       setOpenOnly(false);
       setPaidOnly(false);
       setEveryone(false);
       setShortlist(null);
       input.current?.focus({ preventScroll: true });
     });
-  const seeAll = (category: string) => {
-    setFilter(category);
+  const seeAll = (t: string) => {
+    setType(t);
     requestAnimationFrame(() => {
       tools.current?.scrollIntoView({ block: "start", behavior: "instant" });
       results.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
@@ -245,6 +263,77 @@ export function Opportunities() {
           ))}
         </Shelf>
       )}
+      <div className="opps-tools" ref={tools}>
+        <h2 id="opps-field-h">What do you want to go into?</h2>
+        <div className="opps-fields" role="group" aria-labelledby="opps-field-h">
+          {fields.map((f) => (
+            <button key={f} type="button" aria-pressed={field === f} onClick={() => narrow(() => setField(field === f ? "" : f))}>
+              {f}
+            </button>
+          ))}
+        </div>
+        <label className="opps-search">
+          <Search aria-hidden="true" />
+          <span className="sr-only">Search opportunities</span>
+          <input
+            type="search"
+            ref={input}
+            value={query}
+            onChange={(e) => narrow(() => setQuery(e.target.value))}
+            placeholder="Search finance, remote, autism"
+          />
+        </label>
+        <div className="opps-toggles" role="group" aria-label="Narrow the list">
+          <button type="button" aria-pressed={openOnly} onClick={() => narrow(() => setOpenOnly(!openOnly))}>
+            Open now
+          </button>
+          <button type="button" aria-pressed={paidOnly} onClick={() => narrow(() => setPaidOnly(!paidOnly))}>
+            Paid or funded
+          </button>
+          <button type="button" aria-pressed={michigan} onClick={() => narrow(() => setMichigan(!michigan))}>
+            At Michigan
+          </button>
+          <button type="button" aria-pressed={everyone} onClick={() => narrow(() => setEveryone(!everyone))}>
+            No disability required
+          </button>
+          <button type="button" aria-pressed={Boolean(shortlist)} onClick={() => narrow(() => setShortlist(shortlist ? null : saved))}>
+            <Bookmark aria-hidden="true" /> Saved{saved.length > 0 ? ` ${saved.length}` : ""}
+          </button>
+        </div>
+        <div className="opps-tabs" ref={tabs} role="group" aria-label="Type">
+          {["", ...types].map((t) => (
+            <button key={t} type="button" aria-pressed={type === t} onClick={() => narrow(() => setType(t))}>
+              {t || "All"}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="opps-status">
+        <p role="status">{browsing || none ? "" : counted}</p>
+        {!browsing && !none && (
+          <>
+            {datedSaves.length > 0 && (
+              <button type="button" onClick={() => download(datedSaves, "ublda-saved-dates")}>
+                <CalendarPlus aria-hidden="true" /> Add saved dates to calendar
+              </button>
+            )}
+            <button type="button" onClick={clear}>Clear filters</button>
+          </>
+        )}
+      </div>
+      <div ref={results}>
+        {!browsing && !field && found.length > 0 && (
+          <Shelf title={type || "Results"} wrap>
+            {found.map(card)}
+          </Shelf>
+        )}
+        {field && types.map((title) => {
+          const items = found.filter((o) => o.type === title);
+          return items.length ? <Shelf key={title} title={title} wrap named>{items.map(card)}</Shelf> : null;
+        })}
+        {anyField.length > 0 && (
+          <Shelf key={`${field}${type}`} title="Open to any field">{anyField.map(card)}</Shelf>
+        )}
       {browsing && soon.length > 0 && (
         <section className="opps-soon" aria-labelledby="opps-soon-h">
           <h2 id="opps-soon-h">Closing soon</h2>
@@ -267,61 +356,8 @@ export function Opportunities() {
           )}
         </section>
       )}
-      <div className="opps-tools" ref={tools}>
-        <label className="opps-search">
-          <Search aria-hidden="true" />
-          <span className="sr-only">Search opportunities</span>
-          <input
-            type="search"
-            ref={input}
-            value={query}
-            onChange={(e) => narrow(() => setQuery(e.target.value))}
-            placeholder="Search finance, remote, autism"
-          />
-        </label>
-        <div className="opps-toggles" role="group" aria-label="Narrow the list">
-          <button type="button" aria-pressed={openOnly} onClick={() => narrow(() => setOpenOnly(!openOnly))}>
-            Open now
-          </button>
-          <button type="button" aria-pressed={paidOnly} onClick={() => narrow(() => setPaidOnly(!paidOnly))}>
-            Paid or funded
-          </button>
-          <button type="button" aria-pressed={everyone} onClick={() => narrow(() => setEveryone(!everyone))}>
-            No disability required
-          </button>
-          <button type="button" aria-pressed={Boolean(shortlist)} onClick={() => narrow(() => setShortlist(shortlist ? null : saved))}>
-            <Bookmark aria-hidden="true" /> Saved{saved.length > 0 ? ` ${saved.length}` : ""}
-          </button>
-        </div>
-        <div className="opps-tabs" ref={tabs} role="group" aria-label="Category">
-          {["All", ...categories].map((t) => (
-            <button key={t} type="button" aria-pressed={filter === t} onClick={() => narrow(() => setFilter(t))}>
-              {t}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="opps-status">
-        <p role="status">{browsing || found.length === 0 ? "" : found.length === 1 ? "1 result" : `${found.length} results`}</p>
-        {!browsing && found.length > 0 && (
-          <>
-            {datedSaves.length > 0 && (
-              <button type="button" onClick={() => download(datedSaves, "ublda-saved-dates")}>
-                <CalendarPlus aria-hidden="true" /> Add saved dates to calendar
-              </button>
-            )}
-            <button type="button" onClick={clear}>Clear filters</button>
-          </>
-        )}
-      </div>
-      <div ref={results}>
-        {!browsing && found.length > 0 && (
-          <Shelf title={filter === "All" ? "Results" : filter} wrap>
-            {found.map(card)}
-          </Shelf>
-        )}
-        {browsing && categories.map((title) => {
-          const items = found.filter((o) => o.category === title);
+        {browsing && types.map((title) => {
+          const items = found.filter((o) => o.type === title);
           return items.length ? (
             <Shelf key={title} title={title} all={items.length > 5 ? { count: items.length, go: () => seeAll(title) } : undefined}>
               {items.map(card)}
@@ -329,13 +365,13 @@ export function Opportunities() {
           ) : null;
         })}
       </div>
-      {found.length === 0 && (
+      {none && (
         <div className="opps-empty">
           <h2>{shortlist && saved.length === 0 ? "Nothing saved yet" : "No matches"}</h2>
           <p>
             {shortlist && saved.length === 0
               ? "Press the bookmark on any card to keep it here, on this device."
-              : `Nothing${q ? ` for “${q}”` : ""}${shortlist ? " in your saved list" : ""}${filter !== "All" ? ` under ${filter}` : ""}${openOnly ? " is open now" : ""}${paidOnly ? " with listed pay or funding" : ""}${everyone ? " that anyone can apply to" : ""}.`}
+              : `Nothing${q ? ` for “${q}”` : ""}${shortlist ? " in your saved list" : ""}${field ? ` in ${field}` : ""}${type ? ` under ${type}` : ""}${michigan ? " at Michigan" : ""}${openOnly ? " is open now" : ""}${paidOnly ? " with listed pay or funding" : ""}${everyone ? " that anyone can apply to" : ""}.`}
           </p>
           <button type="button" className="opps-more" onClick={clear}>
             {shortlist && saved.length === 0 ? "Show all opportunities" : "Clear filters"}
@@ -376,6 +412,7 @@ function Writeup({
   }, [o]);
   const facts = o
     ? ([
+        ["Field", o.fields.join(", ")],
         ["Who", o.who],
         ["Pay", o.pay && !o.get?.includes(o.pay) ? o.pay : undefined],
         ["What you get", o.get],
@@ -478,12 +515,15 @@ function Shelf({
   title,
   big = false,
   wrap = false,
+  named = false,
   all,
   children,
 }: {
   title: string;
   big?: boolean;
   wrap?: boolean;
+  /** Show the heading above a wrapped grid. */
+  named?: boolean;
   all?: { count: number; go: () => void };
   children: React.ReactNode;
 }) {
@@ -514,11 +554,11 @@ function Shelf({
   };
   return (
     <section
-      className={"opps-row" + (big ? " is-big" : "") + (wrap ? " is-wrap" : "")}
+      className={"opps-row" + (big ? " is-big" : "") + (wrap ? " is-wrap" : "") + (named ? " is-named" : "")}
       aria-labelledby={`${id}-h`}
     >
       <div className="opps-row-head">
-        <h2 id={`${id}-h`} tabIndex={-1} className={wrap ? "sr-only" : undefined}>{title}</h2>
+        <h2 id={`${id}-h`} tabIndex={-1} className={wrap && !named ? "sr-only" : undefined}>{title}</h2>
         {all && (
           <button type="button" className="opps-all" onClick={all.go}>
             See all {all.count}<span className="sr-only"> in {title}</span>

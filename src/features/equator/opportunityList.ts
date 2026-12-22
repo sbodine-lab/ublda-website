@@ -7,7 +7,12 @@ export type Opportunity = {
   id: string;
   name: string;
   org?: string;
-  category: string;
+  /** What it is. One of `types`. */
+  type: string;
+  /** Careers it leads toward, from `fields`. Empty when it suits any field. */
+  fields: string[];
+  /** Run at U-M or by the State of Michigan for students here. */
+  michigan?: boolean;
   hook?: string;
   summary: string;
   writeup?: string;
@@ -58,14 +63,39 @@ export type Opportunity = {
 
 export const opportunities = data as Opportunity[];
 
-export const categories = [
-  "Internships and jobs",
-  "Scholarships and awards",
-  "Conferences and events",
-  "Build something",
-  "Here at Michigan",
-  "Business case",
+/** What a student wants to go into. */
+export const fields = [
+  "Consulting",
+  "Finance and accounting",
+  "Marketing and media",
+  "Operations and HR",
+  "Tech",
+  "Startups",
+  "Health care",
+  "Engineering and science",
+  "Government and law",
+  "Nonprofits and social impact",
 ];
+
+export const types = [
+  "Internships and jobs",
+  "Fellowships and mentoring",
+  "Scholarships and grants",
+  "Case competitions",
+  "Contests",
+  "Startup programs",
+  "Events",
+  "Classes and groups",
+  "Reading",
+];
+
+/** Shared links from before the page was sorted by field used these names. */
+export const oldTypes: Record<string, string> = {
+  "Scholarships and awards": "Scholarships and grants",
+  "Build something": "Startup programs",
+  "Business case": "Reading",
+  "Conferences and events": "Events",
+};
 
 const DAY = 86_400_000;
 const midnight = (iso: string) => new Date(iso + "T00:00:00");

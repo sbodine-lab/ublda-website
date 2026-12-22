@@ -205,9 +205,9 @@ const stories: Record<string, Story> = {
     ],
     people: ["parker"],
     photo: {
-      src: "/events/parker-crowd.webp",
-      width: 1128,
-      height: 754,
+      src: "/events/parker-print.webp",
+      width: 2000,
+      height: 1337,
       alt: "Students watch Andrew Parker on a classroom screen",
     },
     next: ["Meet our other speakers", "/speakers"],

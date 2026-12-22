@@ -11,9 +11,11 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 
 ## Fields
 
-`id`, `name`, `org`, `category`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences in our words), `who`, `get`, `when` (label), `deadline` (YYYY-MM-DD, optional), `url`, `applyUrl`, `links` (up to 3 quick links), `logo`, `logoDark`, `mark` (short text for the tile when there is no logo), `note` (one good to know line), `verify` (dates not confirmed), `featured` (kept for reference, not shown), `starts` and `ends` (YYYY-MM-DD), `place` and `dates` (for the Go in person shelf and calendar files), `pay` (short, such as "$20 an hour"), `opens` (YYYY-MM-DD the next application opens, only if published), `open` (Disabled students, Everyone, Specific disability or U-M students), `photo` (see Photos), `checked` (date last read).
+`id`, `name`, `org`, `type` and `fields` (see below), `michigan` (true when it is run at U-M or by the State of Michigan), `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences in our words), `who`, `get`, `when` (label), `deadline` (YYYY-MM-DD, optional), `url`, `applyUrl`, `links` (up to 3 quick links), `logo`, `logoDark`, `mark` (short text for the tile when there is no logo), `note` (one good to know line), `verify` (dates not confirmed), `featured` (kept for reference, not shown), `starts` and `ends` (YYYY-MM-DD), `place` and `dates` (for the Go in person shelf and calendar files), `pay` (short, such as "$20 an hour"), `opens` (YYYY-MM-DD the next application opens, only if published), `open` (Disabled students, Everyone, Specific disability or U-M students), `photo` (see Photos), `checked` (date last read).
 
-Categories: Internships and jobs, Scholarships and awards, Conferences and events, Build something, Here at Michigan, The business case.
+`type` is what it is: Internships and jobs, Fellowships and mentoring, Scholarships and grants, Case competitions, Contests, Startup programs, Events, Classes and groups or Reading.
+
+`fields` lists the careers it leads toward: Consulting, Finance and accounting, Marketing and media, Operations and HR, Tech, Startups, Health care, Engineering and science, Government and law or Nonprofits and social impact. Leave the list empty when it suits any field. Tag a field only when the organization's page supports it. A test fails if a field drops below four listings.
 
 ## Writing rules
 
@@ -27,6 +29,6 @@ Cards use the organization's logo or a text mark. Add a `photo` only when it sho
 - It is a U.S. government image in the public domain.
 - The organization gave permission or published it for press use.
 
-Never use stock photos, AI images, photos copied from a program's website or photos where an identifiable minor is the subject. Save it uncropped to `public/opportunities/photos/<id>.webp`, at most 1400 px wide and under 200 KB. The `photo` object has `src`, `width`, `height`, `alt`, `credit`, `license`, `licenseUrl`, `url` (the page it came from) and `caption` (event and year). In `alt`, describe what is visible without guessing at anyone's identity or disability. Add the credit to "Opportunities photos" in `public/prints/credits.txt`.
+Never use stock photos, AI images, photos copied from a program's website or photos where an identifiable minor is the subject. Save it uncropped to `public/opportunities/photos/<id>.webp`, at most 1400 px wide and under 200 KB. An original under about 1800 px wide looks soft in the Go in person shelf. For those, make a print with `python3 scripts/images/halftone.py <id>.webp <id>-print.webp`, use it as `src` and end the caption with "Shown as a halftone." The `photo` object has `src`, `width`, `height`, `alt`, `credit`, `license`, `licenseUrl`, `url` (the page it came from) and `caption` (event and year). In `alt`, describe what is visible without guessing at anyone's identity or disability. Add the credit to "Opportunities photos" in `public/prints/credits.txt`.
 
 Do not use the Block M or any U-M or Ross logo. Michigan listings use a text mark.
