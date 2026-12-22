@@ -3,7 +3,7 @@ import { sendForm, type SiteFormId, type Values } from "../../lib/siteForms";
 
 /** Sending, shared by every form. `send` returns field messages when the
     Sheet turns an answer down. */
-export function useSend(id: SiteFormId) {
+export function useSend(id: SiteFormId | "coffee") {
   const opened = useRef(0);
   const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle");
   const [problem, setProblem] = useState("");
