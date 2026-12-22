@@ -39,6 +39,7 @@ A wrong deadline is worse than a missing program. If you cannot confirm somethin
 - It is about disability or accessibility and useful to someone going into business, or it is a program for students with disabilities. General business programs are a person's call.
 - It is run by the organization that posts it, open to U.S. college students and free to apply to.
 - It has a future deadline, rolling applications or a known next round.
+- Leave out sites with spam in their pages. On December 22, 2026 that was cfdc.umich.edu, the U-M Council for Disability Concerns, so its listing was removed. Add it back once the site is clean.
 - Leave out lab research, clinical and engineering-only programs, paid courses that sell a certificate and lists of other lists.
 
 ## Proof
@@ -73,7 +74,7 @@ Set `open` from the program's own rules, never from who it seems aimed at.
 
 Fields are explained in `scripts/opportunities/README.md`. New listings need `id`, `name`, `org`, `type`, `fields`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences), `who`, `get`, `when`, `open`, `mark` (short text for the tile), `url` and `checked`. Logos and photos are added by a person because they need permission.
 
-Write plainly in your own words. Use "people with disabilities" unless the group prefers another term. No em dashes, no Oxford commas and no hype. Do not name P&G anywhere.
+Write plainly in your own words. Use "people with disabilities" unless the group prefers another term. No em dashes, no Oxford commas and no hype. Never name UBLDA’s current consulting client.
 
 ## If something breaks
 
