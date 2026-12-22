@@ -1,0 +1,114 @@
+# Checks every change to the listings against the programs' own pages.
+# A pull request from an opportunities/* branch that touches only the listings
+# and their proof, and passes everything, is merged and published by itself.
+# Anything else waits for a person.
+name: Opportunities update
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - src/features/equator/opportunities.json
+      - scripts/opportunities/proof.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opportunities-update-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  facts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      listings_only: ${{ steps.files.outputs.listings_only }}
+    steps:
+      # The rules come from main, so a pull request cannot loosen them for itself.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          path: change
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: See which files changed
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          others=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' | grep -vxE 'src/features/equator/opportunities\.json|scripts/opportunities/proof\.json' || true)
+          if [ -z "$others" ]; then echo "listings_only=true" >> "$GITHUB_OUTPUT"; else echo "listings_only=false" >> "$GITHUB_OUTPUT"; fi
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: base
+      - name: Confirm every change on the program's own page
+        run: |
+          code=0
+          node --experimental-strip-types base/scripts/opportunities/verify.mjs --before base --after change --report report.md || code=$?
+          [ -f report.md ] || echo "The check could not finish. See the log." > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: report
+          path: report.md
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  comment:
+    needs: facts
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: report
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body-file report.md
+
+  publish:
+    needs: [facts, site, comment]
+    if: >-
+      needs.facts.outputs.listings_only == 'true'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && startsWith(github.event.pull_request.head.ref, 'opportunities/')
+      && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr merge "$NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$HEAD"
+          # A merge made by a workflow does not start other workflows, so start the deploy.
+          gh workflow run deploy-pages.yml --repo "$GITHUB_REPOSITORY" --ref main
