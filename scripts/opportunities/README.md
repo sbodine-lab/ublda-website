@@ -17,7 +17,18 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 
 `fields` lists the careers it leads toward: Consulting, Finance and accounting, Marketing and media, Operations and HR, Tech, Startups, Health care, Government and law or Nonprofits and social impact. Leave the list empty when it suits any field. Tag a field only when the organization's page supports it. A test fails if a field drops below four listings.
 
-The opening view (`OpportunityCatalog.tsx`) uses lists of ids. Past entries drop out by themselves, so check those lists during the refresh. Set `open` from the program's own eligibility rules and never from who it seems aimed at.
+## Featured picks
+
+`src/features/equator/opportunityPicks.json` holds the lists for the opening view, as ids. Past entries drop out by themselves and each mosaic tile moves to its next open pick every Monday, so a longer list of `ids` means more variety. An id can be in one tile only. Picks that are removed from the listings are skipped, and a section that runs short refills by rule (`opportunityPicks.ts`). `npm test` checks that every pick fits its tile and the eligibility of its section. In `sums`, text before a `|` is a small label above the figure.
+
+- `mosaic`: open to students without a disability and about disability or accessibility. `photo` needs a `photo`, `logo`, `tint` and `wide` need a logo or `mark` that works on white and `sum` needs an entry in `big` or a single amount in `pay`.
+- `atMichigan`, `programs` (only for people with disabilities) and `sums`.
+
+Closing soon, Go in person, the counts and the full index build themselves from the listings.
+
+## Eligibility
+
+Set `open` from the program's own eligibility rules and never from who it seems aimed at.
 
 ## Writing rules
 
