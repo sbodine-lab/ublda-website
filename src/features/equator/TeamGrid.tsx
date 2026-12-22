@@ -44,7 +44,9 @@ const lastSpace = (name: string) => name.lastIndexOf(" ") + 1;
 export function TeamGrid({ people }: { people: TeamPerson[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const withProfile = people.filter(({ name }) => teamProfiles[name]);
+  // A card opens for anyone with a write-up or a LinkedIn link.
+  const hasCard = ({ name, linkedin }: TeamPerson) => !!teamProfiles[name] || !!linkedin;
+  const withProfile = people.filter(hasCard);
   const show = (name: string) => {
     // The card's contents have to exist before it opens, so focus lands inside.
     flushSync(() => setOpen(withProfile.findIndex((p) => p.name === name)));
@@ -61,8 +63,9 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
   return (
     <>
       <ul className="team-grid">
-        {people.map(({ name, role, program }) => {
-          const known = !!teamProfiles[name];
+        {people.map((person) => {
+          const { name, role, program } = person;
+          const known = hasCard(person);
           const body = (
             <>
               <Portrait name={name} />
@@ -133,7 +136,7 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
 }
 
 function Story({ person: { name, role, program, linkedin } }: { person: TeamPerson }) {
-  const { about, clubs, interests, next } = teamProfiles[name];
+  const { about, clubs = [], interests, next } = teamProfiles[name] ?? {};
   return (
     <>
       <h2 id="team-profile-h">{name}</h2>
@@ -146,7 +149,7 @@ function Story({ person: { name, role, program, linkedin } }: { person: TeamPers
           </>
         )}
       </p>
-      <p className="team-about">{about}</p>
+      {about && <p className="team-about">{about}</p>}
       {clubs.length > 0 && (
         <>
           <h3>Also involved in</h3>
