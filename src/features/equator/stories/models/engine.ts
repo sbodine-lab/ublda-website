@@ -35,6 +35,8 @@ function specks() {
 export function createStage(canvas: HTMLCanvasElement, models: Models, { still = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still });
   renderer.setClearColor(0, 0);
+  // Asking for errors makes the page wait for the graphics card.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -128,9 +130,11 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       const on = h === current;
       const to = on ? 1 : 0;
       if (h.shown !== to) {
-        // Leave quickly, then arrive.
-        const clear = on && [...held.values()].some((o) => o !== h && o.shown > 0.6);
-        if (!clear) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.5 : -dt / 0.45));
+        // Leave quickly, then arrive. A model that rises in one piece waits for
+        // an empty stage, or the old one would stand inside it.
+        const room = h.parts.some((part) => !part.wait) ? 0.12 : 0.4;
+        const taken = on && [...held.values()].some((o) => o !== h && o.shown > room);
+        if (!taken) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.5 : -dt / 0.45));
         moving = true;
       }
       if (on) {
@@ -213,27 +217,40 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   /* The first time a model is drawn, the browser compiles its materials and
      sends its shapes to the graphics card. Doing that ahead of time, on a
      single pixel, keeps it out of the way of a scroll. */
+  function dot() {
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, 1, 1);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    renderer.setScissorTest(false);
+  }
+  const moment = () => new Promise((r) => setTimeout(r, 16));
   async function warm(k: string) {
     const h = hold(k);
     if (h.warm) return;
     h.warm = true;
     renderer.compile(h.model.root, camera, scene);
     if (!primed) renderer.compile(kinds, camera, scene);
-    while (!gone && renderer.info.programs?.some((program) => !(program as Compiled).isReady())) await new Promise((r) => setTimeout(r, 16));
+    while (!gone && renderer.info.programs?.some((program) => !(program as Compiled).isReady())) await moment();
+    if (!primed) {
+      primed = true;
+      // One kind at a time, so the page never waits long.
+      for (const kind of kinds.children) {
+        if (gone || view.ready) break;
+        kinds.visible = true;
+        kinds.children.forEach((o) => { o.visible = o === kind; });
+        dot();
+        kinds.visible = false;
+        await moment();
+      }
+    }
     if (gone || h.shown > 0) return;
-    kinds.visible = !primed;
-    primed = true;
     held.forEach((o) => { o.model.root.visible = o === h; });
     h.parts.forEach(({ o }) => { o.visible = true; });
     const [start] = h.model.look ? [h.model.look(0)] : h.model.views;
     camera.position.fromArray(start.eye);
     camera.lookAt(c.fromArray(start.at));
-    renderer.setScissorTest(true);
-    renderer.setScissor(0, 0, 1, 1);
-    renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, camera);
-    renderer.setScissorTest(false);
-    kinds.visible = false;
+    dot();
     held.forEach(pose);
     if (!view.ready) { renderer.clear(); return; }
     step(0);
