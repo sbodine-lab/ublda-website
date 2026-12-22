@@ -53,7 +53,7 @@ A wrong deadline is worse than a missing program. If you cannot confirm somethin
 ```
 
 - `shows` is any of `deadline`, `opens`, `starts`, `ends`, `pay`, `who`, `get` or `ended`.
-- Copy the words exactly. The check opens the page and looks for them.
+- Copy the words exactly and keep quotes short, about 5 to 15 words. The check opens the page and looks for them. If your tool summarizes pages, ask it for short exact quotes. When a quote is wrong, the check replies with what the page says.
 - The quote must be on the program's own site. News stories and scholarship lists do not count.
 - Date quotes need the day and month, and one of the listing's quotes needs the year. If the page gives no year, the date may be from last year, so do not use it.
 - Every amount and date in your wording must be in a quote.
@@ -66,6 +66,7 @@ Set `open` from the program's own rules, never from who it seems aimed at.
 - `Everyone`: no disability required.
 - `U-M students`: any U-M student.
 - `Disabled students`: people with any disability.
+- Leave `open` out only for an event that has not said who can attend. The page then says "Eligibility not posted".
 - `Specific disability`: one group, named in `only` so that it reads after "For", such as "legally blind students".
 
 ## Writing
