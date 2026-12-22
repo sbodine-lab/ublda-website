@@ -59,6 +59,12 @@ const lathe = new THREE.LatheGeometry([[0, 0], [0.29, 0], [0.31, 0.03], [0.3, 0.
 const COATS = [C.navy, C.teal, C.gold, C.pine, C.olive, C.navy, C.mint, C.gold, C.teal, C.paper];
 const WOOD = [C.sand, "#c79a63", "#8a5b2c", "#e3c08c", "#5f3d22", "#b07f49"];
 const H = 0.42;
+let seat: { lap: THREE.BufferGeometry; chair: THREE.BufferGeometry } | undefined;
+/** Someone in a wheelchair, as one shape for the person and one for the chair. */
+function seatShapes() {
+  const whole = rider("#ff0000", "#00ff00", "#0000ff", 1, false);
+  return { lap: merged(whole, (c) => c === "#ff0000"), chair: merged(whole, (c) => c === "#0000ff") };
+}
 type Spot = { x: number; y: number; z: number; ry?: number; h?: number };
 /** n people. Every ninth uses a wheelchair and a few carry a white cane. */
 function crowd(n: number, coat: (i: number) => string = (i) => COATS[Math.floor(noise(i, 3) * COATS.length)], mixed = true) {
@@ -68,8 +74,8 @@ function crowd(n: number, coat: (i: number) => string = (i) => COATS[Math.floor(
   // Each shape is drawn only for the people who need it.
   const everyone = range(n), standing = everyone.filter((i) => !sits(i)), seated = everyone.filter(sits), canes = everyone.filter(cane);
   const stand = many(lathe, standing.length, (j) => coat(standing[j])), heads = many(new THREE.SphereGeometry(0.19, 14, 10), n, wood);
-  const seat = seated.length ? rider("#ff0000", "#00ff00", "#0000ff", 1, false) : undefined;
-  const lap = seat && many(merged(seat, (c) => c === "#ff0000"), seated.length, (j) => coat(seated[j])), chair = seat && many(merged(seat, (c) => c === "#0000ff"), seated.length, C.navy);
+  if (seated.length) seat ??= seatShapes();
+  const lap = seated.length ? many(seat!.lap, seated.length, (j) => coat(seated[j])) : undefined, chair = seated.length ? many(seat!.chair, seated.length, C.navy) : undefined;
   const stick = canes.length ? many(new THREE.CylinderGeometry(0.022, 0.022, 1.05, 8).translate(0, 0.52, 0), canes.length, "#ffffff") : undefined;
   const place = (fn: (i: number) => Spot | undefined) => {
     const spots = everyone.map(fn);

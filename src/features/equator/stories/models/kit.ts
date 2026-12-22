@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 /* Pieces for the paper models. One unit is roughly a person's height, y is up
    and a model stands on y = 0, inside about 12 by 12 units. */
@@ -64,12 +63,25 @@ export function group(at: V3, ...children: THREE.Object3D[]) {
 export const turn = <T extends THREE.Object3D>(o: T, y: number, x = 0, z = 0) => { o.rotation.set(x, y, z); return o; };
 export const size = <T extends THREE.Object3D>(o: T, s: number) => { o.scale.setScalar(s); return o; };
 
+/* Every softened box is the same rounded cube with its corners moved apart.
+   There are hundreds, so the slow part is worked out once. */
+const cube = new THREE.BoxGeometry(1, 1, 1, 5, 5, 5);
+const corner = cube.attributes.position.array.map(Math.sign);
+const bend = new THREE.BufferAttribute(new Float32Array(corner.length), 3);
+for (let i = 0; i < bend.count; i++) {
+  const [x, y, z] = [0, 1, 2].map((k) => cube.attributes.position.array[i * 3 + k] - corner[i * 3 + k] * 0.1);
+  const l = Math.hypot(x, y, z);
+  bend.setXYZ(i, x / l, y / l, z / l);
+}
+function softBox(w: number, h: number, d: number, r: number) {
+  const half = [w / 2 - r, h / 2 - r, d / 2 - r];
+  const points = new Float32Array(corner.length);
+  for (let i = 0; i < points.length; i++) points[i] = corner[i] * half[i % 3] + bend.array[i] * r + (i % 3 === 1 ? h / 2 : 0);
+  return new THREE.BufferGeometry().setIndex(cube.index).setAttribute("position", new THREE.BufferAttribute(points, 3)).setAttribute("normal", bend);
+}
 /** A box with softened edges, standing on its base. */
 export function box(w: number, h: number, d: number, color: Color, [x, y, z]: V3 = [0, 0, 0], r = 0.04) {
-  const soft = Math.min(r, w / 2.01, h / 2.01, d / 2.01);
-  const g = r ? new RoundedBoxGeometry(w, h, d, 2, soft) : new THREE.BoxGeometry(w, h, d);
-  g.translate(0, h / 2, 0);
-  return solid(g, color, [x, y, z]);
+  return solid(r ? softBox(w, h, d, Math.min(r, w / 2.01, h / 2.01, d / 2.01)) : new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), color, [x, y, z]);
 }
 export function rod(top: number, bottom: number, h: number, color: Color, at: V3 = [0, 0, 0], sides = 32) {
   const g = new THREE.CylinderGeometry(top, bottom, h, sides);

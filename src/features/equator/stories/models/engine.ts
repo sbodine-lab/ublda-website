@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { clamp, ease, mix, type Frame, type Model, type Models, type View } from "./kit";
+import { clamp, ease, mix, paint, type Frame, type Model, type Models, type View } from "./kit";
 
 export type Place = { left: number; top: number; size: number };
 type Held = { model: Model; warm: boolean; picks: THREE.Object3D[]; parts: { o: THREE.Object3D; scale: THREE.Vector3; wait: number }[]; shown: number; p: number; options: number[]; step: number };
@@ -15,6 +15,20 @@ const UP = new THREE.Vector3(0, 1, 0);
 const SUN = new THREE.Vector3(-9, 17, 11);
 /** Runs a job once the browser has a moment. Safari has no idle callback. */
 const whenIdle = (job: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(job, { timeout: 1500 }) : setTimeout(job, 60));
+
+/** One speck of each kind of surface the models use. Drawing these first means
+    that no later model has to stop and compile its own. */
+function specks() {
+  const shape = new THREE.BoxGeometry(0.01, 0.01, 0.01);
+  const map = new THREE.CanvasTexture(document.createElement("canvas"));
+  map.colorSpace = THREE.SRGBColorSpace;
+  const all: THREE.Mesh[] = [{}, { map }, { side: THREE.DoubleSide }, { transparent: true }].map((kind) => new THREE.Mesh(shape, paint("#ffffff", kind)));
+  const [same, tinted] = [0, 1].map(() => new THREE.InstancedMesh(shape, paint("#ffffff"), 1));
+  tinted.setColorAt(0, new THREE.Color());
+  all.push(same, tinted);
+  all.forEach((o) => { o.castShadow = true; o.frustumCulled = false; });
+  return new THREE.Group().add(...all);
+}
 
 /** Draws one model at a time on a clear canvas, so it stands on the page's own
     colour. Nothing is drawn while nothing moves. */
@@ -39,6 +53,11 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
+
+  const kinds = specks();
+  let primed = false;
+  kinds.visible = false;
+  scene.add(kinds);
 
   const held = new Map<string, Held>();
   function hold(key: string) {
@@ -199,8 +218,11 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     if (h.warm) return;
     h.warm = true;
     renderer.compile(h.model.root, camera, scene);
+    if (!primed) renderer.compile(kinds, camera, scene);
     while (!gone && renderer.info.programs?.some((program) => !(program as Compiled).isReady())) await new Promise((r) => setTimeout(r, 16));
     if (gone || h.shown > 0) return;
+    kinds.visible = !primed;
+    primed = true;
     held.forEach((o) => { o.model.root.visible = o === h; });
     h.parts.forEach(({ o }) => { o.visible = true; });
     const [start] = h.model.look ? [h.model.look(0)] : h.model.views;
@@ -211,24 +233,29 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     renderer.setScissorTest(false);
+    kinds.visible = false;
     held.forEach(pose);
     if (!view.ready) { renderer.clear(); return; }
     step(0);
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
   }
-  let queue: string[] = [], waiting = false, touched = 0;
+  let queue: string[] = [], waiting = false, touched = 0, since = 0;
   function prepare() {
     queue = queue.filter((k) => !held.get(k)?.warm);
     if (waiting || gone || !queue.length) return;
     waiting = true;
+    since ||= performance.now();
     setTimeout(() => whenIdle(() => {
       waiting = false;
-      if (gone) return;
-      // Not while someone is scrolling or a model is still arriving.
-      const busy = performance.now() - touched < 250 || (key && held.get(key)!.shown < 1 && seen);
-      if (busy) prepare(); else void warm(queue[0]).then(prepare);
-    }), 180);
+      if (gone || !queue.length) return;
+      // Not while a model is arriving. Someone who never stops scrolling still
+      // gets the next one before they reach it.
+      const now = performance.now(), arriving = seen && key && held.get(key)!.shown < 1;
+      if (arriving || (now - touched < 250 && now - since < 700)) return prepare();
+      since = 0;
+      void warm(queue[0]).then(prepare);
+    }), 120);
   }
 
   return {
@@ -281,7 +308,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     dispose() {
       gone = true;
       cancelAnimationFrame(frame);
-      held.forEach(({ model }) => model.root.traverse((o) => {
+      [kinds, ...[...held.values()].map((h) => h.model.root)].forEach((root) => root.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
         for (const x of [m.material].flat()) {

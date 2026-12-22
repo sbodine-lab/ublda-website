@@ -78,13 +78,24 @@ function buses(): Model {
 }
 
 /* Michigan Stadium. Rows climb outwards from a field below. */
-const round = (rx: number, rz: number, n = 200) => {
+type Round = { at: (share: number) => readonly [number, number]; ring: (readonly [number, number])[] };
+const rounds = new Map<string, Round>();
+const round = (rx: number, rz: number, n = 200): Round => {
+  const key = [rx, rz, n].join(), made = rounds.get(key);
+  if (made) return made;
   const pow = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / 3.1);
   const edge = range(1441).map((i) => { const t = (i / 1440) * Math.PI * 2 - Math.PI / 2; return [rx * pow(Math.cos(t)), rz * pow(Math.sin(t))] as const; });
   const far = [0];
   for (let i = 1; i < edge.length; i++) far.push(far[i - 1] + Math.hypot(edge[i][0] - edge[i - 1][0], edge[i][1] - edge[i - 1][1]));
-  const at = (share: number) => { const goal = (((share % 1) + 1) % 1) * far[1440]; return edge[far.findIndex((l) => l >= goal)]; };
-  return { at, ring: range(n + 1).map((i) => at((i % n) / n)) };
+  const at = (share: number) => {
+    const goal = (((share % 1) + 1) % 1) * far[1440];
+    let low = 0, high = 1440;
+    while (low < high) { const mid = (low + high) >> 1; if (far[mid] >= goal) high = mid; else low = mid + 1; }
+    return edge[low];
+  };
+  const it = { at, ring: range(n + 1).map((i) => at((i % n) / n)) };
+  rounds.set(key, it);
+  return it;
 };
 const ROWS = 15, X0 = 2.05, Z0 = 3.15, STEP = 0.19, RISE = 0.088;
 const rowAt = (r: number) => ({ x: X0 + r * STEP, z: Z0 + r * STEP, y: 0.2 + r * RISE });
