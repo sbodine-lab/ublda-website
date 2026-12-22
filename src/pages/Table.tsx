@@ -112,7 +112,7 @@ export default function Table() {
           <section className="tb-card" aria-labelledby="tb-join">
             <h2 id="tb-join" className="tb-card__title">Join UBLDA</h2>
             <div className="tb-qrwrap">
-              <Qr qr={QR_JOIN} label="QR code that opens the UBLDA membership sign-up form" />
+              <Qr qr={QR_JOIN} label="QR code that opens ublda.org/join" />
             </div>
             <p className="tb-card__note tb-treat">Sour Patch Kids</p>
           </section>
