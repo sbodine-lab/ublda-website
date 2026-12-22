@@ -89,7 +89,7 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
           {recap && <Link className="eq-text-link" to={recap.to}>Read the recap <ArrowUpRight size={18} aria-hidden="true" /></Link>}
         </div>
         <div>
-          {recap && <Link className="eq-recap-still" to={recap.to} style={{ background: recap.ground }} tabIndex={-1} aria-hidden="true"><img src={recap.still} alt="" width="1000" height="1000" loading="lazy" decoding="async" /></Link>}
+          {recap && <Link className="eq-recap-still" to={recap.to} style={{ background: recap.ground }} tabIndex={-1} aria-hidden="true"><img src={recap.still} alt="" width="1200" height="1000" loading="lazy" decoding="async" /></Link>}
           <p className="eq-event-location">{event.location}{event.time && <><br />{event.time.replace(" - ", " – ")} ET</>}</p>
         </div>
       </div>
