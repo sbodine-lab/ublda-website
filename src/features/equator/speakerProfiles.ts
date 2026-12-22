@@ -2,7 +2,6 @@
 // figures are worded as the company's own ("Arc reports"), so keep that wording
 // when you edit. Update a number together with its source.
 export type Piece = { kind: "Book" | "Course" | "Film" | "Company" | "Talk" | "Paper" | "Read" | "Profile"; title: string; about: string; url: string };
-export type Film = { title: string; text: string; video: string; poster: string };
 
 export type Profile = {
   id: string;
@@ -16,7 +15,6 @@ export type Profile = {
   lead?: string;
   atUblda?: string;
   watch?: { title: string; url: string };
-  film?: Film;
   start: { label: string; why: string; url: string };
   work: Piece[];
   sources: [label: string, url: string][];
@@ -92,15 +90,9 @@ export const speakers: Profile[] = [
     short: "Damon directed Resilience Revealed, a documentary about Ann Arbor’s disability rights movement, and helped bring our December panel together.",
     lead: "Damon makes films and television that put Ann Arbor’s disability community on screen and its history on the record.",
     atUblda: "Damon told the story of Ann Arbor’s disability rights movement through the people who led it. He also put us in touch with Justice Bernstein, which helped make the evening possible.",
-    // The library streams the film itself. Its captions are part of the picture.
-    film: {
-      title: "Resilience Revealed",
-      text: "Damon’s 24-minute film about 70 years of disability rights work in Ann Arbor. It has captions.",
-      video: "https://media.aadl.com/media/resilience_revealed-streaming.mp4",
-      poster: "/film/resilience-revealed.webp",
-    },
-    start: { label: "Read about the making of the film", why: "Damon explains how it was researched, filmed and edited in Ann Arbor.", url: "https://pulp.aadl.org/node/644983" },
+    start: { label: "Watch Resilience Revealed", why: "Damon’s 24-minute film, with captions, at the Ann Arbor District Library.", url: "https://aadl.org/resiliencerevealed" },
     work: [
+      { kind: "Read", title: "How the film was made", about: "Damon on researching, filming and editing it in Ann Arbor.", url: "https://pulp.aadl.org/node/644983" },
       { kind: "Company", title: "Ann Arbor Tonight", about: "The community talk show and its media training.", url: "https://www.annarbortonight.com/about" },
       { kind: "Company", title: "Work with Ann Arbor Tonight", about: "Its services for organizations.", url: "https://www.annarbortonight.com/services" },
       { kind: "Film", title: "Nightmare", about: "A review of the short he directed for the 2025 Easterseals Disability Film Challenge.", url: "https://www.disabilitybelongs.org/2025/04/nightmare-review/" },
