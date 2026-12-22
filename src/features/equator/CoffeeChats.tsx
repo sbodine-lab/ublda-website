@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CONSULTANTS } from "../../lib/consultingTeam";
-import { chatMembers, checkChat, fortnight, HOURS, hourName, longDay, monthOf, slotOf } from "../../lib/coffeeChats";
+import { chatMembers, checkChat, fortnight, HOURS, hourName, longDay, mixed, monthOf, slotOf } from "../../lib/coffeeChats";
 import { board, teamPhoto } from "./content";
 import { FormProblem, FormTrap } from "./FormParts";
 import { useMotionPaused } from "./motionPreference";
@@ -12,19 +12,21 @@ import "./guidedForm.css";
 import "./coffeeChats.css";
 
 type Person = { name: string; role: string };
-const people: Person[] = [...board, ...CONSULTANTS];
 const firstName = (name: string) => name.split(" ")[0];
 const WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 /** Fortnights a visitor can look ahead. */
 const PAGES = 6;
 
 /** Members sit behind a table. Choosing one pours their coffee and opens a
-    request for a day and time. Hidden when nobody is taking requests. */
+    request for a day and time. The order changes every visit. Hidden when nobody is taking requests. */
 export function CoffeeChats() {
   const [seated, setSeated] = useState<Person[]>([]);
   useEffect(() => {
     const stop = new AbortController();
-    chatMembers(stop.signal).then((names) => setSeated(people.filter((p) => names.includes(p.name))), () => {});
+    chatMembers(stop.signal).then((names) => {
+      const on = (group: Person[]) => group.filter((p) => names.includes(p.name));
+      setSeated(mixed(on(board), on(CONSULTANTS)));
+    }, () => {});
     return () => stop.abort();
   }, []);
   return seated.length ? <Table seated={seated} /> : null;

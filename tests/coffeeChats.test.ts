@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { checkChat, fortnight, hourName, longDay, slotOf } from '../src/lib/coffeeChats.ts'
+import { checkChat, fortnight, hourName, longDay, mixed, slotOf } from '../src/lib/coffeeChats.ts'
 
 type Mail = { to: string; subject: string; body: string; replyTo: string }
 type Reply = { ok: boolean; error?: string; fields?: string[]; members?: string[] }
@@ -103,4 +103,13 @@ test('the calendar uses Ann Arbor days and starts tomorrow', () => {
   assert.deepEqual([9, 12, 19].map(hourName), ['9 AM', '12 PM', '7 PM'])
   assert.equal(slotOf('2027-01-25', 9), '2027-01-25T09:00')
   assert.deepEqual(Object.keys(checkChat({})), ['name', 'uniqname'])
+})
+
+test('the row mixes both groups and keeps everyone', () => {
+  const board = Array.from({ length: 9 }, (_, i) => `b${i}`), team = Array.from({ length: 7 }, (_, i) => `t${i}`)
+  for (let i = 0; i < 200; i++) {
+    const row = mixed(board, team)
+    assert.deepEqual([...row].sort(), [...board, ...team])
+    assert.equal(new Set(row.slice(0, 6).map((name) => name[0])).size, 2)
+  }
 })
