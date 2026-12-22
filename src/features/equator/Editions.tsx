@@ -203,7 +203,7 @@ export function Roster({ program = false }: { program?: boolean }) {
 
 const programs = [
   ["Membership", "Speaker events and club meetings. No application."],
-  ["Consulting", "Research a question for a client. Applications are not open yet."],
+  ["Consulting", "Undergraduates research a question for a client. Applications are not open yet."],
 ];
 export function Membership() {
   const [program, setProgram] = useState(() => new URLSearchParams(location.search).get("program") === "consulting");
@@ -215,7 +215,7 @@ export function Membership() {
       <div className="edition-title">
         <div>
           <h1>Join UBLDA</h1>
-          <p>Any U-M student can join, in any major. Students with disabilities and allies are welcome.</p>
+          <p>Undergraduates in any major can join, including students with disabilities and allies. Our events are open to every U-M student.</p>
         </div>
         <MeetTheClubs />
       </div>

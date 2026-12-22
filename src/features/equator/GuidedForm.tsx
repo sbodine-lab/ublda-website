@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { checkForm, countWords, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
+import { BLDA_URL } from "./content";
 import { FormProblem, FormTrap } from "./FormParts";
 import { useMotionPaused } from "./motionPreference";
 import { useSend } from "./useSend";
@@ -28,6 +29,8 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
   const step = steps[at];
   const fields = step.fields.map((name) => spec.fields.find((f) => f.name === name)!);
   const last = at === steps.length - 1;
+  // Graduate students can hear about events. Their club is BLDA.
+  const graduate = id === "membership" && values.year === "Graduate";
   const tapped = fields.length === 1 && fields[0].kind === "choice";
 
   // After a move, typing questions put the cursor in the field and tap
@@ -92,7 +95,7 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
           <h2 ref={done} tabIndex={-1}>
             Thanks, {first}.
           </h2>
-          <p>{spec.doneTitle}</p>
+          <p>{graduate ? "You’re on the list for event invitations." : spec.doneTitle}</p>
           <ul>
             {spec.next.map(([label, to]) => (
               <li key={to}>
@@ -134,14 +137,25 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
                 }}
                 pick={(value) => {
                   set(f.name, value);
+                  if (id === "membership" && value === "Graduate") return;
                   if (!last && fields.length === 1) go(at + 1);
                 }} />
             ))}
           </div>
+          {step.fields.includes("year") && (
+            <div className="guided-grad" role="status">
+              {graduate && (
+                <p>
+                  Our events are open to you. To get more involved, join{" "}
+                  <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>, the club for Ross MBA students.
+                </p>
+              )}
+            </div>
+          )}
           <FormTrap />
           {(!(tapped || fields[0].picks) || last || values[step.fields[0]] || other) && (
             <button type="submit" className="guided-next" aria-disabled={state === "sending"}>
-              {last ? (state === "sending" ? "Sending" : spec.submit) : "Next"}
+              {state === "sending" ? "Sending" : graduate && (last || at === 0) ? "Get event invitations" : last ? spec.submit : "Next"}
               {!last && <ArrowRight aria-hidden="true" />}
             </button>
           )}
