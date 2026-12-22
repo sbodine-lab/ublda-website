@@ -101,7 +101,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       ...consultingQuestions,
     ],
     steps: [
-      { title: 'What year are you?', fields: ['year'] },
+      { title: 'What year are you?', note: 'The consulting program is for undergraduates.', fields: ['year'] },
       { title: 'What are you studying?', note: 'We take all majors.', fields: ['major'] },
       ...consultingQuestions.map((f) => ({ title: f.label, fields: [f.name] })),
       { title: 'Who’s interested?', fields: ['name', 'uniqname'] },

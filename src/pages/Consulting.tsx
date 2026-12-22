@@ -119,7 +119,7 @@ function Content({ page }: { page: Page }) {
     <RecruitingTimeline />
     <section className="joinup-form" id="interest" aria-labelledby="interest-h">
       <h2 className="joinup-title" id="interest-h">Consulting interest form</h2>
-      <p>Applications are not open yet. Every major and class year is welcome.</p>
+      <p>Applications are not open yet. Undergraduates in every major and class year are welcome.</p>
       <GuidedForm id="consulting" />
     </section>
     <section className="uc-body">
