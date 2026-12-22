@@ -1,5 +1,6 @@
 // Reads a web page as a visitor would. Tries a plain request first and opens a
-// real browser only when a site needs scripts or refuses the request.
+// real browser only when a site needs scripts or refuses the request. Chrome comes
+// with GitHub's machines, so nothing is downloaded there.
 import { htmlText, plain } from "./facts.mjs";
 
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -24,7 +25,7 @@ export function reader({ browser: useBrowser = true } = {}) {
   const pages = new Map();
   async function open(url) {
     try {
-      launching ??= import("playwright").then(({ chromium }) => chromium.launch());
+      launching ??= import("playwright").then(({ chromium }) => chromium.launch({ channel: "chrome" }).catch(() => chromium.launch()));
       const context = await (await launching).newContext({ userAgent: UA, viewport: { width: 1280, height: 900 } });
       try {
         const page = await context.newPage();

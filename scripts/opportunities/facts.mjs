@@ -92,6 +92,15 @@ function style(o, changed) {
   return out;
 }
 
+/** What the page says around the day or amount a wrong quote was after, to help fix it. */
+export function near(text, quote) {
+  const days = monthDays(quote), amounts = sums(quote);
+  if (!days.size && !amounts.size) return "";
+  const lines = text.split(/(?<=[.!?|]) /).flatMap((line) => line.match(/.{1,200}(?: |$)/g) ?? []);
+  const hits = lines.filter((line) => [...monthDays(line)].some((d) => days.has(d)) || [...sums(line)].some((n) => amounts.has(n)));
+  return [...new Set(hits.map((line) => line.trim()))].slice(0, 3).map((line) => `"${line}"`).join(" and ");
+}
+
 /**
  * Compares two versions of the listings.
  * read(url) resolves to { status, text, links } where text is plain() text and
@@ -125,7 +134,10 @@ export async function judge({ before, after, proof, sources = [], read, today, i
       if (plain(p.quote).length < 12) { hold(o.id, `quote is too short: "${p.quote}"`); continue; }
       const page = await read(p.url);
       if (page.status !== 200) hold(o.id, `could not read ${p.url} (${page.status})`);
-      else if (!page.text.includes(plain(p.quote))) hold(o.id, `quote is not on ${p.url}: "${p.quote}"`);
+      else if (!page.text.includes(plain(p.quote))) {
+        const hint = near(page.text, p.quote);
+        hold(o.id, `quote is not on ${p.url}: "${p.quote}"${hint ? `. The page says ${hint}` : ""}`);
+      }
       else good.push(p);
     }
     return good;
@@ -138,7 +150,7 @@ export async function judge({ before, after, proof, sources = [], read, today, i
     for (const reason of style(o, changed)) hold(o.id, reason);
     for (const key of HANDMADE) if (changed(key) && !(was && o[key] === undefined && key === "featured")) hold(o.id, `${key} changed, which a person adds`);
     if (!was) {
-      for (const key of ["name", "org", "type", "fields", "hook", "summary", "writeup", "who", "get", "when", "open", "mark"]) if (o[key] === undefined || o[key] === "") hold(o.id, `${key} is missing`);
+      for (const key of ["name", "org", "type", "fields", "hook", "summary", "writeup", "who", "get", "when", "mark"]) if (o[key] === undefined || o[key] === "") hold(o.id, `${key} is missing`);
       if (o.general) hold(o.id, "has no disability or accessibility focus, so a person decides");
     }
     if (!known.has(site(o.url)) && !isPublic(o.url)) hold(o.id, `${site(o.url)} is new to the page, so a person confirms the organization`);
@@ -164,16 +176,17 @@ export async function judge({ before, after, proof, sources = [], read, today, i
       else if (!years(all).has(iso.slice(0, 4))) hold(o.id, `no quote shows the year for ${key} ${iso}`);
     }
 
-    if (["open", "only", "who"].some(changed)) {
+    if (!was || ["open", "only", "who"].some(changed)) {
       const lines = plain(about("who").join(" . "));
-      if (!lines) hold(o.id, "no quote shows who can take part");
+      // The page can say "Eligibility not posted" for an event and nothing else.
+      if (o.open === undefined) { if (was?.open || o.type !== "Events") hold(o.id, "open is missing"); }
+      else if (!lines) hold(o.id, "no quote shows who can take part");
       else if (o.open === "Everyone" && DISABILITY.test(lines)) hold(o.id, "is marked open to everyone but the eligibility quote mentions a disability");
       else if (o.open === "Disabled students" && !DISABILITY.test(lines)) hold(o.id, "is marked for people with disabilities but the eligibility quote does not say so");
       else if (o.open === "Specific disability") {
         const words = plain(o.only ?? "").split(/[^a-z]+/).filter((w) => w.length > 3 && !/^(students?|people|with|who|have|that|from|and|adults?|college)$/.test(w));
         if (!words.some((w) => lines.includes(w.slice(0, 6)))) hold(o.id, "the eligibility quote does not name the group in `only`");
       } else if (o.open === "U-M students" && !/michigan|u-m|umich/.test(lines)) hold(o.id, "the eligibility quote does not name the University of Michigan");
-      if (o.open === undefined) hold(o.id, "open is missing");
     }
 
     // Any amount or day in the wording has to be in a quote too.

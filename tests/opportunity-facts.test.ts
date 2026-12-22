@@ -33,6 +33,7 @@ test('wrong or unproven facts are held', async () => {
   assert.match(await reasons([{ ...base, deadline: '2027-02-05' }]), /no quote shows deadline 2027-02-05/)
   assert.match(await reasons([{ ...base, deadline: '2028-02-04' }]), /no quote shows the year/)
   assert.match(await reasons([base], { text: page.replace('february 4', 'february 9') }), /quote is not on/)
+  assert.match(await reasons([base], { proof: { example: [{ ...quotes[0], quote: 'The deadline is February 4, 2027' }] } }), /The page says "applications are due february 4, 2027/)
   assert.match(await reasons([base], { proof: {} }), /who can take part/)
   assert.match(await reasons([{ ...base, get: 'A $5,000 award' }]), /says \$5000 but no quote does/)
   assert.match(await reasons([{ ...base, writeup: 'Interviews start March 3.' }]), /says 03-03 but no quote does/)

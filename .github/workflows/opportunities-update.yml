@@ -46,7 +46,7 @@ jobs:
         run: |
           others=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' | grep -vxE 'src/features/equator/opportunities\.json|scripts/opportunities/proof\.json' || true)
           if [ -z "$others" ]; then echo "listings_only=true" >> "$GITHUB_OUTPUT"; else echo "listings_only=false" >> "$GITHUB_OUTPUT"; fi
-      - run: npm ci && npx playwright install --with-deps chromium
+      - run: npm ci
         working-directory: base
       - name: Confirm every change on the program's own page
         run: |

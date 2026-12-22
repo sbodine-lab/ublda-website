@@ -25,7 +25,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - name: Check every listing
         run: node --experimental-strip-types scripts/opportunities/check.mjs --markdown --browser > report.md
       - name: Update the issue
