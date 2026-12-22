@@ -343,13 +343,11 @@
   margin: 16px 0;
 }
 .ledger details,
-.person-row,
-.enroll details {
+.person-row {
   border-bottom: 1px solid #0a365815;
 }
 .ledger summary,
-.person-row,
-.enroll summary {
+.person-row {
   min-height: 89px;
   display: flex;
   align-items: center;
@@ -365,9 +363,7 @@
   max-width: 50%;
 }
 .ledger summary > svg,
-.ledger summary > span,
-.photo-grid svg,
-.membership dialog button {
+.ledger summary > span {
   background: white;
   width: 42px;
   height: 42px;
@@ -381,8 +377,7 @@
 .ledger summary > span {
   order: -1;
 }
-.ledger details[open] summary > :first-child,
-.enroll details[open] summary svg {
+.ledger details[open] summary > :first-child {
   transform: rotate(45deg);
 }
 .eq-site .ledger details p {
@@ -492,128 +487,6 @@
 }
 .report-grid a {
   border-bottom: 1px dotted;
-}
-.membership {
-  display: grid;
-  gap: 4vw;
-  grid-template-columns: 53% 1fr;
-  padding: 107px 24px 100px;
-  background: linear-gradient(120deg, #edf2f5, #e5e7e3);
-}
-.photo-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 16px;
-  align-self: start;
-}
-.photo-grid button {
-  position: relative;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #c4d3d0;
-}
-.photo-grid button:first-child {
-  grid-column: 1/-1;
-  aspect-ratio: 1.44;
-}
-.photo-grid img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: scale 0.7s;
-}
-.photo-grid button:hover > img {
-  scale: 1.04;
-}
-.photo-grid svg,
-.membership dialog button {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-}
-.membership dialog {
-  margin: auto;
-  border: 0;
-  background: none;
-  max-width: 90vw;
-  max-height: 92svh;
-  color: var(--navy);
-}
-.membership dialog img {
-  max-height: 90svh;
-}
-.membership dialog::backdrop {
-  background: #04192dd4;
-  backdrop-filter: blur(18px);
-}
-.enroll {
-  position: sticky;
-  align-self: start;
-  top: 98px;
-  font-size: 0.875rem;
-}
-.eq-site .enroll h1 {
-  font-size: 2.5rem;
-  line-height: 2.75rem;
-  margin-bottom: 48px;
-}
-.eq-site .enroll p {
-  margin: 12px 0;
-}
-.enroll fieldset {
-  border: none;
-  margin-top: 32px;
-  display: grid;
-  gap: 8px;
-}
-.enroll fieldset > div {
-  padding: 22px 24px;
-  background: white;
-  border-radius: 16px;
-}
-.enroll label,
-.enroll-option > div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-}
-.enroll input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--navy);
-}
-.enroll-option {
-  animation: appear 0.35s ease;
-}
-.enroll-option > div {
-  cursor: auto;
-  padding: 16px 0;
-  border-top: 1px solid #ddd;
-}
-.enroll-option img {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-}
-.enroll-option a {
-  display: block;
-  background: #b0d9cf;
-  padding: 18px;
-  text-align: center;
-  border-radius: 40px;
-  color: var(--navy);
-  font-size: 1rem;
-}
-.enroll summary {
-  justify-content: space-between;
-  min-height: 65px;
-  font: 0.875rem monospace;
-  letter-spacing: 0.08em;
-}
-.enroll summary svg {
-  width: 18px;
 }
 .edition .uc-campus {
   background: transparent;
@@ -782,30 +655,6 @@
   .eq-site .journal h2 {
     font: 1rem/1.4 ClubSans;
   }
-  .membership {
-    display: block;
-    padding: 97px 24px 64px;
-  }
-  .photo-grid {
-    display: flex;
-    overflow: auto;
-    scroll-snap-type: x mandatory;
-    gap: 8px;
-    scrollbar-width: none;
-  }
-  .photo-grid button,
-  .photo-grid button:first-child {
-    flex: 0 0 100%;
-    aspect-ratio: 1;
-    scroll-snap-align: start;
-  }
-  .enroll {
-    position: static;
-  }
-  .eq-site .enroll h1 {
-    font: 1.5rem/1.65rem var(--serif);
-    margin: 24px 0 48px;
-  }
   .report-grid,
   .report-grid article {
     display: block;
@@ -947,10 +796,6 @@
 .eq-site .edition .guest-panel-photo {
   max-width: 1000px;
   margin-inline: auto;
-}
-.membership dialog img[src^="/objects/"] {
-  width: min(80vw, 72svh);
-  object-fit: contain;
 }
 .edition .window-color {
   filter: none;

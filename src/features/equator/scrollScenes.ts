@@ -232,7 +232,7 @@ export function scrollScenes(root: HTMLElement) {
   // Photos and object renders drift inside their frames, as on the reference.
   gsap.utils
     .toArray<HTMLElement>(
-      ".chapter-frame .chapter-image, .report-grid .img-frame > img, .photo-grid img",
+      ".chapter-frame .chapter-image, .report-grid .img-frame > img",
       root,
     )
     .forEach((img) =>
@@ -272,7 +272,7 @@ export function scrollScenes(root: HTMLElement) {
   // section headlines read in character by character as they cross the fold.
   scenes.add("(prefers-reduced-motion:no-preference)", () => {
     const cards = gsap.utils.toArray<HTMLElement>(
-      ".report:not(.access) .report-grid > :not(.sform-card), .photo-grid > *, .guest-chats article",
+      ".report:not(.access) .report-grid > :not(.sform-card), .guest-chats article",
       root,
     );
     if (cards.length) {
