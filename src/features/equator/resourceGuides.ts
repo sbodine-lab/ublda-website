@@ -720,7 +720,7 @@ const plain = (s: string) => s.toLowerCase().replace(/[’'‘]/g, "").replace(/
 /** A light stem, so exam and exams or test and testing count as one word. */
 function stem(w: string) {
   if (w.length < 4) return w;
-  const base = w.replace(/ies$/, "y").replace(/(?<!s)s$/, "").replace(/(?:ing|ed)$/, (end, at: number) => (at >= 3 ? "" : end));
+  const base = w.replace(/ies$/, "y").replace(/([^s])s$/, "$1").replace(/(?:ing|ed)$/, (end, at: number) => (at >= 3 ? "" : end));
   return base.length > 3 ? base.replace(/e$/, "") : base;
 }
 const tokens = (s: string) => plain(s).split(" ").filter(Boolean).map(stem);
@@ -766,11 +766,31 @@ const index: Indexed[] = [
 });
 
 // Words that must bring up crisis help whatever else is typed.
-const DANGER =
-  /\b(suicid\w*|suic\w*|sucid\w*|suiside|suisid\w*|suacid\w*|kill(ing)? (my ?self|me)|kms|end (my life|it all)|(want|wanna|going|rather|ready) (to )?die|wish i (was|were) dead|better off dead|dont want to (live|be alive|be here|exist)|no reason to live|(hurt|hurting|harm|harming|cut|cutting) my ?self|self ?harm\w*|overdos\w*|die|dying|kill|988|911)\b/;
+const DANGER = new RegExp(
+  "\\b(" +
+    [
+      "suicid\\w*|suic\\w*|sucid\\w*|suiside|suisid\\w*|suacid\\w*|unaliv\\w*|kill(ing)? (my ?self|me)|kms|die|dying|kill|988|911",
+      "(tak(e|ing)|end(ing)?) my (own )?life|end(ing)? it all|(want|wanna|going|ready|need) (to )?end (it|things|everything)",
+      "(want|wanna|going|rather|ready|wish i could) (to )?(die|be dead|disappear)|wish i (was|were) (dead|never born)|better off (dead|without me)",
+      "(dont|do not|didnt|never) (want to|wanna) (live|be alive|be here|exist|wake up)|cant go on",
+      "no (reason|point) (to live|in living|living)|nothing to live for|(not|isnt|is not) worth living",
+      "(nobody|no one|noone) (would|will) (care|miss me|notice)",
+      "(hurt|hurting|harm|harming|cut|cutting|burn|burning) my ?self|self ?harm\\w*|(been|started|keep|stop) cutting(?! (class|back|down|out|corners|it|my))",
+      "overdos\\w*|(too many|all my|bottle of) (pills|meds)",
+    ].join("|") +
+    ")\\b",
+);
 
 // Violence leads to SAPAC in the same way, whatever else is typed.
-const VIOLENCE = /\b(raped?|(sexual(ly)? )?assault(ed)?|molested|stalk(ed|er|ing)|domestic violence|partner violence)\b/;
+const VIOLENCE = new RegExp(
+  "\\b(" +
+    [
+      "raped?|(sexual(ly)? )?assault(ed)?|molest(ed|ing)?|grop(ed|ing)|stalk(ed|er|ing)|(domestic|partner|dating) (violence|abuse)",
+      "abusive|(sexually|physically|being|been|was|im) abused|touched me|forced me|forced himself|(he|she|they) (hit|hits|beat|beats|chokes?|choked|hurts) me",
+      "(boyfriend|girlfriend|partner|husband|wife|fiancee?|ex|bf|gf) (\\w+ ){0,3}(hit|hits|hitting|beat|beats|beating|hurt|hurts|hurting|chok\\w+|threaten\\w*|abus\\w+|forc\\w+|push(es|ed)|scares) me",
+    ].join("|") +
+    ")\\b",
+);
 const SAPAC = "Sexual Assault Prevention and Awareness Center (SAPAC)";
 
 /** Same word, different meaning: read the phrase before the words. */

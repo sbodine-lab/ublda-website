@@ -62,6 +62,20 @@ test('a crisis always leads and is never one step of a plan', () => {
   }
 })
 
+test('plain wording for suicide and self-harm leads to crisis help', () => {
+  for (const q of ['take my own life', 'I want to be dead', 'nobody would care if I was gone', 'i want to end it', 'ive been cutting', 'I don’t want to wake up',
+    'life is not worth living', 'unalive myself', 'took too many pills', 'better off without me', 'I can’t go on'])
+    assert.equal(best(q), CRISIS, q)
+  for (const q of ['I keep cutting class', 'end of term exams', 'my partner needs notes', 'someone hit my wheelchair'])
+    assert.notEqual(best(q), CRISIS, q)
+})
+
+test('plain wording for abuse leads to SAPAC', () => {
+  for (const q of ['my boyfriend hits me', 'my ex keeps threatening me', 'I am in an abusive relationship', 'he hit me'])
+    assert.equal(best(q), 'Sexual Assault Prevention and Awareness Center (SAPAC)', q)
+  assert.notEqual(best('a car hit me and I need parking'), 'Sexual Assault Prevention and Awareness Center (SAPAC)')
+})
+
 test('sexual violence leads to SAPAC whatever else is typed', () => {
   assert.deepEqual(plan('I was raped and need extra time on my exam'), [])
   assert.equal(best('I was raped and need extra time on my exam'), 'Sexual Assault Prevention and Awareness Center (SAPAC)')

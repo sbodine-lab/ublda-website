@@ -70,7 +70,7 @@ export default function App() {
   }
   // Consulting shares the public site shell and motion preferences.
   if (pathname === '/unsubscribe') return <ExternalRedirect to={REMOVAL_FORM_URL} />
-  if (publicPage || (consultingPage && pathname !== "/advisory" && !(ShaderStudy && pathname === "/consulting/shader-study"))) {
+  if (publicPage || (consultingPage && !matchesPrefix(pathname, ["/advisory"]) && !(ShaderStudy && pathname === "/consulting/shader-study"))) {
     return <Suspense fallback={<PageFallback />}><EquatorSite /></Suspense>
   }
   return (
@@ -90,7 +90,7 @@ export default function App() {
           {ShaderStudy && <Route path="/consulting/shader-study" element={<ShaderStudy />} />}
 
           {/* The consulting arm used to live at /advisory; keep old links working. */}
-          <Route path="/advisory" element={<Navigate to="/consulting" replace />} />
+          <Route path="/advisory/*" element={<Navigate to="/consulting" replace />} />
           <Route path="/join" element={<Join />} />
           <Route path="/apply" element={<Navigate to="/consulting/apply" replace />} />
           {/* The Instagram bio and older table signs still point here. */}
