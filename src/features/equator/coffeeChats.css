@@ -1,11 +1,17 @@
 /* Home: coffee chats. Members sit behind a table and rise as it scrolls in. */
 .chats { padding: clamp(80px, 10vw, 160px) var(--edge, 24px) 0; color: #0a3658; }
 .eq-site .chats :is(h2, h3) { font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; text-wrap: balance; word-break: normal; }
-.eq-site .chats h2 { margin: 0 0 clamp(36px, 5vw, 72px); font-size: clamp(2.5rem, 5.6vw, 5.25rem); line-height: 1; text-align: center; }
+.chats-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(36px, 4.4vw, 64px); }
+.eq-site .chats h2 { margin: 0; font-size: clamp(2.5rem, 5.6vw, 5.25rem); line-height: 1; }
+.chat-arrows { display: flex; gap: 8px; flex: none; }
+.eq-site :is(.chat-arrows, .chat-month) button { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1.5px solid #0a365866; border-radius: 50%; background: #fff; color: #0a3658; cursor: pointer; }
+.eq-site :is(.chat-arrows, .chat-month) button:hover { background: #dcefeb; }
+.eq-site .chat-month button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.chat-arrows svg, .chat-month svg { width: 20px; }
 .eq-site .chats h3 { margin: 0; font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.12; outline: none; }
 .eq-site .chats p { margin: 0; max-width: none; font: 400 1.125rem/1.45 ClubSans, sans-serif; }
 
-.chat-seats { display: flex; justify-content: safe center; gap: clamp(10px, 1.6vw, 24px); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding: 8px 32px 0; }
+.chat-seats { display: flex; gap: clamp(10px, 1.6vw, 24px); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding: 8px 32px 0; }
 .eq-site .chat-seat { flex: 0 0 clamp(150px, 13.4vw, 212px); display: flex; flex-direction: column; justify-content: flex-end; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; scroll-snap-align: center; }
 .eq-site .chat-seat[aria-disabled="true"] { cursor: default; }
 .chat-name { padding: 0 2px 14px; font: 400 .9375rem/1.3 ClubSans, sans-serif; }
@@ -29,22 +35,26 @@
 .chat-table { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; padding: clamp(28px, 4vw, 60px); border-top: 14px solid #0a3658; border-radius: 14px 14px 28px 28px; background: #fff; }
 .chat-table > :only-child { grid-column: 1 / -1; }
 .eq-site .chats .chat-start { text-align: center; }
-.chat-day { margin-top: 26px; }
-.eq-site .chats .chat-day > p { margin-bottom: 12px; font-size: 1rem; }
-.chat-day strong { display: block; font-size: 1.125rem; }
-.eq-site .chat-times .guided-options button { min-height: 48px; padding: 8px 18px; font-size: 1.0625rem; }
-.eq-site .chats .chat-taken { margin-top: 14px; color: #a3261b; }
-.eq-site .chats .chat-taken:empty { display: none; }
-.chat-taken + p { margin-top: 14px !important; }
+.chat-month { display: flex; align-items: center; gap: 8px; margin: 26px 0 14px; }
+.eq-site .chats .chat-month p { margin-right: auto; font-size: 1.125rem; font-weight: 700; }
+.eq-site .chat-month button { width: 44px; height: 44px; }
+.chat-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 26px; text-align: center; }
+.chat-days span { padding-bottom: 4px; font: .9375rem/1.2 ClubSans, sans-serif; }
+.eq-site .chat-days button { min-height: 52px; padding: 0; border: 0; border-radius: 14px; background: #e4efec; color: #0a3658; font: 1.125rem/1 ClubSans, sans-serif; cursor: pointer; transition: background .2s, color .2s, scale .2s; }
+.eq-site .chat-days button:hover { background: #b0d9cf; }
+.eq-site .chat-days button:active { scale: .94; }
+.eq-site .chat-days button:disabled { background: none; color: #0a365866; cursor: default; scale: none; }
+.eq-site .chat-days button[aria-pressed="true"] { background: #0a3658; color: #fff; }
+.eq-site .chat-when .guided-options button { min-height: 46px; padding: 8px 16px; font-size: 1rem; }
 .chat-table form { scroll-margin: 100px 0 24px; }
-.eq-site .chats form > h3 { margin-bottom: 26px; }
+.eq-site .chats form > h3 + p { margin: 8px 0 26px; }
 .eq-site .chat-table .guided-answer input { min-height: 52px; font-size: 1.375rem; }
 .eq-site .chat-table .guided-next { margin-top: 30px; }
 .eq-site .chat-table .sform-problem { margin-top: 14px; color: #a3261b; }
 .eq-site .chat-table .sform-problem:empty { display: none; }
 .chat-done { text-align: center; }
 .eq-site .chats .chat-done h3 { font-size: clamp(2.25rem, 4.6vw, 4rem); overflow-wrap: anywhere; }
-.eq-site .chats .chat-done p { margin-top: 18px; font-size: 1.25rem; }
+.eq-site .chats .chat-done p { text-wrap: balance; margin-top: 18px; font-size: 1.25rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   .eq-site:not([data-motion-paused="true"]) .chat-person > * { transition: translate .9s calc(var(--i) * 90ms) cubic-bezier(.2,.9,.25,1); }
@@ -64,6 +74,9 @@
 
 @media (max-width: 767px) {
   .chats { padding-inline: 16px; }
+  .chat-arrows { display: none; }
+  .chat-days { gap: 4px; }
+  .eq-site .chat-days button { min-height: 46px; border-radius: 12px; }
   .eq-site .chat-seat { flex-basis: 138px; }
   .chat-seats { padding-inline: 14px; gap: 10px; }
   .chat-name strong { font-size: 1.1875rem; }
@@ -72,5 +85,7 @@
 }
 @media (forced-colors: active) {
   .chat-table { border: 1px solid CanvasText; }
+  .chat-days button { border: 1px solid ButtonText !important; }
+  .chat-days button[aria-pressed="true"] { outline: 3px solid Highlight; }
   .chat-seat[aria-pressed="true"] .chat-person { outline: 4px solid Highlight; outline-offset: -4px; }
 }
