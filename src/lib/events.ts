@@ -65,7 +65,7 @@ export const events: ClubEvent[] = [
     time: '6:00 PM - 7:00 PM',
     title: 'Fireside Chat with Lloyd Lewis, CEO of Arc Thrift Stores',
     description:
-      'Lloyd Lewis joined us remotely from Colorado to discuss Arc Thrift Stores and its employment of people with intellectual and developmental disabilities. Students gathered at Ross for the conversation.',
+      'Lewis explained by video from Colorado how Arc’s stores employ hundreds of people with intellectual and developmental disabilities and help pay for disability advocacy. The talk led to our first consulting project.',
     location: 'Ross R1240, Ross School of Business',
     past: true,
   },
@@ -78,7 +78,7 @@ export const events: ClubEvent[] = [
     time: '7:00 PM - 8:00 PM',
     title: 'Fireside Chat with Andrew Parker, CEO & Co-Founder of Nestidd',
     description:
-      'Ross alum Andrew Parker discussed building Nestidd, a housing company serving people with intellectual and developmental disabilities, at our first fireside chat.',
+      'Our first fireside chat. Ross BBA alum Andrew Parker talked about co-founding Nestidd, a company that finds, adapts and manages homes for people with intellectual and developmental disabilities.',
     location: 'Ross B0560, Ross School of Business',
     past: true,
   },
@@ -91,7 +91,7 @@ export const events: ClubEvent[] = [
     title: '2nd Annual RossAbilities Conference',
     host: 'Business Leaders for Diverse Abilities (MBA)',
     description:
-      'UBLDA members attended BLDA’s annual conference on disability inclusion in business.',
+      'BLDA, the MBA club for disability and business at Ross, runs this annual conference on disability inclusion at work. UBLDA members attended as guests.',
     location: 'Tauber Colloquium, Ross School of Business',
     past: true,
   },
@@ -105,7 +105,7 @@ export const events: ClubEvent[] = [
     title: 'Adaptive Basketball Event',
     host: 'Business Leaders for Diverse Abilities (MBA)',
     description:
-      'UBLDA joined BLDA’s wheelchair basketball event.',
+      'UBLDA members joined BLDA on the court for an afternoon of wheelchair basketball.',
     location: 'Sports Coliseum, 721 S 5th Ave, Ann Arbor, MI',
     past: true,
   },

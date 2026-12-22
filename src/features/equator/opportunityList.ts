@@ -25,6 +25,25 @@ export type Opportunity = {
   logoDark?: boolean;
   verify?: boolean;
   featured?: number;
+  /** What it pays or awards, short enough for a card. */
+  pay?: string;
+  /** ISO date the next application opens, only if published. */
+  opens?: string;
+  /** Who can take part. */
+  open?: "Disabled students" | "Everyone" | "Specific disability" | "U-M students";
+  /** A freely licensed photo of the program or its event. */
+  photo?: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    credit: string;
+    license: string;
+    licenseUrl: string;
+    /** The page the photo came from. */
+    url: string;
+    caption: string;
+  };
   checked: string;
 };
 

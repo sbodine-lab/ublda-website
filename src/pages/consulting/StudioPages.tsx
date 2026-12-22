@@ -290,7 +290,7 @@ export function StudioHome() {
             You don’t need prior consulting experience.
           </p>
           <div className="st-actions">
-            <Button to="/speakers#lloyd-lewis">Meet our speakers</Button>
+            <Button to="/speakers#lewis">Meet our speakers</Button>
             <Button to="/consulting/apply">Analyst recruiting</Button>
           </div>
         </div>

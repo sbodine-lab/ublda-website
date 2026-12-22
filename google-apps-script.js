@@ -1,110 +1,154 @@
-var OWNER_EMAIL = "sbodine@umich.edu";
-var GENERAL_MEMBERS_SHEET_NAME = "General Members";
-var GENERAL_MEMBER_HEADERS = [
-  "First Name",
-  "Last Name",
-  "Uniqname",
-  "Year",
-  "College / Program"
-];
+/**
+ * UBLDA website forms. Bound to the private "UBLDA website forms" Google Sheet.
+ *
+ * The site (src/features/equator/SiteForm.tsx) posts JSON here. Each form gets
+ * its own tab, and the person who deployed the script is emailed about
+ * partner, contact and consulting entries. Membership sign-ups go to the Sheet
+ * without an email. Setup and maintenance: docs/forms.md.
+ *
+ * Nothing in this file is secret. The web app can only add rows: it never
+ * returns anything from the Sheet.
+ *
+ * @OnlyCurrentDoc
+ */
+var FORMS = {
+  membership: {
+    tab: "Membership",
+    fields: ["name", "uniqname", "year", "school"],
+    required: ["name", "uniqname", "year", "school"],
+    notify: false
+  },
+  consulting: {
+    tab: "Consulting",
+    fields: ["name", "uniqname", "year", "major", "interest", "problem", "resume", "accommodations"],
+    required: ["name", "uniqname", "year", "major"],
+    notify: true
+  },
+  partner: {
+    tab: "Partners",
+    fields: ["name", "organization", "email", "role", "way", "message", "timing"],
+    required: ["name", "organization", "email", "way", "message"],
+    notify: true
+  },
+  contact: {
+    tab: "Contact",
+    fields: ["topic", "name", "email", "message"],
+    required: ["topic", "name", "email", "message"],
+    notify: true
+  }
+};
+var LIMITS = { message: 4000, interest: 2000, problem: 2000, accommodations: 1500, resume: 400 };
+var MAX_PER_TEN_MINUTES = 150;
+
+/** Run once from the editor. Makes the tabs and asks for permission. */
+function setup() {
+  Object.keys(FORMS).forEach(function (id) { tab_(FORMS[id]); });
+  Logger.log("Ready. Notifications go to " + Session.getEffectiveUser().getEmail());
+}
+
+function doGet() {
+  return reply_({ ok: true, service: "UBLDA forms" });
+}
 
 function doPost(e) {
   try {
-    var data = JSON.parse((e.postData && e.postData.contents) || "{}");
-    if (safeString_(data.formType) !== "generalMember") {
-      return jsonResponse_({ success: false, error: "Unsupported form type." });
+    var data = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+    var form = Object.prototype.hasOwnProperty.call(FORMS, data.form) ? FORMS[data.form] : null;
+    if (!form) return reply_({ ok: false, error: "Unknown form." });
+
+    // A hidden field people never see, and a form sent faster than anyone can
+    // type. Both answer as if they worked so a bot learns nothing.
+    if (clean_(data.website, 200) || Number(data.seconds) < 3) return reply_({ ok: true });
+
+    var entry = {};
+    form.fields.forEach(function (key) { entry[key] = clean_(data[key], LIMITS[key] || 200); });
+    if (entry.uniqname) entry.uniqname = entry.uniqname.toLowerCase().replace(/@umich\.edu$/, "");
+
+    var missing = form.required.filter(function (key) { return !entry[key]; });
+    if (missing.length) return reply_({ ok: false, error: "Please fill in every required field.", fields: missing });
+    if ("uniqname" in entry && !/^[a-z]{3,8}$/.test(entry.uniqname))
+      return reply_({ ok: false, error: "Enter your uniqname, the part before @umich.edu.", fields: ["uniqname"] });
+    if ("email" in entry && !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(entry.email))
+      return reply_({ ok: false, error: "Enter a full email address.", fields: ["email"] });
+
+    var lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try {
+      if (tooMany_()) return reply_({ ok: false, error: "The form is busy. Please try again in a few minutes." });
+      save_(form, entry);
+    } finally {
+      lock.releaseLock();
     }
-    return handleGeneralMember(data);
+    if (form.notify) notify_(form, entry);
+    return reply_({ ok: true });
   } catch (error) {
-    MailApp.sendEmail(OWNER_EMAIL, "UBLDA membership form error", String(error && error.stack ? error.stack : error));
-    return jsonResponse_({ success: false, error: "Could not process submission." });
+    console.error(error && error.stack ? error.stack : error);
+    return reply_({ ok: false, error: "That didn't save. Please try again." });
   }
 }
 
-function setUbldaSpreadsheetIdFromActiveSheet() {
-  var active = SpreadsheetApp.getActiveSpreadsheet();
-  if (!active) {
-    throw new Error("Open the target spreadsheet before running this setup function.");
+/** Always adds a row, so nobody can overwrite another person's entry. */
+function save_(form, entry) {
+  var sheet = tab_(form);
+  var row = [new Date()].concat(form.fields.map(function (key) { return cell_(entry[key]); }));
+  sheet.getRange(sheet.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+  SpreadsheetApp.flush();
+}
+
+/** An email failure never loses an entry: the row is already saved. */
+function notify_(form, entry) {
+  try {
+    var lines = form.fields.filter(function (key) { return entry[key]; }).map(function (key) {
+      return label_(key) + ": " + entry[key];
+    });
+    var message = {
+      to: Session.getEffectiveUser().getEmail(),
+      subject: "UBLDA website, " + form.tab + ": " + (entry.organization || entry.topic || entry.name).replace(/[\r\n]+/g, " "),
+      body: lines.join("\n\n") + "\n\nAll entries: " + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+    };
+    var from = entry.email || (entry.uniqname ? entry.uniqname + "@umich.edu" : "");
+    if (from) message.replyTo = from;
+    MailApp.sendEmail(message);
+  } catch (error) {
+    console.error("Saved, but the notification failed: " + error);
   }
-  PropertiesService.getScriptProperties().setProperty("UBLDA_SPREADSHEET_ID", active.getId());
 }
 
-function setupGeneralMembersSheet() {
-  ensureSheet_(GENERAL_MEMBERS_SHEET_NAME, GENERAL_MEMBER_HEADERS);
-}
-
-function handleGeneralMember(data) {
-  var sheet = ensureSheet_(GENERAL_MEMBERS_SHEET_NAME, GENERAL_MEMBER_HEADERS);
-  var uniqname = normalizeUniqname_(data.uniqname || data.email);
-  var email = uniqname + "@umich.edu";
-  var firstName = safeString_(data.firstName);
-  var lastName = safeString_(data.lastName);
-  var year = safeString_(data.year);
-  var college = safeString_(data.college);
-
-  if (!firstName || !lastName || !uniqname) {
-    return jsonResponse_({ success: false, error: "Missing required fields." });
-  }
-
-  sheet.appendRow([firstName, lastName, uniqname, year, college]);
-
-  var notifySubject = "New UBLDA Member: " + firstName + " " + lastName;
-  var notifyBody = "Name: " + firstName + " " + lastName;
-  notifyBody += "\nUniqname: " + uniqname;
-  notifyBody += "\nEmail: " + email;
-  notifyBody += "\nYear: " + year;
-  notifyBody += "\nCollege: " + college;
-  MailApp.sendEmail(OWNER_EMAIL, notifySubject, notifyBody);
-
-  var welcomeBody = "Hey " + firstName + "!";
-  welcomeBody += "\n\nI'm Sam, one of the co-presidents of UBLDA. Alexa, Cooper, the rest of our e-board, and I are excited to have you on board.";
-  welcomeBody += "\n\nWe'll keep you in the loop on upcoming events, workshops, and ways to get involved.";
-  welcomeBody += "\n\nInstagram: https://www.instagram.com/michiganublda/";
-  welcomeBody += "\nLinkedIn: https://www.linkedin.com/company/ublda/";
-  welcomeBody += "\nEvents: https://ublda.org/events";
-  welcomeBody += "\n\nQuestions? Reach us at sbodine@umich.edu, atchiang@umich.edu, or cooperry@umich.edu.";
-  welcomeBody += "\n\nSee you around!\nSam Bodine\nCo-President, UBLDA";
-  MailApp.sendEmail(email, "Welcome to UBLDA!", welcomeBody);
-
-  return jsonResponse_({ success: true });
-}
-
-function ensureSheet_(name, headers) {
-  var spreadsheet = getSpreadsheet_();
-  var sheet = spreadsheet.getSheetByName(name) || spreadsheet.insertSheet(name);
-  var headerRange = sheet.getRange(1, 1, 1, headers.length);
-  var currentHeaders = headerRange.getValues()[0];
-  var needsHeaders = headers.some(function(header, index) {
-    return currentHeaders[index] !== header;
-  });
-
-  if (needsHeaders) headerRange.setValues([headers]);
+function tab_(form) {
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = book.getSheetByName(form.tab);
+  if (sheet) return sheet;
+  sheet = book.insertSheet(form.tab);
+  var headers = ["Received"].concat(form.fields.map(label_));
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#0A3658").setFontColor("#FFFFFF");
   sheet.setFrozenRows(1);
-  headerRange.setFontWeight("bold").setFontColor("#FFFFFF").setBackground("#0F2B3C").setWrap(true);
-  if (!sheet.getFilter()) {
-    sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), headers.length).createFilter();
-  }
-  sheet.autoResizeColumns(1, headers.length);
+  sheet.setColumnWidths(1, headers.length, 180);
   return sheet;
 }
 
-function getSpreadsheet_() {
-  var spreadsheetId = PropertiesService.getScriptProperties().getProperty("UBLDA_SPREADSHEET_ID");
-  if (spreadsheetId) return SpreadsheetApp.openById(spreadsheetId);
-  var active = SpreadsheetApp.getActiveSpreadsheet();
-  if (!active) throw new Error("No active spreadsheet found. Set UBLDA_SPREADSHEET_ID in script properties.");
-  return active;
+function tooMany_() {
+  var cache = CacheService.getScriptCache();
+  var key = "count-" + Math.floor(Date.now() / 600000);
+  var count = Number(cache.get(key) || 0) + 1;
+  cache.put(key, String(count), 1200);
+  return count > MAX_PER_TEN_MINUTES;
 }
 
-function normalizeUniqname_(value) {
-  return safeString_(value).toLowerCase().replace(/@umich\.edu$/i, "").replace(/@.*$/, "").replace(/[^a-z0-9._-]/g, "");
+/** Text that starts like a formula is stored as plain text. */
+function cell_(value) {
+  return /^[=+\-@\t]/.test(value) ? "'" + value : value;
 }
 
-function safeString_(value) {
+function clean_(value, max) {
   if (value === null || value === undefined) return "";
-  return String(value).trim();
+  return String(value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
 }
 
-function jsonResponse_(payload) {
+function label_(key) {
+  return { way: "Interested in", interest: "Why UBLDA", problem: "Problem to solve", school: "School or college" }[key] ||
+    key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+function reply_(payload) {
   return ContentService.createTextOutput(JSON.stringify(payload)).setMimeType(ContentService.MimeType.JSON);
 }

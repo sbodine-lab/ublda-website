@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { PageHeading } from "./Editions";
 import { resources } from "./resourceList";
+import { guideNeeds, guides, templates, type EmailTemplate, type Guide } from "./resourceGuides";
 import { matcher, readParams, writeParams } from "./search";
 import { FEEDBACK_FORM } from "../../lib/forms";
 import "./resources.css";
@@ -17,6 +18,7 @@ const needs: [string, string][] = [
   ["money", "Money"],
   ["career", "Jobs and internships"],
   ["exams", "Exams"],
+  ...guideNeeds,
 ];
 
 const slug = (s: string) =>
@@ -52,6 +54,11 @@ export function Resources() {
       (!match || match(`${r.name} ${r.summary} ${r.category} ${new URL(r.url).hostname}`)),
   );
   const narrowed = Boolean(q || need);
+  const answers = guides.filter(
+    (g) =>
+      (!need || g.need === need) &&
+      (!match || match(`${g.question} ${g.answer} ${g.steps.map((s) => s.text).join(" ")}`)),
+  );
   return (
     <div className="resources">
       <PageHeading>Disability resources at U-M</PageHeading>
@@ -67,7 +74,7 @@ export function Resources() {
           autoComplete="off"
         />
         <p role="status" aria-live="polite">
-          {narrowed ? `${shown.length} of ${resources.length} resources` : ""}
+          {narrowed ? `${answers.length} ${answers.length === 1 ? "answer" : "answers"} and ${shown.length} of ${resources.length} resources` : ""}
         </p>
         <div className="res-needs" role="group" aria-label="What do you need?">
           {needs.map(([id, label]) => (
@@ -77,6 +84,26 @@ export function Resources() {
           ))}
         </div>
       </div>
+      {answers.length > 0 && (
+        <section id="answers" className="res-group" aria-labelledby="answers-h">
+          <h2 id="answers-h">Common questions</h2>
+          <div>
+            {answers.map((g) => (
+              <Answer key={g.id} guide={g} />
+            ))}
+          </div>
+        </section>
+      )}
+      {!narrowed && (
+        <section id="emails" className="res-group" aria-labelledby="emails-h">
+          <h2 id="emails-h">Emails you can send</h2>
+          <div>
+            {templates.map((t) => (
+              <Template key={t.id} template={t} />
+            ))}
+          </div>
+        </section>
+      )}
       {categories.map((c) => {
         const list = shown.filter((r) => r.category === c);
         if (!list.length) return null;
@@ -94,13 +121,19 @@ export function Resources() {
                     {narrowed && <span className="res-summary">{r.summary}</span>}
                     <span className="res-host">{new URL(r.url).hostname.replace(/^www\./, "")}</span>
                   </a>
+                  {(r.phone || (narrowed && r.where)) && (
+                    <p className="res-reach">
+                      {r.phone && <Phone number={r.phone} name={r.name} />}
+                      {narrowed && r.where && <span>{r.where}</span>}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
           </section>
         );
       })}
-      {narrowed && !shown.length && (
+      {narrowed && !shown.length && !answers.length && (
         <div className="res-empty" role="status">
           <p>Nothing matches. Try one of these:</p>
           <p className="res-needs">
@@ -120,6 +153,75 @@ export function Resources() {
   );
 }
 
+function Phone({ number, name }: { number: string; name?: string }) {
+  return (
+    <a className="res-phone" href={`tel:${number.replace(/[^\d+]/g, "")}`} aria-label={name ? `Call ${name}, ${number}` : `Call ${number}`}>
+      {number}
+    </a>
+  );
+}
+
+const day = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+function Answer({ guide }: { guide: Guide }) {
+  return (
+    <details className="res-answer" id={guide.id}>
+      <summary>
+        {guide.question}
+        <Plus aria-hidden="true" />
+      </summary>
+      <div>
+        <p className="res-lead">{guide.answer}</p>
+        <ol>
+          {guide.steps.map((s) => (
+            <li key={s.text}>
+              {s.text}
+              {(s.url || s.phone) && (
+                <span className="res-step-links">
+                  {s.phone && <Phone number={s.phone} name={s.label} />}
+                  {s.url && <a href={s.url}>{s.label ?? new URL(s.url).hostname.replace(/^www\./, "")}</a>}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+        {guide.timing && <p>{guide.timing}</p>}
+        <p className="res-checked">Checked {day(guide.checked)}</p>
+      </div>
+    </details>
+  );
+}
+
+function Template({ template }: { template: EmailTemplate }) {
+  const [note, setNote] = useState("");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`Subject: ${template.subject}\n\n${template.body}`);
+      setNote("Copied");
+    } catch {
+      setNote("Select the text to copy it");
+    }
+  };
+  return (
+    <details className="res-answer" id={template.id}>
+      <summary>
+        {template.title}
+        <Plus aria-hidden="true" />
+      </summary>
+      <div>
+        <div className="res-mail">
+          <p><strong>{template.subject}</strong></p>
+          <p>{template.body}</p>
+        </div>
+        <p className="res-needs">
+          <button type="button" onClick={copy}>Copy email</button>
+          <span role="status">{note}</span>
+        </p>
+      </div>
+    </details>
+  );
+}
 
 // Anonymous feedback. Posts straight to a Google Form that collects no
 // sign-in, email or name; the page adds nothing that identifies the sender.

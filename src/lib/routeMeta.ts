@@ -26,32 +26,32 @@ const consulting = (title: string, description: string): RouteMeta => ({ title, 
 /** Keys are paths without the leading slash; '' is the home page. */
 export const ROUTE_META: Record<string, RouteMeta> = {
   '': club(
-    'UBLDA | Disability Inclusion at Michigan Ross',
-    'UBLDA is a Michigan Ross student club for disability, business and leadership, open to all U-M students. Hear from employers and advocates, build community and gain consulting experience.',
+    'UBLDA | Disability and Business at Michigan Ross',
+    'A Michigan Ross student club on disability and business. We bring speakers to campus and run a student consulting team. Open to all U-M students.',
   ),
   about: club(
     'About UBLDA',
-    'We build a community of U-M students who advocate for disability inclusion in business, and we connect them with recruiters, career opportunities and hands-on consulting experience.',
+    'Who we are, what we do and how a talk at Ross became our first consulting project. UBLDA is the undergraduate counterpart to BLDA.',
   ),
   events: club(
     'Events | UBLDA',
-    'Panels and fireside chats with employers, founders and advocates. All U-M students are welcome at our events.',
+    'Two fireside chats and a panel at Michigan Ross in 2026, with a founder, a retail CEO and a Michigan Supreme Court justice.',
   ),
   speakers: club(
     'Guest speakers | UBLDA',
-    'Founders, executives, scholars and advocates who have joined UBLDA panels and fireside chats at Michigan Ross.',
+    'The seven people who spoke with UBLDA in 2026, from a Michigan Supreme Court justice to the CEO of Arc Thrift Stores.',
   ),
   team: club(
     'Our team | UBLDA',
-    'Meet the student leaders behind UBLDA and find out who to contact about events, partnerships or consulting.',
+    'Meet the executive board and consulting team behind UBLDA.',
   ),
   join: club(
     'Join UBLDA',
-    'All U-M students can join, with or without a disability. Sign up any time for event invitations and club updates. There is no interview.',
+    'Any U-M student can join, with or without a disability. Sign up for event invitations and club news. General membership has no application.',
   ),
   partnerships: club(
     'Partner with us | UBLDA',
-    'Speak at an event, sponsor a program or propose a consulting project with UBLDA at Michigan Ross.',
+    'Speak with students, support an event, propose a consulting project or recruit members of UBLDA at Michigan Ross.',
   ),
   resources: club(
     'Disability resources at U-M | UBLDA',
@@ -61,30 +61,34 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'Opportunities in disability and business | UBLDA',
     'Internships, scholarships, conferences and founder programs for students interested in disability and business.',
   ),
+  contact: club(
+    'Contact UBLDA',
+    'Write to the UBLDA board about joining, access needs, speakers, opportunities or press.',
+  ),
   links: { ...club('Club links | UBLDA', 'Quick links to join UBLDA, see upcoming events and follow the club.'), noindex: true },
   'events/december-panel': club(
     'Who gets noticed? | UBLDA',
-    'At our December panel, Michigan Ross professor Aparna Joshi asked students to think about how managers recognize talent.',
+    'A Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student on hiring, disclosure and who managers see as talented.',
   ),
   'events/arc-thrift': club(
     'Learning at work | UBLDA',
-    'Lloyd Lewis, CEO of Arc Thrift Stores, spoke with students at Ross about employing people with intellectual and developmental disabilities in retail.',
+    'Lloyd Lewis, CEO of Arc Thrift Stores, on employing people with intellectual and developmental disabilities. The talk led to our first project.',
   ),
   'events/nestidd': club(
     'Building Nestidd | UBLDA',
-    'Ross alum Andrew Parker returned to campus for UBLDA’s first fireside chat to talk about building a company around housing access.',
+    'Ross alum Andrew Parker came back for UBLDA’s first fireside chat to talk about building a company around housing for people with disabilities.',
   ),
   consulting: consulting(
     'UBLDA Consulting',
-    'The student-run consulting team of UBLDA at Michigan Ross. We work with businesses on accessibility and disability-related initiatives, and with nonprofits that support people with disabilities.',
+    'A student consulting team at Michigan Ross for questions about employing and serving people with disabilities.',
   ),
   'consulting/practice': consulting(
     'About Us | UBLDA Consulting',
-    'We study access across workplaces, products, services and programs for companies and nonprofits alike.',
+    'UBLDA Consulting is the club’s student team. It researches questions for companies and nonprofits and recommends what to do.',
   ),
   'consulting/work': consulting(
     'Projects | UBLDA Consulting',
-    'In fall 2026, UBLDA analysts took on the business case for opening Arc Thrift Stores’ employee classes to adults across the country.',
+    'In fall 2026, UBLDA analysts took on whether Arc Thrift Stores’ employee classes could reach learners nationwide and cover their costs.',
   ),
   'consulting/team': consulting(
     'Meet the Team | UBLDA Consulting',
@@ -92,10 +96,10 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   'consulting/apply': consulting(
     'Recruitment | UBLDA Consulting',
-    'U-M undergraduates of any major or class year can apply to join a UBLDA Consulting project team.',
+    'Winter 2027 applications are not open yet. U-M undergraduates of any major or class year can leave their name to hear when they are.',
   ),
   'consulting/contact': consulting(
     'Contact Us | UBLDA Consulting',
-    'Tell us what decision your organization faces and the options you are considering. Contact our project managers about a project.',
+    'Tell us what decision your organization faces. Write to the UBLDA Consulting project managers about a project or recruitment.',
   ),
 }

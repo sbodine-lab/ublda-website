@@ -46,6 +46,7 @@ const STATIC_ROUTES = [
   'team',
   'join',
   'links',
+  'contact',
   'apply',
   'advisory',
   'unsubscribe',

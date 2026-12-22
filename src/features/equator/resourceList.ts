@@ -1,28 +1,30 @@
-export type Resource = { category: string; name: string; summary: string; url: string; needs: string[] };
-// Checked against each office's own page on 2026-12-21.
+export type Resource = {
+  category: string;
+  name: string;
+  summary: string;
+  url: string;
+  needs: string[];
+  phone?: string;
+  where?: string;
+};
+// Checked on 2026-12-21 against each office's own page. Three federal pages
+// (two on ed.gov, one on ssa.gov) block automated checks, so open those by hand.
 export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
-    "name": "Student Accessibility and Accommodation Services (SAAS)",
-    "summary": "U-M's student disability office, home of SSD and the testing centers.",
-    "url": "https://studentaccessibility.umich.edu/",
-    "needs": [
-      "start"
-    ]
-  },
-  {
-    "category": "Accommodations and testing",
     "name": "Services for Students with Disabilities (SSD)",
-    "summary": "Arranges class and campus housing accommodations for disabled students.",
+    "summary": "Get extra time, note-taking support, housing changes and other accommodations approved by U-M's disability office.",
     "url": "https://studentaccessibility.umich.edu/ssd",
     "needs": [
       "start"
-    ]
+    ],
+    "phone": "734-763-3000",
+    "where": "G-664 Haven Hall, 505 S. State St., 8 a.m. to 5 p.m."
   },
   {
     "category": "Accommodations and testing",
     "name": "Get Connected with SSD",
-    "summary": "Steps to register: submit the intake form, then book a welcome meeting.",
+    "summary": "Register in three steps: send the initial form, book a welcome meeting and meet your coordinator.",
     "url": "https://studentaccessibility.umich.edu/applying-for-accommodations",
     "needs": [
       "start"
@@ -31,7 +33,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "Accommodate (SSD student portal)",
-    "summary": "Log in to request accommodations, upload documents and send letters.",
+    "summary": "Request your accommodation letters each semester and ask for paratransit, housing or temporary injury support.",
     "url": "https://umich-accommodate.symplicity.com/",
     "needs": [
       "start"
@@ -40,32 +42,37 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "Testing Accommodation Centers (TAC)",
-    "summary": "How exam accommodations work and where the campus testing centers are.",
+    "summary": "See how extra time and other exam accommodations work. Your instructor books the center, not you.",
     "url": "https://studentaccessibility.umich.edu/student-testing-accommodations",
+    "needs": [
+      "exams"
+    ],
+    "phone": "734-763-1334",
+    "where": "CCCB 0350, 1225 Geddes Ave. and MLB B119, 812 Washington St."
+  },
+  {
+    "category": "Accommodations and testing",
+    "name": "SSD Housing Accommodations",
+    "summary": "Request a campus housing accommodation and see which reasons SSD usually turns down.",
+    "url": "https://studentaccessibility.umich.edu/housing",
+    "needs": [
+      "start",
+      "campus"
+    ]
+  },
+  {
+    "category": "Accommodations and testing",
+    "name": "Ross: Working with Students with Disabilities",
+    "summary": "See how Ross handles accommodation letters and exams, including the one week of notice for testing.",
+    "url": "https://rossweb.bus.umich.edu/academics/studentresources/working-students-disabilities/",
     "needs": [
       "exams"
     ]
   },
   {
     "category": "Accommodations and testing",
-    "name": "SSD Housing Accommodations",
-    "summary": "Disability-related accommodations for living in campus housing.",
-    "url": "https://studentaccessibility.umich.edu/housing",
-    "needs": [
-      "start"
-    ]
-  },
-  {
-    "category": "Accommodations and testing",
-    "name": "Ross: Working with Students with Disabilities",
-    "summary": "How Ross handles SSD accommodation letters and exams.",
-    "url": "https://rossweb.bus.umich.edu/academics/studentresources/working-students-disabilities/",
-    "needs": []
-  },
-  {
-    "category": "Accommodations and testing",
     "name": "Temporary Injury or New Condition: SSD Intake Form",
-    "summary": "Start here for a broken limb, concussion or surgery recovery; SSD supports temporary conditions too.",
+    "summary": "Start here for a concussion, a broken limb, crutches or surgery recovery. SSD supports temporary conditions too.",
     "url": "https://umich-accommodate.symplicity.com/public_accommodation/",
     "needs": [
       "injury",
@@ -75,7 +82,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "GMAT, GRE, LSAT and MCAT Accommodations (SSD)",
-    "summary": "Plan GMAT, GRE, LSAT or MCAT accommodations six months ahead and get SSD to verify yours.",
+    "summary": "Start six months to a year ahead, and ask SSD to verify the accommodations you already have.",
     "url": "https://studentaccessibility.umich.edu/tpt",
     "needs": [
       "exams",
@@ -84,8 +91,18 @@ export const resources: Resource[] = [
   },
   {
     "category": "Accommodations and testing",
+    "name": "Reduced Course Load for International Students",
+    "summary": "Get International Center approval before you drop below full time for a medical reason on an F-1 or J-1 visa.",
+    "url": "https://internationalcenter.umich.edu/isss/enrollment/reduced-course-load",
+    "needs": [
+      "injury"
+    ],
+    "where": "1500 Student Activities Building"
+  },
+  {
+    "category": "Accommodations and testing",
     "name": "Accommodations Abroad (SAAS)",
-    "summary": "Read before picking a study abroad program; U-M accommodations are not guaranteed overseas.",
+    "summary": "Read before you pick a study abroad program. U-M accommodations are not guaranteed overseas.",
     "url": "https://studentaccessibility.umich.edu/getting-involved",
     "needs": [
       "start"
@@ -94,18 +111,22 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "Animals on Campus (SSD)",
-    "summary": "Know where service animals can go and how to request a support animal in housing.",
+    "summary": "Learn where service animals can go and how to request a support animal in campus housing.",
     "url": "https://studentaccessibility.umich.edu/animals-on-campus",
-    "needs": []
+    "needs": [
+      "campus"
+    ]
   },
   {
     "category": "Accommodations and testing",
     "name": "MARI Testing Services",
-    "summary": "Get evaluated for ADHD or a learning disability; the adult waitlist is over a year.",
+    "summary": "Get tested for ADHD or a learning disability. The adult wait is over a year and MARI does not test adults for autism.",
     "url": "https://mari.umich.edu/our-services/testing-services/",
     "needs": [
-      "start"
-    ]
+      "start",
+      "money"
+    ],
+    "phone": "734-615-7853"
   },
   {
     "category": "Accommodations and testing",
@@ -128,7 +149,7 @@ export const resources: Resource[] = [
   {
     "category": "Academic support and learning",
     "name": "Academic Support and Access Partnerships (ASAP)",
-    "summary": "Coaching and workshops on executive function, study skills and stress.",
+    "summary": "Get coaching and workshops on planning, focus, study skills and stress if you are a disabled or neurodivergent student.",
     "url": "https://studentaccessibility.umich.edu/asap",
     "needs": [
       "start"
@@ -137,7 +158,7 @@ export const resources: Resource[] = [
   {
     "category": "Academic support and learning",
     "name": "Sweetland Center for Writing",
-    "summary": "Free one-on-one help with writing at any stage.",
+    "summary": "Meet with a writing consultant in person or online about any stage of a course paper.",
     "url": "https://lsa.umich.edu/sweetland",
     "needs": []
   },
@@ -151,7 +172,7 @@ export const resources: Resource[] = [
   {
     "category": "Academic support and learning",
     "name": "U-M Library Accessibility Support",
-    "summary": "Accessible formats of library materials, delivery and space support.",
+    "summary": "Get library materials in accessible formats, have books pulled from shelves or borrow a sensory kit or weighted lap pad.",
     "url": "https://www.lib.umich.edu/about-us/about-library/accessibility/accessibility-support/",
     "needs": []
   },
@@ -176,7 +197,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "SAAS Disability Scholarships",
-    "summary": "Funding and scholarships for students with disabilities.",
+    "summary": "Find scholarships for students registered with SSD. You need a FAFSA on file, and winter applications open in early January.",
     "url": "https://studentaccessibility.umich.edu/scholarships",
     "needs": [
       "money"
@@ -185,7 +206,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "Withdrawing From Classes (Financial Aid)",
-    "summary": "Read before a medical withdrawal or dropping credits to see what aid you would owe back.",
+    "summary": "Read before a medical withdrawal or a dropped class to see what aid you might have to repay.",
     "url": "https://finaid.umich.edu/managing-your-aid/leaving-u-m/withdrawing-classes",
     "needs": [
       "money",
@@ -194,23 +215,43 @@ export const resources: Resource[] = [
   },
   {
     "category": "Money and benefits",
-    "name": "Dean of Students Emergency Funding",
-    "summary": "Ask for help with an unexpected medical bill, rent, food or emergency travel.",
-    "url": "https://deanofstudents.umich.edu/student-support/critical-incident-response/financial-concerns/",
-    "needs": [
-      "money",
-      "urgent"
-    ]
-  },
-  {
-    "category": "Money and benefits",
-    "name": "Tuition Refund Insurance for Medical Withdrawal",
-    "summary": "Consider before a term if your health could force you to withdraw partway through.",
-    "url": "https://uhc.umich.edu/tuition-refund-insurance-plan",
+    "name": "Term Withdrawal Refund Dates (Registrar)",
+    "summary": "Check how much tuition you get back by the date you withdraw. Business students follow the Ross calendar.",
+    "url": "https://teamdynamix.umich.edu/TDClient/152/Portal/KB/Article/7516/Withdraw-From-a-Term",
     "needs": [
       "money",
       "injury"
     ]
+  },
+  {
+    "category": "Money and benefits",
+    "name": "Dean of Students Emergency Funding",
+    "summary": "Apply for help with a medical bill insurance won't cover, rent, food or emergency travel. It does not pay tuition.",
+    "url": "https://deanofstudents.umich.edu/student-support/critical-incident-response/financial-concerns/",
+    "needs": [
+      "money",
+      "urgent"
+    ],
+    "phone": "734-764-7420"
+  },
+  {
+    "category": "Money and benefits",
+    "name": "Tuition Refund Insurance for Medical Withdrawal",
+    "summary": "Insure your tuition against a medical withdrawal. Buy before the first day of classes and read the pre-existing condition rules first.",
+    "url": "https://uhc.umich.edu/tuition-refund-insurance-plan",
+    "needs": [
+      "money"
+    ]
+  },
+  {
+    "category": "Money and benefits",
+    "name": "Campus Insurance Office (UHC)",
+    "summary": "Get help finding health coverage if you are uninsured or your plan does not cover enough.",
+    "url": "https://uhc.umich.edu/insurance",
+    "needs": [
+      "money"
+    ],
+    "phone": "734-764-5182"
   },
   {
     "category": "Money and benefits",
@@ -219,7 +260,8 @@ export const resources: Resource[] = [
     "url": "https://mbc.studentlife.umich.edu/",
     "needs": [
       "money"
-    ]
+    ],
+    "where": "Betsy Barbour basement, 417 Maynard St."
   },
   {
     "category": "Money and benefits",
@@ -242,7 +284,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "Freedom to Work (Michigan Medicaid)",
-    "summary": "Keep Medicaid coverage while working and earning more if you have a disability.",
+    "summary": "See Michigan's Medicaid coverage for people with disabilities who work.",
     "url": "https://www.michigan.gov/mdhhs/assistance-programs/medicaid/portalhome/beneficiaries/programs/freedom-to-work",
     "needs": [
       "money"
@@ -260,64 +302,71 @@ export const resources: Resource[] = [
   {
     "category": "Technology and assistive tools",
     "name": "Knox Center",
-    "summary": "Quiet, accessible computer lab with assistive technology for SSD students.",
+    "summary": "Work in a quiet, accessible computer lab with assistive technology and lockers. SSD students get in with an Mcard.",
     "url": "https://accessibility.umich.edu/contact-services/assistive-tech-support/knox-center",
-    "needs": []
+    "needs": [],
+    "where": "Room 2064, Shapiro Library"
   },
   {
     "category": "Technology and assistive tools",
     "name": "Adaptive Software & Hardware",
-    "summary": "Screen readers, text-to-speech and other assistive tools available at U-M.",
+    "summary": "Find the screen readers, magnifiers and text-to-speech tools on campus computers and the ones you can download.",
     "url": "https://accessibility.umich.edu/contact-services/assistive-tech-support/software-hardware",
     "needs": []
   },
   {
     "category": "Technology and assistive tools",
     "name": "Digital Accessibility at U-M",
-    "summary": "University guidance, tools and help for accessible digital content.",
+    "summary": "Get help making a website, document or slide deck accessible.",
     "url": "https://accessibility.umich.edu/",
-    "needs": []
+    "needs": [
+      "campus"
+    ]
   },
   {
     "category": "Technology and assistive tools",
     "name": "ASL & CART Services",
-    "summary": "Sign language interpreters and live captioning for campus events and work.",
+    "summary": "See who can get ASL interpreters or live captions from U-M. Student organizations are not covered, and SSD arranges them for classes.",
     "url": "https://disability.umich.edu/services/asl-cart/",
-    "needs": []
+    "needs": [
+      "campus"
+    ]
+  },
+  {
+    "category": "Technology and assistive tools",
+    "name": "Accessible Events Guide (Disability Equity Office)",
+    "summary": "Plan a club event people can attend, with checklists and invitation wording to copy.",
+    "url": "https://disability.umich.edu/resources/accessible-events/",
+    "needs": [
+      "campus"
+    ]
   },
   {
     "category": "Technology and assistive tools",
     "name": "Assistive Technology (SSD)",
-    "summary": "Compare note-taking, text-to-speech and dictation tools and see which ones U-M gives you at no cost.",
+    "summary": "Compare note-taking, text-to-speech and dictation tools, borrow equipment and get Read&Write free.",
     "url": "https://studentaccessibility.umich.edu/assistive-technology",
     "needs": []
   },
   {
     "category": "Getting around campus",
     "name": "Paratransit (Logistics, Transportation & Parking)",
-    "summary": "Free curb-to-curb rides on campus for people who can't use buses.",
+    "summary": "Get free curb-to-curb rides on weekdays if you can't use campus buses. SSD approves students, then you book one business day ahead.",
     "url": "https://ltp.umich.edu/campus-transit/paratransit/",
     "needs": [
       "injury"
-    ]
-  },
-  {
-    "category": "Getting around campus",
-    "name": "SAAS Paratransit Guide",
-    "summary": "How students get approved for campus paratransit through SSD.",
-    "url": "https://studentaccessibility.umich.edu/paratransit",
-    "needs": [
-      "injury"
-    ]
+    ],
+    "phone": "734-764-7475"
   },
   {
     "category": "Getting around campus",
     "name": "Accessible Parking",
-    "summary": "How to request a disability parking accommodation on campus.",
+    "summary": "Get a free Blue parking permit if you have a state disability placard or plate, or ask for another parking accommodation.",
     "url": "https://ltp.umich.edu/parking/accessible-parking/",
     "needs": [
       "injury"
-    ]
+    ],
+    "phone": "734-764-8291"
   },
   {
     "category": "Getting around campus",
@@ -328,21 +377,24 @@ export const resources: Resource[] = [
   },
   {
     "category": "Getting around campus",
-    "name": "Snow Removal Requests",
-    "summary": "Call 734-647-2059 to request snow clearing for mobility access.",
+    "name": "Broken Elevators, Doors and Snow (Facilities Service Center)",
+    "summary": "Call any hour about a broken elevator, a dead door opener or snow and ice blocking your way.",
     "url": "https://cgs.fo.umich.edu/grounds-services/request-snow-removal/",
     "needs": [
-      "injury",
-      "barrier"
-    ]
+      "barrier",
+      "urgent",
+      "injury"
+    ],
+    "phone": "734-647-2059"
   },
   {
     "category": "Getting around campus",
     "name": "Evacuation If You Cannot Use Stairs (DPSS)",
-    "summary": "Learn your options for leaving a building in an alarm if you cannot use stairs.",
+    "summary": "Plan ahead for a fire alarm: who to tell, how to use a buddy and when to move sideways instead of down.",
     "url": "https://dpss.umich.edu/prevention-and-training/safety-tips/emergency-response/evacuations/",
     "needs": [
-      "injury"
+      "injury",
+      "campus"
     ]
   },
   {
@@ -355,29 +407,41 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "University Health & Counseling (UHC)",
-    "summary": "Student health care and counseling, formerly UHS and CAPS; mostly free.",
+    "summary": "See a clinician, counselor or pharmacist. Most visits cost enrolled students nothing extra, and a nurse returns calls day or night.",
     "url": "https://uhc.umich.edu/",
     "needs": [
-      "urgent"
-    ]
+      "urgent",
+      "injury"
+    ],
+    "phone": "734-764-8320",
+    "where": "207 Fletcher St."
   },
   {
     "category": "Health and wellbeing",
     "name": "Counseling and Psychological Services (CAPS)",
-    "summary": "Individual, group and relationship counseling for students.",
+    "summary": "Get free counseling, groups or walk-in urgent help. After hours, press 0 to reach a mental health professional.",
     "url": "https://uhc.umich.edu/counseling-psychological-services",
+    "needs": [
+      "urgent"
+    ],
+    "phone": "734-764-8312",
+    "where": "Michigan Union, 4th floor"
+  },
+  {
+    "category": "Health and wellbeing",
+    "name": "Uwill Teletherapy",
+    "summary": "Book free therapy by video, phone or chat, including evenings and weekends. Use CAPS or 988 in a crisis.",
+    "url": "https://uhc.umich.edu/uwill",
     "needs": [
       "urgent"
     ]
   },
   {
     "category": "Health and wellbeing",
-    "name": "Uwill Teletherapy",
-    "summary": "Free video, phone or chat therapy sessions for students.",
-    "url": "https://uhc.umich.edu/uwill",
-    "needs": [
-      "urgent"
-    ]
+    "name": "Wolverine Support Network",
+    "summary": "Join a free, private weekly support group of six to ten students, led by trained peers.",
+    "url": "https://uhc.umich.edu/wolverine-support-network",
+    "needs": []
   },
   {
     "category": "Health and wellbeing",
@@ -389,12 +453,15 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Dean of Students Office",
-    "summary": "Help in a crisis, including student emergency funds.",
+    "summary": "Walk in when life is getting in the way of class. Staff can help you talk with faculty and find support.",
     "url": "https://deanofstudents.umich.edu/",
     "needs": [
       "urgent",
-      "money"
-    ]
+      "money",
+      "injury"
+    ],
+    "phone": "734-764-7420",
+    "where": "Michigan Union, Suite 3100, Monday to Friday, 8 a.m. to 5 p.m."
   },
   {
     "category": "Health and wellbeing",
@@ -404,6 +471,26 @@ export const resources: Resource[] = [
     "needs": [
       "urgent"
     ]
+  },
+  {
+    "category": "Health and wellbeing",
+    "name": "Campus Safety Non-Emergency Line (DPSS)",
+    "summary": "Call or text 377911 at any hour when you feel unsafe but it is not an emergency. Call 911 if it is.",
+    "url": "https://dpss.umich.edu/about/contact-us/",
+    "needs": [
+      "urgent"
+    ],
+    "phone": "734-763-1131"
+  },
+  {
+    "category": "Health and wellbeing",
+    "name": "Sexual Assault Prevention and Awareness Center (SAPAC)",
+    "summary": "Reach free, confidential support after sexual assault, stalking, harassment or partner violence, day or night.",
+    "url": "https://sapac.umich.edu/",
+    "needs": [
+      "urgent"
+    ],
+    "phone": "734-936-3333"
   },
   {
     "category": "Health and wellbeing",
@@ -422,18 +509,21 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Washtenaw County CMH Crisis Line",
-    "summary": "Call 734-544-3050 any hour for mental health crisis help or a mobile crisis team.",
+    "summary": "Call any hour for mental health crisis help or a mobile crisis team in Washtenaw County.",
     "url": "https://www.washtenaw.org/need-crisis-support",
     "needs": [
       "urgent"
-    ]
+    ],
+    "phone": "734-544-3050"
   },
   {
     "category": "Health and wellbeing",
     "name": "Kellogg Eye Center Visual Rehabilitation Program",
-    "summary": "Low vision exams, magnification devices and occupational therapy at Michigan Medicine.",
+    "summary": "Try low vision technology and work with an occupational therapist on daily living skills.",
     "url": "https://www.uofmhealth.org/our-care/specialties-services/visual-rehabilitation-program",
-    "needs": []
+    "needs": [],
+    "phone": "734-764-4190",
+    "where": "1000 Wall St."
   },
   {
     "category": "Health and wellbeing",
@@ -442,7 +532,8 @@ export const resources: Resource[] = [
     "url": "https://988lifeline.org/deaf-hard-of-hearing-hearing-loss/",
     "needs": [
       "urgent"
-    ]
+    ],
+    "phone": "988"
   },
   {
     "category": "Health and wellbeing",
@@ -456,7 +547,7 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "University Career Center",
-    "summary": "Career coaching, Handshake and job fairs; disability toolkits live in Handshake.",
+    "summary": "Book a career advising appointment, prepare for interviews and find jobs and internships in Handshake.",
     "url": "https://careercenter.umich.edu/",
     "needs": [
       "career"
@@ -465,7 +556,7 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "Workplace Accommodations (Disability Equity Office)",
-    "summary": "How U-M employees, including student staff, request job accommodations.",
+    "summary": "Request an accommodation for a campus job or when you apply to work at U-M.",
     "url": "https://disability.umich.edu/services/accommodations/workplace-accommodations/",
     "needs": [
       "career"
@@ -474,7 +565,7 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "Michigan Rehabilitation Services",
-    "summary": "State program helping people with disabilities prepare for and find work.",
+    "summary": "Get career counseling, training, assistive technology and job support from the state.",
     "url": "https://www.michigan.gov/leo/bureaus-agencies/mrs",
     "needs": [
       "career",
@@ -484,7 +575,7 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "Michigan Bureau of Services for Blind Persons",
-    "summary": "State agency that may fund training, adaptive equipment and college costs for blind students.",
+    "summary": "Get job training and independent living services from the state if you are blind or have low vision.",
     "url": "https://www.michigan.gov/leo/bureaus-agencies/bureau-of-services-for-blind-persons",
     "needs": [
       "money",
@@ -494,25 +585,27 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "Job Accommodation Network (JAN)",
-    "summary": "Free, confidential advice on workplace accommodations and whether to disclose a disability to an employer.",
+    "summary": "Get free, confidential advice on accommodations at work and when to disclose a disability.",
     "url": "https://askjan.org/",
     "needs": [
       "career"
-    ]
+    ],
+    "phone": "800-526-7234"
   },
   {
     "category": "Career and employment",
     "name": "EEOC: Job Applicants and the ADA",
-    "summary": "Check what an employer may ask about disability and how to request interview accommodations.",
+    "summary": "Check what an employer may ask about disability and how to request an interview accommodation.",
     "url": "https://www.eeoc.gov/laws/guidance/job-applicants-and-ada",
     "needs": [
       "career"
-    ]
+    ],
+    "phone": "800-669-4000"
   },
   {
     "category": "Reporting barriers and discrimination",
     "name": "Access U-M App",
-    "summary": "Report broken elevators, doors or inaccessible websites, even anonymously.",
+    "summary": "Report a broken elevator, door or website with a photo. You can stay anonymous.",
     "url": "https://disability.umich.edu/resources/access-app/",
     "needs": [
       "barrier"
@@ -521,7 +614,7 @@ export const resources: Resource[] = [
   {
     "category": "Reporting barriers and discrimination",
     "name": "Report a Barrier Form (Disability Equity Office)",
-    "summary": "Online form to report an access barrier or request training.",
+    "summary": "Report an access barrier online or ask for captioning or training.",
     "url": "https://deo-umich-accommodate.symplicity.com/activity_provider_request/",
     "needs": [
       "barrier"
@@ -534,24 +627,36 @@ export const resources: Resource[] = [
     "url": "https://ecrt.umich.edu/reporting/",
     "needs": [
       "barrier"
-    ]
+    ],
+    "phone": "734-763-0235"
   },
   {
     "category": "Reporting barriers and discrimination",
     "name": "Disability Equity Office",
-    "summary": "U-M's central ADA office for accessibility and disability inclusion.",
+    "summary": "Find U-M's ADA Coordinator and the rules on access for events, visitors and employees.",
     "url": "https://disability.umich.edu/",
+    "needs": [
+      "barrier"
+    ],
+    "where": "2030 Administrative Services, 1009 Greene St."
+  },
+  {
+    "category": "Reporting barriers and discrimination",
+    "name": "Accommodation Appeals Process (SSD)",
+    "summary": "Follow these steps and deadlines if SSD denies an accommodation you asked for.",
+    "url": "https://studentaccessibility.umich.edu/appeal",
     "needs": [
       "barrier"
     ]
   },
   {
     "category": "Reporting barriers and discrimination",
-    "name": "Accommodation Appeals Process (SSD)",
-    "summary": "Follow these steps if SSD denies a request or an instructor will not honor your letter.",
-    "url": "https://studentaccessibility.umich.edu/appeal",
+    "name": "Instructor FAQ on Accommodations (SSD)",
+    "summary": "Share this with a professor who is unsure. It says to talk with SSD before denying an accommodation.",
+    "url": "https://studentaccessibility.umich.edu/instructor-faq",
     "needs": [
-      "barrier"
+      "barrier",
+      "exams"
     ]
   },
   {
@@ -561,17 +666,20 @@ export const resources: Resource[] = [
     "url": "https://ombuds.umich.edu/",
     "needs": [
       "barrier"
-    ]
+    ],
+    "phone": "734-763-3545",
+    "where": "3100 Michigan Union"
   },
   {
     "category": "Reporting barriers and discrimination",
     "name": "Student Legal Services",
-    "summary": "See a campus lawyer about a lease, landlord or health care power of attorney.",
+    "summary": "Meet with a campus lawyer about a lease, a landlord or a power of attorney for health care.",
     "url": "https://studentlegalservices.umich.edu/",
     "needs": [
       "money",
       "barrier"
-    ]
+    ],
+    "phone": "734-763-9920"
   },
   {
     "category": "Reporting barriers and discrimination",
@@ -604,79 +712,66 @@ export const resources: Resource[] = [
   {
     "category": "Reporting barriers and discrimination",
     "name": "Disability Rights Michigan",
-    "summary": "Call for free legal advocacy when your disability rights are denied in Michigan.",
+    "summary": "Ask the state's protection and advocacy group for help when your disability rights are denied.",
     "url": "https://www.drmich.org/",
     "needs": [
       "barrier"
-    ]
-  },
-  {
-    "category": "Community and student groups",
-    "name": "U-M Council for Disability Concerns",
-    "summary": "Open volunteer council of students, staff and faculty since 1983.",
-    "url": "https://cfdc.umich.edu/",
-    "needs": []
-  },
-  {
-    "category": "Community and student groups",
-    "name": "U-M Initiative on Disability Studies (UMInDS)",
-    "summary": "LSA program for disability studies scholarship and events.",
-    "url": "https://sites.lsa.umich.edu/uminds/",
-    "needs": []
+    ],
+    "phone": "800-288-5923"
   },
   {
     "category": "Community and student groups",
     "name": "Neurodiversity Alliance at the University of Michigan",
-    "summary": "Community and career opportunities for students who think differently.",
+    "summary": "Meet students who think and learn differently and hear about internships and scholarships.",
     "url": "https://maizepages.umich.edu/organization/nd_allianceum",
     "needs": []
   },
   {
     "category": "Community and student groups",
     "name": "ADHD Student Group",
-    "summary": "Peer community for students with ADHD; no diagnosis needed.",
+    "summary": "Meet other students and share tools for managing college. You do not need a diagnosis.",
     "url": "https://maizepages.umich.edu/organization/adhd_student_group",
     "needs": []
   },
   {
     "category": "Community and student groups",
     "name": "Autism Spectrum Club",
-    "summary": "Space for autistic students, run by autistic students.",
+    "summary": "Join a space for autistic people that is run by autistic people.",
     "url": "https://maizepages.umich.edu/organization/autismspectrumclub",
     "needs": []
   },
   {
     "category": "Community and student groups",
     "name": "The Chronic Network at the University of Michigan",
-    "summary": "Support and education for students with chronic illness.",
+    "summary": "Connect with students who live with chronic illness or know it well.",
     "url": "https://maizepages.umich.edu/organization/thechronicnetworkatuofm",
     "needs": []
   },
   {
     "category": "Community and student groups",
     "name": "American Sign Language Club",
-    "summary": "ASL practice and Deaf culture awareness on campus.",
+    "summary": "Practice ASL and learn about Deaf culture.",
     "url": "https://maizepages.umich.edu/organization/aslclub",
     "needs": []
   },
   {
     "category": "Community and student groups",
     "name": "Business Leaders for Diverse Abilities at Ross",
-    "summary": "Ross graduate club advocating for disability inclusion in business.",
+    "summary": "Join a Ross community that advocates for people with visible and invisible disabilities in business.",
     "url": "https://maizepages.umich.edu/organization/businessleadersfordiverseabilities",
     "needs": []
   },
   {
     "category": "Community and student groups",
     "name": "Visionaries Run Club",
-    "summary": "Pairs visually impaired runners with trained guides.",
+    "summary": "Join an adaptive running group that pairs visually impaired runners with trained guides.",
     "url": "https://maizepages.umich.edu/organization/visionariesrunclub",
     "needs": []
   },
   {
     "category": "Community and student groups",
     "name": "Michigan Association of Blind Students (MIABS)",
-    "summary": "Statewide blind student group with regular Zoom meetings and state scholarships.",
+    "summary": "Meet blind students from around the state on monthly Zoom calls and find state scholarships.",
     "url": "https://nfbmi.org/chapters-divisions/michigan-association-blind-students-miabs",
     "needs": [
       "money"
@@ -695,14 +790,15 @@ export const resources: Resource[] = [
   {
     "category": "Ann Arbor and beyond",
     "name": "A-Ride (TheRide)",
-    "summary": "Reservation-based paratransit across Ann Arbor and Ypsilanti.",
+    "summary": "Book paratransit rides around Ann Arbor and Ypsilanti one to three days ahead with an A-Ride ID.",
     "url": "https://www.theride.org/how-ride/use-ada-accessible-services",
-    "needs": []
+    "needs": [],
+    "phone": "734-996-0400"
   },
   {
     "category": "Ann Arbor and beyond",
     "name": "Detroit Metro Airport Accessibility",
-    "summary": "Request airport wheelchair help, a Sunflower lanyard or the quiet multi-sensory room before flying home.",
+    "summary": "Plan wheelchair help and other access before you fly. Order a Sunflower lanyard at least ten business days ahead.",
     "url": "https://www.metroairport.com/accessibility-services/",
     "needs": []
   },
@@ -716,14 +812,14 @@ export const resources: Resource[] = [
   {
     "category": "Ann Arbor and beyond",
     "name": "Ann Arbor District Library: People with Disabilities",
-    "summary": "Book the downtown assistive technology lab or request captioning for library events.",
+    "summary": "Use assistive technology, magnifiers and hearing loops, or request captions or ASL for a library event.",
     "url": "https://aadl.org/peoplewithdisabilities",
     "needs": []
   },
   {
     "category": "Ann Arbor and beyond",
     "name": "Michigan Disability Parking Placard",
-    "summary": "Apply for a temporary or permanent state disability parking placard with a clinician's signature.",
+    "summary": "Get a placard with your clinician's signature. The first is free and temporary ones last one to six months.",
     "url": "https://www.michigan.gov/sos/all-services/disability-parking-placard",
     "needs": [
       "injury"
@@ -732,7 +828,7 @@ export const resources: Resource[] = [
   {
     "category": "Ann Arbor and beyond",
     "name": "Michigan Division on Deaf, DeafBlind and Hard of Hearing",
-    "summary": "State guidance on your right to interpreters and effective communication with off campus providers.",
+    "summary": "Read the state guidance on your right to interpreters and clear communication from providers off campus.",
     "url": "https://www.michigan.gov/mdcr/divisions/doddbhh",
     "needs": [
       "barrier"

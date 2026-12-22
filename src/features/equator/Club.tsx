@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { AnimatedMark } from "./BrandMotion";
 import { useMotionPaused } from "./motionPreference";
-import { MEMBERSHIP_FORM_URL, REMOVAL_FORM_URL } from "../../lib/forms";
+import { REMOVAL_FORM_URL } from "../../lib/forms";
 
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
@@ -21,6 +21,7 @@ const pages = [
   ["Opportunities", "/opportunities"],
   ["Disability resources", "/resources"],
   ["Club links", "/links"],
+  ["Contact us", "/contact"],
 ];
 function Brand() {
   return (
@@ -83,6 +84,9 @@ export function Header({
     >
       <nav aria-label="Main">
         <Brand />
+        <Link className="club-wide" to="/about">
+          About
+        </Link>
         <Link to="/events">Events</Link>
         <div
           className="club-explore"
@@ -120,6 +124,7 @@ export function Header({
               <Link
                 key={url}
                 to={url}
+                className={url === "/about" || url === "/consulting" ? "club-narrow" : undefined}
                 onClick={() => {
                   setOpen(false);
                   setHover(false);
@@ -130,7 +135,7 @@ export function Header({
             ))}
           </div>
         </div>
-        <Link className="club-consult" to="/consulting">
+        <Link className="club-wide" to="/consulting">
           Consulting
         </Link>
         <Link to="/join">Join</Link>
@@ -158,13 +163,13 @@ const guests = [
     "Aparna Joshi",
     "joshi",
     "Professor at Michigan Ross",
-    "When does a manager mistake familiarity for talent? Professor Joshi examined the unwritten rules that shape how employers see candidates.",
+    "Professor Joshi examined the unwritten rules that shape how employers see job candidates.",
   ],
   [
     "Scott E. Page",
     "page",
-    "University of Michigan professor",
-    "Professor Page showed how people who approach a problem differently can catch what everyone else on a team missed.",
+    "Distinguished University Professor, U-M",
+    "Professor Page opened our December panel on how someone who approaches a problem differently can catch what the rest of a team missed.",
   ],
   [
     "Zach Damon",
@@ -176,19 +181,19 @@ const guests = [
     "Lloyd Lewis",
     "lewis",
     "CEO of Arc Thrift Stores",
-    "Our conversation about employment at Arc led to a student consulting project on education for store employees.",
+    "Lewis’s April talk on employment at Arc led to our first consulting project, about the classes Arc runs for its employees.",
   ],
   [
     "Rashi Wathore",
     "wathore",
     "MBA student, Michigan Ross",
-    "After working in audit and technology consulting, Wathore joined us to discuss internships and disability at work from an MBA student’s perspective.",
+    "Wathore came to Ross from audit and technology consulting and spoke on our panel about internships and disability at work.",
   ],
   [
     "Andrew Parker",
     "parker",
-    "Ross alum and co-founder of Nestidd",
-    "Parker returned to Ross to explain how he built a real estate business around the housing needs of people with disabilities.",
+    "Ross alum, co-founder and CEO of Nestidd",
+    "Parker came back to Ross to explain how he built a real estate business around housing for people with intellectual and developmental disabilities.",
   ],
 ];
 function Conversations() {
@@ -271,7 +276,7 @@ function Conversations() {
 const yearImages = [
   ["/guests/parker.webp", "Andrew Parker"],
   ["/guests/lloyd_wide.webp", "UBLDA members after a fireside chat"],
-  ["/consulting/arc-store-1400.webp", "An Arc Thrift store"],
+  ["/consulting/arc-juan.webp", "An Arc Thrift Stores employee on the sales floor"],
   ["/guests/panel_group.webp", "Panelists and students after the December panel"],
   ["/guests/panel_room.webp", "Students at the December panel at Ross"],
 ];
@@ -329,11 +334,11 @@ function YearSteps() {
   );
 }
 const year: [string, string, string, string?, string?, string?][] = [
-  ["Mar 11", "A founder on building a company", "Andrew Parker, a Ross BBA alum, told us how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
-  ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores joined our second fireside chat to talk about the hundreds of people with disabilities his stores employ.", "events"],
-  ["October", "Seven analysts, one client", "Our consulting team studied whether Arc University could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
-  ["Dec 3", "A Michigan Supreme Court justice at Ross", "Justice Richard Bernstein, Professor Aparna Joshi and Zach Damon talked about disability and careers after opening remarks from Professor Scott Page. Students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
-  ["Jan 13", "Find us at Winterfest", "Membership is open to every U-M student, with or without a disability.", "what-we-stand-for", "/join", "Join UBLDA"],
+  ["Mar 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
+  ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events"],
+  ["October", "The question Arc Thrift brought us", "Our consulting team took on whether Arc University, the classes Arc runs for employees, could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
+  ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
+  ["Jan 13", "Find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
 /* The film is being remade. Until it is ready the opening plays a short
    stand-in loop of licensed footage (public/film/hero*.mp4) and the film card
@@ -516,6 +521,59 @@ function FilmPlayer({
     </dialog>
   );
 }
+const work: { title: string; text: string; link: string; to: string; image: string; alt: string }[] = [
+  {
+    title: "Speakers",
+    text: "We invite people whose work touches disability and business to talk with students. Our seven speakers in 2026 included a Michigan Supreme Court justice, a retail CEO, a company co-founder and two professors.",
+    link: "Meet the speakers",
+    to: "/speakers",
+    image: "/guests/panel_room.webp",
+    alt: "Students at the December panel in a Michigan Ross classroom",
+  },
+  {
+    title: "Consulting",
+    text: "A team of undergraduates researches a question for a company or nonprofit and recommends what to do. The first one came out of our talk with Lloyd Lewis of Arc Thrift Stores.",
+    link: "See UBLDA Consulting",
+    to: "/consulting",
+    image: "/consulting/arc-adam.webp",
+    alt: "An Arc Thrift Stores employee at work",
+  },
+  {
+    title: "Careers and support",
+    text: "We check and list internships, scholarships and conferences. We also keep a guide to disability resources at U-M.",
+    link: "Browse opportunities",
+    to: "/opportunities",
+    image: "/guests/lloyd_wide.webp",
+    alt: "UBLDA members after a fireside chat",
+  },
+];
+function WhatWeDo() {
+  return (
+    <section className="club-work" id="what-we-do" aria-labelledby="work-title">
+      <div className="club-row">
+        <h2 id="work-title">What we do</h2>
+        <Link to="/about">About the club</Link>
+      </div>
+      <ul>
+        {work.map(({ title, text, link, to, image, alt }) => (
+          <li key={title}>
+            <Link to={to}>
+              <span className="work-photo">
+                <img src={image} alt={alt} loading="lazy" />
+              </span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <span className="work-link">{link}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="work-open">
+        Open to every U-M student in any major, with or without a disability.
+      </p>
+    </section>
+  );
+}
 export function ClubHome() {
   const dialog = useRef<HTMLDialogElement>(null);
   function watchFilm() {
@@ -540,9 +598,17 @@ export function ClubHome() {
                 <br />
                 how we do business.
               </h1>
+              <p className="hero-what">
+                We are Undergraduate Business Leaders for Diverse Abilities, a
+                student club at Michigan Ross. We bring speakers to campus and
+                run a student consulting team.
+              </p>
               <div className="film-actions">
                 <Link className="club-btn" to="/join">
                   Join UBLDA
+                </Link>
+                <Link className="hero-second" to="/consulting">
+                  Work with our consulting team
                 </Link>
                 {FILM_READY && (
                 <button
@@ -563,14 +629,16 @@ export function ClubHome() {
             <div className="club-story-copy">
               <p className="story-ask">Disability is a business question.</p>
               <p>
-                Who a company hires, who it serves and what it builds decide
-                who gets to take part. We study those decisions.
+                Disability is part of how a business hires, sells and builds.
+                Business students will soon be making those decisions, so they
+                should understand it.
               </p>
             </div>
           </div>
         </section>
       </div>
       <div className="club-book">
+        <WhatWeDo />
         {FILM_READY && <FilmReel onWatch={watchFilm} />}
         <section className="club-evidence" aria-label="The evidence">
           {!FILM_READY && (
@@ -607,7 +675,7 @@ export function ClubHome() {
         <h2>Who should speak <em>at Ross next?</em></h2>
         <img loading="lazy" src="/guests/panel_group.webp" alt="Speakers and UBLDA members after the December panel at Ross" />
         <p>
-          <a href="mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea">Tell the board who you’d invite.</a>
+          <Link to="/contact?topic=speaker#write">Tell the board who you’d invite.</Link>
         </p>
         <div className="club-board">
           <AnimatedMark />
@@ -685,11 +753,11 @@ export function Footer() {
       )}
       <div className="club-invite">
         <h2>Join UBLDA</h2>
-        <p>Open to every U-M student, with or without a disability.</p>
+        <p>Sign up to get the next event invitation by email.</p>
         {pathname === "/join" ? (
-          <a href={MEMBERSHIP_FORM_URL} className="club-btn">
-            Open membership form
-          </a>
+          <Link to="/join#sign-up" className="club-btn">
+            Go to the sign-up
+          </Link>
         ) : (
           <Link to="/join" className="club-btn">
             Join the club
@@ -718,7 +786,7 @@ export function Footer() {
           ))}
         </nav>
         <nav aria-label="Contact">
-          <a href="mailto:snaber@umich.edu">Contact us</a>
+          <Link to="/contact">Contact us</Link>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
         <div className="end-social">

@@ -1,4 +1,6 @@
+import { LinksPage } from "./LinksPage";
 import {
+  Contact,
   Membership,
   Partnerships,
   Roster,
@@ -16,6 +18,7 @@ import {
 } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Speakers, SpeakerGallery } from "./Speakers";
+import { speakers } from "./speakerProfiles";
 import { ClubHome, Header, Footer } from "./Club";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
@@ -61,19 +64,20 @@ function EventsPage() {
       <div className="journal">
         <PageHeading>Events at Michigan Ross</PageHeading>
         <p>
-          Ask a founder how they built a company or a professor how managers
-          judge talent. All U-M students are welcome.
+          We hosted three events in 2026, two fireside chats and a panel. All
+          U-M students are welcome.
         </p>
         <nav>
           <Link to="#upcoming-events">Upcoming</Link>
           <Link to="#past-events">Past events</Link>
           <Link to="/speakers">Speakers</Link>
         </nav>
-        <h2>Conversations at UBLDA</h2>
+        <h2>Recaps of our events</h2>
         <div className="journal-cards">
           {Object.entries(stories).map(([path, story]) => (
             <Link key={path} to={path}>
               <h3>{story.title}</h3>
+              <p>{story.intro}</p>
               <span>{story.date}</span>
               <ArrowUpRight size={18} />
             </Link>
@@ -98,12 +102,20 @@ function JoinPage() {
         <div>
           {[
             [
+              "What happens after I sign up?",
+              "We add you to the member list and email you event invitations and club news.",
+            ],
+            [
               "Do I need to be a Ross student?",
-              "No. UBLDA welcomes students from every school and major at the University of Michigan.",
+              "No. Students from every school and major at the University of Michigan can join.",
             ],
             [
               "Do I need to have a disability?",
-              "No. Students with and without disabilities are welcome.",
+              "No. The club is for anyone interested in disability and business.",
+            ],
+            [
+              "Can graduate students join?",
+              "Yes. Membership is open to graduate students. The consulting program is for undergraduates.",
             ],
             [
               "Do I have to apply for consulting to join the club?",
@@ -111,7 +123,7 @@ function JoinPage() {
             ],
             [
               "How can I request accessibility support?",
-              "Email Samantha Naber at snaber@umich.edu with questions or access needs for an event.",
+              "Tell us through the contact page before the event, or email Samantha Naber at snaber@umich.edu.",
             ],
           ].map(([q, a]) => (
             <details key={q}>
@@ -127,67 +139,130 @@ function JoinPage() {
     </>
   );
 }
-const stories: Record<
-  string,
-  {
-    title: string;
-    date: string;
-    intro: string;
-    body: string;
-    photo?: string;
-    alt?: string;
-  }
-> = {
+type Story = {
+  title: string;
+  date: string;
+  /** Said once, on the events page and at the top of the recap. */
+  intro: string;
+  where: string;
+  body: string[];
+  heading: string;
+  points: [title: string, text: string][];
+  people: string[];
+  photo: string;
+  alt: string;
+  next: [label: string, to: string];
+};
+const stories: Record<string, Story> = {
   "/events/december-panel": {
     title: "Who gets noticed?",
     date: "December 3, 2026",
+    where: "Room R1210, Michigan Ross",
     intro:
-      "How much of a hiring decision comes down to unwritten rules? At our December panel, Michigan Ross professor Aparna Joshi asked students to think about how managers recognize talent.",
-    body: "After opening remarks from Professor Scott E. Page, Justice Richard Bernstein shared his experience advocating for access at Michigan Stadium. Filmmaker Zach Damon and Ross MBA student Rashi Wathore joined the discussion. Over dinner, students kept talking about internships and whether to disclose a disability at work. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the evening.",
+      "A Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student on hiring, disclosure and who managers see as talented.",
+    body: [
+      "Professor Scott E. Page opened the evening with remarks on why teams need people who approach a problem differently. A four-person panel followed.",
+      "Over dinner, students kept talking about internships and whether to disclose a disability at work. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the event.",
+    ],
+    heading: "What each speaker brought",
+    points: [
+      ["Justice Richard H. Bernstein", "His fight for accessible seating at Michigan Stadium and what the courts can do for disability rights."],
+      ["Professor Aparna Joshi", "The unwritten rules managers use when they decide who has potential."],
+      ["Zach Damon", "Ann Arbor’s disability rights movement, told through the people who led it in the documentary Resilience Revealed."],
+      ["Rashi Wathore", "Internships and disability at work, from an MBA student who has worked in audit and technology consulting."],
+    ],
+    people: ["page", "bernstein", "joshi", "damon", "wathore"],
     photo: "panel_room",
     alt: "Students listening to the December panel in a Michigan Ross classroom",
+    next: ["Browse internships and scholarships", "/opportunities"],
   },
   "/events/arc-thrift": {
     title: "Learning at work",
     date: "April 16, 2026",
+    where: "Room R1240, Michigan Ross",
     intro:
-      "Students gathered at Ross to hear Lloyd Lewis, CEO of Arc Thrift Stores, talk about employing people with intellectual and developmental disabilities in retail.",
-    body: "Lewis joined us by video from Colorado. That fall, seven UBLDA analysts studied what it would cost to offer Arc’s employee classes to a national audience.",
+      "The CEO of Arc Thrift Stores on running a retail company that employs hundreds of people with intellectual and developmental disabilities.",
+    body: [
+      "Lloyd Lewis joined us by video from Colorado. Students gathered at Ross to hear how the company employs people with disabilities and how selling donated goods pays for disability advocacy.",
+      "The conversation continued after the event. It turned to Arc University, the monthly classes employees take at work, and became the first UBLDA Consulting project.",
+    ],
+    heading: "Worth knowing",
+    points: [
+      ["The company", "Arc Thrift Stores runs dozens of thrift stores. About 600 of its employees have intellectual and developmental disabilities, according to Lewis."],
+      ["The classes", "Since 2012 employees have attended Arc University at work. Subjects run from finance and transportation to photography and sign language."],
+      ["The question", "Could an online version reach people across the country and cover its costs? Seven UBLDA analysts took it on in fall 2026."],
+    ],
+    people: ["lewis"],
     photo: "lewis",
     alt: "Lloyd Lewis, CEO of Arc Thrift Stores",
+    next: ["Read about the Arc Thrift project", "/consulting/work"],
   },
   "/events/nestidd": {
     title: "Building Nestidd",
     photo: "parker",
     alt: "Andrew Parker",
     date: "March 11, 2026",
+    where: "Room B0560, Michigan Ross",
     intro:
-      "What can a real estate company do about barriers to housing? Ross alum Andrew Parker returned to campus for UBLDA’s first fireside chat.",
-    body: "Parker worked in law and affordable housing before co-founding Nestidd in 2017. He spoke with students about building a company around the housing needs of people with intellectual and developmental disabilities.",
+      "A Ross alum returned for our first fireside chat to explain how he built a real estate company around housing for people with intellectual and developmental disabilities.",
+    body: [
+      "Andrew Parker graduated from the Ross BBA program and worked in law and affordable housing before he co-founded Nestidd in 2017. The company finds, adapts and manages homes for people with intellectual and developmental disabilities.",
+      "Parker saw that the housing on offer was often poor or did not exist, and talked with students about turning that problem into a company.",
+    ],
+    heading: "Worth knowing",
+    points: [
+      ["The problem", "Many adults with intellectual and developmental disabilities have few places to live that suit them."],
+      ["The business", "Nestidd adapts homes to what residents need and manages them for the long term."],
+    ],
+    people: ["parker"],
+    next: ["Meet our other speakers", "/speakers"],
   },
 };
 
 function Recap({ path }: { path: string }) {
   const story = stories[path];
+  const [label, to] = story.next;
   return (
     <>
       <PageHeading aside={story.intro}>{story.title}</PageHeading>
-      <article className="eq-feature" data-tone="cream">
-        {story.photo && (
-          <img src={`/guests/${story.photo}.webp`} alt={story.alt} />
-        )}
+      <article className="eq-feature recap" data-tone="cream">
+        <img src={`/guests/${story.photo}.webp`} alt={story.alt} />
         <div>
-          <small>{story.date}</small>
-          <p>{story.body}</p>
-          <Button
-            to={
-              path === "/events/arc-thrift" ? "/consulting/work" : "/speakers"
-            }
-          >
-            {path === "/events/arc-thrift"
-              ? "Read the Arc Thrift project story"
-              : "Meet the speakers"}
-          </Button>
+          <small>
+            {story.date}
+            <br />
+            {story.where}
+          </small>
+          {story.body.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          <h2>{story.heading}</h2>
+          <dl>
+            {story.points.map(([title, text]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <h2>{story.people.length > 1 ? "Read about the speakers" : "Read about the speaker"}</h2>
+          <ul>
+            {speakers
+              .filter((person) => story.people.includes(person.id))
+              .map((person) => (
+                <li key={person.id}>
+                  <Link to={`/speakers#${person.id}`}>
+                    <img src={`/guests/${person.id}.webp`} alt="" loading="lazy" />
+                    <span>
+                      <strong>{person.name}</strong>
+                      {person.role}
+                    </span>
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+          </ul>
+          <Button to={to}>{label}</Button>
           <Button to="/events">All events</Button>
         </div>
       </article>
@@ -195,31 +270,6 @@ function Recap({ path }: { path: string }) {
   );
 }
 
-function LinksPage() {
-  return (
-    <>
-      <PageHeading>Club links</PageHeading>
-      <section className="eq-section eq-quick-links" data-tone="cream">
-        {[
-          ["/join", "Join UBLDA"],
-          ["/consulting/apply", "Consulting recruitment"],
-          ["/events", "Events"],
-          ["/speakers", "Guest speakers"],
-          ["/consulting", "UBLDA Consulting"],
-          ["/team", "Meet the team"],
-          ["/partnerships", "Partner with us"],
-          ["https://www.instagram.com/michiganublda/", "Instagram"],
-          ["https://www.linkedin.com/company/ublda/", "LinkedIn"],
-          ["mailto:snaber@umich.edu", "Get in touch"],
-        ].map(([url, label]) => (
-          <Button key={url} to={url}>
-            {label}
-          </Button>
-        ))}
-      </section>
-    </>
-  );
-}
 export default function EquatorSite() {
   const { pathname, hash, key: locationKey } = useLocation();
   const root = useRef<HTMLDivElement>(null);
@@ -269,7 +319,7 @@ export default function EquatorSite() {
   }, [motionPaused, pathname]);
   useEffect(() => {
     const pageTitles: Record<string, string> = {
-      "/": "UBLDA | Disability Inclusion at Michigan Ross",
+      "/": "UBLDA | Disability and Business at Michigan Ross",
       "/about": "About UBLDA",
       "/events": "Events | UBLDA",
       "/speakers": "Guest speakers | UBLDA",
@@ -277,6 +327,7 @@ export default function EquatorSite() {
       "/join": "Join UBLDA",
       "/partnerships": "Partner with us | UBLDA",
       "/links": "Club links | UBLDA",
+      "/contact": "Contact UBLDA",
       "/resources": "Disability resources at U-M | UBLDA",
       "/opportunities": "Opportunities | UBLDA",
     };
@@ -357,6 +408,7 @@ export default function EquatorSite() {
   else if (pathname === "/events") content = <EventsPage />;
   else if (pathname === "/join") content = <JoinPage />;
   else if (pathname === "/links") content = <LinksPage />;
+  else if (pathname === "/contact") content = <Contact />;
   else if (pathname === "/resources") content = <Resources />;
   else if (pathname === "/opportunities") content = <Opportunities />;
   else content = null;
