@@ -19,7 +19,7 @@ void main() {
   gl_Position = vec4(p * 2. - 1., 0., 1.);
   float s = uTime * .05, go = smoothstep(0., 1., uDive), turn = smoothstep(.25, 1., uDive);
   // Scrolling glides along the frosted side, then turns to face it.
-  eye = mix(vec3(-28.1, 0., -10.84), vec3(9., 9.9, -7.2), go) + vec3(.5 * sin(s), .22 * sin(s * .7), 0.) * (1. - .7 * go);
+  eye = mix(vec3(-28.1, 0., -10.84), vec3(9., 10.3, -5.5), go) + vec3(.5 * sin(s), .22 * sin(s * .7), 0.) * (1. - .7 * go);
   float yaw = mix(.6597, .10, turn);
   ahead = vec3(sin(yaw), 0., cos(yaw));
   right = vec3(-cos(yaw), 0., sin(yaw));
@@ -28,7 +28,8 @@ void main() {
   frame = vec3(uUpright ? vec2(.5 * uRes.x, uRes.y - size * .5) : vec2(.75, .5) * uRes, size);
   // One light drifts across the wall. It dims when the pointer brings its own.
   lamp = vec4(-5., 9. + 3. * sin(s * 2.3 + 1.), 7. + 7. * sin(s * 3.1 + .6), 1. - .65 * uTouch);
-  vec3 d = aim((uPointer * uRes - frame.xy) / frame.z);
+  vec2 to = uUpright ? uPointer : vec2(max(uPointer.x, .56), uPointer.y);  // over the words it lights the glass beside them
+  vec3 d = aim((to * uRes - frame.xy) / frame.z);
   float side = d.z > .01 ? -eye.z / d.z : 1e4, end = d.x > .01 && eye.x < 0. ? -eye.x / d.x : 1e4;
   bool front = eye.x + d.x * side > 0.;
   torch = vec4(eye + d * min(front ? side : end, 60.) + (front ? vec3(0., 0., -2.6) : vec3(-3., 0., 0.)), 1.5 * uTouch);
@@ -110,7 +111,7 @@ vec3 terracotta(vec3 o, vec3 d, float px, float set) {
   Clay hit = clay(vec2(o.z, o.x - set), vec2(d.z, d.x));
   vec3 p = o + d * hit.t, n = vec3(hit.n.y, 0., hit.n.x), v = -normalize(d);
   float pixel = hit.t * px, fine = smoothstep(.02, .004, pixel), cell = floor(p.z / CELL), course = floor(p.y / ROW);
-  float tone = .80 + .36 * hash(vec2(cell, course)) + .16 * (hash(cell + 9.) - .5);
+  float tone = .88 + .15 * hash(vec2(cell, course)) + .26 * (hash(cell + 9.) - .5);
   tone *= 1. + fine * .16 * (noise(vec2(p.z * 160., p.y * 2.)) - .5) + .10 * (noise(p.zy * vec2(3., .5)) - .5);
   float gap = line((fract(p.y / ROW) - .5) * ROW, .007, pixel) + .6 * line((fract(p.z / CELL) - .5) * CELL - .5 * CELL * sign(fract(p.z / CELL) - .5), .006, pixel);
   float open = hit.flute ? 1. - .75 * hit.depth : 1.;
@@ -143,13 +144,13 @@ float join(float a, float b) { float h = max(.11 - abs(a - b), 0.) / .11; return
 float passer(vec2 p, float stride, bool seated) {
   float d;
   if (seated) {
-    d = join(ball(p, vec2(.05, 1.27), .10), rod(p, vec2(-.03, .64), vec2(.0, 1.04), .15));
+    d = join(ball(p, vec2(.05, 1.26), .13), rod(p, vec2(-.03, .64), vec2(.0, 1.04), .15));
     d = join(d, rod(p, vec2(.0, .58), vec2(.42, .57), .085));
     d = join(d, rod(p, vec2(.42, .52), vec2(.52, .14), .055));
     return min(d, abs(ball(p, vec2(-.06, .31), .29)) - .03);
   }
   float step = .22 * sin(stride), knee = .06 + .05 * abs(sin(stride));
-  d = join(ball(p, vec2(.05, 1.62), .10), rod(p, vec2(.0, .86), vec2(.02, 1.38), .145));
+  d = join(ball(p, vec2(.05, 1.60), .13), rod(p, vec2(.0, .80), vec2(.02, 1.34), .165));
   d = join(d, rod(p, vec2(.02, 1.36), vec2(-step * .7, .98), .055));
   d = join(d, min(rod(p, vec2(.0, .84), vec2(step * .55 + knee, .46), .085), rod(p, vec2(step * .55 + knee, .46), vec2(step, .06), .06)));
   return join(d, min(rod(p, vec2(.0, .84), vec2(-step * .45, .46), .085), rod(p, vec2(-step * .45, .46), vec2(-step, .06), .06)));
@@ -160,8 +161,8 @@ float passer(vec2 p, float stride, bool seated) {
 vec3 behind(vec2 p, float wide) {
   float storey = floorOf(p.y), h = p.y - (LOW + .5 + storey * STOREY), wake = awake(storey, p.x);
   if (storey < -.5) return vec3(.02, .03, .04);
-  float slab = max(smoothstep(.62, -.02, h), smoothstep(4.05, 4.8, h));
-  vec3 c = mix(vec3(.26, .36, .40), vec3(1.05, .80, .50), smoothstep(.2, 4., h)) * .52 * wake;
+  float slab = max(smoothstep(.26, .0, h), smoothstep(4.5, 4.8, h));
+  vec3 c = mix(vec3(.26, .36, .40), vec3(1.05, .80, .50), smoothstep(.2, 4., h)) * .46 * wake;
   // Upright light tubes stand along the passage.
   float k = floor(p.x / 1.85 + .5), kind = hash(vec2(k, storey + 3.)), dx = p.x - k * 1.85, off = dx - (kind - .64) * .6;
   if (kind > .28) {
@@ -172,16 +173,17 @@ vec3 behind(vec2 p, float wide) {
   float shade = 0.;
   for (int i = 0; i < 4; i++) {
     float f = float(i), id = f * 3.7 + storey * 11.3, way = hash(id) > .5 ? 1. : -1., pace = mix(.55, .85, hash(id + 1.));
-    float x = p.x - mod(hash(id + 4.) * LONG + way * pace * uTime, LONG);
+    float span = i == 0 && storey == 1. ? 6.5 : 11.;       // the floor you end up facing is the busiest
+    float lap = (p.x - way * pace * uTime) / span - hash(id + 4.), x = (fract(lap) - .5) * span, who = id + floor(lap) * 1.7;
     if (abs(x) > 1.4 + wide) continue;
-    float soft = mix(.10, .24, hash(id + 5.)) + wide * .35;
-    shade = max(shade, smoothstep(soft, -soft, passer(vec2(x * way, h), uTime * pace * 4.2 + id, hash(id + 2.) < .3)) * mix(.72, .50, soft * 3.));
+    float soft = mix(.10, .17, hash(who + 5.)) + wide * .35;
+    shade = max(shade, smoothstep(soft, -soft, passer(vec2(x * way, h), uTime * pace * 4.2 + who, hash(who + 2.) < .28)) * mix(.72, .50, soft * 3.));
   }
   // The light that follows the pointer wakes the lamps behind the glass near it.
   vec2 near = torch.xy - p;
-  c *= 1. + 1.1 * torch.w * exp(-dot(near, near) * .10) * step(-6., torch.z) * step(torch.z, 0.);
-  c *= 1. - shade;
-  return c * (1. - .97 * clamp(slab, 0., 1.)) + vec3(.018, .028, .040);
+  c *= 1. + 1.5 * torch.w * exp(-dot(near, near) * .035) * step(-6., torch.z) * step(torch.z, 0.);
+  c *= 1. - shade / (1. + wide * 1.5);
+  return c * (1. - clamp(slab, 0., 1.)) + vec3(.018, .028, .040);
 }
 
 vec3 frosted(vec3 p, vec3 d, float pixel) {
@@ -205,7 +207,7 @@ vec3 clearEnd(vec3 p, vec3 d, float pixel) {
   // Two dark bands cover the lower floors. The upper floor shows its bare edge.
   bool band = row > 6.5 && mod(row, 4.) > 2.5;
   if (band) c = vec3(.010, .016, .022);
-  else if (p.y - base > 4.25) c = vec3(.20, .17, .14) * wake;
+  else if (p.y - base > 4.25) c = vec3(.030, .034, .040);
   else {
     float up = ((d.y > 0. ? base + 4.2 : base) - p.y) / d.y, side = (DEEP - .1 - p.z) / d.z, back = 24. / d.x, t = min(min(abs(up), side), back);
     vec3 q = p + d * t;
@@ -213,12 +215,11 @@ vec3 clearEnd(vec3 p, vec3 d, float pixel) {
     if (t == side) {
       float post = line((fract(q.x / 2.4) - .5) * 2.4, .05, pixel * 2.);
       c = mix(vec3(.86, .50, .22), vec3(.98, .70, .40), smoothstep(0., 4., q.y - base)) * (.62 - .30 * post) * fade;
-      c *= 1. - .45 * smoothstep(.50, .48, abs(fract(q.x / 7.2 - .1) - .5) * 7.2) * step(q.y - base, 2.3);
     } else if (t == abs(up) && d.y > 0.) {
       float strip = abs(q.z - 1.2);
       c = vec3(.80, .56, .30) * (.50 + .5 * exp(-strip * 3.)) * fade + vec3(2.2, 1.7, 1.1) * smoothstep(.09 + pixel, .06, strip) * step(.2, fract(q.x / 2.4)) * fade;
     } else c = vec3(.30, .18, .09) * fade;
-    c *= 1.3 * wake * (.72 + .28 * smoothstep(0., .5, min(DEEP - .1 - q.z + step(side, t) * .5, 9.))) * (.75 + .25 * smoothstep(0., .6, base + 4.2 - q.y + step(abs(up), t) * .6));
+    c *= 1.05 * wake * (.72 + .28 * smoothstep(0., .5, min(DEEP - .1 - q.z + step(side, t) * .5, 9.))) * (.75 + .25 * smoothstep(0., .6, base + 4.2 - q.y + step(abs(up), t) * .6));
     // Round white columns stand just inside the glass.
     for (int i = 0; i < 3; i++) {
       vec2 o = p.xz - (i == 0 ? vec2(.75, .50) : i == 1 ? vec2(.75, 2.62) : vec2(6.2, 2.62)), e = d.xz;
@@ -232,7 +233,8 @@ vec3 clearEnd(vec3 p, vec3 d, float pixel) {
     }
   }
   if (!band) c = mix(c, vec3(.10, .10, .10), line(fract((p.y - LOW - .5) / STOREY) * STOREY - 1.08, .022, pixel) * .8);
-  float mirror = .05 + .75 * pow(1. - abs(v.x), 5.);
+  float mirror = .14 + .75 * pow(1. - abs(v.x), 4.);
+  c *= 1. + .8 * torch.w * exp(-dot(torch.yz - p.yz, torch.yz - p.yz) * .04);
   c = mix(c, sky(vec3(-d.x, d.y, d.z)) * 1.4, mirror);
   float edge = min(p.z, DEEP - p.z);
   return mix(c, vec3(.055, .070, .085), max(bar, smoothstep(.05 + pixel, .05 - pixel, edge)) * .9);
