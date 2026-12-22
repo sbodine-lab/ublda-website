@@ -8,6 +8,10 @@ import { buildGCalUrl } from "../../lib/calendarLinks";
 import { events, EVENT_BOUNDARIES, isPastEvent, type ClubEvent } from "../../lib/events";
 import { markFormOpened, useRsvpRecord } from "../../lib/rsvpStatus";
 
+// Winterfest is a student fair, so it has no listing of its own. The empty state
+// names it until the first day ends.
+const WINTERFEST_OVER = Date.parse("2027-01-14T00:00:00-05:00");
+
 function EventDate({ event }: { event: ClubEvent }) {
   return (
     <time className="eq-event-poster" dateTime={event.isoDate}>
@@ -90,7 +94,7 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
 }
 
 export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
-  const now = useClock(...EVENT_BOUNDARIES);
+  const now = useClock(...EVENT_BOUNDARIES, WINTERFEST_OVER);
   const upcoming = events.filter(event => !isPastEvent(event, now)).sort((a, b) => a.isoDate.localeCompare(b.isoDate));
   // On the home page, skip the section between seasons rather than lead with "nothing scheduled".
   // The Events page keeps the empty state and its sign-up link.
@@ -102,7 +106,7 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
         {preview ? <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link> : <Link className="eq-text-link" to="#past-events">Explore past events<ArrowDown size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
-      {!upcoming.length && <div className="eq-events-empty"><p>No events are scheduled right now. Join UBLDA to get the next invitation by email.</p><a className="eq-button" href={MEMBERSHIP_FORM_URL}>Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></a></div>}
+      {!upcoming.length && <div className="eq-events-empty"><p>{now < WINTERFEST_OVER ? "Find us at Winterfest on January 13. Join UBLDA to hear about the next event by email." : "Join UBLDA to hear about the next event by email."}</p><a className="eq-button" href={MEMBERSHIP_FORM_URL}>Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></a></div>}
     </section>
   );
 }

@@ -35,6 +35,7 @@ import { Resources } from "./Resources";
 import { Opportunities } from "./Opportunities";
 import "./motion.css";
 import "./editions.css";
+import "./grain.css";
 
 gsap.registerPlugin(ScrollTrigger);
 function Button({ to, children }: { to: string; children: ReactNode }) {

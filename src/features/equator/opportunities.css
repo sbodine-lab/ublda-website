@@ -1,7 +1,6 @@
 /* Opportunities, laid out like an app-store front page: a featured carousel of
    large cards, category pills, then shelves of smaller cards. */
 .opps { padding: 128px var(--edge, 24px) 120px; }
-.eq-site .opps-title { font: 400 clamp(36px, 4.2vw, 60px)/1.05 var(--serif); letter-spacing: -.02em; margin: 0 0 40px; max-width: 16ch; }
 .opps-row { padding: 0 0 48px; }
 .opps-row-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .eq-site .opps-row h2 { font: 500 22px/1.2 inherit; font-family: inherit; margin: 0; letter-spacing: -.01em; }
@@ -61,7 +60,6 @@
 @media (prefers-reduced-motion: reduce) { .opps-feature img, .opps-img img { transition: none; } }
 .eq-site .opps-bar { position: static !important; }
 .eq-site .opps-row h2 { font-family: inherit; font-size: 22px; font-weight: 500; line-height: 1.2; }
-.eq-site .opps-title { max-width: 24ch; }
 .eq-site .opps .opps-row h2 { font-family: ClubSans, system-ui, sans-serif !important; font-size: 22px !important; letter-spacing: -.01em; }
 /* Logo tiles: the organization's own mark on a quiet card. */
 .opps-tile { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 14px; background: #fff; border: 1px solid #0a365814; margin-bottom: 8px; padding: 18% 16%; transition: border-color .2s, box-shadow .3s; }
