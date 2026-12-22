@@ -7,7 +7,8 @@
 .roadmap-head > svg { position:absolute; left:0; bottom:0; width:100%; height:27svh; pointer-events:none; }
 .roadmap-head > svg path { fill:none; stroke:#d2a54b; stroke-width:7; stroke-linecap:round; stroke-dasharray:.1 17; }
 
-.eq-site .roadmap-story { margin-top:0; }
+/* One pixel over the header, so no seam shows where a screen rounds the height. */
+.eq-site .roadmap-story { margin-top:-1px; }
 .roadmap-story:not(.is-flow) .story-words > section { min-height:135svh; }
 .roadmap-story .story-stage canvas { mask-image:linear-gradient(90deg,transparent 33%,#000 45%); }
 /* The building fills the stage, so the timeline needs its own ground. */
@@ -19,7 +20,7 @@
 .eq-site .roadmap-reach dd { margin:0; max-width:30em; font-size:1.0625rem; line-height:1.45; }
 
 /* Motion off: the timeline sits on the header's navy. */
-.eq-site .roadmap-story.is-flow { margin-top:0; }
+.eq-site .roadmap-story.is-flow { margin-top:-1px; }
 .eq-site .edition .roadmap-story.is-flow .story-words img { border-radius:28px; }
 .roadmap-story.is-flow .story-stage { --ground:#0a3658; background:var(--ground); color:#fff; }
 
