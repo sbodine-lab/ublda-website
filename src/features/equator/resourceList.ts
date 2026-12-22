@@ -113,7 +113,7 @@ export const resources: Resource[] = [
   {
     "category": "Learning and technology",
     "name": "Academic Support and Access Partnerships (ASAP)",
-    "find": "coaching, tutor, tutoring, planning, time management, executive function, organized, study skills, procrastinate, neurodivergent, autism, autistic",
+    "find": "study group, study session, study buddy, study with, pomodoro, body doubling, accountability, pass, coaching, tutor, tutoring, planning, time management, executive function, organized, study skills, procrastinate, neurodivergent, autism, autistic",
     "summary": "Get coaching and workshops on planning, focus, study skills and stress if you are a disabled or neurodivergent student.",
     "url": "https://studentaccessibility.umich.edu/asap",
     "needs": [
@@ -123,7 +123,7 @@ export const resources: Resource[] = [
   {
     "category": "Learning and technology",
     "name": "U-M Library Accessibility Support",
-    "find": "library, books, sensory",
+    "find": "library, books, sensory, lap pad, sensory kit, carrel, study room",
     "summary": "Get library materials in accessible formats, have books pulled from shelves or borrow a sensory kit or weighted lap pad.",
     "url": "https://www.lib.umich.edu/about-us/about-library/accessibility/accessibility-support/",
     "needs": []
