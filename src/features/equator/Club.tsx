@@ -7,6 +7,7 @@ import {
   Play,
   X,
 } from "lucide-react";
+import { CareerBoard } from "./CareerBoard";
 import { SpeakerTiles } from "./SpeakerCollage";
 import { AnimatedMark } from "./BrandMotion";
 import { HeroScene } from "./HeroScene";
@@ -496,8 +497,7 @@ const work: { title: string; text: string; link: string; to: string; image?: str
     text: "More than 100 internships, scholarships and conferences, plus a guide to disability resources at U-M.",
     link: "Browse opportunities",
     to: "/opportunities",
-    image: "/events/students-notes.webp",
-    alt: "A student takes notes at the December panel while others listen",
+    art: <CareerBoard />,
   },
 ];
 function WhatWeDo() {
