@@ -266,7 +266,7 @@ function Conversations() {
                   <div className="portrait-frame">
                     <img
                       loading="lazy"
-                      src={"/guests/" + img + ".webp"}
+                      src={"/guests/" + img + "-900.webp"}
                       alt=""
                     />
                   </div>
@@ -305,7 +305,7 @@ function Conversations() {
 const yearImages = [
   ["/guests/parker-wide.webp", "Andrew Parker, co-founder and CEO of Nestidd"],
   ["/events/after-lewis-close.webp", "Students together after the April fireside chat with Lloyd Lewis"],
-  ["/consulting/arc-ambassadors.webp", "Dozens of Arc Thrift Stores ambassadors gathered outdoors for a group photo"],
+  ["/consulting/arc-ambassadors-1400.webp", "Dozens of Arc Thrift Stores ambassadors gathered outdoors for a group photo"],
   ["/events/panel-four.webp", "Rashi Wathore, Richard Bernstein, Zach Damon and Aparna Joshi at the December panel"],
   ["/events/board-2026.webp", "Six UBLDA board members in a Ross classroom"],
 ];
@@ -500,7 +500,7 @@ const work: { title: string; text: string; link: string; to: string; image?: str
     text: "Undergraduates advise disability-forward organizations and companies that want to be more accessible.",
     link: "See UBLDA Consulting",
     to: "/consulting",
-    image: "/consulting/ross-sky-1600.webp",
+    image: "/consulting/ross-sky-1000.webp",
     alt: "The courtyard at the Ross School of Business",
   },
   {

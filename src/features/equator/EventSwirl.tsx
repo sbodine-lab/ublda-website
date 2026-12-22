@@ -42,6 +42,8 @@ export function EventSwirl() {
     const sizes = new ResizeObserver(fit);
     const inView = new IntersectionObserver(([e]) => stage.current?.watch(e.isIntersecting));
     const lean = (e: globalThis.PointerEvent) => { if (e.pointerType === "mouse") stage.current?.lean(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); };
+    const lost = () => setFailed(true); // the pictures take over
+    surface.addEventListener("webglcontextlost", lost);
     void (async () => {
       try {
         const [{ createStage }, { models }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/events")]);
@@ -69,6 +71,7 @@ export function EventSwirl() {
     })();
     return () => {
       gone = true;
+      surface.removeEventListener("webglcontextlost", lost);
       cancelAnimationFrame(frame);
       sizes.disconnect(); inView.disconnect();
       removeEventListener("pointermove", lean);
