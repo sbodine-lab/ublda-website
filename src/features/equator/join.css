@@ -49,7 +49,4 @@
   .joinup-ways input:checked + span { outline: 3px solid Highlight; }
 }
 
-/* Email list, under the member form */
-.joinup-emails { margin: 48px 24px 0; }
 .eq-site .joinup .edition-title > div p a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; white-space: nowrap; }
-@media (max-width: 767px) { .joinup-emails { margin-inline: 16px; } }

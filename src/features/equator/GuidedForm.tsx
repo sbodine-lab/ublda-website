@@ -6,6 +6,7 @@ import { BLDA_URL } from "./content";
 import { FormProblem, FormTrap } from "./FormParts";
 import { useMotionPaused } from "./motionPreference";
 import { useSend } from "./useSend";
+import { Welcome } from "./Welcome";
 import "./siteForm.css";
 import "./guidedForm.css";
 
@@ -85,6 +86,30 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
   }
 
   const first = (values.name ?? "").trim().split(/\s+/)[0];
+  const links = (
+    <ul className="guided-links">
+      {spec.next.map(([label, to]) => (
+        <li key={to}>
+          <Link to={to}>
+            {label} <ArrowUpRight aria-hidden="true" />
+          </Link>
+        </li>
+      ))}
+      {graduate && (
+        <li>
+          <a href={BLDA_URL}>
+            Meet BLDA, the MBA club <ArrowUpRight aria-hidden="true" />
+          </a>
+        </li>
+      )}
+    </ul>
+  );
+  if (state === "done" && id === "membership")
+    return (
+      <Welcome name={first} note={spec.doneTitle}>
+        {links}
+      </Welcome>
+    );
   return (
     <div className="guided" data-done={state === "done"}>
       <div className="guided-stage" aria-hidden="true">
@@ -96,22 +121,7 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
             Thanks, {first}.
           </h2>
           <p>{spec.doneTitle}</p>
-          <ul>
-            {spec.next.map(([label, to]) => (
-              <li key={to}>
-                <Link to={to}>
-                  {label} <ArrowUpRight aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-            {graduate && (
-              <li>
-                <a href={BLDA_URL}>
-                  Meet BLDA, the MBA club <ArrowUpRight aria-hidden="true" />
-                </a>
-              </li>
-            )}
-          </ul>
+          {links}
         </div>
       ) : (
         <form className="guided-body" ref={root} onSubmit={submit} noValidate aria-label={id === "consulting" ? "Consulting interest form" : "Join UBLDA"}>

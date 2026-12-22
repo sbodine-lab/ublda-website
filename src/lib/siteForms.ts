@@ -81,7 +81,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
     steps: [
       { title: 'What year are you?', fields: ['year'] },
       { title: 'Which school are you in?', fields: ['school'] },
-      { title: 'Who’s joining?', fields: ['name', 'uniqname'] },
+      { title: 'What’s your name?', fields: ['name', 'uniqname'] },
     ],
     submit: 'Join UBLDA',
     doneTitle: 'You’re on the member list.',
@@ -105,7 +105,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       { title: 'What year are you?', note: 'The consulting program is for undergraduates.', fields: ['year'] },
       { title: 'What are you studying?', note: 'We take all majors.', fields: ['major'] },
       ...consultingQuestions.map((f) => ({ title: f.label, fields: [f.name] })),
-      { title: 'Who’s interested?', fields: ['name', 'uniqname'] },
+      { title: 'What’s your name?', fields: ['name', 'uniqname'] },
     ],
     submit: CONSULTING_APPLICATIONS_OPEN ? 'Send application' : 'Send my interest',
     doneTitle: CONSULTING_APPLICATIONS_OPEN ? 'Application received.' : 'You’re on the consulting interest list.',
