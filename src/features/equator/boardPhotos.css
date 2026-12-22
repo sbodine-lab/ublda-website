@@ -1,6 +1,7 @@
 /* Candid board photos stay in color. Without motion they sit in a plain grid.
    With it, scrollScenes.ts adds .playing: the stage pins and the photos come
-   out from behind the title. --x and --y are each photo's resting center. */
+   out from behind the title. The photos are shuffled into numbered slots on
+   every visit. --x and --y are the slot's resting center. */
 .board-photos { margin: clamp(80px, 10vw, 160px) calc(var(--edge) * -1); }
 .board-title { display: grid; justify-items: center; gap: 22px; text-align: center; }
 .eq-site .board-photos .board-title h2 { margin: 0; font: 400 clamp(2.75rem, 6.2vw, 6.5rem)/.98 var(--serif); letter-spacing: -.03em; color: #0a3658; }
@@ -9,8 +10,8 @@
 .eq-site .board-photos .board-title a:hover { text-decoration-thickness: 2px; }
 .board-shots { list-style: none; margin: clamp(32px, 4vw, 64px) 0 0; padding: 0 var(--edge); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(10px, 1.2vw, 20px); }
 .board-shots li { aspect-ratio: 3 / 2; }
-.shot-fair, .shot-smiles { grid-area: span 2 / span 2; }
-@media (min-width: 768px) { .board-photos:not(.playing) .shot-smiles { grid-area: 3 / 3 / span 2 / span 2; } }
+.slot-0, .slot-3 { grid-area: span 2 / span 2; }
+@media (min-width: 768px) { .board-photos:not(.playing) .slot-3 { grid-area: 3 / 3 / span 2 / span 2; } }
 .eq-site .board-shots button { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 16px; background: #b0d9cf; overflow: hidden; cursor: zoom-in; transition: rotate .5s cubic-bezier(.2,.7,.2,1), scale .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
 .board-shots img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .shot-selfie img { object-position: 50% 30%; }
@@ -25,16 +26,16 @@
 .playing .board-shots li { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * var(--u)); margin: calc(var(--w) * var(--u) / -3) 0 0 calc(var(--w) * var(--u) / -2); opacity: 0; will-change: transform; }
 .playing .board-shots li:is(:hover, :focus-within) { z-index: 1; }
 .eq-site .playing .board-shots button { rotate: var(--tilt); box-shadow: 0 14px 34px #0a365826; }
-.shot-kitchen { --x: 14%; --y: 24%; --w: 21; --tilt: -4deg; }
-.shot-fair { --x: 38%; --y: 23.5%; --w: 26; --tilt: 1.5deg; }
-.shot-smiles { --x: 63.5%; --y: 22.5%; --w: 23; --tilt: -2deg; }
-.shot-wolverine { --x: 87%; --y: 24%; --w: 20; --tilt: 4deg; }
-.shot-floor { --x: 11%; --y: 54%; --w: 18; --tilt: 3deg; }
-.shot-laugh { --x: 89.5%; --y: 54%; --w: 17; --tilt: -3deg; }
-.shot-selfie { --x: 16%; --y: 83%; --w: 20; --tilt: -3deg; }
-.shot-banner { --x: 38.5%; --y: 83%; --w: 22; --tilt: 2.5deg; }
-.shot-hosts { --x: 62%; --y: 83%; --w: 22; --tilt: -1.5deg; }
-.shot-duo { --x: 85.5%; --y: 82%; --w: 21; --tilt: 3deg; }
+.slot-0 { --x: 38%; --y: 23.5%; --w: 26; --tilt: 1.5deg; }
+.slot-1 { --x: 16%; --y: 83%; --w: 20; --tilt: -3deg; }
+.slot-2 { --x: 11%; --y: 54%; --w: 18; --tilt: 3deg; }
+.slot-3 { --x: 63.5%; --y: 22.5%; --w: 23; --tilt: -2deg; }
+.slot-4 { --x: 14%; --y: 24%; --w: 21; --tilt: -4deg; }
+.slot-5 { --x: 87%; --y: 24%; --w: 20; --tilt: 4deg; }
+.slot-6 { --x: 38.5%; --y: 83%; --w: 22; --tilt: 2.5deg; }
+.slot-7 { --x: 85.5%; --y: 82%; --w: 21; --tilt: 3deg; }
+.slot-8 { --x: 89.5%; --y: 54%; --w: 17; --tilt: -3deg; }
+.slot-9 { --x: 62%; --y: 83%; --w: 22; --tilt: -1.5deg; }
 @media (hover: hover) {
   .eq-site .board-shots button:hover { scale: 1.05; }
   .eq-site .playing .board-shots button:hover { rotate: 0deg; box-shadow: 0 24px 60px #0a365840; }
@@ -59,16 +60,16 @@
   .playing .board-title { padding: 0 0 3svh; gap: 6px; }
   .eq-site .board-photos.playing .board-title h2 { font-size: calc(10.4 * var(--u)); }
   .playing .board-stage { --u: min(1vw, .48svh); }
-  .shot-kitchen { --x: 25%; --y: 17%; --w: 45; }
-  .shot-smiles { --x: 74%; --y: 16%; --w: 47; }
-  .shot-fair { --x: 28%; --y: 31%; --w: 50; }
-  .shot-wolverine { --x: 77%; --y: 30.5%; --w: 42; }
-  .shot-selfie { --x: 24%; --y: 65%; --w: 43; }
-  .shot-duo { --x: 73%; --y: 65.5%; --w: 46; }
-  .shot-banner { --x: 26%; --y: 79%; --w: 46; }
-  .shot-hosts { --x: 75%; --y: 79.5%; --w: 44; }
-  .shot-floor { --x: 25%; --y: 92%; --w: 44; }
-  .shot-laugh { --x: 73%; --y: 92.5%; --w: 43; }
+  .slot-0 { --x: 28%; --y: 31%; --w: 50; }
+  .slot-1 { --x: 24%; --y: 65%; --w: 43; }
+  .slot-2 { --x: 25%; --y: 92%; --w: 44; }
+  .slot-3 { --x: 74%; --y: 16%; --w: 47; }
+  .slot-4 { --x: 25%; --y: 17%; --w: 45; }
+  .slot-5 { --x: 77%; --y: 30.5%; --w: 42; }
+  .slot-6 { --x: 26%; --y: 79%; --w: 46; }
+  .slot-7 { --x: 73%; --y: 65.5%; --w: 46; }
+  .slot-8 { --x: 73%; --y: 92.5%; --w: 43; }
+  .slot-9 { --x: 75%; --y: 79.5%; --w: 44; }
 }
 @media (min-width: 768px) and (max-aspect-ratio: 4 / 5) {
   .playing .board-shots li { left: calc(50% + (var(--x) - 50%) * .8); }
