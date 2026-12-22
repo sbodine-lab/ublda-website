@@ -1,1 +1,92 @@
-{}
+{
+  "aapd-fall-internship-program": [
+    {
+      "url": "https://www.aapd.com/fall-internship-program/",
+      "quote": "Deadline to apply: Thursday, February 4, 2027 at 5:00 PM ET",
+      "shows": [
+        "deadline"
+      ]
+    },
+    {
+      "url": "https://www.aapd.com/fall-internship-program/",
+      "quote": "Identify as a person with a disability",
+      "shows": [
+        "who"
+      ]
+    }
+  ],
+  "afb-scholars-program": [
+    {
+      "url": "https://afb.org/scholarships",
+      "quote": "Application Deadline: Tuesday, January 19, 2027",
+      "shows": [
+        "deadline"
+      ]
+    }
+  ],
+  "hydrocephalus-association-scholarship": [
+    {
+      "url": "https://www.hydroassoc.org/Scholarship/",
+      "quote": "must be submitted by 11:59 pm US Eastern Time, January 15, 2027",
+      "shows": [
+        "deadline"
+      ]
+    },
+    {
+      "url": "https://www.hydroassoc.org/Scholarship/",
+      "quote": "The award amount is $1,000 US Dollars",
+      "shows": [
+        "pay"
+      ]
+    }
+  ],
+  "remarkable-launcher-2027": [
+    {
+      "url": "https://remarkable.org/launcher",
+      "quote": "Applications close at 11.59pm AEDT on 31 January 2027",
+      "shows": [
+        "deadline"
+      ]
+    }
+  ],
+  "teach-access-student-academy-2027": [
+    {
+      "url": "https://teachaccess.org/student-programs/",
+      "quote": "This year's Academy will be on February 5, 2027",
+      "shows": [
+        "starts",
+        "ends"
+      ]
+    },
+    {
+      "url": "https://teachaccess.org/student-programs/",
+      "quote": "Registration closes on Sunday, January 31, 2027",
+      "shows": [
+        "deadline"
+      ]
+    },
+    {
+      "url": "https://teachaccess.org/student-programs/",
+      "quote": "designed for all learners interested in technology, design, and beyond",
+      "shows": [
+        "who"
+      ]
+    }
+  ],
+  "the-neurodiversity-scholarship": [
+    {
+      "url": "https://thendalliance.org/scholarships/",
+      "quote": "Applications Open Until January 15, 2027",
+      "shows": [
+        "deadline"
+      ]
+    },
+    {
+      "url": "https://thendalliance.org/scholarships/",
+      "quote": "learning differences such as Dyslexia, ADHD, Processing Disorders, Autism",
+      "shows": [
+        "who"
+      ]
+    }
+  ]
+}
