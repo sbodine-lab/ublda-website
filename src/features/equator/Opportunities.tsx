@@ -309,7 +309,11 @@ export function Opportunities() {
           <AtMichigan show={show} all={() => go("um=1", () => setMichigan(true))} />
           <Sums
             show={show}
-            all={(w) => go(`in=${encodeURIComponent("Scholarships and grants")}&who=${w}`, () => { setType("Scholarships and grants"); setWho(w); })}
+            all={(w) =>
+              w === "everyone"
+                ? go("paid=1&who=everyone", () => { setPaidOnly(true); setWho(w); })
+                : go(`in=${encodeURIComponent("Scholarships and grants")}&who=${w}`, () => { setType("Scholarships and grants"); setWho(w); })
+            }
           />
           <Agenda show={show} all={() => go("in=Events", () => setType("Events"))} />
           <Employers show={show} all={() => go("who=disability", () => setWho("disability"))} />
@@ -317,9 +321,8 @@ export function Opportunities() {
         </>
       ) : (
         <div ref={results}>
-          {!field && found.length > 0 && <Shelf title={type || "Results"} wrap>{found.map(card)}</Shelf>}
-          {field && focused.length > 0 && <Shelf title="Disability and accessibility" wrap named>{focused.map(card)}</Shelf>}
-          {field && general.length > 0 && <Shelf title={`More in ${field.toLowerCase().replace(/\bhr\b/, "HR")}`} wrap named>{general.map(card)}</Shelf>}
+          {focused.length > 0 && <Shelf title="Disability and accessibility" wrap named>{focused.map(card)}</Shelf>}
+          {general.length > 0 && <Shelf title={field ? `More in ${field.toLowerCase().replace(/\bhr\b/, "HR")}` : "General business"} wrap named>{general.map(card)}</Shelf>}
           {anyField.length > 0 && <Shelf key={`${field}${type}`} title="Open to any field">{anyField.map(card)}</Shelf>}
         </div>
       )}
