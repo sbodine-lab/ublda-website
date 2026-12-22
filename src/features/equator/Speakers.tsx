@@ -1,50 +1,20 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { MorphLink } from "./MorphLink";
+import { SpeakerCollage } from "./SpeakerCollage";
 import { speakers, type Profile } from "./speakerProfiles";
 import "./speakers.css";
 
 const photo = (id: string) => `/guests/${id}.webp`;
 const page = (id: string) => `/speakers/${id}`;
 
-/* The opening. One photograph of the December panel sits in an oval window.
-   Scrolling opens the window, the photograph breaks into seven strips and each
-   strip turns over to a speaker. The strips are the links to their pages.
-   scrollScenes.ts drives it; without motion the strips simply stand in a row. */
-function SpeakerStrips() {
-  return (
-    <section className="strips" aria-labelledby="strips-title">
-      <div className="strips-stage">
-        <h1 id="strips-title"><span>Guest</span><span>speakers</span></h1>
-        <ul className="strips-row" style={{ "--count": speakers.length } as React.CSSProperties}>
-          {speakers.map((s, i) => (
-            <li key={s.id} style={{ "--i": i } as React.CSSProperties}>
-              <MorphLink to={page(s.id)}>
-                <span className="strip-turn">
-                  <span className="strip-front" aria-hidden="true" />
-                  <span className="strip-back"><img src={photo(s.id)} alt="" width="900" height="1125" decoding="async" /></span>
-                </span>
-                <span className="strip-label">
-                  <strong>{s.name}</strong>
-                  <small>{s.role}</small>
-                </span>
-              </MorphLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* Only the panel has a photo here. The other two are on their recaps. */
-const nights: { title: string; date: string; text: string; to: string; photo?: { src: string; width: number; height: number; alt: string } }[] = [
+/* The collage above carries the faces. Photos of each evening are on its recap. */
+const nights = [
   {
     title: "Disability, Business & Opportunity",
     date: "December 3, 2026",
     text: "Scott Page opened the evening. Richard Bernstein, Aparna Joshi, Zach Damon and Rashi Wathore then took students’ questions about hiring, disclosure and expectations at work.",
     to: "/events/december-panel",
-    photo: { src: "/events/panel-wide.webp", width: 2880, height: 1200, alt: "Panelists talk at the front of a Ross classroom as students listen" },
   },
   {
     title: "Lloyd Lewis, Arc Thrift Stores",
@@ -67,12 +37,11 @@ export function Speakers() {
   if (old) return <Navigate to={page(old.id)} replace />;
   return (
     <>
-      <SpeakerStrips />
+      <SpeakerCollage />
       <section className="nights" id="panel" aria-label="Talks in 2026">
         {nights.map((n) => (
           <article key={n.to}>
             <Link to={n.to}>
-              {n.photo && <span className="night-photo"><img {...n.photo} loading="lazy" decoding="async" /></span>}
               <time>{n.date}</time>
               <h2>{n.title}</h2>
               <p>{n.text}</p>
@@ -93,11 +62,11 @@ export function Speakers() {
 
 /* A photo from the evening each person spoke, when there is a good one. */
 const evening: Record<string, { image?: string; width?: number; height?: number; alt?: string; to: string }> = {
-  page: { image: "/events/page-panel.webp", width: 1862, height: 1135, alt: "Scott Page holds a microphone beside Aparna Joshi and Zach Damon at the December panel", to: "/events/december-panel" },
+  page: { to: "/events/december-panel" },
   bernstein: { image: "/events/bernstein-group.webp", width: 2000, height: 1263, alt: "Richard Bernstein stands with Scott Page, Zach Damon and students after the December panel", to: "/events/december-panel" },
-  joshi: { image: "/events/joshi-panel.webp", width: 1413, height: 785, alt: "Aparna Joshi answers a student at the December panel", to: "/events/december-panel" },
+  joshi: { to: "/events/december-panel" },
   damon: { image: "/events/damon.webp", width: 1450, height: 1000, alt: "Zach Damon smiles between Richard Bernstein and Aparna Joshi", to: "/events/december-panel" },
-  wathore: { image: "/events/wathore.webp", width: 1450, height: 822, alt: "Rashi Wathore speaks on the panel beside Richard Bernstein", to: "/events/december-panel" },
+  wathore: { to: "/events/december-panel" },
   lewis: { to: "/events/arc-thrift" },
   parker: { to: "/events/nestidd" },
 };
