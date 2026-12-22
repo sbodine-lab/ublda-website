@@ -1,61 +1,80 @@
-// Health check for the opportunities page.
-//   npm run opportunities:check            report only
-//   npm run opportunities:check -- --json  machine-readable report
-// It reads src/features/equator/opportunities.json and reports:
-//   links that no longer answer, deadlines that have passed or are near,
-//   entries whose dates were never confirmed, and entries not re-read in 60 days.
-// Some sites refuse scripts (403). Those are listed as "open by hand", not as dead.
+// Health report for the opportunities page.
+//   npm run opportunities:check                    report only
+//   npm run opportunities:check -- --json          machine-readable report
+//   npm run opportunities:check -- --markdown      the report GitHub posts each week
+//   add --browser to open pages that refuse scripts in a real browser
+// It reads src/features/equator/opportunities.json and proof.json and reports:
+//   links that no longer answer, quotes that have changed on the program's page,
+//   deadlines that have passed or are near, unconfirmed dates, entries not
+//   re-read in 30 days and how many listings each career and type has.
 import { readFile } from "node:fs/promises";
+import { plain } from "./facts.mjs";
+import { reader } from "./read.mjs";
+import { allOpportunities as list, fields, opportunities, types } from "../../src/features/equator/opportunityList.ts";
 
-const file = new URL("../../src/features/equator/opportunities.json", import.meta.url);
-const list = JSON.parse(await readFile(file, "utf8"));
+const has = (flag) => process.argv.includes(flag);
+const proof = JSON.parse(await readFile(new URL("./proof.json", import.meta.url), "utf8"));
 const today = new Date();
 const days = (iso) => Math.ceil((new Date(iso + "T23:59:59") - today) / 86_400_000);
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131 Safari/537.36";
+const { read, close } = reader({ browser: has("--browser") });
 
-async function status(url) {
-  try {
-    const res = await fetch(url, { redirect: "follow", headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000) });
-    return res.status;
-  } catch (error) {
-    return error.name === "TimeoutError" ? "timeout" : "unreachable";
-  }
-}
-
-const report = { dead: [], byHand: [], passed: [], soon: [], unconfirmed: [], stale: [] };
+const report = { dead: [], changed: [], passed: [], soon: [], opening: [], unconfirmed: [], stale: [], byHand: [], thin: [] };
 const queue = [...list];
 await Promise.all(
   Array.from({ length: 4 }, async () => {
     for (let o; (o = queue.shift()); ) {
-      for (const url of new Set([o.url, o.applyUrl].filter(Boolean))) {
-        let code = await status(url);
-        // Busy sites drop parallel requests, so try once more before judging.
-        if (typeof code === "string") code = (await new Promise((r) => setTimeout(r, 1500)), await status(url));
-        if (code === 404 || code === 410) report.dead.push(`${o.name}: ${code} ${url}`);
-        else if (code !== 200) report.byHand.push(`${o.name}: ${code} ${url}`);
+      const quotes = Array.isArray(proof[o.id]) ? proof[o.id] : [];
+      for (const url of new Set([o.url, o.applyUrl, ...quotes.map((p) => p.url)].filter(Boolean))) {
+        const said = quotes.filter((p) => p.url === url).map((p) => p.quote);
+        const { status, text } = await read(url, said);
+        if (status === 404 || status === 410) report.dead.push(`${o.id}: ${status} ${url}`);
+        else if (status !== 200) report.byHand.push(`${o.id}: ${status} ${url}`);
+        else for (const q of said) if (!text.includes(plain(q))) report.changed.push(`${o.id}: no longer says "${q}" on ${url}`);
       }
     }
   }),
 );
-for (const o of list) {
-  if (o.deadline) {
-    const left = days(o.deadline);
-    if (left < 0) report.passed.push(`${o.name}: ${o.deadline} (${o.when})`);
-    else if (left <= 30) report.soon.push(`${o.name}: ${o.deadline}, ${left} days`);
-  }
-  if (o.verify) report.unconfirmed.push(`${o.name}: ${o.when}`);
-  if (-days(o.checked) > 60) report.stale.push(`${o.name}: last read ${o.checked}`);
-}
+await close();
 
-if (process.argv.includes("--json")) console.log(JSON.stringify(report, null, 2));
-else {
-  const section = (title, rows) => rows.length && console.log(`\n${title} (${rows.length})\n` + rows.map((r) => "  " + r).join("\n"));
-  console.log(`${list.length} opportunities checked on ${today.toISOString().slice(0, 10)}`);
-  section("Dead links, fix or remove", report.dead);
-  section("Deadline passed, find the next cycle", report.passed);
-  section("Due within 30 days", report.soon);
-  section("Dates not confirmed yet", report.unconfirmed);
-  section("Not re-read in 60 days", report.stale);
-  section("Refused the script, open by hand", report.byHand);
+const shown = new Set(opportunities.map((o) => o.id));
+for (const o of list) {
+  const by = o.deadline ?? o.ends ?? o.starts;
+  if (by) {
+    const left = days(by);
+    if (left < 0) report.passed.push(`${o.id}: ${by}${shown.has(o.id) ? "" : ", already off the page"}`);
+    else if (o.deadline && left <= 30) report.soon.push(`${o.id}: ${o.deadline}, ${left} days`);
+  }
+  if (o.opens && days(o.opens) <= 14) report.opening.push(`${o.id}: opens ${o.opens}`);
+  if (o.verify) report.unconfirmed.push(`${o.id}: ${o.when}`);
+  if (-days(o.checked) > 30) report.stale.push(`${o.id}: last read ${o.checked}`);
 }
-process.exitCode = report.dead.length ? 1 : 0;
+// The page is about disability in business, so general programs do not count here.
+const themed = opportunities.filter((o) => !o.general);
+for (const f of fields) report.thin.push([themed.filter((o) => o.fields.includes(f)).length, f]);
+for (const t of types) report.thin.push([themed.filter((o) => o.type === t).length, t]);
+report.thin = report.thin.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([n, name]) => `${name}: ${n}`);
+for (const key of ["passed", "soon", "stale"]) report[key].sort((a, b) => a.match(/\d{4}-\d\d-\d\d/)[0].localeCompare(b.match(/\d{4}-\d\d-\d\d/)[0]));
+
+const sections = [
+  ["Dead links, fix or remove", report.dead],
+  ["The program's page changed, read it again", report.changed],
+  ["Past its date, find the next cycle or remove", report.passed],
+  ["Due within 30 days", report.soon],
+  ["Opening now or soon", report.opening],
+  ["Dates not confirmed yet", report.unconfirmed],
+  ["Not re-read in 30 days", report.stale],
+  ["Fewest disability and accessibility listings", report.thin],
+  ["Could not be read by a script, open by hand", report.byHand],
+];
+const newest = list.map((o) => o.checked).sort().at(-1);
+const head = `${opportunities.length} opportunities on the page, checked ${today.toISOString().slice(0, 10)}. Last update to a listing: ${newest}.`;
+if (has("--json")) console.log(JSON.stringify(report, null, 2));
+else if (has("--markdown")) {
+  if (-days(newest) > 21) console.log("**The weekly update has not run for three weeks. See .claude/skills/update-opportunities/SKILL.md to run it by hand.**\n");
+  console.log(head);
+  for (const [title, rows] of sections) if (rows.length) console.log(`\n<details${rows.length <= 12 ? " open" : ""}><summary>${title} (${rows.length})</summary>\n\n${rows.map((r) => `- ${r.replaceAll("@", "(at)")}`).join("\n")}\n</details>`);
+} else {
+  console.log(head);
+  for (const [title, rows] of sections) if (rows.length) console.log(`\n${title} (${rows.length})\n${rows.map((r) => "  " + r).join("\n")}`);
+}
+if (!has("--markdown")) process.exitCode = report.dead.length ? 1 : 0;
