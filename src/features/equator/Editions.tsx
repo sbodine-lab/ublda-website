@@ -167,8 +167,8 @@ export function Roster({ program = false }: { program?: boolean }) {
 }
 
 const gallery = [
-  ["/events/parker-welcome.webp", "A student opens the fireside chat with Andrew Parker in a Ross classroom"],
-  ["/events/panel-students.webp", "Professor Scott Page speaks to students at the December panel"],
+  ["/events/parker-audience.webp", "Students watch Andrew Parker on a classroom screen at the March fireside chat"],
+  ["/events/before-panel.webp", "Two students talk before the December panel"],
   ["/guests/lloyd_wide.webp", "UBLDA members after a fireside chat"],
 ];
 export function Membership() {

@@ -4,7 +4,7 @@ import { RESEARCH } from "./research";
 import "./business-case.css";
 
 const CARDS = [
-  { id: "disability-is-not-a-niche", theme: "reach", image: "/guests/panel_room.webp" },
+  { id: "disability-is-not-a-niche", theme: "reach", image: "/events/panel-room.webp" },
   { id: "disability-in-the-workforce", theme: "workforce" },
   { id: "the-business-case", theme: "performance" },
   { id: "accommodations-and-retention", theme: "talent", image: "/consulting/arc-store-1400.webp" },
