@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useMotionPaused } from "../motionPreference";
 import type { Beat } from "./copy";
@@ -170,15 +170,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   /* Keeps the words centred while they are pinned, however tall they get. */
   const measure = useCallback((el: HTMLDivElement | null) => {
     if (!el) return;
-    const watch = new ResizeObserver(() => {
-      const top = el.getBoundingClientRect().top;
-      el.style.setProperty("--tall", el.offsetHeight + "px");
-      // Opening Read more makes the words taller. Scroll back to where they
-      // were pinned, so what was pressed stays under the finger.
-      const passed = top - el.parentElement!.getBoundingClientRect().top;
-      if (el.querySelector("details[open]") && passed > 0 && el.getBoundingClientRect().top < top - 1)
-        scrollBy({ top: -passed, behavior: "instant" });
-    });
+    const watch = new ResizeObserver(() => el.style.setProperty("--tall", el.offsetHeight + "px"));
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
@@ -215,18 +207,13 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
               {beat.when && <p className="story-when">{beat.when}</p>}
               <h2 id={anchor(beat) + "-h"}>{beat.title}</h2>
               <p className="story-line">{beat.line}</p>
+              {beat.more?.map((p) => <p className="story-more" key={p}>{p}</p>)}
               {beat.choices && <Choices beat={beat} pick={pickOf(beat)} onPick={(n) => choose(beat, n)} touched={!!touched[beat.key]} />}
               {extras[beat.key]?.((n) => choose(beat, n))}
               {beat.link && (beat.link.url.startsWith("/")
                 ? <Link className="story-link" to={beat.link.url}>{beat.link.label} <ArrowUpRight aria-hidden="true" /></Link>
                 : <a className="story-link" href={beat.link.url}>{beat.link.label} <ArrowUpRight aria-hidden="true" /></a>)}
-              {beat.more && (
-                <details className="story-more">
-                  <summary>Read more<span className="eq-sr-only"> about {beat.title}</span> <Plus aria-hidden="true" /></summary>
-                  {beat.more.map((p) => <p key={p}>{p}</p>)}
-                  {beat.note && <p>{beat.note}</p>}
-                </details>
-              )}
+              {beat.note && <p className="story-note">{beat.note}</p>}
               <p className="eq-sr-only">Picture: {beat.picture}</p>
             </div>
             {flow && (

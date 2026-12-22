@@ -2,7 +2,7 @@
 
 Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands on the page's own color for each part and the camera moves as the reader scrolls.
 
-- Words: `src/features/equator/stories/copy.ts`. `line` is what everyone reads, in 30 words or fewer. `more` waits behind "Read more".
+- Words: `src/features/equator/stories/copy.ts`. `line` opens each part in larger type, in 30 words or fewer. `more` is the rest and everyone sees it.
 - Models: `stories/models/<id>.ts`. A key in `models` matches a `key` in the words. `backdrop` is the view behind the portrait.
 - Pieces for models: `models/kit.ts`. Drawing: `models/engine.ts`. Page behavior: `Story.tsx`, which works for any story.
 
@@ -20,6 +20,14 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 - Models are hidden from screen readers. `picture` describes each one.
 - Text on every ground color keeps at least 7:1 contrast.
 - Don't play Resilience Revealed on our site. Link to the Ann Arbor District Library.
+
+## Shelf of work
+
+`WorkShelf.tsx` stands a speaker's books, films, papers and podcasts on a shelf in 3D below the story. Give a piece in `speakerProfiles.ts` a `show` to put it there. Without one it goes in the plain list.
+
+- Covers and stills are in `public/work` and come from the publisher or maker. Keep Ross and U-M logos out of the crop.
+- `form: "paper"` needs no picture. It sets the title, source and author itself.
+- The stills from Resilience Revealed are CC BY-NC-SA, so keep the credit in Sources.
 
 ## Event recaps
 

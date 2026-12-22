@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, ball, box, boxShape, clamp, cord, cut, ease, group, many, mix, noise, person, pine, range, rod, sheet, slab, solid, turn, type Backdrop, type Model, type Models, type V3 } from "./kit";
+import { C, ball, box, boxShape, clamp, cord, cut, ease, group, many, mix, noise, person, pine, range, rod, sheet, slab, solid, turn, type Backdrop, type Model, type Models, type V3, sign } from "./kit";
 
 /* A logging camp. Trees come down one at a time and the tally goes up. */
 function camp(): Model {
@@ -106,5 +106,23 @@ function students(): Model {
     update({ p }) { straight.grow(ease(p, 0.12, 0.42)); curve.grow(ease(p, 0.34, 0.66)); stair.grow(ease(p, 0.56, 0.9)); },
   };
 }
-export const models: Models = { camp, team, printer, class: students };
+/* Three towers of film cans against the 10 percent line. Heights are to scale. */
+function netflix(): Model {
+  const scale = 0.5, disc = (h: number, color: string, y: number) => rod(1.15, 1.15, h * 0.93, color, [0, y, 0], 48);
+  const stack = (total: number, n: number, colors: string[]) => { const h = (total * scale) / n; return group([0, 0, 0], ...range(n).map((i) => disc(h, colors[i % colors.length], i * h))); };
+  const towers = [stack(6.58, 1, [C.paper]), stack(8.43, 50, [C.teal, C.mint]), stack(10.06, 51, [C.gold, C.teal, C.paper])];
+  const reel = (color: string) => { const r = cut((s) => { s.absarc(0, 0, 1, 0, Math.PI * 2); range(5).forEach((i) => { const a = (i / 5) * Math.PI * 2, h = new THREE.Path(); h.absarc(Math.cos(a) * 0.56, Math.sin(a) * 0.56, 0.24, 0, Math.PI * 2, true); s.holes.push(h); }); }, 0.12, color); return r; };
+  const flag = sign("10%", 0.95, C.navy, C.honey); flag.position.set(-5.3, 5.5, -1.7);
+  return {
+    root: group([0, 0, 0], slab(12.6, 6.4, C.navy, [0, 0, 0], 0.2),
+      ...[-5.3, 5.3].map((x) => rod(0.08, 0.1, 5.2, C.paper, [x, 0.2, -1.7])), turn(rod(0.07, 0.07, 10.7, C.gold, [5.35, 5.2, -1.7]), 0, 0, Math.PI / 2), flag,
+      ...towers.map((t, i) => group([-3.2 + i * 3.2, 0.2, -0.6], t)),
+      group([-3.2, 0.2, 1.7], person(C.paper, C.sand, 1.05)), group([-0.35, 0.2, 1.7], person(C.teal, C.sand, 1.05)), group([0.4, 0.2, 2.1], person(C.mint, C.sand, 1.05)),
+      ...[C.gold, C.teal, C.paper].map((c, i) => group([2.45 + i * 0.75, 0.2, 1.7 + (i % 2) * 0.35], person(c, C.sand, 1.05))),
+      group([-5.2, 1.2, 1.9], turn(reel(C.gold), 0.5, -0.12)), group([5.4, 1.2, 1.2], turn(reel(C.teal), -0.5, -0.12))),
+    views: [{ eye: [-9, 7, 22], at: [0, 2.7, 0] }, { eye: [5, 5.6, 22], at: [0.1, 2.8, 0] }],
+    update({ step }) { towers.forEach((t, i) => { const s = i ? ease(clamp(step - i + 1)) : 1; t.scale.y = Math.max(s, 0.0001); t.visible = s > 0.01; }); },
+  };
+}
+export const models: Models = { camp, team, printer, netflix, class: students };
 export const backdrop: Backdrop = { key: "team", p: 1, pick: 0, view: { eye: [0, 16, 20], at: [0, -1.5, 1.5] } };
