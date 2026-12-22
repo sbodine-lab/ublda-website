@@ -165,10 +165,10 @@
 .eq-site .program-nav + * .edition-title::before,
 .eq-site .program-nav + * .edition-title::after { top: -200px; }
 
-/* Hero picture: an office building at dusk, drawn live over a still of itself
-   (HeroFacade.tsx). Its clear part is the right half on wide screens and the
-   top on upright ones. The glass over the words also dims it, so white text
-   stays easy to read. */
+/* Hero picture: a building drawn live over a still of itself (HeroScene.tsx).
+   Its clear part is the right half on wide screens and the top on upright
+   ones. The glass over the words also dims it, so white text stays easy to
+   read. */
 .club-film canvas {
   position: absolute;
   inset: 0;
@@ -179,7 +179,7 @@
   transition: opacity .8s;
 }
 .club-film canvas[data-live] { opacity: 1; }
-.club-film img { object-position: 72% 50%; }
+.club-film img { object-position: var(--focus) 50%; }
 .eq-site .club-film .film-glass {
   background: linear-gradient(120deg, #0a2f4fb8, #0a2f4fa8);
   -webkit-backdrop-filter: blur(40px) saturate(1.7) brightness(.8);
@@ -219,7 +219,7 @@
   .eq-site .club-hero h1 { font-size: clamp(2.75rem, 5.4vw, 4rem); }
   .eq-site .club-hero .hero-what { max-width: 27em; margin-inline: auto; }
   .eq-site .club-hero .film-actions { justify-content: center; max-width: none; }
-  .eq-site .club-film .film-glass { --clear: 50%; }
+  .eq-site .club-film .film-glass { --clear: 56%; }
 }
 @media (min-width: 768px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 11/10) and (min-height: 600px) {
   .eq-site .club-hero { padding-bottom: 28px; }
