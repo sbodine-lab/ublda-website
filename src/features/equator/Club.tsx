@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   ArrowLeft,
@@ -7,6 +7,7 @@ import {
   Play,
   X,
 } from "lucide-react";
+import { CareerTiles } from "./CareerTiles";
 import { SpeakerTiles } from "./SpeakerCollage";
 import { AnimatedMark } from "./BrandMotion";
 import { HeroFacade } from "./HeroFacade";
@@ -473,10 +474,11 @@ function FilmPlayer({
     </dialog>
   );
 }
-const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string }[] = [
+const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string; art?: ReactNode }[] = [
   {
     title: "Speakers",
     text: "We invite people whose work touches disability and business to talk with students. Our seven speakers in 2026 included a Michigan Supreme Court justice, a retail CEO, a company co-founder and two professors.",
+    art: <SpeakerTiles />,
     link: "Meet the speakers",
     to: "/speakers",
   },
@@ -493,8 +495,7 @@ const work: { title: string; text: string; link: string; to: string; image?: str
     text: "More than 100 internships, scholarships and conferences, plus a guide to disability resources at U-M.",
     link: "Browse opportunities",
     to: "/opportunities",
-    image: "/events/students-listening.webp",
-    alt: "Students listen from two rows of a Ross classroom",
+    art: <CareerTiles />,
   },
 ];
 function WhatWeDo() {
@@ -505,15 +506,13 @@ function WhatWeDo() {
         <Link to="/about">About the club</Link>
       </div>
       <ul>
-        {work.map(({ title, text, link, to, image, alt }) => (
+        {work.map(({ title, text, link, to, image, alt, art }) => (
           <li key={title}>
             <Link to={to}>
-              {image ? (
+              {art ?? (
                 <span className="work-photo">
                   <img src={image} alt={alt} loading="lazy" />
                 </span>
-              ) : (
-                <SpeakerTiles />
               )}
               <h3>{title}</h3>
               <p>{text}</p>

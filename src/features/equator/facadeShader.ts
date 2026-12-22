@@ -7,6 +7,7 @@ export const VERTEX = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uPointer;
 uniform float uTime;
+uniform bool uUpright;
 flat out vec3 eye, ahead, right, up;
 flat out vec3 frame;                       // where the picture is centred, and its size
 flat out vec2 touch;                       // where the pointer falls on the building
@@ -19,9 +20,8 @@ void main() {
   right = normalize(vec3(ahead.z, 0., -ahead.x));
   up = cross(ahead, right);
   // Framed for the clear part of the hero: the right half, or the top on upright screens.
-  bool tall = uRes.x < uRes.y * 1.1;
-  float size = tall ? max(uRes.x * 1.05, uRes.y * .42) : uRes.y;
-  frame = vec3(tall ? vec2(.5 * uRes.x, uRes.y - size * .5) : vec2(.72, .5) * uRes, size);
+  float size = uUpright ? max(uRes.x * 1.05, uRes.y * .42) : max(uRes.y, uRes.x * .4286);
+  frame = vec3(uUpright ? vec2(.5 * uRes.x, uRes.y - size * .5) : vec2(.72, .5) * uRes, size);
   vec2 q = (uPointer * uRes - frame.xy) / frame.z;
   vec3 d = ahead * .95 + right * q.x + up * q.y;
   touch = d.z > .05 ? (eye + d * (-eye.z / d.z)).xy : vec2(1e4);
@@ -32,6 +32,7 @@ precision highp float;
 uniform vec2 uRes;
 uniform float uTime, uTouch;
 uniform int uSamples;
+uniform bool uUpright;
 flat in vec3 eye, ahead, right, up;
 flat in vec3 frame;
 flat in vec2 touch;
@@ -142,7 +143,7 @@ vec3 building(vec3 o, vec3 d) {
   vec3 seen = r.z > 0. ? WARM * (.75 + .5 * v) * glow
     : sky(vec3(r.x, r.y * .8 + .05, r.z)) + vec3(.11, .13, .14) * cloud(vec3(r.x, abs(r.y) * .6 + .12, r.z));
   c += seen * (.10 + .04 * brushed + .75 * pow(1. - abs(dot(d, n)), 3.)) * .95;
-  if (edge) c = mix(c * .3, mix(c, sky(vec3(.7, .12, -.6)) * 1.1 + WARM * .10, .6), smoothstep(.3, .75, turn));
+  if (edge) c = mix(c * .3, mix(c, sky(vec3(.7, .12, -.6)) * 1.1 + WARM * .10, .6), smoothstep(.45, .85, turn));
   c *= .94 + .12 * hash(id + j * 57.);
   return mix(c, metal * sky(vec3(-.4, .4, -1.)) + WARM * .16, haze);
 }
@@ -151,7 +152,7 @@ void main() {
   vec3 c = vec3(0.);
   // The part under the frosted glass is blurred anyway, so one sample is enough there.
   vec2 at = gl_FragCoord.xy / uRes;
-  int samples = (uRes.x < uRes.y * 1.1 ? at.y < .3 : at.x < .47) ? 1 : uSamples;
+  int samples = (uUpright ? at.y < .3 : at.x < .47) ? 1 : uSamples;
   for (int k = 0; k < samples; k++) {
     vec2 q = gl_FragCoord.xy - .5 + vec2(fract(float(k) * .618 + .5), (float(k) + .5) / float(samples));
     q = (q - frame.xy) / frame.z;
