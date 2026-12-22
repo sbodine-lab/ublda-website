@@ -1,18 +1,16 @@
 import { useSearchParams } from "react-router-dom";
-import * as facade from "./facadeShader";
 import * as glass from "./glassShader";
-import * as ross from "./rossShader";
-import * as wall from "./wallShader";
 
 export type Shader = { VERTEX: string; FRAGMENT: string };
 export type Scene = "glass" | "wall" | "night" | "day" | "offices";
 
-// The pictures the home page can open on. HeroScene.tsx draws each one live
+// The pictures the home page can open on. Visitors get the first, so only its
+// drawing comes with the page. HeroScene.tsx draws each one live
 // over a still of itself.
 export const SCENES: Record<
   Scene,
   {
-    shader: Shader;
+    shader: Shader | (() => Promise<Shader>);
     /** Name of the still in public/film. */
     still: string;
     /** The second the still shows, so the drawing takes over without a jump. */
@@ -30,12 +28,12 @@ export const SCENES: Record<
   // terracotta, from the courtyard at night.
   glass: { shader: glass, still: "glass", start: 20, focus: "75%", day: 0, samples: [5, 4, 2], dive: 0.64 },
   // The terracotta wall, close up at night.
-  wall: { shader: wall, still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.68 },
+  wall: { shader: () => import("./wallShader"), still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.68 },
   // A corner of the same building seen whole, at night and by day.
-  night: { shader: ross, still: "ross-night", start: 24, focus: "78.5%", day: 0, samples: [5, 3, 2] },
-  day: { shader: ross, still: "ross-day", start: 24, focus: "78.5%", day: 1, samples: [5, 3, 2] },
+  night: { shader: () => import("./rossShader"), still: "ross-night", start: 24, focus: "78.5%", day: 0, samples: [5, 3, 2] },
+  day: { shader: () => import("./rossShader"), still: "ross-day", start: 24, focus: "78.5%", day: 1, samples: [5, 3, 2] },
   // An office building at dusk, the first of these. Kept to use again.
-  offices: { shader: facade, still: "facade", start: 19, focus: "72%", day: 0, samples: [6, 4, 3] },
+  offices: { shader: () => import("./facadeShader"), still: "facade", start: 19, focus: "72%", day: 0, samples: [6, 4, 3] },
 };
 
 // The one visitors see. Any of them can be seen at ublda.org/?hero=name.

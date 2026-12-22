@@ -112,33 +112,46 @@ if (csp && !html.includes('http-equiv="Content-Security-Policy"')) {
   console.error('Could not add the Content-Security-Policy meta tag: <meta charset="UTF-8" /> not found in dist/index.html.')
   process.exit(1)
 }
-// Route-level preloads. The club pages share one chunk and Consulting has its own;
-// other routes (and 404.html) keep the plain shell.
+// Route-level preloads. Every public page shares the site shell and most have a file of
+// their own on top (src/features/equator/pages.ts). Other routes and 404.html keep the plain shell.
 const manifestPath = path.join(dist, '.vite', 'manifest.json')
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
-// Vite keys a lazily imported page by its source path or, when it shares the chunk, by
-// `_<name>-<hash>.js`; match on either.
-const PAGE_ENTRIES = {
-  club: ['src/features/equator/EquatorSite.tsx', 'EquatorSite'],
-  consulting: ['src/pages/Consulting.tsx', 'Consulting'],
+// Vite names a file by its source or, when other files import it too, by its chunk name.
+const chunkFor = (source) => manifest[source]
+  ?? Object.values(manifest).find((chunk) => chunk.name === path.basename(source, '.tsx') && !chunk.isEntry)
+const SHELL = 'src/features/equator/EquatorSite.tsx'
+const club = (name) => `src/features/equator/${name}.tsx`
+const PAGE_FILES = {
+  '': SHELL, about: club('About'), events: club('EventsPage'), join: club('JoinPage'),
+  team: club('Editions'), contact: club('Editions'), partnerships: club('Editions'),
+  opportunities: club('Opportunities'), resources: club('Resources'), 'resources/did-you-know': club('DidYouKnow'),
+  community: club('Community'), roadmap: club('Roadmap'), accessibility: club('Accessibility'), privacy: club('Privacy'),
+  speakers: club('Speakers'), consulting: 'src/pages/Consulting.tsx',
 }
-const findChunk = ([source, name]) => manifest[source]
-  ?? Object.values(manifest).find((chunk) => chunk.isDynamicEntry && chunk.name === name)
-const CLUB_ROUTES = new Set(['', 'about', 'roadmap', 'privacy', 'events', 'speakers', 'team', 'join', 'contact', 'accessibility', 'partnerships', 'community', 'resources', 'resources/did-you-know', 'opportunities', 'events/december-panel', 'events/arc-thrift', 'events/nestidd', 'speakers/page', 'speakers/bernstein', 'speakers/joshi', 'speakers/damon', 'speakers/wathore', 'speakers/lewis', 'speakers/parker'])
-// Fonts the club pages draw above the fold (declared in src/features/equator/club.css).
-const PAGE_FONTS = {
-  club: ['/fonts/tex-gyre-pagella/texgyrepagella-regular.woff2', '/consulting/dm-sans-regular.woff2'],
-  consulting: [],
-}
-const preloadsFor = (entry, fonts = []) => {
-  const chunk = findChunk(entry)
-  if (!chunk) return ''
-  // The page chunk plus the shared chunks it imports (the main bundle is already in the HTML).
-  const files = [chunk.file, ...(chunk.imports ?? []).filter((key) => key !== 'index.html').map((key) => manifest[key]?.file).filter(Boolean)]
-  const tags = files.map((file) => `<link rel="modulepreload" crossorigin href="/${file}" data-route-preload />`)
-  for (const css of chunk.css ?? []) tags.push(`<link rel="preload" as="style" crossorigin href="/${css}" data-route-preload />`)
-  for (const font of fonts) tags.push(`<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" data-route-preload />`)
-  return tags.join('\n    ')
+const pageFile = (route) => PAGE_FILES[route]
+  ?? (route.startsWith('events/') ? club('EventRecap')
+    : route.startsWith('speakers/') ? club('Speakers')
+    : route.startsWith('consulting/') || route === 'advisory' ? PAGE_FILES.consulting
+    : null)
+// Fonts every page draws above the fold (declared in src/features/equator/club.css).
+const PAGE_FONTS = ['/fonts/tex-gyre-pagella/texgyrepagella-regular.woff2', '/consulting/dm-sans-regular.woff2']
+const preloadsFor = (source) => {
+  // The shell, the page and the shared chunks they import. The main bundle is already in the HTML.
+  const files = new Set()
+  const sheets = new Set()
+  const add = (chunk) => {
+    if (!chunk || chunk.isEntry || files.has(chunk.file)) return
+    files.add(chunk.file)
+    for (const css of chunk.css ?? []) sheets.add(css)
+    for (const key of chunk.imports ?? []) add(manifest[key])
+  }
+  add(chunkFor(SHELL))
+  add(chunkFor(source))
+  return [
+    ...[...files].map((file) => `<link rel="modulepreload" crossorigin href="/${file}" data-route-preload />`),
+    ...[...sheets].map((css) => `<link rel="preload" as="style" crossorigin href="/${css}" data-route-preload />`),
+    ...PAGE_FONTS.map((font) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" data-route-preload />`),
+  ].join('\n    ')
 }
 const escapeText = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const urlFor = (route) => `${SITE_ORIGIN}/${route}`
@@ -180,14 +193,11 @@ const withMeta = (source, route) => {
 
 const htmlFor = (route) => {
   const page = withMeta(html, route)
-  const key = CLUB_ROUTES.has(route) ? 'club'
-    : route === 'consulting' || route.startsWith('consulting/') || route === 'advisory' ? 'consulting'
-    : null
-  const tags = key ? preloadsFor(PAGE_ENTRIES[key], PAGE_FONTS[key]) : ''
-  return tags ? page.replace('</head>', `  ${tags}\n  </head>`) : page
+  const source = pageFile(route)
+  return source ? page.replace('</head>', `  ${preloadsFor(source)}\n  </head>`) : page
 }
-for (const [key, entry] of Object.entries(PAGE_ENTRIES)) {
-  if (!findChunk(entry)) console.warn(`No manifest entry for ${entry[0]}; ${key} pages ship without a preload.`)
+for (const source of new Set([SHELL, club('EventRecap'), ...Object.values(PAGE_FILES)])) {
+  if (!chunkFor(source)) console.warn(`No manifest entry for ${source}; its pages ship without a full preload.`)
 }
 
 writeFileSync(indexPath, htmlFor(''))

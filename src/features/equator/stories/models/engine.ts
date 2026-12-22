@@ -181,10 +181,16 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       held.forEach(({ model }) => model.root.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
-        for (const x of [m.material].flat()) if (x && "map" in x && x.map) (x.map as THREE.Texture).dispose();
+        for (const x of [m.material].flat()) {
+          if (x && "map" in x && x.map) (x.map as THREE.Texture).dispose();
+          // Shared colours outlive the page and would keep this renderer alive.
+          x?.dispose();
+        }
         if (o instanceof THREE.InstancedMesh) o.dispose();
       }));
       renderer.dispose();
+      // Browsers allow about 16 drawings at once, so give this one back.
+      if (!renderer.domElement.isConnected) renderer.forceContextLoss();
     },
   };
 }

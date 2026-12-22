@@ -24,13 +24,25 @@ function compile(gl: WebGL2RenderingContext, shader: Shader) {
 }
 
 export function HeroScene({ scene }: { scene: Scene }) {
-  const { shader, still, start, focus, day, samples, dive } = SCENES[scene];
+  const { shader: source, still, start, focus, day, samples, dive } = SCENES[scene];
   const paused = useMotionPaused();
   const canvas = useRef<HTMLCanvasElement>(null);
   // Kept between pauses, so the building carries on from where it stopped.
   const clock = useRef(start);
   const tooSlow = useRef(false);
   const [restored, setRestored] = useState(0);
+  const [fetched, setFetched] = useState<Shader>();
+  const shader = typeof source === "function" ? fetched : source;
+  useEffect(() => {
+    if (typeof source !== "function") return;
+    let gone = false;
+    source().then((it) => {
+      if (!gone) setFetched(it);
+    }, () => {}); // The still stays.
+    return () => {
+      gone = true;
+    };
+  }, [source]);
 
   // Phones can drop a drawing while the page is in the background. The still
   // shows until the browser hands it back.
@@ -52,7 +64,7 @@ export function HeroScene({ scene }: { scene: Scene }) {
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || tooSlow.current) return;
+    if (!el || !shader || tooSlow.current) return;
     if (paused) {
       // The held picture fits the window it was drawn for. In any other, the
       // still takes its place.
