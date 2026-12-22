@@ -805,8 +805,8 @@ export const resources: Resource[] = [
     "category": "Community and student groups",
     "name": "Business Leaders for Diverse Abilities at Ross",
     "find": "club, clubs, friends, community, meet people, business club, join",
-    "summary": "Join a Ross community that advocates for people with visible and invisible disabilities in business.",
-    "url": "https://maizepages.umich.edu/organization/businessleadersfordiverseabilities",
+    "summary": "Join a Ross MBA community for disability awareness, career preparation and networking.",
+    "url": "https://mbablda.org/",
     "needs": []
   },
   {
