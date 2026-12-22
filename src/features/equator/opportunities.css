@@ -235,3 +235,12 @@
   .opps-sheet[open] { animation: none; }
   .opps-area { transition: none; translate: none !important; }
 }
+
+/* Whole words in the narrowest cards. */
+@media (min-width: 768px) and (max-width: 1000px) {
+  .opps-mark { padding: 0 6%; font-size: 1rem; }
+}
+@media (max-width: 359px) {
+  .is-small .opps-area-name { font-size: 1.0625rem; }
+  .opps-name { font-size: 0.9375rem; }
+}

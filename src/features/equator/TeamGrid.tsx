@@ -47,8 +47,17 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
           <>
             <Portrait name={name} />
             <strong>
-              {name}
-              {linkedin && <ArrowUpRight aria-hidden="true" />}
+              {linkedin ? (
+                <>
+                  {name.slice(0, name.lastIndexOf(" ") + 1)}
+                  <span className="team-last">
+                    {name.slice(name.lastIndexOf(" ") + 1)}
+                    <ArrowUpRight aria-hidden="true" />
+                  </span>
+                </>
+              ) : (
+                name
+              )}
             </strong>
             <span className="team-role">{role}</span>
             {program && <span className="team-role">{program}</span>}

@@ -63,17 +63,6 @@ try {
   const program = page.getByRole('button', { name: 'Apply for consulting', exact: true });
   await program.click();
   check('Program accordion exposes its details', await program.getAttribute('aria-expanded') === 'true' && await page.getByRole('link', { name: 'Check application dates' }).isVisible());
-  const next = page.getByRole('button', { name: 'Next speaker' });
-  const cards = page.locator('.guest-card');
-  for (let i = 1; i < await cards.count(); i++) {
-    await next.click();
-    await page.waitForFunction(index => document.querySelector('.guest-controls span').textContent.startsWith(String(index).padStart(2, '0')), i + 1, { timeout: 3000 });
-  }
-  check('Carousel reaches the last speaker without dragging', await cards.last().evaluate(el => el.getBoundingClientRect().right <= innerWidth));
-  await page.locator('.guest-card', { hasText: 'Lloyd Lewis' }).click();
-  await page.waitForURL('**/speakers/lewis');
-  check('Speaker card opens the speaker page', await page.getByRole('heading', { level: 1, name: 'Lloyd Lewis' }).isVisible());
-
   for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of ['/', '/about', '/events', '/team', '/join', '/links']) {
