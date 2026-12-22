@@ -7,7 +7,7 @@ export function Growing() {
       <h2 id="growing-h">We are growing</h2>
       <p>
         We started in January 2026 and are looking for motivated people to help
-        us grow. We hope to add social events too.
+        us grow.
       </p>
       <Link className="club-btn" to="/join">Join UBLDA</Link>
     </section>
