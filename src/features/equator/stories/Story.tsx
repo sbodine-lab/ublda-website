@@ -17,7 +17,7 @@ const subscribeShort = (callback: () => void) => {
 const useShort = () => useSyncExternalStore(subscribeShort, () => matchMedia(shortQuery).matches, () => false);
 const isPhone = () => matchMedia("(max-width:767px)").matches;
 const anchor = (beat: Beat) => "story-" + beat.key;
-const dark = (beat: Beat) => beat.ground === "navy";
+const dark = (beat: Beat) => beat.ground === "navy" || beat.ground === "pine";
 
 function Choices({ beat, pick, onPick, touched }: { beat: Beat; pick: number; onPick: (i: number) => void; touched: boolean }) {
   const { label, options } = beat.choices!;
@@ -33,13 +33,17 @@ function Choices({ beat, pick, onPick, touched }: { beat: Beat; pick: number; on
         {options.map((o, i) => (
           <p key={o.label} data-on={i === pick} aria-hidden={i !== pick}>
             {o.figure && <strong>{o.figure}</strong>}
-            <span>{o.text}</span>
+            <span>{o.text}{o.source && <> <a href={o.source.url}>{o.source.label}</a></>}</span>
           </p>
         ))}
       </div>
     </div>
   );
 }
+
+/** Every choice in a story as one number, three options to each, for a shared model. */
+const packPicks = (beats: Beat[], picks: Record<string, number>) =>
+  beats.filter((b) => b.choices).reduce((sum, b, i) => sum + (picks[b.key] ?? 0) * 3 ** i, 0);
 
 type Props = {
   /** Whose story it is, for screen readers. */
@@ -51,11 +55,14 @@ type Props = {
   pictures: string;
   /** Anything a part needs beyond choices. `choose` changes its model. */
   extras?: Record<string, (choose: (option: number) => void) => ReactNode>;
+  /** One model named "world" that the whole story moves through, instead of one for each part. */
+  world?: boolean;
+  className?: string;
 };
 
 /** A story in parts. One model at a time stands on a stage that stays put while
     the words go by. With motion off, each part has a still picture instead. */
-export function Story({ label, beats, load, pictures, extras = {} }: Props) {
+export function Story({ label, beats, load, pictures, extras = {}, world = false, className = "" }: Props) {
   const paused = useMotionPaused();
   const short = useShort();
   const [failed, setFailed] = useState(false);
@@ -84,8 +91,9 @@ export function Story({ label, beats, load, pictures, extras = {} }: Props) {
     setActive(i);
     const { beats: all, picks: chosen } = latest.current;
     const p = Math.min(1, Math.max(0, (line - rects[i].top) / rects[i].height));
-    stage.current?.show(all[i].key, p, chosen[all[i].key] ?? 0);
-  }, []);
+    if (!world) stage.current?.show(all[i].key, p, chosen[all[i].key] ?? 0);
+    else stage.current?.show("world", (i + p) / all.length, packPicks(all, chosen));
+  }, [world]);
 
   useEffect(() => {
     if (flow) return;
@@ -141,10 +149,10 @@ export function Story({ label, beats, load, pictures, extras = {} }: Props) {
   // Get the next model ready while the reader is still on this one.
   useEffect(() => {
     const next = beats[active + 1];
-    if (flow || !next) return;
+    if (flow || world || !next) return;
     const timer = setTimeout(() => stage.current?.ready(next.key), 700);
     return () => clearTimeout(timer);
-  }, [active, beats, flow]);
+  }, [active, beats, flow, world]);
 
   /* A model with stages plays through them once, unless someone has chosen. */
   const steps = current.choices?.play ? current.choices.options.length : 0;
@@ -172,7 +180,7 @@ export function Story({ label, beats, load, pictures, extras = {} }: Props) {
   };
 
   return (
-    <section className={"story" + (flow ? " is-flow" : "")} aria-label={label} data-ground={flow ? undefined : current.ground} data-dark={!flow && dark(current)}>
+    <section className={"story" + (flow ? " is-flow" : "") + (className && " " + className)} aria-label={label} data-ground={flow ? undefined : current.ground} data-dark={!flow && dark(current)}>
       <div className="story-stage" ref={box}>
         {!flow && <canvas ref={canvas} aria-hidden="true" />}
         <nav className="story-rail" aria-label="Timeline">
@@ -193,12 +201,14 @@ export function Story({ label, beats, load, pictures, extras = {} }: Props) {
           <section key={beat.key} id={anchor(beat)} aria-labelledby={anchor(beat) + "-h"} ref={(el) => { sections.current[i] = el; }}
             data-seen={flow || i <= seen} data-ground={flow ? beat.ground : undefined} data-dark={flow && dark(beat)}>
             <div className="story-text" ref={measure}>
-              <p className="story-when">{beat.when}</p>
+              {beat.when && <p className="story-when">{beat.when}</p>}
               <h2 id={anchor(beat) + "-h"}>{beat.title}</h2>
               <p className="story-line">{beat.line}</p>
               {beat.choices && <Choices beat={beat} pick={pickOf(beat)} onPick={(n) => choose(beat, n)} touched={!!touched[beat.key]} />}
               {extras[beat.key]?.((n) => choose(beat, n))}
-              {beat.link && <a className="story-link" href={beat.link.url}>{beat.link.label} <ArrowUpRight aria-hidden="true" /></a>}
+              {beat.link && (beat.link.url.startsWith("/")
+                ? <Link className="story-link" to={beat.link.url}>{beat.link.label} <ArrowUpRight aria-hidden="true" /></Link>
+                : <a className="story-link" href={beat.link.url}>{beat.link.label} <ArrowUpRight aria-hidden="true" /></a>)}
               {beat.more && (
                 <details className="story-more">
                   <summary>Read more<span className="eq-sr-only"> about {beat.title}</span> <Plus aria-hidden="true" /></summary>

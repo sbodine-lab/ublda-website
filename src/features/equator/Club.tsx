@@ -24,6 +24,7 @@ import { WhyJoin } from "./WhyJoin";
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
   ["About UBLDA", "/about"],
+  ["Our roadmap", "/roadmap"],
   ["Guest speakers", "/speakers"],
   ["Our team", "/team"],
   ["Consulting", "/consulting"],
