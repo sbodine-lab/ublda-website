@@ -121,7 +121,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     };
     // How far scrolling has taken the camera in, from 0 to 1.
     const scrolled = () => {
-      const box = dive && el.closest("section")?.getBoundingClientRect();
+      const box = dive && el.closest(".club-opening, .ab-scene")?.getBoundingClientRect();
       if (!box) return 0;
       if (whole)
         return Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - el.clientHeight)));
