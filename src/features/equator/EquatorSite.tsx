@@ -79,10 +79,9 @@ function JoinPage() {
             [
               "Can graduate students join?",
               <>
-                Yes. Membership is open to every U-M student. The consulting
-                program only takes undergraduates. Ross MBA students can also
-                join{" "}
-                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>.
+                UBLDA is for undergraduates. Graduate students can join{" "}
+                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
+                the MBA club at Ross. Our events are open to every U-M student.
               </>,
             ],
             [

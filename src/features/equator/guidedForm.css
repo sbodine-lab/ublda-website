@@ -10,7 +10,6 @@
 .mcard[data-tone="1"] { --tone: #67b8b3; }
 .mcard[data-tone="2"] { --tone: #0a3658; --on: #fff; }
 .mcard[data-tone="3"] { --tone: #b0d9cf; }
-.mcard[data-tone="4"] { --tone: #6d6929; --on: #fff; }
 .mcard-top { display: flex; align-items: center; gap: 8px; font: 700 1rem/1 ClubSans, Arial, sans-serif; }
 .eq-site .mcard-top img { width: 38px; height: 38px; margin: -6px -4px -6px -6px; }
 .mcard-shape { flex: 1; min-height: 0; display: grid; place-items: center; align-self: center; aspect-ratio: 1 / 1.08; margin: 18px 0 16px; background: var(--tone); color: var(--on); border-radius: 50% 50% 0 0; transition: background .5s, border-radius .7s cubic-bezier(.3,1.4,.5,1); }
@@ -46,6 +45,7 @@
 .guided-step { margin: auto 0; padding: 28px 0; }
 .eq-site .edition .guided h2 { margin: 0 0 28px; font: 400 clamp(1.875rem, 3.4vw, 2.875rem)/1.05 var(--serif); letter-spacing: -.03em; color: var(--navy); text-align: left; outline: none; }
 .eq-site .edition .guided-note { margin: -16px 0 24px; font-size: 1.125rem; line-height: 1.4; }
+.eq-site .edition .guided-note a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
 .guided-options { display: flex; flex-wrap: wrap; gap: 10px; }
 .eq-site .guided-options button { position: relative; display: inline-flex; align-items: center; min-height: 58px; padding: 10px 24px; border: 1.5px solid #0a365866; border-radius: 40px; background: #fff; color: var(--navy); font: 1.125rem/1.25 ClubSans, Arial, sans-serif; text-align: left; cursor: pointer; transition: background .2s, color .2s, border-color .2s, scale .2s; }
 .eq-site .guided-options[data-many="true"] button { min-height: 46px; padding: 8px 17px; font-size: 1rem; }
