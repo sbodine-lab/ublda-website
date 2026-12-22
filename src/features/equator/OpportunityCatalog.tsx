@@ -18,7 +18,7 @@ import { Logo } from "./OpportunityLogo";
 
 // The opening view of /opportunities. Each section is laid out for what it
 // holds: a mosaic, an index of careers, dates, a course list, sums and logos.
-// Picks are ids, and anything past its deadline drops out by itself.
+// Picks share one theme, disability and accessibility in business. They are ids, and anything past its deadline drops out by itself.
 
 const byId = new Map(opportunities.map((o) => [o.id, o]));
 const pick = (ids: string[], most = ids.length) =>
@@ -27,11 +27,18 @@ const pick = (ids: string[], most = ids.length) =>
 type Show = (o: Opportunity) => void;
 
 /** Every tile is open to students without a disability. Later ids stand in once earlier ones close. */
-const mosaic: { look: string; big?: Record<string, string>; ids: string[] }[] = [
+const mosaic: { look: string; big?: Record<string, [sum: string, text: string]>; ids: string[] }[] = [
   { look: "photo", ids: ["la28-games-time-volunteer-program"] },
-  { look: "sum", big: { "debut-challenge": "$15,000", "disability-belongs-leadership-program": "$20 an hour" }, ids: ["debut-challenge", "disability-belongs-leadership-program"] },
-  { look: "logo", ids: ["resna-student-design-challenge", "john-slatin-accessu-2027", "accesscomputing-student-team"] },
-  { look: "words", ids: ["easterseals-disability-film-challenge", "disability-in-global-conference-expo", "m-enabling-summit"] },
+  {
+    look: "sum",
+    big: {
+      "disability-in-global-conference-expo": ["990", "companies at the largest disability business conference"],
+      "disability-belongs-leadership-program": ["$20 an hour", "Remote fellowship at a national disability nonprofit"],
+    },
+    ids: ["disability-in-global-conference-expo", "disability-belongs-leadership-program"],
+  },
+  { look: "logo", ids: ["axe-con-2027", "john-slatin-accessu-2027", "accesscomputing-student-team"] },
+  { look: "words", ids: ["easterseals-disability-film-challenge", "m-enabling-summit"] },
   { look: "tint", ids: ["remarkable-launcher-2027", "disability-tech-business-accelerator"] },
   { look: "wide", ids: ["teach-access-student-academy-2027", "global-accessibility-awareness-day-gaad", "accesscomputing-student-team"] },
   { look: "read", ids: ["disability-as-a-source-of-competitive-advantage-hbr"] },
@@ -41,7 +48,7 @@ const atMichigan = [
   "mdisability-summer-internship-program",
   "ublda-consulting",
   "um-accessibility-challenge",
-  "medlaunch",
+  "u-m-council-for-disability-concerns",
   "disability-studies-minor",
   "u-m-adaptive-sports-and-fitness",
 ];
@@ -51,11 +58,10 @@ const sums: { title: string; who: "everyone" | "disability"; rows: [string, stri
     title: "No disability required",
     who: "everyone",
     rows: [
-      ["microsoft-imagine-cup", "$25,000"],
-      ["venturewell-e-team", "Up to $25,000"],
-      ["aicpa-foundation-scholarship-future-cpas", "Up to $10,000"],
-      ["mchc-rise-up", "$5,400"],
-      ["michigan-accountancy-foundation-scholarships", "Up to $5,000"],
+      ["mdisability-summer-internship-program", "$4,000"],
+      ["afb-digital-accessibility-bootcamp", "$3,000"],
+      ["easterseals-disability-film-challenge", "2026 grant|$2,000"],
+      ["disability-belongs-leadership-program", "Per hour|$20"],
     ],
   },
   {
@@ -65,7 +71,6 @@ const sums: { title: string; who: "everyone" | "disability"; rows: [string, stri
       ["afb-scholars-program", "$20,000"],
       ["nfb-scholarship-program", "$10,000"],
       ["tony-coelho-media-scholarship", "$5,625"],
-      ["cancer-for-college-scholarship", "$5,000"],
       ["oar-postsecondary-scholarships", "$3,000"],
     ],
   },
@@ -79,7 +84,7 @@ const employers = [
   "lime-connect-fellowship-program",
   "disability-in-nextgen-leaders",
   "aapd-fall-internship-program",
-  "entry-point-aaas",
+  "wells-fargo-neurodiversity-program",
 ];
 
 function due(o: Opportunity) {
@@ -93,7 +98,7 @@ function due(o: Opportunity) {
 export function Mosaic({ show }: { show: Show }) {
   return (
     <section className="cat-mosaic" aria-labelledby="cat-mosaic-h">
-      <h2 id="cat-mosaic-h">Open to students with or without disabilities</h2>
+      <h2 id="cat-mosaic-h">Every student can work on disability in business</h2>
       <ul>
         {mosaic.map(({ look, ids, big }) => {
           const [o] = pick(ids, 1);
@@ -105,9 +110,9 @@ export function Mosaic({ show }: { show: Show }) {
                   <img src={o.photo.src} alt="" width={o.photo.width} height={o.photo.height} style={{ objectPosition: o.photo.focus }} />
                 )}
                 {(look === "logo" || look === "wide" || look === "tint") && o.logo && <Logo o={o} box={0} />}
-                {big?.[o.id] && <span className="cat-big">{big[o.id]}</span>}
+                {big?.[o.id] && <span className="cat-big">{big[o.id][0]}</span>}
                 <span className="cat-text">
-                  <span className="cat-hook">{big?.[o.id] ? o.summary : o.hook}</span>
+                  <span className="cat-hook">{big?.[o.id]?.[1] ?? o.hook}</span>
                   <span className="cat-name">{o.name}</span>
                   {due(o) && <span className="cat-due">{due(o)}</span>}
                 </span>
@@ -144,7 +149,7 @@ export function FieldIndex({ href, open }: { href: (f: string) => string; open: 
 }
 
 export function Deadlines({ show }: { show: Show }) {
-  const soon = useMemo(() => closingSoon(), []);
+  const soon = useMemo(() => closingSoon().filter((o) => !o.general), []);
   const [all, setAll] = useState(false);
   if (!soon.length) return null;
   return (
@@ -201,7 +206,7 @@ export function AtMichigan({ show, all }: { show: Show; all: () => void }) {
 export function Sums({ show, all }: { show: Show; all: (who: "everyone" | "disability") => void }) {
   return (
     <section className="cat-sums" aria-labelledby="cat-sums-h">
-      <h2 id="cat-sums-h">Prizes, grants and scholarships</h2>
+      <h2 id="cat-sums-h">Pay, prizes and scholarships</h2>
       <div>
         {sums.map(({ title, who, rows }) => (
           <div key={who}>
@@ -212,16 +217,16 @@ export function Sums({ show, all }: { show: Show; all: (who: "everyone" | "disab
                 return o ? (
                   <li key={id}>
                     <button type="button" onClick={() => show(o)}>
-                      <span className="cat-sum">{sum.startsWith("Up to") && <small>Up to </small>}{sum.replace("Up to ", "")}</span>
+                      <span className="cat-sum">{sum.includes("|") && <small>{sum.split("|")[0]} </small>}{sum.split("|").pop()}</span>
                       <span className="cat-name">{o.name}</span>
-                      <span className="cat-line">{o.only ? whoLabel(o) : o.hook}</span>
+                      <span className="cat-line">{o.only ? whoLabel(o) : due(o) || o.when}</span>
                     </button>
                   </li>
                 ) : null;
               })}
             </ul>
             <button type="button" className="opps-more" onClick={() => all(who)}>
-              See all funding<span className="sr-only">, {title.toLowerCase()}</span>
+              {who === "everyone" ? "See all paid or funded" : "See all scholarships"}<span className="sr-only">, {title.toLowerCase()}</span>
             </button>
           </div>
         ))}

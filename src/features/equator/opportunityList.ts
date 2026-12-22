@@ -82,7 +82,6 @@ export const fields = [
   "Operations and HR",
   "Startups",
   "Health care",
-  "Engineering and science",
   "Government and law",
   "Nonprofits and social impact",
 ];
@@ -94,9 +93,8 @@ export const niches: { field: string; work: string[] }[] = [
   { field: "Marketing and media", work: ["Adaptive product campaigns", "captions and audio description", "disability on screen"] },
   { field: "Tech", work: ["Accessible product design", "assistive technology", "AI for access"] },
   { field: "Operations and HR", work: ["Workplace accommodations", "neurodiversity hiring", "accessible stores"] },
-  { field: "Startups", work: ["Disability tech", "assistive devices", "disability-owned businesses"] },
-  { field: "Health care", work: ["Disability health", "autism research", "rehabilitation"] },
-  { field: "Engineering and science", work: ["Adaptive equipment", "hearing technology", "accessible buildings"] },
+  { field: "Startups", work: ["Disability tech", "adaptive products", "disability-owned businesses"] },
+  { field: "Health care", work: ["Disability health", "inclusive care", "assistive devices"] },
   { field: "Government and law", work: ["Disability policy", "civil rights law", "federal careers"] },
   { field: "Nonprofits and social impact", work: ["Independent living", "adaptive sports", "campus advocacy"] },
 ];

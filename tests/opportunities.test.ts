@@ -58,7 +58,7 @@ test('eligibility is stated for every listing', () => {
   }
   assert.equal(whoLabel(get('nod-virtual-career-fair')), 'For people with disabilities')
   assert.equal(whoLabel(get('nfb-scholarship-program')), 'For legally blind students')
-  assert.equal(whoLabel(get('debut-challenge')), 'No disability required')
+  assert.equal(whoLabel(get('axe-con-2027')), 'No disability required')
 })
 
 test('the in-person list runs in date order and drops events once they end', () => {
