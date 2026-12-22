@@ -1,13 +1,11 @@
-/* Meet the Clubs banner and the recruiting timeline. */
-.mtc { display: flex; align-items: center; gap: 20px; padding: 12px 30px 12px 12px; border-radius: 24px; background: #0a3658; color: #fff; }
-.eq-site .edition-title .mtc p { margin: 0; max-width: none; }
-.eq-site .edition .edition-title .mtc .mtc-date { display: grid; justify-items: center; gap: 4px; padding: 18px 20px 16px; border-radius: 16px; background: #f0dcb1; color: #0a3658; font: 400 2.25rem/1 var(--serif); letter-spacing: -.03em; white-space: nowrap; }
-.mtc-date b { font-weight: 400; }
-.mtc-date > span:first-child { font-size: 1.125rem; letter-spacing: 0; }
-.eq-site .edition .edition-title .mtc .mtc-words { font-size: 1rem; line-height: 1.35; }
-.mtc-words strong { display: block; margin-bottom: 4px; font: 400 1.5rem/1.15 var(--serif); letter-spacing: -.015em; }
+/* Meet the Clubs, lined up under the join panel. */
+.mtc { display: grid; grid-template-columns: var(--cols); align-items: center; margin: 12px 24px 0; padding: 30px 0; border-radius: 28px; background: #0a3658; color: #fff; }
+.eq-site .edition .mtc p { margin: 0; padding: 0 var(--in); color: inherit; }
+.eq-site .edition .mtc .mtc-date { font: 400 clamp(2rem, 3.4vw, 3rem)/1 var(--serif); letter-spacing: -.03em; white-space: nowrap; }
+.eq-site .edition .mtc .mtc-words { font-size: 1.125rem; line-height: 1.4; }
+.mtc-words strong { display: block; margin-bottom: 4px; font: 400 1.75rem/1.15 var(--serif); letter-spacing: -.02em; }
 
-.rush { padding: 88px 24px 0; color: var(--navy); }
+.rush { container: rush / inline-size; padding: 88px 24px 0; color: var(--navy); }
 .uc-campus .rush { width: min(1228px, 100%); margin: 0 auto; padding: 56px 24px 72px; }
 .eq-site .edition .rush h2 { margin: 0 0 26px; font-size: clamp(1.75rem, 3vw, 2.5rem); color: var(--navy); }
 /* Dates sit in circles strung on the ribbon. Ones still to be set are outlined. */
@@ -40,24 +38,28 @@
 }
 @keyframes rush-draw { from { clip-path: inset(-20px 90% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
 
-@media (max-width: 900px) {
+/* Measured in text size, so enlarged text stacks the dates too. */
+@container rush (max-width: 53rem) {
   .rush-path { margin-top: 0; }
   .rush-ribbon { display: none; }
   .rush ol { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .rush li { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 20px; align-content: center; padding: 0; text-align: left; }
-  .rush li:not(:last-child)::before { content: ""; position: absolute; left: 40px; top: 58px; width: 36px; height: calc(100% + 20px); background: linear-gradient(90deg, #d2a54b 25%, #67b8b3 0 50%, #b0d9cf 0 75%, #0a3658 0); }
-  .eq-site .edition .rush li .rush-when { position: relative; z-index: 1; grid-area: 1 / 1 / 3 / 2; width: 116px; height: 116px; margin: 0; padding: 0 12px; font-size: 1rem; }
+  .rush li { position: relative; display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); column-gap: 20px; align-content: center; padding: 0; text-align: left; }
+  .rush li:not(:last-child)::before { content: ""; position: absolute; left: calc(3.625rem - 18px); top: 3.625rem; width: 36px; height: calc(100% + 20px); background: linear-gradient(90deg, #d2a54b 25%, #67b8b3 0 50%, #b0d9cf 0 75%, #0a3658 0); }
+  .eq-site .edition .rush li .rush-when { position: relative; z-index: 1; grid-area: 1 / 1 / 3 / 2; width: 7.25rem; height: 7.25rem; margin: 0; padding: 0 12px; font-size: 1rem; }
   .rush h3 { grid-column: 2; align-self: center; grid-row: 1 / 3; }
   .rush li:has(p + p) h3 { grid-row: 1; align-self: end; }
-  .rush li p:not(.rush-when) { grid-column: 2; }
+  .rush li p:not(.rush-when) { grid-column: 2; align-self: start; }
   .eq-site .edition .rush h3 { font-size: 1.5rem; }
 }
+@container rush (max-width: 15rem) {
+  .rush li { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .rush li:nth-child(n)::before { content: none; }
+  .rush li:nth-child(n) :is(h3, p) { grid-area: auto; }
+}
 @media (max-width: 767px) {
-  .eq-site .edition-title .mtc { justify-self: stretch; gap: 14px; padding-right: 16px; border-radius: 20px; }
-  .eq-site .edition .edition-title .mtc .mtc-date { padding: 11px 13px 9px; font-size: 1.625rem; border-radius: 12px; gap: 2px; }
-  .mtc-date > span:first-child { font-size: 1rem; }
-  .mtc-words strong { font-size: 1.1875rem; margin-bottom: 2px; }
-  .eq-site .edition .edition-title .mtc .mtc-words { font-size: 0.9375rem; }
+  .mtc { gap: 10px; margin: 8px 16px 0; padding: 20px 0 22px; border-radius: 22px; }
+  .mtc-words strong { font-size: 1.375rem; }
+  .eq-site .edition .mtc .mtc-words { font-size: 1rem; }
   .rush { padding: 64px 16px 0; }
   .uc-campus .rush { padding: 40px 16px 56px; }
   .rush-contact { flex-wrap: wrap; }

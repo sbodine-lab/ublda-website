@@ -84,7 +84,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
     steps: [
       {
         title: 'What year are you?',
-        note: 'UBLDA is for undergraduates. Graduate students can join',
+        note: 'Graduate students can join',
         link: ['BLDA', BLDA_URL],
         fields: ['year'],
       },

@@ -11,6 +11,8 @@ import { board } from "./content";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_PROMPTS, CONTACT_TOPICS, type Values } from "../../lib/siteForms";
+import { RUSH } from "../../lib/recruiting";
+import { useClock } from "../../lib/useClock";
 import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
 
 // The courtyard photograph in two layers, so the camera can rise past the
@@ -134,24 +136,28 @@ export function Roster({ program = false }: { program?: boolean }) {
   );
 }
 
-const programs = [
-  ["Membership", "Speaker events and club meetings. No application."],
-  ["Consulting", "Work on a client’s question. Applications are not open yet."],
+/** Three places to go after signing up. */
+const after = [
+  ["Come to our events", "/events"],
+  ["Find an opportunity", "/opportunities"],
+  ["See our consulting work", "/consulting/work"],
 ];
 export function Membership() {
+  const now = useClock(RUSH.over);
   const [program, setProgram] = useState(() => new URLSearchParams(location.search).get("program") === "consulting");
   // Answers carry over when someone switches between the two.
   const [answers, setAnswers] = useState<Values>({});
+  const programs = [
+    ["Membership", "No rush and no application. Join any time."],
+    ["Consulting", now < RUSH.over ? `Rush runs ${RUSH.starts} to ${RUSH.ends}.` : "Rush is over for this winter."],
+  ];
   return (
     <div className="joinup">
       <div className="edition-title">
-        <div>
-          <h1>Join UBLDA</h1>
-          <p>U-M undergraduates in any major can join, with or without a disability. <Link to="/#why-join">Why join?</Link></p>
-        </div>
-        <MeetTheClubs />
+        <h1>Join UBLDA</h1>
+        <p>For U-M undergraduates in any major, with or without a disability. <Link to="/#why-join">Why join?</Link></p>
       </div>
-      <div className="joinup-form" id="sign-up">
+      <div className="joinup-panel" id="sign-up">
         <fieldset className="joinup-ways">
           <legend className="eq-sr-only">What would you like to join?</legend>
           {programs.map(([title, blurb], i) => (
@@ -164,27 +170,22 @@ export function Membership() {
             </label>
           ))}
         </fieldset>
-        {program && <h2 className="joinup-title">Consulting interest form</h2>}
-        <GuidedForm key={String(program)} id={program ? "consulting" : "membership"} start={answers} onChange={setAnswers} />
+        <GuidedForm key={String(program)} id={program ? "consulting" : "membership"} title={program ? "Consulting interest form" : undefined} start={answers} onChange={setAnswers} />
       </div>
-      {program && <RecruitingTimeline />}
-      <div className="joinup-more">
-        <figure>
-          <img src="/guests/lloyd_wide.webp" alt="UBLDA members after a fireside chat" loading="lazy" />
-        </figure>
-        <Link to="/events">
-          <h2>Come to our events</h2>
-          <ArrowUpRight aria-hidden="true" />
-        </Link>
-        <Link to="/opportunities">
-          <h2>Find an opportunity</h2>
-          <ArrowUpRight aria-hidden="true" />
-        </Link>
-        <Link to="/consulting/work">
-          <h2>See our consulting work</h2>
-          <ArrowUpRight aria-hidden="true" />
-        </Link>
-      </div>
+      {program ? <RecruitingTimeline /> : <MeetTheClubs />}
+      <figure className="joinup-us">
+        <img src="/team/moments/join-1940.webp" srcSet="/team/moments/join-1100.webp 1100w, /team/moments/join-1940.webp 1940w" sizes="(max-width: 767px) 850px, 100vw"
+          width={1940} height={526} alt="Fourteen UBLDA members with their arms around each other after a fireside chat" loading="lazy" />
+      </figure>
+      <ul className="joinup-after">
+        {after.map(([label, to]) => (
+          <li key={to}>
+            <Link to={to}>
+              {label} <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
