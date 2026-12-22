@@ -523,10 +523,6 @@ function WhatWeDo() {
           </li>
         ))}
       </ul>
-      <p className="work-open">
-        Open to every U-M student in any major. Students with
-        disabilities and allies are welcome.
-      </p>
     </section>
   );
 }
