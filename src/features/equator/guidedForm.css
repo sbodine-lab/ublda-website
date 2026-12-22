@@ -39,6 +39,7 @@
 .guided-bar i[data-full="true"] { background-size: 100% 100%; }
 .guided-step { margin: auto 0; padding: 28px 0; }
 .eq-site .edition .guided h2 { margin: 0 0 28px; font: 400 clamp(1.875rem, 3.4vw, 2.875rem)/1.05 var(--serif); letter-spacing: -.03em; color: var(--navy); text-align: left; outline: none; }
+.eq-site .edition .guided-note { margin: -16px 0 24px; font-size: 1.125rem; line-height: 1.4; }
 .guided-options { display: flex; flex-wrap: wrap; gap: 10px; }
 .eq-site .guided-options button { position: relative; display: inline-flex; align-items: center; min-height: 58px; padding: 10px 24px; border: 1.5px solid #0a365866; border-radius: 40px; background: #fff; color: var(--navy); font: 1.125rem/1.25 ClubSans, Arial, sans-serif; text-align: left; cursor: pointer; transition: background .2s, color .2s, border-color .2s, scale .2s; }
 .eq-site .guided-options[data-many="true"] button { min-height: 46px; padding: 8px 17px; font-size: 1rem; }

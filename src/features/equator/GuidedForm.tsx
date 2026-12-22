@@ -21,6 +21,8 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
   const paused = useMotionPaused();
   const [values, setValues] = useState<Values>(start);
   const [at, setAt] = useState(0);
+  /** Other was chosen on this step. */
+  const [other, setOther] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { state, problem, send, clearProblem } = useSend(id);
   const step = steps[at];
@@ -46,6 +48,7 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
 
   const go = (to: number) => {
     moved.current = true;
+    setOther(false);
     setAt(to);
   };
   const set = (name: string, value: string) => {
@@ -121,9 +124,14 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
             <h2 tabIndex={-1} id={`${uid}-q`}>
               {step.title}
             </h2>
+            {step.note && <p className="guided-note">{step.note}</p>}
             {fields.map((f) => (
               <Answer key={f.name} f={f} id={`${uid}-${f.name}`} heading={`${uid}-q`} alone={fields.length === 1} value={values[f.name] ?? ""} error={errors[f.name]}
                 set={(value) => set(f.name, value)}
+                other={other} onOther={() => {
+                  if (f.picks?.includes(values[f.name])) set(f.name, "");
+                  setOther(true);
+                }}
                 pick={(value) => {
                   set(f.name, value);
                   if (!last && fields.length === 1) go(at + 1);
@@ -131,7 +139,7 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
             ))}
           </div>
           <FormTrap />
-          {(!tapped || last || values[step.fields[0]]) && (
+          {(!(tapped || fields[0].picks) || last || values[step.fields[0]] || other) && (
             <button type="submit" className="guided-next" aria-disabled={state === "sending"}>
               {last ? (state === "sending" ? "Sending" : spec.submit) : "Next"}
               {!last && <ArrowRight aria-hidden="true" />}
@@ -145,8 +153,10 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
   );
 }
 
-function Answer({ f, id, heading, alone, value, error, set, pick }: { f: Field; id: string; heading: string; alone: boolean; value: string; error?: string; set: (value: string) => void; pick: (value: string) => void }) {
+function Answer({ f, id, heading, alone, value, error, set, pick, other, onOther }: { f: Field; id: string; heading: string; alone: boolean; value: string; error?: string; set: (value: string) => void; pick: (value: string) => void; other: boolean; onOther: () => void }) {
   const options = f.kind === "choice" ? f.options : f.picks;
+  // A typed major from an earlier visit to this step keeps the box open.
+  const typing = !f.picks || other || (!!value && !f.picks.includes(value));
   const about = [f.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   const shared = { id, name: f.name, value, required: f.required, autoComplete: f.autoComplete, "aria-invalid": error ? true : undefined, "aria-describedby": about };
   return (
@@ -159,19 +169,25 @@ function Answer({ f, id, heading, alone, value, error, set, pick }: { f: Field; 
               <Check aria-hidden="true" />
             </button>
           ))}
+          {f.picks && (
+            <button type="button" aria-pressed={typing} onClick={onOther}>
+              Other
+              <Check aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
-      {f.kind !== "choice" && (
+      {f.kind !== "choice" && typing && (
         <>
           <label htmlFor={id} className={alone && !f.picks ? "sr-only" : undefined}>
-            {f.picks ? "Or type your own" : f.label}
+            {f.label}
             {!f.required && " (optional)"}
           </label>
           {f.kind === "textarea" ? (
             <textarea {...shared} rows={6} maxLength={4000} onChange={(e) => set(e.target.value)} />
           ) : (
             <input {...shared} type={f.kind ?? "text"} maxLength={f.kind === "url" ? 400 : 200} onChange={(e) => set(e.target.value)}
-              autoCapitalize={f.name === "uniqname" ? "none" : undefined} spellCheck={f.name === "uniqname" ? false : undefined} />
+              autoFocus={other} autoCapitalize={f.name === "uniqname" ? "none" : undefined} spellCheck={f.name === "uniqname" ? false : undefined} />
           )}
         </>
       )}
