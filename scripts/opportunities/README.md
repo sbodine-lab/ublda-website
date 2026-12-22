@@ -2,12 +2,14 @@
 
 Everything on `/opportunities` comes from `src/features/equator/opportunities.json`. The page sorts itself: the Closing soon list is built from each entry's `deadline`, and a passed "Apply by" date shows as closed without an edit.
 
-## Monthly refresh
+## How it stays current
 
-1. Run `npm run opportunities:check`. It tests every link and lists passed deadlines, unconfirmed dates and entries nobody has re-read in 60 days.
-2. For each flagged entry, open the program page, update `when`, `deadline` and `get`, set `checked` to today and remove `verify` once the dates are confirmed. Delete entries that have ended.
-3. Read the hub pages in `sources.json` for new programs. Entries marked `needs_browser` refuse scripts and must be opened in a browser.
-4. Add a new program only if a business student could use it. Leave out lab research, clinical and engineering-only programs. It must be confirmed on the organization's own page.
+- A listing leaves the page a week after its deadline or last day.
+- Every Sunday, `opportunities-report.yml` opens each program's page and updates the "Opportunities report" issue.
+- A weekly Claude run then follows `.claude/skills/update-opportunities/SKILL.md` and opens a pull request from an `opportunities/` branch. Anyone can follow the same steps by hand or with their own agent.
+- `opportunities-update.yml` looks for the quotes in `proof.json` on each program's page. If every change is confirmed, it merges and publishes the pull request. If not, the pull request waits for a person.
+
+`facts.mjs` holds the rules, `read.mjs` opens pages, `verify.mjs` judges a change and `check.mjs` writes the report. Run the report yourself with `npm run opportunities:check`.
 
 ## Fields
 
