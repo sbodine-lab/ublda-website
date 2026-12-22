@@ -6,7 +6,7 @@ The Sheet is not shared with anyone and its address is not in this repository, b
 
 ## Email list
 
-`EmailList.tsx` is a one-box sign-up on the home page and `/join`. It asks for a uniqname and adds a row to the Membership tab with "Email list only" as the year and school. Nobody is emailed. Add those people to the MCommunity group along with new members.
+`EmailList.tsx` is a one-box sign-up on the home page. It asks for a uniqname and adds a row to the Membership tab with "Email list only" as the year and school. Nobody is emailed. Add those people to the MCommunity group along with new members.
 
 ## How it fits together
 

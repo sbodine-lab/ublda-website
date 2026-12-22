@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { SiteForm } from "./SiteForm";
-import { EmailList } from "./EmailList";
 import { GuidedForm } from "./GuidedForm";
 import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import "./join.css";
@@ -216,7 +215,7 @@ export function Membership() {
       <div className="edition-title">
         <div>
           <h1>Join UBLDA</h1>
-          <p>Every U-M student can join, in any major, with or without a disability. <Link to="/#why-join">See why people join</Link></p>
+          <p>Every U-M student can join, in any major, with or without a disability. <Link to="/#why-join">Why join?</Link></p>
         </div>
         <MeetTheClubs />
       </div>
@@ -236,11 +235,6 @@ export function Membership() {
         {program && <h2 className="joinup-title">Consulting interest form</h2>}
         <GuidedForm key={String(program)} id={program ? "consulting" : "membership"} start={start} onChange={setAnswers} />
       </div>
-      {!program && (
-        <div className="joinup-emails">
-          <EmailList title="Just want our emails?" />
-        </div>
-      )}
       {program && <RecruitingTimeline />}
       <div className="joinup-more">
         <figure>
