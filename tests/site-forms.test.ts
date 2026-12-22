@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { checkForm, siteForms, CONTACT_TOPICS, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
+import { checkForm, emailListEntry, siteForms, uniqnameProblem, CONTACT_TOPICS, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
 
 /** Runs google-apps-script.js against a small stand-in for Google's services. */
 function script() {
@@ -83,4 +83,13 @@ test('formulas are stored as text, bots are ignored and a subject cannot carry e
   assert.equal(tabs.Partners.length, 2)
   post({ ...filled('partner'), form: 'partner', organization: 'Example\nBcc: other@example.com' })
   assert.ok(!/[\r\n]/.test(mail.at(-1)!.subject))
+})
+
+test('an email list sign-up needs only a uniqname and emails nobody', () => {
+  const { tabs, mail, post } = script()
+  assert.equal(post({ ...emailListEntry(' Testers@umich.edu '), form: 'membership' }).ok, true)
+  assert.equal(tabs.Membership[1].slice(2).join(), 'testers,Email list only,Email list only')
+  assert.equal(mail.length, 0)
+  assert.equal(uniqnameProblem('testers@umich.edu'), '')
+  assert.ok(uniqnameProblem('not a name'))
 })

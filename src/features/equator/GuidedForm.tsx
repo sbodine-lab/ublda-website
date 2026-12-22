@@ -29,7 +29,7 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
   const step = steps[at];
   const fields = step.fields.map((name) => spec.fields.find((f) => f.name === name)!);
   const last = at === steps.length - 1;
-  // Graduate students can hear about events. Their club is BLDA.
+  // Graduate students join like anyone else and also hear about BLDA.
   const graduate = id === "membership" && values.year === "Graduate";
   const tapped = fields.length === 1 && fields[0].kind === "choice";
 
@@ -95,7 +95,7 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
           <h2 ref={done} tabIndex={-1}>
             Thanks, {first}.
           </h2>
-          <p>{graduate ? "You’re on the list for event invitations." : spec.doneTitle}</p>
+          <p>{spec.doneTitle}</p>
           <ul>
             {spec.next.map(([label, to]) => (
               <li key={to}>
@@ -104,6 +104,13 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
                 </Link>
               </li>
             ))}
+            {graduate && (
+              <li>
+                <a href={BLDA_URL}>
+                  Meet BLDA, the MBA club <ArrowUpRight aria-hidden="true" />
+                </a>
+              </li>
+            )}
           </ul>
         </div>
       ) : (
@@ -137,25 +144,14 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
                 }}
                 pick={(value) => {
                   set(f.name, value);
-                  if (id === "membership" && value === "Graduate") return;
                   if (!last && fields.length === 1) go(at + 1);
                 }} />
             ))}
           </div>
-          {step.fields.includes("year") && (
-            <div className="guided-grad" role="status">
-              {graduate && (
-                <p>
-                  Our events are open to you. To get more involved, join{" "}
-                  <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>, the club for Ross MBA students.
-                </p>
-              )}
-            </div>
-          )}
           <FormTrap />
           {(!(tapped || fields[0].picks) || last || values[step.fields[0]] || other) && (
             <button type="submit" className="guided-next" aria-disabled={state === "sending"}>
-              {state === "sending" ? "Sending" : graduate && (last || at === 0) ? "Get event invitations" : last ? spec.submit : "Next"}
+              {state === "sending" ? "Sending" : last ? spec.submit : "Next"}
               {!last && <ArrowRight aria-hidden="true" />}
             </button>
           )}
