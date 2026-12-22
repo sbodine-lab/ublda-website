@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { ClassList } from "./ClassList";
 import { MorphLink } from "./MorphLink";
+import { Nestidd } from "./Nestidd";
 import { SpeakerCollage } from "./SpeakerCollage";
 import { speakers, type Profile } from "./speakerProfiles";
 import { SpeakerStory } from "./stories/SpeakerStory";
@@ -110,6 +111,7 @@ export function SpeakerPage({ id }: { id: string }) {
           <Link to={night.to}>{person.event}, {person.date} <ArrowUpRight aria-hidden="true" /></Link>
         </div>
       </section>
+      {id === "parker" && <Nestidd />}
       {person.classes && (
         <section className="speaker-classes" aria-labelledby="classes-title">
           <h2 id="classes-title">{person.name.split(" ").at(-1)}’s classes</h2>

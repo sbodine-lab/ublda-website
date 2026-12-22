@@ -34,6 +34,10 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 
 `classes` in `speakerProfiles.ts` lists what a speaker teaches, and `ClassList.tsx` draws a picture for each. Check them each term against the Ross course page, which names the instructor and the terms.
 
+## Nestidd
+
+`Nestidd.tsx` is on Andrew Parker's page. The space inside the logo's "n" is a doorway, and scrolling goes through it to a photo of the founders. The photos come from Nestidd by way of its site, Michigan Ross, Property Chronicle and Voyage Chicago. House numbers are painted out because people live there, so do the same for any new photo.
+
 ## Event recaps
 
 `/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. `models/table.ts` is the round table that two of them share. The still-picture script takes the event's name too.

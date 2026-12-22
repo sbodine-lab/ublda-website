@@ -13,6 +13,7 @@ import "../../pages/consulting/Campus.css";
 import "./speakerCollage.css";
 import "./stories/stories.css";
 import "./speakers.css";
+import "./nestidd.css";
 import "./boardPhotos.css";
 import "./careerBoard.css";
 import "./networkTiles.css";
