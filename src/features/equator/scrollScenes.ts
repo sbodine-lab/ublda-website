@@ -111,12 +111,15 @@ export function scrollScenes(root: HTMLElement) {
       // Fall back to flowing panels for zoomed text or a short viewport.
       if (panels.some((panel) => panel.scrollHeight > innerHeight - 40)) return;
       scene.classList.add("playing");
+      const program = scene.classList.contains("scene-program");
       const panelsIn = panels.map((panel) =>
         gsap.fromTo(
           panel,
-          { yPercent: 110, opacity: 0 },
+          program
+            ? { y: 64, scale: 0.94, opacity: 0, filter: "blur(14px)" }
+            : { yPercent: 110, opacity: 0 },
           {
-            yPercent: 0,
+            ...(program ? { y: 0, scale: 1, filter: "blur(0px)" } : { yPercent: 0 }),
             opacity: 1,
             ease: "power2.out",
             duration: 1.1,
@@ -130,29 +133,34 @@ export function scrollScenes(root: HTMLElement) {
           start: "top top",
           end: () => "+=" + (scene.offsetHeight - screen.offsetHeight),
           scrub: 1,
+          invalidateOnRefresh: true,
           onUpdate: ({ progress }) => {
             panelsIn.forEach((animation, i) => {
-              if (progress * panels.length >= i + 0.4)
+              if (progress * panels.length >= i + (program ? 0.52 : 0.4))
                 animation.timeScale(1).play();
               else animation.timeScale(2.4).reverse();
             });
           },
         },
       });
-      timeline
-        .to(".scene-opening", {
-          opacity: 0,
-          filter: "blur(16px)",
-          duration: 1,
-          ease: "none",
-        })
-        .to({}, { duration: panels.length - 1 });
-      if (scene.classList.contains("scene-program")) {
-        timeline.to(
-          ".ross-photo img",
-          { scale: 1.08, transformOrigin: "50% 30%", ease: "none", duration: panels.length },
-          0,
-        );
+      if (program) {
+        // The camera climbs: the building drops away in front, the sky opens
+        // behind it and brightens into the page below.
+        timeline
+          .to(".ross-building img", { y: () => innerHeight * 1.25, scale: 1.3, transformOrigin: "50% 0%", ease: "power1.in", duration: 0.62 }, 0)
+          .to(".ross-sky img", { scale: 2.1, transformOrigin: "46% 22%", ease: "sine.inOut", duration: 1 }, 0)
+          .to(".scene-opening", { opacity: 0, y: 90, filter: "blur(16px)", ease: "none", duration: 0.26 }, 0.04)
+          .to(".ross-calm", { opacity: 0, ease: "none", duration: 0.26 }, 0.04)
+          .to(".ross-haze", { opacity: 1, ease: "sine.inOut", duration: 0.36 }, 0.36);
+      } else {
+        timeline
+          .to(".scene-opening", {
+            opacity: 0,
+            filter: "blur(16px)",
+            duration: 1,
+            ease: "none",
+          })
+          .to({}, { duration: panels.length - 1 });
       }
       return () => scene.classList.remove("playing");
     });
