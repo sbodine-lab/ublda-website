@@ -42,6 +42,8 @@ test('platform copy avoids the installed anti-slop vocabulary', async () => {
   const violations: string[] = []
   for (const file of files) {
     const text = (await readFile(file, 'utf8')).toLowerCase()
+      // A program's own name, used as its listing id.
+      .replaceAll('remarkable-launcher-2027', '')
     for (const word of bannedCopy) {
       if (new RegExp(`\\b${word}\\b`, 'i').test(text)) violations.push(`${path.relative(process.cwd(), file)}: ${word}`)
     }

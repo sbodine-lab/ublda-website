@@ -93,7 +93,7 @@
 
 /* Windows contrast themes drop background colours, so controls need edges. */
 @media (forced-colors: active) {
-  .eq-site :is(.club-btn, .sform > button, .club-head nav, #club-menu a, .club-controls button, .opps-card, .opps-area, .uc-door, .scene-links a, .program-nav a, .journal nav a) { border: 1px solid ButtonText; }
+  .eq-site :is(.club-btn, .sform > button, .club-head nav, #club-menu a, .club-controls button, .opps-card, .uc-door, .scene-links a, .program-nav a, .journal nav a) { border: 1px solid ButtonText; }
   .eq-site :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid Highlight !important; box-shadow: none !important; }
   .eq-site :is(button[aria-pressed="true"], [aria-current="page"], .program-nav a.active) { outline: 2px solid Highlight; outline-offset: -4px; }
   .eq-site .film-glass { background: Canvas !important; }
