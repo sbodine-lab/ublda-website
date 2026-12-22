@@ -80,10 +80,10 @@ export function Community() {
 
       <section className="commons-close" aria-labelledby="occb-h">
         <div>
-          <h2 id="occb-h">Thank you, OCCB</h2>
+          <h2 id="occb-h">Our sponsor</h2>
           <p>
-            The Michigan Ross Office of Community, Culture and Belonging has
-            sponsored most of our events. We are grateful for the support.
+            The Michigan Ross Office of Community, Culture and Belonging
+            sponsors most of our events.
           </p>
           <a href={OCCB_URL}>Visit OCCB</a>
         </div>
