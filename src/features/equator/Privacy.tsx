@@ -34,8 +34,8 @@ export function Privacy() {
             it or use it for ads.
           </p>
           <p>
-            Entries go to a private Google Sheet run by the club president.
-            We share them only with club leaders who need to follow up. A coffee
+            Entries go to the club president and are saved in a private Google
+            Sheet. We share them only with club leaders who need to follow up. A coffee
             chat request is also emailed to the member you choose.
           </p>
           <p>
@@ -49,9 +49,9 @@ export function Privacy() {
         <div>
           <p>
             This site has no cookies, ads or outside trackers. Your browser
-            remembers choices such as paused animation and saved opportunities.
-            They stay on your device. So does anything you type in the resources
-            search.
+            remembers paused animation, saved opportunities, event RSVPs and your
+            place on a page. That stays on your device. So does anything you type in the
+            resources search.
           </p>
           <p>
             GitHub hosts the site and Google runs our forms. Both receive your IP
