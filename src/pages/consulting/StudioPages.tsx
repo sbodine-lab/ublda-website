@@ -290,7 +290,7 @@ export function StudioHome() {
             You don’t need prior consulting experience.
           </p>
           <div className="st-actions">
-            <Button to="/speakers#lewis">Meet our speakers</Button>
+            <Button to="/speakers/lewis">Meet our speakers</Button>
             <Button to="/consulting/apply">Analyst recruiting</Button>
           </div>
         </div>
@@ -484,7 +484,7 @@ export function StudioPractice() {
         </div>
       </section>
       <section className="st-wrap st-section">
-        <h2 className="st-section-heading">The Fall 2026 timeline</h2>
+        <h2 className="st-section-heading">Fall 2026 timeline</h2>
         <Timeline />
       </section>
       <Callout join />

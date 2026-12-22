@@ -1,51 +1,59 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarPlus, Check, Link2, Search, X } from "lucide-react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, CalendarPlus, Check, Link2, Search, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { matcher, readParams, writeParams } from "./search";
 import {
+  applyBy,
+  byDate,
+  calendarDates,
+  calendarFile,
   categories,
   closingSoon,
-  daysLeft,
-  featuredIds,
+  countdown,
+  daysUntil,
+  eventDates,
+  inPerson,
+  notOpen,
   opportunities,
+  readSaved,
   shortDate,
+  writeSaved,
   type Opportunity,
 } from "./opportunityList";
 import { PageHeading } from "./Editions";
 import "./opportunities.css";
 
-// A front page of programs worth applying to. Every card opens our own short
-// write-up first, with buttons out to the organization's application.
+// Events with people in them first, then what is due, then the whole list.
+// Every card opens our own short write-up with buttons out to the program.
 const byId = new Map(opportunities.map((o) => [o.id, o]));
-
-/** Events we have a real photo of, in date order. */
-const inPerson = [
-  "la28-games-time-volunteer-program",
-  "nfb-washington-seminar",
-  "disability-policy-seminar-2027",
-  "reelabilities-film-festival-new-york",
-  "global-accessibility-awareness-day-gaad",
-  "microsoft-imagine-cup",
-].flatMap((id) => (byId.get(id)?.photo ? [byId.get(id)!] : []));
 
 /** The date line, corrected once a posted deadline has passed. */
 function whenLabel(o: Opportunity) {
-  const left = daysLeft(o);
-  if (left !== null && left < 0 && /^apply by/i.test(o.when)) return `Closed ${shortDate(o.deadline!)}`;
+  const by = applyBy(o);
+  if (by && daysUntil(by) < 0 && /^apply by/i.test(o.when)) return `Closed ${shortDate(by)}`;
   return o.when;
 }
 
 /** Cards carry the first clause of the date line; the write-up has all of it. */
-function brief(when: string) {
-  const first = when.split(/[.;]\s| · /)[0];
+function cardDate(o: Opportunity) {
+  if (o.starts && o.place) return `${eventDates(o)}, ${o.place}`;
+  const first = whenLabel(o).split(/[.;]\s| · /)[0];
   return first.replace(/, (?!\d{4}\b).*$/, "");
 }
 
-/** Not taking applications right now: closed, not yet open or dates unknown. */
-function notOpen(o: Opportunity) {
-  const left = daysLeft(o);
-  if (left !== null) return left < 0;
-  return /closed|not posted|not announced|not yet|open each|opens|tba|expected|usually/i.test(o.when);
+/** Days left, only once a deadline is within a month. */
+function nearing(o: Opportunity) {
+  const by = applyBy(o);
+  return by && !notOpen(o) && daysUntil(by) <= 30 ? countdown(by) : "";
+}
+
+function download(list: Opportunity[], name: string) {
+  const url = URL.createObjectURL(new Blob([calendarFile(list)], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${name}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
@@ -55,9 +63,17 @@ function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
       {o.logo ? (
         <img src={o.logo} alt="" loading={chip ? "eager" : "lazy"} decoding="async" />
       ) : (
-        <span className="opps-tile-text is-mark">{o.mark ?? o.org ?? o.name}</span>
+        <span className="opps-mark">{o.mark ?? o.org ?? o.name}</span>
       )}
     </span>
+  );
+}
+
+function SaveButton({ o, saved, onToggle }: { o: Opportunity; saved: boolean; onToggle: (id: string) => void }) {
+  return (
+    <button type="button" className="opps-save" aria-pressed={saved} aria-label={`Save ${o.name}`} onClick={() => onToggle(o.id)}>
+      <Bookmark aria-hidden="true" />
+    </button>
   );
 }
 
@@ -70,35 +86,91 @@ export function Opportunities() {
   const [openOnly, setOpenOnly] = useState(() => readParams().get("open") === "1");
   const [paidOnly, setPaidOnly] = useState(() => readParams().get("paid") === "1");
   const [everyone, setEveryone] = useState(() => readParams().get("who") === "everyone");
+  const [saved, setSaved] = useState(readSaved);
+  // The Saved view keeps what it opened with, so a card can be saved again
+  // after a slip and focus is never lost.
+  const [shortlist, setShortlist] = useState<string[] | null>(null);
+  const [open, setOpen] = useState<Opportunity | null>(null);
+  const [allSoon, setAllSoon] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const toolsTop = useRef<number | null>(null);
+
   useEffect(
     () => writeParams({ q: query.trim(), in: filter === "All" ? "" : filter, open: openOnly ? "1" : "", paid: paidOnly ? "1" : "", who: everyone ? "everyone" : "" }),
     [query, filter, openOnly, paidOnly, everyone],
   );
+  // On a phone the categories slide, so bring the chosen one into view.
+  useEffect(() => {
+    const on = tabs.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (on) tabs.current!.scrollLeft = on.offsetLeft - tabs.current!.offsetLeft - 24;
+  }, [filter]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || document.querySelector("dialog[open]")) return;
       e.preventDefault();
       input.current?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const [open, setOpen] = useState<Opportunity | null>(null);
-  const [allSoon, setAllSoon] = useState(false);
+
+  const toggleSaved = useCallback((id: string) => {
+    // Read again first: another tab may have changed the list.
+    const now = readSaved();
+    const base = now.length ? now : saved;
+    const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
+    writeSaved(next);
+    setSaved(next);
+  }, [saved]);
+
   const soon = useMemo(() => closingSoon(), []);
-  const q = query.trim().toLowerCase();
+  const events = useMemo(() => inPerson(), []);
+  const q = query.trim();
   const match = useMemo(() => matcher(query), [query]);
   const matches = (o: Opportunity) =>
+    (!shortlist || shortlist.includes(o.id) || saved.includes(o.id)) &&
     (!openOnly || !notOpen(o)) &&
     (!paidOnly || Boolean(o.pay)) &&
     (!everyone || o.open === "Everyone" || o.open === "U-M students") &&
     (!match ||
-      match([o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.category, o.note, o.tags, o.pay].filter(Boolean).join(" ")));
-  const total = opportunities.filter((o) => matches(o) && (filter === "All" || o.category === filter)).length;
-  const shown = categories.filter((c) => filter === "All" || filter === c);
-  const browsing = filter === "All" && !q && !openOnly && !paidOnly && !everyone;
+      match([o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.category, o.note, o.tags, o.pay, o.place].filter(Boolean).join(" ")));
+  const found = opportunities.filter((o) => (filter === "All" || o.category === filter) && matches(o)).sort(byDate());
+  const browsing = filter === "All" && !q && !openOnly && !paidOnly && !everyone && !shortlist;
+  const datedSaves = shortlist ? found.filter((o) => saved.includes(o.id) && calendarDates(o).length > 0) : [];
+
+  // The shelves above the search bar step aside while someone is filtering.
+  // Keep the bar where it was on screen so the page does not jump.
+  const narrow = (change: () => void) => {
+    toolsTop.current = tools.current?.getBoundingClientRect().top ?? null;
+    change();
+  };
+  useLayoutEffect(() => {
+    if (toolsTop.current === null || !tools.current) return;
+    const moved = tools.current.getBoundingClientRect().top - toolsTop.current;
+    toolsTop.current = null;
+    if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+  }, [browsing]);
+  const clear = () =>
+    narrow(() => {
+      setQuery("");
+      setFilter("All");
+      setOpenOnly(false);
+      setPaidOnly(false);
+      setEveryone(false);
+      setShortlist(null);
+      input.current?.focus({ preventScroll: true });
+    });
+  const seeAll = (category: string) => {
+    setFilter(category);
+    requestAnimationFrame(() => {
+      tools.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      results.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+    });
+  };
 
   // Deep links: /opportunities#program-id opens that write-up.
   useEffect(() => {
@@ -122,68 +194,80 @@ export function Opportunities() {
     } else setOpen(null);
   };
 
+  const card = (o: Opportunity) => (
+    <li key={o.id} className="opps-item">
+      <button type="button" className={notOpen(o) ? "opps-card is-later" : "opps-card"} onClick={() => show(o)}>
+        {o.photo ? (
+          <span className="opps-tile has-photo">
+            <img src={o.photo.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: o.photo.focus }} />
+            {o.logo && <span className="opps-badge"><img src={o.logo} alt="" loading="lazy" /></span>}
+          </span>
+        ) : (
+          <Mark o={o} />
+        )}
+        <span className="opps-name">{o.name}</span>
+        {(o.hook || o.get) && <span className="opps-get">{o.hook || o.get}</span>}
+        {o.pay?.includes("$") && !o.hook?.includes("$") && <span className="opps-pay">{o.pay}</span>}
+        <span className="opps-when">{cardDate(o)}</span>
+        {nearing(o) && <span className="opps-left">{nearing(o)}</span>}
+      </button>
+      <SaveButton o={o} saved={saved.includes(o.id)} onToggle={toggleSaved} />
+    </li>
+  );
+
   return (
     <div className="opps">
       <PageHeading>Paid work, funding and networks.</PageHeading>
-      {browsing && (
-        <Shelf title="Featured" big>
-          {featuredIds.map((id, i) => {
-            const o = byId.get(id);
-            return o ? (
-              <li key={id}>
-                <button type="button" className={o.photo ? "opps-feature has-photo" : `opps-feature tone-${i % 3}`} onClick={() => show(o)}>
-                  {o.photo && <img className="opps-feature-photo" src={o.photo.src} alt="" decoding="async" />}
-                  {o.logo ? <Mark o={o} chip /> : <span className="opps-feature-org">{o.mark ?? o.org}</span>}
-                  <span className="opps-feature-text">
-                    {o.hook && <span className="opps-hook">{o.hook}</span>}
-                    <span className="opps-feature-name">{o.name}</span>
-                    <span className="opps-feature-when">{brief(whenLabel(o))}</span>
+      {browsing && events.length > 0 && (
+        <Shelf title="Go in person" big>
+          {events.map((o, i) => (
+            <li key={o.id} className="opps-event">
+              <button type="button" className="opps-event-open" onClick={() => show(o)}>
+                <img
+                  src={o.photo!.src}
+                  width={o.photo!.width}
+                  height={o.photo!.height}
+                  alt=""
+                  loading={i < 3 ? "eager" : "lazy"}
+                  decoding="async"
+                  style={{ objectPosition: o.photo!.focus }}
+                />
+                <span className="opps-event-text">
+                  <span className="opps-event-name">{o.name}</span>
+                  <span className="opps-event-facts">
+                    <span className="opps-event-date">{eventDates(o)}</span>
+                    <span>{o.place}</span>
                   </span>
-                </button>
-              </li>
-            ) : null;
-          })}
+                </span>
+              </button>
+              <SaveButton o={o} saved={saved.includes(o.id)} onToggle={toggleSaved} />
+            </li>
+          ))}
         </Shelf>
       )}
       {browsing && soon.length > 0 && (
         <section className="opps-soon" aria-labelledby="opps-soon-h">
           <h2 id="opps-soon-h">Closing soon</h2>
-          <ol>
+          <ol id="opps-soon-list">
             {(allSoon ? soon : soon.slice(0, 6)).map((o) => (
               <li key={o.id}>
                 <button type="button" onClick={() => show(o)}>
                   <time dateTime={o.deadline}>{shortDate(o.deadline!)}</time>
                   <span className="opps-soon-name">{o.name}</span>
                   <span className="opps-soon-get">{o.hook || o.get}</span>
-                  <ArrowUpRight aria-hidden="true" />
+                  <span className="opps-soon-left">{countdown(o.deadline!)}</span>
                 </button>
               </li>
             ))}
           </ol>
           {soon.length > 6 && (
-            <button type="button" className="opps-more" aria-expanded={allSoon} onClick={() => setAllSoon(!allSoon)}>
+            <button type="button" className="opps-more" aria-expanded={allSoon} aria-controls="opps-soon-list" onClick={() => setAllSoon(!allSoon)}>
               {allSoon ? "Show fewer" : `Show all ${soon.length}`}
             </button>
           )}
         </section>
       )}
-      {browsing && (
-        <Shelf title="Go in person" big>
-          {inPerson.map((o) => (
-            <li key={o.id}>
-              <button type="button" className="opps-feature has-photo" onClick={() => show(o)}>
-                <img className="opps-feature-photo" src={o.photo!.src} alt="" loading="lazy" decoding="async" />
-                <span className="opps-feature-text">
-                  {o.hook && <span className="opps-hook">{o.hook}</span>}
-                  <span className="opps-feature-name">{o.name}</span>
-                  <span className="opps-feature-when">{brief(whenLabel(o))}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </Shelf>
-      )}
-      <div className="opps-tools">
+      <div className="opps-tools" ref={tools}>
         <label className="opps-search">
           <Search aria-hidden="true" />
           <span className="sr-only">Search opportunities</span>
@@ -191,84 +275,92 @@ export function Opportunities() {
             type="search"
             ref={input}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search: finance, remote, scholarship"
+            onChange={(e) => narrow(() => setQuery(e.target.value))}
+            placeholder="Search finance, remote, autism"
           />
         </label>
-        <div className="opps-bar is-toggles" role="group" aria-label="Narrow the list">
-          <button type="button" className="opps-open" aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}>
+        <div className="opps-toggles" role="group" aria-label="Narrow the list">
+          <button type="button" aria-pressed={openOnly} onClick={() => narrow(() => setOpenOnly(!openOnly))}>
             Open now
           </button>
-          <button type="button" className="opps-open" aria-pressed={paidOnly} onClick={() => setPaidOnly(!paidOnly)}>
+          <button type="button" aria-pressed={paidOnly} onClick={() => narrow(() => setPaidOnly(!paidOnly))}>
             Paid or funded
           </button>
-          <button type="button" className="opps-open" aria-pressed={everyone} onClick={() => setEveryone(!everyone)}>
+          <button type="button" aria-pressed={everyone} onClick={() => narrow(() => setEveryone(!everyone))}>
             No disability required
           </button>
+          <button type="button" aria-pressed={Boolean(shortlist)} onClick={() => narrow(() => setShortlist(shortlist ? null : saved))}>
+            <Bookmark aria-hidden="true" /> Saved{saved.length > 0 ? ` ${saved.length}` : ""}
+          </button>
         </div>
-        <nav className="opps-bar" aria-label="Filter by category">
+        <div className="opps-tabs" ref={tabs} role="group" aria-label="Category">
           {["All", ...categories].map((t) => (
-            <button key={t} type="button" aria-pressed={filter === t} onClick={() => setFilter(t)}>
+            <button key={t} type="button" aria-pressed={filter === t} onClick={() => narrow(() => setFilter(t))}>
               {t}
             </button>
           ))}
-        </nav>
+        </div>
       </div>
-      {shown.map((title) => {
-        const items = opportunities
-          .filter((o) => o.category === title && matches(o))
-          .sort(
-            (a, b) =>
-              Number(notOpen(a)) - Number(notOpen(b)) ||
-              (openOnly ? (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999") : 0),
-          );
-        return items.length ? (
-          <Shelf key={title} title={title} count={items.length} wrap={!browsing}>
-            {items.map((o) => (
-              <li key={o.id}>
-                <button type="button" className={notOpen(o) ? "opps-card is-later" : "opps-card"} onClick={() => show(o)}>
-                  {o.photo ? (
-                    <span className="opps-tile has-photo">
-                      <img src={o.photo.src} alt="" loading="lazy" decoding="async" />
-                      {o.logo && <span className="opps-badge"><img src={o.logo} alt="" loading="lazy" /></span>}
-                    </span>
-                  ) : (
-                    <Mark o={o} />
-                  )}
-                  <span className="opps-name">{o.name}</span>
-                  {(o.get || o.hook) && <span className="opps-get">{o.hook || o.get}</span>}
-                  {o.pay?.includes("$") && !o.hook?.includes("$") && <span className="opps-pay">{o.pay}</span>}
-                  {o.when && <span className="opps-when">{brief(whenLabel(o))}</span>}
-                </button>
-              </li>
-            ))}
+      <div className="opps-status">
+        <p role="status">{browsing || found.length === 0 ? "" : found.length === 1 ? "1 result" : `${found.length} results`}</p>
+        {!browsing && found.length > 0 && (
+          <>
+            {datedSaves.length > 0 && (
+              <button type="button" onClick={() => download(datedSaves, "ublda-saved-dates")}>
+                <CalendarPlus aria-hidden="true" /> Add saved dates to calendar
+              </button>
+            )}
+            <button type="button" onClick={clear}>Clear filters</button>
+          </>
+        )}
+      </div>
+      <div ref={results}>
+        {!browsing && found.length > 0 && (
+          <Shelf title={filter === "All" ? "Results" : filter} wrap>
+            {found.map(card)}
           </Shelf>
-        ) : null;
-      })}
-      <p className="sr-only" role="status">
-        {browsing ? "" : `${total} opportunities`}
-      </p>
-      {total === 0 && (
-        <p className="opps-empty">
-          Nothing matches{q ? ` “${query}”` : ""}
-          {filter !== "All" ? ` in ${filter}` : ""}
-          {openOnly ? " that is open now" : ""}
-          {paidOnly ? " with listed pay or funding" : ""}
-          {everyone ? " that anyone can apply to" : ""}.{" "}
-          <button type="button" onClick={() => { setQuery(""); setFilter("All"); setOpenOnly(false); setPaidOnly(false); setEveryone(false); }}>
-            Clear filters
+        )}
+        {browsing && categories.map((title) => {
+          const items = found.filter((o) => o.category === title);
+          return items.length ? (
+            <Shelf key={title} title={title} all={items.length > 5 ? { count: items.length, go: () => seeAll(title) } : undefined}>
+              {items.map(card)}
+            </Shelf>
+          ) : null;
+        })}
+      </div>
+      {found.length === 0 && (
+        <div className="opps-empty">
+          <h2>{shortlist && saved.length === 0 ? "Nothing saved yet" : "No matches"}</h2>
+          <p>
+            {shortlist && saved.length === 0
+              ? "Press the bookmark on any card to keep it here, on this device."
+              : `Nothing${q ? ` for “${q}”` : ""}${shortlist ? " in your saved list" : ""}${filter !== "All" ? ` under ${filter}` : ""}${openOnly ? " is open now" : ""}${paidOnly ? " with listed pay or funding" : ""}${everyone ? " that anyone can apply to" : ""}.`}
+          </p>
+          <button type="button" className="opps-more" onClick={clear}>
+            {shortlist && saved.length === 0 ? "Show all opportunities" : "Clear filters"}
           </button>
-        </p>
+        </div>
       )}
       <p className="opps-suggest">
         <Link to="/contact?topic=opportunity#write">Suggest an opportunity</Link>
       </p>
-      <Writeup o={open} onClose={() => show(null)} />
+      <Writeup o={open} saved={open ? saved.includes(open.id) : false} onSave={toggleSaved} onClose={() => show(null)} />
     </div>
   );
 }
 
-function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void }) {
+function Writeup({
+  o,
+  saved,
+  onSave,
+  onClose,
+}: {
+  o: Opportunity | null;
+  saved: boolean;
+  onSave: (id: string) => void;
+  onClose: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = dialog.current;
@@ -287,10 +379,11 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
         ["Who", o.who],
         ["Pay", o.pay && !o.get?.includes(o.pay) ? o.pay : undefined],
         ["What you get", o.get],
-        ["When", whenLabel(o)],
+        ["When", [whenLabel(o), nearing(o)].filter(Boolean).join(". ")],
         ["Good to know", o.note],
       ].filter(([, v]) => v) as [string, string][])
     : [];
+  const dates = o ? calendarDates(o) : [];
   return (
     <dialog
       ref={dialog}
@@ -325,8 +418,10 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
             <a className={o.applyUrl ? "opps-link" : "opps-go"} href={o.url}>
               Program page <ArrowUpRight aria-hidden="true" />
             </a>
+            <button type="button" className={saved ? "opps-keep is-on" : "opps-keep"} onClick={() => onSave(o.id)}>
+              <Bookmark aria-hidden="true" /> {saved ? "Saved" : "Save"}
+            </button>
           </div>
-
           <p className="opps-writeup">{o.writeup || o.summary}</p>
           {facts.length > 0 && (
             <dl>
@@ -340,18 +435,18 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
           )}
           {o.links && (
             <p className="opps-more-links">
-            {o.links?.map((l) => (
-              <a key={l.url} href={l.url}>
-                {l.label}
-              </a>
-            ))}
+              {o.links.map((l) => (
+                <a key={l.url} href={l.url}>
+                  {l.label}
+                </a>
+              ))}
             </p>
           )}
           <p className="opps-util">
-            {o.deadline && (daysLeft(o) ?? -1) >= 0 && (
-              <a href={ics(o)} download={`${o.id}.ics`}>
-                <CalendarPlus aria-hidden="true" /> Add deadline to calendar
-              </a>
+            {dates.length > 0 && (
+              <button type="button" onClick={() => download([o], o.id)}>
+                <CalendarPlus aria-hidden="true" /> {dates[0].key === "deadline" ? "Add deadline to calendar" : "Add to calendar"}
+              </button>
             )}
             <CopyLink key={o.id} id={o.id} />
           </p>
@@ -363,22 +458,6 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
       )}
     </dialog>
   );
-}
-
-/** A one-event calendar file for the application deadline. */
-function ics(o: Opportunity) {
-  const day = o.deadline!.replace(/-/g, "");
-  const next = new Date(Date.parse(o.deadline! + "T00:00:00Z") + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
-  const esc = (t: string) => t.replace(/([,;\\])/g, "\\$1");
-  const body = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UBLDA//Opportunities//EN", "BEGIN:VEVENT",
-    `UID:${o.id}@ublda.org`, `DTSTAMP:${day}T000000Z`, `DTSTART;VALUE=DATE:${day}`, `DTEND;VALUE=DATE:${next}`,
-    `SUMMARY:${esc(`Deadline: ${o.name}`)}`, `URL:${o.applyUrl ?? o.url}`,
-    `DESCRIPTION:${esc(`${o.applyUrl ?? o.url}`)}`,
-    "BEGIN:VALARM", "TRIGGER:-P7D", "ACTION:DISPLAY", "DESCRIPTION:One week left", "END:VALARM",
-    "END:VEVENT", "END:VCALENDAR",
-  ].join("\r\n");
-  return "data:text/calendar;charset=utf-8," + encodeURIComponent(body);
 }
 
 function CopyLink({ id }: { id: string }) {
@@ -399,27 +478,34 @@ function Shelf({
   title,
   big = false,
   wrap = false,
-  count,
+  all,
   children,
 }: {
   title: string;
   big?: boolean;
   wrap?: boolean;
-  count?: number;
+  all?: { count: number; go: () => void };
   children: React.ReactNode;
 }) {
   const track = useRef<HTMLUListElement>(null);
   const id = useId();
-  const [scrolls, setScrolls] = useState(true);
+  const [at, setAt] = useState({ start: true, end: false });
   useEffect(() => {
     const el = track.current;
     if (!el) return;
-    const check = () => setScrolls(el.scrollWidth > el.clientWidth + 4);
-    check();
+    const check = () => {
+      const start = el.scrollLeft < 8;
+      const end = el.scrollLeft + el.clientWidth > el.scrollWidth - 8;
+      setAt((was) => (was.start === start && was.end === end ? was : { start, end }));
+    };
     const ro = new ResizeObserver(check);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [children]);
+    el.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", check);
+    };
+  }, []);
   const scroll = (dir: number) => {
     const el = track.current;
     if (!el) return;
@@ -432,16 +518,18 @@ function Shelf({
       aria-labelledby={`${id}-h`}
     >
       <div className="opps-row-head">
-        <h2 id={`${id}-h`}>
-          {title}
-          {count !== undefined && <span className="opps-count">{count}</span>}
-        </h2>
-        {!wrap && scrolls && (
+        <h2 id={`${id}-h`} tabIndex={-1} className={wrap ? "sr-only" : undefined}>{title}</h2>
+        {all && (
+          <button type="button" className="opps-all" onClick={all.go}>
+            See all {all.count}<span className="sr-only"> in {title}</span>
+          </button>
+        )}
+        {!wrap && !(at.start && at.end) && (
           <div className="opps-arrows">
-            <button type="button" onClick={() => scroll(-1)} aria-label={`Previous ${title}`}>
+            <button type="button" onClick={() => scroll(-1)} aria-disabled={at.start} aria-label={`Previous in ${title}`}>
               <ArrowLeft aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => scroll(1)} aria-label={`Next ${title}`}>
+            <button type="button" onClick={() => scroll(1)} aria-disabled={at.end} aria-label={`Next in ${title}`}>
               <ArrowRight aria-hidden="true" />
             </button>
           </div>

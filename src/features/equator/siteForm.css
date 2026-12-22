@@ -30,9 +30,7 @@ fieldset .sform-error, fieldset .sform-hint { display: block; margin-top: 10px; 
 .eq-site .sform > button { min-height: 58px; border: 0; border-radius: 40px; background: #b0d9cf; color: var(--navy); font: 16px/1 ClubSans, Arial, sans-serif; cursor: pointer; transition: background .25s; }
 .eq-site .sform > button:hover { background: #96cbbe; }
 .eq-site .sform > button:disabled { cursor: progress; opacity: .7; }
-.eq-site .sform :is(.sform-note, .sform-problem) { margin: 0; font-size: 13px; line-height: 1.45; color: #0a3658c4; }
-.eq-site .sform .sform-note { text-align: center; margin-top: -8px; }
-.eq-site .sform .sform-problem { color: #a3261b; font-size: 15px; }
+.eq-site .sform .sform-problem { margin: 0; line-height: 1.45; color: #a3261b; font-size: 15px; }
 .eq-site .sform .sform-problem:empty { display: none; }
 .sform-problem a { text-decoration: underline; }
 .sform-done { color: var(--navy); padding: 12px 0; outline: none; }
@@ -62,7 +60,6 @@ fieldset .sform-error, fieldset .sform-hint { display: block; margin-top: 10px; 
 .enroll { position: static; }
 .enroll .sform-card { margin-top: 8px; border-radius: 16px; padding: 26px 24px; }
 .eq-site .enroll .sform p { margin: 0; }
-.eq-site .enroll .sform .sform-note { margin-top: -8px; }
 .enroll, .write { scroll-margin-top: 96px; }
 .photo-grid { position: sticky; top: 98px; }
 .report-grid.partner-ways { padding-bottom: 70px; }
@@ -79,7 +76,7 @@ fieldset .sform-error, fieldset .sform-hint { display: block; margin-top: 10px; 
 .desk strong { display: block; font-size: 16px; }
 .eq-site .desk a { display: table; }
 .uc-body .sform-card { margin: 28px 0 40px; line-height: 1.4; }
-.eq-site .edition .uc-campus .uc-body .sform-card a { display: inline-flex; width: auto; background: none; color: var(--navy); padding: 0; }
+.eq-site .edition .uc-campus .uc-body .sform-card a { display: inline-flex; width: auto; margin: 0; background: none; color: var(--navy); padding: 0; font-weight: 400; border-radius: 0; }
 .eq-site .edition .uc-campus .uc-body .sform-card .sform-done h2 { text-align: left; margin: 18px 0 10px; }
 @media (max-width: 767px) {
   .photo-grid { position: static; }

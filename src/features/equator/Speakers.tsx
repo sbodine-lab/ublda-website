@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { MorphLink } from "./MorphLink";
 import { useMotionPaused } from "./motionPreference";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
-import { Link } from "react-router-dom";
 import { speakers, type Profile } from "./speakerProfiles";
 import "./speakers.css";
 
 const photo = (id: string) => `/guests/${id}.webp`;
+const page = (id: string) => `/speakers/${id}`;
 const number = (value: number) => String(value).padStart(2, "0");
 
-export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
-  const Heading = "h2";
+export function SpeakerGallery() {
   const track = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [person, setPerson] = useState(speakers[0]);
   const [first, setFirst] = useState(0);
   const [visible, setVisible] = useState(3);
   const paused = useMotionPaused();
@@ -42,145 +41,206 @@ export function SpeakerGallery({ preview = false }: { preview?: boolean }) {
   }
 
   return (
-    <section className="guest-gallery" data-tone="navy" id="our-work" aria-labelledby="guest-heading" aria-roledescription="carousel">
+    <section className="guest-gallery" data-tone="navy" id="our-work" aria-labelledby="guest-heading">
       <div className="guest-heading">
-        <Heading id="guest-heading">Guest speakers</Heading>
+        <h2 id="guest-heading">Guest speakers</h2>
         <div className="guest-controls">
           <button aria-label="Previous speaker" onClick={() => move(first - 1)}><ArrowLeft /></button>
-          <span aria-live="polite" aria-atomic="true">{number(first+1)}{visible > 1 && "–" + number(first+visible)} / {number(speakers.length)}</span>
+          <span aria-live="polite" aria-atomic="true">{number(first + 1)}{visible > 1 && "–" + number(first + visible)} / {number(speakers.length)}</span>
           <button aria-label="Next speaker" onClick={() => move(first + 1)}><ArrowRight /></button>
         </div>
       </div>
-      <div className="guest-track" ref={track} onKeyDown={e => {
-        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-        e.preventDefault();
-        const cards = [...e.currentTarget.querySelectorAll("button")];
-        const index = (cards.indexOf(e.target as HTMLButtonElement) + (e.key === "ArrowLeft" ? -1 : 1) + cards.length) % cards.length;
-        cards[index].focus({ preventScroll: true });
-        move(Math.min(index, last));
-      }}>
-        {speakers.map((speaker, index) => (
-          <button className="guest-card" key={speaker.id} aria-haspopup="dialog" aria-label={`Read about ${speaker.name}, ${speaker.role}`}
-            onClick={() => { setPerson(speaker); dialog.current?.showModal(); }}>
+      <div className="guest-track" ref={track}>
+        {speakers.map((speaker) => (
+          <MorphLink className="guest-card" key={speaker.id} to={page(speaker.id)}>
             <span className="guest-photo">
-              <img src={photo(speaker.id)} alt="" width="900" height="1125" decoding="async" loading={preview || index > 2 ? "lazy" : "eager"} />
-              <span className="guest-peek" aria-hidden="true">
-                <span className="guest-peek-tag">{speaker.event}</span>
-                <span className="guest-peek-topic">{speaker.topic}</span>
-                <span className="guest-peek-more">Read the profile <ArrowUpRight /></span>
-              </span>
+              <img src={photo(speaker.id)} alt="" width="900" height="1125" decoding="async" loading="lazy" />
             </span>
-            <span className="guest-date">{speaker.date}</span>
             <strong><span>{speaker.name}</span></strong>
             <span className="guest-role">{speaker.role}</span>
-          </button>
+          </MorphLink>
         ))}
       </div>
-      <div className="guest-progress" aria-hidden="true">
-        {speakers.map(({ id }, i) => <span key={id} data-active={i >= first && i < first + visible} />)}
-      </div>
-      {preview && <Link className="guest-link" to="/speakers">Explore the speaker series <ArrowUpRight /></Link>}
-      <dialog ref={dialog} className="guest-dialog" aria-labelledby="guest-name" onClick={e => {
-        if (e.target === e.currentTarget) dialog.current?.close();
-      }}>
-        <div>
-          <button aria-label="Close profile" onClick={() => dialog.current?.close()}><X /></button>
-          <img src={photo(person.id)} alt="" loading="lazy" decoding="async" />
-          <div>
-            <p>{person.event} · {person.date}</p>
-            <h2 id="guest-name">{person.name}</h2>
-            <p>{person.role}</p>
-            <h3>{person.topic}</h3>
-            <p>{person.short}</p>
-            <Link to={`/speakers#${person.id}`}>Full profile and links <ArrowUpRight /></Link>
-          </div>
-        </div>
-      </dialog>
     </section>
   );
 }
 
-function SpeakerWindow(){
- const [index,setIndex]=useState(0)
- const guest=speakers[index]
- return <section className="speaker-window">
- <div className="window-sticky">
- <div className="window-color"/>
- <h1><span>Seven speakers</span><span>in 2026</span></h1>
- <div className="window-words" aria-hidden="true">{speakers.map(s=><span key={s.id}>{s.name}</span>)}</div>
- <div className="window-profile">
- <span className="folio">Guest speakers</span>
- <div className="speaker-tabs">{speakers.map((s,i)=><button key={s.id} aria-pressed={index===i} onClick={()=>setIndex(i)}>{s.name}</button>)}</div>
- <div key={guest.id} aria-live="polite"><img src={photo(guest.id)} alt=""/><p>{guest.short} <Link to={`#${guest.id}`}>Read the profile</Link></p></div>
- </div></div></section>
-}
-function SpeakerProfile({ person }: { person: Profile }) {
+/* The opening. One photograph of the December panel sits in an oval window.
+   Scrolling opens the window, the photograph breaks into seven strips and each
+   strip turns over to a speaker. The strips are the links to their pages.
+   scrollScenes.ts drives it; without motion the strips simply stand in a row. */
+function SpeakerStrips() {
   return (
-    <article className="profile" id={person.id} aria-labelledby={`${person.id}-name`}>
-      <figure>
-        <img src={photo(person.id)} alt={person.name} width="900" height="1125" loading="lazy" decoding="async" />
-        <figcaption>{person.event} · {person.date}</figcaption>
-      </figure>
-      <div>
-        <h2 id={`${person.id}-name`}>{person.name}</h2>
-        <p className="profile-role">{person.fullRole ?? person.role}</p>
-        {person.story.map((p) => <p key={p}>{p}</p>)}
-        {person.numbers && (
-          <dl>
-            {person.numbers.map(([figure, label]) => (
-              <div key={label}><dt>{label}</dt><dd>{figure}</dd></div>
-            ))}
-          </dl>
-        )}
-        <a className="profile-start" href={person.start.url}>
-          <span><strong>{person.start.label}</strong>{person.start.why}</span>
-          <ArrowUpRight aria-hidden="true" />
-        </a>
-        <ul aria-label={`Work by and about ${person.name}`}>
-          {person.work.map((w) => (
-            <li key={w.title}>
-              <a href={w.url}>
-                <small>{w.kind}</small>
-                <span><strong>{w.title}</strong>{w.about}</span>
-                <ArrowUpRight aria-hidden="true" />
-              </a>
+    <section className="strips" aria-labelledby="strips-title">
+      <div className="strips-stage">
+        <h1 id="strips-title"><span>Guest</span><span>speakers</span></h1>
+        <ul className="strips-row" style={{ "--count": speakers.length } as React.CSSProperties}>
+          {speakers.map((s, i) => (
+            <li key={s.id} style={{ "--i": i } as React.CSSProperties}>
+              <MorphLink to={page(s.id)}>
+                <span className="strip-turn">
+                  <span className="strip-front" aria-hidden="true" />
+                  <span className="strip-back"><img src={photo(s.id)} alt="" width="900" height="1125" decoding="async" /></span>
+                </span>
+                <span className="strip-label">
+                  <strong>{s.name}</strong>
+                  <small>{s.role}</small>
+                </span>
+              </MorphLink>
             </li>
           ))}
         </ul>
-        <details>
-          <summary>Sources</summary>
-          <p>{person.sources.map(([label, url], i) => <span key={url}>{i > 0 && ", "}<a href={url}>{label}</a></span>)}. Checked December 2026.</p>
-        </details>
       </div>
-    </article>
+    </section>
   );
 }
+
+const nights = [
+  {
+    title: "Disability, Business & Opportunity",
+    date: "December 3, 2026",
+    text: "Scott Page opened the evening. Richard Bernstein, Aparna Joshi, Zach Damon and Rashi Wathore then took students’ questions about hiring, disclosure and expectations at work.",
+    to: "/events/december-panel",
+    image: "/events/panel-stage.webp", width: 2000, height: 900,
+    alt: "Five panelists sit at the front of a Ross classroom as students listen",
+  },
+  {
+    title: "Lloyd Lewis, Arc Thrift Stores",
+    date: "April 16, 2026",
+    text: "Lewis joined by video to explain how Arc employs hundreds of people with intellectual and developmental disabilities. The talk became our first consulting project.",
+    to: "/events/arc-thrift",
+    image: "/events/lewis-talk.webp", width: 1600, height: 958,
+    alt: "Lloyd Lewis on two classroom screens as two students listen",
+  },
+  {
+    title: "Andrew Parker, Nestidd",
+    date: "March 11, 2026",
+    text: "Parker walked students through starting a company that provides housing for people with intellectual and developmental disabilities.",
+    to: "/events/nestidd",
+    image: "/events/parker-talk.webp", width: 1080, height: 720,
+    alt: "Andrew Parker on two classroom screens in front of a room of students",
+  },
+];
+
 export function Speakers() {
+  const { hash } = useLocation();
+  // Profiles used to live on this page as #page, #lewis and so on.
+  const old = speakers.find((s) => s.id === hash.slice(1));
+  if (old) return <Navigate to={page(old.id)} replace />;
   return (
     <>
-      <SpeakerWindow />
-      <div className="profiles">
-        {speakers.map((person) => <SpeakerProfile key={person.id} person={person} />)}
-      </div>
-      <section className="guest-panel" id="panel" data-tone="cream">
-        <h2>Disability, Business &amp; Opportunity</h2>
-        <div className="guest-intro">
-          <time dateTime="2026-12-03">December 3, 2026</time>
-          <div>
-            <p>After Professor Scott Page’s opening remarks, students put questions about hiring, disclosure and expectations at work to Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore.</p>
-            <p>Dinner and open discussion followed, with students talking about changes they could make in their own organizations. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the evening.</p>
-            <Link to="/events/december-panel">Read the recap <ArrowUpRight /></Link>
-          </div>
-        </div>
-        <img className="guest-panel-photo" src="/guests/panel_room.webp" alt="A view from the audience at the December panel at Ross" width="1800" height="1013" loading="lazy" decoding="async" />
+      <SpeakerStrips />
+      <section className="nights" id="panel" aria-label="Talks in 2026">
+        {nights.map((n) => (
+          <article key={n.to}>
+            <Link to={n.to}>
+              <span className="night-photo"><img src={n.image} alt={n.alt} width={n.width} height={n.height} loading="lazy" decoding="async" /></span>
+              <time>{n.date}</time>
+              <h2>{n.title}</h2>
+              <p>{n.text}</p>
+            </Link>
+          </article>
+        ))}
       </section>
       <section className="profile-invite" aria-label="Suggest or become a speaker">
         <h2>Who should we hear from next?</h2>
         <div>
           <Link className="club-btn" to="/contact?topic=speaker#write">Suggest a speaker</Link>
-          <Link className="club-btn" to="/partnerships#write">Speak with our students</Link>
+          <Link className="club-btn" to="/partnerships#write">Speak at Ross</Link>
         </div>
       </section>
     </>
+  );
+}
+
+/* A photo from the evening each person spoke. */
+const evening: Record<string, { image: string; width: number; height: number; alt: string; to: string }> = {
+  page: { image: "/events/page.webp", width: 1500, height: 992, alt: "Scott Page speaks to the room with the panelists in front of him", to: "/events/december-panel" },
+  bernstein: { image: "/events/bernstein.webp", width: 1500, height: 818, alt: "Richard Bernstein speaks between Rashi Wathore and Zach Damon", to: "/events/december-panel" },
+  joshi: { image: "/events/joshi.webp", width: 1450, height: 818, alt: "Aparna Joshi speaks on the panel with Zach Damon and a student moderator", to: "/events/december-panel" },
+  damon: { image: "/events/damon.webp", width: 1450, height: 1000, alt: "Zach Damon smiles between Richard Bernstein and Aparna Joshi", to: "/events/december-panel" },
+  wathore: { image: "/events/wathore.webp", width: 1450, height: 822, alt: "Rashi Wathore speaks on the panel beside Richard Bernstein", to: "/events/december-panel" },
+  lewis: { image: "/events/lewis-talk.webp", width: 1600, height: 958, alt: "Lloyd Lewis on two classroom screens as two students listen", to: "/events/arc-thrift" },
+  parker: { image: "/events/parker-talk.webp", width: 1080, height: 720, alt: "Andrew Parker on two classroom screens in front of a room of students", to: "/events/nestidd" },
+};
+
+export function SpeakerPage({ id }: { id: string }) {
+  const index = speakers.findIndex((s) => s.id === id);
+  const person: Profile = speakers[index];
+  const night = evening[id];
+  const { watch } = person;
+  const work = watch && !person.work.some((w) => w.url === watch.url)
+    ? [{ kind: "Watch", title: watch.title, about: "", url: watch.url }, ...person.work]
+    : person.work;
+  const before = speakers[(index + speakers.length - 1) % speakers.length];
+  const after = speakers[(index + 1) % speakers.length];
+  return (
+    <article className="speaker" aria-labelledby="speaker-name">
+      <header className="speaker-head">
+        <div>
+          <Link className="speaker-back" to="/speakers"><ArrowLeft aria-hidden="true" /> Guest speakers</Link>
+          <h1 id="speaker-name">{person.name}</h1>
+          <p className="speaker-role">{person.fullRole ?? person.role}</p>
+          <p className="speaker-lead">{person.lead ?? person.short}</p>
+        </div>
+        <img key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={photo(id)} alt={person.name} width="900" height="1125" fetchPriority="high" />
+      </header>
+      {person.numbers && (
+        <dl className="speaker-numbers">
+          {person.numbers.map(([figure, label]) => (
+            <div key={label}><dt>{label}</dt><dd>{figure}</dd></div>
+          ))}
+        </dl>
+      )}
+      <div className="speaker-body">
+        {person.chapters?.map(({ title, text }) => (
+          <section key={title}>
+            <h2>{title}</h2>
+            <div>{text.map((p) => <p key={p}>{p}</p>)}</div>
+          </section>
+        )) ?? <section><h2>Work</h2><div>{person.story.map((p) => <p key={p}>{p}</p>)}</div></section>}
+      </div>
+      <section className="speaker-night" aria-labelledby="night-title">
+        <img src={night.image} alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />
+        <div>
+          <h2 id="night-title">At UBLDA</h2>
+          <time>{person.date}</time>
+          {person.atUblda && <p>{person.atUblda}</p>}
+          <Link to={night.to}>Event recap <ArrowUpRight aria-hidden="true" /></Link>
+        </div>
+      </section>
+      <section className="speaker-work" aria-labelledby="work-title">
+        <h2 id="work-title">{person.name.split(" ").at(-1)}’s work</h2>
+        <div>
+          <a className="speaker-start" href={person.start.url}>
+            <span><small>Start here</small><strong>{person.start.label}</strong>{person.start.why}</span>
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+          <ul>
+            {work.map((w) => (
+              <li key={w.title}>
+                <a href={w.url}>
+                  <small>{w.kind}</small>
+                  <span><strong>{w.title}</strong>{w.about}</span>
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <details>
+            <summary>Sources</summary>
+            <p>{person.sources.map(([label, url], i) => <span key={url}>{i > 0 && ", "}<a href={url}>{label}</a></span>)}.</p>
+          </details>
+        </div>
+      </section>
+      <nav className="speaker-next" aria-label="More speakers">
+        {[before, after].map((s, i) => (
+          <MorphLink key={s.id} to={page(s.id)}>
+            <img src={photo(s.id)} alt="" width="900" height="1125" loading="lazy" decoding="async" />
+            <span><small>{i ? "Next" : "Previous"}</small><strong>{s.name}</strong>{s.role}</span>
+          </MorphLink>
+        ))}
+      </nav>
+    </article>
   );
 }

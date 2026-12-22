@@ -13,7 +13,7 @@
 .eq-site .edition .hub section h2 { font-size: 24px; margin: 0 0 12px; }
 .hub ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #0a365826; }
 .hub li { border-bottom: 1px solid #0a365826; }
-.hub li a { display: flex; align-items: center; gap: 18px; min-height: 76px; padding: 14px 4px; color: var(--navy); transition: padding .3s, background .3s; }
+.hub li a { display: flex; align-items: center; gap: 18px; min-height: 64px; padding: 14px 4px; color: var(--navy); transition: padding .3s, background .3s; }
 .hub li a:hover { background: #fff; padding-inline: 16px; }
 .hub li span { flex: 1; min-width: 0; }
 .hub li strong { display: block; font-weight: 400; font-size: 19px; line-height: 1.25; }

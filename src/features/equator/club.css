@@ -1160,3 +1160,8 @@ body:has(.club-player[open]) {
 }
 @media (max-height: 599px) { .eq-site .club-hero .hero-what { font-size: 15px; margin-top: 8px; } }
 @media (prefers-reduced-motion: reduce) { .eq-site .club-work .work-photo img { transition: none; } }
+
+/* The front speaker card opens that person's page from anywhere on its photo. */
+.club-track article > div:first-child { position: relative; }
+.club-track .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.eq-site .club-track .card-link:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }

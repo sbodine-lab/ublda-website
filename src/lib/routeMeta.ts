@@ -31,7 +31,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   about: club(
     'About UBLDA',
-    'Who we are, what we do and how a talk at Ross became our first consulting project. UBLDA is the undergraduate counterpart to BLDA.',
+    'UBLDA is the undergraduate counterpart to BLDA at Michigan Ross. A talk by the CEO of Arc Thrift Stores led to our first consulting project.',
   ),
   events: club(
     'Events | UBLDA',
@@ -41,9 +41,37 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'Guest speakers | UBLDA',
     'The seven people who spoke with UBLDA in 2026, from a Michigan Supreme Court justice to the CEO of Arc Thrift Stores.',
   ),
+  'speakers/page': club(
+    'Scott E. Page | UBLDA',
+    'Scott E. Page studies how groups solve problems and opened UBLDA’s December panel at Michigan Ross.',
+  ),
+  'speakers/bernstein': club(
+    'Richard H. Bernstein | UBLDA',
+    'Michigan’s first blind Supreme Court justice, who sued for accessible seating at Michigan Stadium. Panelist at UBLDA in December 2026.',
+  ),
+  'speakers/joshi': club(
+    'Aparna Joshi | UBLDA',
+    'Michigan Ross professor who studies the unwritten rules that decide who gets ahead at work. Panelist at UBLDA in December 2026.',
+  ),
+  'speakers/damon': club(
+    'Zach Damon | UBLDA',
+    'Filmmaker behind Resilience Revealed, a documentary on Ann Arbor’s disability rights movement. Panelist at UBLDA in December 2026.',
+  ),
+  'speakers/wathore': club(
+    'Rashi Wathore | UBLDA',
+    'Ross MBA student and BLDA member who worked in audit and IT consulting at PwC. Panelist at UBLDA in December 2026.',
+  ),
+  'speakers/lewis': club(
+    'Lloyd Lewis | UBLDA',
+    'President and CEO of Arc Thrift Stores, which employs hundreds of people with intellectual and developmental disabilities.',
+  ),
+  'speakers/parker': club(
+    'Andrew Parker | UBLDA',
+    'Ross alum and co-founder of Nestidd, which buys and leases homes for people with intellectual and developmental disabilities.',
+  ),
   team: club(
     'Our team | UBLDA',
-    'Meet the executive board and consulting team behind UBLDA.',
+    'The executive board and consulting team of UBLDA at Michigan Ross.',
   ),
   join: club(
     'Join UBLDA',
@@ -63,7 +91,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   contact: club(
     'Contact UBLDA',
-    'Write to the UBLDA board about joining, access needs, speakers, opportunities or press.',
+    'Write to UBLDA about joining, access needs, speakers, opportunities or press.',
   ),
   links: { ...club('Club links | UBLDA', 'Quick links to join UBLDA, see upcoming events and follow the club.'), noindex: true },
   'events/december-panel': club(
@@ -76,7 +104,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   'events/nestidd': club(
     'Building Nestidd | UBLDA',
-    'Ross alum Andrew Parker came back for UBLDA’s first fireside chat to talk about building a company around housing for people with disabilities.',
+    'Ross alum Andrew Parker joined UBLDA’s first fireside chat by video to talk about building a housing company for people with disabilities.',
   ),
   consulting: consulting(
     'UBLDA Consulting',

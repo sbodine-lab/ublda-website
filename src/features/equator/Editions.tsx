@@ -24,7 +24,7 @@ export function Scene({ program = false }: { program?: boolean }) {
           "One led to the other. After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with our members in April, he asked whether Arc University, the classes his employees take at work, could reach people across the country. Our analysts took up that question in fall 2026.",
         ],
         [
-          "The idea",
+          "Idea",
           "What works for people with disabilities often works for everyone.",
           "Curb cuts were built for wheelchair users. People with strollers, carts and suitcases use them too. Hiring, products and workplaces can work the same way, so we think business students should study them.",
           "The curb-cut effect: Angela Glover Blackwell, Stanford Social Innovation Review, 2017",
@@ -49,8 +49,8 @@ export function Scene({ program = false }: { program?: boolean }) {
                 srcSet="/consulting/ross-court-mobile.webp"
               />
               <img
-                src="/consulting/ross-court-1600.webp"
-                srcSet="/consulting/ross-court-1600.webp 1600w, /consulting/ross-court-2880.webp 2880w"
+                src="/consulting/ross-sky-1600.webp"
+                srcSet="/consulting/ross-sky-1600.webp 1600w, /consulting/ross-sky-2478.webp 2478w"
                 sizes="100vw"
                 alt=""
                 fetchPriority="high"
@@ -135,9 +135,7 @@ export function Roster({ program = false }: { program?: boolean }) {
           </>
         ) : (
           <>
-            Who runs
-            <br />
-            UBLDA
+            Our team
           </>
         )}
       </PageHeading>
@@ -169,8 +167,8 @@ export function Roster({ program = false }: { program?: boolean }) {
 }
 
 const gallery = [
-  ["/guests/panel_room.webp", "An audience at the UBLDA panel"],
-  ["/guests/panel_group.webp", "Panelists and students after the December panel"],
+  ["/events/parker-welcome.webp", "A student opens the fireside chat with Andrew Parker in a Ross classroom"],
+  ["/events/panel-students.webp", "Professor Scott Page speaks to students at the December panel"],
   ["/guests/lloyd_wide.webp", "UBLDA members after a fireside chat"],
 ];
 export function Membership() {
@@ -210,7 +208,6 @@ export function Membership() {
           <br />
           Michigan Ross
         </h1>
-        <p>Undergraduate Business Leaders for Diverse Abilities</p>
         <p>
           Any U-M student can join, in any major, with or without a disability.
         </p>
@@ -241,7 +238,7 @@ export function Membership() {
   );
 }
 const programs = [
-  ["General membership", "Open now. Event invitations and club news by email, with no application."],
+  ["General membership", "Come to speaker events and club meetings. No application."],
   ["Consulting program", "Research a question for a client. Winter 2027 applications are not open yet."],
 ];
 const ways: [title: string, copy: string][] = [
@@ -265,12 +262,6 @@ export function Partnerships() {
         <div>
           <span className="folio">01</span>
           <h2>Ways to get involved</h2>
-          <p>
-            Research in Harvard Business Review finds that employing people
-            with disabilities can be a source of competitive advantage. Show
-            our students how that works in your organization.
-          </p>
-          <small className="scene-source">Alemany and Vermeulen, Harvard Business Review, 2023</small>
         </div>
         <div>
           {ways.map(([title, copy]) => (
@@ -288,10 +279,6 @@ export function Partnerships() {
         <div>
           <span className="folio">02</span>
           <h2 id="write-h">Tell us what you have in mind</h2>
-          <p>
-            A few lines are enough to start. We’ll write back to set up a
-            conversation.
-          </p>
         </div>
         <div className="sform-card">
           <SiteForm key={way} id="partner" preset={{ way }} />
@@ -301,11 +288,6 @@ export function Partnerships() {
   );
 }
 
-const desk: [subject: string, name: string, role: string, email: string][] = [
-  ["Membership, access needs and press", "Samantha Naber", "VP of Marketing & Communications", "snaber@umich.edu"],
-  ["Speakers and partnerships", "Solomon DeYoung", "VP of Outreach & Partnerships", "sdeyoun@umich.edu"],
-  ["Consulting projects and recruitment", "Alex Forstner", "VP of Education", "alexfors@umich.edu"],
-];
 const topicFor: Record<string, string> = {
   join: CONTACT_TOPICS[0], access: CONTACT_TOPICS[1], speaker: CONTACT_TOPICS[2], opportunity: CONTACT_TOPICS[3], press: CONTACT_TOPICS[4],
 };
@@ -314,27 +296,29 @@ export function Contact() {
   const topic = topicFor[new URLSearchParams(search).get("topic") ?? ""] ?? "";
   return (
     <div className="report">
-      <PageHeading aside="Write to us with a question, an access need or a speaker we should invite. A student on the board will write back.">
-        Contact UBLDA
-      </PageHeading>
+      <PageHeading>Contact UBLDA</PageHeading>
       <section className="report-grid write" id="write" aria-label="Write to us">
         <div>
-          <span className="folio">Who reads this</span>
           <ul className="desk">
-            {desk.map(([subject, name, role, email]) => (
-              <li key={email}>
-                <strong>{subject}</strong>
-                {name}, {role}
-                <a href={`mailto:${email}`}>{email}</a>
-              </li>
-            ))}
+            <li>
+              <strong>Bring us a project or an event</strong>
+              <Link to="/partnerships">Partner with us</Link>
+            </li>
+            <li>
+              <strong>Hear about our next event</strong>
+              <Link to="/join">Join UBLDA</Link>
+            </li>
+            <li>
+              <strong>Leave the member list</strong>
+              <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
+            </li>
+            <li>
+              <strong>Visit</strong>
+              Ross School of Business
+              <br />
+              701 Tappan Avenue, Ann Arbor
+            </li>
           </ul>
-          <p>
-            To propose a project or an event, <Link to="/partnerships">partner with us</Link>.
-          </p>
-          <p>
-            To leave the member list, <a href={REMOVAL_FORM_URL}>unsubscribe</a>.
-          </p>
         </div>
         <div className="sform-card">
           <SiteForm key={topic} id="contact" preset={{ topic }} />

@@ -289,7 +289,8 @@
   height: 50px;
 }
 .club-board span {
-  max-width: 310px;
+  font: 400 28px/1.1 var(--serif);
+  letter-spacing: -0.015em;
 }
 .eq-site .club-board a {
   margin-left: auto;
