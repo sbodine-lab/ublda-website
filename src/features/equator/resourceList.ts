@@ -281,7 +281,7 @@ export const resources: Resource[] = [
     "category": "Getting around campus",
     "name": "Broken Elevators, Doors and Snow (Facilities Service Center)",
     "summary": "Call any hour about a broken elevator, a dead door opener or snow and ice blocking your way.",
-    "url": "https://cgs.fo.umich.edu/grounds-services/request-snow-removal/",
+    "url": "https://fo.umich.edu/accessibility-resources/",
     "needs": [
       "barrier",
       "urgent",

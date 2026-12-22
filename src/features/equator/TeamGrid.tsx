@@ -61,7 +61,7 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
   return (
     <>
       <ul className="team-grid">
-        {people.map(({ name, role, program }) => {
+        {people.map(({ name, role, program, linkedin }) => {
           const known = !!teamProfiles[name];
           const body = (
             <>
@@ -70,7 +70,7 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
                 {name.slice(0, lastSpace(name))}
                 <span className="team-last">
                   {name.slice(lastSpace(name))}
-                  {known && <Plus aria-hidden="true" />}
+                  {known ? <Plus aria-hidden="true" /> : linkedin && <ArrowUpRight aria-hidden="true" />}
                 </span>
               </strong>
               <span className="team-role">{role}</span>
@@ -83,6 +83,11 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
                 <button type="button" aria-haspopup="dialog" onClick={() => show(name)}>
                   {body}
                 </button>
+              ) : linkedin ? (
+                <a href={linkedin} target="_blank" rel="noreferrer">
+                  {body}
+                  <span className="eq-sr-only"> on LinkedIn (opens in a new tab)</span>
+                </a>
               ) : (
                 <div>{body}</div>
               )}

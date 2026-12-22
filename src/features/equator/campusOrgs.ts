@@ -103,7 +103,7 @@ export const campusOrgGroups: { heading: string; orgs: CampusOrg[] }[] = [
       },
       {
         name: "Visionaries Run Club",
-        summary: "Train as a guide for visually impaired runners, or join group runs if you are visually impaired.",
+        summary: "Train as a guide for blind and low vision runners, or join the group runs if you are blind or have low vision.",
         url: "https://maizepages.umich.edu/organization/visionariesrunclub",
         find: "run, running, blind runner, guide",
       },
