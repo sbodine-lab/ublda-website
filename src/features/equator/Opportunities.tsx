@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { matcher, readParams, writeParams } from "./search";
 import {
   applyBy,
+  areas,
   byDate,
   calendarDates,
   calendarFile,
@@ -25,9 +26,10 @@ import {
 import { PageHeading } from "./Editions";
 import "./opportunities.css";
 
-// Events with people in them first, then the ways to browse: by the field a
-// student wants to go into, by type, or both. What is due soon opens the list.
+// Large cards for the careers Ross students go into come first, then search and
+// the type of program. What is due soon opens the list.
 // Every card opens our own short write-up with buttons out to the program.
+const count = (f: string) => opportunities.filter((o) => o.fields.includes(f)).length;
 const byId = new Map(opportunities.map((o) => [o.id, o]));
 
 /** The date line, corrected once a posted deadline has passed. */
@@ -59,12 +61,27 @@ function download(list: Opportunity[], name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/**
+ * Wide wordmarks and square badges get the same area rather than the same
+ * width, so none of them shouts. `box` is the shape of the space around the
+ * logo; without one the logo is sized in pixels.
+ */
+function Logo({ o, box, eager = false }: { o: Opportunity; box: number; eager?: boolean }) {
+  const ratio = o.logoRatio ?? 3;
+  const width = box ? `${Math.min(box > 2 ? 78 : 70, 100 * Math.sqrt((0.14 * ratio) / box)).toFixed(1)}%` : `${Math.round(Math.min(168, Math.sqrt(2500 * ratio)))}px`;
+  return (
+    <span className={o.logoDark ? "opps-logo is-dark" : "opps-logo"}>
+      <img src={o.logo} alt="" style={{ width, aspectRatio: ratio }} loading={eager ? "eager" : "lazy"} decoding="async" />
+    </span>
+  );
+}
+
 function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
   const base = chip ? "opps-chip" : "opps-tile";
   return (
     <span className={o.logoDark ? `${base} is-dark` : base}>
       {o.logo ? (
-        <img src={o.logo} alt="" loading={chip ? "eager" : "lazy"} decoding="async" />
+        <Logo o={o} box={chip ? 0 : 4 / 3} eager={chip} />
       ) : (
         <span className="opps-mark">{o.mark ?? o.org ?? o.name}</span>
       )}
@@ -103,6 +120,7 @@ export function Opportunities() {
   const [allSoon, setAllSoon] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const tools = useRef<HTMLDivElement>(null);
+  const cards = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const toolsTop = useRef<number | null>(null);
@@ -182,13 +200,40 @@ export function Opportunities() {
       setShortlist(null);
       input.current?.focus({ preventScroll: true });
     });
-  const seeAll = (t: string) => {
-    setType(t);
+  const showResults = () =>
     requestAnimationFrame(() => {
       tools.current?.scrollIntoView({ block: "start", behavior: "instant" });
       results.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
     });
+  const seeAll = (t: string) => {
+    setType(t);
+    showResults();
   };
+  // A career area is a page of its own, so Back returns to the cards.
+  const fieldHref = (f: string) => `/opportunities?field=${encodeURIComponent(f)}`;
+  const openField = (e: React.MouseEvent, f: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    history.pushState(null, "", fieldHref(f));
+    setField(f);
+    showResults();
+  };
+  useEffect(() => {
+    const back = () => {
+      const p = readParams();
+      const f = p.get("field") ?? "";
+      setField(fields.includes(f) ? f : "");
+      setType(types.includes(p.get("in") ?? "") ? p.get("in")! : "");
+      setQuery(p.get("q") ?? "");
+      setMichigan(p.get("um") === "1");
+      setOpenOnly(p.get("open") === "1");
+      setPaidOnly(p.get("paid") === "1");
+      setEveryone(p.get("who") === "everyone");
+      if (!p.size && !location.hash) requestAnimationFrame(() => cards.current?.scrollIntoView({ block: "start", behavior: "instant" }));
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
 
   // Deep links: /opportunities#program-id opens that write-up.
   useEffect(() => {
@@ -215,14 +260,7 @@ export function Opportunities() {
   const card = (o: Opportunity) => (
     <li key={o.id} className="opps-item">
       <button type="button" className={notOpen(o) ? "opps-card is-later" : "opps-card"} onClick={() => show(o)}>
-        {o.photo ? (
-          <span className="opps-tile has-photo">
-            <img src={o.photo.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: o.photo.focus }} />
-            {o.logo && <span className="opps-badge"><img src={o.logo} alt="" loading="lazy" /></span>}
-          </span>
-        ) : (
-          <Mark o={o} />
-        )}
+        <Mark o={o} />
         <span className="opps-name">{o.name}</span>
         {(o.hook || o.get) && <span className="opps-get">{o.hook || o.get}</span>}
         {o.pay?.includes("$") && !o.hook?.includes("$") && <span className="opps-pay">{o.pay}</span>}
@@ -236,42 +274,42 @@ export function Opportunities() {
   return (
     <div className="opps">
       <PageHeading>Paid work, funding and networks.</PageHeading>
-      {browsing && events.length > 0 && (
-        <Shelf title="Go in person" big>
-          {events.map((o, i) => (
-            <li key={o.id} className="opps-event">
-              <button type="button" className="opps-event-open" onClick={() => show(o)}>
-                <img
-                  src={o.photo!.src}
-                  width={o.photo!.width}
-                  height={o.photo!.height}
-                  alt=""
-                  loading={i < 3 ? "eager" : "lazy"}
-                  decoding="async"
-                  style={{ objectPosition: o.photo!.focus }}
-                />
-                <span className="opps-event-text">
-                  <span className="opps-event-name">{o.name}</span>
-                  <span className="opps-event-facts">
-                    <span className="opps-event-date">{eventDates(o)}</span>
-                    <span>{o.place}</span>
+      {browsing && (
+        <section className="opps-areas" ref={cards} aria-labelledby="opps-areas-h">
+          <h2 id="opps-areas-h">What do you want to go into?</h2>
+          <ul>
+            {areas.map(({ field: f, ids }) => (
+              <li key={f}>
+                <a className="opps-area" href={fieldHref(f)} onClick={(e) => openField(e, f)}>
+                  <span className="opps-area-name">{f}</span>
+                  <span className="opps-area-count">{count(f)} opportunities</span>
+                  <span className="opps-area-logos">
+                    {ids.map((id) => <Logo key={id} o={byId.get(id)!} box={2.1} eager />)}
                   </span>
-                </span>
-              </button>
-              <SaveButton o={o} saved={saved.includes(o.id)} onToggle={toggleSaved} />
-            </li>
-          ))}
-        </Shelf>
+                </a>
+              </li>
+            ))}
+            {fields.filter((f) => !areas.some((a) => a.field === f)).map((f) => (
+              <li key={f} className="is-small">
+                <a className="opps-area" href={fieldHref(f)} onClick={(e) => openField(e, f)}>
+                  <span className="opps-area-name">{f}</span>
+                  <span className="opps-area-count">{count(f)} opportunities</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <div className="opps-tools" ref={tools}>
-        <h2 id="opps-field-h">What do you want to go into?</h2>
-        <div className="opps-fields" role="group" aria-labelledby="opps-field-h">
-          {fields.map((f) => (
-            <button key={f} type="button" aria-pressed={field === f} onClick={() => narrow(() => setField(field === f ? "" : f))}>
-              {f}
-            </button>
-          ))}
-        </div>
+        {!browsing && (
+          <div className="opps-fields" role="group" aria-label="Career area">
+            {fields.map((f) => (
+              <button key={f} type="button" aria-pressed={field === f} onClick={() => narrow(() => setField(field === f ? "" : f))}>
+                {f}
+              </button>
+            ))}
+          </div>
+        )}
         <label className="opps-search">
           <Search aria-hidden="true" />
           <span className="sr-only">Search opportunities</span>
@@ -356,6 +394,7 @@ export function Opportunities() {
           )}
         </section>
       )}
+        {browsing && events.length > 0 && <Shelf title="Go in person">{events.map(card)}</Shelf>}
         {browsing && types.map((title) => {
           const items = found.filter((o) => o.type === title);
           return items.length ? (
@@ -380,6 +419,7 @@ export function Opportunities() {
       )}
       <p className="opps-suggest">
         <Link to="/contact?topic=opportunity#write">Suggest an opportunity</Link>
+        <span>Logos show who runs each program. They don’t mean a partnership with UBLDA.</span>
       </p>
       <Writeup o={open} saved={open ? saved.includes(open.id) : false} onSave={toggleSaved} onClose={() => show(null)} />
     </div>
@@ -513,14 +553,12 @@ function CopyLink({ id }: { id: string }) {
 
 function Shelf({
   title,
-  big = false,
   wrap = false,
   named = false,
   all,
   children,
 }: {
   title: string;
-  big?: boolean;
   wrap?: boolean;
   /** Show the heading above a wrapped grid. */
   named?: boolean;
@@ -554,7 +592,7 @@ function Shelf({
   };
   return (
     <section
-      className={"opps-row" + (big ? " is-big" : "") + (wrap ? " is-wrap" : "") + (named ? " is-named" : "")}
+      className={"opps-row" + (wrap ? " is-wrap" : "") + (named ? " is-named" : "")}
       aria-labelledby={`${id}-h`}
     >
       <div className="opps-row-head">

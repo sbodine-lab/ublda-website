@@ -28,6 +28,8 @@ export type Opportunity = {
   tags?: string;
   logo?: string;
   logoDark?: boolean;
+  /** Width over height, so every logo is drawn at the same visual weight. */
+  logoRatio?: number;
   verify?: boolean;
   featured?: number;
   /** First and last day of a dated event, as published. */
@@ -63,18 +65,32 @@ export type Opportunity = {
 
 export const opportunities = data as Opportunity[];
 
-/** What a student wants to go into. */
+/**
+ * What a student wants to go into. The order follows where Ross BBAs go:
+ * finance and consulting take about two thirds of them, then marketing and
+ * tech (functions table, Ross BBA Employment Report 2021).
+ */
 export const fields = [
-  "Consulting",
   "Finance and accounting",
+  "Consulting",
   "Marketing and media",
-  "Operations and HR",
   "Tech",
+  "Operations and HR",
   "Startups",
   "Health care",
   "Engineering and science",
   "Government and law",
   "Nonprofits and social impact",
+];
+
+/** The six areas with a large card, and whose logos stand for each. */
+export const areas: { field: string; ids: string[] }[] = [
+  { field: "Finance and accounting", ids: ["goldman-sachs-neurodiversity-hiring-initiative", "citi-pre-internship-programs", "jpmorganchase-autism-at-work", "cfa-research-challenge"] },
+  { field: "Consulting", ids: ["bcg-launch", "deloitte-undergraduate-case-competition", "accenture-student-leadership-program", "ey-ku-national-business-challenge"] },
+  { field: "Marketing and media", ids: ["ama-foundation-collegiate-scholarships", "nrf-university-retail-challenge", "reelabilities-film-festival-new-york", "irts-summer-fellowship"] },
+  { field: "Tech", ids: ["microsoft-imagine-cup", "sap-autism-at-work", "teach-access-student-academy-2027", "john-slatin-accessu-2027"] },
+  { field: "Operations and HR", ids: ["shrm-foundation-future-of-work-scholarships", "mhefi-supply-chain-scholarships", "purdue-hr-case-competition", "specialisterne-usa-talent-community"] },
+  { field: "Startups", ids: ["2gether-international-accelerators", "optimize-social-innovation-challenge", "venturewell-e-team", "disability-tech-business-accelerator"] },
 ];
 
 export const types = [
