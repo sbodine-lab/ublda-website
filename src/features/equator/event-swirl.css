@@ -13,6 +13,7 @@
 .swirl-words > [data-on="true"] { visibility:visible; opacity:1; translate:0; pointer-events:auto; transition:opacity .5s .2s,translate .7s .2s cubic-bezier(.2,.7,.2,1); }
 .eq-site .swirl p { max-width:24em; margin:0; color:inherit; font-size:clamp(1.125rem,1.4vw,1.375rem); line-height:1.4; text-wrap:pretty; }
 .eq-site .edition .swirl h2 { margin:0 0 14px; color:inherit; font:400 clamp(1.625rem,2.3vw,2.375rem)/1.08 var(--serif); letter-spacing:-.025em; text-wrap:balance; }
+.eq-site .swirl .swirl-host { margin-bottom:10px; font-weight:600; }
 .swirl time { display:block; margin-top:12px; font-size:1rem; }
 .eq-site .swirl .swirl-link { display:inline-flex; align-items:center; gap:10px; min-height:48px; margin-top:20px; padding:0 22px; border-radius:999px; background:var(--ink); color:var(--paper); font-size:1.0625rem; }
 .eq-site .swirl :is(button, a) { scroll-margin-top:110px; }

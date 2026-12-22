@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useClock } from "../../lib/useClock";
 import { buildGCalUrl } from "../../lib/calendarLinks";
 import { events, EVENT_BOUNDARIES, isPastEvent, type ClubEvent } from "../../lib/events";
+import { BLDA_URL } from "./content";
 import { markFormOpened, useRsvpRecord } from "../../lib/rsvpStatus";
 
 // Winterfest is a student fair, so it has no listing of its own. The empty state
@@ -87,6 +88,7 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
       <div className="eq-event-recap-copy">
         <div><p>{event.archiveDescription || event.description}</p>
           {recap && <Link className="eq-text-link" to={recap.to}>Read the recap <ArrowUpRight size={18} aria-hidden="true" /></Link>}
+          {event.host?.startsWith("BLDA") && <a className="eq-text-link" href={BLDA_URL}>Visit BLDA <ArrowUpRight size={18} aria-hidden="true" /></a>}
         </div>
         <div>
           {recap && <Link className="eq-recap-still" to={recap.to} style={{ background: recap.ground }} tabIndex={-1} aria-hidden="true"><img src={recap.still} alt="" width="1200" height="1000" loading="lazy" decoding="async" /></Link>}

@@ -53,7 +53,7 @@ function EventsPage() {
       <EventSwirl />
       <div className="journal swirl-after">
         <p>
-          Two fireside chats and a panel in 2026. All U-M students are welcome.
+          We hosted two fireside chats and a panel in 2026. All U-M students are welcome.
         </p>
         <nav aria-label="On this page">
           <Link to="#upcoming-events">Upcoming</Link>
