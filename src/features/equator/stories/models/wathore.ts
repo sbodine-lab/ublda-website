@@ -1,4 +1,5 @@
-import { C, box, clamp, cut, ease, group, hoop, mix, noise, person, range, rod, sheet, sign, slab, turn, type Backdrop, type Model, type Models, type V3 } from "./kit";
+import * as THREE from "three";
+import { C, box, clamp, cut, ease, group, hoop, mix, noise, person, range, rod, sheet, sign, slab, turn, type Backdrop, type Model, type Models, type V3, paint, rider, size, solid } from "./kit";
 
 /* Three stops, with the audit behind them. */
 function path(): Model {
@@ -62,5 +63,28 @@ function blda(): Model {
     },
   };
 }
-export const models: Models = { path, ross, blda };
+/* A conference room. Each choice adds another way in. */
+function conference(): Model {
+  const lines = range(3).map((i) => box([4.6, 3.9, 2.6][i], 0.2, 0.05, C.paper, [0, 0, 0], 0.02));
+  const captions = group([0, 0, 0], ...lines.map((l, i) => { l.geometry.translate([2.3, 1.95, 1.3][i], 0, 0); return group([-2.3, 2.75 - i * 0.42, -2.3], l); }));
+  const limb = (side: number) => turn(solid(new THREE.CapsuleGeometry(0.1, 0.6, 6, 14).translate(0, 0.4, 0), C.navy, [side * 0.26, 1.15, 0.12]), 0, 0.5, side * -0.7);
+  const arms = [limb(-1), limb(1)];
+  const signer = group([2.4, 0.7, -0.6], rod(0.75, 0.75, 0.05, C.gold, [0, 0, 0], 48), group([0, 0.05, 0], person(C.navy, C.sand, 1.45), ...arms));
+  const quiet = group([4.8, 0.2, 1.3], box(2.3, 0.08, 2.5, C.teal), box(0.12, 2.3, 2.5, C.mint, [1.1, 0.08, 0]), box(2.3, 2.3, 0.12, C.mint, [0, 0.08, -1.2]), box(1, 0.45, 0.9, C.gold, [0.1, 0.08, -0.3], 0.14), box(1, 1.1, 0.26, C.gold, [0.1, 0.08, -0.75], 0.12), rod(0.04, 0.04, 1.4, C.navy, [-0.8, 0.08, -0.8]), rod(0.14, 0.32, 0.36, paint("#fff0c4", { emissive: "#ffcf70", emissiveIntensity: 0.6 }), [-0.8, 1.45, -0.8]));
+  const online = group([-4.6, 0.2, 1.7], box(2.5, 0.12, 1.6, C.paper, [0, 0, 0.5]), group([0, 0.1, -0.3], turn(group([0, 0, 0], box(2.5, 1.65, 0.1, C.paper), box(2.26, 1.42, 0.06, C.teal, [0, 0.12, 0.05], 0.02), ...[-0.55, 0.55].map((x) => group([x, 0.14, 0.12], person(x < 0 ? C.navy : C.gold, C.sand, 0.95)))), 0, -0.14)), box(1.9, 0.02, 0.7, C.navy, [0, 0.12, 0.45], 0));
+  const extras = [captions, signer, quiet, online];
+  return {
+    root: group([0, 0, 0], slab(12.8, 8.2, "#134a73", [0, 0, 0.2], 0.2), box(6.8, 4, 0.2, C.deep, [0, 0.9, -2.5], 0.04), box(7, 0.5, 2.4, C.honey, [0, 0.2, -1.2]), turn(cut((s) => { s.moveTo(0, 0); s.lineTo(2, 0); s.lineTo(0, 0.5); s.closePath(); }, 1.2, C.gold, [3.5, 0.2, -1.2], 0.01), 0),
+      group([-2, 0.7, -0.6], person(C.teal, C.sand, 1.5)), group([-1.1, 0.7, -0.3], box(0.8, 1.15, 0.5, C.paper), box(0.95, 0.1, 0.65, C.gold, [0, 1.15, 0])),
+      ...range(8).map((i) => group([-2 + (i % 4) * 1.35, 0.2, 1.5 + Math.floor(i / 4) * 1.25], i === 5 ? size(rider(C.gold, C.sand, C.paper), 1) : person([C.gold, C.mint, C.teal, C.paper, C.teal, C.gold, C.paper, C.mint][i], C.sand, 1.05))), ...extras.map((e) => group([0, 0, 0], e))),
+    views: [{ eye: [-9, 8.5, 21], at: [0, 1.8, 0] }, { eye: [5, 7.6, 21], at: [0, 1.8, 0] }],
+    alive: true,
+    update({ step, time }) {
+      extras.forEach((e, i) => { const s = i ? ease(clamp(step - i + 1)) : 1; e.scale.y = Math.max(0.0001, s); e.visible = s > 0.01; });
+      lines.forEach((l, i) => { l.scale.x = clamp((4 + time * 0.45) % 5 - i) || 0.0001; });
+      arms.forEach((a, i) => { a.rotation.z = (i ? -1 : 1) * (0.55 + Math.sin(time * 2.1 + i * 1.4) * 0.35); });
+    },
+  };
+}
+export const models: Models = { path, ross, blda, conference };
 export const backdrop: Backdrop = { key: "ross", p: 1, pick: 0, view: { eye: [0, 4, 15], at: [0, 1.4, 0] } };

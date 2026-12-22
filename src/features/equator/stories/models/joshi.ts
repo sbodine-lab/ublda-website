@@ -118,5 +118,28 @@ function dance(): Model {
     },
   };
 }
-export const models: Models = { route, raters, ceo, dance };
+/* One life in five steps. The diagnosis arrives early or late, then is shared at work. */
+function disclose(): Model {
+  const envelope = (s = 1) => size(group([0, 0, 0], box(1.1, 0.74, 0.07, C.paper, [0, 0, 0], 0.02), cut((k) => { k.moveTo(-0.52, 0.71); k.lineTo(0, 0.28); k.lineTo(0.52, 0.71); k.closePath(); }, 0.03, C.gold, [0, 0, 0.05], 0.005)), s);
+  const heights = [0.72, 0.98, 1.22, 1.45, 1.6], at = (i: number): V3 => [-5 + i * 1.35, 0.32 + i * 0.22, -0.5];
+  const years = heights.map((h, i) => { const [x, y, z] = at(i); return group([x, 0.2, z], box(1.25, y - 0.2, 1.6, i % 2 ? C.mint : C.paper, [0, 0, 0], 0.03), group([0, y - 0.2, 0], person(i === 4 ? C.gold : C.teal, C.sand, h))); });
+  const letter = envelope(), shared = envelope(0.8);
+  const spot = (i: number): V3 => { const [x, y, z] = at(i); return [x, y + heights[i] * 1.4 + 0.25, z]; };
+  const early = spot(1), late = spot(4);
+  return {
+    root: group([0, 0, 0], slab(12.8, 6.4, "#7fc4be", [0, 0, 0.3], 0.2), ...years,
+      group([4.3, 0.2, 0.3], box(3, 0.12, 1.5, C.paper, [0, 1, 0]), ...[-1.3, 1.3].map((x) => box(0.14, 1, 1.2, C.navy, [x, 0, 0])), box(0.9, 0.62, 0.08, C.navy, [0.75, 1.12, 0.1]), rod(0.13, 0.11, 0.28, C.gold, [-1.1, 1.12, 0.3])),
+      group([4.4, 0.2, -1.1], person(C.navy, C.sand, 1.7)), group([5.7, 0.2, 2.2], person(C.pine, C.sand, 1.5)), group([0, 0, 0], letter, shared)),
+    views: [{ eye: [-10, 7, 21], at: [-0.2, 1.7, 0] }, { eye: [5, 6, 21.5], at: [0.2, 1.8, 0] }],
+    alive: true,
+    update({ p, on, time }) {
+      const w = on(1) / (on(0) + on(1) || 1);
+      letter.position.set(mix(early[0], late[0], w), mix(early[1], late[1], w) + Math.sin(w * Math.PI) * 0.8 + Math.sin(time * 1.1) * 0.06, early[2]);
+      const go = ease(p, 0.3, 0.6); // from the grown person to the desk
+      shared.position.set(mix(late[0] + 0.5, 3.8, go), mix(1.6, 1.38, go) + Math.sin(go * Math.PI) * 1.2, mix(0.4, 0.5, go));
+      shared.rotation.x = -go * 1.2; shared.scale.setScalar(Math.max(0.0001, 0.8 * ease(p, 0.24, 0.34))); shared.visible = p > 0.25;
+    },
+  };
+}
+export const models: Models = { route, raters, disclose, ceo, dance };
 export const backdrop: Backdrop = { key: "raters", p: 1, pick: 0, view: { eye: [2, 13, 20], at: [0, -2, 1] } };

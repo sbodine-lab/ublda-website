@@ -4,6 +4,7 @@ import { MorphLink } from "./MorphLink";
 import { SpeakerCollage } from "./SpeakerCollage";
 import { speakers, type Profile } from "./speakerProfiles";
 import { SpeakerStory } from "./stories/SpeakerStory";
+import { WorkShelf, type Shown } from "./WorkShelf";
 import "./speakers.css";
 
 const photo = (id: string) => `/guests/${id}.webp`;
@@ -79,10 +80,8 @@ export function SpeakerPage({ id }: { id: string }) {
   const index = speakers.findIndex((s) => s.id === id);
   const person: Profile = speakers[index];
   const night = evening[id];
-  const { watch } = person;
-  const work = watch && !person.work.some((w) => w.url === watch.url)
-    ? [{ kind: "Watch", title: watch.title, about: "", url: watch.url }, ...person.work]
-    : person.work;
+  const shown = person.work.filter((w): w is Shown => !!w.show);
+  const more = person.work.filter((w) => !w.show && w.url !== person.start.url);
   const before = speakers[(index + speakers.length - 1) % speakers.length];
   const after = speakers[(index + 1) % speakers.length];
   return (
@@ -100,32 +99,23 @@ export function SpeakerPage({ id }: { id: string }) {
         </div>
       </header>
       <SpeakerStory key={id} id={id} name={person.name} />
-      <section className={night.image ? "speaker-night" : "speaker-night is-plain"} aria-labelledby="night-title">
-        {night.image && <img src={night.image} alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />}
+      <section className="speaker-night" aria-labelledby="night-title">
         <div>
           <h2 id="night-title">At UBLDA</h2>
-          <time>{person.date}</time>
-          {person.atUblda && <p>{person.atUblda}</p>}
-          <Link to={night.to}>Event recap <ArrowUpRight aria-hidden="true" /></Link>
+          {night.image && <img src={night.image} alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />}
+        </div>
+        <div>
+          <p>{person.atUblda}</p>
+          <Link to={night.to}>{person.event}, {person.date} <ArrowUpRight aria-hidden="true" /></Link>
         </div>
       </section>
       <section className="speaker-work" aria-labelledby="work-title">
         <h2 id="work-title">{person.name.split(" ").at(-1)}’s work</h2>
+        {shown.length > 0 && <WorkShelf items={shown} />}
         <div>
-          <a className="speaker-start" href={person.start.url}>
-            <span><small>Start here</small><strong>{person.start.label}</strong>{person.start.why}</span>
-            <ArrowUpRight aria-hidden="true" />
-          </a>
+          <p className="speaker-start"><a href={person.start.url}>{person.start.label}</a> {person.start.why}</p>
           <ul>
-            {work.map((w) => (
-              <li key={w.title}>
-                <a href={w.url}>
-                  <small>{w.kind}</small>
-                  <span><strong>{w.title}</strong>{w.about}</span>
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              </li>
-            ))}
+            {more.map((w) => <li key={w.title}><a href={w.url}><span>{w.title}</span><small>{w.kind}</small></a></li>)}
           </ul>
           <details>
             <summary>Sources</summary>
@@ -137,7 +127,7 @@ export function SpeakerPage({ id }: { id: string }) {
         {[before, after].map((s, i) => (
           <MorphLink key={s.id} to={page(s.id)}>
             <img src={photo(s.id + "-300")} alt="" width="300" height="375" loading="lazy" decoding="async" />
-            <span><small>{i ? "Next" : "Previous"}</small><strong>{s.name}</strong>{s.role}</span>
+            <span><small>{i ? "Next" : "Previous"}</small><strong>{s.name}</strong></span>
           </MorphLink>
         ))}
       </nav>

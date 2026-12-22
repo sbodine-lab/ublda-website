@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, ball, box, clamp, cut, ease, group, house, many, mix, noise, paint, person, polygon, range, rider, rod, size, slab, solid, tree, turn, type Backdrop, type Model, type Models, type V3 } from "./kit";
+import { C, ball, box, clamp, cut, ease, group, house, many, mix, noise, paint, person, polygon, range, rider, rod, size, slab, solid, tree, turn, type Backdrop, type Model, type Models, type V3, cord } from "./kit";
 
 /* Four houses at dusk. The lights come on one by one. */
 function four(): Model {
@@ -94,5 +94,20 @@ function garden(): Model {
     update({ p }) { sprouts.forEach(({ g, i }) => { const t = ease(p, 0.08 + (i % 11) * 0.03, 0.5 + (i % 7) * 0.05); g.scale.setScalar(Math.max(0.0001, mix(0.12, 1.25, t))); }); },
   };
 }
-export const models: Models = { four, lease, homes, garden };
+/* The stairs in one house, and a way to another with no stairs. */
+function stairs(): Model {
+  const wall = "#fbf8ef", steps = range(9).map((i) => box(0.36, 0.28 * (i + 1), 1.3, i % 2 ? C.gold : C.honey, [-0.9 + i * 0.34, 0.2, -0.9], 0.01));
+  const old = group([-3, 0, -0.4], box(5.4, 0.2, 3.4, C.navy), box(5.4, 5.2, 0.16, wall, [0, 0.2, -1.65]), box(0.16, 5.2, 3.4, wall, [-2.65, 0.2, 0]), box(0.16, 5.2, 3.4, wall, [2.65, 0.2, 0]), box(1.7, 0.14, 3.2, C.teal, [-1.8, 2.72, 0]), box(0.55, 0.14, 3.2, C.teal, [2.35, 2.72, 0]),
+    cut(polygon([[-3.1, 0], [0, 1.9], [3.1, 0], [2.9, -0.12], [0, 1.62], [-2.9, -0.12]]), 3.6, C.navy, [0, 5.45, 0], 0.01), cut(polygon([[-2.7, 0], [2.7, 0], [0, 1.6]]), 0.14, wall, [0, 5.4, -1.65], 0.01),
+    ...steps, turn(box(3.7, 0.09, 0.09, C.navy, [0.45, 2.35, -0.25]), 0, 0, 0.69), group([-1.8, 2.86, -0.6], box(1.4, 0.36, 1.5, C.navy), box(1.34, 0.18, 1.44, C.mint, [0, 0.36, 0], 0.07), box(0.8, 0.16, 0.4, C.paper, [0, 0.52, -0.5], 0.06)));
+  const way = cord([[-3.4, 0.09, 2.2], [-1, 0.09, 3], [1.6, 0.09, 2.9], [3.7, 0.09, 1.1]], 0.09, C.navy);
+  const home = house({ wall: C.paper, roof: C.teal, door: C.gold, pane: "#ffd79a" }, 2.1);
+  return {
+    root: group([0, 0, 0], slab(12.8, 7.6, "#d5a956", [0, 0, 0.2], 0.05), old, group([-3.9, 0.2, 1.3], person(C.pine, C.sand, 1.3)), group([-4.8, 0.2, 0.9], person(C.teal, C.sand, 1.2)), group([-2.8, 0.05, 2], size(rider(C.navy, C.sand, C.pine), 1.15)),
+      group([0, 0, 0], way), group([3.9, 0.05, -0.9], home), group([5.9, 0.05, -2.4], tree(C.pine, 1.9)), group([1.2, 0.05, -2.2], tree(C.teal, 1.6)), group([2.2, 0.05, 1.2], person(C.navy, C.sand, 1.35))),
+    views: [{ eye: [-9, 7.5, 21], at: [-0.4, 2.7, 0] }, { eye: [5, 6.6, 21.5], at: [0.1, 2.7, 0] }],
+    update({ p }) { way.grow(ease(p, 0.25, 0.7)); },
+  };
+}
+export const models: Models = { four, lease, stairs, homes, garden };
 export const backdrop: Backdrop = { key: "four", p: 1, pick: 0, view: { eye: [-1, 4.6, 14.5], at: [0.2, -0.2, 0] } };

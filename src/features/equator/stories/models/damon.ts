@@ -107,5 +107,36 @@ function reel(): Model {
     update({ step }) { table.rotation.y = (-step / 6) * Math.PI * 2; scenes.forEach((s, i) => { const d = Math.min(Math.abs(step - i), 6 - Math.abs(step - i)); s.scale.setScalar(mix(1.16, 0.84, ease(d))); }); },
   };
 }
-export const models: Models = { fair, show, space, reel };
+/* A knock, a door and a shape that won't settle. Five lamps, one for each day of the contest. */
+function thriller(): Model {
+  const glow = paint("#f0cd84", { emissive: "#e8b65a", emissiveIntensity: 0.5 }), eye = paint("#ffe9b0", { emissive: "#ffd070", emissiveIntensity: 1.4 });
+  const wall = "#123f4b", dark = C.deep;
+  const shape = (...draws: ((s: THREE.Shape) => void)[]) => group([0, 0, 0], ...draws.map((d) => cut(d, 0.12, dark, [0, 0, 0], 0.03)));
+  const oval = (x: number, y: number, rx: number, ry: number, tilt = 0) => (s: THREE.Shape) => { s.absellipse(x, y, rx, ry, 0, Math.PI * 2, false, tilt); };
+  const eyes = (y: number, gap = 0.17) => [-gap, gap].map((x) => ball(0.065, eye, [x, y, 0.12]));
+  const hare = shape(oval(0, 0.7, 0.62, 0.85), oval(0, 1.75, 0.42, 0.45), oval(-0.24, 2.65, 0.13, 0.65, 0.12), oval(0.24, 2.65, 0.13, 0.65, -0.12)); hare.add(...eyes(1.84));
+  const horse = shape(polygon([[-0.75, 0], [-0.62, 1.5], [-0.2, 2.9], [0.35, 3.05], [0.75, 1.7], [0.95, 0]]), polygon([[-0.1, 3.05], [0.2, 3.1], [-0.55, 1.75], [-0.98, 1.78], [-1.06, 2.02], [-0.55, 2.8]]), polygon([[-0.1, 2.9], [0.02, 3.5], [0.2, 2.95]]), polygon([[0.12, 2.95], [0.3, 3.45], [0.4, 2.95]]), polygon([[0.3, 3], [0.62, 2.75], [0.62, 2.4], [0.86, 2.1], [0.8, 1.7], [1.02, 1.3], [0.5, 1.4]])); horse.add(ball(0.07, eye, [-0.32, 2.68, 0.12]));
+  const goat = shape(oval(0, 0.85, 0.68, 1), oval(0, 2.02, 0.38, 0.5), polygon([[-0.14, 1.75], [0.14, 1.75], [0, 1.1]]), (s) => { s.moveTo(-0.12, 2.35); s.bezierCurveTo(-0.3, 3, -0.8, 3.1, -1.05, 2.7); s.bezierCurveTo(-0.8, 2.85, -0.5, 2.7, -0.34, 2.25); s.closePath(); }, (s) => { s.moveTo(0.12, 2.35); s.bezierCurveTo(0.3, 3, 0.8, 3.1, 1.05, 2.7); s.bezierCurveTo(0.8, 2.85, 0.5, 2.7, 0.34, 2.25); s.closePath(); }); goat.add(...eyes(2.12));
+  const forms = [hare, goat, horse];
+  const leaf = group([-1.45, 0.2, -1.5], box(2.9, 4.1, 0.16, C.gold, [1.45, 0, 0], 0.03), ...[0.5, 2.3].map((y) => box(1.9, 1.4, 0.06, "#bf8f38", [1.45, y, 0.09], 0.02)), ball(0.12, C.navy, [2.6, 2, 0.16]));
+  const lamps = range(5).map(() => paint("#24506b", { emissive: "#ffb84a", emissiveIntensity: 0 }));
+  const arm = group([-1.2, 1.5, 0.04], box(2.4, 0.34, 0.12, C.paper, [1.2, 0, 0], 0.02), ...range(4).map((i) => turn(box(0.26, 0.42, 0.14, C.navy, [0.42 + i * 0.58, -0.03, 0], 0), 0, 0, -0.45)));
+  const clap = group([3.9, 0.2, 1.9], box(2.4, 1.5, 0.12, C.navy, [0, 0, 0], 0.03), ...range(3).map((i) => box(1.9 - i * 0.4, 0.07, 0.14, C.paper, [-0.1 - i * 0.2, 0.35 + i * 0.36, 0.01], 0)), arm);
+  return {
+    root: group([0, 0, 0], slab(12.4, 7.4, C.navy, [0, 0, 0.4], 0.2), box(4.2, 5.8, 0.24, wall, [-3.65, 0.2, -1.6], 0.02), box(4.2, 5.8, 0.24, wall, [3.65, 0.2, -1.6], 0.02), box(3.2, 1.6, 0.24, wall, [0, 4.4, -1.6], 0.02),
+      box(3.3, 4.3, 0.1, glow, [0, 0.2, -2.6], 0), ...[-1.58, 1.58].map((x) => box(0.2, 4.3, 0.4, C.paper, [x, 0.2, -1.55], 0.02)), box(3.36, 0.2, 0.4, C.paper, [0, 4.4, -1.55], 0.02),
+      group([0, 0.2, -2.1], ...forms), group([0, 0, 0], leaf), turn(clap, -0.25),
+      ...lamps.map((m, i) => group([-5.2 + i * 0.95, 0.2, 2.9], rod(0.2, 0.26, 0.14, C.gold), rod(0.05, 0.05, 0.6, C.gold, [0, 0.14, 0]), ball(0.24, m, [0, 0.9, 0]))),
+      group([-3.7, 0.2, 0.7], person(C.teal, C.sand, 1.5)), group([-2.5, 0.2, 1.3], size(rider(C.mint, C.sand, C.gold), 1.2))),
+    views: [{ eye: [-7, 5.4, 21], at: [-0.2, 2.5, 0] }, { eye: [4, 4.6, 20], at: [0.1, 2.5, 0] }],
+    update({ p }) {
+      const knock = p < 0.2 ? Math.max(0, Math.sin(p * 95)) * 0.035 : 0;
+      leaf.rotation.y = -(knock + ease(p, 0.22, 0.46) * 1.75);
+      forms.forEach((f, i) => { const s = ease(p, [-1, 0.5, 0.69][i], [-0.9, 0.57, 0.76][i]) * (i < 2 ? 1 - ease(p, [0.5, 0.69][i], [0.56, 0.75][i]) : 1); f.scale.set(1.05, Math.max(0.0001, 1.05 * s), 1); f.visible = s > 0.01; });
+      lamps.forEach((m, i) => { const t = ease(p, 0.12 + i * 0.14, 0.18 + i * 0.14); m.emissiveIntensity = t * 0.7; m.color.set("#24506b").lerp(new THREE.Color("#ffd79a"), t); });
+      arm.rotation.z = p > 0.86 ? 0 : 0.42;
+    },
+  };
+}
+export const models: Models = { fair, show, space, thriller, reel };
 export const backdrop: Backdrop = { key: "show", p: 1, pick: 0, view: { eye: [0, 5.4, 25], at: [0, 1, 0] } };
