@@ -125,8 +125,7 @@
 .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]),
 .eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]),
 .eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]),
-.eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]),
-.eq-site .scene-about .scene-panel img:is([src^="/guests/"], [src^="/events/"]) {
+.eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]) {
   filter: grayscale(1) contrast(1.06) brightness(1.02);
   transition: filter .7s cubic-bezier(.4,0,.2,1), scale .7s;
 }
@@ -134,8 +133,7 @@
   .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]):hover,
-  .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]):hover,
-  .eq-site .scene-about .scene-panel img:is([src^="/guests/"], [src^="/events/"]):hover { filter: contrast(1.02) brightness(1.02); }
+  .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]):hover { filter: contrast(1.02) brightness(1.02); }
 }
 @media (prefers-reduced-motion: reduce) {
   .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]) { transition: none; }
@@ -147,18 +145,13 @@
 .eq-site .eq-event-expand { width: 44px; height: 44px; border-radius: 50%; justify-self: end; }
 .eq-site .eq-event-expand svg { width: 20px; height: 20px; }
 .eq-site .opps .opps-more { display: inline-block; white-space: nowrap; width: max-content; }
-.eq-site .scene-about .scene-panel p { columns: auto; max-width: min(560px, 42vw); }
-@media (max-width: 767px) { .eq-site .scene-about .scene-panel p { max-width: none; } }
 .eq-site .club-evidence { margin-bottom: clamp(88px, 11vw, 168px); }
-/* The first about panel has a portrait; the second is solid so it doesn't show through. */
-.eq-site .scene-about.playing .scene-panel:nth-last-child(2) { background: #0b2f45; }
 .eq-site .eq-events-empty p { text-wrap: balance; }
 .eq-site .edition .resources .res-group h2, .eq-site .edition .res-group h2 { font-size: 1.75rem; line-height: 1.1; }
 .eq-site .speaker-window .window-color { filter: grayscale(1) contrast(1.04) brightness(1.2); }
 @media (max-width: 767px) {
   .eq-site .edition .res-group h2 { font-size: 1.5rem; }
   .eq-site .res-tools input { font-size: 1.25rem; }
-  .eq-site .scene-about .scene-panel img { width: 72%; height: 36svh; margin-top: 40px; }
 }
 /* The consulting team page has its section links above the title, so the colour starts behind them. */
 .eq-site .program-nav { position: relative; z-index: 1; }
