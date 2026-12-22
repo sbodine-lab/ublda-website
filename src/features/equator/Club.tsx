@@ -335,6 +335,24 @@ const year: [string, string, string, string?, string?, string?][] = [
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Justice Richard Bernstein, Professor Aparna Joshi and Zach Damon talked about disability and careers after opening remarks from Professor Scott Page. Students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
   ["Jan 13", "Find us at Winterfest", "Membership is open to every U-M student, with or without a disability.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
+/* The film is being remade. Until it is ready the site runs without it: the
+   opening is a photograph of the December panel, and the film card, player
+   and footer loop stay out of the page. To bring a film back, add its files
+   under /public/film and set this to true. */
+const FILM_READY = false;
+
+function HeroPhoto() {
+  return (
+    <div className="club-film is-photo" aria-hidden="true">
+      <picture>
+        <source media="(max-width:767px)" srcSet="/home/hero-portrait.webp" />
+        <img src="/home/hero.webp" alt="" width="1800" height="1013" fetchPriority="high" />
+      </picture>
+      <div className="film-glass" />
+      <div className="film-color" />
+    </div>
+  );
+}
 function HeroFilm() {
   const paused = useMotionPaused();
   const film = useRef<HTMLVideoElement>(null);
@@ -522,9 +540,9 @@ export function ClubHome() {
   }
   return (
     <>
-      <FilmPlayer dialog={dialog} />
+      {FILM_READY && <FilmPlayer dialog={dialog} />}
       <div className="club-opening">
-        <HeroFilm />
+        {FILM_READY ? <HeroFilm /> : <HeroPhoto />}
         <div className="club-first">
           <section className="club-hero">
             <div>
@@ -537,6 +555,7 @@ export function ClubHome() {
                 <Link className="club-btn" to="/join">
                   Join UBLDA
                 </Link>
+                {FILM_READY && (
                 <button
                   className="watch-film"
                   aria-haspopup="dialog"
@@ -544,6 +563,7 @@ export function ClubHome() {
                 >
                   <Play size={16} fill="currentColor" /> Watch the film
                 </button>
+                )}
               </div>
             </div>
           </section>
@@ -562,7 +582,17 @@ export function ClubHome() {
         </section>
       </div>
       <div className="club-book">
-        <FilmReel onWatch={watchFilm} />
+        {FILM_READY ? (
+          <FilmReel onWatch={watchFilm} />
+        ) : (
+          <section className="club-reel is-text" aria-labelledby="reel-title">
+            <h2 id="reel-title">
+              The business case and
+              <br />
+              the moral case are the same case.
+            </h2>
+          </section>
+        )}
         <section className="club-proof" aria-label="The evidence">
           {PROOF.map(([figure, claim, source]) => (
             <div key={figure}>
@@ -587,7 +617,7 @@ export function ClubHome() {
       </div>
       <section className="club-team" id="team">
         <h2>Who should speak <em>at Ross next?</em></h2>
-        <img loading="lazy" src="/guests/panel_room.webp" alt="Students at UBLDA’s December panel at Ross" />
+        <img loading="lazy" src="/guests/panel_group.webp" alt="Speakers and UBLDA members after the December panel at Ross" />
         <p>
           <a href="mailto:sdeyoun@umich.edu?subject=UBLDA%20speaker%20idea">Tell the board who you’d invite.</a>
         </p>
@@ -607,7 +637,7 @@ const PROOF = [
   ["2×", "the unemployment rate for Americans with a disability compared with those without.", "U.S. Bureau of Labor Statistics, 2025"],
 ];
 function FooterFilm() {
-  const paused = useMotionPaused();
+  const paused = useMotionPaused() || !FILM_READY;
   const film = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = film.current;
@@ -619,7 +649,7 @@ function FooterFilm() {
     return () => io.disconnect();
   }, [paused]);
   return paused ? (
-    <img className="end-film" src="/film/footer-blur.jpg" alt="" />
+    <img className="end-film" src={FILM_READY ? "/film/footer-blur.jpg" : "/home/footer.jpg"} alt="" loading="lazy" />
   ) : (
     <video
       ref={film}
@@ -721,8 +751,7 @@ export function Footer() {
       <p className="end-legal">
         UBLDA (Undergraduate Business Leaders for Diverse Abilities) is a
         student organization at the University of Michigan. Speaker views are
-        their own. Film footage: National Archives (public domain), Pexels and
-        Pixabay licences; photos by UBLDA members unless credited.
+        their own. Photos by UBLDA members unless credited.
       </p>
     </footer>
   );

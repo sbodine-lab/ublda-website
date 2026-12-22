@@ -1,20 +1,21 @@
 UBLDA media credits
 
-Build for access (2026), the home page film, and the club object images
-(pin, membership card, tickets, consulting folio, Arc University report)
-were modelled and rendered in Blender by UBLDA. Source files are in the
-website repository under studio-src/.
+Photographs of UBLDA events were taken by UBLDA members.
 
-The phone screen in the film shows a photo from UBLDA's December 2026 panel
-at Michigan Ross.
+Portraits of guest speakers come from the speakers or their organizations.
+Lloyd Lewis: Chicago Booth. Andrew Parker: Nestidd.
 
-Facts in the film:
-- WHO, Disability fact sheet, 7 March 2023: 1.3 billion people (about 1 in 6)
-  live with significant disability.
+The club object images (pin, membership card, tickets, consulting folio,
+Arc University report) were modelled and rendered in Blender by UBLDA.
+
+Figures on the home page:
+- World Health Organization, Disability fact sheet: 1.3 billion people,
+  about 1 in 6, live with a significant disability.
   https://www.who.int/news-room/fact-sheets/detail/disability-and-health
-- Cooper Hewitt and MoMA on the OXO Good Grips swivel peeler (1990).
-  https://www.cooperhewitt.org/2015/12/17/getting-a-grip-on-user-inspired-design/
-- WGBH on The French Chef, the first regularly captioned TV program (1972).
-  https://www.wgbh.org/foundation/services/ncam/about-ncam/access-for-all-major-milestones-in-media-accessibility
-- Pellegrino Turri's early typewriter for Countess Carolina Fantoni (dates in
-  sources range from 1801 to 1808).
+- Accenture and Disability:IN, The Disability Inclusion Imperative (2023):
+  companies that lead on disability inclusion report 1.6 times the revenue
+  of their peers. This is an association, not a cause.
+- U.S. Bureau of Labor Statistics, Persons with a Disability: Labor Force
+  Characteristics, 2025: unemployment of 8.3 percent for people with a
+  disability and 4.1 percent for people without.
+  https://www.bls.gov/news.release/disabl.nr0.htm
