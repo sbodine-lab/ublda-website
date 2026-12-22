@@ -17,7 +17,7 @@ function groups(): [string, Row[]][] {
   return [
     ["Take part", [
       ...(next ? [[next.shortTitle ?? next.title, `/events#${next.id}`, `${next.date}, ${next.shortLocation ?? next.location}`, "Next event"] as Row] : []),
-      ["Consulting program", "/join?program=consulting#sign-up", "Winter 2027 applications are not open yet"],
+      ["Consulting interest form", "/join?program=consulting#sign-up", "Winter 2027 applications are not open yet"],
       ["Events", "/events"],
       ["Contact us", "/contact"],
     ]],

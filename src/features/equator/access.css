@@ -74,8 +74,8 @@
   .eq-site .club-evidence { background: #04203a; }
   .eq-site .club-end::before { background: #04203acc; }
   .eq-site .scene-program .scene-opening { background: linear-gradient(#04203a, #04203acc 40%, transparent 70%); }
-  .eq-site :is(.edition-title, .journal, .membership, .club-talks)::before,
-  .eq-site :is(.edition-title, .journal, .membership, .club-talks, .club-end, .scene-cover)::after,
+  .eq-site :is(.edition-title, .journal, .club-talks)::before,
+  .eq-site :is(.edition-title, .journal, .club-talks, .club-end, .scene-cover)::after,
   .eq-site :is(.club-evidence, .scene-panel, .guest-gallery)::before { display: none; }
   .eq-site :is(p, li, dd) a:not([class*="btn"], [class*="button"]) { text-decoration: underline; }
   .eq-site :is(.sform, .resources, .opps) :is(input, select, textarea, button) { border-color: #04203a; }

@@ -7,7 +7,10 @@ The Sheet is not shared with anyone and its address is not in this repository, b
 ## How it fits together
 
 - `src/lib/siteForms.ts` holds the questions, the thank-you text and the web app address.
-- `src/features/equator/SiteForm.tsx` draws the form, checks answers and sends them.
+- `src/features/equator/GuidedForm.tsx` draws the membership and consulting forms a step at a time. The `steps` list in `siteForms.ts` sets the order.
+- `src/features/equator/SiteForm.tsx` draws the partner and contact forms. A link such as `/contact?topic=speaker` skips the topic question.
+- `src/features/equator/useSend.ts` sends every form.
+- `src/lib/recruiting.ts` holds the recruiting timeline and the Meet the Clubs dates.
 - `google-apps-script.js` is a copy of the script attached to the Sheet. It checks each entry again and adds one row. It can only add rows and never returns anything from the Sheet.
 
 The web app address is public by design. Anyone who has it can add a row, as with any public form, but nobody can read, change or remove one.

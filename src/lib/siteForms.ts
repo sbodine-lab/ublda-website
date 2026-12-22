@@ -16,10 +16,15 @@ export type Field = {
   /** Shares a row with its neighbour on wide screens. */
   half?: boolean
   words?: number
+  /** One-tap answers for a text question. Anything else can be typed. */
+  picks?: string[]
 }
+/** One screen of a form that asks a little at a time. */
+export type Step = { title: string; fields: string[] }
 export type SiteFormId = 'membership' | 'consulting' | 'partner' | 'contact'
 export type SiteFormSpec = {
   fields: Field[]
+  steps?: Step[]
   submit: string
   /** The one line shown after sending. */
   doneTitle: string
@@ -42,13 +47,18 @@ const consultingQuestions: Field[] = CONSULTING_APPLICATIONS_OPEN
       { name: 'resume', label: 'Resume link', kind: 'url', hint: 'Set sharing so anyone with the link can view.' },
       { name: 'accommodations', label: 'Is there anything you need from us during recruiting?', kind: 'textarea', hint: 'This does not affect your application.' },
     ]
-  : [
-      { name: 'interest', label: 'What draws you to consulting?', kind: 'textarea' },
-    ]
+  : []
 
-export const CONTACT_TOPICS = [
-  'Joining UBLDA', 'Access needs for an event', 'Suggest a speaker', 'Suggest an opportunity', 'Press or photos', 'Something else',
-]
+export const CONTACT_TOPICS = ['Joining UBLDA', 'Access needs for an event', 'Suggest a speaker', 'Suggest an opportunity', 'Something else']
+
+/** The one question each topic asks. A page that already knows the topic
+    shows only this, a name and an email. */
+export const CONTACT_PROMPTS: Record<string, { title: string; label: string; hint?: string; submit: string }> = {
+  'Joining UBLDA': { title: 'Ask about joining', label: 'What would you like to know?', submit: 'Send question' },
+  'Access needs for an event': { title: 'Ask for access support', label: 'What do you need?', hint: 'Tell us which event if you know.', submit: 'Send request' },
+  'Suggest a speaker': { title: 'Suggest a speaker', label: 'Who should we invite?', hint: 'A name or a link is enough.', submit: 'Suggest them' },
+  'Suggest an opportunity': { title: 'Suggest an opportunity', label: 'What should we add?', hint: 'A name or a link is enough.', submit: 'Suggest it' },
+}
 export const PARTNER_WAYS = ['Speak with students', 'Support an event', 'Propose a consulting project', 'Recruit our members']
 
 export const siteForms: Record<SiteFormId, SiteFormSpec> = {
@@ -58,13 +68,18 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       uniqname,
       { name: 'year', label: 'Year', kind: 'choice', required: true, options: years },
       {
-        name: 'school', label: 'School or college', kind: 'select', required: true,
+        name: 'school', label: 'School or college', kind: 'choice', required: true,
         options: [
           'Ross School of Business', 'Literature, Science and the Arts', 'Engineering', 'Information', 'Kinesiology', 'Public Health',
           'Public Policy', 'Nursing', 'Art and Design', 'Architecture and Urban Planning', 'Music, Theatre and Dance', 'Education',
           'Environment and Sustainability', 'Social Work', 'Pharmacy', 'Another school',
         ],
       },
+    ],
+    steps: [
+      { title: 'What year are you?', fields: ['year'] },
+      { title: 'Which school are you in?', fields: ['school'] },
+      { title: 'Who’s joining?', fields: ['name', 'uniqname'] },
     ],
     submit: 'Join UBLDA',
     doneTitle: 'You’re on the member list.',
@@ -75,22 +90,29 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       name,
       uniqname,
       { name: 'year', label: 'Year', kind: 'choice', required: true, options: years.slice(0, 4) },
-      { name: 'major', label: 'Major or intended major', required: true },
+      {
+        name: 'major', label: 'Major or intended major', required: true,
+        picks: ['Business', 'Economics', 'Computer Science', 'Engineering', 'Psychology', 'Public Policy', 'Undecided'],
+      },
       ...consultingQuestions,
     ],
-    submit: CONSULTING_APPLICATIONS_OPEN ? 'Send application' : 'Tell me when applications open',
-    doneTitle: CONSULTING_APPLICATIONS_OPEN ? 'Application received.' : 'You’re on the list for Winter 2027 applications.',
+    steps: [
+      { title: 'What year are you?', fields: ['year'] },
+      { title: 'What are you studying?', fields: ['major'] },
+      ...consultingQuestions.map((f) => ({ title: f.label, fields: [f.name] })),
+      { title: 'Who’s interested?', fields: ['name', 'uniqname'] },
+    ],
+    submit: CONSULTING_APPLICATIONS_OPEN ? 'Send application' : 'Send my interest',
+    doneTitle: CONSULTING_APPLICATIONS_OPEN ? 'Application received.' : 'You’re on the consulting interest list.',
     next: [['Read about our work', '/consulting/work'], ['Join as a member', '/join']],
   },
   partner: {
     fields: [
       { name: 'way', label: 'What would you like to do?', kind: 'choice', required: true, options: PARTNER_WAYS },
-      name,
-      { name: 'role', label: 'Your role', autoComplete: 'organization-title', half: true },
-      { name: 'organization', label: 'Organization', required: true, autoComplete: 'organization', half: true },
-      email,
       { name: 'message', label: 'What do you have in mind?', kind: 'textarea', required: true },
-      { name: 'timing', label: 'Preferred timing' },
+      name,
+      email,
+      { name: 'organization', label: 'Organization', required: true, autoComplete: 'organization' },
     ],
     submit: 'Send to UBLDA',
     doneTitle: 'Your note was sent.',
@@ -99,9 +121,9 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
   contact: {
     fields: [
       { name: 'topic', label: 'What is this about?', kind: 'choice', required: true, options: CONTACT_TOPICS },
+      { name: 'message', label: 'Message', kind: 'textarea', required: true },
       name,
       email,
-      { name: 'message', label: 'Message', kind: 'textarea', required: true },
     ],
     submit: 'Send message',
     doneTitle: 'Message sent.',

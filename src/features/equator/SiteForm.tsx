@@ -1,25 +1,30 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
-import { checkForm, countWords, sendForm, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
+import { CONTACT_PROMPTS, checkForm, countWords, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
+import { useSend } from "./useSend";
+import { FormProblem, FormTrap } from "./FormParts";
 import "./siteForm.css";
 
-const FALLBACK = "snaber@umich.edu";
-
 /** One of the site's own forms. Labels, hints and errors are tied to their
-    fields, and the first problem gets focus. */
-export function SiteForm({ id, preset = {} }: { id: SiteFormId; preset?: Values }) {
-  const spec = siteForms[id];
+    fields, and the first problem gets focus. Answers the page already knows
+    go in `fixed`: they are sent but not asked. */
+export function SiteForm({ id, preset = {}, fixed }: { id: SiteFormId; preset?: Values; fixed?: Values }) {
+  const base = siteForms[id];
+  const [topic, setTopic] = useState(fixed?.topic ?? preset.topic ?? "");
+  const prompt = id === "contact" ? CONTACT_PROMPTS[topic] : undefined;
+  const spec = {
+    ...base,
+    fields: base.fields
+      .filter((f) => !fixed?.[f.name])
+      .map((f) => (prompt && f.name === "message" ? { ...f, label: prompt.label, hint: prompt.hint } : f)),
+    submit: prompt?.submit ?? base.submit,
+  };
   const uid = useId();
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
-  const opened = useRef(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [state, setState] = useState<"idle" | "sending" | "done" | "failed">("idle");
-  const [problem, setProblem] = useState("");
-  useEffect(() => {
-    opened.current = Date.now();
-  }, []);
+  const { state, problem, send, clearProblem } = useSend(id);
   useEffect(() => {
     if (state === "done") done.current?.focus();
   }, [state]);
@@ -33,26 +38,14 @@ export function SiteForm({ id, preset = {} }: { id: SiteFormId; preset?: Values 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (state === "sending") return;
-    const values: Values = {};
+    const values: Values = { ...fixed };
     new FormData(e.currentTarget).forEach((v, k) => (values[k] = String(v).trim()));
     const found = checkForm(spec, values);
-    setProblem("");
+    clearProblem();
     if (Object.keys(found).length) return point(found);
     setErrors({});
-    setState("sending");
-    try {
-      // The Sheet ignores anything sent within three seconds of opening.
-      const early = 3200 - (Date.now() - opened.current);
-      if (early > 0) await new Promise((r) => setTimeout(r, early));
-      const result = await sendForm(id, values, Math.round((Date.now() - opened.current) / 1000));
-      if (result.ok) return setState("done");
-      setProblem(result.error ?? "That didn’t send.");
-      setState("failed");
-      if (result.fields?.length) point(Object.fromEntries(result.fields.map((f) => [f, result.error ?? "Check this."])));
-    } catch {
-      setProblem("That didn’t send. Your answers are still here.");
-      setState("failed");
-    }
+    const refused = await send(values);
+    if (refused) point(refused);
   }
 
   if (state === "done")
@@ -74,30 +67,20 @@ export function SiteForm({ id, preset = {} }: { id: SiteFormId; preset?: Values 
     <form className="sform" ref={form} onSubmit={submit} noValidate>
       {spec.fields.map((f) => (
         <FormField key={f.name} f={f} id={`${uid}-${f.name}`} error={errors[f.name]} preset={preset[f.name]}
+          onPick={f.name === "topic" ? setTopic : undefined}
           clear={() => errors[f.name] && setErrors((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== f.name)))} />
       ))}
-      <div className="sform-trap" aria-hidden="true">
-        <label>
-          Leave this empty
-          <input name="website" tabIndex={-1} autoComplete="off" />
-        </label>
-      </div>
+      <FormTrap />
       <button type="submit" aria-disabled={state === "sending"}>
         {state === "sending" ? "Sending" : spec.submit}
       </button>
       <p className="sr-only" role="status">{state === "sending" && "Sending"}</p>
-      <p className="sform-problem" role="alert">
-        {problem && (
-          <>
-            {problem} Try again or email <a href={`mailto:${FALLBACK}`}>{FALLBACK}</a>.
-          </>
-        )}
-      </p>
+      <FormProblem problem={problem} />
     </form>
   );
 }
 
-function FormField({ f, id, error, preset, clear }: { f: Field; id: string; error?: string; preset?: string; clear: () => void }) {
+function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: string; error?: string; preset?: string; clear: () => void; onPick?: (value: string) => void }) {
   const [words, setWords] = useState(0);
   const kind = f.kind ?? "text";
   const about = [f.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
@@ -120,7 +103,7 @@ function FormField({ f, id, error, preset, clear }: { f: Field; id: string; erro
         <div className="sform-choices">
           {f.options!.map((o) => (
             <label key={o}>
-              <input type="radio" name={f.name} value={o} required={f.required} defaultChecked={o === preset} onChange={clear} aria-invalid={error ? true : undefined} />
+              <input type="radio" name={f.name} value={o} required={f.required} defaultChecked={o === preset} onChange={() => { clear(); onPick?.(o); }} aria-invalid={error ? true : undefined} />
               <span>{o}</span>
             </label>
           ))}

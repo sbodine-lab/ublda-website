@@ -1,0 +1,50 @@
+/* Meet the Clubs banner and the recruiting timeline. */
+.mtc { display: flex; align-items: center; gap: 20px; padding: 12px 30px 12px 12px; border-radius: 24px; background: #0a3658; color: #fff; }
+.eq-site .edition-title .mtc p { margin: 0; max-width: none; }
+.eq-site .edition .edition-title .mtc .mtc-date { display: grid; justify-items: center; gap: 4px; padding: 18px 20px 16px; border-radius: 16px; background: #f0dcb1; color: #0a3658; font: 400 2.25rem/1 var(--serif); letter-spacing: -.03em; white-space: nowrap; }
+.mtc-date b { font-weight: 400; }
+.mtc-date > span:first-child { font-size: 1.125rem; letter-spacing: 0; }
+.eq-site .edition .edition-title .mtc .mtc-words { font-size: 1rem; line-height: 1.35; }
+.mtc-words strong { display: block; margin-bottom: 4px; font: 400 1.5rem/1.15 var(--serif); letter-spacing: -.015em; }
+
+.rush { padding: 88px 24px 0; color: var(--navy); }
+.uc-campus .rush { width: min(1228px, 100%); margin: 0 auto; padding: 56px 24px 72px; }
+.eq-site .edition .rush h2 { margin: 0 0 26px; font-size: clamp(1.75rem, 3vw, 2.5rem); color: var(--navy); }
+/* One ribbon in five parts. Dates still to be set are only outlined. */
+.rush ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.rush li { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 236px; margin: 0; padding: 24px; border-radius: 10px; background: #cfe0ee; overflow-wrap: normal; }
+.rush li:nth-child(1) { background: #0a3658; color: #fff; border-radius: 28px 10px 10px 28px; }
+.rush li:nth-child(4) { background: #f0dcb1; }
+.rush li:nth-child(5) { background: #b0d9cf; border-radius: 10px 118px 118px 10px; padding-right: 44px; }
+.rush li[data-open="true"] { background: #fff; box-shadow: inset 0 0 0 1.5px #0a365859; }
+.eq-site .edition .rush h3 { margin: 0; font: 400 clamp(1.375rem, 1.9vw, 1.75rem)/1.12 var(--serif); letter-spacing: -.02em; color: inherit; }
+.eq-site .edition .rush li p { margin: 0; font-size: 1.125rem; line-height: 1.35; color: inherit; }
+.rush-contact { display: flex; align-items: center; gap: 18px; margin-top: 20px; }
+.eq-site .edition .rush-contact img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; }
+.eq-site .edition .rush-contact p { margin: 0; font-size: 1rem; line-height: 1.4; }
+.rush-contact strong { display: block; font: 400 1.375rem/1.2 var(--serif); letter-spacing: -.015em; }
+.eq-site .edition .rush .rush-contact a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-left: auto; padding: 0 24px; border-radius: 40px; background: #0a3658; color: #fff; font: 1rem/1.2 ClubSans, Arial, sans-serif; text-decoration: none; }
+.eq-site .edition .rush .rush-contact a:hover { background: #1a5651; }
+.rush-contact a svg { width: 17px; flex: none; }
+
+@media (max-width: 900px) {
+  .rush ol { grid-template-columns: 1fr; }
+  .rush li { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; padding: 16px 22px; }
+  .rush li:nth-child(1) { border-radius: 24px 24px 10px 10px; }
+  .rush li:nth-child(5) { border-radius: 10px 10px 38px 38px; padding-right: 22px; }
+  .eq-site .edition .rush h3 { font-size: 1.25rem; }
+  .eq-site .edition .rush li p { text-align: right; flex: 0 1 auto; }
+}
+@media (max-width: 767px) {
+  .eq-site .edition-title .mtc { justify-self: stretch; gap: 14px; padding-right: 16px; border-radius: 20px; }
+  .eq-site .edition .edition-title .mtc .mtc-date { padding: 11px 13px 9px; font-size: 1.625rem; border-radius: 12px; gap: 2px; }
+  .mtc-date > span:first-child { font-size: 1rem; }
+  .mtc-words strong { font-size: 1.1875rem; margin-bottom: 2px; }
+  .eq-site .edition .edition-title .mtc .mtc-words { font-size: 0.9375rem; }
+  .rush { padding: 64px 16px 0; }
+  .uc-campus .rush { padding: 40px 16px 56px; }
+  .rush-contact { flex-wrap: wrap; }
+  .rush-contact p { flex: 1 1 60%; }
+  .eq-site .edition .rush .rush-contact a { width: 100%; justify-content: center; }
+}
+@media (forced-colors: active) { .mtc, .rush li { border: 1px solid CanvasText; } }

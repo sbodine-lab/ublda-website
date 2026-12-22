@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, useLocation } from 'react-router-dom'
 import { SiteForm } from '../features/equator/SiteForm'
+import { GuidedForm } from '../features/equator/GuidedForm'
+import { RecruitingTimeline } from '../features/equator/Recruiting'
+import '../features/equator/join.css'
 import { Scene, Roster, PageHeading } from "../features/equator/Editions"
 import { LEADERS } from '../lib/consultingTeam'
 import './consulting/Campus.css'
@@ -84,7 +87,7 @@ function Offer() {
       <div>
         <h2>For students</h2>
         <p>As an analyst you research a client’s question and present a recommendation with your team. Any U-M undergraduate can apply. Winter 2027 applications are not open yet.</p>
-        <Link className="uc-door" to="/consulting/apply">Hear when applications open</Link>
+        <Link className="uc-door" to="/consulting/apply">Consulting interest form</Link>
       </div>
     </section>
 }
@@ -112,21 +115,26 @@ function Content({ page }: { page: Page }) {
     <Link to="/consulting/work">Read about the Arc Thrift project</Link>
   </section>
   if (page === 'work') return <Projects />
-  if (page === 'apply') return <section className="uc-body">
-    <h2>Joining the team</h2>
-    <p>Applications for Winter 2027 are not open yet. When they open, every major and class year is welcome. Leave your name and we will email you.</p>
-    <div className="sform-card"><SiteForm id="consulting" /></div>
-    <h3>Winter 2027</h3>
-    <p>{client} {team}</p>
-    <Link to="/consulting/work">See our projects</Link>
-    <h3>Getting involved with UBLDA</h3>
-    <p>You can join the club and come to events without being an analyst.</p>
-    <Link to="/join">Join UBLDA</Link>
-  </section>
+  if (page === 'apply') return <>
+    <RecruitingTimeline />
+    <section className="joinup-form" id="interest" aria-labelledby="interest-h">
+      <h2 className="joinup-title" id="interest-h">Consulting interest form</h2>
+      <p>Applications are not open yet. Every major and class year is welcome.</p>
+      <GuidedForm id="consulting" />
+    </section>
+    <section className="uc-body">
+      <h2>{recruitment.replace(' recruitment', '')} team</h2>
+      <p>{team}</p>
+      <Link to="/consulting/work">See our projects</Link>
+      <h3>Getting involved with UBLDA</h3>
+      <p>You can join the club and come to events without being an analyst.</p>
+      <Link to="/join">Join UBLDA</Link>
+    </section>
+  </>
   return <section className="uc-body">
     <h2>Propose a project</h2>
     <p>Businesses and nonprofits are welcome. Tell us the decision, who it affects and when you need an answer.</p>
-    <div className="sform-card"><SiteForm id="partner" preset={{ way: 'Propose a consulting project' }} /></div>
+    <div className="sform-card"><SiteForm id="partner" fixed={{ way: 'Propose a consulting project' }} /></div>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
       <h3>{person.name} <i>{person.program}</i></h3><p>{person.role}</p>
