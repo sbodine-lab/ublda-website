@@ -3,14 +3,19 @@
     time, floor and table once Ross sends them. */
 export const MEET_THE_CLUBS = {
   name: 'Meet the Clubs',
-  dates: 'January 19 to 20',
+  dates: 'January 19 to\u00a020',
+  /** Which of the two days UBLDA has a table. */
+  ourDay: 'Our day is\u00a0TBD',
   /** Midnight in Ann Arbor after the second day. */
   over: Date.parse('2027-01-21T00:00:00-05:00'),
 }
 
+/** Lindsey Ye takes recruiting questions. Sam approved listing this address. */
+export const RECRUITING_EMAIL = 'ylindsey@umich.edu'
+
 /** Dates still to be set say so. */
-export const recruitingSteps: [step: string, when: string][] = [
-  ['Meet the Clubs', MEET_THE_CLUBS.dates],
+export const recruitingSteps: [step: string, when: string, note?: string][] = [
+  ['Meet the Clubs', MEET_THE_CLUBS.dates, MEET_THE_CLUBS.ourDay],
   ['Coffee chats', 'Date TBD'],
   ['Interviews', 'Date TBD'],
   ['Rush ends', 'Late January'],
