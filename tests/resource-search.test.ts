@@ -33,6 +33,14 @@ test('everyday questions reach the right guide', () => {
   assert.deepEqual(cases.map(([q]) => [q, best(q)]), cases)
 })
 
+test('clubs come up when someone wants people, not before the help they need', () => {
+  assert.equal(best('adhd club'), 'ADHD Student Group')
+  assert.equal(best('stuttering'), 'Ann Arbor Stuttering Awareness and Research Club')
+  assert.equal(best('law school'), 'grad-tests')
+  assert.equal(best('I am deaf'), 'club-event-access')
+  assert.equal(best('ableism from a professor'), 'letter-ignored')
+})
+
 test('several needs in one sentence become a plan', () => {
   assert.deepEqual(plan('I broke my arm and have a midterm Friday'), ['injury-before-exams', 'exam-time'])
   assert.deepEqual(plan('My professor ignored my letter, the elevator is broken and I need parking'), ['letter-ignored', 'elevator-out', 'accessible-parking'])
