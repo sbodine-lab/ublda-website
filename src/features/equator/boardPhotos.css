@@ -1,0 +1,11 @@
+/* Candid board photos stay in color. */
+.board-photos { padding: clamp(80px, 10vw, 160px) 0; }
+.board-shots { --gap: clamp(12px, 1.2vw, 20px); display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); margin-top: clamp(40px, 5vw, 80px); }
+.board-shots img, .team-shots img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
+.board-shots img:first-child { grid-row: span 2; }
+.board-shots img:not(:first-child) { aspect-ratio: 3 / 2; }
+.team-shots { display: grid; grid-template-columns: 1.5fr .8fr; gap: clamp(14px, 1.5vw, 24px); margin-top: clamp(40px, 4vw, 64px); }
+@media (max-width: 767px) {
+  .board-shots, .team-shots { grid-template-columns: 1fr; }
+  .board-shots img, .team-shots img { height: auto; border-radius: 14px; }
+}
