@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { sendForm, type SiteFormId, type Values } from "../../lib/siteForms";
+import { countForm } from "../../lib/visitCounts";
 
 /** Sending, shared by every form. `send` returns field messages when the
     Sheet turns an answer down. */
@@ -19,7 +20,10 @@ export function useSend(id: SiteFormId | "coffee") {
       const early = 3200 - (Date.now() - opened.current);
       if (early > 0) await new Promise((r) => setTimeout(r, early));
       const result = await sendForm(id, values, Math.round((Date.now() - opened.current) / 1000));
-      if (result.ok) return void setState("done");
+      if (result.ok) {
+        countForm(id);
+        return void setState("done");
+      }
       setProblem(result.error ?? "That didn’t send.");
       setState("failed");
       if (result.fields?.length) return Object.fromEntries(result.fields.map((f) => [f, result.error ?? "Check this."]));
