@@ -51,7 +51,7 @@ function UpcomingEvent({ event, preview }: { event: ClubEvent; preview: boolean 
             <Link className="eq-text-link" to={`/events#${event.id}`}>Event details<ArrowUpRight size={18} aria-hidden="true" /></Link>
           ) : (
             <a className="eq-text-link" href={buildGCalUrl({ ...event, description: [event.description, event.formatNote, event.rsvpUrl ? `RSVP: ${event.rsvpUrl}` : undefined].filter(Boolean).join("\n\n") })} target="_blank" rel="noreferrer">
-              Add to calendar<ArrowUpRight size={18} aria-hidden="true" />
+              Add to calendar<ArrowUpRight size={18} aria-hidden="true" /><span className="eq-sr-only"> (opens in a new tab)</span>
             </a>
           )}
         </div>

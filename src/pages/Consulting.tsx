@@ -40,7 +40,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       </div>
       <figcaption>
         <span className="folio">Arc Thrift Stores</span>
-        <h3>Lloyd Lewis</h3>
+        <h3 aria-level={standalone ? 2 : 3}>Lloyd Lewis</h3>
         <p>In April 2026, Arc’s president and CEO joined students at Michigan Ross by video to discuss employment in retail. The conversation led to our first consulting project.</p>
         <small>Photo from Chicago Booth</small>
       </figcaption>

@@ -42,14 +42,14 @@
 .eq-profile-dialog { position: fixed; inset: 0; margin: auto; padding: 30px; max-width: min(480px, calc(100vw - 40px)); width: 480px; max-height: calc(100svh - 40px); overflow: auto; border: 0; border-radius: 4px; background: var(--eq-cream); color: var(--eq-navy); }
 .eq-profile-dialog::backdrop { background: #0a3658aa; }
 .eq-profile-dialog .eq-person-art { height: 210px; margin: 24px 0; }
-.eq-profile-dialog .eq-person-art > span { font-size: 100px; }
-.eq-profile-dialog h2 { font-size: 42px; }
-.eq-profile-dialog p { margin-top: 18px; font-size: 21px; line-height: 1.35; }
+.eq-profile-dialog .eq-person-art > span { font-size: 6.25rem; }
+.eq-profile-dialog h2 { font-size: 2.625rem; }
+.eq-profile-dialog p { margin-top: 18px; font-size: 1.3125rem; line-height: 1.35; }
 .eq-profile-dialog .eq-person-meta { margin-top: 24px; }
 .eq-profile-dialog .eq-person-close { position: sticky; margin-left: auto; top: 0; }
 .eq-profile-dialog .eq-person-meta a { display: inline-flex; gap: 10px; }
 .eq-person-preview[aria-hidden="true"] { pointer-events: none; }
-@media (max-width: 1100px) and (min-width: 769px) { .eq-header nav { gap: 10px; font-size: 14px; } .eq-motion-toggle { margin-left: 10px; } }
+@media (max-width: 1100px) and (min-width: 769px) { .eq-header nav { gap: 10px; font-size: 0.875rem; } .eq-motion-toggle { margin-left: 10px; } }
 @media (max-width: 768px) {
   .eq-header { gap: 12px; }
   .eq-wordmark { margin-right: auto; transform: none; }
@@ -57,7 +57,7 @@
   .eq-event-feature { grid-template-columns: minmax(0, 1fr); }
   .eq-event-poster { grid-template-columns: minmax(0, 1fr) auto; }
   .eq-event-month-long { display: none; }
-  .eq-event-month-short { display: block; font-size: 32px; }
+  .eq-event-month-short { display: block; font-size: 2rem; }
   .eq-header .eq-menu { order: 2; flex-shrink: 0; margin: 0 -8px 0 0; }
   .eq-motion-toggle { order: 1; margin: 0; }
   .eq-header nav { margin-left: 0; justify-content: flex-start; overflow-y: auto; }
@@ -66,7 +66,7 @@
   .eq-story-card.is-open .eq-card-detail { padding: 0 20px 24px; }
   .eq-person-preview { display: none !important; }
   .eq-profile-dialog { padding: 20px; }
-  .eq-profile-dialog h2 { font-size: 34px; }
+  .eq-profile-dialog h2 { font-size: 2.125rem; }
 }
 @media (max-width: 380px) { .eq-wordmark > span { display: none; } }
 .eq-values[data-static="true"] { height: auto; }

@@ -12,7 +12,7 @@
   padding: 12px var(--eq-margin) calc(12px + env(safe-area-inset-bottom, 0px));
   background: var(--eq-navy);
   color: var(--eq-cream);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.25;
   box-shadow: 0 -1px 0 #faf9f622;
 }
@@ -28,9 +28,9 @@
 @keyframes eq-promo-pulse { to { box-shadow: 0 0 0 10px #67b8b300; } }
 
 .eq-promo-countdown { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.eq-promo-unit { color: #faf9f6aa; font-size: 15px; }
+.eq-promo-unit { color: #faf9f6aa; font-size: 0.9375rem; }
 .eq-promo-unit + .eq-promo-unit { margin-left: 10px; }
-.eq-promo-unit strong { color: var(--eq-gold); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin-right: 2px; }
+.eq-promo-unit strong { color: var(--eq-gold); font-size: 1.375rem; font-weight: 500; letter-spacing: -0.02em; margin-right: 2px; }
 
 .eq-promo-bar-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
 .eq-promo-going { display: inline-flex; align-items: center; gap: 6px; color: var(--eq-gold); }
@@ -40,7 +40,7 @@
   min-height: 44px; padding: 10px 16px;
   border: 0; border-radius: 0;
   background: var(--eq-gold); color: var(--eq-navy);
-  font: inherit; font-size: 17px; font-weight: 500; cursor: pointer;
+  font: inherit; font-size: 1.0625rem; font-weight: 500; cursor: pointer;
   transition: gap 0.12s, background 0.15s;
 }
 .eq-site .eq-promo-rsvp:hover { gap: 16px; background: var(--eq-cream); }
@@ -72,16 +72,16 @@
   box-shadow: 0 24px 60px -18px #0a365866, 0 2px 8px #0a36581f;
 }
 .eq-promo-close { position: absolute; top: 8px; right: 8px; }
-.eq-promo-kicker { display: flex; align-items: center; gap: 6px; padding-right: 40px; color: var(--eq-muted); font-size: 16px; line-height: 1.3; }
-.eq-site .eq-promo-title { margin-top: 10px; font-size: 32px; line-height: 1.05; letter-spacing: -0.035em; font-weight: 500; text-wrap: balance; }
-.eq-promo-body { margin-top: 12px; font-size: 17px; line-height: 1.4; }
+.eq-promo-kicker { display: flex; align-items: center; gap: 6px; padding-right: 40px; color: var(--eq-muted); font-size: 1rem; line-height: 1.3; }
+.eq-site .eq-promo-title { margin-top: 10px; font-size: 2rem; line-height: 1.05; letter-spacing: -0.035em; font-weight: 500; text-wrap: balance; }
+.eq-promo-body { margin-top: 12px; font-size: 1.0625rem; line-height: 1.4; }
 .eq-promo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 20px; }
 .eq-site .eq-promo-popup .eq-promo-rsvp { background: var(--eq-navy); color: var(--eq-cream); }
 .eq-site .eq-promo-popup .eq-promo-rsvp:hover { background: var(--eq-teal); color: var(--eq-navy); }
-.eq-site .eq-promo-again { margin-top: 4px; font-size: 15px; color: var(--eq-muted); }
+.eq-site .eq-promo-again { margin-top: 4px; font-size: 0.9375rem; color: var(--eq-muted); }
 
 /* Events page: confirmed visitors see their status beside the RSVP. */
-.eq-event-going { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 18px; }
+.eq-event-going { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 1.125rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   .eq-site:not([data-motion-paused="true"]) .eq-promo-popup { animation: eq-promo-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -101,17 +101,17 @@
     grid-template-columns: 1fr auto;
     gap: 4px 12px;
     padding: 10px 8px calc(10px + env(safe-area-inset-bottom, 0px)) 20px;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   .eq-promo-bar-info { grid-column: 1; flex-direction: column; gap: 2px; }
   .eq-promo-countdown { grid-column: 1; grid-row: 2; }
-  .eq-promo-unit strong { font-size: 18px; }
-  .eq-promo-unit { font-size: 13px; }
+  .eq-promo-unit strong { font-size: 1.125rem; }
+  .eq-promo-unit { font-size: 0.875rem; }
   .eq-promo-bar-actions { grid-column: 2; grid-row: 1 / span 2; gap: 4px; }
-  .eq-site .eq-promo-bar .eq-promo-rsvp { padding: 10px 14px; font-size: 16px; }
-  .eq-promo-going { font-size: 15px; }
+  .eq-site .eq-promo-bar .eq-promo-rsvp { padding: 10px 14px; font-size: 1rem; }
+  .eq-promo-going { font-size: 0.9375rem; }
   .eq-promo-bar .eq-promo-going + .eq-promo-link { display: none; }
   .eq-promo-popup { right: 16px; left: 16px; width: auto; bottom: calc(var(--eq-promo-h, 0px) + 12px); padding: 24px 20px 18px; }
-  .eq-site .eq-promo-title { font-size: 27px; }
-  .eq-promo-body { font-size: 16px; }
+  .eq-site .eq-promo-title { font-size: 1.6875rem; }
+  .eq-promo-body { font-size: 1rem; }
 }

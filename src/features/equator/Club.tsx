@@ -43,6 +43,8 @@ export function Header({
   onToggleMotion: () => void;
 }) {
   const paused = useMotionPaused();
+  const { pathname } = useLocation();
+  const here = (url: string) => (pathname === url ? ("page" as const) : undefined);
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
   const expanded = open || hover;
@@ -60,6 +62,10 @@ export function Header({
       last = y;
       head.current?.style.setProperty("--card-y", y + "px");
     };
+    const escape = (e: KeyboardEvent) => {
+      // Escape also puts away a menu that opened under the pointer.
+      if (e.key === "Escape") setHover(false);
+    };
     const close = (e: PointerEvent) => {
       if (!menu.current?.contains(e.target as Node)) {
         setOpen(false);
@@ -70,10 +76,12 @@ export function Header({
     window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", scroll);
     document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", scroll);
       document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", escape);
     };
   }, []);
   return (
@@ -85,10 +93,10 @@ export function Header({
     >
       <nav aria-label="Main">
         <Brand />
-        <Link className="club-wide" to="/about">
+        <Link className="club-wide" to="/about" aria-current={here("/about")}>
           About
         </Link>
-        <Link to="/events">Events</Link>
+        <Link to="/events" aria-current={here("/events")}>Events</Link>
         <div
           className="club-explore"
           ref={menu}
@@ -102,7 +110,7 @@ export function Header({
             if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Escape") {
+            if (e.key === "Escape" && expanded) {
               setOpen(false);
               setHover(false);
               trigger.current?.focus();
@@ -125,6 +133,7 @@ export function Header({
               <Link
                 key={url}
                 to={url}
+                aria-current={here(url)}
                 className={url === "/about" || url === "/consulting" ? "club-narrow" : undefined}
                 onClick={() => {
                   setOpen(false);
@@ -136,10 +145,10 @@ export function Header({
             ))}
           </div>
         </div>
-        <Link className="club-wide" to="/consulting">
+        <Link className="club-wide" to="/consulting" aria-current={here("/consulting")}>
           Consulting
         </Link>
-        <Link to="/join">Join</Link>
+        <Link to="/join" aria-current={here("/join")}>Join</Link>
         {!systemMotion && (
           <button
             className="club-pause"
@@ -199,6 +208,11 @@ const guests = [
 ];
 function Conversations() {
   const [index, setIndex] = useState(0);
+  const [moved, setMoved] = useState(false);
+  const go = (to: number) => {
+    setMoved(true);
+    setIndex(Math.max(0, Math.min(guests.length - 1, to)));
+  };
   const touch = useRef(0);
   return (
     <section
@@ -219,14 +233,11 @@ function Conversations() {
       </div>
       <div
         className="club-deck"
-        aria-live="polite"
         onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           const d = touch.current - e.changedTouches[0].clientX;
           if (Math.abs(d) > 45)
-            setIndex(
-              Math.max(0, Math.min(guests.length - 1, index + Math.sign(d))),
-            );
+            go(index + Math.sign(d));
         }}
       >
         <div
@@ -236,7 +247,7 @@ function Conversations() {
           {guests.map((_, i) => {
             const [name, img, role, story] = guests[i];
             return (
-              <article key={name} aria-hidden={i !== index} onClick={i !== index ? () => setIndex(i) : undefined}>
+              <article key={name} aria-hidden={i !== index} onClick={i !== index ? () => go(i) : undefined}>
                 <div>
                   <div className="portrait-frame">
                     <img
@@ -254,18 +265,21 @@ function Conversations() {
           })}
         </div>
       </div>
+      <p className="sr-only" role="status">
+        {moved && `${guests[index][0]}, ${index + 1} of ${guests.length}`}
+      </p>
       <div className="club-controls">
         <button
           aria-label="Previous speaker"
-          disabled={!index}
-          onClick={() => setIndex(index - 1)}
+          aria-disabled={!index}
+          onClick={() => go(index - 1)}
         >
           <ArrowLeft />
         </button>
         <button
           aria-label="Next speaker"
-          disabled={index === guests.length - 1}
-          onClick={() => setIndex(index + 1)}
+          aria-disabled={index === guests.length - 1}
+          onClick={() => go(index + 1)}
         >
           <ArrowRight />
         </button>
@@ -797,6 +811,7 @@ export function Footer() {
         </nav>
         <nav aria-label="Contact">
           <Link to="/contact">Contact us</Link>
+          <Link to="/accessibility">Accessibility</Link>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
         <div className="end-social">
