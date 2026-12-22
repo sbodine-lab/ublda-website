@@ -167,7 +167,7 @@ export function Roster({ program = false }: { program?: boolean }) {
 }
 
 const gallery = [
-  ["/events/parker-audience-print.webp", "Students watch Andrew Parker on a classroom screen at the March fireside chat"],
+  ["/events/parker-audience.webp", "Students watch Andrew Parker on a classroom screen at the March fireside chat"],
   ["/events/before-panel.webp", "Two students talk before the December panel"],
   ["/guests/lloyd_wide.webp", "UBLDA members after a fireside chat"],
 ];

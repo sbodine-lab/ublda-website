@@ -172,10 +172,3 @@
 .eq-site .program-nav { position: relative; z-index: 1; }
 .eq-site .program-nav + * .edition-title::before,
 .eq-site .program-nav + * .edition-title::after { top: -200px; }
-
-/* Photographs too small to print sharp are set as navy halftones made from the
-   real picture (scripts/images/halftone.py). Beside other photographs they
-   follow the same black and white rule; on their own they keep the navy. */
-.eq-site .speaker-night img[src*="-print."],
-.eq-site .opps img[src*="-print."],
-.eq-site .opps-photo img[src*="-print."] { filter: none; }

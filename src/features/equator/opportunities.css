@@ -34,9 +34,9 @@
 .is-wrap .opps-track { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; gap: 36px 20px; }
 
 /* Go in person: one photo a card, with the date and place on a ruled line. */
-.is-big .opps-track { grid-auto-columns: 47%; }
+.is-big .opps-track { grid-auto-columns: 31.6%; }
 .eq-site .opps .opps-event-open {
-  position: relative; display: flex; align-items: flex-end; width: 100%; aspect-ratio: 10 / 7; min-height: 400px; max-height: max(400px, calc(100svh - 420px)); padding: 0; border: 0;
+  position: relative; display: flex; align-items: flex-end; width: 100%; aspect-ratio: 10 / 8; min-height: 380px; max-height: max(400px, calc(100svh - 420px)); padding: 0; border: 0;
   border-radius: 20px; overflow: hidden; background: #0a3658; color: #fff; text-align: left;
 }
 .opps-event-open > img {
@@ -44,8 +44,8 @@
   filter: grayscale(1) contrast(1.04); transition: filter .6s, scale 1s cubic-bezier(.2,.7,.2,1);
 }
 /* The shade belongs to the text, so it reaches as high as the title does. */
-.opps-event-text { position: relative; z-index: 2; display: grid; gap: 16px; width: 100%; padding: 120px 28px 28px; background: linear-gradient(180deg, #061a2b00, #061a2ba6 100px, #061a2bf0); }
-.opps-event-name { font: 400 clamp(28px, 2.9vw, 44px)/1.06 var(--serif); letter-spacing: -.015em; max-width: 20ch; text-wrap: balance; }
+.opps-event-text { position: relative; z-index: 2; display: grid; gap: 16px; width: 100%; padding: 110px 24px 24px; background: linear-gradient(180deg, #061a2b00, #061a2ba6 95px, #061a2bf0); }
+.opps-event-name { font: 400 clamp(26px, 2.2vw, 36px)/1.06 var(--serif); letter-spacing: -.015em; max-width: 20ch; text-wrap: balance; }
 .opps-event-facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding-top: 14px; border-top: 1px solid #ffffff59; font-size: 18px; line-height: 1.3; }
 .opps-event-date { font-weight: 600; }
 @media (hover: hover) {
@@ -193,7 +193,7 @@
 @media (max-width: 1100px) {
   .opps-track { grid-auto-columns: calc((100% - 3 * 20px - 2 * var(--edge, 24px)) / 4); }
   .is-wrap .opps-track { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .is-big .opps-track { grid-auto-columns: 62%; }
+  .is-big .opps-track { grid-auto-columns: 46%; }
   .opps-tools { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
