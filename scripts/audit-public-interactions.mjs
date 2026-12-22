@@ -70,9 +70,9 @@ try {
     await page.waitForFunction(index => document.querySelector('.guest-controls span').textContent.startsWith(String(index).padStart(2, '0')), i + 1, { timeout: 3000 });
   }
   check('Carousel reaches the last speaker without dragging', await cards.last().evaluate(el => el.getBoundingClientRect().right <= innerWidth));
-  await page.getByRole('button', { name: /Read about Lloyd Lewis/ }).click();
-  check('Arc speaker details open in a named dialog', await page.getByRole('dialog', { name: 'Lloyd Lewis' }).isVisible());
-  await page.keyboard.press('Escape');
+  await page.locator('.guest-card', { hasText: 'Lloyd Lewis' }).click();
+  await page.waitForURL('**/speakers/lewis');
+  check('Speaker card opens the speaker page', await page.getByRole('heading', { level: 1, name: 'Lloyd Lewis' }).isVisible());
 
   for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });

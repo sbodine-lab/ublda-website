@@ -126,26 +126,26 @@
 
 /* Photographs rest in black and white everywhere, and return to colour under
    the pointer. Phones have no pointer, so they stay black and white. */
-.eq-site .club-team > img[src^="/guests/"],
-.eq-site .photo-grid button > img[src^="/guests/"],
-.eq-site .edition .guest-panel-photo[src^="/guests/"],
-.eq-site .edition .eq-feature > img[src^="/guests/"],
-.eq-site .window-profile img[src^="/guests/"],
-.eq-site .scene-about .scene-panel img[src^="/guests/"] {
+.eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]),
+.eq-site .photo-grid button > img:is([src^="/guests/"], [src^="/events/"]),
+.eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]),
+.eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]),
+.eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]),
+.eq-site .scene-about .scene-panel img:is([src^="/guests/"], [src^="/events/"]) {
   filter: grayscale(1) contrast(1.06) brightness(1.02);
   transition: filter .7s cubic-bezier(.4,0,.2,1), scale .7s;
 }
 @media (hover: hover) {
-  .eq-site .club-team > img[src^="/guests/"]:hover,
-  .eq-site .photo-grid button:is(:hover, :focus-visible) > img[src^="/guests/"],
-  .eq-site .edition .guest-panel-photo[src^="/guests/"]:hover,
-  .eq-site .edition .eq-feature > img[src^="/guests/"]:hover,
-  .eq-site .window-profile img[src^="/guests/"]:hover,
-  .eq-site .scene-about .scene-panel img[src^="/guests/"]:hover { filter: contrast(1.02) brightness(1.02); }
+  .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]):hover,
+  .eq-site .photo-grid button:is(:hover, :focus-visible) > img:is([src^="/guests/"], [src^="/events/"]),
+  .eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]):hover,
+  .eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]):hover,
+  .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]):hover,
+  .eq-site .scene-about .scene-panel img:is([src^="/guests/"], [src^="/events/"]):hover { filter: contrast(1.02) brightness(1.02); }
 }
-@media (hover: none) { .eq-site .guest-card .guest-photo img[src^="/guests/"] { filter: grayscale(1) contrast(1.04); } }
+@media (hover: none) { .eq-site .guest-card .guest-photo img:is([src^="/guests/"], [src^="/events/"]) { filter: grayscale(1) contrast(1.04); } }
 @media (prefers-reduced-motion: reduce) {
-  .eq-site .club-team > img[src^="/guests/"], .eq-site .photo-grid button > img[src^="/guests/"] { transition: none; }
+  .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]), .eq-site .photo-grid button > img:is([src^="/guests/"], [src^="/events/"]) { transition: none; }
 }
 
 /* Smaller corrections. */

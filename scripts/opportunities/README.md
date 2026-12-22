@@ -11,7 +11,7 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 
 ## Fields
 
-`id`, `name`, `org`, `category`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences in our words), `who`, `get`, `when` (label), `deadline` (YYYY-MM-DD, optional), `url`, `applyUrl`, `links` (up to 3 quick links), `logo`, `logoDark`, `mark` (short text for the tile when there is no logo), `note` (one good to know line), `verify` (dates not confirmed), `featured` (order in the top carousel), `pay` (short, such as "$20 an hour"), `opens` (YYYY-MM-DD the next application opens, only if published), `open` (Disabled students, Everyone, Specific disability or U-M students), `photo` (see Photos), `checked` (date last read).
+`id`, `name`, `org`, `category`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences in our words), `who`, `get`, `when` (label), `deadline` (YYYY-MM-DD, optional), `url`, `applyUrl`, `links` (up to 3 quick links), `logo`, `logoDark`, `mark` (short text for the tile when there is no logo), `note` (one good to know line), `verify` (dates not confirmed), `featured` (kept for reference, not shown), `starts` and `ends` (YYYY-MM-DD), `place` and `dates` (for the Go in person shelf and calendar files), `pay` (short, such as "$20 an hour"), `opens` (YYYY-MM-DD the next application opens, only if published), `open` (Disabled students, Everyone, Specific disability or U-M students), `photo` (see Photos), `checked` (date last read).
 
 Categories: Internships and jobs, Scholarships and awards, Conferences and events, Build something, Here at Michigan, The business case.
 

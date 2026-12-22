@@ -1044,27 +1044,6 @@
   display: block;
 }
 
-/* The speakers opening is a real photograph in an oval window, as on
-   traced.life, in place of the blurred colour field. Scrolling opens the
-   window to full bleed. */
-.eq-site .speaker-window .window-color {
-  inset: 0; width: auto; height: 100svh; left: 0; top: 0; translate: none;
-  border-radius: 0; filter: none; mask-image: none;
-  background: #0a3658 url(/guests/panel_group.webp) 50% 8% / cover no-repeat;
-  clip-path: inset(22svh 22.5% round 999px);
-}
-.eq-site .speaker-window .window-color::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(#05223a66, #05223a33 40%, #05223a99);
-}
-.eq-site .speaker-window .window-words { text-shadow: 0 1px 12px #0008; }
-@media (max-width: 767px) {
-  .eq-site .speaker-window .window-color { clip-path: inset(20svh 12% round 999px); height: 100svh; width: auto; }
-}
-@media (max-width: 767px) {
-  .eq-site .speaker-window .window-sticky h1 { color: #fff; text-shadow: 0 2px 18px #0009; }
-}
-
 /* Consulting opening: the full Ross courtyard photograph, uncropped at the
    top so the sky in the frame is the photographer's own sky. */
 .scene-program .scene-cover {

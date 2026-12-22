@@ -21,19 +21,14 @@ export type SiteFormId = 'membership' | 'consulting' | 'partner' | 'contact'
 export type SiteFormSpec = {
   fields: Field[]
   submit: string
-  /** What happens to the answers, in one line. */
-  note: string
+  /** The one line shown after sending. */
   doneTitle: string
-  doneText: string
   next: [label: string, to: string][]
 }
 
 const years = ['First-year', 'Sophomore', 'Junior', 'Senior', 'Graduate']
 const name: Field = { name: 'name', label: 'Full name', required: true, autoComplete: 'name', half: true }
-const uniqname: Field = {
-  name: 'uniqname', label: 'Uniqname', required: true, half: true, autoComplete: 'username',
-  hint: 'The part before @umich.edu',
-}
+const uniqname: Field = { name: 'uniqname', label: 'Uniqname', required: true, half: true, autoComplete: 'username' }
 const email: Field = { name: 'email', label: 'Email', kind: 'email', required: true, autoComplete: 'email', half: true }
 
 /** Set to true when Winter 2027 applications open. The form then asks the
@@ -44,11 +39,11 @@ const consultingQuestions: Field[] = CONSULTING_APPLICATIONS_OPEN
   ? [
       { name: 'interest', label: 'Why UBLDA?', kind: 'textarea', required: true, words: 150 },
       { name: 'problem', label: 'With a team behind you, what problem would you want to solve and why?', kind: 'textarea', required: true, words: 150 },
-      { name: 'resume', label: 'Resume link', kind: 'url', hint: 'A Google Drive link that anyone with the link can view.' },
-      { name: 'accommodations', label: 'Is there anything you need from us during recruiting?', kind: 'textarea', hint: 'Interview format, extra time, captions or anything else. This does not affect your application.' },
+      { name: 'resume', label: 'Resume link', kind: 'url', hint: 'Set sharing so anyone with the link can view.' },
+      { name: 'accommodations', label: 'Is there anything you need from us during recruiting?', kind: 'textarea', hint: 'This does not affect your application.' },
     ]
   : [
-      { name: 'interest', label: 'What draws you to consulting?', kind: 'textarea', hint: 'A sentence is plenty.' },
+      { name: 'interest', label: 'What draws you to consulting?', kind: 'textarea' },
     ]
 
 export const CONTACT_TOPICS = [
@@ -72,9 +67,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       },
     ],
     submit: 'Join UBLDA',
-    note: 'We use this to add you to the member email list. You can leave it at any time.',
-    doneTitle: 'You’re in.',
-    doneText: 'We’ll add you to the member list and send the next event invitation to your U-M email.',
+    doneTitle: 'You’re on the member list.',
     next: [['Browse opportunities', '/opportunities'], ['See our events', '/events']],
   },
   consulting: {
@@ -86,11 +79,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       ...consultingQuestions,
     ],
     submit: CONSULTING_APPLICATIONS_OPEN ? 'Send application' : 'Tell me when applications open',
-    note: 'Read only by the students who run recruitment.',
-    doneTitle: CONSULTING_APPLICATIONS_OPEN ? 'Application received.' : 'You’re on the list.',
-    doneText: CONSULTING_APPLICATIONS_OPEN
-      ? 'We’ll write to your U-M email after we’ve read every application.'
-      : 'We’ll email you when Winter 2027 applications open.',
+    doneTitle: CONSULTING_APPLICATIONS_OPEN ? 'Application received.' : 'You’re on the list for Winter 2027 applications.',
     next: [['Read about our work', '/consulting/work'], ['Join as a member', '/join']],
   },
   partner: {
@@ -100,13 +89,11 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       { name: 'role', label: 'Your role', autoComplete: 'organization-title', half: true },
       { name: 'organization', label: 'Organization', required: true, autoComplete: 'organization', half: true },
       email,
-      { name: 'message', label: 'What do you have in mind?', kind: 'textarea', required: true, hint: 'The decision you face, the people it affects or the story you would tell.' },
-      { name: 'timing', label: 'Timing', hint: 'For example, March 2027 or flexible.' },
+      { name: 'message', label: 'What do you have in mind?', kind: 'textarea', required: true },
+      { name: 'timing', label: 'Preferred timing' },
     ],
     submit: 'Send to UBLDA',
-    note: 'Your note goes straight to the club’s leadership.',
-    doneTitle: 'Thank you.',
-    doneText: 'We have your note and will reply by email.',
+    doneTitle: 'Your note was sent.',
     next: [['Meet past speakers', '/speakers'], ['See our consulting work', '/consulting/work']],
   },
   contact: {
@@ -117,9 +104,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       { name: 'message', label: 'Message', kind: 'textarea', required: true },
     ],
     submit: 'Send message',
-    note: 'We use your email only to reply.',
     doneTitle: 'Message sent.',
-    doneText: 'A board member will reply by email.',
     next: [['See our events', '/events'], ['Back to the home page', '/']],
   },
 }

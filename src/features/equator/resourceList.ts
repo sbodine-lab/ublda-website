@@ -6,6 +6,8 @@ export type Resource = {
   needs: string[];
   phone?: string;
   where?: string;
+  /** Everyday words people type for this, comma separated. Search only. */
+  find?: string;
 };
 // Checked on 2026-12-21 against each office's own page. Three federal pages
 // (two on ed.gov, one on ssa.gov) block automated checks, so open those by hand.
@@ -42,6 +44,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "Testing Accommodation Centers (TAC)",
+    "find": "tac, testing center, test center",
     "summary": "See how extra time and other exam accommodations work. Your instructor books the center, not you.",
     "url": "https://studentaccessibility.umich.edu/student-testing-accommodations",
     "needs": [
@@ -53,6 +56,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "SSD Housing Accommodations",
+    "find": "housing, dorm, dorms, room, roommate, single room, residence hall, live, air conditioning, housing accommodation",
     "summary": "Request a campus housing accommodation and see which reasons SSD usually turns down.",
     "url": "https://studentaccessibility.umich.edu/housing",
     "needs": [
@@ -82,6 +86,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "GMAT, GRE, LSAT and MCAT Accommodations (SSD)",
+    "find": "gmat, gre, lsat, mcat, grad school, law school, med school, standardized test, admissions test, time lsat, time gre, time gmat, time mcat, extra time lsat, extra time gre, extra time gmat, extra time mcat",
     "summary": "Start six months to a year ahead, and ask SSD to verify the accommodations you already have.",
     "url": "https://studentaccessibility.umich.edu/tpt",
     "needs": [
@@ -102,6 +107,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "Accommodations Abroad (SAAS)",
+    "find": "abroad, study abroad, overseas, travel",
     "summary": "Read before you pick a study abroad program. U-M accommodations are not guaranteed overseas.",
     "url": "https://studentaccessibility.umich.edu/getting-involved",
     "needs": [
@@ -120,6 +126,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "MARI Testing Services",
+    "find": "evaluation, learning disability, dyslexia, mari",
     "summary": "Get tested for ADHD or a learning disability. The adult wait is over a year and MARI does not test adults for autism.",
     "url": "https://mari.umich.edu/our-services/testing-services/",
     "needs": [
@@ -149,6 +156,7 @@ export const resources: Resource[] = [
   {
     "category": "Academic support and learning",
     "name": "Academic Support and Access Partnerships (ASAP)",
+    "find": "coaching, tutor, tutoring, planning, time management, executive function, organized, study skills, procrastinate, neurodivergent, autism, autistic",
     "summary": "Get coaching and workshops on planning, focus, study skills and stress if you are a disabled or neurodivergent student.",
     "url": "https://studentaccessibility.umich.edu/asap",
     "needs": [
@@ -158,6 +166,7 @@ export const resources: Resource[] = [
   {
     "category": "Academic support and learning",
     "name": "Sweetland Center for Writing",
+    "find": "writing, essay, paper",
     "summary": "Meet with a writing consultant in person or online about any stage of a course paper.",
     "url": "https://lsa.umich.edu/sweetland",
     "needs": []
@@ -172,6 +181,7 @@ export const resources: Resource[] = [
   {
     "category": "Academic support and learning",
     "name": "U-M Library Accessibility Support",
+    "find": "library, books, sensory",
     "summary": "Get library materials in accessible formats, have books pulled from shelves or borrow a sensory kit or weighted lap pad.",
     "url": "https://www.lib.umich.edu/about-us/about-library/accessibility/accessibility-support/",
     "needs": []
@@ -188,6 +198,7 @@ export const resources: Resource[] = [
   {
     "category": "Academic support and learning",
     "name": "Bookshare",
+    "find": "textbook, ebook, audiobook, reading, print, dyslexia, dyslexic",
     "summary": "Get free accessible ebooks and textbooks if a disability makes print hard to read.",
     "url": "https://www.bookshare.org/",
     "needs": [
@@ -197,6 +208,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "SAAS Disability Scholarships",
+    "find": "scholarship, financial aid, tuition, pay for school, fafsa",
     "summary": "Find scholarships for students registered with SSD. You need a FAFSA on file, and winter applications open in early January.",
     "url": "https://studentaccessibility.umich.edu/scholarships",
     "needs": [
@@ -226,6 +238,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "Dean of Students Emergency Funding",
+    "find": "money, rent, bills, medical bill, afford, funding, emergency funding, emergency money, grant, loan, financial help, evicted",
     "summary": "Apply for help with a medical bill insurance won't cover, rent, food or emergency travel. It does not pay tuition.",
     "url": "https://deanofstudents.umich.edu/student-support/critical-incident-response/financial-concerns/",
     "needs": [
@@ -246,6 +259,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "Campus Insurance Office (UHC)",
+    "find": "insurance, uninsured, coverage, health insurance",
     "summary": "Get help finding health coverage if you are uninsured or your plan does not cover enough.",
     "url": "https://uhc.umich.edu/insurance",
     "needs": [
@@ -256,6 +270,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "Maize & Blue Cupboard",
+    "find": "food, groceries, hungry, hunger, pantry, eat, afford food, snap",
     "summary": "Book an appointment for groceries and kitchen supplies at no cost when money is tight.",
     "url": "https://mbc.studentlife.umich.edu/",
     "needs": [
@@ -266,6 +281,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "MiABLE",
+    "find": "savings, able account, benefits",
     "summary": "Save money in a tax-advantaged account without losing SSI or Medicaid eligibility.",
     "url": "https://www.michigan.gov/miable",
     "needs": [
@@ -275,6 +291,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "SSA Student Earned Income Exclusion",
+    "find": "ssi, social security, benefits",
     "summary": "See how much you can earn under age 22 while in school without reducing SSI.",
     "url": "https://www.ssa.gov/ssi/spotlights/spot-student-earned-income.htm",
     "needs": [
@@ -284,6 +301,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "Freedom to Work (Michigan Medicaid)",
+    "find": "medicaid",
     "summary": "See Michigan's Medicaid coverage for people with disabilities who work.",
     "url": "https://www.michigan.gov/mdhhs/assistance-programs/medicaid/portalhome/beneficiaries/programs/freedom-to-work",
     "needs": [
@@ -293,6 +311,7 @@ export const resources: Resource[] = [
   {
     "category": "Money and benefits",
     "name": "Disability Benefits 101 Michigan",
+    "find": "benefits, ssdi, ssi, lose benefits",
     "summary": "Estimate how a job or internship would change your benefits and health coverage.",
     "url": "https://mi.db101.org/",
     "needs": [
@@ -302,6 +321,7 @@ export const resources: Resource[] = [
   {
     "category": "Technology and assistive tools",
     "name": "Knox Center",
+    "find": "computer lab, quiet space, computer, quiet",
     "summary": "Work in a quiet, accessible computer lab with assistive technology and lockers. SSD students get in with an Mcard.",
     "url": "https://accessibility.umich.edu/contact-services/assistive-tech-support/knox-center",
     "needs": [],
@@ -310,6 +330,7 @@ export const resources: Resource[] = [
   {
     "category": "Technology and assistive tools",
     "name": "Adaptive Software & Hardware",
+    "find": "screen reader, jaws, nvda, zoomtext, magnifier, software, text to speech, blind, vision",
     "summary": "Find the screen readers, magnifiers and text-to-speech tools on campus computers and the ones you can download.",
     "url": "https://accessibility.umich.edu/contact-services/assistive-tech-support/software-hardware",
     "needs": []
@@ -317,6 +338,7 @@ export const resources: Resource[] = [
   {
     "category": "Technology and assistive tools",
     "name": "Digital Accessibility at U-M",
+    "find": "website, pdf, document, slides, canvas",
     "summary": "Get help making a website, document or slide deck accessible.",
     "url": "https://accessibility.umich.edu/",
     "needs": [
@@ -344,6 +366,7 @@ export const resources: Resource[] = [
   {
     "category": "Technology and assistive tools",
     "name": "Assistive Technology (SSD)",
+    "find": "laptop, computer, tablet, ipad, equipment, borrow, technology, assistive technology, notes, note taking, notetaking, take notes, smartpen, dictation, recording, record lecture, genio, read write, software",
     "summary": "Compare note-taking, text-to-speech and dictation tools, borrow equipment and get Read&Write free.",
     "url": "https://studentaccessibility.umich.edu/assistive-technology",
     "needs": []
@@ -390,6 +413,7 @@ export const resources: Resource[] = [
   {
     "category": "Getting around campus",
     "name": "Evacuation If You Cannot Use Stairs (DPSS)",
+    "find": "fire, fire alarm, evacuation, evacuate, stairs",
     "summary": "Plan ahead for a fire alarm: who to tell, how to use a buddy and when to move sideways instead of down.",
     "url": "https://dpss.umich.edu/prevention-and-training/safety-tips/emergency-response/evacuations/",
     "needs": [
@@ -400,6 +424,7 @@ export const resources: Resource[] = [
   {
     "category": "Getting around campus",
     "name": "Michigan Stadium Guide for Guests with a Disability",
+    "find": "football, stadium, game, big house, tickets",
     "summary": "Check accessible seating, entrances, shuttles and parking before a football game.",
     "url": "https://mgoblue.com/sports/2022/8/23/michigan-stadium-guide-for-guests-with-a-disability",
     "needs": []
@@ -407,6 +432,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "University Health & Counseling (UHC)",
+    "find": "doctor, nurse, clinic, clinician, sick, health, prescription, pharmacy, medicine, appointment, flu",
     "summary": "See a clinician, counselor or pharmacist. Most visits cost enrolled students nothing extra, and a nurse returns calls day or night.",
     "url": "https://uhc.umich.edu/",
     "needs": [
@@ -419,6 +445,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Counseling and Psychological Services (CAPS)",
+    "find": "caps, counseling, therapy, therapist",
     "summary": "Get free counseling, groups or walk-in urgent help. After hours, press 0 to reach a mental health professional.",
     "url": "https://uhc.umich.edu/counseling-psychological-services",
     "needs": [
@@ -430,6 +457,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Uwill Teletherapy",
+    "find": "teletherapy, online therapy, therapy, uwill",
     "summary": "Book free therapy by video, phone or chat, including evenings and weekends. Use CAPS or 988 in a crisis.",
     "url": "https://uhc.umich.edu/uwill",
     "needs": [
@@ -439,6 +467,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Wolverine Support Network",
+    "find": "support group, peer support, lonely",
     "summary": "Join a free, private weekly support group of six to ten students, led by trained peers.",
     "url": "https://uhc.umich.edu/wolverine-support-network",
     "needs": []
@@ -446,6 +475,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Adaptive Sports and Fitness",
+    "find": "sport, sports, gym, exercise, fitness, basketball, tennis, workout, recreation",
     "summary": "Adaptive sport and fitness programs open to disabled and non-disabled people.",
     "url": "https://studentaccessibility.umich.edu/asf",
     "needs": []
@@ -453,6 +483,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Dean of Students Office",
+    "find": "missed exam, sick exam, missed class, missing class, absent, absence, family emergency, death in family, funeral, dean",
     "summary": "Walk in when life is getting in the way of class. Staff can help you talk with faculty and find support.",
     "url": "https://deanofstudents.umich.edu/",
     "needs": [
@@ -475,6 +506,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Campus Safety Non-Emergency Line (DPSS)",
+    "find": "unsafe, police, safety, followed, theft, stolen",
     "summary": "Call or text 377911 at any hour when you feel unsafe but it is not an emergency. Call 911 if it is.",
     "url": "https://dpss.umich.edu/about/contact-us/",
     "needs": [
@@ -485,6 +517,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Sexual Assault Prevention and Awareness Center (SAPAC)",
+    "find": "rape, raped, sexual assault, assault, assaulted, stalking, stalker, stalked, abuse, abusive, partner violence, domestic violence, sexual harassment, sapac",
     "summary": "Reach free, confidential support after sexual assault, stalking, harassment or partner violence, day or night.",
     "url": "https://sapac.umich.edu/",
     "needs": [
@@ -495,6 +528,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Allergies & Special Diets (Michigan Dining)",
+    "find": "allergy, allergies, celiac, gluten, diet, dining, dining hall, food allergy, peanut",
     "summary": "Contact the dining dietitians about allergies, celiac disease or a medical diet in the dining halls.",
     "url": "https://dining.umich.edu/about-our-food/allergies-special-diets/",
     "needs": []
@@ -519,6 +553,7 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Kellogg Eye Center Visual Rehabilitation Program",
+    "find": "low vision, eye, eyes, vision, visual",
     "summary": "Try low vision technology and work with an occupational therapist on daily living skills.",
     "url": "https://www.uofmhealth.org/our-care/specialties-services/visual-rehabilitation-program",
     "needs": [],
@@ -547,6 +582,7 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "University Career Center",
+    "find": "career, resume, career advising, find job, handshake, cover letter",
     "summary": "Book a career advising appointment, prepare for interviews and find jobs and internships in Handshake.",
     "url": "https://careercenter.umich.edu/",
     "needs": [
@@ -556,6 +592,7 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "Workplace Accommodations (Disability Equity Office)",
+    "find": "campus job, work study, employee, staff",
     "summary": "Request an accommodation for a campus job or when you apply to work at U-M.",
     "url": "https://disability.umich.edu/services/accommodations/workplace-accommodations/",
     "needs": [
@@ -565,6 +602,7 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "Michigan Rehabilitation Services",
+    "find": "vocational, job training, rehabilitation",
     "summary": "Get career counseling, training, assistive technology and job support from the state.",
     "url": "https://www.michigan.gov/leo/bureaus-agencies/mrs",
     "needs": [
@@ -575,6 +613,7 @@ export const resources: Resource[] = [
   {
     "category": "Career and employment",
     "name": "Michigan Bureau of Services for Blind Persons",
+    "find": "blind, low vision",
     "summary": "Get job training and independent living services from the state if you are blind or have low vision.",
     "url": "https://www.michigan.gov/leo/bureaus-agencies/bureau-of-services-for-blind-persons",
     "needs": [
@@ -652,6 +691,7 @@ export const resources: Resource[] = [
   {
     "category": "Reporting barriers and discrimination",
     "name": "Instructor FAQ on Accommodations (SSD)",
+    "find": "show professor",
     "summary": "Share this with a professor who is unsure. It says to talk with SSD before denying an accommodation.",
     "url": "https://studentaccessibility.umich.edu/instructor-faq",
     "needs": [
@@ -673,6 +713,7 @@ export const resources: Resource[] = [
   {
     "category": "Reporting barriers and discrimination",
     "name": "Student Legal Services",
+    "find": "lawyer, attorney, legal, house, lease, landlord, eviction, evicted, apartment, contract",
     "summary": "Meet with a campus lawyer about a lease, a landlord or a power of attorney for health care.",
     "url": "https://studentlegalservices.umich.edu/",
     "needs": [
@@ -684,6 +725,7 @@ export const resources: Resource[] = [
   {
     "category": "Reporting barriers and discrimination",
     "name": "A2 Fix It (City of Ann Arbor)",
+    "find": "city sidewalk, crosswalk",
     "summary": "Report snow or ice blocking city sidewalks and crosswalk problems off campus.",
     "url": "https://www.a2gov.org/services/report-a-problem-a2-fix-it/",
     "needs": [
@@ -722,6 +764,7 @@ export const resources: Resource[] = [
   {
     "category": "Community and student groups",
     "name": "Neurodiversity Alliance at the University of Michigan",
+    "find": "neurodivergent, neurodiversity, friends, community",
     "summary": "Meet students who think and learn differently and hear about internships and scholarships.",
     "url": "https://maizepages.umich.edu/organization/nd_allianceum",
     "needs": []
@@ -729,6 +772,7 @@ export const resources: Resource[] = [
   {
     "category": "Community and student groups",
     "name": "ADHD Student Group",
+    "find": "adhd group, adhd club, adhd friends",
     "summary": "Meet other students and share tools for managing college. You do not need a diagnosis.",
     "url": "https://maizepages.umich.edu/organization/adhd_student_group",
     "needs": []
@@ -736,6 +780,7 @@ export const resources: Resource[] = [
   {
     "category": "Community and student groups",
     "name": "Autism Spectrum Club",
+    "find": "autism, autistic, asperger, spectrum, autism club",
     "summary": "Join a space for autistic people that is run by autistic people.",
     "url": "https://maizepages.umich.edu/organization/autismspectrumclub",
     "needs": []
@@ -743,6 +788,7 @@ export const resources: Resource[] = [
   {
     "category": "Community and student groups",
     "name": "The Chronic Network at the University of Michigan",
+    "find": "chronic, chronic illness, chronic pain, friends, community, pots, crohns, diabetes",
     "summary": "Connect with students who live with chronic illness or know it well.",
     "url": "https://maizepages.umich.edu/organization/thechronicnetworkatuofm",
     "needs": []
@@ -750,6 +796,7 @@ export const resources: Resource[] = [
   {
     "category": "Community and student groups",
     "name": "American Sign Language Club",
+    "find": "learn asl, asl club",
     "summary": "Practice ASL and learn about Deaf culture.",
     "url": "https://maizepages.umich.edu/organization/aslclub",
     "needs": []
@@ -757,6 +804,7 @@ export const resources: Resource[] = [
   {
     "category": "Community and student groups",
     "name": "Business Leaders for Diverse Abilities at Ross",
+    "find": "club, clubs, friends, community, meet people, business club, join",
     "summary": "Join a Ross community that advocates for people with visible and invisible disabilities in business.",
     "url": "https://maizepages.umich.edu/organization/businessleadersfordiverseabilities",
     "needs": []
@@ -764,6 +812,7 @@ export const resources: Resource[] = [
   {
     "category": "Community and student groups",
     "name": "Visionaries Run Club",
+    "find": "run, running",
     "summary": "Join an adaptive running group that pairs visually impaired runners with trained guides.",
     "url": "https://maizepages.umich.edu/organization/visionariesrunclub",
     "needs": []
@@ -771,6 +820,7 @@ export const resources: Resource[] = [
   {
     "category": "Community and student groups",
     "name": "Michigan Association of Blind Students (MIABS)",
+    "find": "blind",
     "summary": "Meet blind students from around the state on monthly Zoom calls and find state scholarships.",
     "url": "https://nfbmi.org/chapters-divisions/michigan-association-blind-students-miabs",
     "needs": [
@@ -780,6 +830,7 @@ export const resources: Resource[] = [
   {
     "category": "Ann Arbor and beyond",
     "name": "Disability Network Washtenaw Monroe Livingston",
+    "find": "independent living, wheelchair",
     "summary": "Local center for independent living, formerly Ann Arbor CIL.",
     "url": "https://dnwml.org/",
     "needs": [
@@ -790,6 +841,7 @@ export const resources: Resource[] = [
   {
     "category": "Ann Arbor and beyond",
     "name": "A-Ride (TheRide)",
+    "find": "off campus ride, city bus, theride, ypsilanti",
     "summary": "Book paratransit rides around Ann Arbor and Ypsilanti one to three days ahead with an A-Ride ID.",
     "url": "https://www.theride.org/how-ride/use-ada-accessible-services",
     "needs": [],
@@ -798,6 +850,7 @@ export const resources: Resource[] = [
   {
     "category": "Ann Arbor and beyond",
     "name": "Detroit Metro Airport Accessibility",
+    "find": "airport, flight, flying, fly, plane, dtw, travel, travel home, flying wheelchair, wheelchair airport, wheelchair flight",
     "summary": "Plan wheelchair help and other access before you fly. Order a Sunflower lanyard at least ten business days ahead.",
     "url": "https://www.metroairport.com/accessibility-services/",
     "needs": []
@@ -805,6 +858,7 @@ export const resources: Resource[] = [
   {
     "category": "Ann Arbor and beyond",
     "name": "Washtenaw Library for the Blind and Print Disabled",
+    "find": "braille, large print, audiobook, blind",
     "summary": "Free audiobooks, braille and large print if a visual, physical or reading disability limits print.",
     "url": "https://aadl.org/wlbpd",
     "needs": []

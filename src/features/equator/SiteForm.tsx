@@ -60,7 +60,6 @@ export function SiteForm({ id, preset = {} }: { id: SiteFormId; preset?: Values 
       <div className="sform-done" ref={done} tabIndex={-1} role="status">
         <Check aria-hidden="true" />
         <h2>{spec.doneTitle}</h2>
-        <p>{spec.doneText}</p>
         <p>
           {spec.next.map(([label, to]) => (
             <Link key={to} to={to}>
@@ -86,7 +85,6 @@ export function SiteForm({ id, preset = {} }: { id: SiteFormId; preset?: Values 
       <button type="submit" disabled={state === "sending"}>
         {state === "sending" ? "Sending" : spec.submit}
       </button>
-      <p className="sform-note">{spec.note}</p>
       <p className="sform-problem" role="alert">
         {problem && (
           <>

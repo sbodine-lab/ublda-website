@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
+import test from 'node:test'
+import {
+  applyBy, byDate, calendarDates, calendarFile, categories, closingSoon, countdown, daysUntil, eventDates, inPerson,
+  notOpen, opportunities, readSaved, writeSaved, type Opportunity,
+} from '../src/features/equator/opportunityList.ts'
+
+const now = new Date(2026, 11, 21, 21, 0)
+const get = (id: string) => opportunities.find(o => o.id === id)!
+const entry = (o: Partial<Opportunity>) =>
+  ({ id: 'x', name: 'X', category: 'Build something', summary: '', when: '', url: 'https://example.org', checked: '2026-12-21', ...o }) as Opportunity
+
+test('entries have unique ids, known categories and dates that make sense', () => {
+  assert.equal(new Set(opportunities.map(o => o.id)).size, opportunities.length)
+  for (const o of opportunities) {
+    assert.ok(categories.includes(o.category), o.id)
+    for (const d of [o.deadline, o.starts, o.ends, o.opens]) if (d) assert.match(d, /^\d{4}-\d{2}-\d{2}$/, o.id)
+    if (o.starts && o.ends) assert.ok(o.ends >= o.starts, o.id)
+  }
+})
+
+test('every photo keeps its credit, licence and source and exists on disk', () => {
+  for (const o of opportunities) {
+    if (!o.photo) continue
+    const { src, alt, credit, license, licenseUrl, url } = o.photo
+    for (const v of [alt, credit, license, licenseUrl, url]) assert.ok(v, o.id)
+    assert.ok(existsSync(path.join(process.cwd(), 'public', src)), src)
+  }
+})
+
+test('the in-person shelf runs in date order and drops events once they end', () => {
+  const shelf = inPerson(now)
+  assert.equal(shelf[0].id, 'nfb-washington-seminar')
+  assert.deepEqual(shelf.map(o => o.starts), shelf.map(o => o.starts).sort())
+  assert.ok(inPerson(new Date(2027, 1, 4, 20)).some(o => o.id === 'nfb-washington-seminar'))
+  assert.ok(!inPerson(new Date(2027, 1, 5)).some(o => o.id === 'nfb-washington-seminar'))
+})
+
+test('days are counted by calendar day', () => {
+  assert.equal(daysUntil('2027-01-15', now), 25)
+  assert.equal(countdown('2026-12-21', now), 'Due today')
+  assert.equal(countdown('2026-12-22', now), 'Due tomorrow')
+  assert.equal(countdown('2026-12-20', now), '')
+})
+
+test('an event start is not treated as an application deadline', () => {
+  assert.equal(applyBy(get('nfb-washington-seminar')), undefined)
+  assert.equal(applyBy(get('disability-policy-seminar-2027')), '2027-03-12')
+  assert.ok(closingSoon(now).every(o => o.deadline !== o.starts))
+  assert.equal(eventDates(get('nfb-washington-seminar')), 'Feb 1 to 4')
+  assert.equal(eventDates(get('easterseals-disability-film-challenge')), 'Mar 30 to Apr 4')
+})
+
+test('open status follows the published opening and closing dates', () => {
+  const debut = entry({ when: 'Opens Jan 4, due Jun 4, 2027', opens: '2027-01-04', deadline: '2027-06-04' })
+  assert.equal(notOpen(debut, now), true)
+  assert.equal(notOpen(debut, new Date(2027, 0, 4)), false)
+  assert.equal(notOpen(debut, new Date(2027, 5, 5)), true)
+  assert.equal(notOpen(entry({ when: 'Rolling' }), now), false)
+  assert.equal(notOpen(entry({ when: '2027 dates not posted' }), now), true)
+})
+
+test('lists read soonest first, then rolling, then not open yet', () => {
+  const list = [
+    entry({ id: 'later', when: 'Opens fall 2027' }), entry({ id: 'rolling', when: 'Rolling' }),
+    entry({ id: 'feb', deadline: '2027-02-01' }), entry({ id: 'jan', deadline: '2027-01-15' }),
+  ]
+  assert.deepEqual(list.sort(byDate(now)).map(o => o.id), ['jan', 'feb', 'rolling', 'later'])
+})
+
+test('calendar files hold all-day events with safe line lengths', () => {
+  const file = calendarFile([get('nfb-washington-seminar'), get('disability-policy-seminar-2027')], now)
+  assert.equal(file.match(/BEGIN:VEVENT/g)?.length, 3)
+  assert.match(file, /DTSTART;VALUE=DATE:20270201\r\nDTEND;VALUE=DATE:20270205/)
+  assert.match(file, /SUMMARY:Deadline: Disability Policy Seminar 2027/)
+  assert.match(file, /LOCATION:Washington\\, DC/)
+  assert.ok(file.endsWith('END:VCALENDAR\r\n'))
+  for (const line of calendarFile(opportunities, now).split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line)
+  assert.deepEqual(calendarDates(get('la28-games-time-volunteer-program'), now), [])
+})
+
+test('the shortlist survives blocked or damaged storage', () => {
+  const g = globalThis as { localStorage?: unknown }
+  const before = Object.getOwnPropertyDescriptor(g, 'localStorage')
+  const use = (value: unknown) => Object.defineProperty(g, 'localStorage', { value, configurable: true })
+  const store: Record<string, string> = {}
+  use({ getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v } })
+  writeSaved(['nfb-washington-seminar', 'no-longer-listed'])
+  assert.deepEqual(readSaved(), ['nfb-washington-seminar'])
+  use({ getItem: () => '{broken' })
+  assert.deepEqual(readSaved(), [])
+  use({ getItem: () => { throw new Error('blocked') }, setItem: () => { throw new Error('blocked') } })
+  assert.deepEqual(readSaved(), [])
+  assert.doesNotThrow(() => writeSaved(['x']))
+  if (before) Object.defineProperty(g, 'localStorage', before)
+  else delete g.localStorage
+})

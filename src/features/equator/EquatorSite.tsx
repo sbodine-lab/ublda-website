@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Speakers, SpeakerGallery } from "./Speakers";
+import { Speakers, SpeakerGallery, SpeakerPage } from "./Speakers";
 import { speakers } from "./speakerProfiles";
 import { ClubHome, Header, Footer } from "./Club";
 import { ArrowUpRight } from "lucide-react";
@@ -64,15 +64,14 @@ function EventsPage() {
       <div className="journal">
         <PageHeading>Events at Michigan Ross</PageHeading>
         <p>
-          We hosted three events in 2026, two fireside chats and a panel. All
-          U-M students are welcome.
+          Two fireside chats and a panel in 2026. All U-M students are welcome.
         </p>
         <nav>
           <Link to="#upcoming-events">Upcoming</Link>
           <Link to="#past-events">Past events</Link>
           <Link to="/speakers">Speakers</Link>
         </nav>
-        <h2>Recaps of our events</h2>
+        <h2>Recaps</h2>
         <div className="journal-cards">
           {Object.entries(stories).map(([path, story]) => (
             <Link key={path} to={path}>
@@ -86,7 +85,7 @@ function EventsPage() {
       </div>
       <UpcomingEvents />
       <PastEvents />
-      <SpeakerGallery preview />
+      <SpeakerGallery />
     </>
   );
 }
@@ -97,33 +96,17 @@ function JoinPage() {
       <section className="ledger">
         <div>
           <span className="folio">01</span>
-          <h2>Membership questions</h2>
+          <h2>Questions</h2>
         </div>
         <div>
           {[
             [
-              "What happens after I sign up?",
-              "We add you to the member list and email you event invitations and club news.",
-            ],
-            [
-              "Do I need to be a Ross student?",
-              "No. Students from every school and major at the University of Michigan can join.",
-            ],
-            [
-              "Do I need to have a disability?",
-              "No. The club is for anyone interested in disability and business.",
-            ],
-            [
               "Can graduate students join?",
-              "Yes. Membership is open to graduate students. The consulting program is for undergraduates.",
-            ],
-            [
-              "Do I have to apply for consulting to join the club?",
-              "No. Only students seeking an analyst role need to apply and interview.",
+              "Yes. Graduate students can be members. The consulting program is for undergraduates.",
             ],
             [
               "How can I request accessibility support?",
-              "Tell us through the contact page before the event, or email Samantha Naber at snaber@umich.edu.",
+              "Tell us on the contact page before the event or email snaber@umich.edu.",
             ],
           ].map(([q, a]) => (
             <details key={q}>
@@ -149,8 +132,7 @@ type Story = {
   heading: string;
   points: [title: string, text: string][];
   people: string[];
-  photo: string;
-  alt: string;
+  photo: { src: string; width: number; height: number; alt: string };
   next: [label: string, to: string];
 };
 const stories: Record<string, Story> = {
@@ -161,19 +143,23 @@ const stories: Record<string, Story> = {
     intro:
       "A Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student on hiring, disclosure and who managers see as talented.",
     body: [
-      "Professor Scott E. Page opened the evening with remarks on why teams need people who approach a problem differently. A four-person panel followed.",
+      "Professor Scott E. Page opened the evening with remarks on why a team gains from people who see a challenge differently. A four-person panel followed.",
       "Over dinner, students kept talking about internships and whether to disclose a disability at work. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the event.",
     ],
-    heading: "What each speaker brought",
+    heading: "Panel",
     points: [
-      ["Justice Richard H. Bernstein", "His fight for accessible seating at Michigan Stadium and what the courts can do for disability rights."],
-      ["Professor Aparna Joshi", "The unwritten rules managers use when they decide who has potential."],
-      ["Zach Damon", "Ann Arbor’s disability rights movement, told through the people who led it in the documentary Resilience Revealed."],
+      ["Justice Richard H. Bernstein", "His advocacy for accessible seating at Michigan Stadium and his case involving Delta Air Lines."],
+      ["Professor Aparna Joshi", "What a manager is measuring in an interview and the unwritten social rules behind their idea of talent."],
+      ["Zach Damon", "Resilience Revealed, his 24-minute documentary on 70 years of disability rights work in Ann Arbor."],
       ["Rashi Wathore", "Internships and disability at work, from an MBA student who has worked in audit and technology consulting."],
     ],
     people: ["page", "bernstein", "joshi", "damon", "wathore"],
-    photo: "panel_room",
-    alt: "Students listening to the December panel in a Michigan Ross classroom",
+    photo: {
+      src: "/events/panel-students.webp",
+      width: 2000,
+      height: 748,
+      alt: "Scott Page speaks to students seated across a tiered Ross classroom",
+    },
     next: ["Browse internships and scholarships", "/opportunities"],
   },
   "/events/arc-thrift": {
@@ -183,38 +169,47 @@ const stories: Record<string, Story> = {
     intro:
       "The CEO of Arc Thrift Stores on running a retail company that employs hundreds of people with intellectual and developmental disabilities.",
     body: [
-      "Lloyd Lewis joined us by video from Colorado. Students gathered at Ross to hear how the company employs people with disabilities and how selling donated goods pays for disability advocacy.",
-      "The conversation continued after the event. It turned to Arc University, the monthly classes employees take at work, and became the first UBLDA Consulting project.",
+      "Lloyd Lewis joined us by video from Colorado. He explained how Arc’s stores employ people with disabilities and how selling donated goods pays for disability advocacy.",
+      "The conversation turned to Arc University, the monthly classes employees take at work. It became the first UBLDA Consulting project.",
     ],
-    heading: "Worth knowing",
+    heading: "Background",
     points: [
-      ["The company", "Arc Thrift Stores runs dozens of thrift stores. About 600 of its employees have intellectual and developmental disabilities, according to Lewis."],
-      ["The classes", "Since 2012 employees have attended Arc University at work. Subjects run from finance and transportation to photography and sign language."],
-      ["The question", "Could an online version reach people across the country and cover its costs? Seven UBLDA analysts took it on in fall 2026."],
+      ["Company", "Arc reports 40 locations in Colorado, New Mexico and Texas. About 600 of its employees have intellectual and developmental disabilities, according to Lewis."],
+      ["Classes", "Since 2012 employees have attended Arc University. Subjects run from finance and transportation to photography and sign language."],
+      ["Question", "Could an online version of Arc University reach people across the country and cover its costs? Seven UBLDA analysts took it on in fall 2026."],
     ],
     people: ["lewis"],
-    photo: "lewis",
-    alt: "Lloyd Lewis, CEO of Arc Thrift Stores",
+    photo: {
+      src: "/events/lewis-talk.webp",
+      width: 1600,
+      height: 958,
+      alt: "Lloyd Lewis on two screens as students listen in a Ross classroom",
+    },
     next: ["Read about the Arc Thrift project", "/consulting/work"],
   },
   "/events/nestidd": {
     title: "Building Nestidd",
-    photo: "parker",
-    alt: "Andrew Parker",
     date: "March 11, 2026",
     where: "Room B0560, Michigan Ross",
     intro:
-      "A Ross alum returned for our first fireside chat to explain how he built a real estate company around housing for people with intellectual and developmental disabilities.",
+      "Andrew Parker, a Ross BBA alum, joined our first fireside chat by video to talk about building a housing company for people with intellectual and developmental disabilities.",
     body: [
-      "Andrew Parker graduated from the Ross BBA program and worked in law and affordable housing before he co-founded Nestidd in 2017. The company finds, adapts and manages homes for people with intellectual and developmental disabilities.",
-      "Parker saw that the housing on offer was often poor or did not exist, and talked with students about turning that problem into a company.",
+      "Parker worked in law and affordable housing before co-founding Nestidd in 2017.",
+      "The housing on offer was often poor or did not exist. Parker talked with students about turning that problem into a company.",
     ],
-    heading: "Worth knowing",
+    heading: "Background",
     points: [
-      ["The problem", "Many adults with intellectual and developmental disabilities have few places to live that suit them."],
-      ["The business", "Nestidd adapts homes to what residents need and manages them for the long term."],
+      ["Start", "Parker and fellow U-M graduate Tad Ritter began with four homes in Philadelphia."],
+      ["Business", "Nestidd buys and renovates houses, then leases them to agencies that care for people with intellectual and developmental disabilities."],
+      ["Today", "Nestidd reports more than 900 properties in over 30 states."],
     ],
     people: ["parker"],
+    photo: {
+      src: "/events/parker-talk.webp",
+      width: 1080,
+      height: 720,
+      alt: "Andrew Parker on two screens in front of students in a Ross classroom",
+    },
     next: ["Meet our other speakers", "/speakers"],
   },
 };
@@ -226,7 +221,7 @@ function Recap({ path }: { path: string }) {
     <>
       <PageHeading aside={story.intro}>{story.title}</PageHeading>
       <article className="eq-feature recap" data-tone="cream">
-        <img src={`/guests/${story.photo}.webp`} alt={story.alt} />
+        <img {...story.photo} />
         <div>
           <small>
             {story.date}
@@ -245,13 +240,13 @@ function Recap({ path }: { path: string }) {
               </div>
             ))}
           </dl>
-          <h2>{story.people.length > 1 ? "Read about the speakers" : "Read about the speaker"}</h2>
+          <h2>{story.people.length > 1 ? "Speakers" : "Speaker"}</h2>
           <ul>
             {speakers
               .filter((person) => story.people.includes(person.id))
               .map((person) => (
                 <li key={person.id}>
-                  <Link to={`/speakers#${person.id}`}>
+                  <Link to={`/speakers/${person.id}`}>
                     <img src={`/guests/${person.id}.webp`} alt="" loading="lazy" />
                     <span>
                       <strong>{person.name}</strong>
@@ -331,10 +326,12 @@ export default function EquatorSite() {
       "/resources": "Disability resources at U-M | UBLDA",
       "/opportunities": "Opportunities | UBLDA",
     };
+    const guest = speakers.find((s) => pathname === "/speakers/" + s.id);
     if (!pathname.startsWith("/consulting"))
       document.title =
         pageTitles[pathname] ||
-        (stories[pathname] ? stories[pathname].title + " | UBLDA" : "UBLDA");
+        (stories[pathname] ? stories[pathname].title + " | UBLDA"
+          : guest ? guest.name + " | UBLDA" : "UBLDA");
     let disposed = false;
     const refresh = () => {
       if (!disposed) ScrollTrigger.refresh();
@@ -403,6 +400,7 @@ export default function EquatorSite() {
   else if (pathname === "/team") content = <Roster />;
   else if (pathname.startsWith("/consulting")) content = <Consulting />;
   else if (pathname === "/speakers") content = <Speakers />;
+  else if (pathname.startsWith("/speakers/")) content = <SpeakerPage key={pathname} id={pathname.slice(10)} />;
   else if (pathname === "/partnerships") content = <Partnerships />;
   else if (stories[pathname]) content = <Recap path={pathname} />;
   else if (pathname === "/events") content = <EventsPage />;

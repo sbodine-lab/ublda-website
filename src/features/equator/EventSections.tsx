@@ -105,7 +105,7 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
         {preview ? <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link> : <Link className="eq-text-link" to="#past-events">Explore past events<ArrowDown size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
-      {!upcoming.length && <div className="eq-events-empty"><p>{now < WINTERFEST_OVER ? "Our next event is not posted yet. Find us at Winterfest on January 13 or join to get the next invitation by email." : "Our next event is not posted yet. Members get the next invitation by email."}</p><Link className="eq-button" to="/join#sign-up">Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
+      {!upcoming.length && <div className="eq-events-empty"><p>{now < WINTERFEST_OVER ? "Find us at Winterfest on January 13." : "Members get the next invitation by email."}</p><Link className="eq-button" to="/join#sign-up">Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
     </section>
   );
 }

@@ -15,7 +15,7 @@ const pages = {
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: [recruitment, '', 'law-1'],
-  contact: ['Contact Us', 'Write to our project managers about a project or about recruitment.', 'diag'],
+  contact: ['Contact Us', '', 'diag'],
 }
 type Page = keyof typeof pages
 const links = [
@@ -72,23 +72,8 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
   </>
 }
 
-const questions = [
-  ['Hiring and the workplace', 'How you recruit, hire and support employees with disabilities.'],
-  ['Products and services', 'Whether customers with disabilities can use what you sell.'],
-  ['Websites and documents', 'What gets in the way for people using assistive technology.'],
-  ['Events and programs', 'What someone needs in order to come and take part.'],
-  ['Growth and cost', 'Whether a program should expand and what that would cost.'],
-]
-const steps = [
-  ['Tell us the decision', 'Describe the choice you face and who it affects.'],
-  ['Agree on the scope', 'Our project managers settle the question, the timeline and what the team needs from you.'],
-  ['Research', 'Analysts study your operations and the outside evidence, then compare your options.'],
-  ['Recommendation', 'The team presents its research and tells you what it would do.'],
-]
-
 function Offer() {
-  return <>
-    <section className="uc-doors" aria-label="Who we work with">
+  return <section className="uc-doors" aria-label="Who we work with">
       <div>
         <h2>For organizations</h2>
         <p>Bring us a decision about how you employ or serve people with disabilities. A team of undergraduates studies it under student project managers and recommends what to do.</p>
@@ -100,16 +85,6 @@ function Offer() {
         <Link className="uc-door" to="/consulting/apply">Hear when applications open</Link>
       </div>
     </section>
-    <section className="uc-rows" aria-labelledby="uc-questions">
-      <h2 id="uc-questions">Questions we take</h2>
-      <dl>{questions.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
-    </section>
-    <section className="uc-rows" aria-labelledby="uc-steps">
-      <h2 id="uc-steps">How a project runs</h2>
-      <ol>{steps.map(([title, text]) => <li key={title}><strong>{title}</strong><span>{text}</span></li>)}</ol>
-      <p className="uc-limit">You receive research and recommendations. We do not provide legal advice or certify accessibility compliance.</p>
-    </section>
-  </>
 }
 
 function Overview() {
@@ -142,7 +117,7 @@ function Content({ page }: { page: Page }) {
   </section>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>Businesses and nonprofits are welcome. Tell us what you are deciding, who it affects and when you need a recommendation.</p>
+    <p>Businesses and nonprofits are welcome. Tell us the decision, who it affects and when you need an answer.</p>
     <div className="sform-card"><SiteForm id="partner" preset={{ way: 'Propose a consulting project' }} /></div>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
@@ -173,7 +148,7 @@ export default function Consulting() {
   }
   const [title, subtitle] = pages[page]
   return <>
-    {!page?<Scene program/>:page!=="work"&&page!=="team"?<PageHeading aside={subtitle}>{title}</PageHeading>:null}
+    {!page?<Scene program/>:page!=="work"&&page!=="team"?<PageHeading aside={subtitle || undefined}>{title}</PageHeading>:null}
     <nav className="program-nav" aria-label="Consulting"><NavLink to={home} end>Consulting</NavLink><Navigation/></nav>
     <div className="uc-campus">
       <Content page={page} />

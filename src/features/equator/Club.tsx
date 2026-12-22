@@ -193,7 +193,7 @@ const guests = [
     "Andrew Parker",
     "parker",
     "Ross alum, co-founder and CEO of Nestidd",
-    "Parker came back to Ross to explain how he built a real estate business around housing for people with intellectual and developmental disabilities.",
+    "Parker joined by video to explain how he built a real estate business around housing for people with intellectual and developmental disabilities.",
   ],
 ];
 function Conversations() {
@@ -244,7 +244,7 @@ function Conversations() {
                       alt=""
                     />
                   </div>
-                  <h3>{name}</h3>
+                  <h3>{i === index ? <Link className="card-link" to={"/speakers/" + img}>{name}</Link> : name}</h3>
                   <p>{role}</p>
                 </div>
                 <p>{story}</p>
@@ -274,11 +274,11 @@ function Conversations() {
 }
 // Dates and facts follow the club's own records (areas/events, areas/consulting).
 const yearImages = [
-  ["/guests/parker.webp", "Andrew Parker"],
-  ["/guests/lloyd_wide.webp", "UBLDA members after a fireside chat"],
-  ["/consulting/arc-juan.webp", "An Arc Thrift Stores employee on the sales floor"],
-  ["/guests/panel_group.webp", "Panelists and students after the December panel"],
-  ["/guests/panel_room.webp", "Students at the December panel at Ross"],
+  ["/events/parker-talk.webp", "Students at Ross listen to Andrew Parker on two classroom screens"],
+  ["/events/lewis-talk.webp", "Lloyd Lewis on screen during the April fireside chat"],
+  ["/consulting/arc-class.jpg", "A class at Arc University"],
+  ["/events/panel-stage.webp", "The December panel at Ross seen from the audience"],
+  ["/events/parker-students.webp", "Students at a UBLDA event in a Ross classroom"],
 ];
 // Traced's "how it works": a sticky photo on the left that changes as each
 // dated step on the right reaches the middle of the screen.
@@ -336,7 +336,7 @@ function YearSteps() {
 const year: [string, string, string, string?, string?, string?][] = [
   ["Mar 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
   ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events"],
-  ["October", "The question Arc Thrift brought us", "Our consulting team took on whether Arc University, the classes Arc runs for employees, could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
+  ["October", "Our first client, Arc Thrift Stores", "Our consulting team took on whether Arc University, the classes Arc runs for employees, could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
   ["Jan 13", "Find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
@@ -527,24 +527,24 @@ const work: { title: string; text: string; link: string; to: string; image: stri
     text: "We invite people whose work touches disability and business to talk with students. Our seven speakers in 2026 included a Michigan Supreme Court justice, a retail CEO, a company co-founder and two professors.",
     link: "Meet the speakers",
     to: "/speakers",
-    image: "/guests/panel_room.webp",
-    alt: "Students at the December panel in a Michigan Ross classroom",
+    image: "/events/parker-hosts.webp",
+    alt: "Two student hosts lead a fireside chat in a Ross classroom",
   },
   {
     title: "Consulting",
     text: "A team of undergraduates researches a question for a company or nonprofit and recommends what to do. The first one came out of our talk with Lloyd Lewis of Arc Thrift Stores.",
     link: "See UBLDA Consulting",
     to: "/consulting",
-    image: "/consulting/arc-adam.webp",
-    alt: "An Arc Thrift Stores employee at work",
+    image: "/consulting/ross-sky-1600.webp",
+    alt: "The courtyard at the Ross School of Business",
   },
   {
     title: "Careers and support",
-    text: "We check and list internships, scholarships and conferences. We also keep a guide to disability resources at U-M.",
+    text: "More than 100 internships, scholarships and conferences, plus a guide to disability resources at U-M.",
     link: "Browse opportunities",
     to: "/opportunities",
-    image: "/guests/lloyd_wide.webp",
-    alt: "UBLDA members after a fireside chat",
+    image: "/events/panel-students.webp",
+    alt: "Professor Scott Page speaks to students at the December panel",
   },
 ];
 function WhatWeDo() {
@@ -640,7 +640,7 @@ export function ClubHome() {
       <div className="club-book">
         <WhatWeDo />
         {FILM_READY && <FilmReel onWatch={watchFilm} />}
-        <section className="club-evidence" aria-label="The evidence">
+        <section className="club-evidence" aria-label="Evidence">
           {!FILM_READY && (
             <h2>
               The business case and
@@ -675,12 +675,12 @@ export function ClubHome() {
         <h2>Who should speak <em>at Ross next?</em></h2>
         <img loading="lazy" src="/guests/panel_group.webp" alt="Speakers and UBLDA members after the December panel at Ross" />
         <p>
-          <Link to="/contact?topic=speaker#write">Tell the board who you’d invite.</Link>
+          <Link to="/contact?topic=speaker#write">Suggest a speaker</Link>
         </p>
         <div className="club-board">
           <AnimatedMark />
-          <span>The students who run UBLDA.</span>
-          <Link to="/team">Meet the board</Link>
+          <span>Executive board</span>
+          <Link to="/team">Meet the team</Link>
         </div>
       </section>
     </>
@@ -742,8 +742,8 @@ export function Footer() {
       {consulting ? (
         <img
           className="end-film"
-          src="/consulting/ross-court-1600.webp"
-          srcSet="/consulting/ross-court-1600.webp 1600w, /consulting/ross-court-2880.webp 2880w"
+          src="/consulting/ross-sky-1600.webp"
+          srcSet="/consulting/ross-sky-1600.webp 1600w, /consulting/ross-sky-2478.webp 2478w"
           sizes="100vw"
           loading="lazy"
           alt=""
@@ -753,7 +753,6 @@ export function Footer() {
       )}
       <div className="club-invite">
         <h2>Join UBLDA</h2>
-        <p>Sign up to get the next event invitation by email.</p>
         {pathname === "/join" ? (
           <Link to="/join#sign-up" className="club-btn">
             Go to the sign-up
@@ -806,9 +805,8 @@ export function Footer() {
         </div>
       </div>
       <p className="end-legal">
-        UBLDA (Undergraduate Business Leaders for Diverse Abilities) is a
-        student organization at the University of Michigan. Speaker views are
-        their own. Opening footage: Pexels license. Photos by UBLDA members unless credited.
+        Undergraduate Business Leaders for Diverse Abilities is a student
+        organization at the University of Michigan.
       </p>
     </footer>
   );
