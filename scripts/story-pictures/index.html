@@ -1,0 +1,20 @@
+<!doctype html>
+<title>Story pictures</title>
+<canvas id="c" style="width:600px;height:600px"></canvas>
+<script type="module">
+  import { createStage } from "/src/features/equator/stories/models/engine.ts";
+  import "/src/features/equator/club.css";
+  const id = new URLSearchParams(location.search).get("id");
+  const { models, backdrop } = await import(`/src/features/equator/stories/models/${id}.ts`);
+  await Promise.all([document.fonts.load("500 20px ClubSans"), document.fonts.load("400 20px ClubSerif")]);
+  const canvas = document.getElementById("c");
+  const stage = createStage(canvas, models, { still: true });
+  window.shoot = (key, p, pick, w = 1000, h = w, quality = 0.86, type = "image/webp") => {
+    const size = Math.min(w, h);
+    stage.resize(w, h, key === "backdrop" ? { left: (w - h) / 2, top: 0, size: h } : { left: (w - size) / 2, top: (h - size) / 2, size }, 1);
+    if (key === "backdrop") stage.shoot(backdrop.key, backdrop.p, backdrop.pick, backdrop.view);
+    else stage.shoot(key, p, pick);
+    return canvas.toDataURL(type, quality);
+  };
+  window.ready = true;
+</script>
