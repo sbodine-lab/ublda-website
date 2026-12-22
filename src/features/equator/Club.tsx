@@ -7,6 +7,7 @@ import {
   Play,
   X,
 } from "lucide-react";
+import { SpeakerTiles } from "./SpeakerCollage";
 import { AnimatedMark } from "./BrandMotion";
 import { useMotionPaused } from "./motionPreference";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
@@ -292,7 +293,7 @@ const yearImages = [
   ["/guests/parker-wide.webp", "Andrew Parker, co-founder and CEO of Nestidd"],
   ["/events/after-lewis-close.webp", "Students together after the April fireside chat with Lloyd Lewis"],
   ["/consulting/arc-ambassadors.webp", "Dozens of Arc Thrift Stores ambassadors gathered outdoors for a group photo"],
-  ["/events/bernstein.webp", "Rashi Wathore, Richard Bernstein and Zach Damon at the December panel"],
+  ["/events/panel-four.webp", "Rashi Wathore, Richard Bernstein, Zach Damon and Aparna Joshi at the December panel"],
   ["/events/board-2026.webp", "Six UBLDA board members in a Ross classroom"],
 ];
 // Traced's "how it works": a sticky photo on the left that changes as each
@@ -565,14 +566,12 @@ function FilmPlayer({
     </dialog>
   );
 }
-const work: { title: string; text: string; link: string; to: string; image: string; alt: string }[] = [
+const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string }[] = [
   {
     title: "Speakers",
     text: "We invite people whose work touches disability and business to talk with students. Our seven speakers in 2026 included a Michigan Supreme Court justice, a retail CEO, a company co-founder and two professors.",
     link: "Meet the speakers",
     to: "/speakers",
-    image: "/events/panel-close.webp",
-    alt: "Students face the December panel in a Ross classroom",
   },
   {
     title: "Consulting",
@@ -602,9 +601,13 @@ function WhatWeDo() {
         {work.map(({ title, text, link, to, image, alt }) => (
           <li key={title}>
             <Link to={to}>
-              <span className="work-photo">
-                <img src={image} alt={alt} loading="lazy" />
-              </span>
+              {image ? (
+                <span className="work-photo">
+                  <img src={image} alt={alt} loading="lazy" />
+                </span>
+              ) : (
+                <SpeakerTiles />
+              )}
               <h3>{title}</h3>
               <p>{text}</p>
               <span className="work-link">{link}</span>
