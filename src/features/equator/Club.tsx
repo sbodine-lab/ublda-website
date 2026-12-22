@@ -613,8 +613,8 @@ function WhatWeDo() {
         ))}
       </ul>
       <p className="work-open">
-        Open to every U-M student in any major. People with visible and
-        invisible disabilities and allies are all welcome.
+        Open to every U-M student in any major. Students with
+        disabilities and allies are welcome.
       </p>
     </section>
   );
@@ -645,8 +645,9 @@ export function ClubHome() {
               </h1>
               <p className="hero-what">
                 We are Undergraduate Business Leaders for Diverse Abilities, a
-                student club at Michigan Ross. We advance disability inclusion
-                in business through speakers, careers and student consulting.
+                student club at Michigan Ross. We build awareness and
+                community around disability in business through speakers, careers
+                and student consulting.
               </p>
               <div className="film-actions">
                 <Link className="club-btn" to="/join">
@@ -674,9 +675,9 @@ export function ClubHome() {
             <div className="club-story-copy">
               <p className="story-ask">Disability is a business question.</p>
               <p>
-                Accessibility and disability inclusion affect how a business
-                hires, sells and builds. Business students will soon be making
-                those decisions, so they should understand both.
+                People with disabilities bring their own perspectives and ways of
+                solving problems. Future business leaders should hear them before
+                they hire, sell or build.
               </p>
               <p className="story-blda">
                 We are the undergraduate counterpart to{" "}
