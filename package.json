@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test tests/**/*.test.ts",
     "preview": "vite preview",
-    "opportunities:check": "node scripts/opportunities/check.mjs"
+    "opportunities:check": "node --experimental-strip-types scripts/opportunities/check.mjs"
   },
   "dependencies": {
     "@paper-design/shaders": "0.0.80",
