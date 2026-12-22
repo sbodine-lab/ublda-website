@@ -45,6 +45,10 @@ export type Opportunity = {
   opens?: string;
   /** Who can take part. */
   open?: "Disabled students" | "Everyone" | "Specific disability" | "U-M students";
+  /** The group it is limited to, to follow "For". Required for a specific disability. */
+  only?: string;
+  /** A business program without a disability or accessibility focus. */
+  general?: boolean;
   /** A freely licensed photo of the program or its event. */
   photo?: {
     src: string;
@@ -83,14 +87,18 @@ export const fields = [
   "Nonprofits and social impact",
 ];
 
-/** The six areas with a large card, and whose logos stand for each. */
-export const areas: { field: string; ids: string[] }[] = [
-  { field: "Finance and accounting", ids: ["goldman-sachs-neurodiversity-hiring-initiative", "citi-pre-internship-programs", "jpmorganchase-autism-at-work", "cfa-research-challenge"] },
-  { field: "Consulting", ids: ["bcg-launch", "deloitte-undergraduate-case-competition", "accenture-student-leadership-program", "ey-ku-national-business-challenge"] },
-  { field: "Marketing and media", ids: ["ama-foundation-collegiate-scholarships", "nrf-university-retail-challenge", "reelabilities-film-festival-new-york", "irts-summer-fellowship"] },
-  { field: "Tech", ids: ["microsoft-imagine-cup", "sap-autism-at-work", "teach-access-student-academy-2027", "john-slatin-accessu-2027"] },
-  { field: "Operations and HR", ids: ["shrm-foundation-future-of-work-scholarships", "mhefi-supply-chain-scholarships", "purdue-hr-case-competition", "specialisterne-usa-talent-community"] },
-  { field: "Startups", ids: ["2gether-international-accelerators", "optimize-social-innovation-challenge", "venturewell-e-team", "disability-tech-business-accelerator"] },
+/** Where accessibility and disability work sits in each career. */
+export const niches: { field: string; work: string[] }[] = [
+  { field: "Finance and accounting", work: ["Disability market research", "inclusive banking", "ABLE savings accounts"] },
+  { field: "Consulting", work: ["Accessibility strategy", "inclusive hiring", "nonprofit clients"] },
+  { field: "Marketing and media", work: ["Adaptive product campaigns", "captions and audio description", "disability on screen"] },
+  { field: "Tech", work: ["Accessible product design", "assistive technology", "AI for access"] },
+  { field: "Operations and HR", work: ["Workplace accommodations", "neurodiversity hiring", "accessible stores"] },
+  { field: "Startups", work: ["Disability tech", "assistive devices", "disability-owned businesses"] },
+  { field: "Health care", work: ["Disability health", "autism research", "rehabilitation"] },
+  { field: "Engineering and science", work: ["Adaptive equipment", "hearing technology", "accessible buildings"] },
+  { field: "Government and law", work: ["Disability policy", "civil rights law", "federal careers"] },
+  { field: "Nonprofits and social impact", work: ["Independent living", "adaptive sports", "campus advocacy"] },
 ];
 
 export const types = [
@@ -158,11 +166,29 @@ export const closingSoon = (now = new Date()) =>
     })
     .sort((a, b) => a.deadline!.localeCompare(b.deadline!));
 
-/** Real events with a place to go and a photo, next one first. Past ones drop off. */
+/** Events with a place to go, next one first. Past ones drop off. */
 export const inPerson = (now = new Date()) =>
   opportunities
-    .filter((o) => o.photo && o.starts && o.place && o.place !== "Online" && !ended(o, now))
+    .filter((o) => o.type === "Events" && o.starts && o.place && !/online|virtual|worldwide/i.test(o.place) && !ended(o, now))
     .sort((a, b) => a.starts!.localeCompare(b.starts!));
+
+/** The deadline or the event itself is behind us. */
+export const passed = (o: Opportunity, now = new Date()) => {
+  const by = applyBy(o);
+  return ended(o, now) || Boolean(by && daysUntil(by, now) < 0);
+};
+
+/** Students without a disability can take part. */
+export const forEveryone = (o: Opportunity) => o.open === "Everyone" || o.open === "U-M students";
+/** Only for people with disabilities, or a group named in `only`. */
+export const forDisabled = (o: Opportunity) => o.open === "Disabled students" || o.open === "Specific disability";
+
+/** Who a listing is for, in a few words. */
+export function whoLabel(o: Opportunity) {
+  if (forDisabled(o)) return `For ${o.only ?? "people with disabilities"}`;
+  if (o.open === "U-M students") return "U-M students, no disability required";
+  return o.open ? "No disability required" : "Eligibility not posted";
+}
 
 /** Reading order inside a shelf: dated and open, then rolling, then not open yet. */
 export function byDate(now = new Date()) {
