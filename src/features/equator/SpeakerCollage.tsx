@@ -12,7 +12,7 @@ const halves = [
 ];
 const person = (id: string) => speakers.find((s) => s.id === id)!;
 
-function Cutout({ id, sizes, lazy }: { id: string; sizes: string; lazy?: boolean }) {
+export function Cutout({ id, sizes, lazy }: { id: string; sizes: string; lazy?: boolean }) {
   return (
     <span className={"cutout cutout-" + id}>
       <span className="cutout-shape" />
