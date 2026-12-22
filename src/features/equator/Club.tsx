@@ -17,6 +17,7 @@ import { useMotionPaused } from "./motionPreference";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { BLDA_URL } from "./content";
 import { Growing } from "./HomeCommunity";
+import { CoffeeChats } from "./CoffeeChats";
 
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
@@ -647,6 +648,7 @@ export function ClubHome() {
         <CareersAndSupport />
       </div>
       <Growing />
+      <CoffeeChats />
       <section className="club-team" id="team">
         <h2>Who should speak <em>at Ross next?</em></h2>
         <img loading="lazy" src="/guests/panel_group.webp" alt="Speakers and UBLDA members after the December panel at Ross" />
