@@ -48,6 +48,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   }
 
   let key = "", goal = 0, pick = 0, frame = 0, last = 0, seen = true, time = 0;
+  const ray = new THREE.Raycaster();
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
   const view: { eye: THREE.Vector3; at: THREE.Vector3; ready: boolean } = { eye: new THREE.Vector3(), at: new THREE.Vector3(), ready: false };
   const a = new THREE.Vector3(), b = new THREE.Vector3();
@@ -154,6 +155,14 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     ready: (k: string) => { hold(k); },
     lean(x: number, y: number) { lean.tx = x; lean.ty = y; wake(); },
     watch(on: boolean) { seen = on; if (on) wake(); },
+    /** Which piece is under a point on the canvas, by the `pick` in its userData. */
+    hit(x: number, y: number) {
+      if (!key) return undefined;
+      ray.setFromCamera(new THREE.Vector2((x / area.width) * 2 - 1, 1 - (y / area.height) * 2), camera);
+      for (let o: THREE.Object3D | null = ray.intersectObject(hold(key).model.root)[0]?.object ?? null; o; o = o.parent)
+        if (o.userData.pick !== undefined) return o.userData.pick as number;
+      return undefined;
+    },
     /** One finished picture, for the still versions. */
     shoot(k: string, progress: number, option: number, from?: View) {
       held.forEach((h) => { h.shown = 0; });
