@@ -51,7 +51,7 @@
 .recap-next { display:grid; grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr)); gap:24px; padding:clamp(40px,6vw,96px) 24px; }
 .eq-site .recap-next a { display:flex; flex-direction:column; justify-content:space-between; gap:32px; min-height:220px; padding:26px; border-radius:28px; background:#b0d9cf; color:var(--navy); transition:border-radius .5s cubic-bezier(.2,.8,.2,1); }
 .eq-site .recap-next a + a { background:#ead69f; }
-.eq-site .recap-next a + a + a { background:#67b8b3; }
+.eq-site .recap-next a + a + a { background:#0a3658; color:#fff; }
 .eq-site .recap-next a:hover { border-radius:28px 110px 28px 28px; }
 .recap-next strong, .recap-go { font:400 clamp(1.75rem,3vw,3rem)/1.04 var(--serif); letter-spacing:-.025em; }
 .eq-site .recap-next .recap-go { flex-direction:row; align-items:flex-end; font:400 clamp(1.875rem,3.6vw,3.625rem)/1.02 var(--serif); letter-spacing:-.03em; }
