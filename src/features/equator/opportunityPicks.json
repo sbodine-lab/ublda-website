@@ -1,0 +1,56 @@
+{
+  "mosaic": [
+    { "look": "photo", "ids": ["la28-games-time-volunteer-program"] },
+    {
+      "look": "sum",
+      "ids": ["disability-in-global-conference-expo", "disability-belongs-leadership-program"],
+      "big": {
+        "disability-in-global-conference-expo": ["990", "companies at the largest disability business conference"],
+        "disability-belongs-leadership-program": ["$20 an hour", "Remote fellowship at a national disability nonprofit"]
+      }
+    },
+    {
+      "look": "logo",
+      "ids": ["axe-con-2027", "john-slatin-accessu-2027", "accesscomputing-student-team", "csun-assistive-technology-conference", "open-source-assistive-technology-hackathon"]
+    },
+    { "look": "words", "ids": ["easterseals-disability-film-challenge", "m-enabling-summit", "hartford-nationals-volunteer"] },
+    { "look": "tint", "ids": ["remarkable-launcher-2027", "disability-tech-business-accelerator"] },
+    { "look": "wide", "ids": ["teach-access-student-academy-2027", "global-accessibility-awareness-day-gaad"] },
+    {
+      "look": "read",
+      "ids": ["disability-as-a-source-of-competitive-advantage-hbr", "the-global-economics-of-disability-report-return-on-disability"]
+    }
+  ],
+  "atMichigan": [
+    "mdisability-summer-internship-program",
+    "ublda-consulting",
+    "um-accessibility-challenge",
+    "u-m-council-for-disability-concerns",
+    "disability-studies-minor",
+    "u-m-adaptive-sports-and-fitness"
+  ],
+  "sums": {
+    "everyone": [
+      ["mdisability-summer-internship-program", "$4,000"],
+      ["afb-digital-accessibility-bootcamp", "$3,000"],
+      ["easterseals-disability-film-challenge", "2026 grant|$2,000"],
+      ["disability-belongs-leadership-program", "Per hour|$20"]
+    ],
+    "disability": [
+      ["afb-scholars-program", "$20,000"],
+      ["nfb-scholarship-program", "$10,000"],
+      ["tony-coelho-media-scholarship", "$5,625"],
+      ["oar-postsecondary-scholarships", "$3,000"]
+    ]
+  },
+  "programs": [
+    "goldman-sachs-neurodiversity-hiring-initiative",
+    "microsoft-neurodiversity-hiring-program",
+    "jpmorganchase-autism-at-work",
+    "sap-autism-at-work",
+    "lime-connect-fellowship-program",
+    "disability-in-nextgen-leaders",
+    "aapd-fall-internship-program",
+    "wells-fargo-neurodiversity-program"
+  ]
+}
