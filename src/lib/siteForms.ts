@@ -64,7 +64,7 @@ export const CONTACT_PROMPTS: Record<string, { title: string; label: string; hin
   'Suggest a speaker': { title: 'Suggest a speaker', label: 'Who should we invite?', hint: 'A name or a link is enough.', submit: 'Suggest them' },
   'Suggest an opportunity': { title: 'Suggest an opportunity', label: 'What should we add?', hint: 'A name or a link is enough.', submit: 'Suggest it' },
 }
-export const PARTNER_WAYS = ['Speak with students', 'Support an event', 'Propose a consulting project', 'Recruit our members']
+export const PARTNER_WAYS = ['Recruit our members', 'Speak with students', 'Sponsor or co-host an event', 'Propose a consulting project']
 
 export const siteForms: Record<SiteFormId, SiteFormSpec> = {
   membership: {
