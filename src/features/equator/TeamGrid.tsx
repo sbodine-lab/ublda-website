@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { teamPhoto } from "./content";
 import "./teamGrid.css";
 
 export type TeamPerson = {
@@ -8,9 +9,6 @@ export type TeamPerson = {
   program?: string;
   linkedin?: string;
 };
-
-const photo = (name: string) =>
-  `/team/${name.toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-")}.webp`;
 
 const initials = (name: string) =>
   name
@@ -27,7 +25,7 @@ function Portrait({ name }: { name: string }) {
         <span>{initials(name)}</span>
       ) : (
         <img
-          src={photo(name)}
+          src={teamPhoto(name)}
           width="800"
           height="800"
           loading="lazy"
