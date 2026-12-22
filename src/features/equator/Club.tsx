@@ -335,24 +335,13 @@ const year: [string, string, string, string?, string?, string?][] = [
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Justice Richard Bernstein, Professor Aparna Joshi and Zach Damon talked about disability and careers after opening remarks from Professor Scott Page. Students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
   ["Jan 13", "Find us at Winterfest", "Membership is open to every U-M student, with or without a disability.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
-/* The film is being remade. Until it is ready the site runs without it: the
-   opening is a photograph of the December panel, and the film card, player
-   and footer loop stay out of the page. To bring a film back, add its files
-   under /public/film and set this to true. */
+/* The film is being remade. Until it is ready the opening plays a short
+   stand-in loop of licensed footage (public/film/hero*.mp4) and the film card
+   and player stay out of the page. When the new film is done, replace the
+   hero files, add trailer.mp4, trailer-clean.mp4 and their posters, and set
+   this to true. */
 const FILM_READY = false;
 
-function HeroPhoto() {
-  return (
-    <div className="club-film is-photo" aria-hidden="true">
-      <picture>
-        <source media="(max-width:767px)" srcSet="/home/hero-portrait.webp" />
-        <img src="/home/hero.webp" alt="" width="1800" height="1013" fetchPriority="high" />
-      </picture>
-      <div className="film-glass" />
-      <div className="film-color" />
-    </div>
-  );
-}
 function HeroFilm() {
   const paused = useMotionPaused();
   const film = useRef<HTMLVideoElement>(null);
@@ -542,7 +531,7 @@ export function ClubHome() {
     <>
       {FILM_READY && <FilmPlayer dialog={dialog} />}
       <div className="club-opening">
-        {FILM_READY ? <HeroFilm /> : <HeroPhoto />}
+        <HeroFilm />
         <div className="club-first">
           <section className="club-hero">
             <div>
@@ -637,7 +626,7 @@ const PROOF = [
   ["2×", "the unemployment rate for Americans with a disability compared with those without.", "U.S. Bureau of Labor Statistics, 2025"],
 ];
 function FooterFilm() {
-  const paused = useMotionPaused() || !FILM_READY;
+  const paused = useMotionPaused();
   const film = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = film.current;
@@ -649,7 +638,7 @@ function FooterFilm() {
     return () => io.disconnect();
   }, [paused]);
   return paused ? (
-    <img className="end-film" src={FILM_READY ? "/film/footer-blur.jpg" : "/home/footer.jpg"} alt="" loading="lazy" />
+    <img className="end-film" src="/film/footer-blur.jpg" alt="" loading="lazy" />
   ) : (
     <video
       ref={film}
@@ -751,7 +740,7 @@ export function Footer() {
       <p className="end-legal">
         UBLDA (Undergraduate Business Leaders for Diverse Abilities) is a
         student organization at the University of Michigan. Speaker views are
-        their own. Photos by UBLDA members unless credited.
+        their own. Opening footage: Pexels licence. Photos by UBLDA members unless credited.
       </p>
     </footer>
   );
