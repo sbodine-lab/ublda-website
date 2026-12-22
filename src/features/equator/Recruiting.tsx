@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Mail } from "lucide-react";
 import { board } from "./content";
 import { MEET_THE_CLUBS, RECRUITING_EMAIL, recruitingSteps } from "../../lib/recruiting";
@@ -24,18 +25,38 @@ export function MeetTheClubs() {
 }
 
 const contact = board.find((person) => person.name === "Lindsey Ye")!;
+
+/* Five dates strung on a ribbon that climbs to the first project. `drops` is
+   how far each one hangs below the top. */
+const strands = ["#d2a54b", "#67b8b3", "#b0d9cf", "#0a3658"];
+const drops = [156, 128, 90, 46, 0];
+const climb = drops
+  .map((drop, i) => {
+    const x = 100 + i * 200, y = drop + 78;
+    return i ? `C${x - 100} ${drops[i - 1] + 78} ${x - 100} ${y} ${x} ${y}` : `M${x} ${y}`;
+  })
+  .join("");
+
 export function RecruitingTimeline() {
   return (
     <section className="rush" aria-labelledby="rush-h">
       <h2 id="rush-h">Recruiting timeline</h2>
-      <ol>
-        {recruitingSteps.map(([step, when, note]) => (
-          <li key={step} data-open={when.includes("TBD")}>
-            <h3>{step}</h3>
-            <p>{when}{note && <><br />{note}</>}</p>
-          </li>
-        ))}
-      </ol>
+      <div className="rush-path">
+        <svg className="rush-ribbon" viewBox="0 0 1000 312" preserveAspectRatio="none" aria-hidden="true">
+          {strands.map((tone, i) => (
+            <path key={tone} d={climb} stroke={tone} transform={`translate(0 ${i * 9 - 13.5})`} />
+          ))}
+        </svg>
+        <ol>
+          {recruitingSteps.map(([step, when, note], i) => (
+            <li key={step} data-open={when.includes("TBD")} style={{ "--drop": `${drops[i]}px` } as CSSProperties}>
+              <h3>{step}</h3>
+              <p className="rush-when">{when}</p>
+              {note && <p>{note}</p>}
+            </li>
+          ))}
+        </ol>
+      </div>
       <div className="rush-contact">
         <p>
           For recruiting questions, reach out to {contact.name}, {contact.role}.
