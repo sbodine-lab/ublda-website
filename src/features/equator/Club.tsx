@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { CareerBoard } from "./CareerBoard";
+import { NetworkTiles } from "./NetworkTiles";
 import { SpeakerTiles } from "./SpeakerCollage";
 import { AnimatedMark } from "./BrandMotion";
 import { HeroScene } from "./HeroScene";
@@ -479,25 +480,25 @@ function FilmPlayer({
 const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string; art?: ReactNode }[] = [
   {
     title: "Speakers",
-    text: "We invite people whose work touches disability and business to talk with students. Our seven speakers in 2026 included a Michigan Supreme Court justice, a retail CEO, a company co-founder and two professors.",
+    text: "In 2026 we brought in seven speakers, including a Michigan Supreme Court justice, a retail CEO and two professors.",
     art: <SpeakerTiles />,
     link: "Meet the speakers",
     to: "/speakers",
   },
   {
     title: "Consulting",
-    text: "A team of undergraduates researches a question for a company or nonprofit and recommends what to do.",
+    text: "Undergraduates research a question for a company or nonprofit and recommend what to do.",
     link: "See UBLDA Consulting",
     to: "/consulting",
     image: "/consulting/ross-sky-1600.webp",
     alt: "The courtyard at the Ross School of Business",
   },
   {
-    title: "Careers and support",
-    text: "More than 100 internships, scholarships and conferences, plus a guide to disability resources at U-M.",
-    link: "Browse opportunities",
-    to: "/opportunities",
-    art: <CareerBoard />,
+    title: "Networking",
+    text: "Meet Ross MBA students through BLDA, the MBA club. We can introduce you, with more to come.",
+    link: "Meet MBA students",
+    to: "/community",
+    art: <NetworkTiles />,
   },
 ];
 function WhatWeDo() {
@@ -523,6 +524,23 @@ function WhatWeDo() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+/* A resource on the site rather than something the club does, so it sits apart. */
+function CareersAndSupport() {
+  return (
+    <section className="club-careers" aria-labelledby="careers-title">
+      <CareerBoard />
+      <div>
+        <h2 id="careers-title">Careers and support</h2>
+        <p>
+          Our website lists over 100 internships, scholarships and conferences,
+          plus a guide to U&#8288;-&#8288;M disability resources.
+        </p>
+        <Link to="/opportunities">Browse opportunities</Link>
+        <Link to="/resources">Find disability resources</Link>
+      </div>
     </section>
   );
 }
@@ -555,8 +573,8 @@ export function ClubHome() {
               <p className="hero-what">
                 We are Undergraduate Business Leaders for Diverse Abilities, a
                 student club at Michigan Ross. We build awareness and
-                community around disability in business through speakers, careers
-                and student consulting.
+                community around disability in business through speakers,
+                consulting and networking.
               </p>
               <div className="film-actions">
                 <Link className="club-btn" to="/join">
@@ -626,6 +644,7 @@ export function ClubHome() {
           </div>
           <YearSteps />
         </section>
+        <CareersAndSupport />
       </div>
       <Growing />
       <section className="club-team" id="team">

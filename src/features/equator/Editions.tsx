@@ -45,8 +45,8 @@ export function Scene({ program = false }: { program?: boolean }) {
     : [
         [
           "What we do",
-          "We bring speakers to Ross and run a student consulting team.",
-          "One led to the other. After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with our members in April, he asked whether Arc University, the classes his employees take at work, could reach people across the country. Our analysts took up that question in fall 2026.",
+          "We bring in speakers, run a student consulting team and connect students with Ross MBAs.",
+          "Our consulting team grew out of a talk. After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with our members in April, he asked whether Arc University, the classes his employees take at work, could reach people across the country. Our analysts took up that question in fall 2026.",
         ],
         [
           "Idea",
