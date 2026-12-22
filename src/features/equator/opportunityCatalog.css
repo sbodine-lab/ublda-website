@@ -16,7 +16,8 @@
 
 /* Mosaic */
 .cat-mosaic { padding: 44px 0 clamp(88px, 10vw, 144px); }
-.eq-site .opps .cat-mosaic > h2 { max-width: 22ch; }
+.eq-site .opps .cat-mosaic > h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; max-width: none; }
+.cat-mosaic > h2 span { color: #1a5651; font-size: .72em; white-space: nowrap; }
 .cat-mosaic ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
 .eq-site .opps .cat-mosaic button { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 300px; padding: 26px; border-radius: 24px; background: var(--tile, #fff); overflow: hidden; }
 .cat-text { display: grid; gap: 6px; margin-top: auto; }

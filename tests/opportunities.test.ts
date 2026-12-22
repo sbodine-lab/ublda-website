@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { atMichigan, figure, mosaic, pick, picks, programs, sums, thisWeek } from '../src/features/equator/opportunityPicks.ts'
+import { atMichigan, figure, mosaic, pick, picks, programs, sums, thisWeek, weekDates } from '../src/features/equator/opportunityPicks.ts'
 import {
   allOpportunities, applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, current, daysUntil, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
   notOpen, oldTypes, opportunities, readSaved, types, whoLabel, writeSaved, type Opportunity,
@@ -105,6 +105,16 @@ test('the opening view turns over weekly and refills when picks run out', () => 
   } finally {
     Object.assign(picks, saved)
   }
+})
+
+test('the featured week runs Monday to Sunday and changes with the picks', () => {
+  const at = (month: number, day: number, hour = 12) => weekDates(new Date(month === 11 ? 2026 : 2027, month, day, hour))
+  assert.equal(at(11, 21, 0), 'Dec 21 to 27')
+  assert.equal(at(11, 27, 23), 'Dec 21 to 27')
+  assert.equal(at(11, 28, 0), 'Dec 28 to Jan 3')
+  assert.equal(at(0, 4, 0), 'Jan 4 to 10')
+  assert.equal(at(2, 14, 23), 'Mar 8 to 14')
+  assert.equal(at(2, 15, 0), 'Mar 15 to 21')
 })
 
 test('a figure is only taken from a single plain amount', () => {
