@@ -203,38 +203,68 @@ export function scrollScenes(root: HTMLElement) {
         people.classList.remove("playing");
       };
     });
-  // About: the photo in the arch opens out to fill the screen.
-  const arch = root.querySelector<HTMLElement>(".ab-open");
-  if (arch)
-    scenes.add("(min-width:900px) and (min-height:600px) and (min-aspect-ratio:6/5) and (prefers-reduced-motion:no-preference)", () => {
-      arch.classList.add("playing");
-      const title = arch.querySelector<HTMLElement>(".ab-title")!;
-      const top = () => title.offsetHeight + innerHeight * 0.05;
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: { trigger: arch, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
-        })
-        .fromTo(
-          ".ab-arch",
-          { clipPath: () => `inset(${top()}px 27vw 0px 27vw round 23vw 23vw 0vw 0vw)` },
-          { clipPath: "inset(0px 0vw 0px 0vw round 0vw 0vw 0vw 0vw)", duration: 0.8, ease: "power1.inOut" },
-          0,
-        )
-        .fromTo(".ab-arch img", { y: () => top() * 0.86 }, { y: 0, duration: 0.8, ease: "power1.inOut" }, 0)
-        .to(title, { opacity: 0, y: -60, duration: 0.3 }, 0.08)
-        .to({}, { duration: 0.2 });
-      return () => arch.classList.remove("playing");
+  // About: the words fade away, a pane of glass comes in over the wall and the
+  // story changes on it while the camera moves in.
+  const story = root.querySelector<HTMLElement>(".ab-scene");
+  if (story)
+    scenes.add("(min-width:900px) and (min-height:620px) and (prefers-reduced-motion:no-preference)", () => {
+      const panels = gsap.utils.toArray<HTMLElement>(".ab-panel", story);
+      const line = story.querySelector<HTMLElement>(".ab-line")!;
+      story.classList.add("playing");
+      // Zoomed text that no longer fits goes back to separate panes.
+      if (panels.some((panel) => panel.scrollHeight > panel.clientHeight + 1)) {
+        story.classList.remove("playing");
+        return;
+      }
+      const words = SplitText.create(".ab-open p", { type: "words", tag: "span", aria: "none" });
+      gsap.from(words.words, { opacity: 0, filter: "blur(14px)", y: 18, duration: 1.1, ease: "power2.out", stagger: 0.028, delay: 0.15, clearProps: "filter,transform" });
+      gsap.to(".ab-open", {
+        opacity: 0,
+        y: -90,
+        ease: "none",
+        scrollTrigger: { trigger: story, start: "top top", end: () => "+=" + innerHeight * 0.6, scrub: 0.5, invalidateOnRefresh: true },
+      });
+      // The first screen of scrolling belongs to the opening, the rest is shared.
+      const from = () => innerHeight * 0.55;
+      const share = () => (story.offsetHeight - innerHeight - from()) / panels.length;
+      let shown = -2;
+      const show = (now: number) => {
+        if (now === shown) return;
+        shown = now;
+        story.classList.toggle("open", now >= 0);
+        panels.forEach((panel, i) => {
+          panel.classList.toggle("now", i === now);
+          panel.classList.toggle("past", i < now);
+        });
+      };
+      const trigger = ScrollTrigger.create({
+        trigger: story,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: ({ progress, start, end }) => {
+          show(Math.min(panels.length - 1, Math.floor((progress * (end - start) - from()) / share())));
+          line.style.setProperty("--at", String(progress));
+          // Level, up the ramp, level.
+          line.style.setProperty("--rise", String(gsap.utils.clamp(0, 1, (progress - 0.42) / 0.16)));
+        },
+      });
+      show(-1);
+      // A link reached by keyboard brings its panel into view.
+      const reveal = (event: FocusEvent) => {
+        const at = panels.findIndex((panel) => panel.contains(event.target as Node));
+        if (at >= 0 && at !== shown && (event.target as Element).matches(":focus-visible"))
+          scrollTo({ top: trigger.start + from() + share() * (at + 0.5), behavior: "instant" });
+      };
+      story.addEventListener("focusin", reveal);
+      return () => {
+        story.removeEventListener("focusin", reveal);
+        words.revert();
+        story.classList.remove("playing", "open");
+        panels.forEach((panel) => panel.classList.remove("now", "past"));
+      };
     });
   if (root.querySelector(".ab"))
     scenes.add("(prefers-reduced-motion:no-preference)", () => {
-      gsap.utils.toArray<HTMLElement>(".ab-pill", root).forEach((pill) =>
-        gsap.from(pill, {
-          width: "0.84em",
-          ease: "power2.out",
-          scrollTrigger: { trigger: ".ab-say", start: "top 80%", end: "top 30%", scrub: 0.8 },
-        }),
-      );
       const team = root.querySelector<HTMLElement>(".ab-team")!;
       team.classList.add("playing");
       gsap.utils.toArray<HTMLElement>(".ab-row", team).forEach((row, i) => {

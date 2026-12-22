@@ -1,6 +1,7 @@
-import type { CSSProperties, FocusEvent } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { BLDA_URL } from "./content";
+import { HeroScene } from "./HeroScene";
 import "./about.css";
 
 type Photo = { src: string; widths: number[]; width: number; height: number; alt: string };
@@ -8,7 +9,7 @@ const moment = (id: string, widths: number[], height: number, alt: string): Phot
   src: `/team/moments/${id}`, widths, width: widths[widths.length - 1], height, alt,
 });
 
-function Picture({ photo, sizes, alt = photo.alt, eager }: { photo: Photo; sizes: string; alt?: string; eager?: boolean }) {
+function Picture({ photo, sizes, alt = photo.alt }: { photo: Photo; sizes: string; alt?: string }) {
   const file = (w: number) => `${photo.src}-${w}.webp`;
   return (
     <img
@@ -18,13 +19,11 @@ function Picture({ photo, sizes, alt = photo.alt, eager }: { photo: Photo; sizes
       width={photo.width}
       height={photo.height}
       alt={alt}
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : undefined}
+      loading="lazy"
     />
   );
 }
 
-const fair = moment("about-fair", [1100, 1600, 2400], 1681, "Four UBLDA board members smiling beside the club’s banner and table at an outdoor student fair");
 const booth = moment("about-booth", [700, 1400], 933, "Two board members smiling on either side of the UBLDA banner");
 const table = moment("about-table", [700, 1400], 933, "Two board members with their arms around each other in front of a handmade UBLDA poster");
 
@@ -46,90 +45,81 @@ const rows: Photo[][] = [
   ],
 ];
 
-// The cards stack, so a card reached by keyboard may be under the next one.
-// Scroll back until the focused link shows.
-function uncover({ currentTarget: card, target }: FocusEvent<HTMLElement>) {
-  const next = card.nextElementSibling;
-  if (!next || !target.matches(":focus-visible")) return;
-  for (let i = 0; i < 4; i++) {
-    const over = card.getBoundingClientRect().bottom - next.getBoundingClientRect().top;
-    if (over <= 0) return;
-    window.scrollBy({ top: -over - 20, behavior: "instant" });
-  }
-}
-
 export function About() {
   return (
     <div className="ab">
-      <section className="ab-open">
-        <div className="ab-stage">
-          <div className="ab-title">
-            <h1>About UBLDA</h1>
+      {/* One picture stays behind the whole story. scrollScenes.ts holds the
+          panels in place and changes them on the same pane of glass. Without
+          it they scroll past as separate panes. */}
+      <section className="ab-scene">
+        <HeroScene scene="wall" whole />
+        <div className="ab-screen">
+          <div className="ab-open">
+            <h1 className="eq-sr-only">About UBLDA</h1>
             <p>
               We are Undergraduate Business Leaders for Diverse Abilities, a
               student club at Michigan Ross building community and awareness
               around disability in business.
             </p>
           </div>
-          <div className="ab-arch">
-            <Picture photo={fair} sizes="100vw" eager />
+          <div className="ab-pane" aria-hidden="true" />
+          <section className="ab-panel ab-start" aria-labelledby="ab-start-h">
+            <h2 id="ab-start-h" className="eq-sr-only">How we started</h2>
+            <p className="ab-say">
+              Ross undergraduates had no club{" "}
+              <span className="ab-pill"><Picture photo={booth} sizes="240px" alt="" /></span>{" "}
+              for disability in business, so we started one{" "}
+              <span className="ab-pill"><Picture photo={table} sizes="240px" alt="" /></span>{" "}
+              in January 2026.
+            </p>
+            <p className="ab-founders">
+              Many of us who founded UBLDA have disabilities or a personal
+              connection to disability.
+            </p>
+          </section>
+          <section className="ab-panel">
+            <div>
+              <h2>We bring in speakers</h2>
+              <p>
+                Seven people spoke with us in 2026, including a founder, a
+                retail CEO and a Michigan Supreme Court justice.
+              </p>
+              <Link to="/speakers">Meet our speakers</Link>
+            </div>
+            <img src="/events/damon.webp" width="1450" height="1000" loading="lazy" alt="Zach Damon smiles between Richard Bernstein and Aparna Joshi at our December panel" />
+          </section>
+          <section className="ab-panel">
+            <div>
+              <h2>We work with clients</h2>
+              <p>
+                After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us in
+                April, he asked whether the classes his employees take at work
+                could reach people across the country. That became our first
+                consulting project.
+              </p>
+              <Link to="/consulting/work">See our consulting work</Link>
+            </div>
+            <img src="/events/after-lewis-close.webp" width="1600" height="1067" loading="lazy" alt="UBLDA members together after the April talk with Lloyd Lewis" />
+          </section>
+          <section className="ab-panel ab-mba">
+            <div>
+              <h2>We meet Ross MBAs</h2>
+              <p>
+                We are the undergraduate counterpart to{" "}
+                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
+                the MBA club at Ross. We can introduce you to its members.
+              </p>
+              <Link to="/community">See our community</Link>
+            </div>
+            <img src="/events/panel-group.webp" width="1800" height="679" loading="lazy" alt="Board members with the December panel’s speakers, including Rashi Wathore of BLDA" />
+          </section>
+          {/* A curb cut, drawn as the story moves along. */}
+          <div className="ab-line" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 98H42L58 2H100" /></svg>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 98H42L58 2H100" /></svg>
+            <i />
           </div>
         </div>
-      </section>
-
-      <section className="ab-start" aria-labelledby="ab-start-h">
-        <h2 id="ab-start-h" className="eq-sr-only">How we started</h2>
-        <p className="ab-say">
-          Ross undergraduates had no club{" "}
-          <span className="ab-pill"><Picture photo={booth} sizes="240px" alt="" /></span>{" "}
-          for disability in business, so we started one{" "}
-          <span className="ab-pill"><Picture photo={table} sizes="240px" alt="" /></span>{" "}
-          in January 2026.
-        </p>
-        <p className="ab-founders">
-          Many of us who founded UBLDA have disabilities or a personal
-          connection to disability.
-        </p>
-      </section>
-
-      <section className="ab-work" aria-labelledby="ab-work-h">
-        <h2 id="ab-work-h">What we do</h2>
-        <article onFocus={uncover} className="ab-card ab-gold">
-          <div>
-            <h3>Bring in speakers</h3>
-            <p>
-              Seven people spoke with us in 2026, including a founder, a retail
-              CEO and a Michigan Supreme Court justice.
-            </p>
-            <Link to="/speakers">Meet our speakers</Link>
-          </div>
-          <img src="/events/damon.webp" width="1450" height="1000" loading="lazy" alt="Zach Damon smiles between Richard Bernstein and Aparna Joshi at our December panel" />
-        </article>
-        <article onFocus={uncover} className="ab-card ab-navy">
-          <div>
-            <h3>Work with clients</h3>
-            <p>
-              After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us in
-              April, he asked whether the classes his employees take at work
-              could reach people across the country. That became our first
-              consulting project.
-            </p>
-            <Link to="/consulting/work">See our consulting work</Link>
-          </div>
-          <img src="/events/after-lewis-close.webp" width="1600" height="1067" loading="lazy" alt="UBLDA members together after the April talk with Lloyd Lewis" />
-        </article>
-        <article onFocus={uncover} className="ab-card ab-teal">
-          <div>
-            <h3>Meet Ross MBAs</h3>
-            <p>
-              We are the undergraduate counterpart to{" "}
-              <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
-              the MBA club at Ross. We can introduce you to its members.
-            </p>
-            <Link to="/community">See our community</Link>
-          </div>
-          <img src="/events/panel-group.webp" width="1800" height="679" loading="lazy" alt="Board members with the December panel’s speakers, including Rashi Wathore of BLDA" />
-        </article>
       </section>
 
       {/* The top edge of this section is a curb cut. */}
