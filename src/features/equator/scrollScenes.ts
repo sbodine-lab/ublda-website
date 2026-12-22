@@ -54,10 +54,11 @@ export function scrollScenes(root: HTMLElement) {
             { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )
-          // The view moves in first, then the glass closes over it. A scene
-          // that cannot move its own camera is enlarged instead.
+          // The view moves in first, then the glass closes over it. The still,
+          // and a scene that cannot move its own camera, are enlarged instead.
+          .to(".club-film picture", { scale: 1.5, duration: 1, ease: "sine.inOut" }, 0)
           .to(
-            ".club-film picture,.club-film canvas:not([data-dive])",
+            ".club-film canvas:not([data-dive])",
             { scale: 1.3, duration: 1.6, ease: "sine.inOut" },
             0,
           )
@@ -70,7 +71,7 @@ export function scrollScenes(root: HTMLElement) {
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: opening,
-                        start: () => "top -=" + duration() * (phone() ? 0.6 : 0.9),
+                        start: () => "top -=" + duration() * (phone() ? 0.6 : 0.78),
             end: () => "+=" + duration() * (phone() ? 0.9 : 1.2),
             scrub: 1,
             invalidateOnRefresh: true,

@@ -26,7 +26,7 @@ export const SCENES: Record<
   }
 > = {
   // The terracotta wall of the Ross School of Business, close up at night.
-  wall: { shader: wall, still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.8 },
+  wall: { shader: wall, still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.68 },
   // A corner of the same building seen whole, at night and by day.
   night: { shader: ross, still: "ross-night", start: 24, focus: "78.5%", day: 0, samples: [5, 3, 2] },
   day: { shader: ross, still: "ross-day", start: 24, focus: "78.5%", day: 1, samples: [5, 3, 2] },

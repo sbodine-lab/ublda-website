@@ -38,7 +38,7 @@ void main() {
 export const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uRes;
-uniform float uTime, uTouch;
+uniform float uTime, uTouch, uDive;
 uniform int uSamples;
 uniform bool uUpright;
 flat in vec3 eye, ahead, right, up;
@@ -157,7 +157,7 @@ vec3 clay(vec3 p, vec3 n, vec3 v, float id, float pixel) {
   float course = floor(p.y / .92), fine = smoothstep(.012, .002, pixel);
   float along = p.x * 1.0 + p.z * .8;
   float tone = .86 + .24 * hash(vec2(floor(id), course)) + .10 * (noise(vec2(along * 5., p.y * .7)) - .5);
-  tone *= 1. + fine * (.16 * (noise(vec2(along * 190., p.y * 2.2)) - .5) + .14 * (noise(vec2(along, p.y) * 85.) - .5));
+  tone *= 1. + fine * (mix(.16, .07, uDive) * (noise(vec2(along * 190., p.y * 2.2)) - .5) + .14 * (noise(vec2(along, p.y) * 85.) - .5));
   tone *= 1. + smoothstep(.0022, .0006, pixel) * (.16 * (noise(vec2(along * 900., p.y * 9.)) - .5) + .20 * (noise(vec2(along, p.y) * 420.) - .5));
   float joint = abs(fract(p.y / .92) - .5) * .92, gap = smoothstep(.460 - .0045 - pixel, .460 - .002, joint);
   return CLAY * tone * (1. - .85 * gap * (1. - .75 * smoothstep(.005, .011, pixel)));
@@ -171,6 +171,7 @@ vec3 light(vec3 p, vec3 n, vec3 v, bool flute, float groove, float shade) {
     c += vec3(.060, .046, .042) * shade;             // light passed on from flute to flute
   }
   c += vec3(.12, .24, .43) * sky;
+  float near = 1. + .7 * uDive;                      // the lights come up as the view moves in
   for (int i = 0; i < 2; i++) {
     vec4 lamp = lampAt(i);
     vec3 l = lamp.xyz - p;
@@ -178,7 +179,7 @@ vec3 light(vec3 p, vec3 n, vec3 v, bool flute, float groove, float shade) {
     l /= far;
     float lit = max(dot(n, l), 0.) + .30 * pow(max(dot(reflect(-l, n), v), 0.), 14.);
     if (flute) lit *= clear(p, l, groove);
-    c += vec3(1.38, .74, .27) * lit * lamp.w / (.5 + far * far * .55);
+    c += vec3(1.38, .74, .27) * lit * lamp.w * near / (.5 + far * far * .55);
   }
   return c;
 }
