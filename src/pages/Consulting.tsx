@@ -7,11 +7,11 @@ import './consulting/Campus.css'
 
 const home = '/consulting'
 const recruitment = 'Winter 2027 recruitment'
-const client = 'Our next project begins in Winter 2027.'
+const client = 'Our Winter 2027 client is a large consumer brands company.'
 const team = 'Analysts work under student project managers from the first research to the final recommendation.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
-  practice: ['About Us', 'UBLDA Consulting is the club’s student team. It takes questions from companies and nonprofits.', 'law-2'],
+  practice: ['About Us', 'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and with companies that have accessibility questions.', 'law-2'],
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: [recruitment, '', 'law-1'],
@@ -78,7 +78,7 @@ function Offer() {
   return <section className="uc-doors" aria-label="Who we work with">
       <div>
         <h2>For organizations</h2>
-        <p>Bring us a decision about how you employ or serve people with disabilities. A team of undergraduates studies it under student project managers and recommends what to do.</p>
+        <p>Disability-forward organizations can bring us any business question. Other companies can bring us one about accessibility. A team of undergraduates under student project managers studies it and recommends what to do.</p>
         <Link className="uc-door" to="/consulting/contact">Propose a project</Link>
       </div>
       <div>
@@ -107,7 +107,7 @@ function Content({ page }: { page: Page }) {
   if (page === 'team') return <Roster program />
   if (page === 'practice') return <section className="uc-overview">
     <h2>Our work</h2>
-    <p>A project might look at how a client hires, whether customers with disabilities can use what it sells or what it would cost to expand a program.</p>
+    <p>A disability-forward organization might ask us what it would cost to expand a program. Another company might ask whether its hiring works for people with disabilities.</p>
     <p>Our work is research and advice from students. It is not legal advice or an accessibility certification.</p>
     <Link to="/consulting/work">Read about the Arc Thrift project</Link>
   </section>
