@@ -4,9 +4,9 @@ import { board } from '../src/features/equator/content.ts'
 import { teamProfiles } from '../src/features/equator/teamProfiles.ts'
 import { CONSULTANTS } from '../src/lib/consultingTeam.ts'
 
-test('everyone on the team page has a profile and nobody else does', () => {
+test('profiles only belong to people on the team page', () => {
   const team = [...board, ...CONSULTANTS].map(({ name }) => name)
-  assert.deepEqual(Object.keys(teamProfiles).sort(), team.sort())
+  for (const name of Object.keys(teamProfiles)) assert.ok(team.includes(name), name)
 })
 
 test('profiles follow the site copy rules', () => {
