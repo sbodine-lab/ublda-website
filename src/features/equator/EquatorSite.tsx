@@ -21,7 +21,8 @@ import { Link, useLocation } from "react-router-dom";
 import { Speakers, SpeakerPage } from "./Speakers";
 import { speakers } from "./speakerProfiles";
 import { ClubHome, Header, Footer } from "./Club";
-import { BLDA_URL } from "./content";
+import { BLDA_URL, OCCB_URL } from "./content";
+import { Community } from "./Community";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -68,6 +69,9 @@ function EventsPage() {
         <PageHeading>Events at Michigan Ross</PageHeading>
         <p>
           Two fireside chats and a panel in 2026. All U-M students are welcome.
+          The Michigan Ross{" "}
+          <a href={OCCB_URL}>Office of Community, Culture and Belonging</a> has
+          sponsored most of them.
         </p>
         <nav aria-label="On this page">
           <Link to="#upcoming-events">Upcoming</Link>
@@ -319,6 +323,7 @@ export default function EquatorSite() {
       "/links": "Club links | UBLDA",
       "/contact": "Contact UBLDA",
       "/accessibility": "Accessibility | UBLDA",
+      "/community": "Community and clubs | UBLDA",
       "/resources": "Disability resources at U-M | UBLDA",
       "/opportunities": "Opportunities | UBLDA",
     };
@@ -404,6 +409,7 @@ export default function EquatorSite() {
   else if (pathname === "/links") content = <LinksPage />;
   else if (pathname === "/contact") content = <Contact />;
   else if (pathname === "/accessibility") content = <Accessibility />;
+  else if (pathname === "/community") content = <Community />;
   else if (pathname === "/resources") content = <Resources />;
   else if (pathname === "/opportunities") content = <Opportunities />;
   else content = null;
