@@ -109,5 +109,5 @@ test('the script knows every label and form the site can send', () => {
   const source = fs.readFileSync(new URL('../src/lib/visitCounts.ts', import.meta.url), 'utf8')
   for (const [, label] of source.matchAll(/^ {2}\['([^']+)', \//gm)) assert.ok(known[0].includes(label), label)
   for (const label of ['Direct or unknown', 'Another website']) assert.ok(known[0].includes(label))
-  assert.deepEqual([...Object.keys(siteForms), 'coffee'].filter((id) => !known[2].includes(id)), [])
+  assert.deepEqual(Object.keys(siteForms).filter((id) => !known[2].includes(id)), [])
 })

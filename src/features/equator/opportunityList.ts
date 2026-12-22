@@ -214,7 +214,7 @@ export const shortDate = (iso: string) =>
   midnight(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 /** "Feb 1 to 4", "Mar 30 to Apr 4" or "May 20". */
-export function eventDates(o: Opportunity) {
+export function eventDates(o: Pick<Opportunity, "dates" | "starts" | "ends">) {
   if (o.dates || !o.starts) return o.dates ?? "";
   const from = shortDate(o.starts);
   if (!o.ends || o.ends === o.starts) return from;

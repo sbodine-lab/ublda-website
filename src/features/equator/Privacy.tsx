@@ -21,7 +21,6 @@ export function Privacy() {
             <li>Joining and consulting forms ask for your name, uniqname, year and school or major.</li>
             <li>The email list asks for your uniqname.</li>
             <li>Partner and contact forms ask for your name, email and message. Partners also give an organization.</li>
-            <li>Coffee chat requests ask for your name, uniqname and a time. You can add a topic.</li>
             <li>Anonymous feedback saves your message and nothing about you.</li>
           </ul>
         </div>
@@ -35,8 +34,7 @@ export function Privacy() {
           </p>
           <p>
             Entries go to the club president and are saved in a private Google
-            Sheet. We share them only with club leaders who need to follow up. A coffee
-            chat request is also emailed to the member you choose.
+            Sheet. We share them only with club leaders who need to follow up.
           </p>
           <p>
             If you tell us about a disability or an access need, we use it only
