@@ -16,6 +16,8 @@ export type Model = {
   root: THREE.Group;
   /** Where the camera starts and ends. */
   views: [View, View];
+  /** Or where it is all along the way, when the route has more than two stops. */
+  look?: (p: number) => View;
   update?: (frame: Frame) => void;
   /** Moves gently on its own. */
   alive?: boolean;
