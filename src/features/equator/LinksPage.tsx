@@ -31,7 +31,7 @@ function groups(): [string, Row[]][] {
       ["UBLDA Consulting", "/consulting"],
       ["Executive board", "/team"],
       ["Partner with us", "/partnerships"],
-      ["Business Leaders for Diverse Abilities", BLDA_URL, "The MBA club at Ross"],
+      ["Business Leaders for Diverse Abilities", BLDA_URL, "The disability affinity club for Ross MBA students"],
     ]],
     ["Follow", [
       ["Instagram", "https://www.instagram.com/michiganublda/"],

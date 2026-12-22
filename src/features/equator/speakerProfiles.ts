@@ -196,7 +196,7 @@ export const speakers: Profile[] = [
   },
   {
     id: "wathore", name: "Rashi Wathore", ...PANEL, event: "Panelist",
-    role: "MBA student, Michigan Ross · BLDA",
+    role: "MBA student, Michigan Ross · BLDA VP of Finance",
     short: "Wathore worked in audit and technology consulting before Ross, and gave students an MBA’s view of internships and disability at work.",
     lead: "Wathore spent several years in audit and IT consulting at PwC and is now a Ross MBA student recruiting for technology.",
     chapters: [
@@ -206,20 +206,20 @@ export const speakers: Profile[] = [
       ] },
       { title: "Business Leaders for Diverse Abilities", text: [
         "Kris Lopes, MBA ’23, and a group of classmates started BLDA in 2022 after Lopes saw a need for education and support around disability at Ross. A year later it was named Ross Club of the Year.",
-        "The club works with the career, admissions and program offices to reduce stigma and make sure employers know what students with disabilities offer. It also runs the RossAbilities Conference, whose keynote speakers have included Sara Minkara, who was U.S. Special Advisor on International Disability Rights in the Biden administration.",
+        "The club works with the career, admissions and program offices to reduce stigma and help employers see the strengths of students with disabilities. It also runs the RossAbilities Conference, whose keynote speakers have included Sara Minkara, who was U.S. Special Advisor on International Disability Rights in the Biden administration.",
       ] },
     ],
     atUblda: "Wathore spoke about internships and about disability at work from the point of view of an MBA student who had already spent years in consulting.",
     story: [
       "Wathore studied statistics and data analytics at Temple University, then worked in audit and technology consulting at PwC before coming to Ross for an MBA. At Ross, Wathore is active in Michigan Business Women and Business+Tech and serves as a student ambassador.",
-      "Business Leaders for Diverse Abilities is the MBA club at Ross, and we are its undergraduate counterpart. Wathore spoke on our panel as one of its members and gave undergraduates a view of internships from a few years further on.",
+      "Business Leaders for Diverse Abilities is the MBA club at Ross, and we are its undergraduate counterpart. Wathore, its VP of Finance, spoke on our panel and gave undergraduates a view of internships from a few years further on.",
     ],
     start: { label: "Ask about the Ross MBA", why: "Read about Wathore’s path on the Ross ambassador page and send a question.", url: "https://michiganross.umich.edu/ambassadors/rashi-wathore" },
     work: [
       { kind: "Talk", title: "RossAbilities Conference", about: "BLDA’s annual conference on disability inclusion at work.", url: "https://businessimpact.umich.edu/event/rossabilities-conference/" },
       { kind: "Read", title: "How BLDA started", about: "Ross admissions on the club’s founding and what it does for students.", url: "https://michiganross.umich.edu/graduate/full-time-mba/admissions/admissions-blog/2024/02/21/supporting-prospective-and-current" },
     ],
-    sources: [["Michigan Ross student ambassadors", "https://michiganross.umich.edu/ambassadors/rashi-wathore"], ["Michigan Ross admissions blog", "https://michiganross.umich.edu/graduate/full-time-mba/admissions/admissions-blog/2024/02/21/supporting-prospective-and-current"], ["Business+Impact at Michigan Ross", "https://businessimpact.umich.edu/event/rossabilities-conference/"]],
+    sources: [["Michigan Ross student ambassadors", "https://michiganross.umich.edu/ambassadors/rashi-wathore"], ["Michigan Ross admissions blog", "https://michiganross.umich.edu/graduate/full-time-mba/admissions/admissions-blog/2024/02/21/supporting-prospective-and-current"], ["Business+Impact at Michigan Ross", "https://businessimpact.umich.edu/event/rossabilities-conference/"], ["BLDA", "https://mbablda.org/team"]],
   },
   {
     id: "lewis", name: "Lloyd Lewis", date: "Apr 16, 2026", event: "Fireside chat", topic: "Employment at Arc Thrift Stores",
