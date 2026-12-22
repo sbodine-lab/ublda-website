@@ -119,11 +119,11 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   consulting: consulting(
     'UBLDA Consulting',
-    'Students at Michigan Ross advise disability-forward organizations on business questions and other companies on accessibility.',
+    'Michigan Ross students work with disability-forward organizations and companies that want to be more accessible to employees and customers.',
   ),
   'consulting/practice': consulting(
     'About Us | UBLDA Consulting',
-    'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and with companies on accessibility.',
+    'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and companies that want to be more accessible.',
   ),
   'consulting/work': consulting(
     'Projects | UBLDA Consulting',
