@@ -87,7 +87,7 @@
 @media (max-width:767px) {
   .story:not(.is-flow) .story-stage { z-index:2; height:56svh; background-color:var(--ground); transition:background-color .8s cubic-bezier(.4,0,.2,1); }
   .story:not(.is-flow) .story-words { margin-top:0; }
-  .story:not(.is-flow) .story-words > section, .story:not(.is-flow) .story-words > section:last-child { min-height:88svh; padding:28px 20px 12svh; scroll-margin-top:55svh; }
+  .story:not(.is-flow) .story-words > section, .story:not(.is-flow) .story-words > section:last-child { min-height:64svh; padding:28px 20px 16svh; scroll-margin-top:55svh; }
   .story:not(.is-flow) .story-text { position:static; width:100%; padding:0; }
   .eq-site .story:not(.is-flow) :is(h2, button, summary, a) { scroll-margin-top:60svh; }
   .story-stage canvas { mask-image:none; }

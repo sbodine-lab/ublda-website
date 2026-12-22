@@ -106,7 +106,7 @@ export function Story({ label, beats, load, pictures, extras = {} }: Props) {
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder;
       const top = 68, bottom = 74, phone = isPhone();
-      const left = phone ? 0 : w * 0.4, size = Math.min(w - left, h - top - bottom);
+      const left = phone ? 0 : w * 0.4, size = Math.min(w - left, h - top - bottom) * (phone ? 0.92 : 1);
       stage.current?.resize(w, h, { left: left + (w - left - size) / 2, top: top + (h - top - bottom - size) / 2, size });
     };
     const sizes = new ResizeObserver(fit);
@@ -209,7 +209,7 @@ export function Story({ label, beats, load, pictures, extras = {} }: Props) {
               <p className="eq-sr-only">Picture: {beat.picture}</p>
             </div>
             {flow && (
-              <img src={`${pictures}/${beat.key}${beat.choices ? "-" + pickOf(beat) : ""}.webp`} alt="" width="1000" height="1000" loading="lazy" decoding="async" />
+              <img src={`${pictures}/${beat.key}${beat.choices ? "-" + pickOf(beat) : ""}.webp`} alt="" width="1200" height="1000" loading="lazy" decoding="async" />
             )}
           </section>
         ))}

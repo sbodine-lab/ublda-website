@@ -9,8 +9,8 @@
   await Promise.all([document.fonts.load("500 20px ClubSans"), document.fonts.load("400 20px ClubSerif")]);
   const canvas = document.getElementById("c");
   const stage = createStage(canvas, models, { still: true });
-  window.shoot = (key, p, pick, w = 1000, h = w, quality = 0.86, type = "image/webp") => {
-    const size = Math.min(w, h);
+  window.shoot = (key, p, pick, w = 1200, h = 1000, quality = 0.86, type = "image/webp") => {
+    const size = Math.min(w, h) * 0.8; // room for everything at the edges
     stage.resize(w, h, key === "backdrop" ? { left: (w - h) / 2, top: 0, size: h } : { left: (w - size) / 2, top: (h - size) / 2, size }, 1);
     if (key === "backdrop") stage.shoot(backdrop.key, backdrop.p, backdrop.pick, backdrop.view);
     else stage.shoot(key, p, pick);

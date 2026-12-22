@@ -112,8 +112,19 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     return moving;
   }
 
+  /* On a slow device, draw fewer pixels instead of fewer frames. */
+  let pace = 16, sharp = 1, area = { width: 0, height: 0 };
+  function relax(ms: number) {
+    pace += (Math.min(ms, 100) - pace) * 0.08;
+    if (pace < 30 || sharp <= 0.75) return;
+    sharp = Math.max(0.75, sharp * 0.75); pace = 16;
+    renderer.setPixelRatio(sharp);
+    renderer.setSize(area.width, area.height, false);
+  }
+
   function loop(now: number) {
     frame = 0;
+    if (last) relax(now - last);
     const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
     last = now;
     const moving = step(dt);
@@ -125,7 +136,9 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   return {
     /** The square of the canvas that the model should fill. */
     resize(width: number, height: number, place: Place, ratio = Math.min(devicePixelRatio, 2)) {
-      renderer.setPixelRatio(ratio);
+      sharp = pace === 16 || !area.width ? ratio : Math.min(ratio, sharp);
+      area = { width, height };
+      renderer.setPixelRatio(sharp);
       renderer.setSize(width, height, false);
       camera.aspect = 1;
       camera.setViewOffset(place.size, place.size, -place.left, -place.top, width, height);
