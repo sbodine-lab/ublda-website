@@ -22,10 +22,11 @@ import { speakers } from "./speakerProfiles";
 import { ClubHome, Header, Footer } from "./Club";
 import { BLDA_URL, OCCB_URL } from "./content";
 import { Community } from "./Community";
-import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { UpcomingEvents, PastEvents } from "./EventSections";
+import { EventRecap } from "./EventRecap";
+import { recaps } from "./recaps";
 import { EventPromo } from "./EventPromo";
 import { MotionPreference, useDeviceReducedMotion } from "./motionPreference";
 import "./equator.css";
@@ -44,23 +45,6 @@ import "./grain.css";
 import "./access.css";
 
 gsap.registerPlugin(ScrollTrigger);
-function Button({ to, children }: { to: string; children: ReactNode }) {
-  const contents = (
-    <>
-      {children}
-      <ArrowUpRight size={18} aria-hidden="true" />
-    </>
-  );
-  return to.startsWith("/") ? (
-    <Link className="eq-button" to={to}>
-      {contents}
-    </Link>
-  ) : (
-    <a className="eq-button" href={to}>
-      {contents}
-    </a>
-  );
-}
 function EventsPage() {
   return (
     <>
@@ -120,149 +104,6 @@ function JoinPage() {
     </>
   );
 }
-type Story = {
-  title: string;
-  date: string;
-  /** Said once, at the top of the recap. */
-  intro: string;
-  where: string;
-  body: string[];
-  heading: string;
-  points: [title: string, text: string][];
-  people: string[];
-  photo: { src: string; width: number; height: number; alt: string };
-  next: [label: string, to: string];
-};
-const stories: Record<string, Story> = {
-  "/events/december-panel": {
-    title: "Who gets noticed?",
-    date: "December 3, 2026",
-    where: "Room R1210, Michigan Ross",
-    intro:
-      "A Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student on hiring, disclosure and who managers see as talented.",
-    body: [
-      "Professor Scott E. Page opened the evening with remarks on why a team gains from people who see a challenge differently. A four-person panel followed.",
-      "Over dinner, students kept talking about internships and whether to disclose a disability at work. The Michigan Ross Office of Community, Culture and Belonging co-sponsored the event.",
-    ],
-    heading: "Panel",
-    points: [
-      ["Justice Richard H. Bernstein", "His advocacy for accessible seating at Michigan Stadium and his case involving Delta Air Lines."],
-      ["Professor Aparna Joshi", "What a manager is measuring in an interview and the unwritten social rules behind their idea of talent."],
-      ["Zach Damon", "Resilience Revealed, his 24-minute documentary on 70 years of disability rights work in Ann Arbor."],
-      ["Rashi Wathore", "Internships and disability at work, from an MBA student who has worked in audit and technology consulting."],
-    ],
-    people: ["page", "bernstein", "joshi", "damon", "wathore"],
-    photo: {
-      src: "/events/panel-four.webp",
-      width: 1600,
-      height: 1442,
-      alt: "Rashi Wathore, Richard Bernstein, Zach Damon and Aparna Joshi seated beneath a slide that introduces the panel",
-    },
-    next: ["Browse internships and scholarships", "/opportunities"],
-  },
-  "/events/arc-thrift": {
-    title: "Learning at work",
-    date: "April 16, 2026",
-    where: "Room R1240, Michigan Ross",
-    intro:
-      "The CEO of Arc Thrift Stores on running a retail company that employs hundreds of people with intellectual and developmental disabilities.",
-    body: [
-      "Lloyd Lewis joined us by video from Colorado. He explained how Arc’s stores employ people with disabilities and how selling donated goods pays for disability advocacy.",
-      "The conversation turned to Arc University, the monthly classes employees take at work. It became the first UBLDA Consulting project.",
-    ],
-    heading: "Background",
-    points: [
-      ["Company", "Arc reports 40 locations in Colorado, New Mexico and Texas. About 600 of its employees have intellectual and developmental disabilities, according to Lewis."],
-      ["Classes", "Since 2012 employees have attended Arc University. Subjects run from finance and transportation to photography and sign language."],
-      ["Question", "Could an online version of Arc University reach people across the country and cover its costs? Seven UBLDA analysts took it on in fall 2026."],
-    ],
-    people: ["lewis"],
-    photo: {
-      src: "/events/after-lewis-close.webp",
-      width: 1600,
-      height: 1067,
-      alt: "Students together after the fireside chat with Lloyd Lewis",
-    },
-    next: ["Read about the Arc Thrift project", "/consulting/work"],
-  },
-  "/events/nestidd": {
-    title: "Building Nestidd",
-    date: "March 11, 2026",
-    where: "Room B0560, Michigan Ross",
-    intro:
-      "Andrew Parker, a Ross BBA alum, joined our first fireside chat by video to talk about building a housing company for people with intellectual and developmental disabilities.",
-    body: [
-      "Parker worked in law and affordable housing before co-founding Nestidd in 2017.",
-      "The housing on offer was often poor or did not exist. Parker talked with students about turning that problem into a company.",
-    ],
-    heading: "Background",
-    points: [
-      ["Start", "Parker and fellow U-M graduate Tad Ritter began with four homes in Philadelphia."],
-      ["Business", "Nestidd buys and renovates houses, then leases them to agencies that care for people with intellectual and developmental disabilities."],
-      ["Today", "Nestidd reports more than 900 properties in over 30 states."],
-    ],
-    people: ["parker"],
-    photo: {
-      src: "/guests/parker-wide.webp",
-      width: 2400,
-      height: 1600,
-      alt: "Andrew Parker",
-    },
-    next: ["Meet our other speakers", "/speakers"],
-  },
-};
-
-function Recap({ path }: { path: string }) {
-  const story = stories[path];
-  const [label, to] = story.next;
-  return (
-    <>
-      <PageHeading aside={story.intro}>{story.title}</PageHeading>
-      <article className="eq-feature recap" data-tone="cream">
-        <img {...story.photo} />
-        <div>
-          <small>
-            {story.date}
-            <br />
-            {story.where}
-          </small>
-          {story.body.map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-          <h2>{story.heading}</h2>
-          <dl>
-            {story.points.map(([title, text]) => (
-              <div key={title}>
-                <dt>{title}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-          <h2>{story.people.length > 1 ? "Speakers" : "Speaker"}</h2>
-          <ul>
-            {speakers
-              .filter((person) => story.people.includes(person.id))
-              .map((person) => (
-                <li key={person.id}>
-                  <Link to={`/speakers/${person.id}`}>
-                    <img src={`/guests/${person.id}.webp`} alt="" loading="lazy" />
-                    <span>
-                      <strong>{person.name}</strong>
-                      {person.role}
-                    </span>
-                    <ArrowUpRight size={18} aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-          </ul>
-          <Button to={to}>{label}</Button>
-          <Button to="/events">All events</Button>
-        </div>
-      </article>
-    </>
-  );
-}
-
 export default function EquatorSite() {
   const { pathname, hash, key: locationKey } = useLocation();
   const root = useRef<HTMLDivElement>(null);
@@ -329,7 +170,7 @@ export default function EquatorSite() {
     if (!pathname.startsWith("/consulting"))
       document.title =
         pageTitles[pathname] ||
-        (stories[pathname] ? stories[pathname].title + " | UBLDA"
+        (recaps[pathname] ? recaps[pathname].title + " | UBLDA"
           : guest ? guest.name + " | UBLDA" : "UBLDA");
     let disposed = false;
     const refresh = () => {
@@ -401,7 +242,7 @@ export default function EquatorSite() {
   else if (pathname === "/speakers") content = <Speakers />;
   else if (pathname.startsWith("/speakers/")) content = <SpeakerPage key={pathname} id={pathname.slice(10)} />;
   else if (pathname === "/partnerships") content = <Partnerships />;
-  else if (stories[pathname]) content = <Recap path={pathname} />;
+  else if (recaps[pathname]) content = <EventRecap key={pathname} path={pathname} />;
   else if (pathname === "/events") content = <EventsPage />;
   else if (pathname === "/join") content = <JoinPage />;
   else if (pathname === "/contact") content = <Contact />;
