@@ -188,10 +188,10 @@ export function Membership() {
   );
 }
 const ways: [title: string, copy: string][] = [
-  ["Speak with students", "Walk students through a decision that changed how you hire or who you serve."],
-  ["Support an event", "Co-host a panel or workshop at Michigan Ross."],
-  ["Propose a consulting project", "Give our student consulting team a question to research."],
   ["Recruit our members", "Tell students who care about disability inclusion where they can work with you."],
+  ["Speak with students", "Walk students through a decision that changed how you hire or who you serve."],
+  ["Sponsor or co-host an event", "Help us put on a panel or workshop at Michigan Ross."],
+  ["Propose a consulting project", "Give our student consulting team a question to research."],
 ];
 export function Partnerships() {
   const paused = useMotionPaused();
@@ -203,11 +203,11 @@ export function Partnerships() {
   };
   return (
     <div className="report">
-      <PageHeading>Partner with UBLDA</PageHeading>
+      <PageHeading aside="For companies and nonprofits.">Corporate relations</PageHeading>
       <div className="report-grid partner-ways">
         <div>
           <span className="folio">01</span>
-          <h2>Ways to get involved</h2>
+          <h2>Ways to work with us</h2>
         </div>
         <div>
           {ways.map(([title, copy]) => (
@@ -258,7 +258,7 @@ export function Contact() {
             {!topic && <>
             <li>
               <strong>Bring us a project or an event</strong>
-              <Link to="/partnerships">Partner with us</Link>
+              <Link to="/partnerships">Corporate relations</Link>
             </li>
             <li>
               <strong>Hear about our next event</strong>
