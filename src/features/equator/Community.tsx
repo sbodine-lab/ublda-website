@@ -1,93 +1,61 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { PageHeading } from "./Editions";
 import { BLDA_URL, OCCB_URL } from "./content";
 import { campusOrgGroups } from "./campusOrgs";
 import "./community.css";
 
-/** Networking through UBLDA and BLDA, then the other disability clubs at U-M. */
+/** BLDA first, then the other disability clubs at U-M, one group open at a time. */
 export function Community() {
   return (
     <div className="commons">
-      <PageHeading aside="Meet people through UBLDA and BLDA, then find other disability groups at U-M.">
+      <PageHeading aside="Meet speakers and other students at our events, then find more disability groups at U-M.">
         Community and clubs
       </PageHeading>
 
-      <section className="commons-meet" id="networking" aria-labelledby="networking-h">
+      <section className="commons-blda" id="networking" aria-labelledby="networking-h">
+        <h2 id="networking-h">Meet Ross MBA students</h2>
         <div>
-          <h2 id="networking-h">Meet people through UBLDA</h2>
-          <p>
-            After our December panel, speakers and students stayed for dinner and
-            talked about internships and disclosure.
-          </p>
-          <dl>
-            <div>
-              <dt>Speakers</dt>
-              <dd>Stay after an event and ask the questions you did not get to.</dd>
-            </div>
-            <div>
-              <dt>Other undergrads</dt>
-              <dd>
-                Our members can come from any major, so you might meet someone you
-                would not run into in class.
-              </dd>
-            </div>
-          </dl>
-          <Link to="/events">See our events</Link>
-        </div>
-        <div className="commons-blda">
-          <h3>Meet Ross MBA students</h3>
           <p>
             Business Leaders for Diverse Abilities (BLDA) is the disability affinity
-            club for Ross MBA students. It connects its members with MBA peers,
-            alumni and employers.
+            club for Ross MBA students. We can introduce you.
           </p>
-          <p>Come to a UBLDA event to meet them or ask us for an introduction.</p>
-          <div>
-            <a className="club-btn" href={BLDA_URL}>Visit the BLDA website</a>
-            <Link to="/contact#write">Ask for an introduction</Link>
-          </div>
+          <Link className="club-btn" to="/contact#write">Ask for an introduction</Link>
+          <a href={BLDA_URL}>Visit BLDA</a>
         </div>
       </section>
 
       <section className="commons-clubs" id="clubs" aria-labelledby="clubs-h">
-        <div className="commons-head">
-          <h2 id="clubs-h">Other groups to know</h2>
-          <p>
-            A lot of people on campus are doing disability work. We want you to know
-            these groups and show up for them too.
-          </p>
+        <h2 id="clubs-h">Other groups to know</h2>
+        <div>
+          {campusOrgGroups.map(({ heading, orgs }, i) => (
+            <details key={heading} name="campus-clubs" open={i === 0}>
+              <summary>
+                <h3>{heading}</h3>
+                <Plus aria-hidden="true" />
+              </summary>
+              <ul>
+                {orgs.filter(({ url }) => url !== BLDA_URL).map(({ name, summary, url }) => (
+                  <li key={url}>
+                    <a href={url}>
+                      <strong>
+                        {name}
+                        <ArrowUpRight aria-hidden="true" />
+                      </strong>
+                      <span>{summary}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
         </div>
-        {campusOrgGroups.map(({ heading, orgs }) => (
-          <div className="commons-group" key={heading}>
-            <h3>{heading}</h3>
-            <ul>
-              {orgs.map(({ name, summary, url }) => (
-                <li key={url}>
-                  <a href={url}>
-                    <strong>
-                      {name}
-                      <ArrowUpRight aria-hidden="true" />
-                    </strong>
-                    <span>{summary}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
       </section>
 
-      <section className="commons-close" aria-labelledby="occb-h">
-        <div>
-          <h2 id="occb-h">Our sponsor</h2>
-          <p>
-            The Michigan Ross Office of Community, Culture and Belonging
-            sponsors most of our events.
-          </p>
-          <a href={OCCB_URL}>Visit OCCB</a>
-        </div>
-      </section>
+      <p className="commons-sponsor">
+        The Michigan Ross <a href={OCCB_URL}>Office of Community, Culture and Belonging</a> sponsors
+        most of our events.
+      </p>
     </div>
   );
 }

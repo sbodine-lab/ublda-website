@@ -53,12 +53,6 @@
 .eq-site .res-field .res-go { background: #0a3658; color: #faf9f6; }
 .eq-site .res-field .res-go:hover { background: #1a5651; }
 .res-field .res-go svg { width: 20px; height: 20px; }
-.res-examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; }
-.eq-site .res-examples button {
-  min-height: 44px; padding: 8px 20px; border: 1px solid #0a365840; border-radius: 99px; background: #faf9f6b3; color: #0a3658;
-  font: 400 1rem/1.2 ClubSans, system-ui, sans-serif; cursor: pointer; transition: background-color .2s, border-color .2s;
-}
-.eq-site .res-examples button:hover { background: #fff; border-color: #0a3658; }
 
 /* The answer */
 .res-results { max-width: 1120px; margin: 0 auto 72px; scroll-margin-top: 96px; }
@@ -236,8 +230,6 @@
   .res-field { min-height: 66px; padding: 6px 6px 6px 22px; }
   .res-field textarea { font-size: 1.25rem; min-height: 52px; }
   .eq-site .res-field .res-go { width: 52px; height: 52px; }
-  .res-examples { gap: 8px; margin-top: 18px; }
-  .eq-site .res-examples button { padding: 8px 16px; }
   .res-results { margin-bottom: 48px; }
   .res-card { padding: 28px 22px; border-radius: 22px; }
   .eq-site .res-card .res-lead { font-size: 1.125rem; }
