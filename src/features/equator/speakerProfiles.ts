@@ -2,6 +2,8 @@
 // figures are worded as the company's own ("Arc reports"), so keep that wording
 // when you edit. Update a number together with its source.
 export type Piece = { kind: "Book" | "Course" | "Film" | "Company" | "Talk" | "Paper" | "Read" | "Profile"; title: string; about: string; url: string };
+export type Film = { title: string; text: string; video: string; poster: string };
+
 export type Profile = {
   id: string;
   name: string;
@@ -16,6 +18,7 @@ export type Profile = {
   chapters?: { title: string; text: string[] }[];
   atUblda?: string;
   watch?: { title: string; url: string };
+  film?: Film;
   numbers?: [figure: string, label: string][];
   start: { label: string; why: string; url: string };
   work: Piece[];
@@ -177,6 +180,13 @@ export const speakers: Profile[] = [
     ],
     atUblda: "Damon told the story of Ann Arbor’s disability rights movement through the people who led it. He also put us in touch with Justice Bernstein, which helped make the evening possible.",
     watch: { title: "Resilience Revealed: Ann Arbor’s Disability Legacy", url: "https://aadl.org/resiliencerevealed" },
+    // The library streams the film itself. Its captions are part of the picture.
+    film: {
+      title: "Resilience Revealed",
+      text: "Damon’s 24-minute film about 70 years of disability rights work in Ann Arbor. It has captions.",
+      video: "https://media.aadl.com/media/resilience_revealed-streaming.mp4",
+      poster: "/film/resilience-revealed.webp",
+    },
     story: [
       "Damon directed Resilience Revealed, a 24-minute documentary on 70 years of disability rights work in Ann Arbor. He built it from the archives of the Ann Arbor District Library and U-M’s Bentley Historical Library, and from interviews with people including Justice Bernstein and Mayor Christopher Taylor. It won an Award of Merit from the Accolade Global Film Competition.",
       "He also created Ann Arbor Tonight, a late-night style show about local people. It’s now a nonprofit that teaches media production to people of all abilities. At City Hall, he is vice chair of the Commission on Disability Issues.",

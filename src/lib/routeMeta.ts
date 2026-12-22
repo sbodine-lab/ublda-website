@@ -101,7 +101,6 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'Accessibility | UBLDA',
     'How we test ublda.org, how to report a barrier and how to ask for what you need at a UBLDA event.',
   ),
-  links: { ...club('Club links | UBLDA', 'Quick links to join UBLDA, see upcoming events and follow the club.'), noindex: true },
   'events/december-panel': club(
     'Who gets noticed? | UBLDA',
     'A Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student on hiring, disclosure and who managers see as talented.',

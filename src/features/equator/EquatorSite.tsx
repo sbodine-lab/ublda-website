@@ -1,4 +1,3 @@
-import { LinksPage } from "./LinksPage";
 import { Accessibility } from "./Accessibility";
 import {
   Contact,
@@ -320,7 +319,6 @@ export default function EquatorSite() {
       "/team": "Our team | UBLDA",
       "/join": "Join UBLDA",
       "/partnerships": "Partner with us | UBLDA",
-      "/links": "Club links | UBLDA",
       "/contact": "Contact UBLDA",
       "/accessibility": "Accessibility | UBLDA",
       "/community": "Community and clubs | UBLDA",
@@ -406,7 +404,6 @@ export default function EquatorSite() {
   else if (stories[pathname]) content = <Recap path={pathname} />;
   else if (pathname === "/events") content = <EventsPage />;
   else if (pathname === "/join") content = <JoinPage />;
-  else if (pathname === "/links") content = <LinksPage />;
   else if (pathname === "/contact") content = <Contact />;
   else if (pathname === "/accessibility") content = <Accessibility />;
   else if (pathname === "/community") content = <Community />;
