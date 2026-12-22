@@ -7,7 +7,7 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 1. Run `npm run opportunities:check`. It tests every link and lists passed deadlines, unconfirmed dates and entries nobody has re-read in 60 days.
 2. For each flagged entry, open the program page, update `when`, `deadline` and `get`, set `checked` to today and remove `verify` once the dates are confirmed. Delete entries that have ended.
 3. Read the hub pages in `sources.json` for new programs. Entries marked `needs_browser` refuse scripts and must be opened in a browser.
-4. Add a new program only if it was confirmed on the organization's own page.
+4. Add a new program only if a business student could use it. Leave out lab research, clinical and engineering-only programs. It must be confirmed on the organization's own page.
 
 ## Fields
 
@@ -15,7 +15,7 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 
 `type` is what it is: Internships and jobs, Fellowships and mentoring, Scholarships and grants, Case competitions, Contests, Startup programs, Events, Classes and groups or Reading.
 
-`fields` lists the careers it leads toward: Consulting, Finance and accounting, Marketing and media, Operations and HR, Tech, Startups, Health care, Engineering and science, Government and law or Nonprofits and social impact. Leave the list empty when it suits any field. Tag a field only when the organization's page supports it. A test fails if a field drops below four listings.
+`fields` lists the careers it leads toward: Consulting, Finance and accounting, Marketing and media, Operations and HR, Tech, Startups, Health care, Government and law or Nonprofits and social impact. Leave the list empty when it suits any field. Tag a field only when the organization's page supports it. A test fails if a field drops below four listings.
 
 The opening view (`OpportunityCatalog.tsx`) uses lists of ids. Past entries drop out by themselves, so check those lists during the refresh. Set `open` from the program's own eligibility rules and never from who it seems aimed at.
 
