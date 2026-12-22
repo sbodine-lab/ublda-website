@@ -37,10 +37,8 @@ export function RecruitingTimeline() {
         ))}
       </ol>
       <div className="rush-contact">
-        <img src="/team/lindsey-ye.webp" alt="" loading="lazy" />
         <p>
-          <strong>Recruiting questions?</strong>
-          Reach out to {contact.name}, {contact.role}.
+          For recruiting questions, reach out to {contact.name}, {contact.role}.
         </p>
         <a href={`mailto:${RECRUITING_EMAIL}`}>
           <Mail aria-hidden="true" /> {RECRUITING_EMAIL}
