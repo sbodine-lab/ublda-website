@@ -16,10 +16,9 @@ const Team = lazy(() => import('./pages/Team'))
 const ShaderStudy = import.meta.env.DEV ? lazy(() => import('./pages/consulting/ShaderStudy')) : null
 
 const Join = lazy(() => import('./pages/Join'))
-const Links = lazy(() => import('./pages/Links'))
 
 /** Pages that own their full-bleed chrome and skip the marketing nav and footer. */
-const STANDALONE_PREFIXES = ['/apply', '/links', '/table', '/table.html', '/consulting', '/advisory']
+const STANDALONE_PREFIXES = ['/apply', '/table', '/table.html', '/consulting', '/advisory']
 
 const matchesPrefix = (pathname: string, prefixes: string[]) => (
   prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
@@ -53,7 +52,7 @@ export default function App() {
   const location = useLocation()
   const pathname = canonicalPublicPath(location.pathname)
   // Public club and Consulting pages use local fonts. Fetch the older Google
-  // font families only for routes that actually use them (table, links).
+  // font families only for routes that actually use them (table).
   const publicPage = isClubPath(pathname)
   const consultingPage = matchesPrefix(pathname, ['/consulting', '/advisory'])
   useTabEasterEgg(!publicPage && !consultingPage)
@@ -66,9 +65,6 @@ export default function App() {
     document.head.append(stylesheet)
   }, [publicPage, consultingPage])
   const inStandalone = matchesPrefix(pathname, STANDALONE_PREFIXES)
-  // `/links` has a <main> with no id; everywhere else the global link has a real
-  // `#main-content` target.
-  const hideGlobalSkipLink = pathname === '/links'
   if (pathname !== location.pathname) {
     return <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />
   }
@@ -79,11 +75,9 @@ export default function App() {
   }
   return (
     <>
-      {!hideGlobalSkipLink && (
-        <a href="#main-content" className="skip-nav">
-          Skip to main content
-        </a>
-      )}
+      <a href="#main-content" className="skip-nav">
+        Skip to main content
+      </a>
       {!inStandalone && <AnnouncementBanner />}
       {!inStandalone && <Nav />}
       <ScrollToTop enabled={!inStandalone} />
@@ -99,7 +93,8 @@ export default function App() {
           <Route path="/advisory" element={<Navigate to="/consulting" replace />} />
           <Route path="/join" element={<Join />} />
           <Route path="/apply" element={<Navigate to="/consulting/apply" replace />} />
-          <Route path="/links" element={<Links />} />
+          {/* The Instagram bio and older table signs still point here. */}
+          <Route path="/links" element={<Navigate to="/" replace />} />
         {/* Self-serve screen for the laptop at recruiting tables. */}
         <Route path="/table" element={<Table />} />
         <Route path="/table.html" element={<Table />} />

@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { MorphLink } from "./MorphLink";
 import { SpeakerCollage } from "./SpeakerCollage";
+import { SpeakerFilm } from "./SpeakerFilm";
 import { speakers, type Profile } from "./speakerProfiles";
 import "./speakers.css";
 
@@ -99,6 +100,7 @@ export function SpeakerPage({ id }: { id: string }) {
           ))}
         </dl>
       )}
+      {person.film && <SpeakerFilm film={person.film} />}
       <div className="speaker-body">
         {person.chapters?.map(({ title, text }) => (
           <section key={title}>

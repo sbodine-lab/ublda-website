@@ -13,7 +13,7 @@ import { HeroFacade } from "./HeroFacade";
 import { useMotionPaused } from "./motionPreference";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { BLDA_URL } from "./content";
-import { FilmFeature, Growing } from "./HomeCommunity";
+import { Growing } from "./HomeCommunity";
 
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
@@ -25,7 +25,6 @@ const pages = [
   ["Opportunities", "/opportunities"],
   ["Community and clubs", "/community"],
   ["Disability resources", "/resources"],
-  ["Club links", "/links"],
   ["Contact us", "/contact"],
 ];
 function Brand() {
@@ -599,7 +598,6 @@ export function ClubHome() {
         </section>
       </div>
       <div className="club-book">
-        <FilmFeature />
         <WhatWeDo />
         {FILM_READY && <FilmReel onWatch={watchFilm} />}
         <section className="club-evidence" aria-label="Evidence">
