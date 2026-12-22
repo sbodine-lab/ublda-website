@@ -128,7 +128,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   'consulting/apply': consulting(
     'Recruitment | UBLDA Consulting',
-    'Winter 2027 applications are not open yet. U-M undergraduates of any major or class year can leave their name to hear when they are.',
+    'The Winter 2027 recruiting timeline and interest form. U-M undergraduates of any major or class year are welcome.',
   ),
   'consulting/contact': consulting(
     'Contact Us | UBLDA Consulting',

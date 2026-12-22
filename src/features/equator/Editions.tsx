@@ -1,12 +1,15 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowUpRight, Plus, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { SiteForm } from "./SiteForm";
+import { GuidedForm } from "./GuidedForm";
+import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
+import "./join.css";
 import { useMotionPaused } from "./motionPreference";
 import { BLDA_URL, board } from "./content";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
-import { CONTACT_TOPICS } from "../../lib/siteForms";
+import { CONTACT_PROMPTS, CONTACT_TOPICS, type Values } from "../../lib/siteForms";
 import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
 
 // The courtyard photograph in two layers, so the camera can rise past the
@@ -199,82 +202,61 @@ export function Roster({ program = false }: { program?: boolean }) {
   );
 }
 
-const gallery = [
-  ["/events/students-panel.webp", "Students listen from three rows of a Ross classroom at the December panel"],
-  ["/events/before-panel.webp", "Two students talk before the December panel"],
-  ["/guests/lloyd_wide.webp", "UBLDA members after a fireside chat"],
+const programs = [
+  ["Membership", "Speaker events and club meetings. No application."],
+  ["Consulting", "Research a question for a client. Applications are not open yet."],
 ];
 export function Membership() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [photo, setPhoto] = useState(0);
   const [program, setProgram] = useState(() => new URLSearchParams(location.search).get("program") === "consulting");
+  // Answers carry over when someone switches between the two.
+  const [answers, setAnswers] = useState<Values>({});
+  const start = program && answers.year === "Graduate" ? { ...answers, year: "" } : answers;
   return (
-    <div className="membership">
-      <div className="photo-grid">
-        {gallery.map(([url, alt], i) => (
-          <button
-            key={url}
-            aria-label={"Enlarge " + alt}
-            onClick={() => {
-              setPhoto(i);
-              dialog.current?.showModal();
-            }}
-          >
-            <img src={url} alt={alt} />
-            <Plus />
-          </button>
-        ))}
+    <div className="joinup">
+      <div className="edition-title">
+        <div>
+          <h1>Join UBLDA</h1>
+          <p>Any U-M student can join, in any major. Students with disabilities and allies are welcome.</p>
+        </div>
+        <MeetTheClubs />
       </div>
-      <dialog
-        ref={dialog}
-        aria-label="Photo viewer"
-        onClick={() => dialog.current?.close()}
-      >
-        <button aria-label="Close photo">
-          <X />
-        </button>
-        <img src={gallery[photo][0]} alt={gallery[photo][1]} />
-      </dialog>
-      <div className="enroll" id="sign-up">
-        <h1>
-          Join UBLDA at
-          <br />
-          Michigan Ross
-        </h1>
-        <p>
-          Any U-M student can join, in any major. Students with
-          disabilities and allies are welcome.
-        </p>
-        <fieldset>
-          <legend className="eq-sr-only">Ways to take part</legend>
+      <div className="joinup-form" id="sign-up">
+        <fieldset className="joinup-ways">
+          <legend className="eq-sr-only">What would you like to join?</legend>
           {programs.map(([title, blurb], i) => (
-            <div key={i}>
-              <label>
-                <input
-                  type="radio"
-                  name="membership"
-                  checked={program === !!i}
-                  onChange={() => setProgram(!!i)}
-                />
-                <span>
-                  {title}
-                  <small>{blurb}</small>
-                </span>
-              </label>
-            </div>
+            <label key={title}>
+              <input type="radio" name="program" checked={program === !!i} onChange={() => setProgram(!!i)} />
+              <span>
+                <strong>{title}</strong>
+                {blurb}
+              </span>
+            </label>
           ))}
         </fieldset>
-        <div className="sform-card">
-          <SiteForm key={String(program)} id={program ? "consulting" : "membership"} />
-        </div>
+        {program && <h2 className="joinup-title">Consulting interest form</h2>}
+        <GuidedForm key={String(program)} id={program ? "consulting" : "membership"} start={start} onChange={setAnswers} />
+      </div>
+      {program && <RecruitingTimeline />}
+      <div className="joinup-more">
+        <figure>
+          <img src="/guests/lloyd_wide.webp" alt="UBLDA members after a fireside chat" loading="lazy" />
+        </figure>
+        <Link to="/events">
+          <h2>Come to our events</h2>
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
+        <Link to="/opportunities">
+          <h2>Find an opportunity</h2>
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
+        <Link to="/consulting/work">
+          <h2>See our consulting work</h2>
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );
 }
-const programs = [
-  ["General membership", "Meet peers at speaker events and club meetings. No application."],
-  ["Consulting program", "Research a question for a client. Winter 2027 applications are not open yet."],
-];
 const ways: [title: string, copy: string][] = [
   ["Speak with students", "Walk students through a decision that changed how you hire or who you serve."],
   ["Support an event", "Co-host a panel or workshop at Michigan Ross."],
@@ -287,7 +269,7 @@ export function Partnerships() {
   const pick = (title: string) => {
     setWay(title);
     document.getElementById("write")?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
-    document.querySelector<HTMLElement>("#write input[name=name]")?.focus({ preventScroll: true });
+    document.querySelector<HTMLElement>("#write textarea")?.focus({ preventScroll: true });
   };
   return (
     <div className="report">
@@ -323,17 +305,27 @@ export function Partnerships() {
 }
 
 const topicFor: Record<string, string> = {
-  join: CONTACT_TOPICS[0], access: CONTACT_TOPICS[1], speaker: CONTACT_TOPICS[2], opportunity: CONTACT_TOPICS[3], press: CONTACT_TOPICS[4],
+  join: CONTACT_TOPICS[0], access: CONTACT_TOPICS[1], speaker: CONTACT_TOPICS[2], opportunity: CONTACT_TOPICS[3],
 };
 export function Contact() {
   const { search } = useLocation();
   const topic = topicFor[new URLSearchParams(search).get("topic") ?? ""] ?? "";
   return (
     <div className="report">
-      <PageHeading>Contact UBLDA</PageHeading>
-      <section className="report-grid write" id="write" aria-label="Write to us">
+      <PageHeading>{CONTACT_PROMPTS[topic]?.title ?? "Contact UBLDA"}</PageHeading>
+      <section className="report-grid write contact" id="write" aria-label="Write to us">
+        <div className="sform-card">
+          <SiteForm key={topic} id="contact" fixed={topic ? { topic } : undefined} />
+        </div>
         <div>
           <ul className="desk">
+            {topic && (
+              <li>
+                <strong>Something else?</strong>
+                <Link to="/contact#write">Send a message</Link>
+              </li>
+            )}
+            {!topic && <>
             <li>
               <strong>Bring us a project or an event</strong>
               <Link to="/partnerships">Partner with us</Link>
@@ -352,10 +344,8 @@ export function Contact() {
               <br />
               701 Tappan Avenue, Ann Arbor
             </li>
+            </>}
           </ul>
-        </div>
-        <div className="sform-card">
-          <SiteForm key={topic} id="contact" preset={{ topic }} />
         </div>
       </section>
     </div>

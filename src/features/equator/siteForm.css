@@ -28,7 +28,7 @@
 fieldset .sform-error, fieldset .sform-hint { display: block; margin-top: 10px; }
 .sform-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .eq-site .sform > button { min-height: 58px; border: 0; border-radius: 40px; background: #b0d9cf; color: var(--navy); font: 1rem/1 ClubSans, Arial, sans-serif; cursor: pointer; transition: background .25s; }
-.eq-site .sform > button:hover { background: #96cbbe; }
+.eq-site .sform > button:hover { background: #a3d2c6; }
 .eq-site .sform > button[aria-disabled="true"] { cursor: progress; opacity: .7; }
 .eq-site .sform .sform-problem { margin: 0; line-height: 1.45; color: #a3261b; font-size: 0.9375rem; }
 .eq-site .sform .sform-problem:empty { display: none; }
@@ -51,17 +51,11 @@ fieldset .sform-error, fieldset .sform-hint { display: block; margin-top: 10px; 
 @media (forced-colors: active) { .sform-choices input:checked + span { outline: 3px solid Highlight; } }
 
 /* Where the forms sit. */
-.eq-site .enroll fieldset:not(.sform-field) label > span { display: grid; gap: 4px; font-size: 1rem; }
-.enroll fieldset:not(.sform-field) label small { font-size: 0.875rem; line-height: 1.35; color: #1f4560; }
-.eq-site .enroll fieldset:not(.sform-field) > div { padding: 0; }
-.eq-site .enroll fieldset:not(.sform-field) > div > label { padding: 18px 22px; align-items: flex-start; }
-.eq-site .enroll fieldset:not(.sform-field) > div:has(input:checked) { box-shadow: 0 0 0 2px var(--navy); }
-.eq-site .enroll h1 { margin-bottom: 20px; }
-.enroll { position: static; }
-.enroll .sform-card { margin-top: 8px; border-radius: 16px; padding: 26px 24px; }
-.eq-site .enroll .sform p { margin: 0; }
-.enroll, .write { scroll-margin-top: 96px; }
-.photo-grid { position: sticky; top: 98px; }
+.write { scroll-margin-top: 96px; }
+.report-grid.contact { grid-template-columns: minmax(0, 760px) minmax(220px, 320px); justify-content: space-between; gap: 48px; }
+.report-grid.contact > div:first-child { position: static; }
+.report-grid.contact .desk { margin-top: 0; }
+.report-grid.write > .sform-card { align-self: start; }
 .report-grid.partner-ways { padding-bottom: 70px; }
 .report-grid.write { padding-top: 60px; padding-bottom: 120px; }
 .report-grid.write .sform-card { max-width: 760px; }
@@ -79,8 +73,9 @@ fieldset .sform-error, fieldset .sform-hint { display: block; margin-top: 10px; 
 .eq-site .edition .uc-campus .uc-body .sform-card a { display: inline-flex; width: auto; margin: 0; background: none; color: var(--navy); padding: 0; font-weight: 400; border-radius: 0; }
 .eq-site .edition .uc-campus .uc-body .sform-card .sform-done h2 { text-align: left; margin: 18px 0 10px; }
 @media (max-width: 767px) {
-  .photo-grid { position: static; }
   .report-grid.write, .report-grid.partner-ways { padding-inline: 16px; }
+  .report-grid.contact { padding-top: 24px; }
+  .report-grid.contact > div:first-child { margin: 0 0 40px; }
   .partner-ways button strong { font-size: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .partner-ways button { transition: none; } }

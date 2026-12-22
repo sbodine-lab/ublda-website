@@ -40,12 +40,12 @@
 .eq-site .guest-gallery { position: relative; isolation: isolate; }
 
 /* Page titles: a soft swell of colour from the right, with the grain in it. */
-.eq-site :is(.edition-title, .journal, .membership, .club-talks) { position: relative; isolation: isolate; }
-.eq-site :is(.edition-title, .journal, .membership, .club-talks)::before,
-.eq-site :is(.edition-title, .journal, .membership, .club-talks)::after {
+.eq-site :is(.edition-title, .journal, .club-talks) { position: relative; isolation: isolate; }
+.eq-site :is(.edition-title, .journal, .club-talks)::before,
+.eq-site :is(.edition-title, .journal, .club-talks)::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 1; mix-blend-mode: normal;
 }
-.eq-site :is(.edition-title, .journal, .membership)::before {
+.eq-site :is(.edition-title, .journal)::before {
   background:
     radial-gradient(34% 46% at 84% 24%, #f4d08ad9, #f4d08a00),
     radial-gradient(46% 78% at 100% 56%, #2a76ad, #2a76ad00),
@@ -53,7 +53,7 @@
   -webkit-mask-image: linear-gradient(#000 62%, transparent);
   mask-image: linear-gradient(#000 62%, transparent);
 }
-.eq-site :is(.edition-title, .journal, .membership)::after {
+.eq-site :is(.edition-title, .journal)::after {
   background: var(--grain) 0 0 / 200px 200px; opacity: .85; mix-blend-mode: overlay;
   -webkit-mask-composite: source-in; mask-composite: intersect;
   -webkit-mask-image: radial-gradient(64% 86% at 90% 44%, #000 20%, transparent), linear-gradient(#000 45%, transparent 96%);
@@ -66,8 +66,6 @@
 .eq-site .report { background: none; }
 .eq-site .report .edition-title { padding-bottom: 40px; }
 .eq-site .report-grid { padding-top: 88px; }
-.eq-site .membership { background: none; }
-.eq-site .membership::before, .eq-site .membership::after { bottom: auto; height: 820px; }
 .eq-site .resources .edition-title,
 .eq-site .opps .edition-title { margin-inline: calc(-1 * var(--edge, 24px)); padding-inline: var(--edge, 24px); }
 .eq-site .opps { padding-top: 0; }
@@ -89,18 +87,17 @@
   mask-image: radial-gradient(46% 44% at 50% 48%, #000 20%, transparent);
 }
 @media (max-width: 767px) {
-  .eq-site :is(.edition-title, .journal, .membership)::before {
+  .eq-site :is(.edition-title, .journal)::before {
     background:
       radial-gradient(60% 34% at 78% 18%, #f4d08ad9, #f4d08a00),
       radial-gradient(80% 50% at 108% 32%, #2a76add9, #2a76ad00),
       radial-gradient(90% 50% at 60% 46%, #7cc4c6d9, #7cc4c600);
   }
-  .eq-site :is(.edition-title, .journal, .membership)::after {
+  .eq-site :is(.edition-title, .journal)::after {
     -webkit-mask-image: radial-gradient(110% 66% at 84% 34%, #000 20%, transparent), linear-gradient(#000 45%, transparent 96%);
     mask-image: radial-gradient(110% 66% at 84% 34%, #000 20%, transparent), linear-gradient(#000 45%, transparent 96%);
   }
   .eq-site .journal::before, .eq-site .journal::after { height: 460px; }
-  .eq-site .membership::before, .eq-site .membership::after { height: 560px; }
   .eq-site .opps .edition-title { padding-top: 190px; padding-bottom: 32px; }
 }
 
@@ -126,7 +123,6 @@
 /* Photographs rest in black and white everywhere, and return to colour under
    the pointer. Phones have no pointer, so they stay black and white. */
 .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]),
-.eq-site .photo-grid button > img:is([src^="/guests/"], [src^="/events/"]),
 .eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]),
 .eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]),
 .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]),
@@ -136,14 +132,13 @@
 }
 @media (hover: hover) {
   .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]):hover,
-  .eq-site .photo-grid button:is(:hover, :focus-visible) > img:is([src^="/guests/"], [src^="/events/"]),
   .eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .scene-about .scene-panel img:is([src^="/guests/"], [src^="/events/"]):hover { filter: contrast(1.02) brightness(1.02); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]), .eq-site .photo-grid button > img:is([src^="/guests/"], [src^="/events/"]) { transition: none; }
+  .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]) { transition: none; }
 }
 
 /* Smaller corrections. */
