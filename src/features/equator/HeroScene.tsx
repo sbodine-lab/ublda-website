@@ -1,35 +1,34 @@
-import { useEffect, useRef, useState } from "react";
-import { FRAGMENT, VERTEX } from "./facadeShader";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type Scene, SCENES, type Shader } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
+import "./heroDay.css";
 
-// The building at this second is what the still pictures in public/film show,
-// so the live drawing takes over from them without a jump.
-const START = 19;
 const UPRIGHT = "(max-width:767px), (max-aspect-ratio:11/10)";
 const FRAME = 1000 / 30;
 const MOST_PIXELS = 2_600_000;
 
-function compile(gl: WebGL2RenderingContext) {
+function compile(gl: WebGL2RenderingContext, shader: Shader) {
   const program = gl.createProgram();
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
+    [gl.VERTEX_SHADER, shader.VERTEX],
+    [gl.FRAGMENT_SHADER, shader.FRAGMENT],
   ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
+    const part = gl.createShader(type)!;
+    gl.shaderSource(part, source);
+    gl.compileShader(part);
+    gl.attachShader(program, part);
+    gl.deleteShader(part);
   }
   gl.linkProgram(program);
   return program;
 }
 
-export function HeroFacade() {
+export function HeroScene({ scene }: { scene: Scene }) {
+  const { shader, still, start, focus, day, samples } = SCENES[scene];
   const paused = useMotionPaused();
   const canvas = useRef<HTMLCanvasElement>(null);
   // Kept between pauses, so the building carries on from where it stopped.
-  const clock = useRef(START);
+  const clock = useRef(start);
   const tooSlow = useRef(false);
   const [restored, setRestored] = useState(0);
 
@@ -53,7 +52,19 @@ export function HeroFacade() {
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || paused || tooSlow.current) return;
+    if (!el || tooSlow.current) return;
+    if (paused) {
+      // The held picture fits the window it was drawn for. In any other, the
+      // still takes its place.
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      const size = new ResizeObserver(() => {
+        if (el.clientWidth !== width || el.clientHeight !== height)
+          delete el.dataset.live;
+      });
+      size.observe(el);
+      return () => size.disconnect();
+    }
     // Without a graphics card the still picture stays.
     const gl = el.getContext("webgl2", {
       alpha: false,
@@ -63,7 +74,7 @@ export function HeroFacade() {
       failIfMajorPerformanceCaveat: true,
     });
     if (!gl || gl.isContextLost()) return;
-    const program = compile(gl);
+    const program = compile(gl, shader);
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
 
     let request = 0;
@@ -91,7 +102,8 @@ export function HeroFacade() {
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(at.uRes, el.width, el.height);
       gl.uniform1i(at.uUpright, upright.matches ? 1 : 0);
-      gl.uniform1i(at.uSamples, quality < 1 ? 3 : sharp >= 1.25 ? 4 : 6);
+      gl.uniform1f(at.uDay, day);
+      gl.uniform1i(at.uSamples, samples[quality < 1 ? 2 : sharp >= 1.25 ? 1 : 0]);
     };
     const paint = () => {
       gl.uniform1f(at.uTime, clock.current);
@@ -121,6 +133,7 @@ export function HeroFacade() {
           "uTouch",
           "uSamples",
           "uUpright",
+          "uDay",
         ])
           at[name] = gl.getUniformLocation(program, name);
         ready = true;
@@ -200,19 +213,23 @@ export function HeroFacade() {
       document.removeEventListener("visibilitychange", run);
       gl.deleteProgram(program);
     };
-  }, [paused, restored]);
+  }, [paused, restored, shader, day, samples]);
 
   return (
-    <div className="club-film" aria-hidden="true">
+    <div
+      className="club-film"
+      style={{ "--focus": focus } as CSSProperties}
+      aria-hidden="true"
+    >
       <picture>
         <source
           media={UPRIGHT}
-          srcSet="/film/facade-portrait.avif"
+          srcSet={`/film/${still}-portrait.avif`}
           type="image/avif"
         />
-        <source media={UPRIGHT} srcSet="/film/facade-portrait.jpg" />
-        <source srcSet="/film/facade.avif" type="image/avif" />
-        <img src="/film/facade.jpg" alt="" fetchPriority="high" />
+        <source media={UPRIGHT} srcSet={`/film/${still}-portrait.jpg`} />
+        <source srcSet={`/film/${still}.avif`} type="image/avif" />
+        <img src={`/film/${still}.jpg`} alt="" fetchPriority="high" />
       </picture>
       <canvas ref={canvas} />
       <div className="film-glass" />
