@@ -27,13 +27,13 @@ export function Scene({ program = false }: { program?: boolean }) {
         [
           "Idea",
           "What works for people with disabilities often works for everyone.",
-          "Curb cuts were built for wheelchair users. People with strollers, carts and suitcases use them too. Hiring, products and workplaces can work the same way, so we think business students should study them.",
+          "Curb cuts were built for wheelchair users. People with strollers, carts and suitcases use them too. Hiring, products and workplaces can work the same way when access is planned early.",
           "The curb-cut effect: Angela Glover Blackwell, Stanford Social Innovation Review, 2017",
         ],
         [
           "Michigan Ross",
           "We are the undergraduate counterpart to Business Leaders for Diverse Abilities, the MBA club at Ross.",
-          "BLDA works toward a more inclusive and accessible Ross and runs RossAbilities, a yearly conference on accessibility and business. At our December panel, BLDA member Rashi Wathore joined a filmmaker, a professor and a Michigan Supreme Court justice to discuss hiring and disability at work.",
+          "BLDA is the disability affinity club for Ross MBA students and runs RossAbilities, a yearly conference on accessibility and business. At our December panel, Rashi Wathore, BLDA’s VP of Finance, joined a filmmaker, a professor and a Michigan Supreme Court justice to discuss hiring and disability at work.",
         ],
       ];
   return (
@@ -215,8 +215,8 @@ export function Membership() {
           Michigan Ross
         </h1>
         <p>
-          Any U-M student can join, in any major. People with visible and
-          invisible disabilities and allies are all welcome.
+          Any U-M student can join, in any major. Students with
+          disabilities and allies are welcome.
         </p>
         <fieldset>
           <legend className="eq-sr-only">Ways to take part</legend>
@@ -245,7 +245,7 @@ export function Membership() {
   );
 }
 const programs = [
-  ["General membership", "Come to speaker events and club meetings. No application."],
+  ["General membership", "Meet peers at speaker events and club meetings. No application."],
   ["Consulting program", "Research a question for a client. Winter 2027 applications are not open yet."],
 ];
 const ways: [title: string, copy: string][] = [
