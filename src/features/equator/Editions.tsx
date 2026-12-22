@@ -91,6 +91,9 @@ export function Scene({ program = false }: { program?: boolean }) {
               <h2>{title}</h2>
               <p>{copy}</p>
               {source && <small className="scene-source">{source}</small>}
+              {!program && i === 0 && (
+                <img src="/guests/lewis.webp" alt="Lloyd Lewis" />
+              )}
               {!program && i === 2 && (
                 <img src="/guests/wathore.webp" alt="Rashi Wathore" />
               )}

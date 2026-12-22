@@ -13,8 +13,8 @@
     },
     {
       "source": "/unsubscribe",
-      "destination": "https://docs.google.com/forms/d/e/1FAIpQLScSq8U2oX98HTT-MYoWQwZ1FcZ0Ok0pmnW7zM9LVsfAkYKCFA/viewform",
-      "permanent": true
+      "destination": "https://docs.google.com/forms/d/e/1FAIpQLSeR0Vj48t-mI9vCMDgvObwlMSxTHHhx4TaP9YLVFldHoBZJaA/viewform",
+      "permanent": false
     },
     {
       "source": "/:path*",

@@ -1,0 +1,170 @@
+/* Grain and colour, after traced.life: one desaturated noise plate, shared by
+   the hero glass, the dark photo and video surfaces, the evidence card and the
+   colour swell behind each page title. Loaded last so it settles the older
+   grain rules in motion.css. */
+.eq-site {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hero: the left half is the film through frosted glass, lightly tinted so the
+   footage gives the pane its colour. */
+.eq-site .club-film .film-glass {
+  background: linear-gradient(120deg, #06192b70, #06192b57);
+  -webkit-backdrop-filter: blur(40px) saturate(1.4);
+  backdrop-filter: blur(40px) saturate(1.4);
+}
+.eq-site .club-film .film-glass::before,
+.eq-site .club-end::after,
+.eq-site .scene-cover::after,
+.eq-site .speaker-window .window-color::before {
+  background-image: var(--grain);
+  background-size: 200px 200px;
+  opacity: .24;
+}
+.eq-site .club-end.is-photo::after,
+.eq-site .scene-program .scene-cover::after { opacity: .14; }
+@media (max-width: 767px) {
+  .eq-site .club-film .film-glass {
+    background: linear-gradient(#06192b4d, #06192b80 55%, #06192bb3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+  }
+}
+
+/* The same tooth on the other glass and navy panels. */
+.eq-site :is(.scene-panel, .window-profile, .guest-gallery)::before,
+.eq-site .club-evidence::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: inherit; background: var(--grain) 0 0 / 200px 200px; opacity: .2;
+}
+.eq-site .guest-gallery { position: relative; isolation: isolate; }
+
+/* Page titles: a soft swell of colour from the right, with the grain in it. */
+.eq-site :is(.edition-title, .journal, .membership, .club-talks) { position: relative; isolation: isolate; }
+.eq-site :is(.edition-title, .journal, .membership, .club-talks)::before,
+.eq-site :is(.edition-title, .journal, .membership, .club-talks)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 1; mix-blend-mode: normal;
+}
+.eq-site :is(.edition-title, .journal, .membership)::before {
+  background:
+    radial-gradient(34% 46% at 84% 24%, #f4d08ad9, #f4d08a00),
+    radial-gradient(46% 78% at 100% 56%, #2a76ad, #2a76ad00),
+    radial-gradient(54% 74% at 74% 66%, #7cc4c6d9, #7cc4c600);
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+.eq-site :is(.edition-title, .journal, .membership)::after {
+  background: var(--grain) 0 0 / 200px 200px; opacity: .85; mix-blend-mode: overlay;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  -webkit-mask-image: radial-gradient(64% 86% at 90% 44%, #000 20%, transparent), linear-gradient(#000 45%, transparent 96%);
+  mask-image: radial-gradient(64% 86% at 90% 44%, #000 20%, transparent), linear-gradient(#000 45%, transparent 96%);
+}
+.eq-site .edition-title { background: none; }
+.eq-site .journal { background: none; }
+.eq-site .journal::before, .eq-site .journal::after { bottom: auto; height: 660px; }
+.eq-site .journal .edition-title::before, .eq-site .journal .edition-title::after { content: none; }
+.eq-site .report { background: none; }
+.eq-site .report .edition-title { padding-bottom: 40px; }
+.eq-site .report-grid { padding-top: 88px; }
+.eq-site .membership { background: none; }
+.eq-site .membership::before, .eq-site .membership::after { bottom: auto; height: 820px; }
+.eq-site .resources .edition-title,
+.eq-site .opps .edition-title { margin-inline: calc(-1 * var(--edge, 24px)); padding-inline: var(--edge, 24px); }
+.eq-site .opps { padding-top: 0; }
+.eq-site .opps .edition-title { padding-top: clamp(190px, 27vh, 280px); padding-bottom: 48px; }
+.eq-site .opps .edition-title h1 { max-width: 20ch; }
+
+/* Behind the speaker deck, the swell is an oval, as on their testing page. */
+.eq-site .club-talks::before {
+  inset: 4% calc(-1 * var(--edge, 24px)) 0;
+  background:
+    radial-gradient(26% 30% at 60% 34%, #f4d08a99, #f4d08a00),
+    radial-gradient(34% 40% at 40% 50%, #5d9fc8b3, #5d9fc800),
+    radial-gradient(40% 44% at 58% 60%, #7cc4c6b3, #7cc4c600);
+}
+.eq-site .club-talks::after {
+  inset: 4% calc(-1 * var(--edge, 24px)) 0;
+  background: var(--grain) 0 0 / 200px 200px; opacity: .8; mix-blend-mode: overlay;
+  -webkit-mask-image: radial-gradient(46% 44% at 50% 48%, #000 20%, transparent);
+  mask-image: radial-gradient(46% 44% at 50% 48%, #000 20%, transparent);
+}
+@media (max-width: 767px) {
+  .eq-site :is(.edition-title, .journal, .membership)::before {
+    background:
+      radial-gradient(60% 34% at 78% 18%, #f4d08ad9, #f4d08a00),
+      radial-gradient(80% 50% at 108% 32%, #2a76add9, #2a76ad00),
+      radial-gradient(90% 50% at 60% 46%, #7cc4c6d9, #7cc4c600);
+  }
+  .eq-site :is(.edition-title, .journal, .membership)::after {
+    -webkit-mask-image: radial-gradient(110% 66% at 84% 34%, #000 20%, transparent), linear-gradient(#000 45%, transparent 96%);
+    mask-image: radial-gradient(110% 66% at 84% 34%, #000 20%, transparent), linear-gradient(#000 45%, transparent 96%);
+  }
+  .eq-site .journal::before, .eq-site .journal::after { height: 460px; }
+  .eq-site .membership::before, .eq-site .membership::after { height: 560px; }
+  .eq-site .opps .edition-title { padding-top: 190px; padding-bottom: 32px; }
+}
+
+/* Home: the headline and its evidence share one large grainy card, coloured
+   by a blurred frame of the opening footage. */
+.club-evidence {
+  position: relative; isolation: isolate; overflow: hidden; color: #fff;
+  margin: 0 calc(24px - var(--edge)); padding: clamp(40px, 4vw, 64px) clamp(24px, 3.4vw, 56px) clamp(36px, 3.4vw, 56px);
+  border-radius: 32px; min-height: min(760px, 86svh);
+  display: flex; flex-direction: column; justify-content: space-between; gap: clamp(72px, 12vh, 160px);
+  background: linear-gradient(#0a2a4470, #06192b99) , #0a3658 url("/film/wash.jpg") center / cover;
+}
+.eq-site .club-evidence::before { opacity: .26; }
+.eq-site .club-evidence h2 { margin: 0; max-width: 17em; font-size: 40px; line-height: 44px; letter-spacing: -.018em; }
+.club-evidence .club-proof { width: 100%; max-width: none; margin: 0; padding: 0; color: inherit; }
+.club-evidence .club-proof div { border-top-color: #ffffff59; }
+.club-evidence .club-proof small { opacity: .82; }
+@media (max-width: 767px) {
+  .club-evidence { margin: 0 -8px; border-radius: 25px; gap: 64px; min-height: 0; }
+  .eq-site .club-book .club-evidence h2 { margin: 0; font-size: 30px; line-height: 33px; }
+  .club-evidence .club-proof { gap: 36px; }
+}
+
+/* Photographs rest in black and white everywhere, and return to colour under
+   the pointer. Phones have no pointer, so they stay black and white. */
+.eq-site .club-team > img[src^="/guests/"],
+.eq-site .photo-grid button > img[src^="/guests/"],
+.eq-site .edition .guest-panel-photo[src^="/guests/"],
+.eq-site .edition .eq-feature > img[src^="/guests/"],
+.eq-site .window-profile img[src^="/guests/"],
+.eq-site .scene-about .scene-panel img[src^="/guests/"] {
+  filter: grayscale(1) contrast(1.06) brightness(1.02);
+  transition: filter .7s cubic-bezier(.4,0,.2,1), scale .7s;
+}
+@media (hover: hover) {
+  .eq-site .club-team > img[src^="/guests/"]:hover,
+  .eq-site .photo-grid button:is(:hover, :focus-visible) > img[src^="/guests/"],
+  .eq-site .edition .guest-panel-photo[src^="/guests/"]:hover,
+  .eq-site .edition .eq-feature > img[src^="/guests/"]:hover,
+  .eq-site .window-profile img[src^="/guests/"]:hover,
+  .eq-site .scene-about .scene-panel img[src^="/guests/"]:hover { filter: contrast(1.02) brightness(1.02); }
+}
+@media (hover: none) { .eq-site .guest-card .guest-photo img[src^="/guests/"] { filter: grayscale(1) contrast(1.04); } }
+@media (prefers-reduced-motion: reduce) {
+  .eq-site .club-team > img[src^="/guests/"], .eq-site .photo-grid button > img[src^="/guests/"] { transition: none; }
+}
+
+/* Smaller corrections. */
+.eq-site .club-team p a { border-bottom: 0; }
+.eq-site .club-end .end-legal { color: #ffffffd1; }
+.eq-site .edition .guest-card strong { font: 400 max(24px, 9.4cqw)/1.08 var(--serif); letter-spacing: -.02em; }
+.eq-site .eq-event-expand { width: 44px; height: 44px; border-radius: 50%; justify-self: end; }
+.eq-site .eq-event-expand svg { width: 20px; height: 20px; }
+.eq-site .opps .opps-more { display: inline-block; white-space: nowrap; width: max-content; }
+.eq-site .scene-about .scene-panel p { columns: auto; max-width: min(560px, 42vw); }
+@media (max-width: 767px) { .eq-site .scene-about .scene-panel p { max-width: none; } }
+.eq-site .club-evidence { margin-bottom: clamp(88px, 11vw, 168px); }
+/* The first about panel has a portrait; the second is denser so it doesn't show through. */
+.eq-site .scene-about.playing .scene-panel:nth-last-child(2) { background: #0b2f45eb; }
+.eq-site .eq-events-empty p { text-wrap: balance; }
+.eq-site .edition .resources .res-group h2, .eq-site .edition .res-group h2 { font-size: 28px; line-height: 1.1; }
+.eq-site .speaker-window .window-color { filter: grayscale(1) contrast(1.04) brightness(1.2); }
+@media (max-width: 767px) {
+  .eq-site .edition .res-group h2 { font-size: 24px; }
+  .eq-site .res-tools input { font-size: 20px; }
+  .eq-site .scene-about .scene-panel img { width: 72%; height: 36svh; margin-top: 40px; }
+}

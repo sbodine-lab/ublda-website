@@ -571,25 +571,24 @@ export function ClubHome() {
         </section>
       </div>
       <div className="club-book">
-        {FILM_READY ? (
-          <FilmReel onWatch={watchFilm} />
-        ) : (
-          <section className="club-reel is-text" aria-labelledby="reel-title">
-            <h2 id="reel-title">
+        {FILM_READY && <FilmReel onWatch={watchFilm} />}
+        <section className="club-evidence" aria-label="The evidence">
+          {!FILM_READY && (
+            <h2>
               The business case and
               <br />
               the moral case are the same case.
             </h2>
-          </section>
-        )}
-        <section className="club-proof" aria-label="The evidence">
-          {PROOF.map(([figure, claim, source]) => (
-            <div key={figure}>
-              <strong>{figure}</strong>
-              <p>{claim}</p>
-              <small>{source}</small>
-            </div>
-          ))}
+          )}
+          <div className="club-proof">
+            {PROOF.map(([figure, claim, source]) => (
+              <div key={figure}>
+                <strong>{figure}</strong>
+                <p>{claim}</p>
+                <small>{source}</small>
+              </div>
+            ))}
+          </div>
         </section>
         <Conversations />
         <section id="capabilities" className="club-year">
@@ -612,6 +611,7 @@ export function ClubHome() {
         </p>
         <div className="club-board">
           <AnimatedMark />
+          <span>The students who run UBLDA.</span>
           <Link to="/team">Meet the board</Link>
         </div>
       </section>
@@ -740,7 +740,7 @@ export function Footer() {
       <p className="end-legal">
         UBLDA (Undergraduate Business Leaders for Diverse Abilities) is a
         student organization at the University of Michigan. Speaker views are
-        their own. Opening footage: Pexels licence. Photos by UBLDA members unless credited.
+        their own. Opening footage: Pexels license. Photos by UBLDA members unless credited.
       </p>
     </footer>
   );

@@ -10,6 +10,7 @@ import {
   shortDate,
   type Opportunity,
 } from "./opportunityList";
+import { PageHeading } from "./Editions";
 import "./opportunities.css";
 
 // A front page of programs worth applying to. Every card opens our own short
@@ -108,7 +109,7 @@ export function Opportunities() {
 
   return (
     <div className="opps">
-      <h1 className="opps-title">Paid work, funding and networks.</h1>
+      <PageHeading>Paid work, funding and networks.</PageHeading>
       {browsing && (
         <Shelf title="Featured" big>
           {featuredIds.map((id, i) => {
