@@ -57,6 +57,7 @@ const STATIC_ROUTES = [
   'links',
   'contact',
   'accessibility',
+  'privacy',
   'community',
   'apply',
   'advisory',

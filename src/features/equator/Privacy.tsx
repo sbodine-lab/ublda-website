@@ -1,0 +1,93 @@
+import { Link } from "react-router-dom";
+import { REMOVAL_FORM_URL } from "../../lib/forms";
+import { PageHeading } from "./Editions";
+
+/* The privacy policy. It has to match what the site really does, so change it
+   in the same pull request as any form field, stored preference, outside
+   service or visitor count, and move the date. What it is based on:
+   docs/privacy.md. */
+export function Privacy() {
+  return (
+    <div className="report access">
+      <PageHeading>Privacy</PageHeading>
+      <div className="report-grid">
+        <h2>What you send us</h2>
+        <div>
+          <p>
+            UBLDA is a student organization at the University of Michigan. We
+            only learn who you are if you tell us through a form or an email.
+          </p>
+          <ul>
+            <li>Joining and consulting forms ask for your name, uniqname, year and school or major.</li>
+            <li>The email list asks for your uniqname.</li>
+            <li>Partner and contact forms ask for your name, email and message. Partners also give an organization.</li>
+            <li>Coffee chat requests ask for your name, uniqname and a time. You can add a topic.</li>
+            <li>Anonymous feedback saves your message and nothing about you.</li>
+          </ul>
+        </div>
+      </div>
+      <div className="report-grid">
+        <h2>How we use it</h2>
+        <div>
+          <p>
+            We use it to reply, run the club and send club emails. We never sell
+            it or use it for ads.
+          </p>
+          <p>
+            Entries go to a private Google Sheet run by the club president.
+            We share them only with club leaders who need to follow up. A coffee
+            chat request is also emailed to the member you choose.
+          </p>
+          <p>
+            If you tell us about a disability or an access need, we use it only
+            to arrange what you asked for.
+          </p>
+        </div>
+      </div>
+      <div className="report-grid">
+        <h2>When you visit</h2>
+        <div>
+          <p>
+            This site has no cookies, ads or outside trackers. Your browser
+            remembers choices such as paused animation and saved opportunities.
+            They stay on your device. So does anything you type in the resources
+            search.
+          </p>
+          <p>
+            GitHub hosts the site and Google runs our forms. Both receive your IP
+            address, as any website does. Their own policies cover what they
+            keep: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy</a> and{" "}
+            <a href="https://policies.google.com/privacy">Google privacy</a>.
+          </p>
+        </div>
+      </div>
+      <div className="report-grid">
+        <h2>Your choices</h2>
+        <div>
+          <p>
+            We keep form entries until they are no longer needed. You can ask to
+            see, correct or delete yours at any time. You can also ask us to take
+            down a photo of you.
+          </p>
+          <p>
+            <Link className="club-btn" to="/contact?topic=privacy#write">Ask us</Link>
+          </p>
+          <p>
+            Or email <a href="mailto:snaber@umich.edu">snaber@umich.edu</a>. To
+            stop club emails, <a href={REMOVAL_FORM_URL}>unsubscribe</a>.
+            We keep unsubscribe requests so you aren’t added again.
+          </p>
+        </div>
+      </div>
+      <div className="report-grid">
+        <h2>Changes</h2>
+        <div>
+          <p>
+            In effect since <time dateTime="2026-12-22">December 22, 2026</time>.
+            If this policy changes, we will update this page and the date.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
