@@ -188,11 +188,9 @@ export function Roster({ program = false }: { program?: boolean }) {
         <div>
           <h2>Consulting</h2>
           <p>Fall 2026</p>
-          <Link to="/consulting/work">Our Arc Thrift project</Link>
         </div>
         <div>
           <TeamGrid people={program ? [...LEADERS, ...CONSULTANTS] : CONSULTANTS} />
-          <Link to="/consulting/apply">Winter 2027 recruitment</Link>
         </div>
       </section>
     </div>
