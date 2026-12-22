@@ -42,6 +42,8 @@ Labels and hints can change freely. If you add or rename a field:
 3. Choose Deploy, then Manage deployments, edit the current one and pick New version. This keeps the same address.
 4. Add the new column heading to the Sheet tab in the same position. The script writes in the order of its list.
 
+Update the lists in `src/features/equator/Privacy.tsx` too. The privacy policy names what each form asks for.
+
 ## Checking that it works
 
 Submit a form with the name TEST, confirm the row appears and then delete the row. If a form shows "That didn't save", open Apps Script and look at Executions.

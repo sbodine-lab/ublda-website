@@ -1,5 +1,6 @@
 import { About } from "./About";
 import { Accessibility } from "./Accessibility";
+import { Privacy } from "./Privacy";
 import {
   Contact,
   Membership,
@@ -171,6 +172,7 @@ export default function EquatorSite() {
       "/partnerships": "Partner with us | UBLDA",
       "/contact": "Contact UBLDA",
       "/accessibility": "Accessibility | UBLDA",
+      "/privacy": "Privacy | UBLDA",
       "/roadmap": "Our roadmap | UBLDA",
       "/community": "Community and clubs | UBLDA",
       "/resources": "Disability resources at U-M | UBLDA",
@@ -249,6 +251,7 @@ export default function EquatorSite() {
   else if (pathname === "/join") content = <JoinPage />;
   else if (pathname === "/contact") content = <Contact />;
   else if (pathname === "/accessibility") content = <Accessibility />;
+  else if (pathname === "/privacy") content = <Privacy />;
   else if (pathname === "/roadmap") content = <Roadmap />;
   else if (pathname === "/community") content = <Community />;
   else if (pathname === "/resources") content = <Resources />;
