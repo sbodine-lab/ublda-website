@@ -10,13 +10,6 @@ import "./resources.css";
 
 // One search box over our own guides and the U-M directory. Nothing here is
 // generated: every answer is a guide or an office written in the data files.
-const EXAMPLES = [
-  "I broke my arm and have a midterm Friday",
-  "My professor won’t follow my accommodation",
-  "How do I get evaluated for ADHD?",
-  "I need captions or an interpreter for class",
-];
-
 // What someone types can say a lot about their health, so it stays out of the
 // address bar, the browser's history list and every request. It lives in the
 // history entry's own state, which is enough for back, forward and reload.
@@ -176,15 +169,6 @@ export function Resources() {
           </div>
           <p role="status" className="sr-only">{status}</p>
         </form>
-        {!searching && !open && (
-          <ul className="res-examples" aria-label="Example searches">
-            {EXAMPLES.map((t) => (
-              <li key={t}>
-                <button type="button" onClick={() => { search(t); showAnswer(); }}>{t}</button>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
 
       {open ? (
