@@ -24,3 +24,10 @@ export const recruitingSteps: [step: string, when: string, note?: string][] = [
   ['Rush ends', 'Late January'],
   ['Consulting project starts', 'Around early February'],
 ]
+
+/** Consulting has a rush. Membership is open all year. */
+export const RUSH = {
+  starts: 'January\u00a019',
+  ends: 'late January',
+  over: Date.parse('2027-02-01T00:00:00-05:00'),
+}

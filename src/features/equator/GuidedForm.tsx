@@ -12,7 +12,7 @@ import "./guidedForm.css";
 /** Asks a question or two at a time while a card fills in beside it. Options
     are buttons, so choosing one can move on without surprising anyone who
     explores a radio group with the arrow keys. */
-export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "consulting"; start?: Values; onChange?: (values: Values) => void }) {
+export function GuidedForm({ id, title, start = {}, onChange }: { id: "membership" | "consulting"; title?: string; start?: Values; onChange?: (values: Values) => void }) {
   const spec = siteForms[id];
   const steps = spec.steps!;
   const uid = useId();
@@ -123,6 +123,7 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
               </button>
             )}
             <p>
+              {title && <strong>{title}</strong>}
               Step {at + 1} of {steps.length}
             </p>
             <span className="guided-bar" aria-hidden="true">

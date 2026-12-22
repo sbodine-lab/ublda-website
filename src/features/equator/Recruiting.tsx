@@ -11,11 +11,7 @@ export function MeetTheClubs() {
   if (now >= MEET_THE_CLUBS.over) return null;
   return (
     <aside className="mtc" aria-label={MEET_THE_CLUBS.name}>
-      <p className="mtc-date">
-        <span>January</span>
-        <b aria-hidden="true">19–20</b>
-        <span className="sr-only">19 to 20</span>
-      </p>
+      <p className="mtc-date">{MEET_THE_CLUBS.dates}</p>
       <p className="mtc-words">
         <strong>Meet us there at Meet the Clubs</strong>
         Ross BBA winter club fair. {MEET_THE_CLUBS.ourDay}.
