@@ -119,15 +119,14 @@ export function scrollScenes(root: HTMLElement) {
       // Fall back to flowing panels for zoomed text or a short viewport.
       if (panels.some((panel) => panel.scrollHeight > innerHeight - 40)) return;
       scene.classList.add("playing");
-      const program = scene.classList.contains("scene-program");
       const panelsIn = panels.map((panel) =>
         gsap.fromTo(
           panel,
-          program
-            ? { y: 64, scale: 0.94, opacity: 0, filter: "blur(14px)" }
-            : { yPercent: 110, opacity: 0 },
+          { y: 64, scale: 0.94, opacity: 0, filter: "blur(14px)" },
           {
-            ...(program ? { y: 0, scale: 1, filter: "blur(0px)" } : { yPercent: 0 }),
+            y: 0,
+            scale: 1,
+            filter: "blur(0px)",
             opacity: 1,
             ease: "power2.out",
             duration: 1.1,
@@ -144,32 +143,21 @@ export function scrollScenes(root: HTMLElement) {
           invalidateOnRefresh: true,
           onUpdate: ({ progress }) => {
             panelsIn.forEach((animation, i) => {
-              if (progress * panels.length >= i + (program ? 0.52 : 0.4))
+              if (progress * panels.length >= i + 0.52)
                 animation.timeScale(1).play();
               else animation.timeScale(2.4).reverse();
             });
           },
         },
       });
-      if (program) {
-        // The camera climbs: the building drops away in front, the sky opens
-        // behind it and brightens into the page below.
-        timeline
-          .to(".ross-building img", { y: () => innerHeight * 1.25, scale: 1.3, transformOrigin: "50% 0%", ease: "power1.in", duration: 0.62 }, 0)
-          .to(".ross-sky img", { scale: 2.1, transformOrigin: "46% 22%", ease: "sine.inOut", duration: 1 }, 0)
-          .to(".scene-opening", { opacity: 0, y: 90, filter: "blur(16px)", ease: "none", duration: 0.26 }, 0.04)
-          .to(".ross-calm", { opacity: 0, ease: "none", duration: 0.26 }, 0.04)
-          .to(".ross-haze", { opacity: 1, ease: "sine.inOut", duration: 0.36 }, 0.36);
-      } else {
-        timeline
-          .to(".scene-opening", {
-            opacity: 0,
-            filter: "blur(16px)",
-            duration: 1,
-            ease: "none",
-          })
-          .to({}, { duration: panels.length - 1 });
-      }
+      // The camera climbs: the building drops away in front, the sky opens
+      // behind it and brightens into the page below.
+      timeline
+        .to(".ross-building img", { y: () => innerHeight * 1.25, scale: 1.3, transformOrigin: "50% 0%", ease: "power1.in", duration: 0.62 }, 0)
+        .to(".ross-sky img", { scale: 2.1, transformOrigin: "46% 22%", ease: "sine.inOut", duration: 1 }, 0)
+        .to(".scene-opening", { opacity: 0, y: 90, filter: "blur(16px)", ease: "none", duration: 0.26 }, 0.04)
+        .to(".ross-calm", { opacity: 0, ease: "none", duration: 0.26 }, 0.04)
+        .to(".ross-haze", { opacity: 1, ease: "sine.inOut", duration: 0.36 }, 0.36);
       return () => scene.classList.remove("playing");
     });
   // The board's photos slide out from behind the title and settle around it.
@@ -214,6 +202,54 @@ export function scrollScenes(root: HTMLElement) {
         people.removeEventListener("focusin", settle);
         people.classList.remove("playing");
       };
+    });
+  // About: the photo in the arch opens out to fill the screen.
+  const arch = root.querySelector<HTMLElement>(".ab-open");
+  if (arch)
+    scenes.add("(min-width:900px) and (min-height:600px) and (min-aspect-ratio:6/5) and (prefers-reduced-motion:no-preference)", () => {
+      arch.classList.add("playing");
+      const title = arch.querySelector<HTMLElement>(".ab-title")!;
+      const top = () => title.offsetHeight + innerHeight * 0.05;
+      gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: arch, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true },
+        })
+        .fromTo(
+          ".ab-arch",
+          { clipPath: () => `inset(${top()}px 27vw 0px 27vw round 23vw 23vw 0vw 0vw)` },
+          { clipPath: "inset(0px 0vw 0px 0vw round 0vw 0vw 0vw 0vw)", duration: 0.8, ease: "power1.inOut" },
+          0,
+        )
+        .fromTo(".ab-arch img", { y: () => top() * 0.86 }, { y: 0, duration: 0.8, ease: "power1.inOut" }, 0)
+        .to(title, { opacity: 0, y: -60, duration: 0.3 }, 0.08)
+        .to({}, { duration: 0.2 });
+      return () => arch.classList.remove("playing");
+    });
+  if (root.querySelector(".ab"))
+    scenes.add("(prefers-reduced-motion:no-preference)", () => {
+      gsap.utils.toArray<HTMLElement>(".ab-pill", root).forEach((pill) =>
+        gsap.from(pill, {
+          width: "0.84em",
+          ease: "power2.out",
+          scrollTrigger: { trigger: ".ab-say", start: "top 80%", end: "top 30%", scrub: 0.8 },
+        }),
+      );
+      const team = root.querySelector<HTMLElement>(".ab-team")!;
+      team.classList.add("playing");
+      gsap.utils.toArray<HTMLElement>(".ab-row", team).forEach((row, i) => {
+        const far = () => Math.min(0, team.offsetWidth - row.offsetWidth);
+        gsap.fromTo(
+          row,
+          { x: () => (i ? far() : 0) },
+          {
+            x: () => (i ? 0 : far()),
+            ease: "none",
+            scrollTrigger: { trigger: team, start: "top bottom", end: "bottom top", scrub: 0.6, invalidateOnRefresh: true },
+          },
+        );
+      });
+      return () => team.classList.remove("playing");
     });
   // The speakers collage: its columns settle at slightly different speeds.
   if (root.querySelector(".collage"))
