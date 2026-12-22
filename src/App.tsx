@@ -1,22 +1,13 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { lazy, Suspense, useEffect } from 'react'
-import Nav from './components/Nav'
-import AnnouncementBanner from './components/AnnouncementBanner'
 import { REMOVAL_FORM_URL } from './lib/forms'
 import { canonicalPublicPath, isClubPath } from './lib/publicRoutes'
 import { countPage, VISITORS_URL } from './lib/visitCounts'
-import Footer from './components/Footer'
-const Home = lazy(() => import('./pages/Home'))
 const EquatorSite = lazy(() => import('./features/equator/EquatorSite'))
 const Table = lazy(() => import('./pages/Table'))
 import { useTabEasterEgg } from './hooks/useTabEasterEgg'
 
-const About = lazy(() => import('./pages/About'))
-const Events = lazy(() => import('./pages/Events'))
-const Team = lazy(() => import('./pages/Team'))
 const ShaderStudy = import.meta.env.DEV ? lazy(() => import('./pages/consulting/ShaderStudy')) : null
-
-const Join = lazy(() => import('./pages/Join'))
 
 /** Pages that own their full-bleed chrome and skip the marketing nav and footer. */
 const STANDALONE_PREFIXES = ['/apply', '/table', '/table.html', '/consulting', '/advisory']
@@ -74,9 +65,9 @@ export default function App() {
   if (pathname !== location.pathname) {
     return <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />
   }
-  // Consulting shares the public site shell and motion preferences.
   if (pathname === '/admin' || pathname === '/admin/') return <ExternalRedirect to={VISITORS_URL} />
   if (pathname === '/unsubscribe') return <ExternalRedirect to={REMOVAL_FORM_URL} />
+  // Consulting shares the public site shell and motion preferences.
   if (publicPage || (consultingPage && !matchesPrefix(pathname, ["/advisory"]) && !(ShaderStudy && pathname === "/consulting/shader-study"))) {
     return <Suspense fallback={<PageFallback />}><EquatorSite /></Suspense>
   }
@@ -85,20 +76,13 @@ export default function App() {
       <a href="#main-content" className="skip-nav">
         Skip to main content
       </a>
-      {!inStandalone && <AnnouncementBanner />}
-      {!inStandalone && <Nav />}
       <ScrollToTop enabled={!inStandalone} />
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/events" element={<Events />} />
-          <Route path="/team" element={<Team />} />
           {ShaderStudy && <Route path="/consulting/shader-study" element={<ShaderStudy />} />}
 
           {/* The consulting arm used to live at /advisory; keep old links working. */}
           <Route path="/advisory/*" element={<Navigate to="/consulting" replace />} />
-          <Route path="/join" element={<Join />} />
           <Route path="/apply" element={<Navigate to="/consulting/apply" replace />} />
           {/* The Instagram bio and older table signs still point here. */}
           <Route path="/links" element={<Navigate to="/" replace />} />
@@ -109,7 +93,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-      {!inStandalone && <Footer />}
     </>
   )
 }
