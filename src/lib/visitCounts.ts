@@ -4,9 +4,9 @@
 
 import { isClubPath } from './publicRoutes.ts'
 
-const COUNT_ENDPOINT = ''
+const COUNT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbznJR3q1Zwk4VGDi8iKd29AuTkESnXiivM8SVyKqhYgE2clCyuHVV1zv6GgtcRogOw/exec'
 /** Opens only for people who sign in with a U-M account and have access. */
-export const VISITORS_URL = ''
+export const VISITORS_URL = 'https://script.google.com/a/macros/umich.edu/s/AKfycbwNmMLw58DAq0XjOQ8b5kGQXnjxEhbOH3EClesu833MuBj8mhaTWNu03RN0uxfVGoT3/exec'
 
 export type Count = { page: string; source?: string; device?: string } | { form: string }
 
