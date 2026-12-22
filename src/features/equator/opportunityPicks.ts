@@ -1,5 +1,5 @@
 import data from "./opportunityPicks.json" with { type: "json" };
-import { byDate, forDisabled, forEveryone, notOpen, opportunities, passed, type Opportunity } from "./opportunityList.ts";
+import { byDate, eventDates, forDisabled, forEveryone, notOpen, opportunities, passed, type Opportunity } from "./opportunityList.ts";
 
 // Hand-picked lists for the opening view of /opportunities, kept as ids in
 // opportunityPicks.json. Anything past its date drops out by itself and each
@@ -22,6 +22,13 @@ export const pick = (ids: string[], now = new Date()) =>
 /** Whole weeks since a Monday, so everyone sees the same tiles until the next one. */
 export const week = (now = new Date()) =>
   Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(2026, 11, 21)) / 604_800_000);
+
+/** The Monday to Sunday these picks are up for: "Dec 21 to 27" or "Dec 28 to Jan 3". */
+export function weekDates(now = new Date()) {
+  const monday = Date.UTC(2026, 11, 21) + week(now) * 604_800_000;
+  const iso = (days: number) => new Date(monday + days * 86_400_000).toISOString().slice(0, 10);
+  return eventDates({ starts: iso(0), ends: iso(6) });
+}
 
 type Rule = (o: Opportunity) => boolean;
 

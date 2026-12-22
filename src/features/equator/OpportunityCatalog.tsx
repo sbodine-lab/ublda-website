@@ -15,7 +15,7 @@ import {
   type Opportunity,
 } from "./opportunityList";
 import { Logo } from "./OpportunityLogo";
-import { atMichigan, mosaic, programs, sums } from "./opportunityPicks";
+import { atMichigan, mosaic, programs, sums, weekDates } from "./opportunityPicks";
 import { useCatalogMotion } from "./catalogMotion";
 
 // The opening view of /opportunities. Each section is laid out for what it
@@ -44,7 +44,7 @@ function due(o: Opportunity) {
 export function Mosaic({ show }: { show: Show }) {
   return (
     <section className="cat-mosaic" aria-labelledby="cat-mosaic-h">
-      <h2 id="cat-mosaic-h">Featured this week</h2>
+      <h2 id="cat-mosaic-h">Featured this week <span>{weekDates()}</span></h2>
       <ul>
         {mosaic().map(({ look, o, big }) => (
             <li key={look} className={`is-${look}`}>
