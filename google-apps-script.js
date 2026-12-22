@@ -6,12 +6,11 @@
  * partner, contact and consulting entries. Membership sign-ups go to the Sheet
  * without an email. Setup and maintenance: docs/forms.md.
  *
- * Coffee chats also read the "Coffee chat times" tab, where each row is one
- * member's free window. The site shows the open times, and a request emails
- * that member and the student.
+ * A coffee chat request also emails the member it is for. Their addresses are
+ * in the "Coffee chat members" tab.
  *
  * Nothing in this file is secret. The web app adds rows and returns one thing,
- * the open coffee chat times: a member's name, the time and the place.
+ * the names of the members taking coffee chats.
  *
  * @OnlyCurrentDoc
  */
@@ -42,35 +41,29 @@ var FORMS = {
   },
   coffee: {
     tab: "Coffee chats",
-    fields: ["member", "slot", "place", "name", "uniqname", "topic"],
+    fields: ["member", "slot", "name", "uniqname", "topic"],
     required: ["member", "slot", "name", "uniqname"],
     notify: false
   }
 };
-var TIMES_TAB = "Coffee chat times";
-var TIMES_HEADERS = ["Member", "Email", "Date", "From", "To", "Place"];
-var CHAT_MINUTES = 20;
-/** A member gets at least this much warning. */
-var NOTICE_HOURS = 12;
-/** Upcoming chats one student can hold. */
-var CHATS_EACH = 2;
+var MEMBERS_TAB = "Coffee chat members";
+var MEMBERS_HEADERS = ["Member", "Email"];
+/** Requests one student can send, and one member can get, in 24 hours. */
+var ASKS_A_DAY = 3;
+var ASKED_A_DAY = 8;
 var LIMITS = { topic: 300, message: 4000, interest: 2000, problem: 2000, accommodations: 1500, resume: 400 };
 var MAX_PER_TEN_MINUTES = 150;
 
 /** Run once from the editor. Makes the tabs and asks for permission. */
 function setup() {
   Object.keys(FORMS).forEach(function (id) { tab_(FORMS[id]); });
-  timesTab_();
+  membersTab_();
   Logger.log("Ready. Notifications go to " + Session.getEffectiveUser().getEmail());
 }
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.coffee) {
-    return reply_({
-      ok: true,
-      minutes: CHAT_MINUTES,
-      times: openTimes_().map(function (t) { return { member: t.member, slot: t.slot, place: t.place }; })
-    });
+    return reply_({ ok: true, members: members_().map(function (m) { return m.name; }) });
   }
   return reply_({ ok: true, service: "UBLDA forms" });
 }
@@ -100,7 +93,7 @@ function doPost(e) {
     lock.waitLock(15000);
     try {
       if (tooMany_()) return reply_({ ok: false, error: "The form is busy. Please try again in a few minutes." });
-      if (data.form === "coffee") return reply_(book_(form, entry));
+      if (data.form === "coffee") return reply_(ask_(form, entry));
       save_(form, entry);
     } finally {
       lock.releaseLock();
@@ -121,115 +114,55 @@ function save_(form, entry) {
   SpreadsheetApp.flush();
 }
 
-/** Every open start time: the free windows, less what is booked or too soon.
-    Slots are Ann Arbor time, written like 2027-01-25T14:00. */
-function openTimes_() {
-  var zone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
-  var soonest = Date.now() + NOTICE_HOURS * 3600000;
-  var taken = {};
-  chats_(zone).forEach(function (chat) { taken[chat.member + "|" + chat.slot] = true; });
-  var open = [];
-  rows_(timesTab_(), TIMES_HEADERS.length).forEach(function (row) {
-    var member = clean_(row[0], 80), email = clean_(row[1], 120), day = day_(row[2], zone);
-    var from = minutes_(row[3], zone), to = minutes_(row[4], zone);
-    if (!member || !/^[^\s@,;]+@[^\s@,;]+$/.test(email) || !day || from === null || to === null) return;
-    for (var at = from; at + CHAT_MINUTES <= to; at += CHAT_MINUTES) {
-      var slot = day + "T" + two_(Math.floor(at / 60)) + ":" + two_(at % 60);
-      var key = member + "|" + slot;
-      if (taken[key] || date_(slot, zone).getTime() < soonest) continue;
-      taken[key] = true;
-      open.push({ member: member, email: email, slot: slot, place: clean_(row[5], 120) });
-    }
-  });
-  return open.sort(function (a, b) { return a.slot < b.slot ? -1 : a.slot > b.slot ? 1 : 0; });
+/** Everyone with a usable address. Clear an address to take someone off. */
+function members_() {
+  return rows_(membersTab_(), 2).map(function (row) {
+    return { name: clean_(row[0], 80), email: clean_(row[1], 120) };
+  }).filter(function (m) { return m.name && /^[^\s@,;]+@[^\s@,;]+$/.test(m.email); });
 }
 
-/** Runs inside the lock, so two students cannot take the same time. */
-function book_(form, entry) {
+/** Emails one member a request for a day and time, then saves it. */
+function ask_(form, entry) {
+  var member = members_().filter(function (m) { return m.name === entry.member; })[0];
+  if (!member) return { ok: false, error: "That member isn't taking coffee chats right now." };
+  // The day and time are Ann Arbor time, written like 2027-01-25T14:00.
   var zone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
-  var time = openTimes_().filter(function (t) { return t.member === entry.member && t.slot === entry.slot; })[0];
-  if (!time) return { ok: false, error: "That time was just taken. Please pick another.", fields: ["slot"] };
-  var upcoming = chats_(zone).filter(function (chat) {
-    return chat.uniqname === entry.uniqname && date_(chat.slot, zone).getTime() > Date.now();
-  });
-  if (upcoming.length >= CHATS_EACH)
-    return { ok: false, error: "You already have " + CHATS_EACH + " coffee chats coming up." };
-  entry.place = time.place;
-  // The request is the point, so nothing is booked unless it goes out.
+  var start = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(entry.slot) ? Utilities.parseDate(entry.slot, zone, "yyyy-MM-dd'T'HH:mm") : null;
+  if (!start || start.getTime() < Date.now() || start.getTime() > Date.now() + 100 * 86400000)
+    return { ok: false, error: "Pick another day.", fields: ["slot"] };
+
+  var today = rows_(tab_(form), 5).filter(function (row) { return row[0] instanceof Date && Date.now() - row[0].getTime() < 86400000; });
+  if (today.filter(function (row) { return row[4] === entry.uniqname; }).length >= ASKS_A_DAY)
+    return { ok: false, error: "You can send " + ASKS_A_DAY + " requests a day." };
+  if (today.filter(function (row) { return row[1] === entry.member; }).length >= ASKED_A_DAY)
+    return { ok: false, error: first_(entry.member) + " has a lot of requests today." };
+
+  var student = entry.uniqname + "@umich.edu";
+  var when = Utilities.formatDate(start, zone, "EEEE, MMMM d 'at' h:mm a");
+  var stamp = function (ms) { return Utilities.formatDate(new Date(ms), "UTC", "yyyyMMdd'T'HHmmss'Z'"); };
+  // The request is the point, so nothing is saved unless it goes out.
   try {
-    ask_(entry, time, zone);
+    MailApp.sendEmail({
+      to: member.email,
+      replyTo: student,
+      name: "UBLDA",
+      subject: ("Coffee chat request from " + entry.name + " for " + when).replace(/[\r\n]+/g, " "),
+      body: [
+        "Hi " + first_(member.name) + ",",
+        entry.name + " would like to get coffee with you and suggested " + when + ".",
+        entry.topic ? "What they'd like to talk about: " + entry.topic : "",
+        "Reply to this email to say yes or suggest another time. Your reply goes to " + first_(entry.name) + " at " + student + ".",
+        "If the time works, this link adds it to your calendar and invites " + first_(entry.name) + ":\nhttps://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
+          encodeURIComponent("Coffee chat: " + first_(member.name) + " and " + first_(entry.name)) +
+          "&dates=" + stamp(start.getTime()) + "/" + stamp(start.getTime() + 30 * 60000) + "&add=" + encodeURIComponent(student)
+      ].filter(String).join("\n\n")
+    });
   } catch (error) {
     console.error("Coffee chat request failed: " + error);
     return { ok: false, error: "That request didn't send." };
   }
   save_(form, entry);
-  // The chat is already booked if this one fails.
-  try {
-    confirm_(entry, time, zone);
-  } catch (error) {
-    console.error("Booked, but the student's copy failed: " + error);
-  }
   return { ok: true };
-}
-
-function ask_(entry, time, zone) {
-  var student = entry.uniqname + "@umich.edu";
-  MailApp.sendEmail({
-    to: time.email,
-    replyTo: student,
-    name: "UBLDA",
-    subject: line_("Coffee chat request: " + entry.name + ", " + when_(time.slot, zone)),
-    body: [
-      "Hi " + first_(time.member) + ",",
-      entry.name + " would like a coffee chat with you.",
-      details_(time, zone),
-      entry.topic ? "They'd like to talk about: " + entry.topic : "",
-      "Add it to your calendar and invite " + first_(entry.name) + ":\n" + calendar_("Coffee chat with " + entry.name, time, student, zone),
-      "If the time no longer works, reply to this email to reach " + first_(entry.name) + " at " + student + "."
-    ].filter(String).join("\n\n")
-  });
-}
-
-function confirm_(entry, time, zone) {
-  MailApp.sendEmail({
-    to: entry.uniqname + "@umich.edu",
-    replyTo: time.email,
-    name: "UBLDA",
-    subject: line_("Your coffee chat with " + time.member + ", " + when_(time.slot, zone)),
-    body: [
-      "Hi " + first_(entry.name) + ",",
-      "We sent " + time.member + " your coffee chat request.",
-      details_(time, zone),
-      "Add it to your calendar:\n" + calendar_("Coffee chat with " + time.member, time, "", zone),
-      "If you need to change it, reply to this email to reach " + first_(time.member) + "."
-    ].join("\n\n")
-  });
-}
-
-function details_(time, zone) {
-  return when_(time.slot, zone) + " (" + CHAT_MINUTES + " minutes)" + (time.place ? "\n" + time.place : "");
-}
-
-function when_(slot, zone) {
-  return Utilities.formatDate(date_(slot, zone), zone, "EEEE, MMMM d 'at' h:mm a");
-}
-
-function calendar_(title, time, guest, zone) {
-  var start = date_(time.slot, zone);
-  var stamp = function (date) { return Utilities.formatDate(date, "UTC", "yyyyMMdd'T'HHmmss'Z'"); };
-  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) +
-    "&dates=" + stamp(start) + "/" + stamp(new Date(start.getTime() + CHAT_MINUTES * 60000)) +
-    (time.place ? "&location=" + encodeURIComponent(time.place) : "") +
-    (guest ? "&add=" + encodeURIComponent(guest) : "");
-}
-
-/** Booked chats. Deleting a row from the tab opens its time again. */
-function chats_(zone) {
-  return rows_(tab_(FORMS.coffee), 7).map(function (row) {
-    // Sheets may have turned the stored text into a date.
-    var slot = row[2] instanceof Date ? Utilities.formatDate(row[2], zone, "yyyy-MM-dd'T'HH:mm") : String(row[2]).slice(0, 16);
-    return { member: String(row[1]), slot: slot, uniqname: String(row[5]) };
-  }).filter(function (chat) { return /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(chat.slot); });
 }
 
 function rows_(sheet, columns) {
@@ -237,32 +170,11 @@ function rows_(sheet, columns) {
   return count > 0 ? sheet.getRange(2, 1, count, columns).getValues() : [];
 }
 
-function timesTab_() {
-  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TIMES_TAB) || newTab_(TIMES_TAB, TIMES_HEADERS);
+function membersTab_() {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(MEMBERS_TAB) || newTab_(MEMBERS_TAB, MEMBERS_HEADERS);
 }
 
-function date_(slot, zone) {
-  return Utilities.parseDate(slot, zone, "yyyy-MM-dd'T'HH:mm");
-}
-
-/** Reads a date cell. Text that is not a date is skipped. */
-function day_(value, zone) {
-  return value instanceof Date && !isNaN(value) ? Utilities.formatDate(value, zone, "yyyy-MM-dd") : "";
-}
-
-/** Reads a time cell, or typed text such as 2pm, as minutes after midnight. */
-function minutes_(value, zone) {
-  var text = value instanceof Date ? Utilities.formatDate(value, zone, "H:mm") : String(value).trim().toLowerCase();
-  var m = /^(\d{1,2})(?::(\d\d))?\s*([ap])?\.?(?:m\.?)?$/.exec(text);
-  if (!m || (!m[2] && !m[3])) return null;
-  var hour = Number(m[1]);
-  if (m[3]) hour = (hour % 12) + (m[3] === "p" ? 12 : 0);
-  return hour < 24 ? hour * 60 + Number(m[2] || 0) : null;
-}
-
-function two_(n) { return (n < 10 ? "0" : "") + n; }
 function first_(name) { return name.split(/\s+/)[0]; }
-function line_(text) { return text.replace(/[\r\n]+/g, " "); }
 
 /** An email failure never loses an entry: the row is already saved. */
 function notify_(form, entry) {
@@ -317,7 +229,7 @@ function clean_(value, max) {
 }
 
 function label_(key) {
-  return { way: "Interested in", interest: "Why UBLDA", problem: "Problem to solve", school: "School or college", slot: "Time" }[key] ||
+  return { way: "Interested in", interest: "Why UBLDA", problem: "Problem to solve", school: "School or college", slot: "Suggested time" }[key] ||
     key.charAt(0).toUpperCase() + key.slice(1);
 }
 

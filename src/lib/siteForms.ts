@@ -1,8 +1,8 @@
 /** The site's own forms. Entries go to a private Google Sheet through the
     Apps Script in google-apps-script.js. Setup: docs/forms.md. */
 
-/** The deployed web app address (ends in /exec). It adds rows and lists open
-    coffee chat times. */
+/** The deployed web app address (ends in /exec). It adds rows and names the
+    members taking coffee chats. */
 export const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXo2DmEvW3u2ahKebIVag3JnDL3y1T0ga2KPR0E4oLYkwk-FbRi0h9ReTekN9oPrlHOg/exec'
 
 export type FieldKind = 'text' | 'email' | 'url' | 'select' | 'choice' | 'textarea'
