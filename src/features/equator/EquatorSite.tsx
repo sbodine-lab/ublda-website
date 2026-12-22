@@ -164,7 +164,7 @@ export default function EquatorSite() {
       "/speakers": "Guest speakers | UBLDA",
       "/team": "Our team | UBLDA",
       "/join": "Join UBLDA",
-      "/partnerships": "Partner with us | UBLDA",
+      "/partnerships": "Corporate relations | UBLDA",
       "/contact": "Contact UBLDA",
       "/accessibility": "Accessibility | UBLDA",
       "/privacy": "Privacy | UBLDA",
