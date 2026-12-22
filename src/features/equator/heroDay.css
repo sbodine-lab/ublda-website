@@ -1,0 +1,32 @@
+/* The home page opening by day: the same scene in sunlight, behind light glass
+   with navy words. */
+.eq-site .club-opening.is-day { color: var(--navy); background: #dce8f1; }
+.eq-site .is-day .club-film { background: #cfe0ee; }
+.eq-site .is-day .club-film .film-glass {
+  background: linear-gradient(120deg, #f7fafcd9, #f0f6fac7);
+  -webkit-backdrop-filter: blur(40px) saturate(1.5) brightness(1.1);
+  backdrop-filter: blur(40px) saturate(1.5) brightness(1.1);
+}
+.eq-site .is-day .club-film .film-glass::before { opacity: .14; }
+.eq-site .is-day .club-film::after { opacity: .1; }
+.eq-site .is-day .club-film .film-color { background: #f3f7fa66; }
+.eq-site .is-day :is(h1, .club-story-copy) { text-shadow: none; }
+.eq-site .is-day .club-hero :is(.hero-what, .film-actions a.hero-second) { color: var(--navy); }
+.eq-site .is-day a.club-btn { background: var(--navy); color: #fff; }
+.eq-site .is-day a.club-btn:hover { background: #1a5651; }
+.eq-site .is-day .club-story-copy::before { background: linear-gradient(currentColor var(--read, 0%), #0a365833 0); }
+@media (max-width: 767px), (max-aspect-ratio: 11/10) {
+  .eq-site .is-day .club-film .film-glass {
+    background: #f3f7fadb;
+    -webkit-backdrop-filter: blur(22px) saturate(1.5) brightness(1.1);
+    backdrop-filter: blur(22px) saturate(1.5) brightness(1.1);
+  }
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .eq-site .is-day .club-film .film-glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* The story behind the opening keeps the light colours when it stands on its own. */
+.eq-site .is-day .club-why > div::before { background: linear-gradient(#0000, #f3f7fa8c 25% 80%, #0000); }
+.eq-site[data-motion-paused="true"] .is-day .club-why,
+.eq-site .club-opening.is-day:has(.club-btn:focus-visible) .club-why { background: #e6eff6; }
+@media (max-height: 599px) { .eq-site .is-day .club-why { background: #e6eff6; } }
