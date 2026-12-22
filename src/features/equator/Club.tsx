@@ -355,7 +355,7 @@ const year: [string, string, string, string?, string?, string?][] = [
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
   ["Jan 13", "Find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
-/* The hero plays a short silent film made in Blender (public/film/hero*). This
+/* The hero plays a short silent film made in Blender (public/film/logo*). This
    switch is for a separate film with sound. To show its card and player, add
    trailer.mp4, trailer-clean.mp4 and their posters, then set it to true. */
 const FILM_READY = false;
@@ -364,11 +364,15 @@ const FILM_READY = false;
 const UPRIGHT = "(max-width:767px), (max-aspect-ratio:11/10)";
 // Browsers that can play AV1 get the smaller file. The rest get H.264.
 const AV1 = 'video/mp4; codecs="av01.0.08M.10"';
+// By this second the logo has come together. The film then repeats from here,
+// so the logo stays whole and keeps moving a little.
+const LOGO_WHOLE = 9.5;
 
 function HeroFilm() {
   const paused = useMotionPaused();
   // Pausing holds the film on its current frame. If motion was already off
-  // when the page opened, the film is never loaded and the poster stays.
+  // when the page opened, the film is never loaded and a still of the finished
+  // logo stands in for it.
   const [loaded, setLoaded] = useState(!paused);
   if (!paused && !loaded) setLoaded(true);
   const film = useRef<HTMLVideoElement>(null);
@@ -377,7 +381,9 @@ function HeroFilm() {
     if (!el || paused) return;
     const upright = matchMedia(UPRIGHT);
     const changeFilm = () => {
-      el.poster = upright.matches ? "/film/hero-portrait.jpg" : "/film/hero.jpg";
+      el.poster = upright.matches
+        ? "/film/logo-portrait-start.jpg"
+        : "/film/logo-start.jpg";
       el.load();
       if (el.getBoundingClientRect().bottom > 0) void el.play().catch(() => {});
     };
@@ -395,31 +401,46 @@ function HeroFilm() {
   }, [paused]);
   return (
     <div className="club-film" aria-hidden="true">
-      {loaded && (
+      {loaded ? (
         <video
           ref={film}
           poster={
             matchMedia(UPRIGHT).matches
-              ? "/film/hero-portrait.jpg"
-              : "/film/hero.jpg"
+              ? "/film/logo-portrait-start.jpg"
+              : "/film/logo-start.jpg"
           }
+          onEnded={(event) => {
+            const el = event.currentTarget;
+            el.currentTime = LOGO_WHOLE;
+            void el.play().catch(() => {});
+          }}
           muted
-          loop
           playsInline
         >
           <source
             media={UPRIGHT}
-            src="/film/hero-portrait.av1.mp4"
+            src="/film/logo-portrait.av1.mp4"
             type={AV1}
           />
           <source
             media={UPRIGHT}
-            src="/film/hero-portrait.mp4"
+            src="/film/logo-portrait.mp4"
             type="video/mp4"
           />
-          <source src="/film/hero.av1.mp4" type={AV1} />
-          <source src="/film/hero.mp4" type="video/mp4" />
+          <source src="/film/logo.av1.mp4" type={AV1} />
+          <source src="/film/logo.mp4" type="video/mp4" />
         </video>
+      ) : (
+        <picture>
+          <source
+            media={UPRIGHT}
+            srcSet="/film/logo-portrait-still.avif"
+            type="image/avif"
+          />
+          <source media={UPRIGHT} srcSet="/film/logo-portrait-still.jpg" />
+          <source srcSet="/film/logo-still.avif" type="image/avif" />
+          <img src="/film/logo-still.jpg" alt="" />
+        </picture>
       )}
       <div className="film-glass" />
       <div className="film-color" />
