@@ -897,16 +897,12 @@
 @media (max-width: 767px) { .eq-site .speaker-window h1 span { max-width: none; } }
 .eq-site .edition .uc-campus .uc-story-head :is(h1, h2) { margin-inline: auto; text-align: center; }
 .eq-site .uc-prose p + p { margin-top: 1em; }
-.eq-site .scene-about .scene-panel img[src$="wathore.webp"], .eq-site .arc-portrait img { filter: grayscale(1) contrast(1.06); transition: filter .5s; }
-.eq-site .scene-about .scene-panel img[src$="wathore.webp"]:hover, .eq-site .arc-portrait:hover img { filter: none; }
+.eq-site .arc-portrait img { filter: grayscale(1) contrast(1.06); transition: filter .5s; }
+.eq-site .arc-portrait:hover img { filter: none; }
 .eq-site .scene-panel p a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 
 /* The label column holds its longest label beside the heading. */
 @media (min-width: 768px) {
   .scene-panel { grid-template-columns: max(12.5vw, 172px) minmax(0, 1fr); }
   .scene-panel .folio { white-space: nowrap; }
-}
-/* On phones the panels run down the page, so the photo stays put behind them. */
-@media (max-width: 767px) {
-  .scene-about:not(.playing) .scene-cover { position: sticky; top: 0; height: 100lvh; margin-bottom: -100lvh; }
 }

@@ -6,7 +6,7 @@ import { GuidedForm } from "./GuidedForm";
 import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import "./join.css";
 import { useMotionPaused } from "./motionPreference";
-import { BLDA_URL, board } from "./content";
+import { board } from "./content";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_PROMPTS, CONTACT_TOPICS, type Values } from "../../lib/siteForms";
@@ -30,107 +30,43 @@ function RossLayer({ name }: { name: "sky" | "building" }) {
   );
 }
 
-export function Scene({ program = false }: { program?: boolean }) {
-  const panels = program
-    ? [
-        [
-          "",
-          <>
-            We work with <span className="keep">disability-forward</span>{" "}
-            organizations and with companies that want to be more accessible to
-            employees and customers.
-          </>,
-        ],
-      ]
-    : [
-        [
-          "What we do",
-          "We bring in speakers, run a student consulting team and connect students with Ross MBAs.",
-          "Our consulting team grew out of a talk. After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with our members in April, he asked whether Arc University, the classes his employees take at work, could reach people across the country. Our analysts took up that question in fall 2026.",
-        ],
-        [
-          "Idea",
-          "What works for people with disabilities often works for everyone.",
-          "Curb cuts were built for wheelchair users. People with strollers, carts and suitcases use them too. Hiring, products and workplaces can work the same way when access is planned early.",
-          "The curb-cut effect: Angela Glover Blackwell, Stanford Social Innovation Review, 2017",
-        ],
-        [
-          "Michigan Ross",
-          "We are the undergraduate counterpart to Business Leaders for Diverse Abilities, the MBA club at Ross.",
-          "BLDA is the disability affinity club for Ross MBA students and runs RossAbilities, a yearly conference on accessibility and business. At our December panel, Rashi Wathore, BLDA’s VP of Finance, joined a filmmaker, a professor and a Michigan Supreme Court justice to discuss hiring and disability at work.",
-        ],
-      ];
+/** The opening of the consulting site. */
+export function Scene() {
   return (
-    <section
-      className={"scene " + (program ? "scene-program" : "scene-about")}
-      id="our-story"
-    >
+    <section className="scene scene-program" id="our-story">
       <div className="scene-screen">
         <div className="scene-cover">
-          {program ? (
-            <>
-              <RossLayer name="sky" />
-              <div className="ross-calm" />
-              <RossLayer name="building" />
-              <div className="ross-haze" />
-            </>
-          ) : (
-            <div>
-              <img src="/consulting/diag-2400.webp" alt="" />
-            </div>
-          )}
+          <RossLayer name="sky" />
+          <div className="ross-calm" />
+          <RossLayer name="building" />
+          <div className="ross-haze" />
         </div>
         <div className="scene-opening">
-          {program ? (
-            <h1>
-              <span>
-                UBLDA
-                <br />
-                Consulting
-              </span>
-              <span>
-                A student consulting team
-                <br />
-                at Michigan Ross.
-              </span>
-            </h1>
-          ) : (
-            <>
-              <h1 className="eq-sr-only">About UBLDA</h1>
-              <p>
-                UBLDA stands for Undergraduate Business Leaders for Diverse
-                Abilities. We are a student club at Michigan Ross building
-                community, awareness and advocacy around disability in business.
-              </p>
-            </>
-          )}
+          <h1>
+            <span>
+              UBLDA
+              <br />
+              Consulting
+            </span>
+            <span>
+              A student consulting team
+              <br />
+              at Michigan Ross.
+            </span>
+          </h1>
         </div>
-        {panels.map(([label, title, copy, source], i) => (
-          <article className="scene-panel" key={i}>
-            {label && <span className="folio">{label}</span>}
-            <div>
-              <h2>{title}</h2>
-              {copy && <p>{copy}</p>}
-              {program && (
-                <p className="scene-next">
-                  In Winter 2027 our client is a large consumer brands company.
-                </p>
-              )}
-              {!program && i === 2 && (
-                <p>
-                  <a href={BLDA_URL}>Visit BLDA</a>
-                </p>
-              )}
-              {source && <small className="scene-source">{source}</small>}
-              {!program && i === 0 && (
-                <img src="/guests/lewis.webp" alt="Lloyd Lewis" />
-              )}
-              {!program && i === 2 && (
-                <img src="/guests/wathore.webp" alt="Rashi Wathore" />
-              )}
-            </div>
-          </article>
-        ))}
+        <article className="scene-panel">
+          <div>
+            <h2>
+              We work with <span className="keep">disability-forward</span>{" "}
+              organizations and with companies that want to be more accessible to
+              employees and customers.
+            </h2>
+            <p className="scene-next">
+              In Winter 2027 our client is a large consumer brands company.
+            </p>
+          </div>
+        </article>
       </div>
     </section>
   );
