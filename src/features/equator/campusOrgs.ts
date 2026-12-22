@@ -45,7 +45,7 @@ export const campusOrgGroups: { heading: string; orgs: CampusOrg[] }[] = [
       },
       {
         name: "Ann Arbor Stuttering Awareness and Research Club",
-        summary: "Join stuttering outreach and support groups through a club that works with a U-M speech lab.",
+        summary: "Join stuttering outreach and support groups through a club that works with a U\u2060-\u2060M speech lab.",
         url: "https://maizepages.umich.edu/organization/a2star",
         find: "stutter, stuttering, speech",
       },
@@ -97,7 +97,7 @@ export const campusOrgGroups: { heading: string; orgs: CampusOrg[] }[] = [
     orgs: [
       {
         name: "Adaptive Sports Student Interest Group",
-        summary: "Volunteer or play sled hockey, wheelchair softball or amputee soccer with U-M Adaptive Sports and Fitness.",
+        summary: "Volunteer or play sled hockey, wheelchair softball or amputee soccer with U\u2060-\u2060M Adaptive Sports and Fitness.",
         url: "https://maizepages.umich.edu/organization/adaptivesports",
         find: "sled hockey, wheelchair softball, sports, volunteer",
       },
