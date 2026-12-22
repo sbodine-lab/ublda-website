@@ -3,8 +3,7 @@
 
 import { BLDA_URL } from '../features/equator/content.ts'
 
-/** The deployed web app address (ends in /exec). It adds rows and names the
-    members taking coffee chats. */
+/** The deployed web app address (ends in /exec). It only adds rows. */
 export const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXo2DmEvW3u2ahKebIVag3JnDL3y1T0ga2KPR0E4oLYkwk-FbRi0h9ReTekN9oPrlHOg/exec'
 
 export type FieldKind = 'text' | 'email' | 'url' | 'select' | 'choice' | 'textarea'
@@ -175,7 +174,7 @@ export function checkForm(spec: SiteFormSpec, values: Values): Record<string, st
 }
 
 /** Sends one entry. Resolves only when the Sheet has saved it. */
-export async function sendForm(id: SiteFormId | 'coffee', values: Values, seconds: number): Promise<{ ok: boolean; error?: string; fields?: string[] }> {
+export async function sendForm(id: SiteFormId, values: Values, seconds: number): Promise<{ ok: boolean; error?: string; fields?: string[] }> {
   if (!FORM_ENDPOINT) return { ok: false, error: 'This form isn’t connected yet.' }
   // text/plain keeps this a simple request; Apps Script cannot answer a preflight.
   const response = await fetch(FORM_ENDPOINT, {

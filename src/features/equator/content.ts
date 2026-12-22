@@ -1,8 +1,10 @@
-interface Member {
+export interface Member {
   name: string
   role: string
   initials: string
   linkedin: string
+  /** Shown beside LinkedIn on the home page. Add it only once the person says yes. */
+  email?: string
 }
 
 export const board: Member[] = [
