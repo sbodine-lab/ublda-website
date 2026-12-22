@@ -16,3 +16,7 @@ export const board: Member[] = [
   { name: 'Solomon DeYoung', role: 'VP of Outreach & Partnerships', initials: 'SD', linkedin: 'https://www.linkedin.com/in/solomon-deyoung/' },
   { name: 'Andrew Sackett', role: 'VP of Events & Programming', initials: 'AS', linkedin: 'https://www.linkedin.com/in/andrew-sackett-a1a5662bb/' },
 ]
+
+/** BLDA, the MBA club, on the U-M club directory. */
+export const BLDA_URL =
+  "https://maizepages.umich.edu/organization/businessleadersfordiverseabilities";

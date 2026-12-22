@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Link2 } from "lucide-react";
 import { PageHeading } from "./Editions";
 import { closingSoon, shortDate } from "./opportunityList";
 import { events, isPastEvent } from "../../lib/events";
+import { BLDA_URL } from "./content";
 import "./linksPage.css";
 
 type Row = [label: string, to: string, about?: string, tag?: string];
@@ -30,6 +31,7 @@ function groups(): [string, Row[]][] {
       ["UBLDA Consulting", "/consulting"],
       ["Executive board", "/team"],
       ["Partner with us", "/partnerships"],
+      ["Business Leaders for Diverse Abilities", BLDA_URL, "The MBA club at Ross"],
     ]],
     ["Follow", [
       ["Instagram", "https://www.instagram.com/michiganublda/"],
