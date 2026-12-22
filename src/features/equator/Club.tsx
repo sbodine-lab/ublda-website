@@ -770,6 +770,7 @@ export function Footer() {
         <nav aria-label="Contact">
           <Link to="/contact">Contact us</Link>
           <Link to="/accessibility">Accessibility</Link>
+          <Link to="/privacy">Privacy</Link>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
         <div className="end-social">
