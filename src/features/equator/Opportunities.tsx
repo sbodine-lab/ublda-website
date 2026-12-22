@@ -24,7 +24,7 @@ import {
   type Opportunity,
 } from "./opportunityList";
 import { PageHeading } from "./Editions";
-import { Agenda, AtMichigan, Deadlines, Employers, FieldIndex, FullIndex, Mosaic, PhotoCredits, Sums } from "./OpportunityCatalog";
+import { Agenda, AtMichigan, Catalog, Deadlines, Employers, FieldIndex, FullIndex, Mosaic, PhotoCredits, Sums } from "./OpportunityCatalog";
 import { Logo } from "./OpportunityLogo";
 import "./opportunities.css";
 import "./opportunityCatalog.css";
@@ -302,7 +302,7 @@ export function Opportunities() {
         )}
       </div>
       {browsing ? (
-        <>
+        <Catalog>
           <Mosaic show={show} />
           <FieldIndex href={fieldHref} open={openField} />
           <Deadlines show={show} />
@@ -318,7 +318,7 @@ export function Opportunities() {
           <Agenda show={show} all={() => go("in=Events", () => setType("Events"))} />
           <Employers show={show} all={() => go("who=disability", () => setWho("disability"))} />
           <FullIndex order={byDate()} show={show} all={(t) => go(`in=${encodeURIComponent(t)}`, () => setType(t))} />
-        </>
+        </Catalog>
       ) : (
         <div ref={results}>
           {focused.length > 0 && <Shelf title="Disability and accessibility" wrap named>{focused.map(card)}</Shelf>}
