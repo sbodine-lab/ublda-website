@@ -85,6 +85,10 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'Disability resources at U-M | UBLDA',
     'University of Michigan offices, services and groups for students with disabilities, in one place.',
   ),
+  community: club(
+    'Community and clubs | UBLDA',
+    'Meet people through UBLDA, connect with BLDA’s MBA members and find other disability-focused student clubs at the University of Michigan.',
+  ),
   opportunities: club(
     'Opportunities in disability and business | UBLDA',
     'Internships, competitions, funding and events in accessibility and disability across every business field, for students with and without disabilities.',
