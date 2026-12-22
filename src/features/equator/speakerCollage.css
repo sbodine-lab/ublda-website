@@ -1,0 +1,74 @@
+/* Speakers in the colours of the mark. Each person stands inside a shape:
+   the shape holds them at the sides and below, and their head can rise out. */
+.collage {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:clamp(16px,2.4vw,44px);
+  padding:104px 24px clamp(16px,2vw,32px); background:#fafafa; color:var(--navy); overflow:clip;
+}
+.eq-site .edition .collage h1 {
+  grid-area:1/1; z-index:1; margin:0; padding-top:clamp(12px,3vh,40px);
+  font:400 clamp(3.25rem,5.8vw,7.5rem)/.94 var(--serif); letter-spacing:-.045em; overflow-wrap:normal;
+}
+.collage-col { list-style:none; margin:0; padding:0; grid-row:1; display:flex; flex-direction:column; gap:clamp(56px,5.2vw,84px); }
+.collage-col li { margin:0; }
+.collage-half { display:contents; }
+.collage-col-0 { grid-column:1; padding-top:clamp(270px,28vw,520px); }
+.collage-col-1 { padding-top:clamp(40px,6vw,110px); }
+.collage-col-2 { padding-top:clamp(28px,3vw,56px); }
+.collage-col-3 { padding-top:clamp(48px,6.4vw,116px); }
+.eq-site .collage a { display:block; color:inherit; }
+.collage-name { display:block; margin-top:16px; }
+.collage-name strong { display:block; font:400 clamp(1.375rem,1.9vw,2rem)/1.1 var(--serif); letter-spacing:-.02em; }
+.collage-name small { display:block; margin-top:6px; max-width:30ch; font-size:0.9375rem; line-height:1.35; text-wrap:balance; }
+
+/* --tall is the shape's height against its width, --size the person's width
+   against the shape's, --x and --y a nudge. */
+.cutout { --tall:1.15; --size:1; --x:0%; --y:0%; --round:999px 999px 0 0; --foot:0 0; display:block; position:relative; aspect-ratio:1/var(--tall); }
+.cutout-shape { position:absolute; inset:1px; background:var(--tone); border-radius:var(--round); }
+.cutout-person { position:absolute; inset:0; clip-path:inset(-40% 0 0 round 0 0 var(--foot)); }
+.eq-site .edition .cutout-person img, .eq-site .cutout-person img {
+  position:absolute; left:50%; bottom:-1px; width:calc(var(--size) * 100%); max-width:none; height:auto; aspect-ratio:4/5; object-fit:contain; border-radius:0;
+  transform:translate(calc(-50% + var(--x)),var(--y)); transform-origin:50% 100%;
+  filter:grayscale(1) contrast(1.04); transition:filter .5s cubic-bezier(.4,0,.2,1), scale .7s cubic-bezier(.2,.8,.2,1);
+}
+.cutout-bernstein { --tone:#67b8b3; --tall:1.16; }
+.cutout-joshi { --tone:#d2a54b; --tall:1.14; --size:1.1; --x:3%; }
+.cutout-damon { --tone:#b0d9cf; --tall:1.1; --round:0 50% 0 0; }
+.cutout-page { --tone:#8d8839; --tall:1; --size:1.12; --round:50%; --foot:50% 50%; }
+.cutout-wathore { --tone:#67b8b3; --tall:1.12; }
+.cutout-lewis { --tone:#0a3658; --tall:1.12; }
+.cutout-parker { --tone:#d2a54b; --tall:1; --size:1.05; --round:50%; --foot:50% 50%; }
+
+@media (hover:hover) {
+  .eq-site .edition .collage a:is(:hover,:focus-visible) img { filter:none; scale:1.035; }
+  .collage a:is(:hover,:focus-visible) strong { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.14em; }
+}
+.eq-site .collage a:focus-visible { outline:3px solid var(--navy); outline-offset:8px; border-radius:8px; }
+
+/* The shapes grow, then each person steps up into theirs. */
+@media (prefers-reduced-motion:no-preference) {
+  .eq-site:not([data-motion-paused="true"]) .collage .cutout-shape { transform-origin:50% 100%; animation:shape-in .8s calc(var(--i) * 70ms) cubic-bezier(.2,.8,.2,1) backwards; }
+  .eq-site:not([data-motion-paused="true"]) .collage .cutout-person img { animation:person-in .9s calc(.18s + var(--i) * 70ms) cubic-bezier(.2,.8,.2,1) backwards; }
+}
+@keyframes shape-in { from { scale:.7; opacity:0; } }
+@keyframes person-in { from { translate:0 42%; opacity:0; } 40% { opacity:1; } }
+
+@media (max-width:999px) {
+  .collage { grid-template-columns:1fr 1fr; column-gap:16px; padding:92px 16px 56px; }
+  .eq-site .edition .collage h1 { grid-area:1/1/2/3; padding:12px 0 36px; font-size:clamp(2.75rem,13vw,6rem); }
+  .collage-half { display:flex; flex-direction:column; gap:56px; }
+  .collage .collage-col { padding-top:0; }
+}
+@media (max-width:359px) { .collage-name strong { font-size:1.1875rem; } }
+
+/* Home page tile: edge to edge blocks. */
+.eq-site .speaker-tiles { display:grid; grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr)); background:#fafafa; }
+.speaker-tiles .cutout { aspect-ratio:auto; overflow:hidden; }
+.speaker-tiles .cutout-shape { border-radius:0; }
+.speaker-tiles .cutout-person { clip-path:none; }
+.eq-site .club-work .speaker-tiles .cutout-person img { width:128%; height:auto; aspect-ratio:4/5; object-fit:contain; }
+.tiles-mark { display:grid; place-items:center; background:#fafafa; }
+.eq-site .club-work .speaker-tiles .tiles-mark img { width:66%; height:auto; filter:none; object-fit:contain; }
+@media (hover:hover) {
+  .eq-site .club-work li a:is(:hover,:focus-visible) .speaker-tiles img { scale:1; }
+  .eq-site .club-work li a:is(:hover,:focus-visible) .speaker-tiles .cutout-person img { scale:1.04; }
+}
