@@ -177,7 +177,6 @@ export function Roster({ program = false }: { program?: boolean }) {
       {!program && (
         <section id="team" className="ledger">
           <div>
-            <span className="folio">01</span>
             <h2>Executive board</h2>
           </div>
           <div>
@@ -187,7 +186,6 @@ export function Roster({ program = false }: { program?: boolean }) {
       )}
       <section className="ledger" id="consulting-team">
         <div>
-          {!program && <span className="folio">02</span>}
           <h2>Consulting</h2>
           <p>Fall 2026</p>
           <Link to="/consulting/work">Our Arc Thrift project</Link>
