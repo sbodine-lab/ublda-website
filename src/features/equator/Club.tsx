@@ -1,3 +1,4 @@
+import { BoardPhotos } from "./BoardPhotos";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -635,6 +636,7 @@ export function ClubHome() {
             ))}
           </div>
         </section>
+        <BoardPhotos />
         <Conversations />
         <section id="capabilities" className="club-year">
           <div className="club-row">
