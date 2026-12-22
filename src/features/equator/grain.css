@@ -179,7 +179,10 @@
   transition: opacity .8s;
 }
 .club-film canvas[data-live] { opacity: 1; }
+.club-film picture { display: block; height: 100%; }
+.club-film picture, .club-film canvas { transform-origin: var(--focus) 50%; }
 .club-film img { object-position: var(--focus) 50%; }
+.club-film::after { opacity: .1; }
 .eq-site .club-film .film-glass {
   background: linear-gradient(120deg, #0a2f4fb8, #0a2f4fa8);
   -webkit-backdrop-filter: blur(40px) saturate(1.7) brightness(.8);
