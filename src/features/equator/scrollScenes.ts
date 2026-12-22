@@ -57,14 +57,11 @@ export function scrollScenes(root: HTMLElement) {
           // The view moves in first, then the glass closes over it. The still,
           // and a scene that cannot move its own camera, are enlarged instead.
           .to(".club-film picture", { scale: 1.5, duration: 1, ease: "sine.inOut" }, 0)
-          .to(
-            ".club-film canvas:not([data-dive])",
-            { scale: 1.3, duration: 1.6, ease: "sine.inOut" },
-            0,
-          )
           .to(".film-glass", { "--wipe": "100%", duration: 0.62 }, 0.98)
           .to(".film-color", { opacity: 1, duration: 1.1 }, 1.1)
           .to({}, { duration: 0.5 }, 2.2);
+        const fixed = opening.querySelector(".club-film canvas:not([data-dive])");
+        if (fixed) exit.to(fixed, { scale: 1.3, duration: 1.6, ease: "sine.inOut" }, 0);
         gsap.set(story.words, { opacity: 0, y: 24 });
         gsap.set(story.chars, { opacity: 0.62 });
         const read = gsap.timeline({

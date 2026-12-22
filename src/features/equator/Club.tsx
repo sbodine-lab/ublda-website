@@ -61,19 +61,10 @@ export function Header({
   const [hover, setHover] = useState(false);
   const expanded = open || hover;
   const [moved, setMoved] = useState(false);
-  const head = useRef<HTMLElement>(null);
-
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    let last = -1;
-    const scroll = () => {
-      setMoved(window.scrollY > 50);
-      const y = Math.max(0, innerHeight - 118 - scrollY);
-      if (y === last) return;
-      last = y;
-      head.current?.style.setProperty("--card-y", y + "px");
-    };
+    const scroll = () => setMoved(window.scrollY > 50);
     const escape = (e: KeyboardEvent) => {
       // Escape also puts away a menu that opened under the pointer.
       if (e.key === "Escape") setHover(false);
@@ -86,19 +77,16 @@ export function Header({
     };
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
-    window.addEventListener("resize", scroll);
     document.addEventListener("pointerdown", close);
     document.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("scroll", scroll);
-      window.removeEventListener("resize", scroll);
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", escape);
     };
   }, []);
   return (
     <header
-      ref={head}
       className={
         "club-head" + (!moved ? " at-top" : "") + (home ? " on-home" : "")
       }

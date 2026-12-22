@@ -48,7 +48,10 @@ export function EventSwirl() {
       try {
         const [{ createStage }, { models }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/events")]);
         if (gone) return;
-        stage.current = createStage(surface, models);
+        const made = createStage(surface, models);
+        stage.current = made;
+        await made.warm("swirl");
+        if (gone) return;
       } catch {
         if (!gone) setFailed(true); // no WebGL, or the models didn't load
         return;

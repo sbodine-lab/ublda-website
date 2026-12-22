@@ -1,11 +1,20 @@
 import * as THREE from "three";
-import { clamp, mix, type Frame, type Model, type Models, type View } from "./kit";
+import { clamp, ease, mix, type Frame, type Model, type Models, type View } from "./kit";
 
 export type Place = { left: number; top: number; size: number };
-type Held = { model: Model; parts: { o: THREE.Object3D; scale: THREE.Vector3; wait: number }[]; shown: number; p: number; options: number[]; step: number };
+type Held = { model: Model; warm: boolean; picks: THREE.Object3D[]; parts: { o: THREE.Object3D; scale: THREE.Vector3; wait: number }[]; shown: number; p: number; options: number[]; step: number };
+
+/** Missing from the types. */
+type Compiled = THREE.WebGLProgram & { isReady: () => boolean };
 
 const FOV = 26;
+/** Seconds the camera takes from one model to the next. */
+const GLIDE = 1;
 const smooth = (t: number) => 1 - (1 - t) ** 3;
+const UP = new THREE.Vector3(0, 1, 0);
+const SUN = new THREE.Vector3(-9, 17, 11);
+/** Runs a job once the browser has a moment. Safari has no idle callback. */
+const whenIdle = (job: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(job, { timeout: 1500 }) : setTimeout(job, 60));
 
 /** Draws one model at a time on a clear canvas, so it stands on the page's own
     colour. Nothing is drawn while nothing moves. */
@@ -14,11 +23,12 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   renderer.setClearColor(0, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 160);
   scene.add(new THREE.HemisphereLight("#ffffff", "#c9b98d", 1.75));
   const sun = new THREE.DirectionalLight("#fff4de", 2.5);
-  sun.position.set(-9, 17, 11);
+  sun.position.copy(SUN);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.radius = 5;
@@ -37,8 +47,10 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     const model = models[key]();
     const xs = model.root.children.map((o) => o.position.x + o.position.z * 0.4);
     const [low, high] = [Math.min(...xs), Math.max(...xs)];
+    const picks: THREE.Object3D[] = [];
+    model.root.traverse((o) => { if (o.userData.pick !== undefined) picks.push(o); });
     h = {
-      model, shown: 0, p: 0, options: [], step: 0,
+      model, picks, warm: false, shown: 0, p: 0, options: [], step: 0,
       parts: model.root.children.map((o, i) => ({ o, scale: o.scale.clone(), wait: o.userData.first ? 0 : 0.1 + 0.4 * ((xs[i] - low) / (high - low || 1)) })),
     };
     model.root.visible = false;
@@ -51,7 +63,23 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   const ray = new THREE.Raycaster();
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
   const view: { eye: THREE.Vector3; at: THREE.Vector3; ready: boolean } = { eye: new THREE.Vector3(), at: new THREE.Vector3(), ready: false };
-  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  /* From one model to the next, the camera glides from wherever it was. */
+  const left = { eye: new THREE.Vector3(), at: new THREE.Vector3() };
+  let glide = 1, gone = false;
+
+  /* The light follows the camera. It moves by whole dots of its shadow map, or
+     the edges of every shadow would shimmer. */
+  const across = new THREE.Vector3().crossVectors(UP, SUN).normalize(), along = new THREE.Vector3().crossVectors(SUN, across).normalize();
+  function light(at: THREE.Vector3) {
+    const dot = 26 / sun.shadow.mapSize.x;
+    c.set(at.x, 0, at.z);
+    const x = c.dot(across), y = c.dot(along);
+    c.addScaledVector(across, Math.round(x / dot) * dot - x).addScaledVector(along, Math.round(y / dot) * dot - y);
+    sun.target.position.copy(c);
+    sun.position.copy(c).add(SUN);
+    sun.target.updateMatrixWorld();
+  }
 
   function pose(h: Held) {
     const s = clamp(h.shown);
@@ -68,12 +96,12 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   }
 
   function step(dt: number) {
-    let moving = false;
+    let moving = false, recast = still || !view.ready;
     const near = (v: number, to: number, k: number) => {
+      if (v === to) return to;
       const next = still ? to : v + (to - v) * (1 - Math.exp(-dt * k));
-      if (Math.abs(to - next) < 0.0006) return to;
       moving = true;
-      return next;
+      return Math.abs(to - next) < 0.0006 ? to : next;
     };
     time += dt;
     const current = key ? hold(key) : undefined;
@@ -82,7 +110,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       const to = on ? 1 : 0;
       if (h.shown !== to) {
         // Leave quickly, then arrive.
-        const clear = on && [...held.values()].some((o) => o !== h && o.shown > 0.35);
+        const clear = on && [...held.values()].some((o) => o !== h && o.shown > 0.6);
         if (!clear) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.5 : -dt / 0.45));
         moving = true;
       }
@@ -94,6 +122,8 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       }
       pose(h);
     });
+    // Leaning only turns the camera, so the shadows stay as they are.
+    recast ||= moving || glide < 1;
     lean.x = near(lean.x, lean.tx, 3); lean.y = near(lean.y, lean.ty, 3);
     if (current) {
       const way = current.model.look?.(current.p);
@@ -101,27 +131,53 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       const t = current.p * current.p * (3 - 2 * current.p);
       a.fromArray(from.eye).lerp(b.fromArray(to.eye), t);
       const arrive = 1 + (1 - smooth(clamp(current.shown))) * 0.14;
-      b.fromArray(from.at).lerp(new THREE.Vector3(...to.at), t);
-      a.sub(b).multiplyScalar(arrive * 1.1).applyAxisAngle(new THREE.Vector3(0, 1, 0), lean.x * 0.07).add(b);
-      a.y += lean.y * 0.5;
-      view.eye.copy(a); view.at.copy(b); view.ready = true;
-      camera.position.copy(view.eye);
+      b.fromArray(from.at).lerp(c.fromArray(to.at), t);
+      a.sub(b).multiplyScalar(arrive * 1.1);
+      if (glide < 1) {
+        glide = still ? 1 : Math.min(1, glide + dt / GLIDE);
+        moving = true;
+        // Around the model, not through it: distance and direction on their own.
+        const k = ease(glide), far = mix(left.eye.distanceTo(left.at), a.length(), k);
+        c.copy(left.eye).sub(left.at).normalize();
+        a.normalize().lerpVectors(c, a, k).setLength(far);
+        b.lerpVectors(left.at, b, k);
+      }
+      view.eye.copy(a).add(b); view.at.copy(b); view.ready = true;
+      camera.position.copy(a).applyAxisAngle(UP, lean.x * 0.07).add(b);
+      camera.position.y += lean.y * 0.5;
       camera.lookAt(view.at);
-      sun.position.set(view.at.x - 9, 17, view.at.z + 11);
-      sun.target.position.set(view.at.x, 0, view.at.z);
-      sun.target.updateMatrixWorld();
+      light(view.at);
     }
+    if (recast) renderer.shadowMap.needsUpdate = true;
     return moving;
   }
 
   /* On a slow device, draw fewer pixels instead of fewer frames. */
-  let pace = 16, sharp = 1, area = { width: 0, height: 0 };
-  function relax(ms: number) {
-    pace += (Math.min(ms, 100) - pace) * 0.08;
-    if (pace < 30 || sharp <= 0.75) return;
-    sharp = Math.max(0.75, sharp * 0.75); pace = 16;
-    renderer.setPixelRatio(sharp);
+  let slow = 0, pace = 16, before = Infinity, ceiling = Infinity, settled = false, area = { width: 0, height: 0 };
+  function sharpen(ratio: number) {
+    ceiling = ratio;
+    renderer.setPixelRatio(ratio);
     renderer.setSize(area.width, area.height, false);
+  }
+  function relax(ms: number) {
+    if (settled) return;
+    // One long frame is a hiccup. A run of them is a slow device.
+    slow = ms > 26 ? slow + 1 : Math.max(0, slow - 2);
+    pace += (Math.min(ms, 100) - pace) * 0.2;
+    if (slow < 14) return;
+    slow = 0;
+    const sharp = renderer.getPixelRatio();
+    // Phones that save power hold 30 frames a second whatever is drawn.
+    if (pace > before * 0.85) { settled = true; sharpen(sharp / 0.75); return; }
+    if (sharp <= 0.75) { settled = true; return; }
+    before = pace;
+    if (sun.shadow.mapSize.x > 1024) {
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+      renderer.shadowMap.needsUpdate = true;
+    }
+    sharpen(sharp * 0.75);
   }
 
   function loop(now: number) {
@@ -133,34 +189,80 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     renderer.render(scene, camera);
     if (moving && seen) wake(); else last = 0;
   }
-  function wake() { if (!frame && !still) frame = requestAnimationFrame(loop); }
+  function wake() { if (!frame && !still && seen) frame = requestAnimationFrame(loop); }
+
+  /* The first time a model is drawn, the browser compiles its materials and
+     sends its shapes to the graphics card. Doing that ahead of time, on a
+     single pixel, keeps it out of the way of a scroll. */
+  async function warm(k: string) {
+    const h = hold(k);
+    if (h.warm) return;
+    h.warm = true;
+    renderer.compile(h.model.root, camera, scene);
+    while (!gone && renderer.info.programs?.some((program) => !(program as Compiled).isReady())) await new Promise((r) => setTimeout(r, 16));
+    if (gone || h.shown > 0) return;
+    held.forEach((o) => { o.model.root.visible = o === h; });
+    h.parts.forEach(({ o }) => { o.visible = true; });
+    const [start] = h.model.look ? [h.model.look(0)] : h.model.views;
+    camera.position.fromArray(start.eye);
+    camera.lookAt(c.fromArray(start.at));
+    renderer.setScissorTest(true);
+    renderer.setScissor(0, 0, 1, 1);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    renderer.setScissorTest(false);
+    held.forEach(pose);
+    if (!view.ready) { renderer.clear(); return; }
+    step(0);
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+  }
+  let queue: string[] = [], waiting = false, touched = 0;
+  function prepare() {
+    queue = queue.filter((k) => !held.get(k)?.warm);
+    if (waiting || gone || !queue.length) return;
+    waiting = true;
+    setTimeout(() => whenIdle(() => {
+      waiting = false;
+      if (gone) return;
+      // Not while someone is scrolling or a model is still arriving.
+      const busy = performance.now() - touched < 250 || (key && held.get(key)!.shown < 1 && seen);
+      if (busy) prepare(); else void warm(queue[0]).then(prepare);
+    }), 180);
+  }
 
   return {
     /** The square of the canvas that the model should fill. */
     resize(width: number, height: number, place: Place, ratio = Math.min(devicePixelRatio, 2)) {
-      sharp = pace === 16 || !area.width ? ratio : Math.min(ratio, sharp);
       area = { width, height };
-      renderer.setPixelRatio(sharp);
+      renderer.setPixelRatio(Math.min(ratio, ceiling));
       renderer.setSize(width, height, false);
       camera.aspect = 1;
       camera.setViewOffset(place.size, place.size, -place.left, -place.top, width, height);
-      if (view.ready) renderer.render(scene, camera);
+      if (view.ready) { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }
       wake();
     },
     show(next: string, progress: number, option: number) {
       if (next === key && progress === goal && option === pick) return;
-      if (next !== key) { const h = hold(next); if (h.shown === 0) { h.p = progress; h.step = option; h.options = []; } }
+      touched = performance.now();
+      if (next !== key) {
+        const h = hold(next);
+        if (h.shown === 0) { h.p = progress; h.step = option; h.options = []; }
+        if (key && view.ready) { left.eye.copy(view.eye); left.at.copy(view.at); glide = 0; }
+      }
       key = next; goal = progress; pick = option;
       wake();
     },
-    ready: (k: string) => { hold(k); },
+    warm,
+    /** Gets models ready one at a time while the reader is still, the first ones first. */
+    prepare(keys: string[]) { queue = keys; prepare(); },
     lean(x: number, y: number) { lean.tx = x; lean.ty = y; wake(); },
     watch(on: boolean) { seen = on; if (on) wake(); },
     /** Which piece is under a point on the canvas, by the `pick` in its userData. */
     hit(x: number, y: number) {
       if (!key) return undefined;
       ray.setFromCamera(new THREE.Vector2((x / area.width) * 2 - 1, 1 - (y / area.height) * 2), camera);
-      for (let o: THREE.Object3D | null = ray.intersectObject(hold(key).model.root)[0]?.object ?? null; o; o = o.parent)
+      for (let o: THREE.Object3D | null = ray.intersectObjects(hold(key).picks)[0]?.object ?? null; o; o = o.parent)
         if (o.userData.pick !== undefined) return o.userData.pick as number;
       return undefined;
     },
@@ -177,6 +279,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       h.model.views = views;
     },
     dispose() {
+      gone = true;
       cancelAnimationFrame(frame);
       held.forEach(({ model }) => model.root.traverse((o) => {
         const m = o as THREE.Mesh;

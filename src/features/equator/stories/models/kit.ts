@@ -164,12 +164,13 @@ const headShape = new THREE.SphereGeometry(0.19, 28, 20);
 export function person(color: Color, head: Color = color, h = 1) {
   return size(group([0, 0, 0], solid(bodyShape, color), solid(headShape, head, [0, 1.15, 0])), h);
 }
-/** Someone using a wheelchair, facing right. */
-export function rider(color: Color, head: Color = color, chair: Color = C.navy, h = 1) {
+/** Someone using a wheelchair, facing right. In a crowd, `fine` can be off. */
+export function rider(color: Color, head: Color = color, chair: Color = C.navy, h = 1, fine = true) {
   const body = solid(bodyShape, color, [-0.02, 0.4, 0]); body.scale.set(0.82, 0.76, 0.82);
   const lap = box(0.56, 0.2, 0.36, color, [0.24, 0.42, 0], 0.09);
   const shin = box(0.17, 0.42, 0.34, color, [0.46, 0.08, 0], 0.07);
-  const wheel = (z: number) => group([-0.04, 0.4, z], hoop(0.37, 0.032, chair), hoop(0.3, 0.012, chair), turn(rod(0.05, 0.05, 0.08, chair, [0, 0, -0.04]), 0, Math.PI / 2));
+  const ring = (r: number, tube: number) => solid(new THREE.TorusGeometry(r, tube, fine ? 12 : 6, fine ? 64 : 28), chair);
+  const wheel = (z: number) => group([-0.04, 0.4, z], ring(0.37, 0.032), ring(0.3, 0.012), turn(rod(0.05, 0.05, 0.08, chair, [0, 0, -0.04]), 0, Math.PI / 2));
   const caster = (z: number) => turn(solid(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 20), chair, [0.42, 0.09, z]), 0, Math.PI / 2);
   return size(group([0, 0, 0], body, solid(headShape, head, [-0.02, 1.33, 0]), lap, shin,
     box(0.52, 0.06, 0.44, chair, [0.06, 0.37, 0], 0.02), box(0.06, 0.56, 0.44, chair, [-0.25, 0.42, 0], 0.02),

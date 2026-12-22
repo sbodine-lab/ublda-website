@@ -14,8 +14,33 @@
   src: url("/consulting/dm-sans-regular.woff2");
   font-display: swap;
 }
+/* While ClubSerif loads, the closest font on the device stands in at the same
+   width and height, so headings don't jump when it arrives. */
+@font-face {
+  font-family: SerifStandIn;
+  src: local("Palatino"), local("Palatino-Roman"), local("Palatino Linotype"), local("PalatinoLinotype-Roman"), local("Book Antiqua");
+  ascent-override: 72.6%;
+  descent-override: 28.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: SerifStandInAndroid;
+  src: local("Noto Serif"), local("NotoSerif"), local("NotoSerif-Regular");
+  size-adjust: 93.8%;
+  ascent-override: 77.4%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: SerifStandInTimes;
+  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif");
+  size-adjust: 109.2%;
+  ascent-override: 66.5%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
+}
 .eq-site {
-  --serif: ClubSerif, Georgia, serif;
+  --serif: ClubSerif, SerifStandIn, SerifStandInAndroid, SerifStandInTimes, Georgia, serif;
   --glass: rgba(250, 249, 246, 0.83);
   --edge: 24px;
   --align: 9.8vw;

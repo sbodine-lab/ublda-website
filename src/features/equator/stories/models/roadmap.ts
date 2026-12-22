@@ -65,32 +65,34 @@ function crowd(n: number, coat: (i: number) => string = (i) => COATS[Math.floor(
   const sits = (i: number) => mixed && i % 9 === 4;
   const cane = (i: number) => mixed && i % 23 === 7;
   const wood = (i: number) => WOOD[Math.floor(noise(i, 8) * WOOD.length)];
-  const seat = rider("#ff0000", "#00ff00", "#0000ff");
-  const stand = many(lathe, n, coat), heads = many(new THREE.SphereGeometry(0.19, 14, 10), n, wood);
-  const lap = many(merged(seat, (c) => c === "#ff0000"), n, coat), chair = many(merged(seat, (c) => c === "#0000ff"), n, C.navy);
-  const stick = many(new THREE.CylinderGeometry(0.022, 0.022, 1.05, 8).translate(0, 0.52, 0), n, "#ffffff");
+  // Each shape is drawn only for the people who need it.
+  const everyone = range(n), standing = everyone.filter((i) => !sits(i)), seated = everyone.filter(sits), canes = everyone.filter(cane);
+  const stand = many(lathe, standing.length, (j) => coat(standing[j])), heads = many(new THREE.SphereGeometry(0.19, 14, 10), n, wood);
+  const seat = seated.length ? rider("#ff0000", "#00ff00", "#0000ff", 1, false) : undefined;
+  const lap = seat && many(merged(seat, (c) => c === "#ff0000"), seated.length, (j) => coat(seated[j])), chair = seat && many(merged(seat, (c) => c === "#0000ff"), seated.length, C.navy);
+  const stick = canes.length ? many(new THREE.CylinderGeometry(0.022, 0.022, 1.05, 8).translate(0, 0.52, 0), canes.length, "#ffffff") : undefined;
   const place = (fn: (i: number) => Spot | undefined) => {
-    const spots = range(n).map(fn);
-    const put = (m: typeof stand, who: (i: number) => boolean, dy = 0) => m.place((o, i) => {
-      const p = spots[i], h = (p?.h ?? 1) * H;
-      if (!p || !who(i) || h < 0.004) { o.scale.setScalar(0); return; }
-      o.position.set(p.x, p.y + dy * h, p.z); o.rotation.y = p.ry ?? 0; o.scale.setScalar(h);
+    const spots = everyone.map(fn);
+    const put = (m: typeof stand | undefined, who: number[]) => m?.place((o, j) => {
+      const p = spots[who[j]], h = (p?.h ?? 1) * H;
+      if (!p || h < 0.004) { o.scale.setScalar(0); return; }
+      o.position.set(p.x, p.y, p.z); o.rotation.y = p.ry ?? 0; o.scale.setScalar(h);
     });
-    put(stand, (i) => !sits(i)); put(lap, sits); put(chair, sits);
+    put(stand, standing); put(lap, seated); put(chair, seated);
     heads.place((o, i) => {
       const p = spots[i], h = (p?.h ?? 1) * H;
       if (!p || h < 0.004) { o.scale.setScalar(0); return; }
       o.position.set(p.x, p.y + (sits(i) ? 1.33 : 1.15) * h, p.z); o.scale.setScalar(h);
     });
-    stick.place((o, i) => {
-      const p = spots[i], h = (p?.h ?? 1) * H;
-      if (!p || !cane(i) || h < 0.004) { o.scale.setScalar(0); return; }
+    stick?.place((o, j) => {
+      const p = spots[canes[j]], h = (p?.h ?? 1) * H;
+      if (!p || h < 0.004) { o.scale.setScalar(0); return; }
       const a = p.ry ?? 0;
       o.position.set(p.x + Math.cos(a) * 0.62 * h, p.y, p.z - Math.sin(a) * 0.62 * h);
       o.rotation.set(0, a, 0.5, "YXZ"); o.scale.setScalar(h);
     });
   };
-  return { parts: [stand, heads, lap, chair, stick], place };
+  return { parts: [stand, heads, lap, chair, stick].filter((part) => part !== undefined), place };
 }
 const still = (spots: Spot[], coat?: (i: number) => string, mixed = true) => {
   const c = crowd(spots.length, coat, mixed);
