@@ -156,55 +156,17 @@ export function scrollScenes(root: HTMLElement) {
       }
       return () => scene.classList.remove("playing");
     });
-  // The speakers opening: an oval window opens to full bleed, the photograph
-  // breaks into strips and each strip turns over to a portrait.
-  const strips = root.querySelector<HTMLElement>(".strips");
-  if (strips) {
-    const open = (mobile: boolean) => {
-      strips.classList.add("playing");
-      const timeline = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: strips,
-          start: "top top",
-          end: () => "+=" + (strips.offsetHeight - innerHeight),
-          scrub: 0.8,
-          onUpdate: (self) =>
-            strips.classList.toggle("ready", self.progress > 0.86),
-        },
-      });
-      timeline
-        .to(".strips-stage h1", { opacity: 0, filter: "blur(12px)", duration: 0.2 }, 0)
-        .to(".strips-row", { clipPath: "inset(0svh 0% round 0px)", "--zoom": 1, "--drop": "0%", duration: 0.34, ease: "power1.inOut" }, 0)
-        .to(".strips-stage", { backgroundColor: "#062a47", duration: 0.02 }, 0.32)
-        .to(".strips-row", mobile
-          ? { padding: "78px 16px 28px", gap: "8px", duration: 0.2, ease: "power2.inOut" }
-          : { padding: "14svh 24px 23svh", gap: "12px", duration: 0.2, ease: "power2.inOut" }, 0.34)
-        .to(".strip-front, .strip-back", { borderRadius: mobile ? 14 : 20, duration: 0.16 }, 0.34)
-        .to(".strip-turn", {
-          [mobile ? "rotationX" : "rotationY"]: 180,
-          duration: 0.24,
-          ease: "power2.inOut",
-          stagger: { each: 0.034, from: "start" },
-        }, 0.4)
-        .fromTo(".strip-label", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.12, stagger: 0.02 }, 0.66)
-        .to({}, { duration: 0.08 }, 0.92);
-      // Someone tabbing through the links gets the finished row, not hidden links.
-      const reveal = (event: FocusEvent) => {
-        const trigger = timeline.scrollTrigger;
-        if (!trigger || strips.classList.contains("ready") || !(event.target as Element).closest("a")) return;
-        window.scrollTo({ top: trigger.end, behavior: "instant" });
-        trigger.getTween()?.progress(1);
-      };
-      strips.addEventListener("focusin", reveal);
-      return () => {
-        strips.removeEventListener("focusin", reveal);
-        strips.classList.remove("playing", "ready");
-      };
-    };
-    scenes.add("(min-width:768px) and (min-height:600px)", () => open(false));
-    scenes.add("(max-width:767px) and (min-width:340px) and (min-height:600px)", () => open(true));
-  }
+  // The speakers collage: its columns settle at slightly different speeds.
+  if (root.querySelector(".collage"))
+    scenes.add("(min-width:1000px)", () => {
+      gsap.utils.toArray<HTMLElement>(".collage-col", root).forEach((col, i) =>
+        gsap.to(col, {
+          y: [0, -56, -16, -80][i],
+          ease: "none",
+          scrollTrigger: { trigger: ".collage", start: "top top", end: "bottom top", scrub: 0.6 },
+        }),
+      );
+    });
   const rows = gsap.utils.toArray<HTMLElement>(".club-step", root);
   if (rows.length)
     scenes.add("(min-width:768px)", () => {

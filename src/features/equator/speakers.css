@@ -1,89 +1,12 @@
-/* Opening of the speakers page. Resting styles come first and stand on their
-   own when motion is off; .playing adds the pinned scene from scrollScenes.ts. */
-.strips { background:#fafafa; }
-.strips-stage { position:relative; background:#062a47; color:#fff; padding:120px 24px 48px; overflow:clip; }
-.eq-site .edition .strips-stage h1 { display:flex; gap:.25em; margin:0 0 40px; font:400 clamp(3rem,7vw,7rem)/1 var(--serif); letter-spacing:-.03em; }
-.strips-row { list-style:none; margin:0; padding:0; display:flex; gap:12px; height:62svh; min-height:420px; box-sizing:border-box; }
-.strips-row li { flex:1 1 0; min-width:0; margin:0; perspective:1400px; transition:flex-grow .7s cubic-bezier(.2,.8,.2,1); }
-.eq-site .strips-row a { position:relative; display:block; height:100%; color:#fff; }
-.strips-stage:not(.playing *) .strips-row { margin-bottom:96px; }
-.strip-turn { position:absolute; inset:0; display:block; transform-style:preserve-3d; }
-.strip-front { display:none; }
-.strip-back { position:absolute; inset:0; overflow:hidden; border-radius:20px; background:#0d3f66; }
-.eq-site .edition .strip-back img {
-  display:block; width:100%; height:100%; object-fit:cover; object-position:50% 18%;
-  filter:grayscale(1) contrast(1.05) brightness(1.03);
-  transition:filter .6s cubic-bezier(.4,0,.2,1), scale 1s cubic-bezier(.2,.8,.2,1);
-}
-.strip-label { position:absolute; left:0; right:0; top:calc(100% + 14px); display:block; }
-.strip-label strong { display:block; font:400 clamp(1.0625rem,1.5vw,1.5rem)/1.12 var(--serif); letter-spacing:-.015em; }
-.strip-label small { display:block; margin-top:6px; font-size:0.875rem; line-height:1.35; }
-.eq-site .strips-row a:focus-visible { outline:none; }
-.strips-row a:focus-visible .strip-back { outline:3px solid #fff; outline-offset:3px; }
-@media (hover:hover) and (min-width:768px) {
-  .strips:not(.playing) li:is(:hover,:focus-within), .strips.ready li:is(:hover,:focus-within),
-  .strips:not(.playing) .strips-row:not(:has(li:is(:hover,:focus-within))) li:first-child,
-  .strips.ready .strips-row:not(:has(li:is(:hover,:focus-within))) li:first-child { flex-grow:2.7; }
-  .eq-site .edition .strips li:is(:hover,:focus-within) img { filter:saturate(.96) contrast(1.02); scale:1.02; }
-}
-
-.strips.playing { height:330svh; }
-.strips.playing .strips-stage { position:sticky; top:0; height:100svh; padding:0; background:#fafafa; }
-.eq-site .edition .strips.playing h1 {
-  position:absolute; inset:0; z-index:2; margin:0; padding:0 24px; pointer-events:none;
-  align-items:center; justify-content:space-between; color:var(--navy); font-size:clamp(2.125rem,4.4vw,4.5rem);
-}
-.strips.playing .strips-row {
-  --zoom:1.4; --drop:21%;
-  position:absolute; inset:0; height:100svh; min-height:0; margin:0; padding:0; gap:0;
-  clip-path:inset(22svh 24% round 999px);
-}
-.strips.playing:not(.ready) .strips-row a { pointer-events:none; }
-.playing .strip-turn { will-change:transform; }
-.playing :is(.strip-front,.strip-back) { backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:0; }
-.playing .strip-back { transform:rotateY(180deg); }
-.playing .strip-front { display:block; position:absolute; inset:0 -.5px; overflow:hidden; background:#0d3f66; }
-/* Each strip carries its own slice of one photograph. */
-.playing .strip-front::before {
-  content:""; position:absolute; top:0; height:100%; width:calc(var(--count) * 100%); left:calc(var(--i) * -100%);
-  background:linear-gradient(#05223a80,#05223a4d 14%,#05223a00 34%,#05223a66), url(/guests/panel_group.webp) 50% 0 / cover;
-  transform:translateY(var(--drop,0%)) scale(var(--zoom,1)); transform-origin:50% 0;
-  filter:grayscale(1) contrast(1.05) brightness(1.25);
-}
-.playing .strip-label { opacity:0; }
-
-@media (max-width:767px) {
-  .strips-stage { padding:96px 16px 32px; }
-  .strips-row, .strips.playing .strips-row { flex-direction:column; }
-  .strips-row { height:auto; min-height:0; gap:8px; }
-  .strips:not(.playing) .strips-row li { flex:none; height:96px; }
-  .strips-stage:not(.playing *) .strips-row { margin-bottom:0; }
-  .strip-back { border-radius:14px; background:#0d3f66; }
-  .eq-site .edition .strip-back img { position:absolute; right:0; top:0; width:36%; object-position:50% 14%; }
-  .strip-label { left:18px; right:40%; top:0; bottom:0; display:grid; align-content:center; }
-  .strip-label strong { font-size:1.375rem; }
-  .strip-label small { font-size:0.875rem; line-height:1.3; margin-top:3px; }
-  .strips.playing { height:300svh; }
-  .strips.playing .strips-row { --zoom:1.05; --drop:19%; clip-path:inset(20svh 14% round 999px); }
-  .playing .strip-back { transform:rotateX(180deg); }
-  .playing .strip-front { inset:-.5px 0; }
-  .playing .strip-front::before { left:0; width:100%; top:calc(var(--i) * -100%); height:calc(var(--count) * 100%); background-position:46% 0; }
-  .eq-site .edition .strips.playing h1 { align-items:flex-start; padding:92px 20px 0; font-size:2.75rem; }
-}
-
 /* Talks. */
-.nights { display:grid; grid-template-columns:1fr 1fr; gap:clamp(48px,6vw,96px) 24px; padding:clamp(64px,8vw,130px) 24px; background:#fafafa; color:var(--navy); }
-.nights article:first-child { grid-column:1/-1; }
+.nights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(48px,6vw,96px) 24px; padding:clamp(64px,8vw,130px) 24px; background:#fafafa; color:var(--navy); }
 .eq-site .nights a { display:block; color:inherit; }
-.night-photo { display:block; overflow:hidden; border-radius:24px; background:#0a3658; }
-.night-photo img { display:block; width:100%; height:auto; filter:grayscale(1) contrast(1.05) brightness(1.04); transition:filter .7s cubic-bezier(.4,0,.2,1), scale 1.1s cubic-bezier(.2,.8,.2,1); }
-.nights article + article .night-photo img { aspect-ratio:3/2; object-fit:cover; }
+.nights article + article .nights article { border-top:1px solid #0a365826; padding-top:24px; }
 .nights time, .speaker-night time { display:block; margin-top:22px; font:0.875rem/1 monospace; letter-spacing:.05em; }
 .eq-site .edition .nights h2 { margin:12px 0 12px; font:400 clamp(1.75rem,2.9vw,2.875rem)/1.06 var(--serif); letter-spacing:-.02em; text-wrap:balance; }
-.nights article:first-child h2 { font-size:clamp(2.125rem,4.6vw,4.625rem); }
+.nights time { margin-top:0; }
 .eq-site .nights p { max-width:58ch; margin:0; font-size:1.0625rem; line-height:1.5; }
 @media (hover:hover) {
-  .nights a:is(:hover,:focus-visible) img { filter:saturate(.96); scale:1.025; }
   .nights a:is(:hover,:focus-visible) h2 { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.12em; }
 }
 
@@ -169,30 +92,14 @@
   .speaker-work { padding-inline:16px; }
   .speaker-work li small { width:66px; }
   .nights { grid-template-columns:minmax(0,1fr); padding-inline:16px; }
-  .nights article:first-child .night-photo img { aspect-ratio:3/2; object-fit:cover; }
-  .profile-invite { padding-inline:16px; }
+  .nights article:first-child   .profile-invite { padding-inline:16px; }
 }
 @media (max-width:600px) {
   .speaker-next { grid-template-columns:minmax(0,1fr); }
   .eq-site .speaker-next a + a { flex-direction:row; text-align:left; border:0; border-top:1px solid #0a365826; }
 }
 
-/* The portrait grows from a strip or card into the speaker's page. */
+/* The portrait grows from the collage or a card into the speaker's page. */
 ::view-transition-group(speaker-photo) { animation-duration:.6s; animation-timing-function:cubic-bezier(.3,.7,.1,1); }
 ::view-transition-old(speaker-photo), ::view-transition-new(speaker-photo) { height:100%; object-fit:cover; object-position:50% 20%; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration:.35s; }
-@media (prefers-reduced-motion:reduce) {
-  .strips-row li, .strip-back img, .night-photo img { transition:none; }
-}
-
-/* A talk without a photo. */
-.nights a > time:first-child { margin-top:0; }
-.nights article:not(:has(.night-photo)) { border-top:1px solid #0a365826; padding-top:24px; }
-
-/* Whole words in the narrowest columns. */
-@media (min-width:768px) and (max-width:1000px) {
-  .strip-label small { font-size:0.8125rem; hyphens:auto; hyphenate-limit-chars:12 5 5; }
-}
-@media (max-width:359px) {
-  .eq-site .edition .strips-stage h1, .eq-site .edition .strips.playing h1 { font-size:2.25rem; }
-}
