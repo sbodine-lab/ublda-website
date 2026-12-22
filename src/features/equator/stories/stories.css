@@ -17,7 +17,7 @@
 .story-words > section { min-height:175svh; padding-inline:clamp(24px,4.4vw,80px); }
 .story:not(.is-flow) .story-words > section:last-child { min-height:150svh; }
 /* Pinned in the middle, or by its last line when it is taller than the window. */
-.story-text { --tall:480px; position:sticky; top:min(50svh - var(--tall) / 2,100svh - var(--tall) - 24px); width:min(100%,31vw); max-width:560px; padding-block:24px; pointer-events:auto; }
+.story-text { --tall:480px; position:sticky; top:min(max(84px,50svh - var(--tall) / 2),100svh - var(--tall) - 24px); width:min(100%,31vw); max-width:560px; padding-block:24px; pointer-events:auto; }
 
 /* Words */
 .eq-site .story.story .story-when { font:0.9375rem/1.2 monospace; letter-spacing:.03em; }

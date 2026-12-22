@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CONSULTANTS } from "../../lib/consultingTeam";
@@ -38,6 +39,7 @@ function Table({ seated }: { seated: Person[] }) {
   const seats = useRef<HTMLDivElement>(null);
   const details = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
+  const question = useRef<HTMLHeadingElement>(null);
   const paused = useMotionPaused();
   const [now] = useState(() => Date.now());
   const [here, setHere] = useState(false);
@@ -47,7 +49,7 @@ function Table({ seated }: { seated: Person[] }) {
   const [hour, setHour] = useState<number>();
   const [values, setValues] = useState({ name: "", uniqname: "", topic: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const { state, problem, send, clearProblem } = useSend("coffee");
+  const { state, problem, send, again, clearProblem } = useSend("coffee");
   const days = fortnight(now, page);
   const months = [...new Set(days.map((d) => monthOf(d.day)))].join(" and ");
   const ready = !!member && !!day && hour !== undefined;
@@ -125,8 +127,11 @@ function Table({ seated }: { seated: Person[] }) {
             aria-disabled={busy}
             onClick={() => {
               if (busy) return;
-              setMember(name);
+              flushSync(() => setMember(name));
               clearProblem();
+              // The question appears below, so take keyboards and screen readers to it.
+              question.current?.focus({ preventScroll: true });
+              question.current?.scrollIntoView({ block: "nearest", behavior: paused ? "instant" : "smooth" });
             }}
           >
             <span className="chat-name">
@@ -149,11 +154,22 @@ function Table({ seated }: { seated: Person[] }) {
               <br />
               {firstName(member)} will email you to settle on a time.
             </p>
+            <button type="button" className="guided-next" onClick={() => {
+              flushSync(() => {
+                again();
+                setMember("");
+                setDay("");
+                setHour(undefined);
+              });
+              seats.current?.querySelector("button")?.focus();
+            }}>
+              Ask someone else
+            </button>
           </div>
         ) : member ? (
           <>
             <div className="chat-when">
-              <h3>When would you like to meet {firstName(member)}?</h3>
+              <h3 ref={question} tabIndex={-1}>When would you like to meet {firstName(member)}?</h3>
               <div className="chat-month">
                 <p role="status">{months}</p>
                 <button type="button" aria-label="Earlier dates" aria-disabled={!page} onClick={() => setPage(Math.max(0, page - 1))}><ArrowLeft aria-hidden="true" /></button>

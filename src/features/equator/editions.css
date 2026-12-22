@@ -858,7 +858,8 @@
     radial-gradient(420px 190px at 110px var(--top), #2067b9e6 40%, #2067b9a6 66%, #2067b900),
     radial-gradient(620px 190px at calc(100% - 230px) var(--top), #2067b9e6 46%, #2067b9a6 70%, #2067b900);
 }
-.scene-program .keep { white-space: nowrap; }
+/* Kept on one line until it is wider than the screen. */
+.scene-program .keep { display: inline-block; max-width: 100%; }
 .scene-program .scene-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -906,3 +907,7 @@
   .scene-panel { grid-template-columns: max(12.5vw, 172px) minmax(0, 1fr); }
   .scene-panel .folio { white-space: nowrap; }
 }
+
+/* The Consulting tabs open these two pages, so they start clear of the header. */
+.program-nav[data-first="true"] { padding-top: 128px; }
+@media (max-width: 767px) { .program-nav[data-first="true"] { padding-top: 92px; } }

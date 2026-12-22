@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
 import { CONTACT_PROMPTS, checkForm, countWords, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
@@ -9,7 +9,7 @@ import "./siteForm.css";
 /** One of the site's own forms. Labels, hints and errors are tied to their
     fields, and the first problem gets focus. Answers the page already knows
     go in `fixed`: they are sent but not asked. */
-export function SiteForm({ id, preset = {}, fixed }: { id: SiteFormId; preset?: Values; fixed?: Values }) {
+export function SiteForm({ id, preset = {}, fixed, onDone }: { id: SiteFormId; preset?: Values; fixed?: Values; onDone?: () => void }) {
   const base = siteForms[id];
   const [topic, setTopic] = useState(fixed?.topic ?? preset.topic ?? "");
   const prompt = id === "contact" ? CONTACT_PROMPTS[topic] : undefined;
@@ -25,8 +25,11 @@ export function SiteForm({ id, preset = {}, fixed }: { id: SiteFormId; preset?: 
   const done = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { state, problem, send, clearProblem } = useSend(id);
+  const told = useEffectEvent(() => onDone?.());
   useEffect(() => {
-    if (state === "done") done.current?.focus();
+    if (state !== "done") return;
+    done.current?.focus();
+    told();
   }, [state]);
 
   const point = (fields: Record<string, string>) => {
@@ -66,7 +69,7 @@ export function SiteForm({ id, preset = {}, fixed }: { id: SiteFormId; preset?: 
   return (
     <form className="sform" ref={form} onSubmit={submit} noValidate>
       {spec.fields.map((f) => (
-        <FormField key={f.name} f={f} id={`${uid}-${f.name}`} error={errors[f.name]} preset={preset[f.name]}
+        <FormField key={f.name + (preset[f.name] ?? "")} f={f} id={`${uid}-${f.name}`} error={errors[f.name]} preset={preset[f.name]}
           onPick={f.name === "topic" ? setTopic : undefined}
           clear={() => errors[f.name] && setErrors((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== f.name)))} />
       ))}

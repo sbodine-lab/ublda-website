@@ -5,7 +5,7 @@
 .eq-site .joinup .edition-title > div p { max-width: 44ch; margin-top: 22px; }
 .joinup-form { width: min(1180px, 100% - 48px); margin: 0 auto; scroll-margin-top: 96px; }
 .joinup .joinup-form { width: auto; margin: 0 24px; }
-.eq-site .joinup-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 12px; padding: 0; border: 0; }
+.eq-site .joinup-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 12px; margin: 0 0 12px; padding: 0; border: 0; }
 .joinup-ways label { position: relative; display: block; cursor: pointer; }
 .joinup-ways input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .joinup-ways span { display: block; height: 100%; padding: 20px 26px 22px; border-radius: 24px; background: #ffffffb8; line-height: 1.4; transition: background .3s, color .3s; }

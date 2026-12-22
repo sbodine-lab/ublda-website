@@ -28,5 +28,9 @@ export function useSend(id: SiteFormId | "coffee") {
       setState("failed");
     }
   }
-  return { state, problem, send, clearProblem: () => setProblem("") };
+  const again = () => {
+    opened.current = Date.now();
+    setState("idle");
+  };
+  return { state, problem, send, again, clearProblem: () => setProblem("") };
 }

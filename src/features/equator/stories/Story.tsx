@@ -167,7 +167,15 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   /* Keeps the words centred while they are pinned, however tall they get. */
   const measure = useCallback((el: HTMLDivElement | null) => {
     if (!el) return;
-    const watch = new ResizeObserver(() => el.style.setProperty("--tall", el.offsetHeight + "px"));
+    const watch = new ResizeObserver(() => {
+      const top = el.getBoundingClientRect().top;
+      el.style.setProperty("--tall", el.offsetHeight + "px");
+      // Opening Read more makes the words taller. Scroll back to where they
+      // were pinned, so what was pressed stays under the finger.
+      const passed = top - el.parentElement!.getBoundingClientRect().top;
+      if (el.querySelector("details[open]") && passed > 0 && el.getBoundingClientRect().top < top - 1)
+        scrollBy({ top: -passed, behavior: "instant" });
+    });
     watch.observe(el);
     return () => watch.disconnect();
   }, []);

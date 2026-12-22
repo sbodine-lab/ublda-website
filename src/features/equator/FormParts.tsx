@@ -17,7 +17,7 @@ export function FormProblem({ problem }: { problem: string }) {
     <p className="sform-problem" role="alert">
       {problem && (
         <>
-          {problem} Try again or email <a href={`mailto:${FALLBACK}`}>{FALLBACK}</a>.
+          {problem} {/That|busy/.test(problem) ? "Try again or email" : "You can also email"} <a href={`mailto:${FALLBACK}`}>{FALLBACK}</a>.
         </>
       )}
     </p>
