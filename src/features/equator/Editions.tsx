@@ -199,19 +199,18 @@ export function Roster({ program = false }: { program?: boolean }) {
 
 const programs = [
   ["Membership", "Speaker events and club meetings. No application."],
-  ["Consulting", "Undergraduates only. Work on a client’s question. Applications are not open yet."],
+  ["Consulting", "Work on a client’s question. Applications are not open yet."],
 ];
 export function Membership() {
   const [program, setProgram] = useState(() => new URLSearchParams(location.search).get("program") === "consulting");
   // Answers carry over when someone switches between the two.
   const [answers, setAnswers] = useState<Values>({});
-  const start = program && answers.year === "Graduate" ? { ...answers, year: "" } : answers;
   return (
     <div className="joinup">
       <div className="edition-title">
         <div>
           <h1>Join UBLDA</h1>
-          <p>Every U-M student can join, in any major, with or without a disability. <Link to="/#why-join">Why join?</Link></p>
+          <p>U-M undergraduates in any major can join, with or without a disability. <Link to="/#why-join">Why join?</Link></p>
         </div>
         <MeetTheClubs />
       </div>
@@ -229,7 +228,7 @@ export function Membership() {
           ))}
         </fieldset>
         {program && <h2 className="joinup-title">Consulting interest form</h2>}
-        <GuidedForm key={String(program)} id={program ? "consulting" : "membership"} start={start} onChange={setAnswers} />
+        <GuidedForm key={String(program)} id={program ? "consulting" : "membership"} start={answers} onChange={setAnswers} />
       </div>
       {program && <RecruitingTimeline />}
       <div className="joinup-more">

@@ -1,6 +1,8 @@
 /** The site's own forms. Entries go to a private Google Sheet through the
     Apps Script in google-apps-script.js. Setup: docs/forms.md. */
 
+import { BLDA_URL } from '../features/equator/content.ts'
+
 /** The deployed web app address (ends in /exec). It adds rows and names the
     members taking coffee chats. */
 export const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXo2DmEvW3u2ahKebIVag3JnDL3y1T0ga2KPR0E4oLYkwk-FbRi0h9ReTekN9oPrlHOg/exec'
@@ -22,7 +24,7 @@ export type Field = {
   picks?: string[]
 }
 /** One screen of a form that asks a little at a time. */
-export type Step = { title: string; note?: string; fields: string[] }
+export type Step = { title: string; note?: string; link?: [label: string, url: string]; fields: string[] }
 export type SiteFormId = 'membership' | 'consulting' | 'partner' | 'contact'
 export type SiteFormSpec = {
   fields: Field[]
@@ -33,7 +35,7 @@ export type SiteFormSpec = {
   next: [label: string, to: string][]
 }
 
-const years = ['First-year', 'Sophomore', 'Junior', 'Senior', 'Graduate']
+const years = ['First-year', 'Sophomore', 'Junior', 'Senior']
 const name: Field = { name: 'name', label: 'Full name', required: true, autoComplete: 'name', half: true }
 const uniqname: Field = { name: 'uniqname', label: 'Uniqname', required: true, half: true, autoComplete: 'username' }
 const email: Field = { name: 'email', label: 'Email', kind: 'email', required: true, autoComplete: 'email', half: true }
@@ -79,7 +81,12 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       },
     ],
     steps: [
-      { title: 'What year are you?', fields: ['year'] },
+      {
+        title: 'What year are you?',
+        note: 'UBLDA is for undergraduates. Graduate students can join',
+        link: ['BLDA', BLDA_URL],
+        fields: ['year'],
+      },
       { title: 'Which school are you in?', fields: ['school'] },
       { title: 'What’s your name?', fields: ['name', 'uniqname'] },
     ],
@@ -91,7 +98,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
     fields: [
       name,
       uniqname,
-      { name: 'year', label: 'Year', kind: 'choice', required: true, options: years.slice(0, 4) },
+      { name: 'year', label: 'Year', kind: 'choice', required: true, options: years },
       {
         name: 'major', label: 'Major or intended major', required: true,
         picks: [

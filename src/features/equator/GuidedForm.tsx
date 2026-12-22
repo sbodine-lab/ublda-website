@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { checkForm, countWords, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
-import { BLDA_URL } from "./content";
 import { FormProblem, FormTrap } from "./FormParts";
 import { useMotionPaused } from "./motionPreference";
 import { useSend } from "./useSend";
@@ -30,8 +29,6 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
   const step = steps[at];
   const fields = step.fields.map((name) => spec.fields.find((f) => f.name === name)!);
   const last = at === steps.length - 1;
-  // Graduate students join like anyone else and also hear about BLDA.
-  const graduate = id === "membership" && values.year === "Graduate";
   const tapped = fields.length === 1 && fields[0].kind === "choice";
 
   // After a move, typing questions put the cursor in the field and tap
@@ -95,13 +92,6 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
           </Link>
         </li>
       ))}
-      {graduate && (
-        <li>
-          <a href={BLDA_URL}>
-            Meet BLDA, the MBA club <ArrowUpRight aria-hidden="true" />
-          </a>
-        </li>
-      )}
     </ul>
   );
   if (state === "done" && id === "membership")
@@ -144,7 +134,12 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
             <h2 tabIndex={-1} id={`${uid}-q`}>
               {step.title}
             </h2>
-            {step.note && <p className="guided-note">{step.note}</p>}
+            {step.note && (
+              <p className="guided-note">
+                {step.note}
+                {step.link && <> <a href={step.link[1]}>{step.link[0]}</a>.</>}
+              </p>
+            )}
             {fields.map((f) => (
               <Answer key={f.name} f={f} id={`${uid}-${f.name}`} heading={`${uid}-q`} alone={fields.length === 1} value={values[f.name] ?? ""} error={errors[f.name]}
                 set={(value) => set(f.name, value)}
@@ -220,7 +215,7 @@ function Answer({ f, id, heading, alone, value, error, set, pick, other, onOther
 
 /** A picture of the answers so far. The year picks its colour and the school
     or major its shape. */
-const tones = ["First-year", "Sophomore", "Junior", "Senior", "Graduate"];
+const tones = ["First-year", "Sophomore", "Junior", "Senior"];
 const shapes = ["arch", "circle", "leaf", "drop"];
 function MemberCard({ id, values, done }: { id: SiteFormId; values: Values; done: boolean }) {
   const name = (values.name ?? "").trim();
