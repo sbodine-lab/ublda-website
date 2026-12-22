@@ -75,7 +75,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   join: club(
     'Join UBLDA',
-    'U-M undergraduates in any major can join, with or without a disability. Membership has no application, and events are open to every U-M student.',
+    'Every U-M student can join, in any major, with or without a disability. Membership has no application.',
   ),
   partnerships: club(
     'Partner with us | UBLDA',

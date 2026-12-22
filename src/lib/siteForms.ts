@@ -139,6 +139,15 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
 export type Values = Record<string, string>
 export const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0)
 
+export const uniqnameProblem = (v: string) =>
+  /^[a-z]{3,8}(@umich\.edu)?$/i.test(v.trim()) ? '' : 'A uniqname is 3 to 8 letters, the part before @umich.edu.'
+
+/** Someone who only wants our emails gives a uniqname. They go in the
+    Membership tab, marked so they can be told apart from members. */
+export const emailListEntry = (uniqname: string): Values => ({
+  name: uniqname.trim(), uniqname: uniqname.trim(), year: 'Email list only', school: 'Email list only',
+})
+
 /** Returns a message for each field that needs attention. */
 export function checkForm(spec: SiteFormSpec, values: Values): Record<string, string> {
   const errors: Record<string, string> = {}
@@ -150,7 +159,7 @@ export function checkForm(spec: SiteFormSpec, values: Values): Record<string, st
       continue
     }
     if (f.kind === 'email' && !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(v)) errors[f.name] = 'Enter a full email address, like name@example.com.'
-    if (f.name === 'uniqname' && !/^[a-z]{3,8}(@umich\.edu)?$/i.test(v)) errors[f.name] = 'A uniqname is 3 to 8 letters, the part before @umich.edu.'
+    if (f.name === 'uniqname' && uniqnameProblem(v)) errors[f.name] = uniqnameProblem(v)
     if (f.kind === 'url' && !/^https?:\/\/\S+\.\S+/i.test(v)) errors[f.name] = 'Paste the whole link, starting with https://.'
     if (f.words && countWords(v) > f.words) errors[f.name] = `Keep this to ${f.words} words. You have ${countWords(v)}.`
   }
