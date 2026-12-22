@@ -38,7 +38,7 @@ export function scrollScenes(root: HTMLElement) {
           scrollTrigger: {
             trigger: opening,
             start: "top top",
-            end: () => "+=" + duration() * (phone() ? 1 : 1.1),
+            end: () => "+=" + duration() * (phone() ? 1.3 : 1.55),
             scrub: 1,
             invalidateOnRefresh: true,
           },
@@ -54,16 +54,23 @@ export function scrollScenes(root: HTMLElement) {
             { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )
-          .to(".film-glass", { "--wipe": "100%", duration: 0.6 }, 0.05)
-          .to(".film-color", { opacity: 1, duration: 1.1 }, 0.4)
-          .to({}, { duration: 1 }, 0.91);
+          // The view moves in first, then the glass closes over it. A scene
+          // that cannot move its own camera is enlarged instead.
+          .to(
+            ".club-film picture,.club-film canvas:not([data-dive])",
+            { scale: 1.3, duration: 1.6, ease: "sine.inOut" },
+            0,
+          )
+          .to(".film-glass", { "--wipe": "100%", duration: 0.7 }, 0.9)
+          .to(".film-color", { opacity: 1, duration: 1.1 }, 1.1)
+          .to({}, { duration: 0.5 }, 2.2);
         gsap.set(story.words, { opacity: 0, y: 24 });
         gsap.set(story.chars, { opacity: 0.62 });
         const read = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
             trigger: opening,
-                        start: () => "top -=" + duration() * (phone() ? 0.3 : 0.45),
+                        start: () => "top -=" + duration() * (phone() ? 0.6 : 0.9),
             end: () => "+=" + duration() * (phone() ? 0.9 : 1.2),
             scrub: 1,
             invalidateOnRefresh: true,
