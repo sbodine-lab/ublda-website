@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { alongside, ask, COMMON, CRISIS, guides, planFor } from '../src/features/equator/resourceGuides.ts'
+import { resources } from '../src/features/equator/resourceList.ts'
+
+const best = (q: string) => {
+  const b = ask(q).best
+  return b?.kind === 'guide' ? b.guide.id : b?.resource.name ?? null
+}
+const plan = (q: string) => planFor(q).steps.map(e => e.kind === 'guide' ? e.guide.id : e.resource.name)
+
+test('everyday questions reach the right guide', () => {
+  const cases: [string, string][] = [
+    ['I need extra time on exams', 'exam-time'],
+    ['my prof wont give me my accommodations', 'letter-ignored'],
+    ['How do I get evaluated for ADHD?', 'evaluation-cost'],
+    ['I need captions or an interpreter for class', 'club-event-access'],
+    ['broke my arm', 'injury-before-exams'],
+    ['the elevator in mason hall is down', 'elevator-out'],
+    ['where can I park', 'accessible-parking'],
+    ['scholarships', 'disability-costs'],
+    ['medical bill', 'disability-costs'],
+    ['extra time on the lsat', 'grad-tests'],
+    ['should I tell a recruiter', 'tell-a-recruiter'],
+    ['emotional support dog in my dorm', 'animal-in-housing'],
+    ['SSD denied my request', 'ssd-said-no'],
+    ['accomodations', 'newly-diagnosed'],
+    ['my mom wants to talk to ssd', 'parent-helping'],
+    ['I was assaulted', 'Sexual Assault Prevention and Awareness Center (SAPAC)'],
+    ['someone is following me and I feel unsafe', 'Campus Safety Non-Emergency Line (DPSS)'],
+    ['screen reader', 'Adaptive Software & Hardware'],
+  ]
+  assert.deepEqual(cases.map(([q]) => [q, best(q)]), cases)
+})
+
+test('several needs in one sentence become a plan', () => {
+  assert.deepEqual(plan('I broke my arm and have a midterm Friday'), ['injury-before-exams', 'exam-time'])
+  assert.deepEqual(plan('My professor ignored my letter, the elevator is broken and I need parking'), ['letter-ignored', 'elevator-out', 'accessible-parking'])
+  assert.deepEqual(plan('I need audiobooks and extra time'), ['Bookshare', 'exam-time'])
+  assert.deepEqual(plan('I think I have adhd but I cant afford an evaluation'), [])
+  for (const q of ['I need extra time on exams', 'captions and an interpreter', 'I hurt my leg and ankle', 'anxious and depressed', ''])
+    assert.deepEqual(plan(q), [], q)
+})
+
+test('a plan names what it could not cover', () => {
+  assert.deepEqual(planFor('I broke my leg and need parking and my violin recital flopped').missed, ['my violin recital flopped'])
+})
+
+test('a crisis always leads and is never one step of a plan', () => {
+  for (const q of ['I broke my leg and I want to die', 'exam tomorrow and I want to kill myself']) {
+    assert.deepEqual(plan(q), [], q)
+    assert.equal(best(q), CRISIS, q)
+  }
+})
+
+test('sexual violence leads to SAPAC whatever else is typed', () => {
+  assert.deepEqual(plan('I was raped and need extra time on my exam'), [])
+  assert.equal(best('I was raped and need extra time on my exam'), 'Sexual Assault Prevention and Awareness Center (SAPAC)')
+})
+
+test('every id and name a guide points to exists', () => {
+  const ids = new Set(guides.map(g => g.id))
+  const names = new Set(resources.map(r => r.name))
+  for (const id of COMMON) assert.ok(ids.has(id), id)
+  for (const g of guides) {
+    for (const id of g.next ?? []) assert.ok(ids.has(id) && id !== g.id && id !== CRISIS, `${g.id} next ${id}`)
+    for (const name of g.also) assert.ok(names.has(name), `${g.id} also ${name}`)
+    if (g.id !== CRISIS) assert.ok(alongside([{ kind: 'guide', guide: g }]).length, g.id)
+  }
+})

@@ -2,8 +2,8 @@
 // fact was read on the linked official page on the `checked` date. Offices
 // change their hours, phone lines and deadlines, so recheck each source before
 // moving a date.
-import { resources, type Resource } from "./resourceList";
-import { matcher } from "./search";
+import { resources, type Resource } from "./resourceList.ts";
+import { matcher } from "./search.ts";
 
 /** One way to act: a page, a phone number or an email address. */
 export type Contact = { label: string; url?: string; phone?: string; email?: string };
@@ -20,6 +20,8 @@ export type Guide = {
   note?: string;
   /** Everyday words and phrases people type for this, comma separated. */
   find: string;
+  /** Guides people often need at the same time, offered as additions. */
+  next?: string[];
   /** Names from resourceList to list under the guide. */
   also: string[];
   sources: string[];
@@ -27,7 +29,7 @@ export type Guide = {
 };
 
 const SSD = "https://studentaccessibility.umich.edu";
-const SSD_FORM = "https://umich-accommodate.symplicity.com/public_accommodation/";
+export const SSD_FORM = "https://umich-accommodate.symplicity.com/public_accommodation/";
 const ACCOMMODATE = "https://umich-accommodate.symplicity.com/";
 const checked = "2026-12-21";
 
@@ -35,12 +37,12 @@ export const CRISIS = "crisis-now";
 /** Shown on the page before anyone searches. The rest sit under More. */
 export const COMMON = [
   "newly-diagnosed",
-  "injury-before-exams",
+  "exam-time",
   "letter-ignored",
+  "injury-before-exams",
   "elevator-out",
-  "talk-to-someone",
   "evaluation-cost",
-  "withdraw-for-health",
+  "club-event-access",
   "tell-a-recruiter",
 ];
 
@@ -70,7 +72,7 @@ export const guides: Guide[] = [
       },
     ],
     find: "crisis, emergency, urgent, panic, panic attack, ambulance, hospital, danger, suicidal, suicide, 988, 911, psychiatric, overdose",
-    also: ["Crisis Text Line", "Washtenaw County CMH Crisis Line", "Sexual Assault Prevention and Awareness Center (SAPAC)", "Campus Safety Non-Emergency Line (DPSS)"],
+    also: ["Sexual Assault Prevention and Awareness Center (SAPAC)", "Campus Safety Non-Emergency Line (DPSS)"],
     sources: [
       "https://uhc.umich.edu/emergencyurgent-care",
       "https://uhc.umich.edu/counseling-psychological-services",
@@ -101,7 +103,8 @@ export const guides: Guide[] = [
     ],
     note: "Start now. Accommodations do not reach back to earlier exams or assignments.",
     find: "accommodation, register, registration, new, diagnosed, diagnosis, just diagnosed, documentation, paperwork, iep, 504, ssd, chronic, illness, disability services, get accommodation, freshman, transfer, late, migraine, epilepsy, seizure, diabetes, crohns, lupus, cancer, long covid, condition",
-    also: ["Get Connected with SSD", "Accommodate (SSD student portal)", "Academic Support and Access Partnerships (ASAP)"],
+    next: ["exam-time", "club-event-access", "evaluation-cost", "disability-costs"],
+    also: ["Services for Students with Disabilities (SSD)", "Accommodate (SSD student portal)", "Academic Support and Access Partnerships (ASAP)"],
     sources: [
       `${SSD}/ssd`,
       `${SSD}/applying-for-accommodations`,
@@ -133,6 +136,7 @@ export const guides: Guide[] = [
     ],
     note: "SSD recommends at least one week of notice for testing accommodations and more for finals.",
     find: "exam, test, testing, quiz, midterm, final, extra time, extended time, more time, time and a half, double time, exam time, extra, extended, quiet room, separate room, testing center, tac, exam accommodation, test accommodation",
+    next: ["letter-ignored", "evaluation-cost", "grad-tests", "newly-diagnosed"],
     also: ["Ross: Working with Students with Disabilities", "GMAT, GRE, LSAT and MCAT Accommodations (SSD)"],
     sources: [
       `${SSD}/ssd`,
@@ -168,8 +172,9 @@ export const guides: Guide[] = [
       },
     ],
     note: "SSD recommends at least one week of notice for testing accommodations and more for finals.",
-    find: "injury, injured, hurt, broke, broken, leg, arm, ankle, wrist, hand, foot, knee, back, bone, fracture, sprain, concussion, surgery, operation, crutches, cast, temporary, accident, broke leg, broken leg, broken arm, broke arm, broken wrist, fell",
-    also: ["Paratransit (Logistics, Transportation & Parking)", "University Health & Counseling (UHC)", "Dean of Students Office"],
+    find: "doctor, nurse, injury, injured, hurt, broke, broken, leg, arm, ankle, wrist, hand, foot, knee, back, bone, fracture, sprain, concussion, surgery, operation, crutches, cast, temporary, accident, broke leg, broken leg, broken arm, broke arm, broken wrist, fell",
+    next: ["exam-time", "ride-on-crutches", "elevator-out", "accessible-parking"],
+    also: ["Paratransit (Logistics, Transportation & Parking)"],
     sources: [
       "https://uhc.umich.edu/nurse-advice-phone",
       `${SSD}/documentation`,
@@ -208,7 +213,8 @@ export const guides: Guide[] = [
     ],
     note: "Accommodations are not retroactive, so write before the next exam and not after it.",
     find: "professor, prof, instructor, teacher, gsi, faculty, ignoring, ignored, ignore, refuse, refused, wont, denying, letter, accommodation letter, professor wont, professor refuse, professor ignoring, professor accommodation, professor extra time, professor said no, not following",
-    also: ["Instructor FAQ on Accommodations (SSD)", "Office of the Student Ombuds"],
+    next: ["exam-time", "discrimination", "talk-to-someone"],
+    also: ["Instructor FAQ on Accommodations (SSD)"],
     sources: [
       `${SSD}/ssd`,
       `${SSD}/instructor-faq`,
@@ -241,7 +247,8 @@ export const guides: Guide[] = [
       },
     ],
     find: "appeal, denied, denial, rejected, turned down, ssd denied, ssd said no, ssd rejected, accommodation denied, request denied, decision",
-    also: ["Accommodation Appeals Process (SSD)", "Office of the Student Ombuds"],
+    next: ["discrimination", "talk-to-someone", "evaluation-cost"],
+    also: ["Accommodation Appeals Process (SSD)"],
     sources: [`${SSD}/appeal`, "https://ombuds.umich.edu/"],
     checked,
   },
@@ -264,7 +271,8 @@ export const guides: Guide[] = [
       { text: "In a residence hall, tell your RA or building manager too." },
     ],
     find: "elevator, lift, door, door opener, broken, out of order, not working, stuck, snow, ice, icy, sidewalk, ramp, stairs, upstairs, blocked, broken elevator, elevator out, elevator working, elevator down, broken door, cant get in, inaccessible, barrier",
-    also: ["Report a Barrier Form (Disability Equity Office)", "Facilities & Parking Map", "A2 Fix It (City of Ann Arbor)"],
+    next: ["ride-on-crutches", "letter-ignored", "accessible-parking"],
+    also: ["Report a Barrier Form (Disability Equity Office)", "Facilities & Parking Map"],
     sources: [
       `${SSD}/ssd`,
       `${SSD}/university-resources`,
@@ -292,7 +300,8 @@ export const guides: Guide[] = [
       { text: "In a crisis, use CAPS or call or text 988.", links: [{ label: "988", phone: "988" }] },
     ],
     find: "anxious, anxiety, stress, stressed, overwhelmed, depressed, depression, sad, lonely, struggling, burnout, burned out, therapy, therapist, counseling, counselor, mental health, mental, caps, uwill, talk to someone, cant cope, ptsd, trauma, ocd, bipolar, eating disorder, grief",
-    also: ["Counseling and Psychological Services (CAPS)", "Ross Student Wellness", "Dean of Students Office"],
+    next: ["newly-diagnosed", "withdraw-for-health", "animal-in-housing"],
+    also: ["Counseling and Psychological Services (CAPS)"],
     sources: [
       "https://uhc.umich.edu/counseling-psychological-services",
       "https://uhc.umich.edu/uwill",
@@ -318,6 +327,7 @@ export const guides: Guide[] = [
       },
     ],
     find: "ride, rides, crutches, wheelchair, scooter, paratransit, transport, transportation, bus, shuttle, walking, walk, far, mobility, getting around, get to class, get around, cant walk",
+    next: ["injury-before-exams", "accessible-parking", "elevator-out"],
     also: ["Paratransit (Logistics, Transportation & Parking)", "A-Ride (TheRide)", "Disability Network Washtenaw Monroe Livingston"],
     sources: [
       `${SSD}/paratransit`,
@@ -343,6 +353,7 @@ export const guides: Guide[] = [
       { text: "With a placard, fill out U-M’s online form for your Blue permit." },
     ],
     find: "parking, park, permit, placard, handicap, handicapped, handicap parking, accessible parking, blue permit, car, drive, driving, plate, garage",
+    next: ["ride-on-crutches", "elevator-out", "injury-before-exams"],
     also: ["Accessible Parking", "Facilities & Parking Map"],
     sources: [
       "https://ltp.umich.edu/parking/accessible-parking/",
@@ -376,7 +387,8 @@ export const guides: Guide[] = [
       },
     ],
     find: "adhd, add, evaluation, evaluated, assessment, adhd test, adhd testing, adhd evaluation, adhd diagnosis, adderall, medication, focus, concentrate, attention, dyslexia, learning disability, get tested, diagnosed adhd, afford evaluation",
-    also: ["MARI Testing Services", "ADHD Student Group", "Academic Support and Access Partnerships (ASAP)"],
+    next: ["exam-time", "disability-costs", "talk-to-someone"],
+    also: ["MARI Testing Services", "Academic Support and Access Partnerships (ASAP)"],
     sources: [
       `${SSD}/documentation`,
       "https://uhc.umich.edu/primary-care-clinic",
@@ -401,7 +413,7 @@ export const guides: Guide[] = [
     ],
     steps: [
       { text: "Ask your advisor about every option, including dropping one class or taking an Incomplete." },
-      { text: "Ask Financial Aid what you would owe. If you leave all your classes before finishing more than 60 percent of the semester, you may have to repay some or all of your aid." },
+      { text: "Ask Financial Aid what you would owe. If you leave all your classes before finishing more than 60 percent of the semester, you may have to repay some or all of your aid.", links: [{ label: "Tuition refund dates", url: "https://teamdynamix.umich.edu/TDClient/152/Portal/KB/Article/7516/Withdraw-From-a-Term" }] },
       {
         text: "On an F-1 or J-1 visa, contact the International Center before you make any change.",
         links: [{ label: "Reduced course load", url: "https://internationalcenter.umich.edu/isss/enrollment/reduced-course-load" }],
@@ -416,7 +428,8 @@ export const guides: Guide[] = [
     ],
     note: "For Winter 2027, the Registrar lists a full tuition refund for term withdrawals through February 2, half from February 3 to 22 and none after that. Business students should check the Ross calendar.",
     find: "withdraw, withdrawal, withdrawing, drop, drop out, drop class, sick, ill, medical leave, leave of absence, time off, incomplete, refund, tuition refund, cant finish, finish term, too sick, flare",
-    also: ["Term Withdrawal Refund Dates (Registrar)", "Dean of Students Emergency Funding", "Tuition Refund Insurance for Medical Withdrawal"],
+    next: ["visa-reduced-load", "disability-costs", "talk-to-someone"],
+    also: [],
     sources: [
       "https://finaid.umich.edu/managing-your-aid/leaving-u-m/withdrawing-classes",
       "https://teamdynamix.umich.edu/TDClient/152/Portal/KB/Article/7516/Withdraw-From-a-Term",
@@ -448,7 +461,8 @@ export const guides: Guide[] = [
     ],
     note: "You need a new approval each term, up to 12 months in total per degree level. The letter cannot be dated more than 30 days before the term starts.",
     find: "visa, f1, f-1, j1, j-1, international, international student, reduced course load, part time, full load, fewer classes, visa drop, visa sick, visa withdraw",
-    also: ["Reduced Course Load for International Students"],
+    next: ["withdraw-for-health", "talk-to-someone"],
+    also: [],
     sources: [
       "https://internationalcenter.umich.edu/isss/enrollment/reduced-course-load",
       "https://internationalcenter.umich.edu/healthins",
@@ -476,7 +490,8 @@ export const guides: Guide[] = [
     ],
     note: "These federal rules cover employers with 15 or more employees.",
     find: "job, internship, intern, interview, recruiter, recruiting, employer, boss, manager, work, workplace, disclose, disclosure, tell recruiter, tell employer, job accommodation, internship accommodation, interview accommodation, work accommodation, hiring, offer, eeoc",
-    also: ["Job Accommodation Network (JAN)", "Workplace Accommodations (Disability Equity Office)", "University Career Center"],
+    next: ["club-event-access", "discrimination", "disability-costs"],
+    also: ["Job Accommodation Network (JAN)", "Workplace Accommodations (Disability Equity Office)"],
     sources: [
       "https://www.eeoc.gov/laws/guidance/job-applicants-and-ada",
       "https://askjan.org/articles/Dos-and-Don-ts-of-Disclosure.cfm",
@@ -508,6 +523,7 @@ export const guides: Guide[] = [
     ],
     note: "U-M’s sample event notice asks for at least two weeks to arrange live captions.",
     find: "interpreter, asl, sign language, caption, captions, captioning, cart, subtitles, deaf, hard of hearing, hearing, transcript, club event, event, host event, accessible event",
+    next: ["newly-diagnosed", "letter-ignored", "tell-a-recruiter"],
     also: ["ASL & CART Services", "Accessible Events Guide (Disability Equity Office)", "Michigan Division on Deaf, DeafBlind and Hard of Hearing"],
     sources: [
       "https://disability.umich.edu/services/asl-cart/",
@@ -544,6 +560,7 @@ export const guides: Guide[] = [
       },
     ],
     find: "animal, dog, cat, pet, esa, emotional support, emotional support animal, support animal, service animal, service dog, animal dorm, dog dorm",
+    next: ["newly-diagnosed", "talk-to-someone"],
     also: ["SSD Housing Accommodations"],
     sources: [
       `${SSD}/animals-on-campus`,
@@ -575,13 +592,76 @@ export const guides: Guide[] = [
         links: [{ label: "File a federal complaint", url: "https://www.ed.gov/laws-and-policy/civil-rights-laws/file-complaint" }],
       },
     ],
-    find: "sue, suing, lawsuit, discrimination, discriminated, discriminate, harassment, harassed, retaliation, unfair, unfairly, rights, violated, complaint, ada, civil rights, report professor, legal action, bullied, bullying, ableism, ableist",
-    also: ["Student Legal Services", "Disability Equity Office", "OCR: Rights of Students with Disabilities in College"],
+    find: "lawyer, attorney, legal, sue, suing, lawsuit, discrimination, discriminated, discriminate, harassment, harassed, retaliation, unfair, unfairly, rights, violated, complaint, ada, civil rights, report professor, legal action, bullied, bullying, ableism, ableist",
+    next: ["letter-ignored", "ssd-said-no", "talk-to-someone"],
+    also: ["Disability Equity Office", "OCR: Rights of Students with Disabilities in College"],
     sources: [
       "https://ecrt.umich.edu/reporting/",
       "https://ombuds.umich.edu/",
       "https://www.drmich.org/",
       "https://www.ed.gov/laws-and-policy/civil-rights-laws/file-complaint",
+    ],
+    checked,
+  },
+  {
+    id: "grad-tests",
+    title: "I need extra time on the GRE, GMAT, LSAT or MCAT",
+    need: "exams",
+    answer: "Start six months to a year ahead, as SSD advises. SSD can verify the accommodations you already have at U-M.",
+    actions: [{ label: "SSD guide to these tests", url: `${SSD}/tpt` }, { label: "SSD", phone: "734-763-3000" }],
+    steps: [
+      { text: "Ask SSD to verify your current U-M accommodations." },
+      {
+        text: "Taking the GRE? Request accommodations from ETS before you schedule the test.",
+        links: [{ label: "GRE accommodations", url: "https://www.ets.org/gre/test-takers/general-test/register/disability-accommodations.html" }],
+      },
+      {
+        text: "Taking the LSAT? Request accommodations from LSAC by the deadline for your test date.",
+        links: [{ label: "LSAT accommodations", url: "https://www.lsac.org/lsat/register-lsat/accommodations" }],
+      },
+    ],
+    find: "gmat, gre, lsat, mcat, grad school, law school, med school, standardized test, admissions test, time lsat, time gre, time gmat, time mcat, extra time lsat, extra time gre, extra time gmat, extra time mcat",
+    next: ["evaluation-cost", "newly-diagnosed", "exam-time"],
+    also: [],
+    sources: [
+      `${SSD}/tpt`,
+      "https://www.ets.org/gre/test-takers/general-test/register/disability-accommodations.html",
+      "https://www.lsac.org/lsat/register-lsat/accommodations",
+    ],
+    checked,
+  },
+  {
+    id: "disability-costs",
+    title: "I need help paying for disability costs",
+    need: "money",
+    answer: "Where to look depends on the cost. Start with scholarships for students registered with SSD, or emergency funding for a sudden bill.",
+    actions: [
+      { label: "Disability scholarships", url: `${SSD}/scholarships` },
+      { label: "Emergency funding", url: "https://deanofstudents.umich.edu/student-support/critical-incident-response/financial-concerns/" },
+    ],
+    steps: [
+      { text: "Registered with SSD? Apply for its scholarships. You need a FAFSA on file and winter applications open in early January." },
+      {
+        text: "Ask the Dean of Students for emergency funding for a medical bill insurance won’t cover, rent, food or emergency travel. It doesn’t pay tuition.",
+        links: [{ label: "Dean of Students", phone: "734-764-7420" }],
+      },
+      {
+        text: "If you’re uninsured or your plan doesn’t cover enough, the Campus Insurance Office helps you find health coverage.",
+        links: [{ label: "Campus Insurance Office", phone: "734-764-5182" }],
+      },
+      {
+        text: "Before a job or internship, use Disability Benefits 101 Michigan to estimate how it would change your benefits and health coverage.",
+        links: [{ label: "Disability Benefits 101", url: "https://mi.db101.org/" }],
+      },
+    ],
+    find: "money, scholarship, financial aid, tuition, pay for school, fafsa, rent, bills, medical bill, afford, funding, emergency funding, emergency money, grant, loan, financial help, evicted, insurance, uninsured, coverage, health insurance, food, groceries, hungry, cost, expensive, pay",
+    next: ["evaluation-cost", "newly-diagnosed", "withdraw-for-health"],
+    also: ["SAAS Disability Scholarships", "MiABLE", "SSA Student Earned Income Exclusion", "Freedom to Work (Michigan Medicaid)"],
+    sources: [
+      `${SSD}/scholarships`,
+      "https://deanofstudents.umich.edu/student-support/critical-incident-response/financial-concerns/",
+      "https://uhc.umich.edu/insurance",
+      "https://mi.db101.org/",
     ],
     checked,
   },
@@ -604,7 +684,8 @@ export const guides: Guide[] = [
       },
     ],
     find: "parent, parents, mom, dad, mother, father, family, guardian, ferpa, consent, my son, my daughter, my child",
-    also: ["Get Connected with SSD"],
+    next: ["newly-diagnosed", "withdraw-for-health"],
+    also: ["Services for Students with Disabilities (SSD)"],
     sources: [
       `${SSD}/student-understanding-accommodations`,
       `${SSD}/applying-for-accommodations`,
@@ -629,7 +710,7 @@ export type Answer = {
 
 const FILLER = new Set(
   ("i im ive id my me mine a an the to for of on in at by it its is am are was be been has have had having do does did and or but if so with from about as we our you your " +
-    "this that these those there here how what where who when why which can could should would will get got getting give need needs want wants help please find looking look some any " +
+    "today tonight tomorrow yesterday week next last monday tuesday wednesday thursday friday saturday sunday this that these those there here how what where who when why which can could should would will get got getting give need needs want wants help please find looking look some any " +
     "someone something because during before after just really very not dont doesnt isnt arent wasnt cant near class classes working onto up go going am pm student students disability disabled umich university michigan campus resource resources").split(" "),
 );
 
@@ -682,6 +763,10 @@ const index: Indexed[] = [
 const DANGER =
   /\b(suicid\w*|suic\w*|sucid\w*|suiside|suisid\w*|suacid\w*|kill(ing)? (my ?self|me)|kms|end (my life|it all)|(want|wanna|going|rather|ready) (to )?die|wish i (was|were) dead|better off dead|dont want to (live|be alive|be here|exist)|no reason to live|(hurt|hurting|harm|harming|cut|cutting) my ?self|self ?harm\w*|overdos\w*|die|dying|kill|988|911)\b/;
 
+// Violence leads to SAPAC in the same way, whatever else is typed.
+const VIOLENCE = /\b(raped?|(sexual(ly)? )?assault(ed)?|molested|stalk(ed|er|ing)|domestic violence|partner violence)\b/;
+const SAPAC = "Sexual Assault Prevention and Awareness Center (SAPAC)";
+
 /** Same word, different meaning: read the phrase before the words. */
 const reword = (q: string) =>
   plain(q)
@@ -693,6 +778,7 @@ export function ask(query: string, need = ""): Answer {
   const pool = index.filter(({ entry }) =>
     !need || (entry.kind === "guide" ? entry.guide.need === need : entry.resource.needs.includes(need)));
   const danger = DANGER.test(plain(query));
+  const violence = VIOLENCE.test(plain(query));
   const all = q.split(" ").filter(Boolean);
   const kept = all.filter((w) => !FILLER.has(w));
   const raw = kept.length ? kept : all;
@@ -702,7 +788,7 @@ export function ask(query: string, need = ""): Answer {
   const typing = last.length > 2 && !index.some((i) => i.words.has(stem(last)) || i.name.has(stem(last)));
   const related = raw.map((w) => (w.length > 2 ? matcher(w) : null));
 
-  const scored = (danger ? index : pool)
+  const scored = (danger || violence ? index : pool)
     .map((item) => {
       let score = 0;
       let missed = 0;
@@ -730,6 +816,7 @@ export function ask(query: string, need = ""): Answer {
       // A guide says what to do, so it leads when it fits as well as an office.
       if (score >= 6 && item.entry.kind === "guide") score += 2;
       if (danger && item.entry.kind === "guide" && item.entry.guide.id === CRISIS) score += 1000;
+      if (violence && item.entry.kind === "resource" && item.entry.resource.name === SAPAC) score += 500;
       return { entry: item.entry, score, missed: hits.length ? 0 : missed };
     })
     .sort((a, b) => b.score - a.score);
@@ -744,7 +831,52 @@ export function ask(query: string, need = ""): Answer {
     ...follow,
     ...strong.map((s) => s.entry),
   ]).filter((e) => entryKey(e) !== entryKey(top.entry));
-  return { best: top.entry, more: more.slice(0, 5), exact: danger || top.missed * 2 < raw.length };
+  return { best: top.entry, more: more.slice(0, 5), exact: danger || violence || (top.score >= 4 && top.missed * 2 < raw.length) };
+}
+
+export type Plan = {
+  steps: Entry[];
+  /** Parts of the sentence that nothing here covers. */
+  missed: string[];
+};
+
+const JOINS = /[.,;!?\n]+|\b(?:and|but|also|plus|then|while|so|because|since)\b/i;
+const isCrisis = (e: Entry) => e.kind === "guide" && e.guide.id === CRISIS;
+
+/**
+ * Someone may type several needs in one sentence. Each part is asked on its
+ * own, and two or more answers make a plan. A crisis is never one step of many.
+ */
+export function planFor(query: string): Plan {
+  const none: Plan = { steps: [], missed: [] };
+  if (DANGER.test(plain(query)) || VIOLENCE.test(plain(query))) return none;
+  const steps: Entry[] = [];
+  const missed: string[] = [];
+  for (const part of query.split(JOINS).map((p) => p.trim())) {
+    const words = plain(part).split(" ").filter((w) => w && !FILLER.has(w));
+    if (!words.length) continue;
+    const { best, exact } = ask(part);
+    if (best && isCrisis(best)) return none;
+    if (best && names(part, best)) {
+      if (!steps.some((e) => entryKey(e) === entryKey(best))) steps.push(best);
+    } else if ((!best || !exact) && words.length > 1) missed.push(part);
+  }
+  return steps.length > 1 ? { steps, missed } : none;
+}
+
+/** True when a part names the entry's subject, not just a word in its text. */
+function names(part: string, entry: Entry) {
+  const asked = tokens(reword(part));
+  const item = index.find((i) => entryKey(i.entry) === entryKey(entry))!;
+  return asked.some((w) => item.words.has(w)) || item.phrases.some((p) => p.every((w) => asked.includes(w)));
+}
+
+/** Situations to offer next, taking turns between the guides already chosen. */
+export function alongside(chosen: Entry[]): Guide[] {
+  const from = chosen.flatMap((e) => (e.kind === "guide" ? [e.guide] : []));
+  const ids: string[] = [];
+  for (let i = 0; i < 4; i++) for (const g of from) if (g.next?.[i]) ids.push(g.next[i]);
+  return [...new Set(ids)].flatMap((id) => guides.filter((g) => g.id === id && !from.includes(g))).slice(0, 4);
 }
 
 export const entryKey = (e: Entry) => (e.kind === "guide" ? e.guide.id : e.resource.name + e.resource.url);
