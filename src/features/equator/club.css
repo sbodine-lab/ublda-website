@@ -114,9 +114,10 @@
 #club-menu a {
   position: relative;
   gap: 16px;
-  padding: 4px;
+  padding: 4px 16px;
   margin: 4px 0;
-  background: rgba(250, 249, 246, .9);
+  background: #faf9f6;
+  box-shadow: 0 0 0 1px #0a365814, 0 6px 20px #0a36581f;
   transition: background .3s;
 }
 #club-menu a:is(:focus-visible, :hover) {
@@ -653,14 +654,17 @@
   .club-hero .club-thread {
     top: 18%;
   }
+  .club-facts {
+    bottom: 12px;
+  }
+}
+/* The same height as the pinned story in motion.css. */
+@media (max-height: 599px) {
   .club-why > div {
     position: relative;
   }
   .club-why {
     min-height: 0;
-  }
-  .club-facts {
-    bottom: 12px;
   }
 }
 .club-opening {
@@ -1014,6 +1018,10 @@ body:has(.club-player[open]) {
 }
 @media (min-width: 768px) { .club-why .club-story-copy { grid-column: 2; } }
 @media (max-width: 767px) { .eq-site .club-why .story-ask { font-size: clamp(2.75rem, 13vw, 3.75rem); } }
+@media (min-width: 768px) and (min-height: 600px) and (max-height: 760px) {
+  .eq-site .club-why .story-ask { font-size: min(7vw, 11svh); }
+  .eq-site .club-why .story-ask ~ p { font-size: 1.375rem; }
+}
 
 /* Footer, after Traced: a blurred film behind the invitation, an inset white
    card with a big wordmark, link columns, social icons and a ruled base row,
@@ -1196,3 +1204,7 @@ body:has(.club-player[open]) {
 @media (max-width: 359px) {
   .club-directory { padding: 28px 18px; column-gap: 12px; }
 }
+
+/* Corporate relations, under the evidence on the home page */
+.club-corporate { padding: clamp(80px, 9vw, 140px) 0 0; }
+.eq-site .club-corporate p { max-width: 46ch; font-size: 1.125rem; line-height: 1.5; }

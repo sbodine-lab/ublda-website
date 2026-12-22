@@ -82,8 +82,8 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'U-M undergraduates in any major can join, with or without a disability. Membership has no application.',
   ),
   partnerships: club(
-    'Partner with us | UBLDA',
-    'Speak with students, support an event, propose a consulting project or recruit members of UBLDA at Michigan Ross.',
+    'Corporate relations | UBLDA',
+    'Recruit members of UBLDA at Michigan Ross, speak with students, sponsor or co-host an event or propose a consulting project.',
   ),
   resources: club(
     'Disability resources at U-M | UBLDA',
@@ -104,6 +104,10 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   contact: club(
     'Contact UBLDA',
     'Write to UBLDA about joining, access needs, speakers, opportunities or press.',
+  ),
+  privacy: club(
+    'Privacy | UBLDA',
+    'What ublda.org collects, how UBLDA uses it and how to see, correct or delete what you sent.',
   ),
   accessibility: club(
     'Accessibility | UBLDA',

@@ -8,7 +8,8 @@
 .eq-site :is(.chat-arrows, .chat-month) button:hover { background: #dcefeb; }
 .eq-site .chat-month button[aria-disabled="true"] { opacity: .4; cursor: default; }
 .chat-arrows svg, .chat-month svg { width: 20px; }
-.eq-site .chats h3 { margin: 0; font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.12; outline: none; }
+.eq-site .chats h3 { margin: 0; font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.12; scroll-margin-bottom: 40svh; }
+.eq-site .chats h3:not(:focus-visible) { outline: none; }
 .eq-site .chats p { margin: 0; max-width: none; font: 400 1.125rem/1.45 ClubSans, sans-serif; }
 
 .chat-seats { display: flex; gap: clamp(10px, 1.6vw, 24px); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding: 8px 32px 0; }
@@ -37,7 +38,7 @@
 .eq-site .chats .chat-start { text-align: center; }
 .chat-month { display: flex; align-items: center; gap: 8px; margin: 26px 0 14px; }
 .eq-site .chats .chat-month p { margin-right: auto; font-size: 1.125rem; font-weight: 700; }
-.eq-site .chat-month button { width: 44px; height: 44px; }
+.eq-site .chat-month button { flex: none; width: 44px; height: 44px; }
 .chat-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 26px; text-align: center; }
 .chat-days span { padding-bottom: 4px; font: .9375rem/1.2 ClubSans, sans-serif; }
 .eq-site .chat-days button { min-height: 52px; padding: 0; border: 0; border-radius: 14px; background: #e4efec; color: #0a3658; font: 1.125rem/1 ClubSans, sans-serif; cursor: pointer; transition: background .2s, color .2s, scale .2s; }
@@ -54,6 +55,7 @@
 .eq-site .chat-table .sform-problem:empty { display: none; }
 .chat-done { text-align: center; }
 .eq-site .chats .chat-done h3 { font-size: clamp(2.25rem, 4.6vw, 4rem); overflow-wrap: anywhere; }
+.eq-site .chats .chat-done .guided-next { margin: 28px auto 0; }
 .eq-site .chats .chat-done p { text-wrap: balance; margin-top: 18px; font-size: 1.25rem; }
 
 @media (prefers-reduced-motion: no-preference) {

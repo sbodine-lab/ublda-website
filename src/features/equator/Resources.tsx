@@ -77,6 +77,8 @@ export function Resources() {
     .filter((e) => !saved.removed?.includes(entryKey(e)));
   const planned = steps.length > 1;
   const best = steps[0];
+  // A weak match may have missed something serious, so urgent help moves up.
+  const unsure = Boolean(answer) && !open && !planned && !answer!.exact;
   const offers = crisis || !answer || !steps.length ? [] : alongside(steps);
 
   const save = (next: Saved) => {
@@ -207,6 +209,7 @@ export function Resources() {
                   {best.kind === "guide"
                     ? <GuideCard key={entryKey(best)} guide={best.guide} />
                     : <OfficeCard key={entryKey(best)} resource={best.resource} />}
+                  {unsure && <Urgent />}
                 </>
               )}
               {offers.length > 0 && (
@@ -230,6 +233,7 @@ export function Resources() {
               />
             </>
           ) : (
+            <>
             <div className="res-card is-office">
               <div>
                 <h2 tabIndex={-1}>Nothing found for “{q}”</h2>
@@ -237,6 +241,8 @@ export function Resources() {
                 <Actions list={[{ label: "SSD", phone: "734-763-3000" }, { label: "SSD website", url: "https://studentaccessibility.umich.edu/ssd" }]} />
               </div>
             </div>
+            <Urgent />
+            </>
           )}
         </div>
       ) : null}
@@ -278,7 +284,7 @@ export function Resources() {
         </>
       )}
 
-      {!crisis && open?.id !== CRISIS && <Urgent />}
+      {!crisis && !unsure && open?.id !== CRISIS && <Urgent />}
     </div>
   );
 }

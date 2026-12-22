@@ -103,7 +103,8 @@
     min-height: 230svh;
     pointer-events: none;
   }
-  .eq-site[data-motion-paused="false"] .club-story-copy {
+  /* Only the link, so the words never cover the hero's buttons while hidden. */
+  .eq-site[data-motion-paused="false"] .club-story-copy a {
     pointer-events: auto;
   }
 }
@@ -466,16 +467,18 @@
   .club-head.at-top .club-float {
     display: none;
   }
-  .eq-site .club-hero h1 {
-    font-size: min(4.6vw, 2.25rem);
-    max-width: none;
-  }
   .eq-site .club-hero .club-btn {
     margin-top: 16px;
     height: 46px;
   }
   .club-opening .club-why {
     background: var(--navy);
+  }
+}
+@media (max-height: 599px) and (orientation: landscape) {
+  .eq-site .club-hero h1 {
+    font-size: min(4.6vw, 2.25rem);
+    max-width: none;
   }
 }
 /* Tight crops from the same set used in the chapters. */

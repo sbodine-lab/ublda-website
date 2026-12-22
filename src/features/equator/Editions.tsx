@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { SiteForm } from "./SiteForm";
@@ -188,26 +189,34 @@ export function Membership() {
   );
 }
 const ways: [title: string, copy: string][] = [
-  ["Speak with students", "Walk students through a decision that changed how you hire or who you serve."],
-  ["Support an event", "Co-host a panel or workshop at Michigan Ross."],
-  ["Propose a consulting project", "Give our student consulting team a question to research."],
   ["Recruit our members", "Tell students who care about disability inclusion where they can work with you."],
+  ["Speak with students", "Walk students through a decision that changed how you hire or who you serve."],
+  ["Sponsor or co-host an event", "Help us put on a panel or workshop at Michigan Ross."],
+  ["Propose a consulting project", "Give our student consulting team a question to research."],
 ];
 export function Partnerships() {
   const paused = useMotionPaused();
   const [way, setWay] = useState("");
+  // Changing the choice keeps what is typed. A sent form starts again.
+  const [round, setRound] = useState(0);
+  const sent = useRef(false);
   const pick = (title: string) => {
-    setWay(title);
+    const again = sent.current;
+    sent.current = false;
+    flushSync(() => {
+      setWay(title);
+      if (again) setRound(round + 1);
+    });
     document.getElementById("write")?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
     document.querySelector<HTMLElement>("#write textarea")?.focus({ preventScroll: true });
   };
   return (
     <div className="report">
-      <PageHeading>Partner with UBLDA</PageHeading>
+      <PageHeading aside="For companies and nonprofits.">Corporate relations</PageHeading>
       <div className="report-grid partner-ways">
         <div>
           <span className="folio">01</span>
-          <h2>Ways to get involved</h2>
+          <h2>Ways to work with us</h2>
         </div>
         <div>
           {ways.map(([title, copy]) => (
@@ -227,7 +236,7 @@ export function Partnerships() {
           <h2 id="write-h">Tell us what you have in mind</h2>
         </div>
         <div className="sform-card">
-          <SiteForm key={way} id="partner" preset={{ way }} />
+          <SiteForm key={round} id="partner" preset={{ way }} onDone={() => (sent.current = true)} />
         </div>
       </section>
     </div>
@@ -235,7 +244,7 @@ export function Partnerships() {
 }
 
 const topicFor: Record<string, string> = {
-  join: CONTACT_TOPICS[0], access: CONTACT_TOPICS[1], speaker: CONTACT_TOPICS[2], opportunity: CONTACT_TOPICS[3],
+  join: CONTACT_TOPICS[0], access: CONTACT_TOPICS[1], speaker: CONTACT_TOPICS[2], opportunity: CONTACT_TOPICS[3], privacy: "Privacy request",
 };
 export function Contact() {
   const { search } = useLocation();
@@ -258,7 +267,7 @@ export function Contact() {
             {!topic && <>
             <li>
               <strong>Bring us a project or an event</strong>
-              <Link to="/partnerships">Partner with us</Link>
+              <Link to="/partnerships">Corporate relations</Link>
             </li>
             <li>
               <strong>Hear about our next event</strong>

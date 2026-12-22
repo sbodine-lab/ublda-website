@@ -10,6 +10,9 @@ export const MEET_THE_CLUBS = {
   over: Date.parse('2027-01-21T00:00:00-05:00'),
 }
 
+/** Midnight in Ann Arbor after the January 13 student fair. */
+export const WINTERFEST_OVER = Date.parse('2027-01-14T00:00:00-05:00')
+
 /** Lindsey Ye takes recruiting questions. Sam approved listing this address. */
 export const RECRUITING_EMAIL = 'ylindsey@umich.edu'
 
