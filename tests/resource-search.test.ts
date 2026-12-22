@@ -28,6 +28,7 @@ test('everyday questions reach the right guide', () => {
     ['my mom wants to talk to ssd', 'parent-helping'],
     ['I was assaulted', 'Sexual Assault Prevention and Awareness Center (SAPAC)'],
     ['someone is following me and I feel unsafe', 'Campus Safety Non-Emergency Line (DPSS)'],
+    ['pomodoro study group', 'Academic Support and Access Partnerships (ASAP)'],
     ['screen reader', 'Adaptive Software & Hardware'],
   ]
   assert.deepEqual(cases.map(([q]) => [q, best(q)]), cases)

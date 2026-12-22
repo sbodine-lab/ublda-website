@@ -4,9 +4,11 @@ import { Link, useLocation } from "react-router-dom";
 import { PageHeading } from "./Editions";
 import { resources, type Resource } from "./resourceList";
 import { alongside, alsoFor, ask, COMMON, CRISIS, entryKey, guides, planFor, SSD_FORM, type Contact, type Entry, type Guide } from "./resourceGuides";
+import { thisWeeksPicks } from "./didYouKnow";
 import { readParams } from "./search";
 import { FEEDBACK_FORM } from "../../lib/forms";
 import "./resources.css";
+import "./didYouKnow.css";
 
 // One search box over our own guides and the U-M directory. Nothing here is
 // generated: every answer is a guide or an office written in the data files.
@@ -55,6 +57,7 @@ export function Resources() {
   }
   const query = saved.q ?? "";
   const need = knownNeed(saved.need ?? null);
+  const [lead] = useState(() => thisWeeksPicks().picks[0]);
   const input = useRef<HTMLTextAreaElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const fieldId = useId();
@@ -250,6 +253,11 @@ export function Resources() {
               </details>
             </div>
           </section>
+          <Link className="dyk-link" to="/resources/did-you-know">
+            <span>Did you know?</span>
+            <strong>{lead.fact}</strong>
+            <ArrowRight aria-hidden="true" />
+          </Link>
           <section className="res-group" id="directory" aria-labelledby="directory-h">
             <h2 id="directory-h">All resources</h2>
             <div>
