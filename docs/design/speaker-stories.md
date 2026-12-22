@@ -20,3 +20,10 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 - Models are hidden from screen readers. `picture` describes each one.
 - Text on every ground color keeps at least 7:1 contrast.
 - Don't play Resilience Revealed on our site. Link to the Ann Arbor District Library.
+
+## Event recaps
+
+`/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. `models/table.ts` is the round table that two of them share. The still-picture script takes the event's name too.
+
+- Nobody recorded the talks. Say what was discussed, never what someone answered, and don't give attendance.
+- Put a new event in `recaps`, `EventRecap.tsx`, `EventSections.tsx`, `routeMeta.ts` and `scripts/prepare-github-pages.mjs`.
