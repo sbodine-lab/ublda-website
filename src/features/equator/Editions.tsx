@@ -37,8 +37,8 @@ export function Scene({ program = false }: { program?: boolean }) {
           "",
           <>
             We work with <span className="keep">disability-forward</span>{" "}
-            organizations and with companies that have questions about
-            accessibility.
+            organizations and with companies that want to be more accessible to
+            employees and customers.
           </>,
         ],
       ]

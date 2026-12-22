@@ -5,7 +5,6 @@ import {
   Partnerships,
   Roster,
   Scene,
-  PageHeading,
 } from "./Editions";
 import Consulting from "../../pages/Consulting";
 import {
@@ -32,6 +31,7 @@ import { MotionPreference, useDeviceReducedMotion } from "./motionPreference";
 import "./equator.css";
 import "./refinement.css";
 import "./events.css";
+import { EventSwirl } from "./EventSwirl";
 import "./accessibility.css";
 import "./mobile.css";
 import "./library.css";
@@ -49,8 +49,8 @@ gsap.registerPlugin(ScrollTrigger);
 function EventsPage() {
   return (
     <>
-      <div className="journal">
-        <PageHeading>Events at Michigan Ross</PageHeading>
+      <EventSwirl />
+      <div className="journal swirl-after">
         <p>
           Two fireside chats and a panel in 2026. All U-M students are welcome.
           The Michigan Ross{" "}
