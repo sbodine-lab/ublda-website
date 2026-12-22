@@ -31,7 +31,8 @@
     "note": "Applications for summer 2027 are closed. The summer 2028 application opens in fall 2027, and some placements require U.S. citizenship.",
     "tags": "government policy law federal",
     "pay": "At least $20 an hour",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 5.36
   },
   {
     "id": "aapd-fall-internship-program",
@@ -68,7 +69,8 @@
     "featured": 4,
     "tags": "government policy law federal",
     "pay": "At least $20 an hour",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 5.36
   },
   {
     "id": "lime-connect-fellowship-program",
@@ -104,7 +106,8 @@
     "note": "Recommendation letters are due March 2. The New York symposium is July 29 to August 1, 2027.",
     "tags": "finance banking consulting",
     "deadline": "2027-02-23",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 1.81
   },
   {
     "id": "disability-in-nextgen-leaders",
@@ -134,7 +137,8 @@
     ],
     "note": "The 2027 cohort deadline was Dec 11, 2026. Dates for the next cycle are not posted yet.",
     "verify": true,
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 3.06
   },
   {
     "id": "entry-point-aaas",
@@ -171,7 +175,8 @@
     "featured": 5,
     "tags": "tech technology software engineering",
     "pay": "Paid, amount not posted",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 3.79
   },
   {
     "id": "workforce-recruitment-program-wrp",
@@ -203,7 +208,8 @@
     ],
     "note": "U.S. citizenship is required and every candidate needs a USAJobs.gov account.",
     "tags": "government policy law federal",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 1
   },
   {
     "id": "fehribach-center-internship-program",
@@ -232,7 +238,8 @@
     "note": "The summer deadline has been Jan 31 in past years. Confirm this year's date with the center.",
     "deadline": "2027-01-31",
     "pay": "Paid, amount not posted",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 2.7
   },
   {
     "id": "coelho-law-fellowship",
@@ -267,7 +274,8 @@
     "note": "No proof of disability is required, and you can apply by online form, document or a spoken or signed video recording.",
     "tags": "government policy law federal",
     "pay": "$1,000 stipend",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 2.66
   },
   {
     "id": "microsoft-neurodiversity-hiring-program",
@@ -300,7 +308,8 @@
     ],
     "note": "Program roles are posted throughout the year. Search \"Neurodiversity\" on the Microsoft Careers site to find them.",
     "tags": "tech technology software engineering neurodivergent autism adhd",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 4.68
   },
   {
     "id": "jpmorganchase-autism-at-work",
@@ -324,7 +333,8 @@
     "note": "Program questions go to autism.at.work@jpmorgan.com.",
     "verify": true,
     "tags": "finance banking consulting neurodivergent autism adhd",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 6.97
   },
   {
     "id": "sap-autism-at-work",
@@ -353,7 +363,8 @@
     "note": "The page gives application tips for neurodivergent candidates and lists no program-specific openings.",
     "verify": true,
     "tags": "tech technology software engineering neurodivergent autism adhd",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 2.03
   },
   {
     "id": "mentra",
@@ -384,7 +395,8 @@
     ],
     "note": "Partner employers mainly hire for data, software and cybersecurity roles, with some openings in UX, sales, marketing and audit.",
     "tags": "neurodivergent autism adhd",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 3.7
   },
   {
     "id": "paul-g-hearne-emerging-leader-award-aapd",
@@ -416,7 +428,8 @@
     ],
     "note": "The 2027 application closed Sept 23, 2026. AAPD expects the 2028 cycle to open in late summer or early fall 2027.",
     "tags": "government policy law federal",
-    "pay": "$25,000 award"
+    "pay": "$25,000 award",
+    "logoRatio": 5.36
   },
   {
     "id": "johnson-johnson-access-ability-lime-scholarship",
@@ -450,7 +463,8 @@
     "note": "The last cycle required enrollment during spring, summer or fall 2027.",
     "verify": true,
     "tags": "medicine nursing stem",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 10.29
   },
   {
     "id": "in-the-limelight-video-contest-lime-connect",
@@ -481,7 +495,8 @@
     "note": "Past entrants can enter again if they did not win a cash prize, and Lime Network membership is not required.",
     "verify": true,
     "tags": "film media video",
-    "pay": "Up to $10,000"
+    "pay": "Up to $10,000",
+    "logoRatio": 1.81
   },
   {
     "id": "disability-in-global-conference-expo",
@@ -514,7 +529,8 @@
       }
     ],
     "note": "The pricing page lists no student rate, so the full fee applies unless a sponsor or program covers it.",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 3.06
   },
   {
     "id": "csun-assistive-technology-conference",
@@ -549,7 +565,8 @@
     ],
     "note": "Registration opens January 5, 2027.",
     "tags": "tech technology software engineering",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 3.85
   },
   {
     "id": "open-source-assistive-technology-hackathon",
@@ -584,7 +601,8 @@
       }
     ],
     "note": "ASL interpretation and CART captioning are provided. The page does not mention travel support or a registration deadline.",
-    "tags": "tech technology software engineering"
+    "tags": "tech technology software engineering",
+    "logoRatio": 1.34
   },
   {
     "id": "zero-project-conference",
@@ -618,7 +636,8 @@
         "url": "https://zeroproject.org/conferences/zero-project-conference-2027/zerocon27-media-lounge"
       }
     ],
-    "note": "Registration details are not posted yet."
+    "note": "Registration details are not posted yet.",
+    "logoRatio": 5.53
   },
   {
     "id": "m-enabling-summit",
@@ -653,7 +672,8 @@
     ],
     "note": "No registration link, price or student rate was posted for 2027 when this was checked.",
     "tags": "tech technology software engineering",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 7.79
   },
   {
     "id": "sight-tech-global",
@@ -687,7 +707,8 @@
     "note": "Recordings from past years are free to watch on the agenda page.",
     "verify": true,
     "tags": "tech technology software engineering blind low vision",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 1.99
   },
   {
     "id": "abilities-expo-chicago",
@@ -720,7 +741,8 @@
       }
     ],
     "note": "A sensory-friendly early access hour runs Sunday, June 13 from 10 to 11am with dimmed lights and less noise.",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 1.92
   },
   {
     "id": "reelabilities-film-festival-new-york",
@@ -766,7 +788,8 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
       "caption": "Question and answer session after Wretches & Jabberers at ReelAbilities in February 2011.",
       "url": "https://www.flickr.com/photos/55968903@N00/5434484451/"
-    }
+    },
+    "logoRatio": 2.84
   },
   {
     "id": "global-accessibility-awareness-day-gaad",
@@ -811,7 +834,8 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
       "caption": "David Best speaks at a Global Accessibility Awareness Day event in Ottawa in May 2016.",
       "url": "https://www.flickr.com/photos/43661283@N00/26516037934/"
-    }
+    },
+    "logoRatio": 0.97
   },
   {
     "id": "disability-mentoring-day-aapd",
@@ -841,7 +865,8 @@
     ],
     "note": "Questions go to DMD@aapd.com.",
     "verify": true,
-    "tags": "government policy law federal"
+    "tags": "government policy law federal",
+    "logoRatio": 5.36
   },
   {
     "id": "la28-games-time-volunteer-program",
@@ -887,7 +912,8 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
       "caption": "The Paralympic flag passes to Los Angeles at the Paris 2024 closing ceremony.",
       "url": "https://www.flickr.com/photos/16103393@N05/53982609756/"
-    }
+    },
+    "logoRatio": 1.57
   },
   {
     "id": "disability-in-dobe-certification",
@@ -918,7 +944,8 @@
       }
     ],
     "note": "The application fee is $300.",
-    "tags": "startup founder entrepreneur"
+    "tags": "startup founder entrepreneur",
+    "logoRatio": 3.06
   },
   {
     "id": "2gether-international-accelerators",
@@ -952,7 +979,8 @@
     "note": "The Growth Accelerator requires a launched product and is sponsored by Comcast NBCUniversal.",
     "verify": true,
     "tags": "startup founder entrepreneur",
-    "pay": "$10,000 pitch prize"
+    "pay": "$10,000 pitch prize",
+    "logoRatio": 5.08
   },
   {
     "id": "disability-as-a-source-of-competitive-advantage-hbr",
@@ -977,7 +1005,8 @@
       }
     ],
     "note": "The full article on hbr.org sits behind HBR's subscription prompts. The London Business School summary is free to read.",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 0.88
   },
   {
     "id": "the-global-economics-of-disability-report-return-on-disability",
@@ -1006,7 +1035,8 @@
       }
     ],
     "note": "No 2025 or 2026 edition was found, so the 2024 report is the current one.",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 4.83
   },
   {
     "id": "u-m-disability-equity-office-ndeam-events",
@@ -1070,7 +1100,10 @@
         "url": "https://nod.org/events/"
       }
     ],
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/nod.svg",
+    "logoDark": true,
+    "logoRatio": 3.47
   },
   {
     "id": "disability-policy-seminar-2027",
@@ -1109,7 +1142,8 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
       "caption": "Disability Policy Seminar participants meet Senator Debbie Stabenow in March 2017.",
       "url": "https://www.flickr.com/photos/55196193@N02/33572357185/"
-    }
+    },
+    "logoRatio": 1.49
   },
   {
     "id": "axe-con-2027",
@@ -1135,7 +1169,8 @@
     "logo": "/opportunities/logos/axe-con.svg",
     "logoDark": false,
     "tags": "tech technology software engineering",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 8.43
   },
   {
     "id": "disability-tech-business-accelerator",
@@ -1168,7 +1203,8 @@
     "logo": "/opportunities/logos/synergies-work.png",
     "logoDark": false,
     "tags": "startup founder entrepreneur",
-    "pay": "Seed grant, amount not posted"
+    "pay": "Seed grant, amount not posted",
+    "logoRatio": 11.88
   },
   {
     "id": "remarkable-launcher-2027",
@@ -1198,7 +1234,8 @@
     "logo": "/opportunities/logos/remarkable.png",
     "logoDark": false,
     "featured": 7,
-    "tags": "startup founder entrepreneur"
+    "tags": "startup founder entrepreneur",
+    "logoRatio": 1
   },
   {
     "id": "mdisability-summer-internship-program",
@@ -1342,7 +1379,8 @@
     "logo": "/opportunities/logos/lime-connect.svg",
     "logoDark": false,
     "tags": "finance banking consulting",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 1.81
   },
   {
     "id": "broadfutures-dc-summer-2027-internship-program",
@@ -1377,7 +1415,8 @@
     "logo": "/opportunities/logos/broadfutures.png",
     "logoDark": true,
     "pay": "Stipend, at least DC minimum wage",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 4.91
   },
   {
     "id": "broadfutures-national-internships",
@@ -1411,7 +1450,8 @@
     "logoDark": true,
     "featured": 2,
     "pay": "Paid, amount not posted",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 4.91
   },
   {
     "id": "neurodiversity-alliance-paid-internships",
@@ -1434,7 +1474,8 @@
     "logoDark": false,
     "tags": "neurodivergent autism adhd",
     "pay": "Stipend, amount not posted",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 4.48
   },
   {
     "id": "nfb-scholarship-program",
@@ -1472,7 +1513,9 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
       "caption": "People try tactile prints of Hubble images at the NFB national convention in July 2013.",
       "url": "https://www.flickr.com/photos/51268976@N08/11938604593/"
-    }
+    },
+    "logo": "/opportunities/logos/nfb.svg",
+    "logoRatio": 2.75
   },
   {
     "id": "acb-scholarship-program",
@@ -1494,7 +1537,8 @@
     "logoDark": false,
     "tags": "blind low vision",
     "pay": "$2,000 to $7,500",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 4.7
   },
   {
     "id": "the-neurodiversity-scholarship",
@@ -1521,7 +1565,8 @@
     "logo": "/opportunities/logos/neurodiversity-alliance-icon.png",
     "logoDark": false,
     "tags": "neurodivergent autism adhd",
-    "pay": "$1,000 or $2,500"
+    "pay": "$1,000 or $2,500",
+    "logoRatio": 1
   },
   {
     "id": "afb-digital-accessibility-bootcamp",
@@ -1551,7 +1596,9 @@
     ],
     "tags": "tech technology software engineering blind low vision",
     "pay": "$3,000 scholarship",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/afb.svg",
+    "logoRatio": 8.37
   },
   {
     "id": "teach-access-student-academy-2027",
@@ -1581,7 +1628,9 @@
       }
     ],
     "tags": "tech technology software engineering",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/teach-access.svg",
+    "logoRatio": 2.85
   },
   {
     "id": "schedule-a-hiring-authority",
@@ -1636,7 +1685,8 @@
     "logo": "/opportunities/logos/knowbility.svg",
     "logoDark": false,
     "tags": "tech technology software engineering",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 3.49
   },
   {
     "id": "lime-connect-networking-and-recruitment-receptions",
@@ -1668,7 +1718,8 @@
     ],
     "logo": "/opportunities/logos/lime-connect.svg",
     "logoDark": false,
-    "tags": "finance banking consulting"
+    "tags": "finance banking consulting",
+    "logoRatio": 1.81
   },
   {
     "id": "stanford-neurodiversity-summit",
@@ -1719,7 +1770,8 @@
     "logo": "/opportunities/logos/synergies-work.png",
     "logoDark": false,
     "tags": "startup founder entrepreneur",
-    "pay": "$10,000 top award"
+    "pay": "$10,000 top award",
+    "logoRatio": 11.88
   },
   {
     "id": "michigan-business-challenge",
@@ -1809,7 +1861,9 @@
     "verify": true,
     "mark": "optiMize",
     "tags": "startup founder entrepreneur",
-    "pay": "Up to $10,000"
+    "pay": "Up to $10,000",
+    "logo": "/opportunities/logos/optimize.png",
+    "logoRatio": 5.62
   },
   {
     "id": "goldman-sachs-neurodiversity-hiring-initiative",
@@ -1841,7 +1895,9 @@
     "verify": true,
     "tags": "finance banking consulting neurodivergent autism adhd",
     "pay": "Paid, amount not posted",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/goldman-sachs.svg",
+    "logoRatio": 2.39
   },
   {
     "id": "wells-fargo-neurodiversity-program",
@@ -1874,7 +1930,8 @@
     "logo": "/opportunities/logos/wells-fargo.svg",
     "logoDark": false,
     "tags": "finance banking consulting neurodivergent autism adhd",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 8.54
   },
   {
     "id": "careers2b",
@@ -1904,7 +1961,8 @@
     "verify": true,
     "logo": "/opportunities/logos/careers2b.png",
     "logoDark": false,
-    "pay": "Paid, amount not posted"
+    "pay": "Paid, amount not posted",
+    "logoRatio": 3.33
   },
   {
     "id": "oar-postsecondary-scholarships",
@@ -1925,7 +1983,8 @@
     "logoDark": false,
     "tags": "neurodivergent autism adhd",
     "pay": "$3,000 award",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logoRatio": 3.49
   },
   {
     "id": "ucb-family-epilepsy-scholarship-program",
@@ -1948,7 +2007,9 @@
       }
     ],
     "verify": true,
-    "pay": "Up to $5,000 or $10,000"
+    "pay": "Up to $5,000 or $10,000",
+    "logo": "/opportunities/logos/ucb.svg",
+    "logoRatio": 1
   },
   {
     "id": "cochlear-americas-academic-scholarships",
@@ -1967,7 +2028,9 @@
     "deadline": "2027-09-30",
     "applyUrl": "https://app.smarterselect.com/programs/109132-Cochlear-Americas",
     "pay": "$2,000 a year",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/cochlear.png",
+    "logoRatio": 1.42
   },
   {
     "id": "ruby-s-rainbow-scholarship",
@@ -1986,7 +2049,9 @@
     "applyUrl": "https://rubysrainbow.org/scholarship-application/rubys-rainbow/",
     "verify": true,
     "pay": "$1,000 to $10,000",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/rubys-rainbow.png",
+    "logoRatio": 2.14
   },
   {
     "id": "tony-coelho-media-scholarship",
@@ -2015,7 +2080,8 @@
     "logoDark": false,
     "tags": "journalism media communications entertainment",
     "pay": "$5,625 award",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logoRatio": 5.36
   },
   {
     "id": "disability-belongs-leadership-program",
@@ -2037,7 +2103,8 @@
     "logo": "/opportunities/logos/disability-belongs.png",
     "logoDark": false,
     "pay": "$20 an hour",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logoRatio": 2.15
   },
   {
     "id": "disability-belongs-entertainment-lab",
@@ -2067,7 +2134,8 @@
     ],
     "logo": "/opportunities/logos/disability-belongs.png",
     "logoDark": false,
-    "opens": "2027-01-04"
+    "opens": "2027-01-04",
+    "logoRatio": 2.15
   },
   {
     "id": "easterseals-disability-film-challenge",
@@ -2103,7 +2171,8 @@
     "logoDark": false,
     "tags": "film media",
     "pay": "$2,000 grant in 2026",
-    "opens": "2027-01-23"
+    "opens": "2027-01-23",
+    "logoRatio": 2.23
   },
   {
     "id": "afb-scholars-program",
@@ -2137,7 +2206,9 @@
     "featured": 1,
     "tags": "blind low vision",
     "pay": "$20,000 a year",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/afb.svg",
+    "logoRatio": 8.37
   },
   {
     "id": "vanderbilt-frist-center-autism-summer-internship",
@@ -2164,7 +2235,9 @@
     "verify": true,
     "tags": "neurodivergent autism adhd",
     "pay": "Paid, amount not posted",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/vanderbilt.svg",
+    "logoRatio": 1.4
   },
   {
     "id": "autism-campus-inclusion-leadership-academy",
@@ -2184,7 +2257,9 @@
     "url": "https://autisticadvocacy.org/aci/",
     "checked": "2026-12-21",
     "tags": "neurodivergent autism adhd",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/asan.png",
+    "logoRatio": 3.56
   },
   {
     "id": "cancer-for-college-scholarship",
@@ -2211,7 +2286,9 @@
     "note": "Returning scholars have an earlier deadline of January 31.",
     "tags": "cancer chronic illness",
     "pay": "Most awards $5,000",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/cancer-for-college.png",
+    "logoRatio": 2.67
   },
   {
     "id": "beyond-the-cure-ambassador-scholarship",
@@ -2231,7 +2308,9 @@
     "mark": "NCCS",
     "tags": "cancer chronic illness",
     "open": "Specific disability",
-    "opens": "2027-01-01"
+    "opens": "2027-01-01",
+    "logo": "/opportunities/logos/nccs.png",
+    "logoRatio": 2.09
   },
   {
     "id": "boomer-esiason-cf-scholarship",
@@ -2250,7 +2329,9 @@
     "deadline": "2027-04-09",
     "mark": "Esiason Foundation",
     "tags": "cystic fibrosis chronic illness",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/esiason.png",
+    "logoRatio": 0.99
   },
   {
     "id": "180-medical-college-scholarship",
@@ -2271,7 +2352,9 @@
     "tags": "mobility spinal cord injury spina bifida ostomy",
     "pay": "$1,000 award",
     "open": "Specific disability",
-    "opens": "2027-01-01"
+    "opens": "2027-01-01",
+    "logo": "/opportunities/logos/180-medical.png",
+    "logoRatio": 1.85
   },
   {
     "id": "hydrocephalus-association-scholarship",
@@ -2292,7 +2375,9 @@
     "note": "Ask for your recommendation letter now. It is due the same day as your application.",
     "tags": "hydrocephalus chronic illness",
     "pay": "$1,000 award",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/hydrocephalus.png",
+    "logoRatio": 3.75
   },
   {
     "id": "krause-scholarship-health-disability",
@@ -2314,7 +2399,10 @@
     "applyUrl": "https://www.surveymonkey.com/r/DisScholar2027",
     "mark": "AAHD",
     "pay": "Generally $1,000",
-    "open": "Disabled students"
+    "open": "Disabled students",
+    "logo": "/opportunities/logos/aahd.png",
+    "logoDark": true,
+    "logoRatio": 4.16
   },
   {
     "id": "sertoma-hard-of-hearing-or-deaf-scholarship",
@@ -2374,7 +2462,9 @@
     "mark": "LDRFA",
     "tags": "learning disability dyslexia adhd neurodivergent",
     "pay": "Laptop or tablet",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/ldrfa.png",
+    "logoRatio": 3.19
   },
   {
     "id": "diabetes-link-scholarship-list",
@@ -2394,7 +2484,10 @@
     "note": "Each award has its own sponsor, so confirm the date on the sponsor page.",
     "tags": "diabetes chronic illness",
     "pay": "$250 to $10,000",
-    "open": "Specific disability"
+    "open": "Specific disability",
+    "logo": "/opportunities/logos/diabetes-link.svg",
+    "logoDark": true,
+    "logoRatio": 8.89
   },
   {
     "id": "nls-aspiring-leaders-internship",
@@ -2444,7 +2537,9 @@
     "mark": "Kennedy Krieger",
     "note": "The program depends on CDC funding.",
     "pay": "$5,400 stipend",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/kennedy-krieger.svg",
+    "logoRatio": 3.72
   },
   {
     "id": "lurie-center-autism-internship",
@@ -2467,7 +2562,9 @@
     "mark": "Lurie Center",
     "note": "You arrange your own housing and transportation.",
     "tags": "autism neurodivergent research",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/mass-general-brigham.svg",
+    "logoRatio": 7.16
   },
   {
     "id": "active-minds-advocacy-institute",
@@ -2488,7 +2585,9 @@
     "mark": "Active Minds",
     "tags": "mental health",
     "pay": "Paid, amount not posted",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/active-minds.png",
+    "logoRatio": 1.43
   },
   {
     "id": "accesscomputing-student-team",
@@ -2513,7 +2612,9 @@
       }
     ],
     "mark": "AccessComputing",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/accesscomputing.png",
+    "logoRatio": 3.45
   },
   {
     "id": "resna-student-design-challenge",
@@ -2541,7 +2642,9 @@
     ],
     "mark": "RESNA",
     "pay": "$1,000 first prize",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/resna.png",
+    "logoRatio": 8.35
   },
   {
     "id": "debut-challenge",
@@ -2570,7 +2673,9 @@
     "mark": "NIH DEBUT",
     "pay": "$10,000 to $20,000 prizes",
     "open": "Everyone",
-    "opens": "2027-01-04"
+    "opens": "2027-01-04",
+    "logo": "/opportunities/logos/venturewell.svg",
+    "logoRatio": 0.99
   },
   {
     "id": "venturewell-e-team",
@@ -2599,7 +2704,9 @@
     "mark": "VentureWell",
     "tags": "startup founder entrepreneur",
     "pay": "Up to $25,000 in grants",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/venturewell.svg",
+    "logoRatio": 0.99
   },
   {
     "id": "microsoft-imagine-cup",
@@ -2636,7 +2743,8 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
       "caption": "Team Omni-Hearing Solution from Taiwan at the Imagine Cup 2013 finals in St. Petersburg, Russia.",
       "url": "https://www.flickr.com/photos/51065206@N08/9247224964/"
-    }
+    },
+    "logoRatio": 4.68
   },
   {
     "id": "nfb-washington-seminar",
@@ -2672,7 +2780,9 @@
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
       "caption": "National Federation of the Blind members from Michigan visit Senator Debbie Stabenow in January 2014.",
       "url": "https://www.flickr.com/photos/55196193@N02/12196135226/"
-    }
+    },
+    "logo": "/opportunities/logos/nfb.svg",
+    "logoRatio": 2.75
   },
   {
     "id": "acb-dc-leadership-conference",
@@ -2696,7 +2806,8 @@
     "deadline": "2027-03-05",
     "logo": "/opportunities/logos/acb.png",
     "logoDark": false,
-    "tags": "blind low vision policy"
+    "tags": "blind low vision policy",
+    "logoRatio": 4.7
   },
   {
     "id": "disability-leadership-summit",
@@ -2716,7 +2827,9 @@
     "url": "https://www.disabilitylead.org/summit",
     "checked": "2026-12-21",
     "deadline": "2027-03-03",
-    "mark": "Disability Lead"
+    "mark": "Disability Lead",
+    "logo": "/opportunities/logos/disability-lead.svg",
+    "logoRatio": 1.0
   },
   {
     "id": "ncil-annual-conference",
@@ -2744,7 +2857,9 @@
         "url": "https://ncil.org/2026-conference/youth-scholarships/"
       }
     ],
-    "mark": "NCIL"
+    "mark": "NCIL",
+    "logo": "/opportunities/logos/ncil.png",
+    "logoRatio": 6.09
   },
   {
     "id": "hartford-nationals-volunteer",
@@ -2766,7 +2881,9 @@
     "applyUrl": "https://moveunitedsport.org/events/nationals/nationals-volunteer-interest-form/",
     "mark": "Move United",
     "tags": "adaptive sports mobility michigan",
-    "open": "Everyone"
+    "open": "Everyone",
+    "logo": "/opportunities/logos/move-united.png",
+    "logoRatio": 2.09
   },
   {
     "id": "mrs-student-services",
@@ -2963,7 +3080,9 @@
       "Nonprofits and social impact"
     ],
     "checked": "2026-12-21",
-    "type": "Case competitions"
+    "type": "Case competitions",
+    "logo": "/opportunities/logos/deloitte.svg",
+    "logoRatio": 5.31
   },
   {
     "id": "tulane-health-policy-case-competition",
@@ -2984,7 +3103,10 @@
       "Government and law"
     ],
     "checked": "2026-12-21",
-    "type": "Case competitions"
+    "type": "Case competitions",
+    "logo": "/opportunities/logos/tulane.svg",
+    "logoDark": true,
+    "logoRatio": 3.7
   },
   {
     "id": "ey-ku-national-business-challenge",
@@ -3009,7 +3131,9 @@
       "Consulting"
     ],
     "checked": "2026-12-21",
-    "type": "Case competitions"
+    "type": "Case competitions",
+    "logo": "/opportunities/logos/ey.svg",
+    "logoRatio": 1
   },
   {
     "id": "business-tech-datathon",
@@ -3076,7 +3200,9 @@
     ],
     "checked": "2026-12-21",
     "type": "Case competitions",
-    "tags": "human resources people"
+    "tags": "human resources people",
+    "logo": "/opportunities/logos/purdue.svg",
+    "logoRatio": 10.11
   },
   {
     "id": "cfa-research-challenge",
@@ -3096,7 +3222,9 @@
     ],
     "checked": "2026-12-21",
     "type": "Case competitions",
-    "tags": "investing stocks equity research"
+    "tags": "investing stocks equity research",
+    "logo": "/opportunities/logos/cfa-institute.svg",
+    "logoRatio": 4.75
   },
   {
     "id": "nrf-university-retail-challenge",
@@ -3118,7 +3246,9 @@
     ],
     "checked": "2026-12-21",
     "type": "Case competitions",
-    "tags": "retail merchandising"
+    "tags": "retail merchandising",
+    "logo": "/opportunities/logos/nrf-foundation.svg",
+    "logoRatio": 12.16
   },
   {
     "id": "specialisterne-usa-talent-community",
@@ -3141,7 +3271,9 @@
       "Operations and HR"
     ],
     "checked": "2026-12-21",
-    "tags": "neurodivergent autism adhd"
+    "tags": "neurodivergent autism adhd",
+    "logo": "/opportunities/logos/specialisterne.svg",
+    "logoRatio": 6.96
   },
   {
     "id": "accenture-student-leadership-program",
@@ -3162,7 +3294,9 @@
     "fields": [
       "Consulting"
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "logo": "/opportunities/logos/accenture.svg",
+    "logoRatio": 3.79
   },
   {
     "id": "bcg-launch",
@@ -3183,7 +3317,9 @@
     "fields": [
       "Consulting"
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "logo": "/opportunities/logos/bcg.svg",
+    "logoRatio": 2.47
   },
   {
     "id": "citi-pre-internship-programs",
@@ -3203,7 +3339,9 @@
       "Finance and accounting"
     ],
     "checked": "2026-12-21",
-    "tags": "banking"
+    "tags": "banking",
+    "logo": "/opportunities/logos/citi.svg",
+    "logoRatio": 1.74
   },
   {
     "id": "michigan-accountancy-foundation-scholarships",
@@ -3225,7 +3363,9 @@
     "fields": [
       "Finance and accounting"
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "logo": "/opportunities/logos/micpa.svg",
+    "logoRatio": 1
   },
   {
     "id": "aicpa-foundation-scholarship-future-cpas",
@@ -3246,7 +3386,9 @@
     "fields": [
       "Finance and accounting"
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "logo": "/opportunities/logos/aicpa.svg",
+    "logoRatio": 5.91
   },
   {
     "id": "4as-maip-fellowship",
@@ -3287,7 +3429,9 @@
     "fields": [
       "Marketing and media"
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "logo": "/opportunities/logos/irts.png",
+    "logoRatio": 3.14
   },
   {
     "id": "ama-foundation-collegiate-scholarships",
@@ -3308,7 +3452,9 @@
     "fields": [
       "Marketing and media"
     ],
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "logo": "/opportunities/logos/ama.png",
+    "logoRatio": 6.68
   },
   {
     "id": "shrm-foundation-future-of-work-scholarships",
@@ -3329,7 +3475,9 @@
       "Operations and HR"
     ],
     "checked": "2026-12-21",
-    "opens": "2027-01-04"
+    "opens": "2027-01-04",
+    "logo": "/opportunities/logos/shrm-foundation.svg",
+    "logoRatio": 7.45
   },
   {
     "id": "mhefi-supply-chain-scholarships",
@@ -3351,7 +3499,9 @@
       "Engineering and science"
     ],
     "checked": "2026-12-21",
-    "tags": "logistics"
+    "tags": "logistics",
+    "logo": "/opportunities/logos/mhi.png",
+    "logoRatio": 2.65
   },
   {
     "id": "sanger-leadership-crisis-challenge",
@@ -3399,6 +3549,8 @@
       "Nonprofits and social impact"
     ],
     "michigan": true,
-    "checked": "2026-12-21"
+    "checked": "2026-12-21",
+    "logo": "/consulting/logos/consulting-wordmark-color.svg",
+    "logoRatio": 2.38
   }
 ]

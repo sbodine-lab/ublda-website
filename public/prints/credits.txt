@@ -36,6 +36,11 @@ are models in stock footage, not UBLDA members:
 - Arriving at the office.
   https://www.pexels.com/video/a-man-riding-a-wheelchair-8132025/
 
+Opportunities logos
+Each logo belongs to its organization and appears only to show who runs a
+listing. It does not mean the organization sponsors or partners with UBLDA.
+Files come from the organizations' websites or Wikimedia Commons.
+
 Opportunities photos
 Used on the opportunities page, resized and converted to WebP, not cropped:
 - National Federation of the Blind members from Michigan visit Senator Debbie Stabenow in January 2014. Photo: Office of U.S. Senator Debbie Stabenow, CC BY 2.0.

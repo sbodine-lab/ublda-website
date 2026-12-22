@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import {
-  applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, daysUntil, eventDates, fields, inPerson,
+  applyBy, areas, byDate, calendarDates, calendarFile, closingSoon, countdown, daysUntil, eventDates, fields, inPerson,
   notOpen, oldTypes, opportunities, readSaved, types, writeSaved, type Opportunity,
 } from '../src/features/equator/opportunityList.ts'
 
@@ -34,6 +34,18 @@ test('every photo keeps its credit, licence and source and exists on disk', () =
     const { src, alt, credit, license, licenseUrl, url } = o.photo
     for (const v of [alt, credit, license, licenseUrl, url]) assert.ok(v, o.id)
     assert.ok(existsSync(path.join(process.cwd(), 'public', src)), src)
+  }
+})
+
+test('every logo exists on disk with its shape, and each area card shows its own programs', () => {
+  for (const o of opportunities) {
+    if (!o.logo) continue
+    assert.ok(existsSync(path.join(process.cwd(), 'public', o.logo)), o.logo)
+    assert.ok(o.logoRatio && o.logoRatio > 0.5, o.id)
+  }
+  for (const a of areas) {
+    assert.ok(fields.includes(a.field), a.field)
+    for (const id of a.ids) assert.ok(get(id)?.logo && !get(id).logoDark && get(id).fields.includes(a.field), id)
   }
 })
 
