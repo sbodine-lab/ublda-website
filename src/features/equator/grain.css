@@ -188,15 +188,13 @@
   .eq-site .club-hero .film-actions { gap: 4px 20px; flex-wrap: wrap; max-width: calc(50vw - var(--align) - 20px); }
   .eq-site .club-hero .film-actions a.club-btn { min-width: 0; padding: 0 28px; }
 }
-/* Squarer windows crop the sides of the film, so keep the characters centred
+/* Squarer windows crop the sides of the film, so keep the logo centred
    in the clear half. */
 @media (min-aspect-ratio: 11/10) and (max-aspect-ratio: 3/2) {
-  .club-film { background-position: 69% 50%; }
-  .club-film video { object-position: 69% 50%; }
+  .club-film :is(video, img) { object-position: 69% 50%; }
 }
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
-  .club-film { background-image: url("/film/hero-portrait.jpg"); background-position: 50% 0; }
-  .club-film video { object-position: 50% 0; }
+  .club-film :is(video, img) { object-position: 50% 0; }
   .eq-site .club-film .film-glass {
     clip-path: none;
     background: #0a2f4fcc;

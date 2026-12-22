@@ -391,9 +391,10 @@
   opacity: clamp(0, calc(var(--opacity, 0) * 4), 1);
 }
 .club-film {
-  background: #173854 url("/film/trailer-clean.jpg") center / cover;
+  background: #173854;
 }
-.club-film video {
+.club-film video,
+.club-film img {
   display: block;
   width: 100%;
   height: 100%;
@@ -572,14 +573,12 @@
 
 /* Hero, after traced.life: the left half is the same footage seen through
    frosted glass, the right half is clear. */
-.club-film { background-image: url("/film/hero.jpg"); }
 .club-film .film-glass {
   background: linear-gradient(120deg, #0a2a44b8, #12385a9e);
   -webkit-backdrop-filter: blur(34px) saturate(1.15);
   backdrop-filter: blur(34px) saturate(1.15);
 }
 @media (max-width: 767px) {
-  .club-film { background-image: url("/film/hero-portrait.jpg"); }
   .club-film .film-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
