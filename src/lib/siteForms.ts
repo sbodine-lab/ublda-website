@@ -1,7 +1,8 @@
 /** The site's own forms. Entries go to a private Google Sheet through the
     Apps Script in google-apps-script.js. Setup: docs/forms.md. */
 
-/** The deployed web app address (ends in /exec). It can only add rows. */
+/** The deployed web app address (ends in /exec). It adds rows and lists open
+    coffee chat times. */
 export const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXo2DmEvW3u2ahKebIVag3JnDL3y1T0ga2KPR0E4oLYkwk-FbRi0h9ReTekN9oPrlHOg/exec'
 
 export type FieldKind = 'text' | 'email' | 'url' | 'select' | 'choice' | 'textarea'
@@ -157,7 +158,7 @@ export function checkForm(spec: SiteFormSpec, values: Values): Record<string, st
 }
 
 /** Sends one entry. Resolves only when the Sheet has saved it. */
-export async function sendForm(id: SiteFormId, values: Values, seconds: number): Promise<{ ok: boolean; error?: string; fields?: string[] }> {
+export async function sendForm(id: SiteFormId | 'coffee', values: Values, seconds: number): Promise<{ ok: boolean; error?: string; fields?: string[] }> {
   if (!FORM_ENDPOINT) return { ok: false, error: 'This form isn’t connected yet.' }
   // text/plain keeps this a simple request; Apps Script cannot answer a preflight.
   const response = await fetch(FORM_ENDPOINT, {

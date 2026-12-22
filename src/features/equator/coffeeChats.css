@@ -1,0 +1,76 @@
+/* Home: coffee chats. Members sit behind a table and rise as it scrolls in. */
+.chats { padding: clamp(80px, 10vw, 160px) var(--edge, 24px) 0; color: #0a3658; }
+.eq-site .chats :is(h2, h3) { font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; text-wrap: balance; word-break: normal; }
+.eq-site .chats h2 { margin: 0 0 clamp(36px, 5vw, 72px); font-size: clamp(2.5rem, 5.6vw, 5.25rem); line-height: 1; text-align: center; }
+.eq-site .chats h3 { margin: 0; font-size: clamp(1.625rem, 2.4vw, 2.25rem); line-height: 1.12; outline: none; }
+.eq-site .chats p { margin: 0; max-width: none; font: 400 1.125rem/1.45 ClubSans, sans-serif; }
+
+.chat-seats { display: flex; justify-content: safe center; gap: clamp(10px, 1.6vw, 24px); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-snap-type: x proximity; padding: 8px 32px 0; }
+.eq-site .chat-seat { flex: 0 0 clamp(150px, 13.4vw, 212px); display: flex; flex-direction: column; justify-content: flex-end; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: center; cursor: pointer; scroll-snap-align: center; }
+.eq-site .chat-seat[aria-disabled="true"] { cursor: default; }
+.chat-name { padding: 0 2px 14px; font: 400 .9375rem/1.3 ClubSans, sans-serif; }
+.chat-name strong { display: block; font: 400 1.375rem/1.15 var(--serif); letter-spacing: -.015em; }
+.chat-person { position: relative; display: block; overflow: hidden; border-radius: 200px 200px 0 0; background: #cfe0ee; transition: background .4s; }
+.chat-seat:nth-child(3n + 2) .chat-person { background: #f0dcb1; }
+.chat-seat:nth-child(3n) .chat-person { background: #b0d9cf; }
+.eq-site .chat-person img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.12; object-fit: cover; object-position: 50% 20%; }
+.eq-site .chat-seat:focus-visible { outline: none; }
+.eq-site .chat-seat:focus-visible .chat-person { box-shadow: inset 0 0 0 4px #0a3658, inset 0 0 0 7px #fff; }
+.chat-seat:focus-visible .chat-person::after, .chat-seat[aria-pressed="true"] .chat-person::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 5px solid #1a5651; border-bottom: 0; }
+.chat-seat:focus-visible .chat-person::after { border-color: #0a3658; outline: 3px solid #fff; outline-offset: -8px; }
+.chat-cup { position: absolute; z-index: 1; right: 8%; bottom: 0; width: 38%; height: auto; overflow: visible; }
+.chat-glass { fill: #fff; }
+.chat-handle { fill: none; stroke: #fff; stroke-width: 7; }
+.chat-coffee { fill: #7a4a2b; transform: translateY(56px); }
+.chat-steam { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.chat-seat[aria-pressed="true"] .chat-coffee { transform: none; }
+.chat-seat[aria-pressed="true"] .chat-steam { opacity: .95; }
+
+.chat-table { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px clamp(32px, 6vw, 96px); align-items: start; padding: clamp(28px, 4vw, 60px); border-top: 14px solid #0a3658; border-radius: 14px 14px 28px 28px; background: #fff; }
+.chat-table > :only-child { grid-column: 1 / -1; }
+.eq-site .chats .chat-start { text-align: center; }
+.chat-day { margin-top: 26px; }
+.eq-site .chats .chat-day > p { margin-bottom: 12px; font-size: 1rem; }
+.chat-day strong { display: block; font-size: 1.125rem; }
+.eq-site .chat-times .guided-options button { min-height: 48px; padding: 8px 18px; font-size: 1.0625rem; }
+.eq-site .chats .chat-taken { margin-top: 14px; color: #a3261b; }
+.eq-site .chats .chat-taken:empty { display: none; }
+.chat-taken + p { margin-top: 14px !important; }
+.chat-table form { scroll-margin: 100px 0 24px; }
+.eq-site .chats form > h3 { margin-bottom: 26px; }
+.eq-site .chat-table .guided-answer input { min-height: 52px; font-size: 1.375rem; }
+.eq-site .chat-table .guided-next { margin-top: 30px; }
+.eq-site .chat-table .sform-problem { margin-top: 14px; color: #a3261b; }
+.eq-site .chat-table .sform-problem:empty { display: none; }
+.chat-done { text-align: center; }
+.eq-site .chats .chat-done h3 { font-size: clamp(2.25rem, 4.6vw, 4rem); overflow-wrap: anywhere; }
+.eq-site .chats .chat-done p { margin-top: 18px; font-size: 1.25rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .eq-site:not([data-motion-paused="true"]) .chat-person > * { transition: translate .9s calc(var(--i) * 90ms) cubic-bezier(.2,.9,.25,1); }
+  .eq-site:not([data-motion-paused="true"]) .chats[data-here="false"] .chat-person > * { translate: 0 102%; }
+  .eq-site:not([data-motion-paused="true"]) .chat-person > .chat-cup { transition-delay: calc(var(--i) * 90ms + 450ms); }
+  .eq-site:not([data-motion-paused="true"]) .chat-coffee { transition: transform 1.1s cubic-bezier(.3,.7,.3,1); }
+  .eq-site:not([data-motion-paused="true"]) .chat-steam { transition: opacity .7s; }
+  .eq-site:not([data-motion-paused="true"]) .chat-seat[aria-pressed="true"] .chat-steam { transition-delay: .9s; }
+  .eq-site:not([data-motion-paused="true"]) .chat-seat[aria-pressed="true"] .chat-steam path { animation: chat-steam 2.6s ease-in-out 3 alternate; }
+  .chat-steam path:nth-child(2) { animation-delay: -.9s !important; }
+  .eq-site:not([data-motion-paused="true"]) .chat-table > * { animation: guided-in .5s cubic-bezier(.2,.8,.2,1); }
+  @media (hover: hover) {
+    .eq-site:not([data-motion-paused="true"]) .chats[data-here="true"] .chat-seat:not([aria-disabled="true"]):hover .chat-cup { translate: 0 -8px; transition: translate .3s; }
+  }
+}
+@keyframes chat-steam { from { transform: translateY(5px); } to { transform: translateY(-5px); } }
+
+@media (max-width: 767px) {
+  .chats { padding-inline: 16px; }
+  .eq-site .chat-seat { flex-basis: 138px; }
+  .chat-seats { padding-inline: 14px; gap: 10px; }
+  .chat-name strong { font-size: 1.1875rem; }
+  .chat-table { grid-template-columns: minmax(0, 1fr); padding: 26px 20px 28px; }
+  .eq-site .chat-table .guided-next { width: 100%; }
+}
+@media (forced-colors: active) {
+  .chat-table { border: 1px solid CanvasText; }
+  .chat-seat[aria-pressed="true"] .chat-person { outline: 4px solid Highlight; outline-offset: -4px; }
+}
