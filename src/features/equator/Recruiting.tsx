@@ -1,6 +1,6 @@
-import { ArrowUpRight } from "lucide-react";
+import { Mail } from "lucide-react";
 import { board } from "./content";
-import { MEET_THE_CLUBS, recruitingSteps } from "../../lib/recruiting";
+import { MEET_THE_CLUBS, RECRUITING_EMAIL, recruitingSteps } from "../../lib/recruiting";
 import { useClock } from "../../lib/useClock";
 import "./recruiting.css";
 
@@ -17,7 +17,7 @@ export function MeetTheClubs() {
       </p>
       <p className="mtc-words">
         <strong>Meet us there at Meet the Clubs</strong>
-        Ross BBA winter club fair
+        Ross BBA winter club fair. {MEET_THE_CLUBS.ourDay}.
       </p>
     </aside>
   );
@@ -29,10 +29,10 @@ export function RecruitingTimeline() {
     <section className="rush" aria-labelledby="rush-h">
       <h2 id="rush-h">Recruiting timeline</h2>
       <ol>
-        {recruitingSteps.map(([step, when]) => (
+        {recruitingSteps.map(([step, when, note]) => (
           <li key={step} data-open={when.includes("TBD")}>
             <h3>{step}</h3>
-            <p>{when}</p>
+            <p>{when}{note && <><br />{note}</>}</p>
           </li>
         ))}
       </ol>
@@ -42,8 +42,8 @@ export function RecruitingTimeline() {
           <strong>Recruiting questions?</strong>
           Reach out to {contact.name}, {contact.role}.
         </p>
-        <a href={contact.linkedin}>
-          Message Lindsey on LinkedIn <ArrowUpRight aria-hidden="true" />
+        <a href={`mailto:${RECRUITING_EMAIL}`}>
+          <Mail aria-hidden="true" /> {RECRUITING_EMAIL}
         </a>
       </div>
     </section>
