@@ -1,10 +1,11 @@
 import { useSearchParams } from "react-router-dom";
 import * as facade from "./facadeShader";
+import * as glass from "./glassShader";
 import * as ross from "./rossShader";
 import * as wall from "./wallShader";
 
 export type Shader = { VERTEX: string; FRAGMENT: string };
-export type Scene = "wall" | "night" | "day" | "offices";
+export type Scene = "glass" | "wall" | "night" | "day" | "offices";
 
 // The pictures the home page can open on. HeroScene.tsx draws each one live
 // over a still of itself.
@@ -25,7 +26,10 @@ export const SCENES: Record<
     dive?: number;
   }
 > = {
-  // The terracotta wall of the Ross School of Business, close up at night.
+  // The frosted glass corner of the Ross School of Business beside its
+  // terracotta, from the courtyard at night.
+  glass: { shader: glass, still: "glass", start: 20, focus: "75%", day: 0, samples: [5, 4, 2], dive: 0.64 },
+  // The terracotta wall, close up at night.
   wall: { shader: wall, still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.68 },
   // A corner of the same building seen whole, at night and by day.
   night: { shader: ross, still: "ross-night", start: 24, focus: "78.5%", day: 0, samples: [5, 3, 2] },
@@ -35,7 +39,7 @@ export const SCENES: Record<
 };
 
 // The one visitors see. Any of them can be seen at ublda.org/?hero=name.
-const OPENING: Scene = "wall";
+const OPENING: Scene = "glass";
 
 export function useScene(): Scene {
   const asked = useSearchParams()[0].get("hero");
