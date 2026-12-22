@@ -133,12 +133,15 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       fit();
       follow();
     };
+    const lost = () => setFailed(true); // the pictures take over
+    surface.addEventListener("webglcontextlost", lost);
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) void start(); }, { rootMargin: "900px 0px" });
     const inView = new IntersectionObserver(([e]) => stage.current?.watch(e.isIntersecting));
     near.observe(holder); inView.observe(holder);
     addEventListener("pointermove", lean, { passive: true });
     return () => {
       gone = true;
+      surface.removeEventListener("webglcontextlost", lost);
       near.disconnect(); inView.disconnect(); sizes.disconnect();
       removeEventListener("pointermove", lean);
       stage.current?.dispose();

@@ -1,13 +1,3 @@
-import { About } from "./About";
-import { Accessibility } from "./Accessibility";
-import { Privacy } from "./Privacy";
-import {
-  Contact,
-  Membership,
-  Partnerships,
-  Roster,
-  } from "./Editions";
-import Consulting from "../../pages/Consulting";
 import {
   useEffect,
   useLayoutEffect,
@@ -15,105 +5,21 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Speakers, SpeakerPage } from "./Speakers";
-import { speakers } from "./speakerProfiles";
-import { ClubHome, Header, Footer } from "./Club";
-import { BLDA_URL } from "./content";
-import { Community } from "./Community";
-import { Roadmap } from "./Roadmap";
+import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { UpcomingEvents, PastEvents } from "./EventSections";
-import { EventRecap } from "./EventRecap";
-import { recaps } from "./recaps";
+import "./styles";
+import { ClubHome, Header, Footer } from "./Club";
 import { EventPromo } from "./EventPromo";
 import { MotionPreference, useDeviceReducedMotion } from "./motionPreference";
-import "./equator.css";
-import "./refinement.css";
-import "./events.css";
-import { EventSwirl } from "./EventSwirl";
-import "./accessibility.css";
-import "./mobile.css";
-import "./library.css";
-import "./club.css";
+import { fetchRest } from "./pageLoading";
+import * as pages from "./pages";
+import { recaps } from "./recaps";
 import { scrollScenes } from "./scrollScenes";
+import { speakers } from "./speakerProfiles";
 import { useArrive } from "./useArrive";
-import { DidYouKnow } from "./DidYouKnow";
-import { Resources } from "./Resources";
-import { Opportunities } from "./Opportunities";
-import "./motion.css";
-import "./editions.css";
-import "./grain.css";
-import "./access.css";
 
 gsap.registerPlugin(ScrollTrigger);
-function EventsPage() {
-  return (
-    <>
-      <EventSwirl />
-      <div className="journal swirl-after">
-        <p>
-          We hosted two fireside chats and a panel in 2026. All U-M students are welcome.
-        </p>
-        <nav aria-label="On this page">
-          <Link to="#upcoming-events">Upcoming</Link>
-          <Link to="#past-events">Past events</Link>
-          <Link to="/speakers">Speakers</Link>
-        </nav>
-      </div>
-      <UpcomingEvents />
-      <PastEvents />
-    </>
-  );
-}
-function JoinPage() {
-  return (
-    <>
-      <Membership />
-      <section className="ledger">
-        <div>
-          <h2>Questions</h2>
-        </div>
-        <div>
-          {[
-            [
-              "Can graduate students join?",
-              <>
-                UBLDA is for undergraduates. Graduate students can join{" "}
-                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
-                the MBA club at Ross. Our events are open to every U-M student.
-              </>,
-            ],
-            [
-              "Do I need consulting experience?",
-              <>
-                No. We do expect motivation to learn and effort throughout
-                recruiting. To practice case interviews, we most recommend{" "}
-                <a href="https://www.youtube.com/@HackingtheCaseInterview">
-                  Hacking the Case Interview on YouTube
-                </a>
-                .
-              </>,
-            ],
-            [
-              "How can I request accessibility support?",
-              "Tell us on the contact page before the event or email snaber@umich.edu.",
-            ],
-          ].map(([q, a], i) => (
-            <details key={i}>
-              <summary>
-                {q}
-                <span aria-hidden="true">+</span>
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
 export default function EquatorSite() {
   const { pathname } = useLocation();
   const root = useRef<HTMLDivElement>(null);
@@ -190,25 +96,26 @@ export default function EquatorSite() {
     };
   }, [home, pathname]);
   useArrive(root, motionPaused);
+  useEffect(() => fetchRest(), []);
   let content: ReactNode;
   if (home) content = <ClubHome />;
-  else if (pathname === "/about") content = <About />;
-  else if (pathname === "/team") content = <Roster />;
-  else if (pathname.startsWith("/consulting")) content = <Consulting />;
-  else if (pathname === "/speakers") content = <Speakers />;
-  else if (pathname.startsWith("/speakers/")) content = <SpeakerPage key={pathname} id={pathname.slice(10)} />;
-  else if (pathname === "/partnerships") content = <Partnerships />;
-  else if (recaps[pathname]) content = <EventRecap key={pathname} path={pathname} />;
-  else if (pathname === "/events") content = <EventsPage />;
-  else if (pathname === "/join") content = <JoinPage />;
-  else if (pathname === "/contact") content = <Contact />;
-  else if (pathname === "/accessibility") content = <Accessibility />;
-  else if (pathname === "/privacy") content = <Privacy />;
-  else if (pathname === "/roadmap") content = <Roadmap />;
-  else if (pathname === "/community") content = <Community />;
-  else if (pathname === "/resources") content = <Resources />;
-  else if (pathname === "/resources/did-you-know") content = <DidYouKnow />;
-  else if (pathname === "/opportunities") content = <Opportunities />;
+  else if (pathname === "/about") content = <pages.About />;
+  else if (pathname === "/team") content = <pages.Roster />;
+  else if (pathname.startsWith("/consulting")) content = <pages.Consulting />;
+  else if (pathname === "/speakers") content = <pages.Speakers />;
+  else if (pathname.startsWith("/speakers/")) content = <pages.SpeakerPage key={pathname} id={pathname.slice(10)} />;
+  else if (pathname === "/partnerships") content = <pages.Partnerships />;
+  else if (recaps[pathname]) content = <pages.EventRecap key={pathname} path={pathname} />;
+  else if (pathname === "/events") content = <pages.EventsPage />;
+  else if (pathname === "/join") content = <pages.JoinPage />;
+  else if (pathname === "/contact") content = <pages.Contact />;
+  else if (pathname === "/accessibility") content = <pages.Accessibility />;
+  else if (pathname === "/privacy") content = <pages.Privacy />;
+  else if (pathname === "/roadmap") content = <pages.Roadmap />;
+  else if (pathname === "/community") content = <pages.Community />;
+  else if (pathname === "/resources") content = <pages.Resources />;
+  else if (pathname === "/resources/did-you-know") content = <pages.DidYouKnow />;
+  else if (pathname === "/opportunities") content = <pages.Opportunities />;
   else content = null;
   return (
     <MotionPreference value={motionPaused}>

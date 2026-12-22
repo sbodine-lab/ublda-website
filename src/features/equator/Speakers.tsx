@@ -136,7 +136,7 @@ export function SpeakerPage({ id }: { id: string }) {
       <nav className="speaker-next" aria-label="More speakers">
         {[before, after].map((s, i) => (
           <MorphLink key={s.id} to={page(s.id)}>
-            <img src={photo(s.id)} alt="" width="900" height="1125" loading="lazy" decoding="async" />
+            <img src={photo(s.id + "-300")} alt="" width="300" height="375" loading="lazy" decoding="async" />
             <span><small>{i ? "Next" : "Previous"}</small><strong>{s.name}</strong>{s.role}</span>
           </MorphLink>
         ))}
