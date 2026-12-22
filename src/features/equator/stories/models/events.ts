@@ -1,12 +1,14 @@
 import * as THREE from "three";
 import { mark } from "./mark";
-import { C, ball, box, boxShape, cord, cut, ease, group, hoop, house, many, mix, noise, person, polygon, range, rider, rod, tree, turn, type Model, type Models } from "./kit";
+import { C, ball, box, boxShape, cord, cut, ease, group, hoop, house, many, mix, noise, person, polygon, range, rider, rod, sign, tree, turn, type Model, type Models } from "./kit";
 
 /* Every past event is a small island. They spin out of the middle of the page,
    circle the UBLDA mark and come forward when picked. The order matches `past`
    in pastEvents.ts. */
 const island = (top: string, side: string, ...things: THREE.Object3D[]) =>
   group([0, 0, 0], rod(3, 2.9, 0.3, top, [0, -0.3, 0], 72), rod(2.88, 1.5, 0.75, side, [0, -1.05, 0], 72), ...things);
+
+const host = (y: number, h = 0.9) => { const s = sign("BLDA", h, C.navy, C.paper); s.position.y = y; return s; };
 
 /* December panel. Four speakers behind one table. */
 function panel() {
@@ -51,26 +53,28 @@ function parker() {
   };
 }
 
-/* The RossAbilities conference. A stage, a speaker and an audience. */
+/* BLDA hosted the next two, so each island has a BLDA sign.
+   The RossAbilities conference. A stage, a speaker and an audience. */
 function conference() {
   const line = (t: number) => ({ x: mix(-2.25, 2.25, t), y: 3.05 - Math.sin(t * Math.PI) * 0.5 });
   const flags = range(9).map((i) => { const { x, y } = line((i + 0.5) / 9); return cut(polygon([[-0.17, 0], [0.17, 0], [0, -0.38]]), 0.03, [C.teal, C.gold, C.navy][i % 3], [x, y, -1.05], 0); });
   return {
     root: island(C.gold, "#a8763b", box(4.7, 0.35, 1.7, C.paper, [0, 0, -1.1]), box(4.3, 2.2, 0.12, C.navy, [0, 0.35, -1.7], 0.03),
       ...[-2.25, 2.25].map((x) => rod(0.06, 0.07, 2.75, C.navy, [x, 0.35, -1.05])), cord(range(9).map((i) => { const { x, y } = line(i / 8); return [x, y, -1.05]; }), 0.025, C.navy), ...flags,
+      group([0, 2.5, -1.7], ...[-0.7, 0.7].map((x) => rod(0.05, 0.05, 0.25, C.navy, [x, 0, 0])), host(0.1, 0.72)),
       group([0.35, 0.35, -1.05], person(C.teal, C.sand, 1.3)), group([-0.45, 0.35, -0.75], box(0.75, 0.95, 0.45, C.honey, [0, 0, 0], 0.03), turn(box(0.85, 0.07, 0.55, C.navy, [0, 0.95, 0]), 0, 0.2)),
       ...range(9).map((i) => { const r = i < 4 ? 0 : 1, k = r ? i - 4 : i; return group([(k - (r ? 2 : 1.5)) * 0.95, 0, r ? 1.75 : 0.75], person([C.navy, C.paper, C.pine, C.teal][(i * 3) % 4], C.sand, 0.85)); })),
     live: (t: number) => flags.forEach((f, i) => { f.rotation.x = Math.sin(t * 2.2 + i * 0.7) * 0.22; }),
   };
 }
 
-/* Wheelchair basketball with BLDA. The ball goes in every time. */
+/* BLDA’s wheelchair basketball afternoon. The ball goes in every time. */
 function basketball() {
   const shot = ball(0.21, "#d9702b"); shot.add(turn(hoop(0.212, 0.012, C.deep), 0.4), turn(hoop(0.212, 0.012, C.deep), 0.4 + Math.PI / 2));
   const lines = [turn(hoop(1.15, 0.025, C.paper, [0.9, 0.012, 0]), 0, Math.PI / 2), turn(hoop(2.65, 0.025, C.paper, [0, 0.012, 0]), 0, Math.PI / 2)];
   const net = range(10).map((i) => { const a = (i / 10) * Math.PI * 2; return cord([[1.5 + Math.cos(a) * 0.36, 2.6, Math.sin(a) * 0.36], [1.5 + Math.cos(a + 0.35) * 0.26, 2.35, Math.sin(a + 0.35) * 0.26], [1.5 + Math.cos(a) * 0.2, 2.1, Math.sin(a) * 0.2]], 0.014, C.paper); });
   return {
-    root: turn(island("#d08f52", "#8a5a3c", ...lines, group([2.45, 0, 0], rod(0.09, 0.12, 2.9, C.navy), turn(box(0.5, 0.09, 0.09, C.navy, [-0.22, 2.75, 0]), 0)), box(0.1, 1.15, 1.75, C.paper, [2, 2.35, 0], 0.03), box(0.04, 0.5, 0.66, C.teal, [1.94, 2.55, 0], 0), turn(hoop(0.38, 0.035, "#d9702b", [1.5, 2.6, 0]), 0, Math.PI / 2), ...net,
+    root: turn(island("#d08f52", "#8a5a3c", ...lines, turn(group([-1.7, 0, -1.75], ...[-0.7, 0.7].map((x) => rod(0.05, 0.05, 1.1, C.navy, [x, 0, 0])), host(1.05)), -0.6), group([2.45, 0, 0], rod(0.09, 0.12, 2.9, C.navy), turn(box(0.5, 0.09, 0.09, C.navy, [-0.22, 2.75, 0]), 0)), box(0.1, 1.15, 1.75, C.paper, [2, 2.35, 0], 0.03), box(0.04, 0.5, 0.66, C.teal, [1.94, 2.55, 0], 0), turn(hoop(0.38, 0.035, "#d9702b", [1.5, 2.6, 0]), 0, Math.PI / 2), ...net,
       group([-1.35, 0, 0.35], rider(C.teal, C.sand, C.navy, 1.3)), group([0.35, 0, -1.6], turn(rider(C.gold, C.sand, C.navy, 1.2), -0.7)), group([0.2, 0, 1.75], turn(rider(C.navy, C.sand, C.paper, 1.15), 0.75)), shot), 0.6),
     live(t: number) {
       const k = (t * 0.42) % 1, up = Math.min(k / 0.5, 1), down = ease(k, 0.5, 0.68), back = ease(k, 0.68, 1);
