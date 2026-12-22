@@ -41,7 +41,7 @@ export function scrollScenes(root: HTMLElement) {
             0.05,
           )
           .to(
-            ".club-facts,.club-hero .film-actions",
+            ".club-facts,.club-hero .hero-what,.club-hero .film-actions",
             { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )
@@ -276,17 +276,18 @@ export function scrollScenes(root: HTMLElement) {
   // section headlines read in character by character as they cross the fold.
   scenes.add("(prefers-reduced-motion:no-preference)", () => {
     const cards = gsap.utils.toArray<HTMLElement>(
-      ".guest-card, .report-grid > *, .photo-grid > *, .guest-chats article",
+      ".guest-card, .report-grid > :not(.sform-card), .photo-grid > *, .guest-chats article",
       root,
     );
     if (cards.length) {
-      gsap.set(cards, { autoAlpha: 0, y: 32, filter: "blur(12px)" });
+      // Opacity only, so cards stay reachable by keyboard before they arrive.
+      gsap.set(cards, { opacity: 0, y: 32, filter: "blur(12px)" });
       ScrollTrigger.batch(cards, {
         start: "top 88%",
         once: true,
         onEnter: (batch) =>
           gsap.to(batch, {
-            autoAlpha: 1,
+            opacity: 1,
             y: 0,
             filter: "blur(0px)",
             stagger: 0.15,

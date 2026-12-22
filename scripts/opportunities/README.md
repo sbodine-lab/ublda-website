@@ -11,7 +11,7 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 
 ## Fields
 
-`id`, `name`, `org`, `category`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences in our words), `who`, `get`, `when` (label), `deadline` (YYYY-MM-DD, optional), `url`, `applyUrl`, `links` (up to 3 quick links), `logo`, `logoDark`, `mark` (short text for the tile when there is no logo), `note` (one good to know line), `verify` (dates not confirmed), `featured` (order in the top carousel), `checked` (date last read).
+`id`, `name`, `org`, `category`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences in our words), `who`, `get`, `when` (label), `deadline` (YYYY-MM-DD, optional), `url`, `applyUrl`, `links` (up to 3 quick links), `logo`, `logoDark`, `mark` (short text for the tile when there is no logo), `note` (one good to know line), `verify` (dates not confirmed), `featured` (order in the top carousel), `pay` (short, such as "$20 an hour"), `opens` (YYYY-MM-DD the next application opens, only if published), `open` (Disabled students, Everyone, Specific disability or U-M students), `photo` (see Photos), `checked` (date last read).
 
 Categories: Internships and jobs, Scholarships and awards, Conferences and events, Build something, Here at Michigan, The business case.
 
@@ -21,6 +21,12 @@ Plain and factual. No italics, no em dashes, no Oxford commas. Never state an am
 
 ## Photos
 
-Cards use the organization's logo, not stock photos. Add a photo only when the organization has given permission or published it for press use, and record the source in `public/prints/credits.txt`.
+Cards use the organization's logo or a text mark. Add a `photo` only when it shows that program or its actual event and one of these is true:
+
+- It is under CC BY, CC BY-SA or CC0. Check the license on the photo's own page. NC and ND licenses are not allowed.
+- It is a U.S. government image in the public domain.
+- The organization gave permission or published it for press use.
+
+Never use stock photos, AI images, photos copied from a program's website or photos where an identifiable minor is the subject. Save it uncropped to `public/opportunities/photos/<id>.webp`, at most 1400 px wide and under 200 KB. The `photo` object has `src`, `width`, `height`, `alt`, `credit`, `license`, `licenseUrl`, `url` (the page it came from) and `caption` (event and year). In `alt`, describe what is visible without guessing at anyone's identity or disability. Add the credit to "Opportunities photos" in `public/prints/credits.txt`.
 
 Do not use the Block M or any U-M or Ross logo. Michigan listings use a text mark.

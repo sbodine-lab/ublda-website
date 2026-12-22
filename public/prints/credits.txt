@@ -20,20 +20,33 @@ Figures on the home page:
   disability and 4.1 percent for people without.
   https://www.bls.gov/news.release/disabl.nr0.htm
 
-Home page opening footage, used under the Pexels License:
-- Towers under fast clouds: Anthony.
-  https://www.pexels.com/video/timelapse-of-marina-towers-against-blue-sky-39524988/
-- Hand on a wheelchair rim.
-  https://www.pexels.com/video/person-in-a-wheelchair-8400788/
-- Elevator button.
-  https://www.pexels.com/video/a-person-pressing-an-elevator-button-4354915/
-- Glass doors, played in reverse: bike78.
-  https://www.pexels.com/video/modern-building-entrance-during-rainy-day-32925746/
-- Reading braille.
-  https://www.pexels.com/video/close-up-of-person-reading-braille-10140874/
-- Train doors at a level platform: DRECTOR.
-  https://www.pexels.com/video/historic-subway-station-with-vintage-train-38355491/
-- Audio waveform: cottonbro.
-  https://www.pexels.com/video/tracking-shot-of-an-audio-sequence-6892732/
-- Office windows at dusk: jakubzerdzicki.
-  https://www.pexels.com/video/skyscrapers-with-illuminated-office-windows-at-dusk-38735892/
+Home page opening footage, used under the Pexels License. The people shown
+are models in stock footage, not UBLDA members:
+- Leading a meeting at a whiteboard.
+  https://www.pexels.com/video/man-sitting-on-wheelchair-while-explaining-8132239/
+- Signing on a video call.
+  https://www.pexels.com/video/a-man-doing-sign-language-while-having-a-video-call-6321265/
+- Reading braille at a desk.
+  https://www.pexels.com/video/blind-man-reading-braille-7264898/
+- Working with a team.
+  https://www.pexels.com/video/7504981/
+- Arriving at the office.
+  https://www.pexels.com/video/a-man-riding-a-wheelchair-8132025/
+
+Opportunities photos
+Used on the opportunities page, resized and converted to WebP, not cropped:
+- National Federation of the Blind members from Michigan visit Senator Debbie Stabenow in January 2014. Photo: Office of U.S. Senator Debbie Stabenow, CC BY 2.0.
+  https://www.flickr.com/photos/55196193@N02/12196135226/
+- Disability Policy Seminar participants meet Senator Debbie Stabenow in March 2017. Photo: Office of U.S. Senator Debbie Stabenow, CC BY 2.0.
+  https://www.flickr.com/photos/55196193@N02/33572357185/
+- The Paralympic flag passes to Los Angeles at the Paris 2024 closing ceremony. Photo: Eric Salard, CC BY-SA 2.0.
+  https://www.flickr.com/photos/16103393@N05/53982609756/
+- People try tactile prints of Hubble images at the NFB national convention in July 2013. Photo: Hubble Space Telescope / ESA, CC BY 2.0.
+  https://www.flickr.com/photos/51268976@N08/11938604593/
+- Team Omni-Hearing Solution from Taiwan at the Imagine Cup 2013 finals in St. Petersburg, Russia. Photo: ImagineCup, CC BY 2.0.
+  https://www.flickr.com/photos/51065206@N08/9247224964/
+- Question and answer session after Wretches & Jabberers at ReelAbilities in February 2011. Photo: Michael L. Dorn, CC BY-SA 2.0.
+  https://www.flickr.com/photos/55968903@N00/5434484451/
+  https://www.flickr.com/photos/162991176@N03/55528729255/
+- David Best speaks at a Global Accessibility Awareness Day event in Ottawa in May 2016. Photo: Mike Gifford, CC BY-SA 2.0.
+  https://www.flickr.com/photos/43661283@N00/26516037934/

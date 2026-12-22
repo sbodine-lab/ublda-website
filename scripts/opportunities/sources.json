@@ -15,5 +15,14 @@
   { "name": "Synergies Work", "url": "https://synergieswork.org/", "look_for": "accelerator cohorts and EDDIE Awards" },
   { "name": "Remarkable", "url": "https://www.remarkable.org/", "look_for": "Launcher and accelerator applications" },
   { "name": "2Gether-International", "url": "https://2gether-international.org/", "look_for": "accelerator cohorts for disabled founders" },
-  { "name": "U.S. Department of Labor WRP", "url": "https://www.dol.gov/agencies/odep/wrp/students", "look_for": "registration window" }
+  { "name": "U.S. Department of Labor WRP", "url": "https://www.dol.gov/agencies/odep/wrp/students", "look_for": "registration window" },
+  { "name": "RESNA", "url": "https://www.resna.org/", "look_for": "student design challenge and paper competition dates" },
+  { "name": "VentureWell", "url": "https://venturewell.org/", "look_for": "DEBUT Challenge and E-Team deadlines" },
+  { "name": "The Diabetes Link scholarships", "url": "https://www.thediabeteslink.org/scholarships", "look_for": "diabetes scholarships and new sponsors" },
+  { "name": "Scholarship America disability programs", "url": "https://scholarshipamerica.org/scholarship/pwdscholarship/", "look_for": "2027 dates for the Wells Fargo scholarship for people with disabilities and the AbbVie Immunology Scholarship" },
+  { "name": "RARE Foundation scholarships", "url": "https://everylifefoundation.org/programs/community-scholarships/rareis-scholarship/", "look_for": "2027 dates for the RAREis Scholarship", "needs_browser": true },
+  { "name": "UM-Flint REU in Digital Accessibility", "url": "https://www.umflint.edu/cit/research/nsf-reu-in-digital-accessibility/", "look_for": "summer 2027 dates" },
+  { "name": "Gallaudet REU in accessible technology", "url": "https://gallaudet.edu/research/artificial-intelligence-accessibility-and-sign-language-center/accessible-information-communications-technologies/", "look_for": "summer 2027 dates", "needs_browser": true },
+  { "name": "NCIL conference", "url": "https://ncil.org/2027-conference/", "look_for": "youth scholarships for July 2027" },
+  { "name": "Ginsberg Center grants", "url": "https://ginsberg.umich.edu/article/community-engagement-local-impact-grants", "look_for": "grant deadlines for student organizations" }
 ]

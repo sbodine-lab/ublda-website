@@ -1,0 +1,30 @@
+# Website forms
+
+The site has four forms of its own: membership (`/join`), consulting (`/consulting/apply`), partners (`/partnerships`) and contact (`/contact`). Every entry becomes a row in a private Google Sheet called "UBLDA website forms" in Sam's U-M Drive. Partner, contact and consulting entries also send Sam an email. Membership sign-ups do not.
+
+The Sheet is not shared with anyone and its address is not in this repository, because the repository is public.
+
+## How it fits together
+
+- `src/lib/siteForms.ts` holds the questions, the thank-you text and the web app address.
+- `src/features/equator/SiteForm.tsx` draws the form, checks answers and sends them.
+- `google-apps-script.js` is a copy of the script attached to the Sheet. It checks each entry again and adds one row. It can only add rows and never returns anything from the Sheet.
+
+The web app address is public by design. Anyone who has it can add a row, as with any public form, but nobody can read, change or remove one.
+
+## Opening consulting applications
+
+Set `CONSULTING_APPLICATIONS_OPEN` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions. Entries keep going to the Consulting tab. Check the wording of the questions first, along with the "not open yet" lines in `src/pages/Consulting.tsx`.
+
+## Changing a question
+
+Labels and hints can change freely. If you add or rename a field:
+
+1. Change it in `src/lib/siteForms.ts` and in the `FORMS` list in `google-apps-script.js`. `npm test` fails if the two disagree.
+2. Open the Sheet, choose Extensions, then Apps Script. Paste in the new file and save.
+3. Choose Deploy, then Manage deployments, edit the current one and pick New version. This keeps the same address.
+4. Add the new column heading to the Sheet tab in the same position. The script writes in the order of its list.
+
+## Checking that it works
+
+Submit a form with the name TEST, confirm the row appears and then delete the row. If a form shows "That didn't save", open Apps Script and look at Executions.

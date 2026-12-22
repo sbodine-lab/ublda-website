@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarPlus, Check, Link2, Search, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import { matcher, readParams, writeParams } from "./search";
 import {
   categories,
@@ -16,6 +17,16 @@ import "./opportunities.css";
 // A front page of programs worth applying to. Every card opens our own short
 // write-up first, with buttons out to the organization's application.
 const byId = new Map(opportunities.map((o) => [o.id, o]));
+
+/** Events we have a real photo of, in date order. */
+const inPerson = [
+  "la28-games-time-volunteer-program",
+  "nfb-washington-seminar",
+  "disability-policy-seminar-2027",
+  "reelabilities-film-festival-new-york",
+  "global-accessibility-awareness-day-gaad",
+  "microsoft-imagine-cup",
+].flatMap((id) => (byId.get(id)?.photo ? [byId.get(id)!] : []));
 
 /** The date line, corrected once a posted deadline has passed. */
 function whenLabel(o: Opportunity) {
@@ -42,7 +53,7 @@ function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
   return (
     <span className={o.logoDark ? `${base} is-dark` : base}>
       {o.logo ? (
-        <img src={o.logo} alt="" loading="lazy" decoding="async" />
+        <img src={o.logo} alt="" loading={chip ? "eager" : "lazy"} decoding="async" />
       ) : (
         <span className="opps-tile-text is-mark">{o.mark ?? o.org ?? o.name}</span>
       )}
@@ -57,10 +68,12 @@ export function Opportunities() {
   });
   const [query, setQuery] = useState(() => readParams().get("q") ?? "");
   const [openOnly, setOpenOnly] = useState(() => readParams().get("open") === "1");
+  const [paidOnly, setPaidOnly] = useState(() => readParams().get("paid") === "1");
+  const [everyone, setEveryone] = useState(() => readParams().get("who") === "everyone");
   const input = useRef<HTMLInputElement>(null);
   useEffect(
-    () => writeParams({ q: query.trim(), in: filter === "All" ? "" : filter, open: openOnly ? "1" : "" }),
-    [query, filter, openOnly],
+    () => writeParams({ q: query.trim(), in: filter === "All" ? "" : filter, open: openOnly ? "1" : "", paid: paidOnly ? "1" : "", who: everyone ? "everyone" : "" }),
+    [query, filter, openOnly, paidOnly, everyone],
   );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -79,11 +92,13 @@ export function Opportunities() {
   const match = useMemo(() => matcher(query), [query]);
   const matches = (o: Opportunity) =>
     (!openOnly || !notOpen(o)) &&
+    (!paidOnly || Boolean(o.pay)) &&
+    (!everyone || o.open === "Everyone" || o.open === "U-M students") &&
     (!match ||
-      match([o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.category, o.note, o.tags].filter(Boolean).join(" ")));
+      match([o.name, o.org, o.hook, o.summary, o.writeup, o.get, o.who, o.category, o.note, o.tags, o.pay].filter(Boolean).join(" ")));
   const total = opportunities.filter((o) => matches(o) && (filter === "All" || o.category === filter)).length;
   const shown = categories.filter((c) => filter === "All" || filter === c);
-  const browsing = filter === "All" && !q && !openOnly;
+  const browsing = filter === "All" && !q && !openOnly && !paidOnly && !everyone;
 
   // Deep links: /opportunities#program-id opens that write-up.
   useEffect(() => {
@@ -116,7 +131,8 @@ export function Opportunities() {
             const o = byId.get(id);
             return o ? (
               <li key={id}>
-                <button type="button" className={`opps-feature tone-${i % 3}`} onClick={() => show(o)}>
+                <button type="button" className={o.photo ? "opps-feature has-photo" : `opps-feature tone-${i % 3}`} onClick={() => show(o)}>
+                  {o.photo && <img className="opps-feature-photo" src={o.photo.src} alt="" decoding="async" />}
                   {o.logo ? <Mark o={o} chip /> : <span className="opps-feature-org">{o.mark ?? o.org}</span>}
                   <span className="opps-feature-text">
                     {o.hook && <span className="opps-hook">{o.hook}</span>}
@@ -151,6 +167,22 @@ export function Opportunities() {
           )}
         </section>
       )}
+      {browsing && (
+        <Shelf title="Go in person" big>
+          {inPerson.map((o) => (
+            <li key={o.id}>
+              <button type="button" className="opps-feature has-photo" onClick={() => show(o)}>
+                <img className="opps-feature-photo" src={o.photo!.src} alt="" loading="lazy" decoding="async" />
+                <span className="opps-feature-text">
+                  {o.hook && <span className="opps-hook">{o.hook}</span>}
+                  <span className="opps-feature-name">{o.name}</span>
+                  <span className="opps-feature-when">{brief(whenLabel(o))}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </Shelf>
+      )}
       <div className="opps-tools">
         <label className="opps-search">
           <Search aria-hidden="true" />
@@ -163,10 +195,18 @@ export function Opportunities() {
             placeholder="Search: finance, remote, scholarship"
           />
         </label>
-        <nav className="opps-bar" aria-label="Filter by category">
+        <div className="opps-bar is-toggles" role="group" aria-label="Narrow the list">
           <button type="button" className="opps-open" aria-pressed={openOnly} onClick={() => setOpenOnly(!openOnly)}>
             Open now
           </button>
+          <button type="button" className="opps-open" aria-pressed={paidOnly} onClick={() => setPaidOnly(!paidOnly)}>
+            Paid or funded
+          </button>
+          <button type="button" className="opps-open" aria-pressed={everyone} onClick={() => setEveryone(!everyone)}>
+            No disability required
+          </button>
+        </div>
+        <nav className="opps-bar" aria-label="Filter by category">
           {["All", ...categories].map((t) => (
             <button key={t} type="button" aria-pressed={filter === t} onClick={() => setFilter(t)}>
               {t}
@@ -187,9 +227,17 @@ export function Opportunities() {
             {items.map((o) => (
               <li key={o.id}>
                 <button type="button" className={notOpen(o) ? "opps-card is-later" : "opps-card"} onClick={() => show(o)}>
-                  <Mark o={o} />
+                  {o.photo ? (
+                    <span className="opps-tile has-photo">
+                      <img src={o.photo.src} alt="" loading="lazy" decoding="async" />
+                      {o.logo && <span className="opps-badge"><img src={o.logo} alt="" loading="lazy" /></span>}
+                    </span>
+                  ) : (
+                    <Mark o={o} />
+                  )}
                   <span className="opps-name">{o.name}</span>
                   {(o.get || o.hook) && <span className="opps-get">{o.hook || o.get}</span>}
+                  {o.pay?.includes("$") && !o.hook?.includes("$") && <span className="opps-pay">{o.pay}</span>}
                   {o.when && <span className="opps-when">{brief(whenLabel(o))}</span>}
                 </button>
               </li>
@@ -204,14 +252,16 @@ export function Opportunities() {
         <p className="opps-empty">
           Nothing matches{q ? ` “${query}”` : ""}
           {filter !== "All" ? ` in ${filter}` : ""}
-          {openOnly ? " that is open now" : ""}.{" "}
-          <button type="button" onClick={() => { setQuery(""); setFilter("All"); setOpenOnly(false); }}>
+          {openOnly ? " that is open now" : ""}
+          {paidOnly ? " with listed pay or funding" : ""}
+          {everyone ? " that anyone can apply to" : ""}.{" "}
+          <button type="button" onClick={() => { setQuery(""); setFilter("All"); setOpenOnly(false); setPaidOnly(false); setEveryone(false); }}>
             Clear filters
           </button>
         </p>
       )}
       <p className="opps-suggest">
-        <a href="mailto:snaber@umich.edu?subject=Opportunity%20for%20the%20UBLDA%20list">Suggest an opportunity</a>
+        <Link to="/contact?topic=opportunity#write">Suggest an opportunity</Link>
       </p>
       <Writeup o={open} onClose={() => show(null)} />
     </div>
@@ -235,6 +285,7 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
   const facts = o
     ? ([
         ["Who", o.who],
+        ["Pay", o.pay && !o.get?.includes(o.pay) ? o.pay : undefined],
         ["What you get", o.get],
         ["When", whenLabel(o)],
         ["Good to know", o.note],
@@ -253,6 +304,15 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
           <button type="button" className="opps-close" aria-label="Close" onClick={onClose}>
             <X aria-hidden="true" />
           </button>
+          {o.photo && (
+            <figure className="opps-photo">
+              <img src={o.photo.src} alt={o.photo.alt} />
+              <figcaption>
+                {o.photo.caption} <a href={o.photo.url}>Photo: {o.photo.credit}</a>,{" "}
+                <a href={o.photo.licenseUrl}>{o.photo.license}</a>
+              </figcaption>
+            </figure>
+          )}
           {o.logo && <Mark o={o} chip />}
           {o.org && <p className="opps-org">{o.org}</p>}
           <h2 id="opps-sheet-h">{o.name}</h2>
@@ -293,7 +353,7 @@ function Writeup({ o, onClose }: { o: Opportunity | null; onClose: () => void })
                 <CalendarPlus aria-hidden="true" /> Add deadline to calendar
               </a>
             )}
-            <CopyLink id={o.id} />
+            <CopyLink key={o.id} id={o.id} />
           </p>
           <p className="opps-note">
             {o.verify ? "Confirm dates on the program page. " : ""}
@@ -323,7 +383,6 @@ function ics(o: Opportunity) {
 
 function CopyLink({ id }: { id: string }) {
   const [done, setDone] = useState(false);
-  useEffect(() => setDone(false), [id]);
   return (
     <button
       type="button"

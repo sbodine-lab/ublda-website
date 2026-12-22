@@ -105,3 +105,24 @@
 .eq-site .res-group li a .res-summary { grid-column: 1 / -1; font-size: 15px; line-height: 1.4; color: #0a3658d1; max-width: 60ch; order: 3; }
 .res-empty p { margin: 0 0 12px; }
 .res-tools input::placeholder { color: #0a36589e; }
+
+/* Common questions and emails: one ruled line each until opened. */
+.res-answer { border-bottom: 1px solid #0a36581a; scroll-margin-top: 96px; }
+.res-answer summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; font: 400 20px/1.25 var(--serif); color: #0a3658; cursor: pointer; list-style: none; }
+.res-answer summary::-webkit-details-marker { display: none; }
+.res-answer summary svg { width: 18px; height: 18px; flex: none; transition: rotate .3s; }
+.res-answer[open] summary svg { rotate: 45deg; }
+.res-answer summary:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.res-answer summary:focus-visible { outline: 3px solid #216762; outline-offset: 2px; border-radius: 8px; }
+.res-answer > div { max-width: 66ch; padding: 4px 0 32px; font-size: 17px; line-height: 1.5; color: #0a3658; }
+.eq-site .res-answer p { margin: 0 0 16px; }
+.eq-site .res-answer .res-lead { font-size: 19px; line-height: 1.45; }
+.res-answer ol { margin: 0 0 16px; padding: 0 0 0 1.4em; display: grid; gap: 14px; list-style: decimal; }
+.res-step-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 4px; }
+.eq-site .res-step-links a, .eq-site .res-phone { color: #216762; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; font-weight: 500; min-height: 28px; display: inline-flex; align-items: center; }
+.eq-site .res-answer .res-checked { font-size: 14px; color: #0a3658d1; margin: 0; }
+.res-mail { white-space: pre-line; background: #fff; border: 1px solid #0a365826; border-radius: 16px; padding: 22px 24px 8px; margin-bottom: 16px; }
+.res-answer .res-needs { align-items: center; }
+.res-reach { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; color: #0a3658d1; margin: -8px 0 14px; align-items: center; }
+.eq-site .res-group li .res-reach a.res-phone { display: inline-flex; padding: 0; color: #216762; }
+@media (prefers-reduced-motion: reduce) { .res-answer summary svg { transition: none; } }

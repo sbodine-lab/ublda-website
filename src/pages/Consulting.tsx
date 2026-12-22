@@ -1,21 +1,21 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, useLocation } from 'react-router-dom'
-import { CONTACT_MAILTO } from './consulting/content'
+import { SiteForm } from '../features/equator/SiteForm'
 import { Scene, Roster, PageHeading } from "../features/equator/Editions"
 import { LEADERS } from '../lib/consultingTeam'
 import './consulting/Campus.css'
 
 const home = '/consulting'
 const recruitment = 'Winter 2027 recruitment'
-const client = 'Our next engagement begins in Winter 2027.'
-const team = 'Project managers supervise analysts as they conduct research and prepare client recommendations.'
+const client = 'Our next project begins in Winter 2027.'
+const team = 'Analysts work under student project managers from the first research to the final recommendation.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
-  practice: ['About Us', 'The student consulting practice of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross.', 'law-2'],
+  practice: ['About Us', 'UBLDA Consulting is the club’s student team. It takes questions from companies and nonprofits.', 'law-2'],
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: [recruitment, '', 'law-1'],
-  contact: ['Contact Us', 'Reach our project managers about an engagement or recruitment.', 'diag'],
+  contact: ['Contact Us', 'Write to our project managers about a project or about recruitment.', 'diag'],
 }
 type Page = keyof typeof pages
 const links = [
@@ -41,12 +41,12 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <figcaption>
         <span className="folio">Arc Thrift Stores</span>
         <h3>Lloyd Lewis</h3>
-        <p>In April 2026, Arc’s president and CEO joined students at Michigan Ross by video to discuss employment in retail. The conversation led to UBLDA’s first consulting engagement.</p>
+        <p>In April 2026, Arc’s president and CEO joined students at Michigan Ross by video to discuss employment in retail. The conversation led to our first consulting project.</p>
         <small>Photo from Chicago Booth</small>
       </figcaption>
     </figure>
     <div className="uc-prose">
-      <p>Arc Thrift Stores sells donated goods to fund disability advocacy and operates dozens of stores in Colorado and New Mexico. About 600 of its employees have intellectual and developmental disabilities, according to president and CEO Lloyd Lewis.</p>
+      <p>Arc Thrift Stores runs dozens of stores and sells donated goods to fund disability advocacy. About 600 of its employees have intellectual and developmental disabilities, according to president and CEO Lloyd Lewis.</p>
       <p>Since 2012, many of those employees have attended Arc University, a monthly program of classes held at work. Topics range from finance and transportation to photography and sign language.</p>
     </div>
     <a className="arc-book" href="https://arcthrift.com/university">
@@ -55,7 +55,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <span aria-hidden="true">↗</span>
     </a>
     <div className="uc-prose">
-      <p>In fall 2026, seven UBLDA analysts examined how enrollment and funding would affect the financial case for expansion. They compared the costs of live instruction and recorded classes. The engagement concludes in December 2026.</p>
+      <p>Seven UBLDA analysts took on the question in fall 2026. The project looks at how enrollment and funding would change the financial case for expansion and how the cost of live classes compares with recorded ones.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
@@ -72,8 +72,49 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
   </>
 }
 
+const questions = [
+  ['Hiring and the workplace', 'How you recruit, hire and support employees with disabilities.'],
+  ['Products and services', 'Whether customers with disabilities can use what you sell.'],
+  ['Websites and documents', 'What gets in the way for people using assistive technology.'],
+  ['Events and programs', 'What someone needs in order to come and take part.'],
+  ['Growth and cost', 'Whether a program should expand and what that would cost.'],
+]
+const steps = [
+  ['Tell us the decision', 'Describe the choice you face and who it affects.'],
+  ['Agree on the scope', 'Our project managers settle the question, the timeline and what the team needs from you.'],
+  ['Research', 'Analysts study your operations and the outside evidence, then compare your options.'],
+  ['Recommendation', 'The team presents its research and tells you what it would do.'],
+]
+
+function Offer() {
+  return <>
+    <section className="uc-doors" aria-label="Who we work with">
+      <div>
+        <h2>For organizations</h2>
+        <p>Bring us a decision about how you employ or serve people with disabilities. A team of undergraduates studies it under student project managers and recommends what to do.</p>
+        <Link className="uc-door" to="/consulting/contact">Propose a project</Link>
+      </div>
+      <div>
+        <h2>For students</h2>
+        <p>As an analyst you research a client’s question and present a recommendation with your team. Any U-M undergraduate can apply. Winter 2027 applications are not open yet.</p>
+        <Link className="uc-door" to="/consulting/apply">Hear when applications open</Link>
+      </div>
+    </section>
+    <section className="uc-rows" aria-labelledby="uc-questions">
+      <h2 id="uc-questions">Questions we take</h2>
+      <dl>{questions.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+    </section>
+    <section className="uc-rows" aria-labelledby="uc-steps">
+      <h2 id="uc-steps">How a project runs</h2>
+      <ol>{steps.map(([title, text]) => <li key={title}><strong>{title}</strong><span>{text}</span></li>)}</ol>
+      <p className="uc-limit">You receive research and recommendations. We do not provide legal advice or certify accessibility compliance.</p>
+    </section>
+  </>
+}
+
 function Overview() {
   return <>
+    <Offer />
     <Projects />
   </>
 }
@@ -83,26 +124,26 @@ function Content({ page }: { page: Page }) {
   if (page === 'team') return <Roster program />
   if (page === 'practice') return <section className="uc-overview">
     <h2>Our work</h2>
-    <p>We help clients identify barriers for employees and customers with disabilities. Our work can include evaluating hiring practices, assessing access to products and services or estimating the cost of expanding a program.</p>
-    <p>We provide research and recommendations. We do not provide legal advice or certify accessibility compliance.</p>
-    <Link to="/consulting/work">Arc Thrift Stores</Link>
+    <p>A project might look at how a client hires, whether customers with disabilities can use what it sells or what it would cost to expand a program. The first one came out of our April talk with Lloyd Lewis of Arc Thrift Stores.</p>
+    <p>Our work is research and advice from students. It is not legal advice or an accessibility certification.</p>
+    <Link to="/consulting/work">Read about the Arc Thrift project</Link>
   </section>
   if (page === 'work') return <Projects standalone />
   if (page === 'apply') return <section className="uc-body">
     <h2>Joining the team</h2>
-    <p>U-M undergraduates of any major or class year may apply. Dates will be posted here when applications open.</p>
-    <a href="mailto:alexfors@umich.edu?subject=Winter%202027%20recruitment%20reminder&amp;body=Please%20email%20me%20when%20Winter%202027%20consulting%20applications%20open.">Request a reminder by email</a>
+    <p>Applications for Winter 2027 are not open yet. When they open, every major and class year is welcome. Leave your name and we will email you.</p>
+    <div className="sform-card"><SiteForm id="consulting" /></div>
     <h3>Winter 2027</h3>
     <p>{client} {team}</p>
     <Link to="/consulting/work">See our projects</Link>
     <h3>Getting involved with UBLDA</h3>
-    <p>The club and its events are open to all U-M students.</p>
+    <p>You can join the club and come to events without being an analyst.</p>
     <Link to="/join">Join UBLDA</Link>
   </section>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>We welcome project proposals from businesses and nonprofits. Describe the decision you face, the people it affects and when you need a recommendation.</p>
-    <a href={CONTACT_MAILTO}>Contact UBLDA Consulting</a>
+    <p>Businesses and nonprofits are welcome. Tell us what you are deciding, who it affects and when you need a recommendation.</p>
+    <div className="sform-card"><SiteForm id="partner" preset={{ way: 'Propose a consulting project' }} /></div>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
       <h3>{person.name} <i>{person.program}</i></h3><p>{person.role}</p>
