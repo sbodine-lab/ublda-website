@@ -88,6 +88,17 @@ function JoinPage() {
               </>,
             ],
             [
+              "Do I need consulting experience?",
+              <>
+                No. We do expect motivation to learn and effort throughout
+                recruiting. To practice case interviews, we most recommend{" "}
+                <a href="https://www.youtube.com/@HackingtheCaseInterview">
+                  Hacking the Case Interview on YouTube
+                </a>
+                .
+              </>,
+            ],
+            [
               "How can I request accessibility support?",
               "Tell us on the contact page before the event or email snaber@umich.edu.",
             ],
