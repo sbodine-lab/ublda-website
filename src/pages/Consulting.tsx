@@ -14,7 +14,7 @@ const client = 'Our Winter 2027 client is a large consumer brands company.'
 const team = 'Analysts work under student project managers from the first research to the final recommendation.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
-  practice: ['About Us', 'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and with companies that have accessibility questions.', 'law-2'],
+  practice: ['About Us', 'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and with companies that want to be more accessible to employees and customers.', 'law-2'],
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: [recruitment, '', 'law-1'],
@@ -81,7 +81,7 @@ function Offer() {
   return <section className="uc-doors" aria-label="Who we work with">
       <div>
         <h2>For organizations</h2>
-        <p>Disability-forward organizations can bring us any business question. Other companies can bring us one about accessibility. A team of undergraduates under student project managers studies it and recommends what to do.</p>
+        <p>Disability-forward organizations can bring us any business question. Other companies can ask us how to make their workplace or products more accessible. A team of undergraduates under student project managers studies it and recommends what to do.</p>
         <Link className="uc-door" to="/consulting/contact">Propose a project</Link>
       </div>
       <div>

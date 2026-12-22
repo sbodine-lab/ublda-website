@@ -490,7 +490,7 @@ const work: { title: string; text: string; link: string; to: string; image?: str
   },
   {
     title: "Consulting",
-    text: "Undergraduates research a question for a company or nonprofit and recommend what to do.",
+    text: "Undergraduates advise disability-forward organizations and companies that want to be more accessible.",
     link: "See UBLDA Consulting",
     to: "/consulting",
     image: "/consulting/ross-sky-1600.webp",
