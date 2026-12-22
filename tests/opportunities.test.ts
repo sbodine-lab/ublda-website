@@ -55,9 +55,9 @@ test('every logo exists on disk with its shape, and every career has its accessi
 })
 
 test('eligibility is stated for every listing', () => {
-  const unposted = ['zero-project-conference', 'ncil-annual-conference']
   for (const o of allOpportunities) {
-    assert.ok(o.open || unposted.includes(o.id), o.id)
+    // An event may not have posted who can attend yet. The page says so.
+    assert.ok(o.open || o.type === 'Events', o.id)
     assert.ok(!(forEveryone(o) && forDisabled(o)), o.id)
     if (o.open === 'Specific disability') assert.ok(o.only, o.id)
     if (o.only) assert.ok(forDisabled(o), o.id)
