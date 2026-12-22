@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { SiteForm } from "./SiteForm";
@@ -196,8 +197,16 @@ const ways: [title: string, copy: string][] = [
 export function Partnerships() {
   const paused = useMotionPaused();
   const [way, setWay] = useState("");
+  // Changing the choice keeps what is typed. A sent form starts again.
+  const [round, setRound] = useState(0);
+  const sent = useRef(false);
   const pick = (title: string) => {
-    setWay(title);
+    const again = sent.current;
+    sent.current = false;
+    flushSync(() => {
+      setWay(title);
+      if (again) setRound(round + 1);
+    });
     document.getElementById("write")?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
     document.querySelector<HTMLElement>("#write textarea")?.focus({ preventScroll: true });
   };
@@ -227,7 +236,7 @@ export function Partnerships() {
           <h2 id="write-h">Tell us what you have in mind</h2>
         </div>
         <div className="sform-card">
-          <SiteForm key={way} id="partner" preset={{ way }} />
+          <SiteForm key={round} id="partner" preset={{ way }} onDone={() => (sent.current = true)} />
         </div>
       </section>
     </div>

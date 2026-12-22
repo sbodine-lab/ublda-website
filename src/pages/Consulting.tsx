@@ -165,7 +165,7 @@ export default function Consulting() {
   const [title, subtitle] = pages[page]
   return <>
     {!page?<Scene/>:page!=="work"&&page!=="team"?<PageHeading aside={subtitle || undefined}>{title}</PageHeading>:null}
-    <nav className="program-nav" aria-label="Consulting"><NavLink to={home} end>Consulting</NavLink><Navigation/></nav>
+    <nav className="program-nav" data-first={page === "work" || page === "team"} aria-label="Consulting"><NavLink to={home} end>Consulting</NavLink><Navigation/></nav>
     <div className="uc-campus">
       <Content page={page} />
       <div className="scene-links">{page === 'practice' && <><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/apply">{recruitment}</Link></>}<a href="/consulting/photos.txt">Photo credits</a></div>
