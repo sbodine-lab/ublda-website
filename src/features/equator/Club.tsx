@@ -274,7 +274,7 @@ function Conversations() {
 }
 // Dates and facts follow the club's own records (areas/events, areas/consulting).
 const yearImages = [
-  ["/events/parker-crowd.webp", "Students at Ross watch Andrew Parker on a classroom screen"],
+  ["/guests/parker-wide.webp", "Andrew Parker, co-founder and CEO of Nestidd"],
   ["/events/after-lewis-close.webp", "Students together after the April fireside chat with Lloyd Lewis"],
   ["/consulting/arc-ambassadors.webp", "Dozens of Arc Thrift Stores ambassadors gathered outdoors for a group photo"],
   ["/events/damon.webp", "Richard Bernstein, Zach Damon and Aparna Joshi at the December panel"],
