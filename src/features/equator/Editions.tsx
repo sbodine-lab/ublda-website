@@ -7,7 +7,6 @@ import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import "./join.css";
 import { useMotionPaused } from "./motionPreference";
 import { BLDA_URL, board } from "./content";
-import { TeamPhotos } from "./BoardPhotos";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_PROMPTS, CONTACT_TOPICS, type Values } from "../../lib/siteForms";
@@ -183,7 +182,6 @@ export function Roster({ program = false }: { program?: boolean }) {
           </div>
           <div>
             <TeamGrid people={boardWithProjects} />
-            <TeamPhotos />
           </div>
         </section>
       )}

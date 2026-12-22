@@ -1,11 +1,76 @@
-/* Candid board photos stay in color. */
-.board-photos { padding: clamp(80px, 10vw, 160px) 0; }
-.board-shots { --gap: clamp(12px, 1.2vw, 20px); display: grid; grid-template-columns: 2fr 1fr; gap: var(--gap); margin-top: clamp(40px, 5vw, 80px); }
-.board-shots img, .team-shots img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
-.board-shots img:first-child { grid-row: span 2; }
-.board-shots img:not(:first-child) { aspect-ratio: 3 / 2; }
-.team-shots { display: grid; grid-template-columns: 1.5fr .8fr; gap: clamp(14px, 1.5vw, 24px); margin-top: clamp(40px, 4vw, 64px); }
-@media (max-width: 767px) {
-  .board-shots, .team-shots { grid-template-columns: 1fr; }
-  .board-shots img, .team-shots img { height: auto; border-radius: 14px; }
+/* Candid board photos stay in color. Without motion they sit in a plain grid.
+   With it, scrollScenes.ts adds .playing: the stage pins and the photos come
+   out from behind the title. --x and --y are each photo's resting center. */
+.board-photos { margin: clamp(80px, 10vw, 160px) calc(var(--edge) * -1); }
+.board-title { display: grid; justify-items: center; gap: 22px; text-align: center; }
+.eq-site .board-photos .board-title h2 { margin: 0; font: 400 clamp(2.75rem, 6.2vw, 6.5rem)/.98 var(--serif); letter-spacing: -.03em; color: #0a3658; }
+.eq-site .board-photos .board-title h2 em { font-style: italic; }
+.eq-site .board-photos .board-title a { display: inline-flex; align-items: center; min-height: 44px; color: #0a3658; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.eq-site .board-photos .board-title a:hover { text-decoration-thickness: 2px; }
+.board-shots { list-style: none; margin: clamp(32px, 4vw, 64px) 0 0; padding: 0 var(--edge); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(10px, 1.2vw, 20px); }
+.board-shots li { aspect-ratio: 3 / 2; }
+.shot-fair, .shot-smiles { grid-area: span 2 / span 2; }
+@media (min-width: 768px) { .board-photos:not(.playing) .shot-smiles { grid-area: 3 / 3 / span 2 / span 2; } }
+.eq-site .board-shots button { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 16px; background: #b0d9cf; overflow: hidden; cursor: zoom-in; transition: rotate .5s cubic-bezier(.2,.7,.2,1), scale .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
+.board-shots img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot-selfie img { object-position: 50% 30%; }
+.eq-site .board-shots button:focus-visible { outline: 3px solid #1a5651; outline-offset: 4px; }
+
+.board-photos.playing { height: 300svh; margin-block: 0; }
+.playing .board-stage { position: sticky; top: 0; height: 100svh; overflow: clip; --u: min(1vw, 1.6svh); }
+.playing .board-title { position: absolute; inset: 0; padding-top: 6svh; gap: 12px; z-index: 2; place-content: center; pointer-events: none; }
+.eq-site .board-photos.playing .board-title h2 { font-size: calc(5.4 * var(--u)); }
+.playing .board-title a { pointer-events: auto; }
+.playing .board-shots { display: block; margin: 0; padding: 0; }
+.playing .board-shots li { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * var(--u)); margin: calc(var(--w) * var(--u) / -3) 0 0 calc(var(--w) * var(--u) / -2); opacity: 0; will-change: transform; }
+.playing .board-shots li:is(:hover, :focus-within) { z-index: 1; }
+.eq-site .playing .board-shots button { rotate: var(--tilt); box-shadow: 0 14px 34px #0a365826; }
+.shot-kitchen { --x: 14%; --y: 24%; --w: 21; --tilt: -4deg; }
+.shot-fair { --x: 38%; --y: 23.5%; --w: 26; --tilt: 1.5deg; }
+.shot-smiles { --x: 63.5%; --y: 22.5%; --w: 23; --tilt: -2deg; }
+.shot-wolverine { --x: 87%; --y: 24%; --w: 20; --tilt: 4deg; }
+.shot-floor { --x: 11%; --y: 54%; --w: 18; --tilt: 3deg; }
+.shot-laugh { --x: 89.5%; --y: 54%; --w: 17; --tilt: -3deg; }
+.shot-selfie { --x: 16%; --y: 83%; --w: 20; --tilt: -3deg; }
+.shot-banner { --x: 38.5%; --y: 83%; --w: 22; --tilt: 2.5deg; }
+.shot-hosts { --x: 62%; --y: 83%; --w: 22; --tilt: -1.5deg; }
+.shot-duo { --x: 85.5%; --y: 82%; --w: 21; --tilt: 3deg; }
+@media (hover: hover) {
+  .eq-site .board-shots button:hover { scale: 1.05; }
+  .eq-site .playing .board-shots button:hover { rotate: 0deg; box-shadow: 0 24px 60px #0a365840; }
 }
+
+.eq-site .board-viewer { position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; max-width: 94vw; max-height: 94svh; padding: 0; border: 0; background: none; overflow: visible; }
+.board-viewer::backdrop { background: #061a2be0; }
+.board-viewer img { display: block; width: auto; height: auto; max-width: 92vw; max-height: calc(94svh - 72px); border-radius: 16px; }
+.board-controls { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+.eq-site .board-controls button { display: grid; place-items: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #faf9f6; color: #0a3658; }
+.eq-site .board-controls button:hover { background: #b0d9cf; }
+.eq-site .board-controls button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.board-controls svg { width: 22px; height: 22px; }
+
+@media (max-width: 767px) {
+  .board-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eq-site .board-shots button { border-radius: 12px; }
+}
+/* Phones and upright tablets: photos above and below the title. */
+@media (max-width: 767px), (max-aspect-ratio: 4 / 5) {
+  .board-photos.playing { height: 260svh; }
+  .playing .board-title { padding: 0 0 3svh; gap: 6px; }
+  .eq-site .board-photos.playing .board-title h2 { font-size: calc(10.4 * var(--u)); }
+  .playing .board-stage { --u: min(1vw, .48svh); }
+  .shot-kitchen { --x: 25%; --y: 17%; --w: 45; }
+  .shot-smiles { --x: 74%; --y: 16%; --w: 47; }
+  .shot-fair { --x: 28%; --y: 31%; --w: 50; }
+  .shot-wolverine { --x: 77%; --y: 30.5%; --w: 42; }
+  .shot-selfie { --x: 24%; --y: 65%; --w: 43; }
+  .shot-duo { --x: 73%; --y: 65.5%; --w: 46; }
+  .shot-banner { --x: 26%; --y: 79%; --w: 46; }
+  .shot-hosts { --x: 75%; --y: 79.5%; --w: 44; }
+  .shot-floor { --x: 25%; --y: 92%; --w: 44; }
+  .shot-laugh { --x: 73%; --y: 92.5%; --w: 43; }
+}
+@media (min-width: 768px) and (max-aspect-ratio: 4 / 5) {
+  .playing .board-shots li { left: calc(50% + (var(--x) - 50%) * .8); }
+}
+@media (prefers-reduced-motion: reduce) { .eq-site .board-shots button { transition: none; } }
