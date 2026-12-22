@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import { SpeakerTiles } from "./SpeakerCollage";
 import { AnimatedMark } from "./BrandMotion";
-import { HeroFacade } from "./HeroFacade";
+import { HeroScene } from "./HeroScene";
+import { useScene } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { BLDA_URL } from "./content";
@@ -531,6 +532,7 @@ function WhatWeDo() {
 }
 export function ClubHome() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const scene = useScene();
   function watchFilm() {
     const player = dialog.current;
     const film = player?.querySelector("video");
@@ -542,8 +544,10 @@ export function ClubHome() {
   return (
     <>
       {FILM_READY && <FilmPlayer dialog={dialog} />}
-      <div className="club-opening">
-        <HeroFacade />
+      <div
+        className={scene === "day" ? "club-opening is-day" : "club-opening"}
+      >
+        <HeroScene key={scene} scene={scene} />
         <div className="club-first">
           <section className="club-hero">
             <div>
