@@ -12,13 +12,35 @@ import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_PROMPTS, CONTACT_TOPICS, type Values } from "../../lib/siteForms";
 import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
 
+// The courtyard photograph in two layers, so the camera can rise past the
+// building into the sky. Made by scripts/images/split-ross-sky.py.
+function RossLayer({ name }: { name: "sky" | "building" }) {
+  const file = `/consulting/ross-split-${name}-`;
+  return (
+    <picture className={`ross-layer ross-${name}`}>
+      <source media="(max-width:767px)" srcSet={`${file}mobile.webp`} />
+      <img
+        src={`${file}1600.webp`}
+        srcSet={`${file}1600.webp 1600w, ${file}2478.webp 2478w`}
+        sizes="100vw"
+        alt=""
+        fetchPriority="high"
+      />
+    </picture>
+  );
+}
+
 export function Scene({ program = false }: { program?: boolean }) {
   const panels = program
     ? [
         [
-          "Our program",
-          "We research accessibility and disability inclusion for companies and nonprofits.",
-          "Undergraduates study how you hire, serve and build, then recommend what to do. Our first project is for Arc Thrift Stores and came out of a talk its CEO gave to our members in April.",
+          "",
+          <>
+            We work with <span className="keep">disability-forward</span>{" "}
+            organizations and with companies that have questions about
+            accessibility.
+          </>,
+          "If your organization is built around employing or serving people with disabilities, bring us any business question. Other companies can come to us about accessibility. Our first client is Arc Thrift Stores.",
         ],
       ]
     : [
@@ -47,19 +69,12 @@ export function Scene({ program = false }: { program?: boolean }) {
       <div className="scene-screen">
         <div className="scene-cover">
           {program ? (
-            <picture className="ross-photo">
-              <source
-                media="(max-width:767px)"
-                srcSet="/consulting/ross-court-mobile.webp"
-              />
-              <img
-                src="/consulting/ross-sky-1600.webp"
-                srcSet="/consulting/ross-sky-1600.webp 1600w, /consulting/ross-sky-2478.webp 2478w"
-                sizes="100vw"
-                alt=""
-                fetchPriority="high"
-              />
-            </picture>
+            <>
+              <RossLayer name="sky" />
+              <div className="ross-calm" />
+              <RossLayer name="building" />
+              <div className="ross-haze" />
+            </>
           ) : (
             <div>
               <img src="/consulting/diag-2400.webp" alt="" />
@@ -92,11 +107,16 @@ export function Scene({ program = false }: { program?: boolean }) {
           )}
         </div>
         {panels.map(([label, title, copy, source], i) => (
-          <article className="scene-panel" key={label}>
-            <span className="folio">{label}</span>
+          <article className="scene-panel" key={i}>
+            {label && <span className="folio">{label}</span>}
             <div>
               <h2>{title}</h2>
               <p>{copy}</p>
+              {program && (
+                <p className="scene-next">
+                  In Winter 2027 our client is a large consumer brands company.
+                </p>
+              )}
               {!program && i === 2 && (
                 <p>
                   <a href={BLDA_URL}>Visit BLDA</a>
