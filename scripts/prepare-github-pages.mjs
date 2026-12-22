@@ -61,6 +61,7 @@ const STATIC_ROUTES = [
   'community',
   'apply',
   'advisory',
+  'admin',
   'unsubscribe',
   'consulting',
   'consulting/apply',

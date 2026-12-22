@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UBLDA visitors</title>
+<style>
+@font-face { font-family: "National 2"; src: url("https://ublda.org/equator-local/national-2-regular.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "National 2"; src: url("https://ublda.org/equator-local/national-2-medium.woff2") format("woff2"); font-weight: 500; font-display: swap }
+:root { color-scheme: light; --navy: #0a3658; --muted: #1f4560; --line: #dbe1e3; --teal: #67b8b3; --cream: #faf9f6 }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--cream); color: var(--navy); font: 400 17px/1.45 "National 2", "Helvetica Neue", Arial, sans-serif }
+main { max-width: 1120px; margin: 0 auto; padding: 40px clamp(20px, 4vw, 48px) 72px }
+header { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center; justify-content: space-between }
+h1, h2 { font-weight: 500; margin: 0; line-height: 1.1 }
+h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.02em }
+h2 { font-size: 1.25rem }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px }
+.pick { position: relative }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.pick span { display: block; padding: 10px 16px; border: 1px solid var(--navy); border-radius: 99px; line-height: 1.2 }
+.pick input:checked + span { background: var(--navy); color: #fff }
+.pick input:focus-visible + span, button:focus-visible, summary:focus-visible, svg:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px }
+#report { transition: opacity .15s }
+#report.busy { opacity: .45 }
+.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 40px 0 44px; padding: 0 }
+.totals div { border-top: 2px solid var(--navy); padding-top: 14px }
+.totals dt { color: var(--muted) }
+.totals dd { margin: 2px 0 0 }
+.totals dd:first-of-type { font-size: clamp(2.25rem, 6vw, 3.75rem); font-weight: 500; line-height: 1.05; letter-spacing: -.02em }
+.totals dd + dd { color: var(--muted); font-size: .95rem }
+section { margin-top: 44px }
+.plot { position: relative; margin-top: 16px }
+.plot svg { display: block; width: 100%; height: 260px; overflow: visible }
+.plot text { font-size: 14px; fill: var(--muted); font-variant-numeric: tabular-nums }
+.tip { position: absolute; top: 0; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; box-shadow: 0 6px 20px rgb(10 54 88 / .12); white-space: nowrap; font-size: .95rem }
+.tip strong { display: block; font-weight: 500 }
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 56px; margin-top: 52px }
+.lists section { margin: 0 }
+table { width: 100%; border-collapse: collapse; margin-top: 12px }
+th, td { padding: 9px 0; text-align: left; font-weight: 400; border-bottom: 1px solid var(--line); overflow-wrap: anywhere }
+td, thead th + th { text-align: right; font-variant-numeric: tabular-nums; width: 5.5em; vertical-align: bottom }
+.bar { display: block; height: 6px; margin-top: 7px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--navy) }
+.none { color: var(--muted); margin: 14px 0 0 }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 12px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+summary { cursor: pointer; padding: 10px 0; width: fit-content }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (max-width: 700px) { .totals { gap: 14px } .lists { grid-template-columns: 1fr } }
+@media (max-width: 420px) { .totals { grid-template-columns: 1fr } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Website visitors</h1>
+    <fieldset id="range"><legend class="sr">Time period</legend></fieldset>
+  </header>
+  <p id="status" role="status" class="none">Loading…</p>
+  <div id="report" hidden>
+    <dl class="totals" id="totals"></dl>
+    <section>
+      <h2 id="chart-title"></h2>
+      <div class="plot" id="plot"></div>
+      <details><summary>See the numbers</summary><div id="daily"></div></details>
+    </section>
+    <div class="lists" id="lists"></div>
+  </div>
+</main>
+<script>
+(function () {
+  var RANGES = [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "12 months"]];
+  var days = 30, asked = 0, data = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var number = function (n) { return n.toLocaleString("en-US"); };
+  var date = function (day, options) { return new Date(day + "T12:00:00Z").toLocaleDateString("en-US", Object.assign({ timeZone: "UTC", month: "short", day: "numeric" }, options)); };
+
+  function el(tag, props, children) {
+    var node = document.createElement(tag);
+    Object.assign(node, props || {});
+    (children || []).forEach(function (child) { node.append(child); });
+    return node;
+  }
+  function svg(tag, attributes, text) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attributes).forEach(function (key) { node.setAttribute(key, attributes[key]); });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  RANGES.forEach(function (range) {
+    var input = el("input", { type: "radio", name: "range", checked: range[0] === days });
+    input.addEventListener("change", function () { days = range[0]; load(); });
+    $("range").append(el("label", { className: "pick" }, [input, el("span", { textContent: range[1] })]));
+  });
+
+  function load() {
+    var id = ++asked;
+    $("report").classList.add("busy");
+    google.script.run
+      .withSuccessHandler(function (result) { if (id === asked) { data = result; show(); } })
+      .withFailureHandler(function () {
+        if (id !== asked) return;
+        $("report").classList.remove("busy");
+        var again = el("button", { type: "button", textContent: "Try again" });
+        again.addEventListener("click", load);
+        $("status").hidden = false;
+        $("status").replaceChildren("The numbers didn’t load. ", again);
+      })
+      .summary(days);
+  }
+
+  function show() {
+    $("report").classList.remove("busy");
+    $("report").hidden = !data.first;
+    $("status").hidden = !!data.first;
+    $("status").textContent = data.first ? "" : "No visits counted yet.";
+    if (!data.first) return;
+    $("totals").replaceChildren.apply($("totals"), [["Visits", "visits"], ["Pages viewed", "views"], ["Forms sent", "forms"]].map(function (item) {
+      var parts = [el("dt", { textContent: item[0] }), el("dd", { textContent: number(data.totals[item[1]]) })];
+      if (data.previous) {
+        var change = data.totals[item[1]] - data.previous[item[1]];
+        parts.push(el("dd", { textContent: change ? number(Math.abs(change)) + (change > 0 ? " more" : " fewer") + " than the " + label() + " before" : "Same as the " + label() + " before" }));
+      }
+      return el("div", {}, parts);
+    }));
+    var weekly = data.daily.length > 120;
+    var points = weekly ? weeks(data.daily) : data.daily;
+    $("chart-title").textContent = weekly ? "Visits by week" : "Visits by day";
+    chart(points, weekly);
+    $("daily").replaceChildren(table([weekly ? "Week of" : "Day", "Visits", "Pages viewed"], points.slice().reverse().map(function (p) { return [date(p.day, { year: "numeric" }), p.visits, p.views]; })));
+    $("lists").replaceChildren(
+      list("Pages", "Views", data.pages, function (name) { return name === "/" ? "Home" : name; }),
+      list("Where visits came from", "Visits", data.sources),
+      list("Forms sent", "Sent", data.forms),
+      list("Devices", "Visits", data.devices)
+    );
+  }
+  function label() { return RANGES.filter(function (range) { return range[0] === days; })[0][1]; }
+
+  function weeks(daily) {
+    var out = [];
+    // Counts back from today and leaves out a part week at the start.
+    for (var end = daily.length; end >= 7; end -= 7) {
+      var part = daily.slice(end - 7, end);
+      out.unshift(part.reduce(function (sum, d) { return { day: sum.day, visits: sum.visits + d.visits, views: sum.views + d.views }; }, { day: part[0].day, visits: 0, views: 0 }));
+    }
+    return out;
+  }
+
+  function table(heads, rows) {
+    return el("table", {}, [
+      el("thead", {}, [el("tr", {}, heads.map(function (h) { return el("th", { scope: "col", textContent: h }); }))]),
+      el("tbody", {}, rows.map(function (row) {
+        return el("tr", {}, row.map(function (cell, i) { return i ? el("td", { textContent: number(cell) }) : el("th", { scope: "row", textContent: cell }); }));
+      }))
+    ]);
+  }
+
+  function list(title, unit, items, name) {
+    var section = el("section", {}, [el("h2", { textContent: title })]);
+    if (!items.length) { section.append(el("p", { className: "none", textContent: "None yet." })); return section; }
+    var most = items[0].count;
+    var draw = function (some) {
+      var body = table([title, unit], some.map(function (item) { return [name ? name(item.name) : item.name, item.count]; }));
+      body.tHead.className = "sr";
+      Array.prototype.forEach.call(body.tBodies[0].rows, function (row, i) {
+        var bar = el("span", { className: "bar" });
+        bar.style.width = (some[i].count / most * 100) + "%";
+        row.cells[0].append(bar);
+      });
+      return body;
+    };
+    var shown = draw(items.slice(0, 10));
+    section.append(shown);
+    if (items.length > 10) {
+      var more = el("button", { type: "button", textContent: "Show all " + items.length });
+      more.addEventListener("click", function () { shown.replaceWith(draw(items)); more.remove(); });
+      section.append(more);
+    }
+    return section;
+  }
+
+  function chart(points, weekly) {
+    var box = $("plot"), width = box.clientWidth || 800, height = 260, left = 44, right = 14, top = 12, bottom = 34;
+    var most = Math.max.apply(null, points.map(function (p) { return p.visits; }).concat(1));
+    var base = Math.pow(10, Math.floor(Math.log10(most / 4 || 1)));
+    var step = Math.max(1, [1, 2, 5, 10].map(function (m) { return m * base; }).filter(function (s) { return s * 4 >= most; })[0]);
+    var max = Math.ceil(most / step) * step;
+    var x = function (i) { return points.length === 1 ? left + (width - left - right) / 2 : left + i * (width - left - right) / (points.length - 1); };
+    var y = function (v) { return top + (1 - v / max) * (height - top - bottom); };
+    var art = svg("svg", { viewBox: "0 0 " + width + " " + height, role: "img", tabindex: "0", "aria-label": (weekly ? "Visits by week" : "Visits by day") + ", highest " + number(most) + ". Use the arrow keys to read each one." });
+    for (var v = 0; v <= max; v += step) {
+      art.append(svg("line", { x1: left, x2: width - right, y1: y(v), y2: y(v), stroke: "#dbe1e3" }), svg("text", { x: left - 10, y: y(v) + 5, "text-anchor": "end" }, number(v)));
+    }
+    var every = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(width / 110))));
+    points.forEach(function (p, i) {
+      if ((points.length - 1 - i) % every) return;
+      art.append(svg("text", { x: x(i), y: height - 8, "text-anchor": points.length === 1 ? "middle" : i === points.length - 1 ? "end" : i === 0 ? "start" : "middle" }, date(p.day)));
+    });
+    var line = points.map(function (p, i) { return (i ? "L" : "M") + x(i) + " " + y(p.visits); }).join("");
+    art.append(svg("path", { d: line + "L" + x(points.length - 1) + " " + y(0) + "L" + x(0) + " " + y(0) + "Z", fill: "#0a3658", opacity: ".08" }),
+      svg("path", { d: line, fill: "none", stroke: "#0a3658", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    var hair = svg("line", { y1: top, y2: y(0), stroke: "#1f4560", visibility: "hidden" });
+    var dot = svg("circle", { r: 5, fill: "#0a3658", stroke: "#faf9f6", "stroke-width": 2 });
+    var tip = el("div", { className: "tip", hidden: true });
+    tip.setAttribute("aria-live", "polite");
+    var at = points.length - 1;
+    var rest = function () { at = points.length - 1; hair.setAttribute("visibility", "hidden"); tip.hidden = true; dot.setAttribute("cx", x(at)); dot.setAttribute("cy", y(points[at].visits)); };
+    var point = function (i) {
+      at = Math.max(0, Math.min(points.length - 1, i));
+      hair.setAttribute("x1", x(at)); hair.setAttribute("x2", x(at)); hair.setAttribute("visibility", "visible");
+      dot.setAttribute("cx", x(at)); dot.setAttribute("cy", y(points[at].visits));
+      tip.replaceChildren(el("strong", { textContent: number(points[at].visits) + (points[at].visits === 1 ? " visit" : " visits") }), (weekly ? "Week of " : "") + date(points[at].day));
+      tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(width - tip.offsetWidth, x(at) - tip.offsetWidth / 2)) + "px";
+    };
+    art.append(hair, dot);
+    art.addEventListener("pointermove", function (e) {
+      var px = e.clientX - art.getBoundingClientRect().left;
+      point(points.length === 1 ? 0 : Math.round((px - left) / (width - left - right) * (points.length - 1)));
+    });
+    art.addEventListener("pointerleave", rest);
+    art.addEventListener("focus", function () { if (tip.hidden) point(at); });
+    art.addEventListener("blur", rest);
+    art.addEventListener("keydown", function (e) {
+      var move = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: points.length - 1 }[e.key];
+      if (e.key === "Escape") rest();
+      if (move === undefined) return;
+      e.preventDefault();
+      point(move);
+    });
+    rest();
+    box.replaceChildren(art, tip);
+  }
+
+  var wide = window.innerWidth;
+  addEventListener("resize", function () { if (data && data.first && window.innerWidth !== wide) { wide = window.innerWidth; show(); } });
+  load();
+})();
+</script>
+</body>
+</html>

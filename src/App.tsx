@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { lazy, Suspense, useEffect } from 'react'
 import { REMOVAL_FORM_URL } from './lib/forms'
 import { canonicalPublicPath, isClubPath } from './lib/publicRoutes'
+import { countPage, VISITORS_URL } from './lib/visitCounts'
 const EquatorSite = lazy(() => import('./features/equator/EquatorSite'))
 const Table = lazy(() => import('./pages/Table'))
 import { useTabEasterEgg } from './hooks/useTabEasterEgg'
@@ -55,12 +56,18 @@ export default function App() {
     stylesheet.href = 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300..700&display=swap'
     document.head.append(stylesheet)
   }, [publicPage, consultingPage])
+  useEffect(() => {
+    // Waits for redirects to settle and skips pages passed through quickly.
+    const timer = setTimeout(() => countPage(pathname), 1000)
+    return () => clearTimeout(timer)
+  }, [pathname])
   const inStandalone = matchesPrefix(pathname, STANDALONE_PREFIXES)
   if (pathname !== location.pathname) {
     return <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />
   }
-  // Consulting shares the public site shell and motion preferences.
+  if (pathname === '/admin' || pathname === '/admin/') return <ExternalRedirect to={VISITORS_URL} />
   if (pathname === '/unsubscribe') return <ExternalRedirect to={REMOVAL_FORM_URL} />
+  // Consulting shares the public site shell and motion preferences.
   if (publicPage || (consultingPage && !matchesPrefix(pathname, ["/advisory"]) && !(ShaderStudy && pathname === "/consulting/shader-study"))) {
     return <Suspense fallback={<PageFallback />}><EquatorSite /></Suspense>
   }
