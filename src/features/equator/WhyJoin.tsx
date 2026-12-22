@@ -4,11 +4,11 @@ import { EmailList } from "./EmailList";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import "./whyJoin.css";
 
-/* The club as a ribbon in the mark's four colours. It runs from January 2026
-   to today, then each colour splits off toward something a member could help
-   build. Picking one sends "You" along it and changes who stands on top. */
+/* The club as a ribbon with a colour for each reason to join. It runs from
+   January 2026 to today, then each colour splits off toward its reason.
+   Picking one sends "You" along it and changes who stands on top. */
 
-const tones = ["#d2a54b", "#67b8b3", "#b0d9cf", "#faf9f6"];
+const tones = ["#d2a54b", "#67b8b3", "#f0dcb1", "#b0d9cf", "#faf9f6"];
 
 /* Real groups from our own photos, standing on the ribbon in front of the
    mark's colours. */
@@ -30,28 +30,38 @@ function Group({ id, width, height, you }: { id: string; width: number; height: 
 }
 const photo = (id: string) => `/team/moments/why-${id}.webp`;
 
+/* The consulting team, each in an arch of their own. The back row stands up
+   first. */
+const Team = () => (
+  <span className="why-group why-group-team">
+    {["team-back", "team-front"].map((row, i) => (
+      <img key={row} src={photo(row)} alt="" width={1500} height={755} loading="lazy" style={{ "--i": i * 3 } as CSSProperties} />
+    ))}
+  </span>
+);
+
 const paths: { title: string; text: string; alt: string; art: ReactNode }[] = [
   {
-    title: "Lead something new",
-    text: "There is plenty left to shape. Bring an idea and help us run it.",
+    title: "Join a fun community",
+    text: "Get to know students who care about this as much as you do. There is room for you.",
     alt: "Six UBLDA board members with their arms around each other and an empty place beside them for you",
     art: <Group id="board" width={1500} height={1060} you />,
   },
   {
-    title: "Bring in speakers",
-    text: "Seven people spoke with us in 2026. Help pick who comes next.",
+    title: "Make an impact",
+    text: "There is plenty left to shape. Help pick our next speaker or bring an idea of your own.",
     alt: "Guest speakers and UBLDA members together after the December panel",
     art: <Group id="speakers" width={1212} height={668} />,
   },
   {
-    title: "Work for a real client",
-    text: "Our undergraduates took on a question from Arc Thrift Stores. You could work on the next one.",
-    alt: "UBLDA members after the talk with the CEO of Arc Thrift Stores that led to our first project",
-    art: <Group id="client" width={1500} height={362} />,
+    title: "Build your resume",
+    text: "Work for a real client. Arc Thrift Stores was our first and you could work for the next.",
+    alt: "The seven students on UBLDA’s consulting team",
+    art: <Team />,
   },
   {
-    title: "Meet Ross MBA students",
-    text: "We can introduce you through BLDA, the MBA club.",
+    title: "Find great opportunities",
+    text: "We find new programs every week and can introduce you to Ross MBA students in BLDA.",
     alt: "The two figures of the UBLDA mark joining arms",
     art: (
       <span className="why-pair">
@@ -59,13 +69,19 @@ const paths: { title: string; text: string; alt: string; art: ReactNode }[] = [
       </span>
     ),
   },
+  {
+    title: "Improve people’s lives",
+    text: "Our first client employs hundreds of people with disabilities. Help more companies do the same.",
+    alt: "UBLDA members after Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us",
+    art: <Group id="client" width={1500} height={362} />,
+  },
 ];
 
 /** Trunk and branch for each colour, from where the rows sit on the page. */
 function route(i: number, width: number, deck: number, y: number, end: number, compact: boolean) {
   if (compact) {
     // Along under the people, down the left edge, then off to each row.
-    const w = 7, k = paths.length - 1 - i;
+    const w = 6, k = paths.length - 1 - i;
     const top = deck + w / 2 + k * w, x = 10 + w / 2 + k * w;
     const turn = 14 + i * w;
     return {
@@ -73,7 +89,7 @@ function route(i: number, width: number, deck: number, y: number, end: number, c
       branch: `M${x} ${deck + 60}V${y - 16}Q${x} ${y} ${x + 16} ${y}H${end}`,
     };
   }
-  const w = 17, line = deck + w / 2 + i * w, split = width * 0.5;
+  const w = 14, line = deck + w / 2 + i * w, split = width * 0.5;
   const mid = (split + end) / 2;
   return {
     trunk: `M0 ${line}H${split}`,
@@ -94,7 +110,7 @@ export function WhyJoin() {
       if (!e.isIntersecting) return;
       setSeen(true);
       // Everyone is ready before their turn to stand up.
-      ["speakers", "client"].forEach((id) => { new Image().src = photo(id); });
+      ["speakers", "team-back", "team-front", "client"].forEach((id) => { new Image().src = photo(id); });
       io.disconnect();
     }, { threshold: 0.25 });
     io.observe(stage.current!);
@@ -155,7 +171,7 @@ export function WhyJoin() {
         <span className="why-marker" ref={you} aria-hidden="true" style={{ background: tones[picked] }}>You</span>
         <p className="why-dates"><span>January 2026</span><span>Today</span></p>
         <div className="why-paths">
-          <h3 className="why-ask">What would you help build?</h3>
+          <h3 className="why-ask">What would you join for?</h3>
           <ul>
             {paths.map(({ title, text }, i) => (
               <li key={title} className={i === picked ? "is-picked" : undefined}>
