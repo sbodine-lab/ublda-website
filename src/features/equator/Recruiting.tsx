@@ -1,0 +1,51 @@
+import { ArrowUpRight } from "lucide-react";
+import { board } from "./content";
+import { MEET_THE_CLUBS, recruitingSteps } from "../../lib/recruiting";
+import { useClock } from "../../lib/useClock";
+import "./recruiting.css";
+
+/** Gone once the fair is over. */
+export function MeetTheClubs() {
+  const now = useClock(MEET_THE_CLUBS.over);
+  if (now >= MEET_THE_CLUBS.over) return null;
+  return (
+    <aside className="mtc" aria-label={MEET_THE_CLUBS.name}>
+      <p className="mtc-date">
+        <span>January</span>
+        <b aria-hidden="true">19–20</b>
+        <span className="sr-only">19 to 20</span>
+      </p>
+      <p className="mtc-words">
+        <strong>Meet us there at Meet the Clubs</strong>
+        Ross BBA winter club fair
+      </p>
+    </aside>
+  );
+}
+
+const contact = board.find((person) => person.name === "Lindsey Ye")!;
+export function RecruitingTimeline() {
+  return (
+    <section className="rush" aria-labelledby="rush-h">
+      <h2 id="rush-h">Recruiting timeline</h2>
+      <ol>
+        {recruitingSteps.map(([step, when]) => (
+          <li key={step} data-open={when.includes("TBD")}>
+            <h3>{step}</h3>
+            <p>{when}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="rush-contact">
+        <img src="/team/lindsey-ye.webp" alt="" loading="lazy" />
+        <p>
+          <strong>Recruiting questions?</strong>
+          Reach out to {contact.name}, {contact.role}.
+        </p>
+        <a href={contact.linkedin}>
+          Message Lindsey on LinkedIn <ArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
+    </section>
+  );
+}
