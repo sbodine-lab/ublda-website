@@ -1151,7 +1151,6 @@ body:has(.club-player[open]) {
 .eq-site .club-work h3 { margin: 0 0 10px; font: 400 clamp(1.625rem, 2.2vw, 2.125rem)/1.1 var(--serif); letter-spacing: -.015em; }
 .eq-site .club-work p { margin: 0; font: 400 1.0625rem/1.45 ClubSans, sans-serif; max-width: 40ch; }
 .work-link { margin-top: auto; padding-top: 18px; font: 500 1rem/1.2 ClubSans, sans-serif; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-.eq-site .club-work .work-open { margin-top: clamp(28px, 3vw, 48px); padding-top: 20px; border-top: 1px solid #0a365826; max-width: none; }
 @media (hover: hover) { .eq-site .club-work li a:is(:hover, :focus-visible) .work-photo img { filter: none; scale: 1.04; } .club-work li a:hover .work-link { text-decoration-thickness: 2px; } }
 @media (max-width: 767px) {
   .club-work ul { grid-template-columns: 1fr; gap: 44px; }

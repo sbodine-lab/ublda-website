@@ -16,11 +16,12 @@ export type Field = {
   /** Shares a row with its neighbour on wide screens. */
   half?: boolean
   words?: number
-  /** One-tap answers for a text question. Anything else can be typed. */
+  /** One-tap answers for a text question. The form adds Other, which opens a
+      box, and the typed answer is what gets sent. */
   picks?: string[]
 }
 /** One screen of a form that asks a little at a time. */
-export type Step = { title: string; fields: string[] }
+export type Step = { title: string; note?: string; fields: string[] }
 export type SiteFormId = 'membership' | 'consulting' | 'partner' | 'contact'
 export type SiteFormSpec = {
   fields: Field[]
@@ -92,13 +93,16 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       { name: 'year', label: 'Year', kind: 'choice', required: true, options: years.slice(0, 4) },
       {
         name: 'major', label: 'Major or intended major', required: true,
-        picks: ['Business', 'Economics', 'Computer Science', 'Engineering', 'Psychology', 'Public Policy', 'Undecided'],
+        picks: [
+          'Business', 'Economics', 'Engineering', 'Computer Science', 'Data Science', 'Information', 'Psychology', 'Biology or health',
+          'Political Science', 'Public Policy', 'Communication and Media', 'Art and Design', 'Undecided',
+        ],
       },
       ...consultingQuestions,
     ],
     steps: [
       { title: 'What year are you?', fields: ['year'] },
-      { title: 'What are you studying?', fields: ['major'] },
+      { title: 'What are you studying?', note: 'We take all majors.', fields: ['major'] },
       ...consultingQuestions.map((f) => ({ title: f.label, fields: [f.name] })),
       { title: 'Who’s interested?', fields: ['name', 'uniqname'] },
     ],

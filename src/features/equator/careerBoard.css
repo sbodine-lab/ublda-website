@@ -1,0 +1,19 @@
+/* The careers and support card on the home page: a split-flap board. */
+.eq-site .career-board { display:grid; grid-template:repeat(5,minmax(0,1fr))/repeat(12,minmax(0,1fr)); container-type:inline-size; background:#062a47; }
+.flap { position:relative; perspective:420px; box-shadow:inset 0 0 0 .5px #062a4733; }
+.half { position:absolute; left:0; right:0; height:50%; overflow:hidden; background:var(--tone); color:var(--ink,#062a47); backface-visibility:hidden; }
+.half.top { top:0; transform-origin:50% 100%; box-shadow:inset 0 -1px 0 #062a4740; }
+.half.bottom { bottom:0; transform-origin:50% 0; }
+.half::before {
+  content:attr(data-letter); position:absolute; left:0; right:0; height:200%;
+  display:grid; place-items:center; font:400 7.6cqw/1 var(--serif);
+}
+.half.top::before { top:0; }
+.half.bottom::before { bottom:0; }
+.half.fold { visibility:hidden; z-index:1; }
+.half.fold.turning { visibility:visible; will-change:transform; }
+.half[data-flap="teal"] { --tone:#67b8b3; }
+.half[data-flap="gold"] { --tone:#d2a54b; }
+.half[data-flap="mint"] { --tone:#b0d9cf; }
+.half[data-flap="olive"] { --tone:#8d8839; }
+.half[data-flap="navy"] { --tone:#0a3658; --ink:#fff; }
