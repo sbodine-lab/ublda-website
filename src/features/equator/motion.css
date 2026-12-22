@@ -92,7 +92,7 @@
 }
 @media (min-height: 600px) {
   .eq-site[data-motion-paused="false"] .club-first {
-    height: 370svh;
+    height: 358svh;
     margin-bottom: -225svh;
   }
   .eq-site[data-motion-paused="false"] .club-hero {

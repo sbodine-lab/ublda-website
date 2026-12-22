@@ -164,9 +164,13 @@ export function HeroScene({ scene }: { scene: Scene }) {
         quality *= 0.8;
         slow = 0;
         if (quality < 0.6) {
-          tooSlow.current = true;
-          stop();
-          return;
+          // Close up, the still would be a jump back, so that waits for the top.
+          if (deep < 0.02) {
+            tooSlow.current = true;
+            stop();
+            return;
+          }
+          quality = 0.6;
         }
         resize();
       }
