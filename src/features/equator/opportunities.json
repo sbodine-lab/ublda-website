@@ -3384,5 +3384,51 @@
     "checked": "2026-12-21",
     "logo": "/consulting/logos/consulting-wordmark-color.svg",
     "logoRatio": 2.38
+  },
+  {
+    "id": "neurodiversity-at-work-research-conference-2027",
+    "name": "Neurodiversity at Work Research Conference 2027",
+    "org": "University of Maryland",
+    "type": "Events",
+    "fields": [
+      "Operations and HR"
+    ],
+    "hook": "How employers hire neurodivergent talent",
+    "summary": "A conference where researchers and employers share what works in neurodiversity hiring.",
+    "writeup": "Researchers, neurodivergent leaders and employers meet at the University of Maryland to compare what they know about neurodiversity at work. It suits anyone thinking about HR, management or research on hiring.",
+    "who": "Not posted yet",
+    "get": "Talks from researchers and employers",
+    "when": "Jun 21 to 23, 2027; registration not open yet",
+    "starts": "2027-06-21",
+    "ends": "2027-06-23",
+    "place": "College Park, MD",
+    "url": "https://ndatworkresearch.org/",
+    "mark": "Neurodiversity at Work",
+    "tags": "autism adhd human resources management",
+    "verify": true,
+    "checked": "2026-12-22"
+  },
+  {
+    "id": "disability-inclusion-summit-2027",
+    "name": "2027 Disability Inclusion Summit",
+    "org": "Center for Disability Inclusion",
+    "type": "Events",
+    "fields": [
+      "Operations and HR"
+    ],
+    "hook": "One day on workplace inclusion",
+    "summary": "A one-day summit on disability inclusion at work, in Kansas City and online.",
+    "writeup": "Business leaders and disability inclusion professionals spend a day on practical ways to make workplaces work for people with disabilities. You can attend in Kansas City or online.",
+    "who": "Not posted yet",
+    "get": "Practical sessions and networking",
+    "when": "Nov 4, 2027; registration not open yet",
+    "starts": "2027-11-04",
+    "ends": "2027-11-04",
+    "place": "Kansas City, MO or online",
+    "url": "https://centerfordisabilityinclusion.org/2027-disability-inclusion-summit/",
+    "mark": "Disability Inclusion Summit",
+    "tags": "human resources workplace accommodations",
+    "verify": true,
+    "checked": "2026-12-22"
   }
 ]
