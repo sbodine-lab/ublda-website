@@ -15,6 +15,8 @@ import { AnimatedMark } from "./BrandMotion";
 import { HeroScene } from "./HeroScene";
 import { useScene } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
+import { useClock } from "../../lib/useClock";
+import { WINTERFEST_OVER } from "../../lib/recruiting";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { BLDA_URL } from "./content";
 import { Growing } from "./HomeCommunity";
@@ -28,7 +30,7 @@ const pages = [
   ["Guest speakers", "/speakers"],
   ["Our team", "/team"],
   ["Consulting", "/consulting"],
-  ["Partner with us", "/partnerships"],
+  ["Corporate relations", "/partnerships"],
   ["Opportunities", "/opportunities"],
   ["Community and clubs", "/community"],
   ["Disability resources", "/resources"],
@@ -223,7 +225,7 @@ function Conversations() {
     setMoved(true);
     setIndex(Math.max(0, Math.min(guests.length - 1, to)));
   };
-  const touch = useRef(0);
+  const touch = useRef({ x: 0, y: 0 });
   return (
     <section
       className="club-talks"
@@ -234,20 +236,22 @@ function Conversations() {
       <div className="club-row">
         <div>
           <h2>
-            Who we heard from
+            Who we heard from{" "}
             <br />
-            <em>this year</em>
+            <em>in 2026</em>
           </h2>
         </div>
         <Link to="/speakers">Meet our speakers</Link>
       </div>
       <div
         className="club-deck"
-        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+        onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
-          const d = touch.current - e.changedTouches[0].clientX;
-          if (Math.abs(d) > 45)
-            go(index + Math.sign(d));
+          const across = touch.current.x - e.changedTouches[0].clientX;
+          const down = touch.current.y - e.changedTouches[0].clientY;
+          // A scroll that drifts sideways is not a swipe.
+          if (Math.abs(across) > 45 && Math.abs(across) > Math.abs(down) * 1.5)
+            go(index + Math.sign(across));
         }}
       >
         <div
@@ -310,6 +314,8 @@ const yearImages = [
 function YearSteps() {
   const [active, setActive] = useState(0);
   const list = useRef<HTMLOListElement>(null);
+  const over = useClock(WINTERFEST_OVER) >= WINTERFEST_OVER;
+  const steps = over ? year.filter(([, title]) => title !== "Find us at Winterfest") : year;
   useEffect(() => {
     const items = [...(list.current?.children ?? [])];
     const io = new IntersectionObserver(
@@ -325,7 +331,7 @@ function YearSteps() {
   return (
     <div className="year-steps">
       <div className="year-media">
-        {yearImages.map(([src, alt], i) => (
+        {yearImages.slice(0, steps.length).map(([src, alt], i) => (
           <img
             key={src}
             src={src}
@@ -337,7 +343,7 @@ function YearSteps() {
         ))}
       </div>
       <ol ref={list}>
-        {year.map(([date, title, body, id, url, label], i) => (
+        {steps.map(([date, title, body, id, url, label], i) => (
           <li key={title} id={id} className={i === active ? "on" : ""}>
             <div className="year-pills">
               <span>0{i + 1}</span>
@@ -548,6 +554,23 @@ function CareersAndSupport() {
     </section>
   );
 }
+/* Follows the evidence, so a company reads why it matters and then what to do. */
+function CorporateRelations() {
+  return (
+    <section className="club-corporate" aria-labelledby="corporate-title">
+      <div className="club-row">
+        <div>
+          <h2 id="corporate-title">Corporate relations</h2>
+          <p>
+            Companies can recruit our members, speak with students, sponsor an
+            event or bring us a consulting project.
+          </p>
+        </div>
+        <Link to="/partnerships">Work with us</Link>
+      </div>
+    </section>
+  );
+}
 export function ClubHome() {
   const dialog = useRef<HTMLDialogElement>(null);
   const scene = useScene();
@@ -570,7 +593,7 @@ export function ClubHome() {
           <section className="club-hero">
             <div>
               <h1>
-                Disability changes
+                Disability changes{" "}
                 <br />
                 how we do business.
               </h1>
@@ -637,14 +660,15 @@ export function ClubHome() {
             ))}
           </div>
         </section>
+        <CorporateRelations />
         <BoardPhotos />
         <Conversations />
         <section id="capabilities" className="club-year">
           <div className="club-row">
             <h2>
-              This year
+              Our first{" "}
               <br />
-              <em>at UBLDA</em>
+              <em>year</em>
             </h2>
             <Link to="/events">View events</Link>
           </div>
@@ -750,7 +774,7 @@ export function Footer() {
         <div className="end-brand">
           <Brand />
           <p>
-            Disability changes
+            Disability changes{" "}
             <br />
             how we do business.
           </p>
@@ -770,6 +794,7 @@ export function Footer() {
         <nav aria-label="Contact">
           <Link to="/contact">Contact us</Link>
           <Link to="/accessibility">Accessibility</Link>
+          <Link to="/privacy">Privacy</Link>
           <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
         </nav>
         <div className="end-social">

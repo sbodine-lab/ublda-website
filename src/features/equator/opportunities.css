@@ -85,7 +85,7 @@
 }
 .eq-site .opps .opps-tabs button:hover { color: #0a3658; border-color: #0a365855; }
 .eq-site .opps .opps-tabs button[aria-pressed="true"] { color: #0a3658; font-weight: 600; border-color: #0a3658; }
-.opps-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; min-height: 44px; margin: 8px 0 20px; font-size: 0.9375rem; }
+.opps-status { scroll-margin-top: 92px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; min-height: 44px; margin: 8px 0 20px; font-size: 0.9375rem; }
 .eq-site .opps .opps-status p { margin: 0; font-size: 0.9375rem; }
 .opps-status p:empty { display: none; }
 .opps-status:not(:has(button)) { min-height: 0; margin-bottom: 12px; }

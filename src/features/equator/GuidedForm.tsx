@@ -64,7 +64,8 @@ export function GuidedForm({ id, start = {}, onChange }: { id: "membership" | "c
     if (index < 0) return;
     if (index !== at) return go(index);
     const first = step.fields.find((f) => found[f]);
-    root.current?.querySelector<HTMLElement>(`[name="${first}"], [data-options="${first}"] button`)?.focus();
+    // The typed answer comes first, so Enter never picks a button by mistake.
+    (root.current?.querySelector<HTMLElement>(`[name="${first}"]`) ?? root.current?.querySelector<HTMLElement>(`[data-options="${first}"] button`))?.focus();
   };
 
   async function submit(e: FormEvent<HTMLFormElement>) {

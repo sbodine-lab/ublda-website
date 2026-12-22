@@ -1,4 +1,4 @@
-const clubPaths = new Set(['/', '/about', '/roadmap', '/events', '/speakers', '/team', '/join', '/contact', '/accessibility', '/partnerships', '/community', '/resources', '/resources/did-you-know', '/opportunities', '/events/december-panel', '/events/arc-thrift', '/events/nestidd', '/speakers/page', '/speakers/bernstein', '/speakers/joshi', '/speakers/damon', '/speakers/wathore', '/speakers/lewis', '/speakers/parker'])
+const clubPaths = new Set(['/', '/about', '/roadmap', '/events', '/speakers', '/team', '/join', '/contact', '/accessibility', '/privacy', '/partnerships', '/community', '/resources', '/resources/did-you-know', '/opportunities', '/events/december-panel', '/events/arc-thrift', '/events/nestidd', '/speakers/page', '/speakers/bernstein', '/speakers/joshi', '/speakers/damon', '/speakers/wathore', '/speakers/lewis', '/speakers/parker'])
 
 /** Match React Router's public URLs without exposing the retired page shells. */
 export function canonicalPublicPath(pathname: string): string {

@@ -27,6 +27,9 @@
 .eq-site .edition .rush-contact p { margin: 0; font-size: 1.125rem; line-height: 1.4; }
 .eq-site .edition .rush .rush-contact a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-left: auto; padding: 0 24px; border-radius: 40px; background: #0a3658; color: #fff; font: 1rem/1.2 ClubSans, Arial, sans-serif; text-decoration: none; }
 .eq-site .edition .rush .rush-contact a:hover { background: #1a5651; }
+@media (min-width: 768px) {
+  .rush-contact a { flex: none; white-space: nowrap; }
+}
 .rush-contact a svg { width: 17px; flex: none; }
 
 /* The ribbon draws itself as the timeline scrolls in. */
