@@ -1,6 +1,5 @@
 .hub-grid { display: grid; grid-template-columns: minmax(300px, 38%) minmax(0, 1fr); gap: 5vw; padding: 48px 24px 110px; align-items: start; }
 .hub-join { position: sticky; top: 98px; border-radius: 24px; overflow: hidden; background: #fff; }
-.hub-join img { display: block; width: 100%; height: auto; }
 .hub-join > div { padding: 26px 26px 28px; }
 .eq-site .edition .hub-join h2 { font-size: 2.125rem; margin: 0 0 8px; }
 .eq-site .hub-join p { margin: 0 0 20px; }
@@ -26,5 +25,3 @@
   .hub li a { gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .hub li a { transition: none; } }
-.eq-site .hub-join img { filter: grayscale(1) contrast(1.06); transition: filter .5s; }
-@media (hover: hover) { .eq-site .hub-join:hover img { filter: none; } }

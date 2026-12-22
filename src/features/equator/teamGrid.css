@@ -18,3 +18,4 @@
   .team-photo { border-radius:14px; }
 }
 @media (prefers-reduced-motion:reduce) { .team-photo img, .team-grid strong svg { transition:none; } }
+.team-last { white-space:nowrap; }

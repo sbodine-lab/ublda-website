@@ -1,69 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { MorphLink } from "./MorphLink";
-import { useMotionPaused } from "./motionPreference";
 import { speakers, type Profile } from "./speakerProfiles";
 import "./speakers.css";
 
 const photo = (id: string) => `/guests/${id}.webp`;
 const page = (id: string) => `/speakers/${id}`;
-const number = (value: number) => String(value).padStart(2, "0");
-
-export function SpeakerGallery() {
-  const track = useRef<HTMLDivElement>(null);
-  const [first, setFirst] = useState(0);
-  const [visible, setVisible] = useState(3);
-  const paused = useMotionPaused();
-  const last = speakers.length - visible;
-
-  useEffect(() => {
-    const row = track.current!;
-    const update = () => {
-      const step = row.children[1].getBoundingClientRect().left - row.children[0].getBoundingClientRect().left;
-      if (step <= 0) return;
-      const count = Math.max(1, Math.round(row.clientWidth / step));
-      setVisible(count);
-      setFirst(Math.max(0, Math.min(speakers.length - count, Math.round(row.scrollLeft / step))));
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(row);
-    row.addEventListener("scroll", update);
-    update();
-    return () => { observer.disconnect(); row.removeEventListener("scroll", update); };
-  }, []);
-
-  function move(index: number) {
-    const row = track.current!;
-    const destination = index < 0 ? last : index > last ? 0 : index;
-    const left = row.children[destination].getBoundingClientRect().left - row.children[0].getBoundingClientRect().left;
-    row.scrollTo({ left, behavior: paused ? "instant" : "smooth" });
-  }
-
-  return (
-    <section className="guest-gallery" data-tone="navy" id="our-work" aria-labelledby="guest-heading">
-      <div className="guest-heading">
-        <h2 id="guest-heading">Guest speakers</h2>
-        <div className="guest-controls">
-          <button aria-label="Previous speaker" onClick={() => move(first - 1)}><ArrowLeft /></button>
-          <span aria-live="polite" aria-atomic="true">{number(first + 1)}{visible > 1 && "–" + number(first + visible)} / {number(speakers.length)}</span>
-          <button aria-label="Next speaker" onClick={() => move(first + 1)}><ArrowRight /></button>
-        </div>
-      </div>
-      <div className="guest-track" ref={track}>
-        {speakers.map((speaker) => (
-          <MorphLink className="guest-card" key={speaker.id} to={page(speaker.id)}>
-            <span className="guest-photo">
-              <img src={photo(speaker.id)} alt="" width="900" height="1125" decoding="async" loading="lazy" />
-            </span>
-            <strong><span>{speaker.name}</span></strong>
-            <span className="guest-role">{speaker.role}</span>
-          </MorphLink>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 /* The opening. One photograph of the December panel sits in an oval window.
    Scrolling opens the window, the photograph breaks into seven strips and each
@@ -95,30 +37,26 @@ function SpeakerStrips() {
   );
 }
 
-const nights = [
+/* Only the panel has a photo here. The other two are on their recaps. */
+const nights: { title: string; date: string; text: string; to: string; photo?: { src: string; width: number; height: number; alt: string } }[] = [
   {
     title: "Disability, Business & Opportunity",
     date: "December 3, 2026",
     text: "Scott Page opened the evening. Richard Bernstein, Aparna Joshi, Zach Damon and Rashi Wathore then took students’ questions about hiring, disclosure and expectations at work.",
     to: "/events/december-panel",
-    image: "/events/panel-wide.webp", width: 2880, height: 1200,
-    alt: "Panelists talk at the front of a Ross classroom as students listen",
+    photo: { src: "/events/panel-wide.webp", width: 2880, height: 1200, alt: "Panelists talk at the front of a Ross classroom as students listen" },
   },
   {
     title: "Lloyd Lewis, Arc Thrift Stores",
     date: "April 16, 2026",
     text: "Lewis joined by video to explain how Arc employs hundreds of people with intellectual and developmental disabilities. The talk became our first consulting project.",
     to: "/events/arc-thrift",
-    image: "/events/after-lewis-close.webp", width: 1600, height: 1067,
-    alt: "Students together after the fireside chat with Lloyd Lewis",
   },
   {
     title: "Andrew Parker, Nestidd",
     date: "March 11, 2026",
     text: "Parker walked students through starting a company that provides housing for people with intellectual and developmental disabilities.",
     to: "/events/nestidd",
-    image: "/guests/parker-wide.webp", width: 2400, height: 1600,
-    alt: "Andrew Parker",
   },
 ];
 
@@ -134,7 +72,7 @@ export function Speakers() {
         {nights.map((n) => (
           <article key={n.to}>
             <Link to={n.to}>
-              <span className="night-photo"><img src={n.image} alt={n.alt} width={n.width} height={n.height} loading="lazy" decoding="async" /></span>
+              {n.photo && <span className="night-photo"><img {...n.photo} loading="lazy" decoding="async" /></span>}
               <time>{n.date}</time>
               <h2>{n.title}</h2>
               <p>{n.text}</p>
@@ -160,7 +98,7 @@ const evening: Record<string, { image?: string; width?: number; height?: number;
   joshi: { image: "/events/joshi-panel.webp", width: 1413, height: 785, alt: "Aparna Joshi answers a student at the December panel", to: "/events/december-panel" },
   damon: { image: "/events/damon.webp", width: 1450, height: 1000, alt: "Zach Damon smiles between Richard Bernstein and Aparna Joshi", to: "/events/december-panel" },
   wathore: { image: "/events/wathore.webp", width: 1450, height: 822, alt: "Rashi Wathore speaks on the panel beside Richard Bernstein", to: "/events/december-panel" },
-  lewis: { image: "/events/after-lewis-close.webp", width: 1600, height: 1067, alt: "Students together after the fireside chat with Lloyd Lewis", to: "/events/arc-thrift" },
+  lewis: { to: "/events/arc-thrift" },
   parker: { to: "/events/nestidd" },
 };
 

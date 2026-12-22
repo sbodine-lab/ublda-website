@@ -178,7 +178,7 @@ const guests = [
   [
     "Scott E. Page",
     "page",
-    "Distinguished University Professor, U-M",
+    "Distinguished University Professor, U\u2060-\u2060M",
     "Professor Page opened our December panel on how someone who approaches a problem differently can catch what the rest of a team missed.",
   ],
   [
@@ -292,7 +292,7 @@ const yearImages = [
   ["/guests/parker-wide.webp", "Andrew Parker, co-founder and CEO of Nestidd"],
   ["/events/after-lewis-close.webp", "Students together after the April fireside chat with Lloyd Lewis"],
   ["/consulting/arc-ambassadors.webp", "Dozens of Arc Thrift Stores ambassadors gathered outdoors for a group photo"],
-  ["/events/damon.webp", "Richard Bernstein, Zach Damon and Aparna Joshi at the December panel"],
+  ["/events/bernstein.webp", "Rashi Wathore, Richard Bernstein and Zach Damon at the December panel"],
   ["/events/board-2026.webp", "Six UBLDA board members in a Ross classroom"],
 ];
 // Traced's "how it works": a sticky photo on the left that changes as each
@@ -349,10 +349,10 @@ function YearSteps() {
   );
 }
 const year: [string, string, string, string?, string?, string?][] = [
-  ["Mar 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
-  ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events"],
+  ["Mar 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events/nestidd", "Event details"],
+  ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events", "/events/arc-thrift", "Event details"],
   ["October", "Our first client, Arc Thrift Stores", "Our consulting team took on whether Arc University, the classes Arc runs for employees, could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
-  ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
+  ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/events/december-panel", "Event details"],
   ["Jan 13", "Find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
 /* The hero plays a short silent film made in Blender (public/film/logo*). This
@@ -498,7 +498,7 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
     </section>
   );
 }
-export const FILM_LINES = [
+const FILM_LINES = [
   "July 26, 1990. President George H. W. Bush, signing the Americans with Disabilities Act: \u201cLet the shameful wall of exclusion finally come tumbling down.\u201d",
   "A brick wall falls and light comes through.",
   "One in six people on earth lives with a significant disability.",
@@ -576,7 +576,7 @@ const work: { title: string; text: string; link: string; to: string; image: stri
   },
   {
     title: "Consulting",
-    text: "A team of undergraduates researches a question for a company or nonprofit and recommends what to do. The first one came out of our talk with Lloyd Lewis of Arc Thrift Stores.",
+    text: "A team of undergraduates researches a question for a company or nonprofit and recommends what to do.",
     link: "See UBLDA Consulting",
     to: "/consulting",
     image: "/consulting/ross-sky-1600.webp",
@@ -825,7 +825,7 @@ export function Footer() {
           <Link to="/events">Events</Link>
         </nav>
         <nav aria-label="Explore">
-          {pages.map(([label, url]) => (
+          {pages.filter(([, url]) => url !== "/contact").map(([label, url]) => (
             <Link key={url} to={url}>
               {label}
             </Link>

@@ -129,6 +129,13 @@ export function PageHeading({
   );
 }
 
+// On the club's team page the project managers appear once, on the board.
+const boardWithProjects = board.map((person) =>
+  LEADERS.some(({ name }) => name === person.name)
+    ? { ...person, program: "Consulting project manager" }
+    : person,
+);
+
 export function Roster({ program = false }: { program?: boolean }) {
   return (
     <div className="roster">
@@ -152,19 +159,19 @@ export function Roster({ program = false }: { program?: boolean }) {
             <h2>Executive board</h2>
           </div>
           <div>
-            <TeamGrid people={board} />
+            <TeamGrid people={boardWithProjects} />
           </div>
         </section>
       )}
       <section className="ledger" id="consulting-team">
         <div>
-          <span className="folio">{program ? "01" : "02"}</span>
+          {!program && <span className="folio">02</span>}
           <h2>Consulting</h2>
           <p>Fall 2026</p>
           <Link to="/consulting/work">Our Arc Thrift project</Link>
         </div>
         <div>
-          <TeamGrid people={[...LEADERS, ...CONSULTANTS]} />
+          <TeamGrid people={program ? [...LEADERS, ...CONSULTANTS] : CONSULTANTS} />
           <Link to="/consulting/apply">Winter 2027 recruitment</Link>
         </div>
       </section>

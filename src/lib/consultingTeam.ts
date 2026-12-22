@@ -5,7 +5,7 @@ export const CONSULTANTS = [
   { name: 'Colin Park', program: 'Economics ’30', role: 'Consultant' },
   { name: 'Laith Kasim', program: 'BBA ’29', role: 'Consultant' },
   { name: 'Lena Sbaschnig', program: 'BBA ’29', role: 'Consultant' },
-  { name: "Paige O'Neill", program: 'Economics ’29', role: 'Consultant' },
+  { name: 'Paige O’Neill', program: 'Economics ’29', role: 'Consultant' },
 ]
 
 export const LEADERS = [

@@ -47,7 +47,6 @@ export function LinksPage() {
       <PageHeading>Club links</PageHeading>
       <div className="hub-grid">
         <div className="hub-join">
-          <img src="/events/panel-group.webp" alt="Speakers and UBLDA members after the December panel at Ross" width="1800" height="679" />
           <div>
             <h2>Join UBLDA</h2>
             <p>Open to every U-M student.</p>

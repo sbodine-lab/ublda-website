@@ -142,7 +142,6 @@
   .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .scene-about .scene-panel img:is([src^="/guests/"], [src^="/events/"]):hover { filter: contrast(1.02) brightness(1.02); }
 }
-@media (hover: none) { .eq-site .guest-card .guest-photo img:is([src^="/guests/"], [src^="/events/"]) { filter: grayscale(1) contrast(1.04); } }
 @media (prefers-reduced-motion: reduce) {
   .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]), .eq-site .photo-grid button > img:is([src^="/guests/"], [src^="/events/"]) { transition: none; }
 }
@@ -150,15 +149,14 @@
 /* Smaller corrections. */
 .eq-site .club-team p a { border-bottom: 0; }
 .eq-site .club-end .end-legal { color: #fff; }
-.eq-site .edition .guest-card strong { font: 400 max(1.5rem, 9.4cqw)/1.08 var(--serif); letter-spacing: -.02em; }
 .eq-site .eq-event-expand { width: 44px; height: 44px; border-radius: 50%; justify-self: end; }
 .eq-site .eq-event-expand svg { width: 20px; height: 20px; }
 .eq-site .opps .opps-more { display: inline-block; white-space: nowrap; width: max-content; }
 .eq-site .scene-about .scene-panel p { columns: auto; max-width: min(560px, 42vw); }
 @media (max-width: 767px) { .eq-site .scene-about .scene-panel p { max-width: none; } }
 .eq-site .club-evidence { margin-bottom: clamp(88px, 11vw, 168px); }
-/* The first about panel has a portrait; the second is denser so it doesn't show through. */
-.eq-site .scene-about.playing .scene-panel:nth-last-child(2) { background: #0b2f45eb; }
+/* The first about panel has a portrait; the second is solid so it doesn't show through. */
+.eq-site .scene-about.playing .scene-panel:nth-last-child(2) { background: #0b2f45; }
 .eq-site .eq-events-empty p { text-wrap: balance; }
 .eq-site .edition .resources .res-group h2, .eq-site .edition .res-group h2 { font-size: 1.75rem; line-height: 1.1; }
 .eq-site .speaker-window .window-color { filter: grayscale(1) contrast(1.04) brightness(1.2); }
@@ -227,3 +225,4 @@
   .eq-site .club-hero h1 { font-size: 2.75rem; }
   .eq-site .club-film .film-glass { --clear: 57%; }
 }
+@media (max-width: 1240px) { .club-evidence { min-height: 0; } }

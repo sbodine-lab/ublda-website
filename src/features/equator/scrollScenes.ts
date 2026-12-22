@@ -302,7 +302,7 @@ export function scrollScenes(root: HTMLElement) {
   // section headlines read in character by character as they cross the fold.
   scenes.add("(prefers-reduced-motion:no-preference)", () => {
     const cards = gsap.utils.toArray<HTMLElement>(
-      ".guest-card, .report:not(.access) .report-grid > :not(.sform-card), .photo-grid > *, .guest-chats article",
+      ".report:not(.access) .report-grid > :not(.sform-card), .photo-grid > *, .guest-chats article",
       root,
     );
     if (cards.length) {

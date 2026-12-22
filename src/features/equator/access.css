@@ -39,7 +39,7 @@
   .eq-site .club-head nav { flex-wrap: wrap; }
   .eq-site .club-head nav > a:not(.club-brand),
   .eq-site .club-explore > button { padding: 0 4px; }
-  .eq-site .journal-cards > *, .eq-site .res-hero > *, .eq-site .res-field input { min-width: 0; }
+  .eq-site .res-hero > *, .eq-site .res-field input { min-width: 0; }
   .eq-site .res-hero :is(h1, label) { overflow-wrap: anywhere; }
 }
 
