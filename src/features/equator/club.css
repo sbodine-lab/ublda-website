@@ -1204,7 +1204,3 @@ body:has(.club-player[open]) {
 @media (max-width: 359px) {
   .club-directory { padding: 28px 18px; column-gap: 12px; }
 }
-
-/* Corporate relations, under the evidence on the home page */
-.club-corporate { padding: clamp(80px, 9vw, 140px) 0 0; }
-.eq-site .club-corporate p { max-width: 46ch; font-size: 1.125rem; line-height: 1.5; }
