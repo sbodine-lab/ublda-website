@@ -40,7 +40,6 @@ export function Scene({ program = false }: { program?: boolean }) {
             organizations and with companies that have questions about
             accessibility.
           </>,
-          "If your organization is built around employing or serving people with disabilities, bring us any business question. Other companies can come to us about accessibility. Our first client is Arc Thrift Stores.",
         ],
       ]
     : [
@@ -111,7 +110,7 @@ export function Scene({ program = false }: { program?: boolean }) {
             {label && <span className="folio">{label}</span>}
             <div>
               <h2>{title}</h2>
-              <p>{copy}</p>
+              {copy && <p>{copy}</p>}
               {program && (
                 <p className="scene-next">
                   In Winter 2027 our client is a large consumer brands company.
