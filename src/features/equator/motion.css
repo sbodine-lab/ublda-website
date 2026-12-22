@@ -100,7 +100,7 @@
     top: 0;
   }
   .eq-site[data-motion-paused="false"] .club-why {
-    min-height: 350svh;
+    min-height: 230svh;
     pointer-events: none;
   }
   .eq-site[data-motion-paused="false"] .club-story-copy {
@@ -132,11 +132,11 @@
 }
 @media (max-width: 767px) and (min-height: 600px) {
   .eq-site[data-motion-paused="false"] .club-first {
-    height: 300svh;
-    margin-bottom: -250svh;
+    height: 220svh;
+    margin-bottom: -170svh;
   }
   .eq-site[data-motion-paused="false"] .club-why {
-    min-height: 250svh;
+    min-height: 170svh;
   }
 }
 @media (min-width: 768px) {
@@ -389,7 +389,7 @@
 .club-story-copy:before {
   opacity: clamp(0, calc(var(--opacity, 0) * 4), 1);
 }
-.club-film {
+.club-film:not(.is-photo) {
   background: #173854 url("/film/trailer-clean.jpg") center / cover;
 }
 .club-film video {
@@ -419,7 +419,7 @@
   }
 }
 @media (max-width: 767px) {
-  .club-film {
+  .club-film:not(.is-photo) {
     background-image: url("/film/trailer-portrait.jpg");
   }
   .club-film .film-glass {
@@ -571,14 +571,14 @@
 
 /* Hero, after traced.life: the left half is the same footage seen through
    frosted glass, the right half is clear. */
-.club-film { background-image: url("/film/hero.jpg"); }
+.club-film:not(.is-photo) { background-image: url("/film/hero.jpg"); }
 .club-film .film-glass {
   background: linear-gradient(120deg, #0a2a44b8, #12385a9e);
   -webkit-backdrop-filter: blur(34px) saturate(1.15);
   backdrop-filter: blur(34px) saturate(1.15);
 }
 @media (max-width: 767px) {
-  .club-film { background-image: url("/film/hero-portrait.jpg"); }
+  .club-film:not(.is-photo) { background-image: url("/film/hero-portrait.jpg"); }
   .club-film .film-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
@@ -597,3 +597,16 @@
     backdrop-filter: blur(22px) saturate(1.3);
   }
 }
+
+/* Launch without the film: the opening is a photograph of the December panel
+   behind the same half pane of frosted glass. */
+.club-film.is-photo { background: #0a2740; }
+.club-film.is-photo picture, .club-film.is-photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.club-film.is-photo img { object-fit: cover; object-position: 50% 42%; }
+.club-film.is-photo .film-glass { background: linear-gradient(120deg, #06192bb3, #0a243a8f); -webkit-backdrop-filter: blur(40px) saturate(1.2); backdrop-filter: blur(40px) saturate(1.2); }
+.club-film.is-photo .film-color { background: linear-gradient(#06192b59, #06192b14 30%, #06192b47); opacity: 1; }
+@media (max-width: 767px) {
+  .club-film.is-photo .film-glass { background: linear-gradient(#06192b73, #06192bb8 50%, #06192bd9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}
+.club-reel.is-text { padding: 120px 24px 8px; }
+.eq-site .club-reel.is-text h2 { max-width: 20ch; }
