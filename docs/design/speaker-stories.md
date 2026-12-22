@@ -17,6 +17,7 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 - Every claim needs a source in `speakerProfiles.ts`. Counts in a model are real: 81, 177 and 329 pairs of seats, 40 stores, 900 homes, 214 figures for 214,000 students.
 - Attribute company figures. Say Bernstein sued Northwest Airlines, which Delta later bought.
 - The stadium case settled. The 2008 agreement's numbers are minimums.
+- Never lay two colors in the same place. They flicker in 3D, so cut shapes to fit side by side as `models/mark.ts` does.
 - Models are hidden from screen readers. `picture` describes each one.
 - Text on every ground color keeps at least 7:1 contrast.
 - Don't play Resilience Revealed on our site. Link to the Ann Arbor District Library.
