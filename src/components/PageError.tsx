@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { reloadIfOutdated } from '../lib/outdated'
 
 /** Shown in place of a blank page when something fails to load or draw. A page
     left open through an update can ask for files that are gone, so it reloads
@@ -11,9 +12,7 @@ export class PageError extends Component<{ children: ReactNode }, { failed: bool
   }
 
   componentDidCatch(error: unknown) {
-    const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    const missingFile = /import|module|preload/i.test(String(error))
-    if (missingFile && navigator.onLine && visit && visit.type !== 'reload') window.location.reload()
+    reloadIfOutdated(error)
   }
 
   render() {

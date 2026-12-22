@@ -1,7 +1,80 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useMotionPaused } from "./motionPreference";
+import type { Stage } from "./stories/models/engine";
 import "./community.css";
 
-/** The way into the roadmap. The building goes up as the section scrolls by. */
+/** How long the building takes to go up, however fast the page is scrolled. */
+const BUILD = 10_000;
+
+/** A paper model of Ross that goes up one floor at a time, once, while it is on
+    screen. With motion off, a picture of the finished building stands in. */
+function Building() {
+  const paused = useMotionPaused();
+  const [failed, setFailed] = useState(false);
+  const still = paused || failed;
+  const box = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const built = useRef(0);
+
+  useEffect(() => {
+    if (still) return;
+    const holder = box.current!, surface = canvas.current!;
+    let stage: Stage | undefined, gone = false, started = false, inSight = false, frame = 0, last = 0;
+    const fit = () => {
+      const { clientWidth: w, clientHeight: h } = holder, wide = w > 899;
+      const left = wide ? w * 0.4 : 0, size = Math.min((w - left) * (wide ? 0.98 : 1.04), h);
+      stage?.resize(w, h, { left: left + (w - left - size) / 2, top: h - size * 1.02, size });
+    };
+    const build = (now: number) => {
+      // A slow frame slows the building down. It never jumps ahead.
+      built.current = Math.min(1, built.current + (last ? Math.min(now - last, 50) : 0) / BUILD);
+      last = now;
+      stage?.show("home", built.current, 0);
+      frame = inSight && built.current < 1 ? requestAnimationFrame(build) : 0;
+    };
+    const go = () => { if (stage && inSight && !frame) { last = 0; frame = requestAnimationFrame(build); } };
+    const start = async () => {
+      started = true;
+      try {
+        const [{ createStage }, { models }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/roadmap")]);
+        if (gone) return;
+        const made = createStage(surface, models);
+        stage = made;
+        made.watch(inSight);
+        await made.warm("home");
+        if (gone) return;
+      } catch {
+        if (!gone) setFailed(true); // no WebGL, or the model didn't load
+        return;
+      }
+      sizes.observe(holder);
+      fit();
+      go();
+    };
+    const sizes = new ResizeObserver(fit);
+    const lost = () => setFailed(true); // the picture takes over
+    surface.addEventListener("webglcontextlost", lost);
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) void start(); }, { rootMargin: "900px 0px" });
+    const inView = new IntersectionObserver(([e]) => { inSight = e.isIntersecting; stage?.watch(inSight); go(); }, { threshold: 0.3 });
+    near.observe(holder); inView.observe(holder);
+    return () => {
+      gone = true;
+      cancelAnimationFrame(frame);
+      surface.removeEventListener("webglcontextlost", lost);
+      near.disconnect(); inView.disconnect(); sizes.disconnect();
+      stage?.dispose();
+    };
+  }, [still]);
+
+  return (
+    <div className="growing-art" ref={box} role="img" aria-label="A paper model of the Ross building goes up one floor at a time. Each floor fills with people and the UBLDA mark lands on the roof.">
+      {still ? <img src="/stories/roadmap/home.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async" /> : <canvas ref={canvas} />}
+    </div>
+  );
+}
+
+/** The way into the roadmap. */
 export function Growing() {
   return (
     <section className="growing" aria-labelledby="growing-h">
@@ -13,11 +86,7 @@ export function Growing() {
         </p>
         <Link className="club-btn" to="/roadmap">See our roadmap</Link>
       </div>
-      <div className="growing-art" role="img" aria-label="A wide ramp full of people climbs around a tree, with lines running from its roof to company towers">
-        {[0, 1, 2, 3].map((step) => (
-          <img key={step} src={`/stories/roadmap/poster-${step}.webp`} alt="" width="1500" height="1050" loading="lazy" decoding="async" />
-        ))}
-      </div>
+      <Building />
     </section>
   );
 }

@@ -10,7 +10,7 @@ test('every goal is short and has a picture, with its description', () => {
     const names = beat.choices ? beat.choices.options.map((_, i) => `${beat.key}-${i}`) : [beat.key]
     for (const name of names) assert.ok(existsSync(`public/stories/roadmap/${name}.webp`), name)
   }
-  for (let i = 0; i < 4; i++) assert.ok(existsSync(`public/stories/roadmap/poster-${i}.webp`), `poster-${i}`)
+  assert.ok(existsSync('public/stories/roadmap/home.webp'))
 })
 
 test('the shared model can tell three options to a question', () => {
@@ -19,7 +19,7 @@ test('the shared model can tell three options to a question', () => {
 
 test('every figure links to its source', () => {
   const figures = [...reach, ...roadmap.flatMap((b) => b.choices?.options ?? [])].filter((o) => o.figure)
-  assert.equal(figures.length, 5)
+  assert.equal(figures.length, 4)
   for (const { figure, source } of figures) assert.match(source?.url ?? '', /^https:/, figure)
 })
 

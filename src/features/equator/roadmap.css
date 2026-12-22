@@ -1,16 +1,15 @@
 /* The roadmap page. The story's own styles are in stories/stories.css. */
-.roadmap-head { position:relative; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:32px clamp(32px,6vw,112px); align-items:end; min-height:92svh; padding:140px clamp(24px,4.4vw,80px) clamp(170px,27svh,280px); background:#0a3658; color:#faf9f6; overflow:hidden; }
-.eq-site .edition .roadmap-head h1 { margin:0; color:inherit; font:400 clamp(4rem,11.4vw,12.5rem)/.86 var(--serif); letter-spacing:-.05em; text-wrap:balance; word-break:normal; overflow-wrap:normal; }
-.eq-site .edition .roadmap-head p { margin:0 0 .7em; max-width:25ch; color:inherit; font:400 clamp(1.625rem,2.5vw,2.75rem)/1.14 var(--serif); letter-spacing:-.022em; text-wrap:pretty; }
-.eq-site .roadmap-head a { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:8px; color:inherit; font:400 1.125rem/1.3 ClubSans,sans-serif; text-decoration:underline; text-underline-offset:.2em; }
-.roadmap-head a svg { width:18px; }
-.roadmap-head > svg { position:absolute; left:0; bottom:0; width:100%; height:27svh; pointer-events:none; }
-.roadmap-head > svg path { fill:none; stroke:#d2a54b; stroke-width:7; stroke-linecap:round; stroke-dasharray:.1 17; }
+.eq-site .roadmap-story { margin-top:0; }
+.roadmap-open { display:grid; align-items:center; min-height:100svh; padding:96px clamp(24px,4.4vw,80px) 40px; }
+.roadmap-open > div { width:min(100%,37vw); max-width:680px; pointer-events:auto; }
+.roadmap-story:not(.is-flow) .roadmap-open img { display:none; }
+.eq-site .edition .roadmap-open h1 { margin:0 0 .32em; color:inherit; font:400 clamp(3.25rem,min(7vw,13svh),8.5rem)/.9 var(--serif); letter-spacing:-.045em; text-wrap:balance; word-break:normal; overflow-wrap:normal; }
+.eq-site .edition .roadmap-open p { margin:0 0 .85em; max-width:27em; color:inherit; font-size:clamp(1.125rem,1.35vw,1.375rem); line-height:1.45; text-wrap:pretty; }
+.eq-site .edition .roadmap-open h1 + p { max-width:19em; margin-bottom:.75em; font:400 clamp(1.5rem,min(2.2vw,3.8svh),2.375rem)/1.16 var(--serif); letter-spacing:-.02em; }
 
-/* One pixel over the header, so no seam shows where a screen rounds the height. */
-.eq-site .roadmap-story { margin-top:-1px; }
-.roadmap-story:not(.is-flow) .story-words > section { min-height:135svh; }
-.roadmap-story .story-stage canvas { mask-image:linear-gradient(90deg,transparent 33%,#000 45%); }
+/* The words of one floor leave before the next ones come. */
+.roadmap-story:not(.is-flow) .story-words > section { min-height:145svh; padding-bottom:38svh; }
+.roadmap-story .story-stage canvas { mask-image:linear-gradient(90deg,transparent 36.5%,#000 47%); }
 /* The building fills the stage, so the timeline needs its own ground. */
 .roadmap-story:not(.is-flow) .story-rail { bottom:16px; padding:6px 8px 2px; border-radius:20px; background:var(--ground); transition:background-color .8s cubic-bezier(.4,0,.2,1); }
 .roadmap-story .story-answer a, .roadmap-reach a { color:inherit; text-decoration:underline; text-underline-offset:.2em; }
@@ -19,19 +18,24 @@
 .eq-site .roadmap-reach dt { margin:0; font:400 clamp(2.75rem,4.4vw,4.5rem)/1 var(--serif); letter-spacing:-.035em; }
 .eq-site .roadmap-reach dd { margin:0; max-width:30em; font-size:1.0625rem; line-height:1.45; }
 
-/* Motion off: the timeline sits on the header's navy. */
-.eq-site .roadmap-story.is-flow { margin-top:-1px; }
+/* Motion off: the opening and the timeline sit on navy, beside the finished building. */
+.eq-site .roadmap-story.is-flow { margin-top:0; }
+.is-flow .roadmap-open { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:24px clamp(24px,5vw,96px); background:#0a3658; color:#fff; }
+.is-flow .roadmap-open > div { width:100%; }
+.eq-site .edition .is-flow .roadmap-open img { width:100%; max-width:760px; height:auto; max-height:none; border-radius:0; justify-self:center; }
 .eq-site .edition .roadmap-story.is-flow .story-words img { border-radius:28px; }
 .roadmap-story.is-flow .story-stage { --ground:#0a3658; background:var(--ground); color:#fff; }
 
-@media (max-width:900px) {
-  .roadmap-head { grid-template-columns:minmax(0,1fr); align-content:center; min-height:88svh; padding-top:112px; padding-bottom:22svh; }
-  .roadmap-head > svg { height:20svh; }
+/* Tablets: seven labels need the whole width, so the words stop above them. */
+@media (min-width:768px) and (max-width:1000px) {
+  .roadmap-story:not(.is-flow) .story-rail { left:clamp(24px,4.4vw,80px); }
+  .roadmap-story:not(.is-flow) .story-text { top:min(max(84px,50svh - var(--tall) / 2),100svh - var(--tall) - 92px); }
 }
 @media (max-width:767px) {
   .roadmap-story .story-stage canvas { mask-image:none; }
   .roadmap-story:not(.is-flow) .story-rail { bottom:8px; padding:0; }
-  .roadmap-head { padding-inline:20px; }
-  .roadmap-story:not(.is-flow) .story-words > section { min-height:72svh; }
+  .roadmap-story:not(.is-flow) .roadmap-open { min-height:44svh; padding:24px 20px 10svh; }
+  .roadmap-open > div { width:100%; }
+  .roadmap-story:not(.is-flow) .story-words > section { min-height:76svh; padding-bottom:16svh; }
+  .is-flow .roadmap-open { grid-template-columns:minmax(0,1fr); min-height:0; padding:112px 20px 32px; }
 }
-@media (forced-colors:active) { .roadmap-head > svg path { stroke:CanvasText; } }
