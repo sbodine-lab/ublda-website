@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { chatClock, chatDay, chatDays, checkChat } from '../src/lib/coffeeChats.ts'
+import { checkChat, fortnight, hourName, longDay, slotOf } from '../src/lib/coffeeChats.ts'
 
 type Mail = { to: string; subject: string; body: string; replyTo: string }
-type Reply = { ok: boolean; error?: string; fields?: string[]; times?: { member: string; slot: string; place: string }[] }
+type Reply = { ok: boolean; error?: string; fields?: string[]; members?: string[] }
 
 /** Runs google-apps-script.js in UTC against stand-ins. No email is sent. */
-function script(windows: unknown[][], now = '2027-01-20T12:00:00Z') {
-  const tabs: Record<string, unknown[][]> = { 'Coffee chat times': [['Member', 'Email', 'Date', 'From', 'To', 'Place'], ...windows] }
+function script(members: unknown[][], now = '2027-01-20T12:00:00Z') {
+  const tabs: Record<string, unknown[][]> = { 'Coffee chat members': [['Member', 'Email'], ...members] }
   const mail: Mail[] = []
   const failing = { to: '' }
   class Clock extends Date {
@@ -39,8 +39,6 @@ function script(windows: unknown[][], now = '2027-01-20T12:00:00Z') {
       parseDate: (slot: string) => new Clock(`${slot}:00Z`),
       formatDate(date: Date, _zone: string, pattern: string) {
         const iso = date.toISOString()
-        if (pattern === 'yyyy-MM-dd') return iso.slice(0, 10)
-        if (pattern === 'H:mm') return String(Number(iso.slice(11, 13))) + iso.slice(13, 16)
         if (pattern.startsWith('yyyyMMdd')) return iso.replace(/[-:]|\.\d+/g, '')
         return iso.slice(0, 16)
       },
@@ -48,70 +46,61 @@ function script(windows: unknown[][], now = '2027-01-20T12:00:00Z') {
   })
   vm.runInContext(fs.readFileSync(new URL('../google-apps-script.js', import.meta.url), 'utf8'), context)
   const run = context as unknown as { doGet: (e?: unknown) => Reply; doPost: (e: unknown) => Reply }
-  const open = () => run.doGet({ parameter: { coffee: '1' } })
   const ask = (entry: object) => run.doPost({ postData: { contents: JSON.stringify({ form: 'coffee', seconds: 9, name: 'Test Student', uniqname: 'student', ...entry }) } })
-  return { tabs, mail, failing, run, open, ask }
+  return { tabs, mail, failing, run, ask }
 }
-const day = new Date('2027-01-25T00:00:00Z')
-const clock = (time: string) => new Date(`1899-12-30T${time}:00Z`)
-const window = ['Pat Lee', 'pat@example.com', day, clock('14:00'), clock('15:10'), 'M36']
-const slot = '2027-01-25T14:20'
+const member = 'Pat Lee', slot = '2027-01-25T14:00'
+const list = [[member, 'pat@example.com'], ['No Address', '']]
 
-test('a free window becomes 20 minute times and no address is public', () => {
-  const { open, run } = script([window])
-  assert.deepEqual(open().times!.map((t) => t.slot.slice(11)), ['14:00', '14:20', '14:40'])
-  assert.ok(!JSON.stringify(open()).includes('@'))
-  assert.equal(run.doGet().times, undefined)
+test('the site only learns the names of members with an address', () => {
+  const { run } = script(list)
+  assert.deepEqual(JSON.parse(JSON.stringify(run.doGet({ parameter: { coffee: '1' } }))), { ok: true, members: [member] })
+  assert.equal(run.doGet().members, undefined)
 })
 
-test('typed times work and rows that cannot be read are skipped', () => {
-  const row = (from: unknown, to: unknown, date: unknown = day, email = 'pat@example.com') => ['Pat Lee', email, date, from, to, '']
-  assert.deepEqual(script([row('2pm', '2:40 PM')]).open().times!.map((t) => t.slot.slice(11)), ['14:00', '14:20'])
-  assert.deepEqual(script([row('12pm', '12:20pm')]).open().times!.map((t) => t.slot.slice(11)), ['12:00'])
-  assert.deepEqual(script([row('2', '3'), row('2pm', '3pm', 'Monday'), row('2pm', '3pm', day, ''), row('3pm', '2pm')]).open().times, [])
-})
-
-test('times that are close or past are hidden', () => {
-  assert.equal(script([window], '2027-01-25T02:30:00Z').open().times!.length, 1)
-  assert.equal(script([window], '2027-01-26T02:30:00Z').open().times!.length, 0)
-})
-
-test('a request emails the member and the student and closes the time', () => {
-  const { tabs, mail, open, ask } = script([window])
-  assert.equal(ask({ member: 'Pat Lee', slot, topic: 'Consulting' }).ok, true)
-  assert.deepEqual(mail.map((m) => [m.to, m.replyTo]), [['pat@example.com', 'student@umich.edu'], ['student@umich.edu', 'pat@example.com']])
+test('a request sends one email, to the member, and saves one row', () => {
+  const { tabs, mail, ask } = script(list)
+  assert.equal(ask({ member, slot, topic: 'Consulting' }).ok, true)
+  assert.deepEqual(mail.map((m) => [m.to, m.replyTo]), [['pat@example.com', 'student@umich.edu']])
   assert.match(mail[0].body, /Consulting/)
-  assert.match(mail[0].body, /dates=20270125T142000Z\/20270125T144000Z&location=M36&add=student%40umich\.edu/)
-  assert.deepEqual([...tabs['Coffee chats'][1].slice(1)], ['Pat Lee', slot, 'M36', 'Test Student', 'student', 'Consulting'])
-  assert.ok(!open().times!.some((t) => t.slot === slot))
-  assert.deepEqual(ask({ member: 'Pat Lee', slot, uniqname: 'other' }).fields, ['slot'])
-  assert.equal(mail.length, 2)
+  assert.match(mail[0].body, /dates=20270125T140000Z\/20270125T143000Z&add=student%40umich\.edu/)
+  assert.deepEqual([...tabs['Coffee chats'][1].slice(1)], [member, slot, 'Test Student', 'student', 'Consulting'])
 })
 
-test('invented times, bots and a third chat send nothing', () => {
-  const { mail, ask } = script([window])
-  assert.equal(ask({ member: 'Pat Lee', slot: '2027-01-25T20:00' }).ok, false)
-  assert.equal(ask({ member: 'Someone Else', slot }).ok, false)
-  ask({ member: 'Pat Lee', slot, website: 'spam' })
+test('unknown members, bad days and bots send nothing', () => {
+  const { mail, ask } = script(list)
+  for (const entry of [{ member: 'Someone Else', slot }, { member: 'No Address', slot }, { member, slot: '2027-01-19T14:00' }, { member, slot: '2028-01-19T14:00' }, { member, slot: 'soon' }, { member }])
+    assert.equal(ask(entry).ok, false)
+  ask({ member, slot, website: 'spam' })
   assert.equal(mail.length, 0)
-  ask({ member: 'Pat Lee', slot })
-  ask({ member: 'Pat Lee', slot: '2027-01-25T14:00' })
-  assert.equal(ask({ member: 'Pat Lee', slot: '2027-01-25T14:40' }).ok, false)
-  assert.equal(mail.length, 4)
 })
 
-test('nothing is booked when the member cannot be emailed', () => {
-  const { tabs, failing, open, ask } = script([window])
+test('inboxes are protected from repeat requests', () => {
+  const { mail, ask } = script(list)
+  for (let i = 0; i < 5; i++) ask({ member, slot })
+  assert.equal(mail.length, 3)
+  for (const letter of 'abcdefgh') ask({ member, slot, uniqname: 'other' + letter })
+  assert.equal(mail.length, 8)
+})
+
+test('nothing is saved when the email fails, and a subject cannot carry headers', () => {
+  const { tabs, mail, failing, ask } = script(list)
   failing.to = 'pat@example.com'
-  assert.equal(ask({ member: 'Pat Lee', slot }).ok, false)
+  assert.equal(ask({ member, slot }).ok, false)
   assert.equal(tabs['Coffee chats'].length, 1)
-  assert.equal(open().times!.length, 3)
+  failing.to = ''
+  ask({ member, slot, name: 'Test\nBcc: other@example.com' })
+  assert.ok(!/[\r\n]/.test(mail[0].subject))
 })
 
-test('the page shows Ann Arbor time in any time zone and groups by day', () => {
-  assert.equal(chatDay(slot), 'Monday, January 25')
-  assert.equal(chatClock(slot), '2:20 PM')
-  const time = (s: string, place = '') => ({ member: 'Pat Lee', slot: s, place })
-  assert.deepEqual(chatDays([time(slot), time('2027-01-25T14:40'), time('2027-01-26T14:00')]).map((d) => d.times.length), [2, 1])
+test('the calendar uses Ann Arbor days and starts tomorrow', () => {
+  // 11 PM on Friday, January 22 in Ann Arbor, already Saturday in UTC.
+  const days = fortnight(Date.parse('2027-01-23T04:00:00Z'), 0)
+  assert.equal(days[0].day, '2027-01-17')
+  assert.equal(days.find((d) => d.open)!.day, '2027-01-23')
+  assert.equal(fortnight(Date.parse('2027-01-23T04:00:00Z'), 1)[0].day, '2027-01-31')
+  assert.equal(longDay('2027-01-25'), 'Monday, January 25')
+  assert.deepEqual([9, 12, 19].map(hourName), ['9 AM', '12 PM', '7 PM'])
+  assert.equal(slotOf('2027-01-25', 9), '2027-01-25T09:00')
   assert.deepEqual(Object.keys(checkChat({})), ['name', 'uniqname'])
 })
