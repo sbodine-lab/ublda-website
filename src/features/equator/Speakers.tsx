@@ -2,9 +2,8 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { MorphLink } from "./MorphLink";
 import { SpeakerCollage } from "./SpeakerCollage";
-import { SpeakerFilm } from "./SpeakerFilm";
 import { speakers, type Profile } from "./speakerProfiles";
-import { SpeakerBackdrop, SpeakerStory } from "./stories/SpeakerStory";
+import { SpeakerStory } from "./stories/SpeakerStory";
 import "./speakers.css";
 
 const photo = (id: string) => `/guests/${id}.webp`;
@@ -74,7 +73,7 @@ const evening: Record<string, { image?: string; width?: number; height?: number;
 };
 
 /* The colour behind each portrait. */
-const ground: Record<string, string> = { page: "teal", bernstein: "mint", joshi: "gold", damon: "teal", wathore: "teal", lewis: "olive", parker: "teal" };
+const ground: Record<string, string> = { page: "sea", bernstein: "mint", joshi: "honey", damon: "navy", wathore: "sand", lewis: "honey", parker: "navy" };
 
 export function SpeakerPage({ id }: { id: string }) {
   const index = speakers.findIndex((s) => s.id === id);
@@ -96,11 +95,10 @@ export function SpeakerPage({ id }: { id: string }) {
           <p className="speaker-lead">{person.lead ?? person.short}</p>
         </div>
         <div className="speaker-scene" data-ground={ground[id]}>
-          <SpeakerBackdrop id={id} />
-          <img key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={`/guests/${id}-cut-900.webp`} alt={person.name} width="900" height="1125" fetchPriority="high" />
+          <img className="speaker-model" src={`/stories/${id}/backdrop.webp`} alt="" width="900" height="1240" />
+          <img className="speaker-cut" key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={`/guests/${id}-cut-900.webp`} alt={person.name} width="900" height="1125" fetchPriority="high" />
         </div>
       </header>
-      {person.film && <SpeakerFilm film={person.film} />}
       <SpeakerStory key={id} id={id} name={person.name} />
       <section className={night.image ? "speaker-night" : "speaker-night is-plain"} aria-labelledby="night-title">
         {night.image && <img src={night.image} alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />}
