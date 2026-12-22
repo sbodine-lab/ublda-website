@@ -187,9 +187,6 @@
 .scene.playing {
   height: 499svh;
 }
-.scene-program.playing {
-  height: 233svh;
-}
 .playing :is(.scene-screen, .window-sticky) {
   position: sticky;
   top: 0;
@@ -205,26 +202,6 @@
 .playing .scene-panel:last-child {
   background: #0c3349d9;
 }
-.scene-program .scene-panel:last-child {
-  background: #eef7f4b5;
-  color: var(--navy);
-}
-.scene-program .scene-panel p {
-  columns: auto;
-  max-width: 302px;
-  position: absolute;
-  bottom: 50px;
-}
-/* Both layers use the same camera move. The center remains clear. */
-.scene-program .scene-cover {
-  background: linear-gradient(
-    165deg,
-    #092949 0%,
-    #196390 38%,
-    #78afb9 76%,
-    #d2be92 100%
-  );
-}
 .ross-horizon {
   position: absolute;
   inset: 43% 0 auto;
@@ -232,20 +209,9 @@
   mask-image: linear-gradient(transparent, black 24%);
   filter: saturate(0.82) brightness(0.8);
 }
-.scene-program .scene-cover img {
-  animation: none;
-  filter: none;
-  object-position: 23% top;
-}
-.scene-program .scene-opening {
-  background: linear-gradient(transparent 24%, #06234542 58%, transparent);
-}
 @media (max-width: 767px) {
   .ross-horizon {
     top: 49%;
-  }
-  .scene-program .scene-opening {
-    background: linear-gradient(transparent 30%, #09294280 68%, transparent);
   }
   .scene-program .ross-glass {
     display: none;
@@ -610,10 +576,6 @@
     gap: 26px;
     font-size: 2.25rem;
   }
-  .scene-program .scene-panel p {
-    bottom: 100px;
-    position: static;
-  }
   .window-color {
     height: 61svh;
     width: 60%;
@@ -853,48 +815,81 @@
   display: block;
 }
 
-/* Consulting opening: the full Ross courtyard photograph, uncropped at the
-   top so the sky in the frame is the photographer's own sky. */
-.scene-program .scene-cover {
-  background: #1d5fa8;
-}
-.scene-program .ross-photo {
+/* Consulting opening: the Ross courtyard photograph in two layers, sky and
+   building. Scrolling lifts the camera past the roofline into the clouds,
+   which brighten into the page below. */
+.scene-program { background: #f6f6f4; color: var(--navy); }
+.scene-program .scene-cover { background: #2f7fd0; height: 100svh; overflow: clip; }
+.scene-program .ross-layer { position: absolute; inset: 0; display: block; }
+/* Sized by hand instead of object-fit, which would cut the top off the building
+   as it drops. The layers are 2478 x 2410. */
+.scene-program .scene-cover .ross-layer img {
+  --w: max(100vw, 102.9svh);
+  --h: calc(var(--w) * .9726);
   position: absolute;
-  inset: 0;
-  display: block;
-}
-.scene-program .scene-cover .ross-photo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 12%;
+  inset: auto;
+  top: calc((100svh - var(--h)) * .36);
+  left: calc((100vw - var(--w)) / 2);
+  z-index: 0;
+  width: var(--w);
+  max-width: none;
+  height: var(--h);
   animation: none;
   filter: none;
 }
-.scene-program .scene-cover:after {
+.scene-program .ross-haze {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   opacity: 0;
+  background: linear-gradient(#e3eff9d9, #eef4f8eb 45%, #f6f6f4 88%);
 }
+.scene-program .scene-cover:after { opacity: 0; }
 .scene-program .scene-opening {
   align-items: start;
   padding-top: clamp(120px, 19svh, 220px);
-  background: linear-gradient(#072444bf, #07244480 32%, transparent 54%);
+  color: white;
+  background: none;
 }
-.eq-site .scene-program .scene-opening h1 {
-  align-items: start;
-  text-shadow: 0 1px 18px #0b2c5280;
+.eq-site .scene-program .scene-opening h1 { align-items: start; text-shadow: 0 1px 14px #0a4a94; }
+/* Clear blue between the clouds and the building keeps the white words readable. */
+.scene-program .ross-calm {
+  --top: calc(clamp(120px, 19svh, 220px) + 44px);
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(420px 190px at 110px var(--top), #2067b9e6 40%, #2067b9a6 66%, #2067b900),
+    radial-gradient(620px 190px at calc(100% - 230px) var(--top), #2067b9e6 46%, #2067b9a6 70%, #2067b900);
 }
+.scene-program .keep { white-space: nowrap; }
+.scene-program .scene-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  text-align: center;
+}
+.eq-site .scene-program .scene-panel,
+.eq-site .scene-program.playing .scene-panel { background: none; backdrop-filter: none; }
+.eq-site .scene-program .scene-panel::before { content: none; }
+.eq-site .scene-program .scene-panel h2 { max-width: 19em; margin-inline: auto; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.08; }
+.eq-site .scene-program .scene-panel p {
+  position: static;
+  columns: auto;
+  max-width: 36em;
+  margin: clamp(28px, 5svh, 52px) auto 0;
+  font-size: 1.125rem;
+}
+.eq-site .scene-program .scene-panel .scene-next { max-width: 30em; text-wrap: balance; font: 1.5rem/1.3 var(--serif); }
+.scene-program.playing { height: 265svh; }
+.playing .ross-layer img { will-change: transform; }
 @media (max-width: 767px) {
-  .scene-program .scene-opening {
-    padding-top: 104px;
-    background: linear-gradient(#072444bf, #07244480 36%, transparent 58%);
-  }
-  .eq-site .scene-program .scene-opening h1 {
-    height: auto;
-    gap: 14px;
-    align-items: center;
-  }
+  .scene-program .scene-opening { padding-top: 104px; }
+  .eq-site .scene-program .scene-opening h1 { height: auto; gap: 14px; align-items: center; }
+  .scene-program .scene-cover .ross-layer img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+  .scene-program .ross-calm { background: radial-gradient(130% 170px at 50% 176px, #2067b9e6 50%, #2067b9a6 72%, #2067b900); }
+  .eq-site .scene-program .scene-panel { padding: 84px 4px 40px; }
+  .eq-site .scene-program .scene-panel p { font-size: 1.0625rem; }
+  .eq-site .scene-program .scene-panel .scene-next { font-size: 1.375rem; }
 }
 
 .eq-site .scene-source { display: block; margin-top: 14px; font-size: 0.875rem; letter-spacing: .06em; }
