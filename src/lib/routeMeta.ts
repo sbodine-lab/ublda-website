@@ -87,7 +87,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   opportunities: club(
     'Opportunities in disability and business | UBLDA',
-    'Internships, scholarships, conferences and founder programs for students interested in disability and business.',
+    'Internships, competitions, funding and events in accessibility and disability across every business field, for students with and without disabilities.',
   ),
   contact: club(
     'Contact UBLDA',
@@ -112,11 +112,11 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   consulting: consulting(
     'UBLDA Consulting',
-    'A student consulting team at Michigan Ross for questions about employing and serving people with disabilities.',
+    'Students at Michigan Ross advise disability-forward organizations on business questions and other companies on accessibility.',
   ),
   'consulting/practice': consulting(
     'About Us | UBLDA Consulting',
-    'UBLDA Consulting is the club’s student team. It researches questions for companies and nonprofits and recommends what to do.',
+    'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and with companies on accessibility.',
   ),
   'consulting/work': consulting(
     'Projects | UBLDA Consulting',

@@ -63,7 +63,7 @@
 /* Home page tile: edge to edge blocks. */
 .eq-site .speaker-tiles { display:grid; grid-template:repeat(2,minmax(0,1fr))/repeat(4,minmax(0,1fr)); background:#fafafa; }
 .speaker-tiles .cutout { aspect-ratio:auto; overflow:hidden; }
-.speaker-tiles .cutout-shape { border-radius:0; }
+.speaker-tiles .cutout-shape { inset:0; border-radius:0; }
 .speaker-tiles .cutout-person { clip-path:none; }
 .eq-site .club-work .speaker-tiles .cutout-person img { width:128%; height:auto; aspect-ratio:4/5; object-fit:contain; }
 .tiles-mark { display:grid; place-items:center; background:#fafafa; }

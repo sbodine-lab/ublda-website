@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FRAGMENT, VERTEX } from "./facadeShader";
 import { useMotionPaused } from "./motionPreference";
 
@@ -19,6 +19,7 @@ function compile(gl: WebGL2RenderingContext) {
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     gl.attachShader(program, shader);
+    gl.deleteShader(shader);
   }
   gl.linkProgram(program);
   return program;
@@ -29,10 +30,30 @@ export function HeroFacade() {
   const canvas = useRef<HTMLCanvasElement>(null);
   // Kept between pauses, so the building carries on from where it stopped.
   const clock = useRef(START);
+  const tooSlow = useRef(false);
+  const [restored, setRestored] = useState(0);
+
+  // Phones can drop a drawing while the page is in the background. The still
+  // shows until the browser hands it back.
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el) return;
+    const lost = (event: Event) => {
+      event.preventDefault();
+      delete el.dataset.live;
+    };
+    const back = () => setRestored((count) => count + 1);
+    el.addEventListener("webglcontextlost", lost);
+    el.addEventListener("webglcontextrestored", back);
+    return () => {
+      el.removeEventListener("webglcontextlost", lost);
+      el.removeEventListener("webglcontextrestored", back);
+    };
+  }, []);
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || paused) return;
+    if (!el || paused || tooSlow.current) return;
     // Without a graphics card the still picture stays.
     const gl = el.getContext("webgl2", {
       alpha: false,
@@ -55,17 +76,22 @@ export function HeroFacade() {
     let touching = false;
     const pointer = { x: 0.8, y: 0.5, toX: 0.8, toY: 0.5 };
     const at: Record<string, WebGLUniformLocation | null> = {};
+    const upright = matchMedia(UPRIGHT);
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
-      const scale =
-        Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (w * h || 1))) *
-        quality;
+      const sharp = Math.min(
+        devicePixelRatio,
+        2,
+        Math.sqrt(MOST_PIXELS / (w * h || 1)),
+      );
+      const scale = sharp * quality;
       el.width = Math.max(1, Math.round(w * scale));
       el.height = Math.max(1, Math.round(h * scale));
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(at.uRes, el.width, el.height);
-      gl.uniform1i(at.uSamples, scale >= 1.5 ? 4 : 6);
+      gl.uniform1i(at.uUpright, upright.matches ? 1 : 0);
+      gl.uniform1i(at.uSamples, quality < 1 ? 3 : sharp >= 1.25 ? 4 : 6);
     };
     const paint = () => {
       gl.uniform1f(at.uTime, clock.current);
@@ -74,6 +100,7 @@ export function HeroFacade() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const draw = (now: number) => {
+      if (gl.isContextLost()) return;
       request = requestAnimationFrame(draw);
       if (!ready) {
         // Compiling happens in the background where the browser allows it.
@@ -87,7 +114,14 @@ export function HeroFacade() {
           return;
         }
         gl.useProgram(program);
-        for (const name of ["uRes", "uTime", "uPointer", "uTouch", "uSamples"])
+        for (const name of [
+          "uRes",
+          "uTime",
+          "uPointer",
+          "uTouch",
+          "uSamples",
+          "uUpright",
+        ])
           at[name] = gl.getUniformLocation(program, name);
         ready = true;
         resize();
@@ -96,15 +130,13 @@ export function HeroFacade() {
       if (last && passed < FRAME - 4) return;
       // A device that cannot keep up gets fewer pixels, then the still picture.
       slow =
-        last && passed > FRAME * 1.8 && passed < 1000
-          ? slow + 1
-          : Math.max(0, slow - 1);
+        last && passed > 45 && passed < 1000 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 12) {
         quality *= 0.8;
         slow = 0;
         if (quality < 0.6) {
-          cancelAnimationFrame(request);
-          delete el.dataset.live;
+          tooSlow.current = true;
+          stop();
           return;
         }
         resize();
@@ -119,10 +151,21 @@ export function HeroFacade() {
       paint();
       el.dataset.live = "true";
     };
+    // Shows the still picture again.
+    const stop = () => {
+      cancelAnimationFrame(request);
+      delete el.dataset.live;
+    };
     const run = () => {
       cancelAnimationFrame(request);
       last = 0;
-      if (visible && !document.hidden) request = requestAnimationFrame(draw);
+      if (
+        !tooSlow.current &&
+        !gl.isContextLost() &&
+        visible &&
+        !document.hidden
+      )
+        request = requestAnimationFrame(draw);
     };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
@@ -134,18 +177,13 @@ export function HeroFacade() {
     const leave = () => {
       touching = false;
     };
-    const lost = () => {
-      cancelAnimationFrame(request);
-      delete el.dataset.live;
-    };
-
     const size = new ResizeObserver(() => {
-      if (!ready) return;
+      if (!ready || gl.isContextLost()) return;
       resize();
       paint();
     });
-    const sight = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const sight = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       run();
     });
     size.observe(el);
@@ -153,7 +191,6 @@ export function HeroFacade() {
     addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", run);
-    el.addEventListener("webglcontextlost", lost);
     return () => {
       cancelAnimationFrame(request);
       size.disconnect();
@@ -161,10 +198,9 @@ export function HeroFacade() {
       removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", run);
-      el.removeEventListener("webglcontextlost", lost);
       gl.deleteProgram(program);
     };
-  }, [paused]);
+  }, [paused, restored]);
 
   return (
     <div className="club-film" aria-hidden="true">
