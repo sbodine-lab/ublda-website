@@ -393,7 +393,6 @@
 .club-film {
   background: #173854;
 }
-.club-film video,
 .club-film img {
   display: block;
   width: 100%;
@@ -421,9 +420,6 @@
   }
 }
 @media (max-width: 767px) {
-  .club-film {
-    background-image: url("/film/trailer-portrait.jpg");
-  }
   .club-film .film-glass {
     clip-path: none;
     background: linear-gradient(#0a284266, #09243ed0 45%, #081f3ab8);
