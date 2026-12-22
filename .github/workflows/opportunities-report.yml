@@ -1,0 +1,42 @@
+# Every Sunday, opens each listing's page and writes what needs attention into
+# one GitHub issue. The weekly update reads that issue. Free on public repositories.
+name: Opportunities report
+
+on:
+  schedule:
+    - cron: "23 8 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: opportunities-report
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Check every listing
+        run: node --experimental-strip-types scripts/opportunities/check.mjs --markdown --browser > report.md
+      - name: Update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Opportunities report
+        run: |
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "app/github-actions" --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file report.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file report.md
+          fi

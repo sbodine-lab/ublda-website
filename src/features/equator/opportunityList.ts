@@ -67,7 +67,8 @@ export type Opportunity = {
   checked: string;
 };
 
-export const opportunities = data as Opportunity[];
+/** Every entry on file, including ones that have passed. The page uses `opportunities`. */
+export const allOpportunities = data as Opportunity[];
 
 /**
  * What a student wants to go into. The order follows where Ross BBAs go:
@@ -156,8 +157,8 @@ export function notOpen(o: Opportunity, now = new Date()) {
 }
 
 /** Dated entries due in the next ten weeks, soonest first. */
-export const closingSoon = (now = new Date()) =>
-  opportunities
+export const closingSoon = (now = new Date(), list = opportunities) =>
+  list
     .filter((o) => {
       const by = applyBy(o);
       return by && !notOpen(o, now) && daysUntil(by, now) >= 0 && daysUntil(by, now) <= 70;
@@ -165,8 +166,8 @@ export const closingSoon = (now = new Date()) =>
     .sort((a, b) => a.deadline!.localeCompare(b.deadline!));
 
 /** Events with a place to go, next one first. Past ones drop off. */
-export const inPerson = (now = new Date()) =>
-  opportunities
+export const inPerson = (now = new Date(), list = opportunities) =>
+  list
     .filter((o) => o.type === "Events" && o.starts && o.place && !/online|virtual|worldwide/i.test(o.place) && !ended(o, now))
     .sort((a, b) => a.starts!.localeCompare(b.starts!));
 
@@ -175,6 +176,17 @@ export const passed = (o: Opportunity, now = new Date()) => {
   const by = applyBy(o);
   return ended(o, now) || Boolean(by && daysUntil(by, now) < 0);
 };
+
+/** Listings stay up for a week after they close, then leave the page without an edit. */
+export const LINGER = 7;
+export const current = (list: Opportunity[], now = new Date()) =>
+  list.filter((o) => {
+    const by = applyBy(o);
+    const gone = (iso: string) => daysUntil(iso, now) < -LINGER;
+    return !(o.starts && gone(o.ends ?? o.starts)) && !(by && gone(by));
+  });
+
+export const opportunities = current(allOpportunities);
 
 /** Students without a disability can take part. */
 export const forEveryone = (o: Opportunity) => o.open === "Everyone" || o.open === "U-M students";
