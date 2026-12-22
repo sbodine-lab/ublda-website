@@ -203,7 +203,7 @@ export function scrollScenes(root: HTMLElement) {
         people.classList.remove("playing");
       };
     });
-  // About: the words blur away, a pane of glass comes in over the wall and the
+  // About: the words fade away, a pane of glass comes in over the wall and the
   // story changes on it while the camera moves in.
   const story = root.querySelector<HTMLElement>(".ab-scene");
   if (story)
@@ -216,12 +216,11 @@ export function scrollScenes(root: HTMLElement) {
         story.classList.remove("playing");
         return;
       }
-      const words = SplitText.create(".ab-open p", { type: "words", tag: "span" });
-      gsap.from(words.words, { opacity: 0, filter: "blur(14px)", y: 18, duration: 1.1, ease: "power2.out", stagger: 0.028, delay: 0.15 });
+      const words = SplitText.create(".ab-open p", { type: "words", tag: "span", aria: "none" });
+      gsap.from(words.words, { opacity: 0, filter: "blur(14px)", y: 18, duration: 1.1, ease: "power2.out", stagger: 0.028, delay: 0.15, clearProps: "filter,transform" });
       gsap.to(".ab-open", {
         opacity: 0,
-        filter: "blur(18px)",
-        y: -70,
+        y: -90,
         ease: "none",
         scrollTrigger: { trigger: story, start: "top top", end: () => "+=" + innerHeight * 0.6, scrub: 0.5, invalidateOnRefresh: true },
       });
