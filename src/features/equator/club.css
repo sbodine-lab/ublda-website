@@ -1072,7 +1072,7 @@ body:has(.club-player[open]) {
 .year-steps li > div:last-child { border-left: 1px solid #0a365833; padding-left: 20px; }
 .eq-site .year-steps h3 { font: 400 28px/1.1 var(--serif); margin: 0 0 120px; letter-spacing: -.01em; }
 .eq-site .year-steps h3 a { color: inherit; }
-.eq-site .year-steps p { font-size: 16px; line-height: 1.2; color: #0a3658a8; margin: 0; }
+.eq-site .year-steps p { font-size: 16px; line-height: 1.4; color: #0a3658; opacity: .9; margin: 0; }
 .eq-site .year-steps .club-btn { margin-top: 24px; display: inline-flex; }
 @media (max-width: 767px) {
   .year-steps { grid-template-columns: 1fr; margin: 48px 0 0; }
