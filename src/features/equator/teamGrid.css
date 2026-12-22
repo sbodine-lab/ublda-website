@@ -1,8 +1,8 @@
-/* Team portraits: mono until hover, the same treatment as the speakers. */
+/* Team portraits stay in color. The files share one white balance and exposure. */
 .team-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(28px,3vw,52px) clamp(14px,1.5vw,24px); }
 .eq-site .team-grid :is(a,div) { display:flex; flex-direction:column; margin:0; padding:0; border:0; gap:0; align-items:flex-start; color:var(--navy,#0a3658); text-decoration:none; }
 .team-photo { display:grid; place-items:center; width:100%; aspect-ratio:1; overflow:hidden; border-radius:20px; background:#dfe9e1; margin-bottom:14px; }
-.team-photo img { width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(1) contrast(1.03); transition:filter .6s cubic-bezier(.4,0,.2,1), scale .8s cubic-bezier(.2,.7,.2,1); }
+.team-photo img { width:100%; height:100%; object-fit:cover; display:block; transition:scale .8s cubic-bezier(.2,.7,.2,1); }
 .team-photo > span { font:400 clamp(2rem,4vw,3.75rem)/1 var(--serif); color:#0a3658; }
 .team-grid strong { font:400 clamp(1.1875rem,1.5vw,1.5rem)/1.2 var(--serif); }
 .team-grid strong { display:block; }
@@ -10,7 +10,7 @@
 .team-role { font-size:0.9375rem; line-height:1.35; color: #1f4560; margin-top:4px; }
 .eq-site .team-grid a:focus-visible { outline:3px solid #1a5651; outline-offset:6px; border-radius:20px; }
 @media (hover:hover) {
-  .team-grid li:hover img, .team-grid a:focus-visible img { filter:none; scale:1.04; }
+  .team-grid li:hover img, .team-grid a:focus-visible img { scale:1.04; }
   .team-grid a:hover strong svg { translate:2px -2px; }
 }
 @media (max-width:767px) {
