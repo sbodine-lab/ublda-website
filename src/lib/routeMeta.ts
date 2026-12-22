@@ -87,7 +87,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   opportunities: club(
     'Opportunities in disability and business | UBLDA',
-    'Internships, scholarships, conferences and founder programs for students interested in disability and business.',
+    'Internships, competitions, funding and events in accessibility and disability across every business field, for students with and without disabilities.',
   ),
   contact: club(
     'Contact UBLDA',

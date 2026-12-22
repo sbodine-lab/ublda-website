@@ -1,0 +1,168 @@
+/* The opening view of /opportunities. Every section has its own layout; they
+   share these text styles, the square-to-round corners and the page edge. */
+.eq-site .opps [class^="cat-"] button, .eq-site .opps .cat-lead { border: 0; color: inherit; text-align: left; }
+.eq-site .opps [class^="cat-"] .opps-more { border: 1px solid currentColor; text-align: center; margin-top: 28px; }
+.eq-site .opps :is(.cat-mosaic, .cat-fields, .cat-soon, .cat-um, .cat-sums, .cat-agenda, .cat-logos, .cat-index) > h2,
+.eq-site .opps :is(.cat-um, .cat-agenda) h2 { font: 400 clamp(1.875rem, 3vw, 2.75rem)/1.06 var(--serif) !important; letter-spacing: -.02em; margin: 0 0 28px; }
+[class^="cat-"] :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
+[class^="cat-"] li { min-width: 0; }
+.cat-name { font-size: 1.0625rem; font-weight: 500; line-height: 1.25; }
+.cat-line, .cat-who, .cat-due { font-size: 0.9375rem; line-height: 1.35; }
+.cat-hook { font: 400 clamp(1.5rem, 2.1vw, 2rem)/1.08 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+.opps button:hover > .cat-name, .opps button:hover > .cat-text .cat-name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+.eq-site .opps div.edition-title { display: block; }
+.eq-site .opps .edition-title h1 + p { margin: 18px 0 0; max-width: none; font-size: 1.125rem; line-height: 1.4; }
+
+/* Mosaic */
+.cat-mosaic { padding: 44px 0 clamp(88px, 10vw, 144px); }
+.eq-site .opps .cat-mosaic > h2 { max-width: 22ch; }
+.cat-mosaic ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.eq-site .opps .cat-mosaic button { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 300px; padding: 26px; border-radius: 24px; background: var(--tile, #fff); overflow: hidden; }
+.cat-text { display: grid; gap: 6px; margin-top: auto; }
+.cat-text .cat-name { margin-top: 6px; }
+.cat-mosaic .opps-logo { width: auto; height: auto; justify-items: start; justify-self: start; margin-bottom: 36px; }
+.cat-mosaic .is-photo { grid-column: span 7; grid-row: span 2; }
+.eq-site .opps .cat-mosaic .is-photo button { padding: 0; }
+.cat-mosaic .is-photo img { display: block; width: 100%; flex: 1 1 0; min-height: 340px; object-fit: cover; }
+.cat-mosaic .is-photo .cat-text { margin: 0; padding: 22px 26px 26px; }
+.cat-mosaic .is-photo .cat-hook { font-size: clamp(1.875rem, 3.2vw, 2.875rem); }
+.cat-mosaic .is-sum { grid-column: span 5; --tile: #f0dfb4; }
+.cat-big { font: 400 clamp(3.5rem, 7.6vw, 7rem)/.9 var(--serif); letter-spacing: -.045em; margin-bottom: 32px; }
+.cat-mosaic .is-sum .cat-hook { font: 400 1.0625rem/1.4 ClubSans, system-ui, sans-serif; letter-spacing: 0; text-wrap: pretty; }
+.cat-mosaic .is-logo { grid-column: span 5; }
+.cat-mosaic .is-words { grid-column: span 4; --tile: #1a5651; color: #faf9f6; }
+.cat-mosaic .is-words .cat-text { margin: 0; height: 100%; grid-template-rows: 1fr auto auto; }
+.cat-mosaic .is-words .cat-hook { font-size: clamp(2.25rem, 4vw, 3.625rem); line-height: .98; }
+.cat-mosaic .is-tint { grid-column: span 4; --tile: #cfe0ec; }
+.cat-mosaic .is-read { grid-column: span 4; --tile: #b0dad0; }
+.eq-site .opps .cat-mosaic .is-read button { border-radius: 4px 24px 24px 4px; box-shadow: inset 10px 0 0 #1a5651; padding-left: 36px; }
+.cat-mosaic .is-wide { grid-column: 1 / -1; grid-row: 4; --tile: #0a3658; color: #faf9f6; }
+.eq-site .opps .cat-mosaic .is-wide button { flex-direction: row; align-items: center; gap: 36px; min-height: 0; padding: 24px 32px 24px 24px; }
+.cat-mosaic .is-wide .opps-logo { flex: none; margin: 0; padding: 26px 30px; border-radius: 14px; background: #fff; }
+.cat-mosaic .is-wide .cat-text { flex: 1; margin: 0; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2px 32px; align-items: center; }
+.cat-mosaic .is-wide .cat-hook { grid-row: span 2; }
+.cat-mosaic .is-wide .cat-name { margin: 0; align-self: end; }
+.cat-mosaic .is-wide .cat-due { align-self: start; }
+
+/* Careers, as the contents page of a catalog */
+.cat-fields { padding-bottom: clamp(88px, 10vw, 144px); }
+.cat-fields ul { border-top: 1px solid #0a3658; }
+.cat-fields li { border-bottom: 1px solid #0a365833; }
+.eq-site .opps .cat-fields a {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 3ch 22px; gap: 24px; align-items: center; min-height: 84px; padding: 16px 0;
+  color: #0a3658; text-decoration: none; transition: padding .3s cubic-bezier(.2,.7,.2,1), background-color .2s;
+}
+.cat-field { font: 400 clamp(1.625rem, 2.9vw, 2.625rem)/1.04 var(--serif); letter-spacing: -.02em; }
+.cat-work { font-size: 1.0625rem; line-height: 1.4; }
+.cat-count { font: 400 1.5rem/1 var(--serif); text-align: right; font-variant-numeric: tabular-nums; }
+.cat-fields svg { width: 22px; height: 22px; }
+@media (hover: hover) { .eq-site .opps .cat-fields a:hover { background: #b0dad0; padding-inline: 20px; } }
+
+/* Deadlines, on a full-width band */
+.cat-soon { margin: 0 calc(-1 * var(--edge, 24px)); padding: clamp(64px, 7vw, 104px) var(--edge, 24px); background: #0a3658; color: #faf9f6; }
+.eq-site .opps .cat-soon h2 { color: inherit; }
+.cat-soon ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.eq-site .opps .cat-soon li button { display: grid; gap: 4px; align-content: start; width: 100%; height: 100%; padding: 20px 0 40px; border-top: 1px solid #ffffff59; background: none; }
+.cat-date { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin-bottom: 18px; font-size: 0.9375rem; }
+.cat-date time { font: 400 clamp(2.75rem, 4.6vw, 4.25rem)/1 var(--serif); letter-spacing: -.035em; color: #f0dfb4; }
+.cat-soon .cat-who { color: #b0dad0; }
+.eq-site .opps .cat-soon .opps-more { color: #faf9f6; margin-top: 0; }
+.eq-site .opps .cat-soon button:focus-visible { outline-color: #f0dfb4; }
+
+/* At Michigan, set like a course list */
+.cat-um { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; padding: clamp(88px, 10vw, 144px) 0; }
+.cat-um > div { position: sticky; top: 120px; align-self: start; }
+.eq-site .opps .cat-um .opps-more { margin-top: 0; }
+.cat-um ul { display: grid; grid-template-columns: 1fr 1fr; gap: 44px 40px; }
+.eq-site .opps .cat-um li button { display: grid; gap: 8px; align-content: start; width: 100%; padding: 0; background: none; }
+.cat-um .cat-name { font: 400 clamp(1.375rem, 1.9vw, 1.75rem)/1.1 var(--serif); letter-spacing: -.012em; }
+.cat-um .cat-who { color: #1a5651; font-weight: 500; }
+
+/* Sums, one column for each kind of eligibility */
+.cat-sums { padding-bottom: clamp(88px, 10vw, 144px); }
+.cat-sums > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cat-sums > div > div { display: flex; flex-direction: column; align-items: flex-start; padding: 28px 28px 30px; border-radius: 24px; background: #f0dfb4; }
+.cat-sums > div > div:last-child { background: #b0dad0; }
+.eq-site .opps .cat-sums h3 { font: 500 1.0625rem/1.3 ClubSans, system-ui, sans-serif !important; margin: 0 0 16px; }
+.cat-sums ul { width: 100%; }
+.cat-sums li { border-top: 1px solid #0a365840; }
+.eq-site .opps .cat-sums li button { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr); gap: 2px 20px; width: 100%; padding: 16px 0; background: none; align-items: center; }
+.cat-sum { grid-row: span 2; font: 400 clamp(2.125rem, 3.4vw, 3.125rem)/1 var(--serif); letter-spacing: -.035em; overflow-wrap: normal; }
+.cat-sum small { display: block; margin-bottom: 5px; font: 400 0.875rem/1.2 ClubSans, system-ui, sans-serif; letter-spacing: 0; }
+.cat-sums .cat-name { align-self: end; }
+.cat-sums .cat-line { align-self: start; }
+
+/* Events: one photo beside a dated list */
+.cat-agenda { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(88px, 10vw, 144px); }
+.eq-site .opps .cat-lead { display: grid; gap: 6px; align-content: start; padding: 0; background: none; }
+.cat-lead img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 24px; margin-bottom: 14px; }
+.cat-lead .cat-hook { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
+.cat-agenda li { border-top: 1px solid #0a365833; }
+.eq-site .opps .cat-agenda li button { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0 16px; width: 100%; padding: 14px 0; background: none; }
+.cat-agenda time { grid-row: span 2; font: 400 1.5rem/1.1 var(--serif); letter-spacing: -.015em; color: #1a5651; }
+
+/* Programs for people with disabilities, by the names behind them */
+.cat-logos { margin: 0 calc(-1 * var(--edge, 24px)); padding: clamp(64px, 7vw, 104px) var(--edge, 24px); background: #1a5651; color: #faf9f6; }
+.eq-site .opps .cat-logos h2 { color: inherit; }
+.cat-logos ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 16px; }
+.eq-site .opps .cat-logos li button { display: grid; gap: 4px; align-content: start; width: 100%; padding: 0; background: none; }
+.cat-logos .opps-logo { height: auto; aspect-ratio: 1.7; margin-bottom: 10px; border-radius: 18px; background: #fff; }
+.cat-logos .opps-logo.is-dark { background: #0a3658; }
+.cat-logos .cat-who { font-weight: 500; }
+.eq-site .opps .cat-logos .opps-more { color: #faf9f6; }
+.eq-site .opps .cat-logos button:focus-visible { outline-color: #f0dfb4; }
+
+/* The whole list by type, in newspaper columns */
+.cat-index { padding: clamp(88px, 10vw, 144px) 0 56px; }
+.cat-index > div { columns: 3; column-gap: 40px; }
+.cat-index section { break-inside: avoid; padding: 0 0 36px; }
+.eq-site .opps .cat-index h3 { font: 400 1.5rem/1.15 var(--serif) !important; letter-spacing: -.012em; margin: 0; padding: 14px 0 6px; border-top: 1px solid #0a3658; }
+.eq-site .opps .cat-index li button { display: block; width: 100%; min-height: 44px; padding: 9px 0; background: none; font-size: 1rem; line-height: 1.3; }
+.eq-site .opps .cat-index li button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.eq-site .opps .cat-index .opps-all { padding: 0; }
+
+@media (max-width: 1100px) {
+  .opps-tools .opps-whom { grid-column: 1 / -1; }
+  .cat-logos ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cat-sums > div { grid-template-columns: minmax(0, 1fr); }
+  .cat-index > div { columns: 2; }
+  .cat-um ul { gap: 36px 28px; }
+}
+@media (max-width: 900px) {
+  .cat-mosaic :is(.is-photo, .is-wide) { grid-column: 1 / -1; grid-row: auto; }
+  .cat-mosaic :is(.is-sum, .is-logo, .is-words, .is-tint) { grid-column: span 6; }
+  .cat-mosaic .is-photo img { min-height: 0; flex: none; aspect-ratio: 3 / 2; }
+  .cat-mosaic .is-read { grid-column: 1 / -1; }
+  .eq-site .opps .cat-mosaic .is-read button { min-height: 200px; }
+  .cat-soon ol { grid-template-columns: 1fr 1fr; }
+  .cat-agenda, .cat-um { grid-template-columns: minmax(0, 1fr); }
+  .cat-um > div { position: static; }
+  .cat-mosaic .is-wide .cat-text { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .cat-mosaic .is-wide .cat-hook { grid-row: auto; }
+}
+@media (max-width: 767px) {
+  .eq-site .opps .cat-fields a { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 18px 0; }
+  .cat-work { grid-column: 1; grid-row: 2; font-size: 1rem; }
+  .cat-count { grid-column: 2; grid-row: 1; }
+  .cat-fields svg { display: none; }
+  .cat-logos ul { grid-template-columns: 1fr 1fr; gap: 28px 14px; }
+}
+@media (max-width: 599px) {
+  .cat-mosaic ul { gap: 12px; }
+  .cat-mosaic li:is(.is-sum, .is-logo, .is-words, .is-tint) { grid-column: 1 / -1; }
+  .eq-site .opps .cat-mosaic button { min-height: 0; padding: 22px 20px; border-radius: 20px; }
+  .eq-site .opps .cat-mosaic .is-words button { min-height: 280px; }
+  .cat-mosaic .is-photo .cat-text { padding: 18px 20px 22px; }
+  .eq-site .opps .cat-mosaic .is-wide button { flex-direction: column; align-items: flex-start; gap: 22px; padding: 20px; }
+  .cat-soon ol, .cat-um ul { grid-template-columns: minmax(0, 1fr); }
+  .eq-site .opps .cat-soon li button { padding: 16px 0 26px; }
+  .cat-date { margin-bottom: 8px; }
+  .cat-um ul { gap: 30px; }
+  .cat-sums > div > div { padding: 22px 18px 24px; border-radius: 20px; }
+  .eq-site .opps .cat-sums li button { grid-template-columns: minmax(0, 1fr); }
+  .cat-sum { grid-row: auto; }
+  .cat-lead img { border-radius: 20px; }
+  .cat-index > div { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .eq-site .opps .cat-fields a { transition: none; } }
