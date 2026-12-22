@@ -23,7 +23,5 @@ export const teamPhoto = (name: string) =>
 
 /** BLDA, the MBA club. */
 export const BLDA_URL = "https://mbablda.org/";
-/** The Michigan Ross Office of Community, Culture and Belonging. */
-export const OCCB_URL = "https://occb.bus.umich.edu/";
 /** Zach Damon’s documentary, free on the Ann Arbor District Library’s site. */
 export const FILM_URL = "https://aadl.org/resiliencerevealed";
