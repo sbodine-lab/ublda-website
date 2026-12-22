@@ -190,8 +190,6 @@ export function Resources() {
         </div>
       ) : null}
 
-      {!(answer?.best?.kind === "guide" && answer.best.guide.id === CRISIS) && open?.id !== CRISIS && <Urgent />}
-
       {!searching && !open && (
         <>
           <section className="res-group" id="answers" aria-labelledby="answers-h">
@@ -222,6 +220,8 @@ export function Resources() {
           </section>
         </>
       )}
+
+      {!(answer?.best?.kind === "guide" && answer.best.guide.id === CRISIS) && open?.id !== CRISIS && <Urgent />}
     </div>
   );
 }
@@ -359,14 +359,16 @@ function GuideList({ list }: { list: Guide[] }) {
 
 function Urgent() {
   return (
-    <section className="res-urgent" aria-labelledby="urgent-h">
+    <section className="res-group res-urgent" aria-labelledby="urgent-h">
       <h2 id="urgent-h">Urgent help</h2>
+      <div>
       <ul>
         <li><a href="tel:911">911</a><span>If anyone is in danger</span></li>
-        <li><a href="tel:7347648312">734-764-8312</a><span>CAPS, day or night. Press 0</span></li>
+        <li><a href="tel:7347648312">734-764-8312</a><span>CAPS, day or night. Press 0</span></li>
         <li><a href="tel:988">988</a><span>Crisis line. Call or text</span></li>
       </ul>
       <Link to={`/resources#${CRISIS}`}>More urgent help<ArrowRight aria-hidden="true" /></Link>
+      </div>
     </section>
   );
 }

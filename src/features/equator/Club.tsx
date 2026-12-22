@@ -274,11 +274,11 @@ function Conversations() {
 }
 // Dates and facts follow the club's own records (areas/events, areas/consulting).
 const yearImages = [
-  ["/events/parker-talk.webp", "Students at Ross listen to Andrew Parker on two classroom screens"],
-  ["/events/lewis-talk.webp", "Lloyd Lewis on screen during the April fireside chat"],
-  ["/consulting/arc-class.jpg", "A class at Arc University"],
-  ["/events/panel-stage.webp", "The December panel at Ross seen from the audience"],
-  ["/events/parker-students.webp", "Students at a UBLDA event in a Ross classroom"],
+  ["/events/parker-crowd.webp", "Students at Ross watch Andrew Parker on a classroom screen"],
+  ["/events/after-lewis-close.webp", "Students together after the April fireside chat with Lloyd Lewis"],
+  ["/consulting/arc-ambassadors.webp", "Dozens of Arc Thrift Stores ambassadors gathered outdoors for a group photo"],
+  ["/events/damon.webp", "Richard Bernstein, Zach Damon and Aparna Joshi at the December panel"],
+  ["/events/board-2026.webp", "Six UBLDA board members in a Ross classroom"],
 ];
 // Traced's "how it works": a sticky photo on the left that changes as each
 // dated step on the right reaches the middle of the screen.
@@ -418,11 +418,7 @@ function FilmReel({ onWatch }: { onWatch: () => void }) {
     <section className="club-reel" aria-labelledby="reel-title">
       <div className="club-row">
         <div>
-          <h2 id="reel-title">
-            The business case and
-            <br />
-            the moral case are the same case.
-          </h2>
+          <h2 id="reel-title">Watch our film</h2>
         </div>
         <button className="reel-link" onClick={onWatch}>
           Watch with sound
@@ -459,7 +455,6 @@ export const FILM_LINES = [
   "One in six people on earth lives with a significant disability.",
   "Companies that lead on disability inclusion earned 28% more revenue.",
   "Teams that think differently can outperform teams of the best individuals.",
-  "The business case. The moral case. Same case.",
   "Join UBLDA.",
 ];
 function FilmPlayer({
@@ -472,7 +467,7 @@ function FilmPlayer({
     <dialog
       ref={dialog}
       className="club-player"
-      aria-label="The same case, a UBLDA film"
+      aria-label="UBLDA film"
       onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close();
       }}
@@ -494,7 +489,7 @@ function FilmPlayer({
           playsInline
           preload="none"
           poster="/film/trailer.jpg"
-          aria-label="Same case, a 36 second UBLDA film with sound and on-screen text"
+          aria-label="A 36 second UBLDA film with sound and on-screen text"
           src="/film/trailer.mp4"
         />
         <details>
@@ -527,8 +522,8 @@ const work: { title: string; text: string; link: string; to: string; image: stri
     text: "We invite people whose work touches disability and business to talk with students. Our seven speakers in 2026 included a Michigan Supreme Court justice, a retail CEO, a company co-founder and two professors.",
     link: "Meet the speakers",
     to: "/speakers",
-    image: "/events/parker-hosts.webp",
-    alt: "Two student hosts lead a fireside chat in a Ross classroom",
+    image: "/events/panel-close.webp",
+    alt: "Students face the December panel in a Ross classroom",
   },
   {
     title: "Consulting",
@@ -543,8 +538,8 @@ const work: { title: string; text: string; link: string; to: string; image: stri
     text: "More than 100 internships, scholarships and conferences, plus a guide to disability resources at U-M.",
     link: "Browse opportunities",
     to: "/opportunities",
-    image: "/events/panel-students.webp",
-    alt: "Professor Scott Page speaks to students at the December panel",
+    image: "/events/students-listening.webp",
+    alt: "Students listen from two rows of a Ross classroom",
   },
 ];
 function WhatWeDo() {
@@ -642,11 +637,7 @@ export function ClubHome() {
         {FILM_READY && <FilmReel onWatch={watchFilm} />}
         <section className="club-evidence" aria-label="Evidence">
           {!FILM_READY && (
-            <h2>
-              The business case and
-              <br />
-              the moral case are the same case.
-            </h2>
+            <h2>Why disability matters in business</h2>
           )}
           <div className="club-proof">
             {PROOF.map(([figure, claim, source]) => (
