@@ -77,18 +77,6 @@ export function Resources() {
   const showAnswer = () =>
     requestAnimationFrame(() => results.current?.querySelector<HTMLElement>("h2")?.focus());
 
-  // Press / to jump to search.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-      e.preventDefault();
-      input.current?.focus();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   // Say what came up once typing pauses.
   const [status, setStatus] = useState("");
   const said = open || !answer ? "" : describe(answer.best, answer.more.length, answer.exact);
@@ -382,7 +370,7 @@ function Feedback({ open }: { open: boolean }) {
     e.preventDefault();
     const form = e.currentTarget;
     const message = String(new FormData(form).get("message") ?? "").trim();
-    if (!message) return;
+    if (!message || state === "sending") return;
     if (!FEEDBACK_FORM.action) {
       setState("error");
       return;
@@ -404,7 +392,7 @@ function Feedback({ open }: { open: boolean }) {
       <form onSubmit={submit}>
         <label htmlFor={`${id}-m`}>What should the club fix or do next?</label>
         <textarea id={`${id}-m`} name="message" rows={5} required maxLength={4000} />
-        <button type="submit" disabled={state === "sending"}>
+        <button type="submit" aria-disabled={state === "sending"}>
           {state === "sending" ? "Sending" : "Send anonymously"}
         </button>
         <p role="status">

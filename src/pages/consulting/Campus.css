@@ -5,13 +5,13 @@
 @font-face { font-family: "TeX Gyre Pagella"; font-style: italic; font-weight: 700; font-display: swap; src: url("/fonts/tex-gyre-pagella/texgyrepagella-bolditalic.woff2") format("woff2"); }
 .uc-campus {
   --ink: #001c43;
-  font: 16px/24px "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", serif;
+  font: 1rem/1.5rem "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", serif;
   background: white;
   color: black;
   -webkit-font-smoothing: auto;
 }
 .uc-campus :is(h1,h2,h3) {
-  font: bold 38px/44px "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", serif;
+  font: bold 2.375rem/2.75rem "Palatino Linotype", "Book Antiqua", Palatino, "TeX Gyre Pagella", serif;
   letter-spacing: normal;
   color: inherit;
 }
@@ -30,7 +30,7 @@
   border-bottom: 1px solid #ddd;
 }
 .uc-campus nav { display: flex; gap: 32px; font: inherit; font-weight: 500; letter-spacing: .25px; }
-.uc-campus nav a { line-height: 28px; }
+.uc-campus nav a { line-height: 1.75rem; }
 .uc-campus nav .active { font-weight: bold; }
 .uc-campus header button { display: none; }
 .uc-cover {
@@ -69,42 +69,42 @@
 .uc-caption h1 { margin-bottom: 20px; }
 .uc-cover img[src*="law-1"] { object-position: center 32%; }
 .uc-cover :is(h1,p) { text-shadow: 0 1px 5px #000b; }
-.uc-cover p { font-size: 20px; line-height: 30px; }
+.uc-cover p { font-size: 1.25rem; line-height: 1.875rem; }
 .uc-intro {
   padding: clamp(64px, 8vw, 120px) 0;
 
 }
 .uc-intro > :is(p,h2) { max-width: 940px; margin-inline: auto; }
-.uc-intro > p { font-size: 20px; line-height: 22px; }
+.uc-intro > p { font-size: 1.25rem; line-height: 1.375rem; }
 .uc-intro > p:first-child:not(:only-of-type) {
-  font-size: 32px;
-  line-height: 44px;
+  font-size: 2rem;
+  line-height: 2.75rem;
   color: #737373;
   text-align: center;
   font-style: italic;
   text-wrap: balance;
 }
-.uc-intro h2 { font-size: 32px; margin-block: 30px 10px; }
-.uc-body { color: #333; margin: 80px auto 0; width: min(1052px, 90%); font-size: 20px; line-height: 31px; }
+.uc-intro h2 { font-size: 2rem; margin-block: 30px 10px; }
+.uc-body { color: #333; margin: 80px auto 0; width: min(1052px, 90%); font-size: 1.25rem; line-height: 1.9375rem; }
 .uc-campus .uc-body h2 { text-align: center; margin-bottom: 40px; }
 .uc-overview {
   width: min(88%, 680px);
   margin: clamp(52px, 7vw, 92px) auto 0;
   text-align: center;
   color: var(--ink);
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1.5;
 }
 .uc-overview p { margin: 22px auto; color: #242424; text-wrap: balance; }
 .uc-overview a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
-.uc-body { margin-top: 20px; width: min(64%, 940px); line-height: 22px; color: black; }
+.uc-body { margin-top: 20px; width: min(64%, 940px); line-height: 1.375rem; color: black; }
 .uc-body h2 { color: #333; }
-.uc-body h3 { margin-top: 70px; font-size: 20px; line-height: 22px; }
+.uc-body h3 { margin-top: 70px; font-size: 1.25rem; line-height: 1.375rem; }
 .uc-body a {
   display: block;
   background: var(--ink);
   color: white;
-  font-size: 16px;
+  font-size: 1rem;
   padding: 16px;
   text-align: center;
   font-weight: bold;
@@ -144,7 +144,7 @@
 
   .uc-body a { width: 100%; }
   .uc-campus footer { padding-inline: 10%; }
-  .uc-campus footer > div:last-child { flex-wrap: wrap; font-size: 14px; }
+  .uc-campus footer > div:last-child { flex-wrap: wrap; font-size: 0.875rem; }
 }
 .uc-campus a.uc-brand {
   transform: none;
@@ -159,14 +159,14 @@
   width: fit-content;
   align-self: flex-start;
   font-weight: bold;
-  font-size: 23px;
+  font-size: 1.4375rem;
   line-height: 1;
   letter-spacing: .055em;
   text-decoration: none;
 }
 .uc-brand span:first-child { width: 40px; height: 40px; overflow: hidden; }
 .uc-brand img { width: 86px; height: 86px; max-width: none; margin: -24px 0 0 -23px; pointer-events: none; }
-.uc-brand small { display: block; font: 700 10px/1.25 Arial, sans-serif; letter-spacing: .216em; }
+.uc-brand small { display: block; font: 700 0.875rem/1.25 Arial, sans-serif; letter-spacing: .216em; }
 .uc-campus header .uc-brand { align-self: center; }
 .uc-campus footer .uc-brand span:first-child { background: white; border-radius: 50%; }
 .uc-campus footer .uc-brand img { width: 62px; height: 62px; margin: -12px 0 0 -11px; }
@@ -191,7 +191,7 @@
   text-align: center;
 }
 .uc-story-head :is(h1,h2) {
-  font-size: clamp(37px, 5.7vw, 90px);
+  font-size: clamp(2.3125rem, 5.7vw, 5.625rem);
   line-height: 1.04;
   letter-spacing: -.04em;
   max-width: 18ch;
@@ -202,18 +202,18 @@
 .uc-story-head p:last-child {
   max-width: 51ch;
   color: #424747;
-  font-size: clamp(20px, 1.8vw, 28px);
+  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
   line-height: 1.35;
   text-wrap: balance;
 }
 .uc-portrait { width: 100%; height: auto; min-height: 55svh; object-fit: cover; }
-.uc-story figcaption { padding: 12px 4vw 0; font: 14px/1.55 Arial, sans-serif; color: #41474a; }
-.uc-story figcaption span { color: #575e62; }
+.uc-story figcaption { padding: 12px 4vw 0; font: 0.875rem/1.55 Arial, sans-serif; color: #41474a; }
+.uc-story figcaption span { color: #1f4560; }
 .uc-prose {
   max-width: 660px;
   width: 89%;
   margin: clamp(38px, 5vw, 78px) auto;
-  font-size: clamp(20px, 1.6vw, 24px);
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
   line-height: 1.55;
 }
 .uc-prose p { margin-bottom: 1em; }
@@ -233,7 +233,7 @@
   width: min(92%,1200px);
   margin: auto;
   text-align: center;
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1.5;
 }
 .uc-next p { margin: 15px auto; }
@@ -243,7 +243,7 @@
   .uc-pair figcaption { padding-top: 0; }
   .uc-campus header { padding-inline: 5%; }
   .uc-caption { padding: 0 6% 55px; }
-  .uc-cover h1 { font-size: clamp(32px, 9vw, 38px); }
+  .uc-cover h1 { font-size: clamp(2rem, 9vw, 2.375rem); }
 
   .uc-story-head { padding-inline: 3%; }
   .uc-portrait { min-height: 0; height: min(110vw, 62svh); }
@@ -255,10 +255,10 @@
   margin: clamp(48px, 7vw, 100px) auto 0;
   color: var(--ink);
   text-align: center;
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1.5;
 }
-.uc-team h1 { font-size: clamp(38px, 5vw, 72px); line-height: 1.1; letter-spacing: -.035em; }
+.uc-team h1 { font-size: clamp(2.375rem, 5vw, 4.5rem); line-height: 1.1; letter-spacing: -.035em; }
 .uc-team p { margin: 16px auto 0; }
 .uc-team a { text-decoration: underline; text-underline-offset: 4px; }
 .uc-team > div {
@@ -270,15 +270,15 @@
   padding-block: 36px;
   border-block: 1px solid #bac3cc;
 }
-.uc-team h2 { font-size: 28px; line-height: 1.25; margin-bottom: 18px; }
-.uc-team li { color: #242424; font-size: 22px; line-height: 1.65; }
+.uc-team h2 { font-size: 1.75rem; line-height: 1.25; margin-bottom: 18px; }
+.uc-team li { color: #242424; font-size: 1.375rem; line-height: 1.65; }
 @media (max-width: 640px) {
   .uc-team > div { grid-template-columns: 1fr; padding-inline: 4%; }
 }
 .uc-campus :is(.uc-team li, .uc-body h3) i {
   display: inline-block;
-  color: #465868;
-  font-size: 17px;
+  color: #1f4560;
+  font-size: 1.0625rem;
   font-weight: 400;
   font-style: italic;
   margin-inline-start: .15em;
@@ -288,11 +288,11 @@
 }
 
 .uc-actions { display: flex; gap: 8px 26px; flex-wrap: wrap; justify-content: center; margin-top: 24px; }
-.uc-actions a, .uc-process a { font-size: 19px; line-height: 1.35; padding-block: 9px; text-decoration: underline; text-underline-offset: 5px; }
+.uc-actions a, .uc-process a { font-size: 1.1875rem; line-height: 1.35; padding-block: 9px; text-decoration: underline; text-underline-offset: 5px; }
 .uc-caption .uc-actions { justify-content: start; margin-top: 6px; color: white; }
 .uc-process { text-align: left; margin: 80px auto 0; max-width: 720px; }
-.uc-campus .uc-process h3 { font-size: 25px; line-height: 1.25; margin-top: 36px; }
-.uc-process p { font-size: 20px; line-height: 1.5; text-wrap: wrap; margin: 12px 0 24px; }
+.uc-campus .uc-process h3 { font-size: 1.5625rem; line-height: 1.25; margin-top: 36px; }
+.uc-process p { font-size: 1.25rem; line-height: 1.5; text-wrap: wrap; margin: 12px 0 24px; }
 .uc-campus .uc-body p, .uc-campus .uc-intro > p:last-of-type { line-height: 1.45; }
 
 /* UI audit, Dec 2026 */
@@ -300,19 +300,19 @@
 .uc-body { margin-top: clamp(48px, 6vw, 80px); }
 .uc-body h3 { margin-bottom: 8px; }
 @media (max-width: 767px) {
-  .uc-intro > p:first-child:not(:only-of-type) { font-size: 24px; line-height: 1.35; }
+  .uc-intro > p:first-child:not(:only-of-type) { font-size: 1.5rem; line-height: 1.35; }
 }
 .uc-body h3 + div > h3:first-child { margin-top: 24px; }
 .uc-intro > p:only-of-type { max-width: 720px; text-align: center; text-wrap: balance; }
 
 /* Overview: who it is for, what we take on and how a project runs. */
-.uc-campus .uc-doors { width: min(1180px, 100% - 48px); margin: 0 auto; color: #0a3658; font: 17px/1.5 ClubSans, sans-serif; }
+.uc-campus .uc-doors { width: min(1180px, 100% - 48px); margin: 0 auto; color: #0a3658; font: 1.0625rem/1.5 ClubSans, sans-serif; }
 .uc-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: clamp(28px, 4vw, 56px) 0 clamp(48px, 6vw, 88px); }
 .uc-doors > div { background: #fff; border-radius: 24px; padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; align-items: flex-start; }
-.eq-site .edition .uc-campus .uc-doors h2 { margin: 0 0 14px; font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--serif); letter-spacing: -.015em; color: #0a3658; text-align: left; max-width: none; }
+.eq-site .edition .uc-campus .uc-doors h2 { margin: 0 0 14px; font: 400 clamp(1.75rem, 2.6vw, 2.375rem)/1.1 var(--serif); letter-spacing: -.015em; color: #0a3658; text-align: left; max-width: none; }
 .uc-campus .uc-doors p { margin: 0 0 28px; max-width: 44ch; }
-.eq-site .edition .uc-campus a.uc-door { margin-top: auto; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 40px; background: #0a3658; color: #fff; font: 16px/1.2 ClubSans, sans-serif; text-decoration: none; transition: background .25s; }
-.eq-site .edition .uc-campus a.uc-door:hover { background: #216762; }
+.eq-site .edition .uc-campus a.uc-door { margin-top: auto; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 40px; background: #0a3658; color: #fff; font: 1rem/1.2 ClubSans, sans-serif; text-decoration: none; transition: background .25s; }
+.eq-site .edition .uc-campus a.uc-door:hover { background: #1a5651; }
 @media (max-width: 767px) {
   .uc-campus .uc-doors { width: calc(100% - 32px); }
   .uc-doors { grid-template-columns: 1fr; }

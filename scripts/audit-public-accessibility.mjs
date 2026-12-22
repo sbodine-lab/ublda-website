@@ -1,10 +1,14 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ROUTE_META } from '../src/lib/routeMeta.ts';
+
+// Usage: node --experimental-strip-types scripts/audit-public-accessibility.mjs [base] [output]
+// Checks every public page against WCAG 2.2 A and AA, plus AAA text contrast.
 
 const base = process.argv[2] || 'http://127.0.0.1:5178';
 const output = process.argv[3] || 'outputs/accessibility';
-const routes = ['/', '/about', '/events', '/team', '/join', '/links', '/consulting/apply', '/consulting', '/consulting/practice', '/consulting/work', '/consulting/team', '/consulting/contact'];
+const routes = Object.keys(ROUTE_META).map(route => `/${route}`);
 const browser = await chromium.launch({ headless: true, channel: 'chrome' });
 // Instrumentation only: production CSP is kept unchanged.
 const page = await browser.newPage({ reducedMotion: 'reduce', bypassCSP: true });
@@ -17,11 +21,11 @@ try {
     await page.setViewportSize({ width, height: 900 });
     for (const route of routes) {
       await page.goto(base + route);
-      await page.locator('h1').first().waitFor();
+      await page.locator('h1').first().waitFor({ state: 'attached' });
       await page.evaluate(() => document.fonts.ready);
       await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
       const result = await page.evaluate(async () => {
-        const axe = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
+        const axe = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag21a', 'wcag22aa', 'best-practice'] }, rules: { 'color-contrast-enhanced': { enabled: true } } });
         return {
           title: document.title,
           h1Count: document.querySelectorAll('h1').length,

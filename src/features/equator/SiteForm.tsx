@@ -82,9 +82,10 @@ export function SiteForm({ id, preset = {} }: { id: SiteFormId; preset?: Values 
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <button type="submit" disabled={state === "sending"}>
+      <button type="submit" aria-disabled={state === "sending"}>
         {state === "sending" ? "Sending" : spec.submit}
       </button>
+      <p className="sr-only" role="status">{state === "sending" && "Sending"}</p>
       <p className="sform-problem" role="alert">
         {problem && (
           <>
@@ -119,7 +120,7 @@ function FormField({ f, id, error, preset, clear }: { f: Field; id: string; erro
         <div className="sform-choices">
           {f.options!.map((o) => (
             <label key={o}>
-              <input type="radio" name={f.name} value={o} required={f.required} defaultChecked={o === preset} onChange={clear} />
+              <input type="radio" name={f.name} value={o} required={f.required} defaultChecked={o === preset} onChange={clear} aria-invalid={error ? true : undefined} />
               <span>{o}</span>
             </label>
           ))}

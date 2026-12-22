@@ -134,17 +134,6 @@ export function Opportunities() {
     const on = tabs.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (on) tabs.current!.scrollLeft = on.offsetLeft - tabs.current!.offsetLeft - 24;
   }, [type]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || document.querySelector("dialog[open]")) return;
-      e.preventDefault();
-      input.current?.focus();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   const toggleSaved = useCallback((id: string) => {
     // Read again first: another tab may have changed the list.
     const now = readSaved();
@@ -347,7 +336,7 @@ export function Opportunities() {
         </div>
       </div>
       <div className="opps-status">
-        <p role="status">{browsing || none ? "" : counted}</p>
+        <p role="status">{browsing ? "" : none ? <span className="sr-only">No matches</span> : counted}</p>
         {!browsing && !none && (
           <>
             {datedSaves.length > 0 && (
@@ -546,7 +535,7 @@ function CopyLink({ id }: { id: string }) {
         navigator.clipboard?.writeText(`${location.origin}${location.pathname}#${id}`).then(() => setDone(true))
       }
     >
-      {done ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />} {done ? "Link copied" : "Copy link"}
+      {done ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />} <span aria-live="polite">{done ? "Link copied" : "Copy link"}</span>
     </button>
   );
 }

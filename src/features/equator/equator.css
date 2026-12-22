@@ -15,14 +15,14 @@
   --eq-navy: #0a3658;
   --eq-cream: #faf9f6;
   --eq-gold: #ead69f;
-  --eq-muted: #42637a;
+  --eq-muted: #1f4560;
   --eq-margin: 50px;
-  --eq-h1: 96px;
-  --eq-h2: 72px;
-  --eq-h3: 60px;
-  --eq-h4: 36px;
-  --eq-body: 21px;
-  --eq-small: 18px;
+  --eq-h1: 6rem;
+  --eq-h2: 4.5rem;
+  --eq-h3: 3.75rem;
+  --eq-h4: 2.25rem;
+  --eq-body: 1.3125rem;
+  --eq-small: 1.125rem;
   font-family: EquatorNational, Arial, sans-serif;
   font-weight: 400;
   font-size: var(--eq-body);
@@ -122,7 +122,7 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.1;
   font-weight: 500;
   letter-spacing: -0.025em;
@@ -259,7 +259,7 @@
   bottom: var(--eq-margin);
   left: 50%;
   transform: translateX(-50%);
-  font-size: 18px;
+  font-size: 1.125rem;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -300,7 +300,7 @@
 .eq-hero-sub {
   grid-row: 3;
   max-width: 690px;
-  font-size: 24px;
+  font-size: 1.5rem;
   letter-spacing: -0.03em;
   position: relative;
   z-index: 3;
@@ -332,7 +332,7 @@
   gap: 50px;
 }
 .eq-words {
-  font-size: 72px;
+  font-size: 4.5rem;
   line-height: 1.1;
   letter-spacing: -0.04em;
   text-wrap: balance;
@@ -381,7 +381,7 @@
 }
 .eq-story-origin p {
   max-width: 640px;
-  font-size: 24px;
+  font-size: 1.5rem;
   align-self: flex-end;
 }
 .eq-values {
@@ -442,7 +442,7 @@
   height: calc(100svh - 50px);
   display: flex;
   align-items: flex-end;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .eq-section {
   padding: 150px var(--eq-margin);
@@ -453,7 +453,7 @@
 }
 .eq-intro {
   max-width: 570px;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
   letter-spacing: -0.03em;
   color: var(--eq-muted) !important;
@@ -501,7 +501,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
+  font-size: 2.25rem;
   transition: transform 0.12s ease-in;
   z-index: 4;
 }
@@ -563,7 +563,7 @@
 }
 .eq-carousel-controls span {
   margin-left: auto;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .eq-carousel {
   display: flex;
@@ -643,7 +643,7 @@
 .eq-network {
   margin-top: 123px;
   text-align: center;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .eq-network h3 {
   margin: 0;
@@ -683,7 +683,7 @@
 }
 .eq-logo-set figcaption {
   margin-top: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 @keyframes eq-marquee {
@@ -737,7 +737,7 @@
 }
 .eq-team-list small {
   display: block;
-  font-size: 16px;
+  font-size: 1rem;
   opacity: 0;
   max-height: 0;
   overflow: hidden;
@@ -784,13 +784,13 @@
   bottom: -30px;
 }
 .eq-person-art > span {
-  font-size: 100px;
+  font-size: 6.25rem;
   line-height: 1;
   font-weight: 500;
   letter-spacing: -0.04em;
 }
 .eq-person-preview > p {
-  font-size: 18px;
+  font-size: 1.125rem;
   margin-top: 15px;
 }
 .eq-person-meta {
@@ -799,7 +799,7 @@
   justify-content: space-between;
   align-items: flex-end;
   margin-top: 30px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .eq-person-meta > span {
   background: var(--eq-teal);
@@ -874,7 +874,7 @@
   padding: 10px 14px;
   background: var(--eq-cream);
   color: var(--eq-navy);
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.2;
   transition:
     gap 0.12s,
@@ -919,7 +919,7 @@
   color: #c7d4dd;
 }
 .eq-footer-info > p:first-child {
-  font-size: 21px;
+  font-size: 1.3125rem;
   margin-bottom: 4px;
 }
 .eq-footer-info > a {
@@ -938,7 +938,7 @@
 }
 .eq-footer-wordmark {
   grid-column: 2;
-  font-size: 88px;
+  font-size: 5.5rem;
   line-height: 1;
   letter-spacing: -0.04em;
   font-weight: 500;
@@ -951,7 +951,7 @@
   display: flex;
   gap: 18px 26px;
   flex-wrap: wrap;
-  font-size: 16px;
+  font-size: 1rem;
   color: #c7d4dd;
 }
 .eq-footer-nav a:hover {
@@ -969,29 +969,29 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  font-size: 36px;
+  font-size: 2.25rem;
 }
 .eq-event-date strong {
-  font-size: 140px;
+  font-size: 8.75rem;
   line-height: 1;
   font-weight: 500;
 }
 .eq-event h3 {
-  font-size: 60px;
+  font-size: 3.75rem;
   margin-bottom: 30px;
 }
 .eq-event p {
   max-width: 800px;
   margin-bottom: 24px;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .eq-event .eq-event-time {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .eq-event .eq-event-format {
   padding: 20px;
   background: var(--eq-gold);
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 .eq-event .eq-actions {
   margin-top: 30px;
@@ -1023,7 +1023,7 @@
   display: none;
 }
 .eq-past-event summary > span:last-child {
-  font-size: 36px;
+  font-size: 2.25rem;
   line-height: 1;
 }
 .eq-past-event[open] summary > span:last-child,
@@ -1049,11 +1049,11 @@
   gap: 30px;
 }
 .eq-join-grid h3 {
-  font-size: 60px;
+  font-size: 3.75rem;
 }
 .eq-join-grid p {
   max-width: 500px;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .eq-join-grid .eq-button {
   background: var(--eq-navy);
@@ -1067,7 +1067,7 @@
   padding: 30px 0;
 }
 .eq-questions summary {
-  font-size: 36px;
+  font-size: 2.25rem;
   list-style: none;
   display: flex;
   justify-content: space-between;
@@ -1077,7 +1077,7 @@
 .eq-questions details > p {
   max-width: 700px;
   padding-top: 25px;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .eq-swatches {
   display: grid;
@@ -1117,7 +1117,7 @@
 .eq-quick-links .eq-button {
   padding: 30px;
   background: white;
-  font-size: 36px;
+  font-size: 2.25rem;
 }
 .eq-quick-links .eq-button:hover {
   background: var(--eq-teal);
@@ -1134,7 +1134,7 @@
   }
   .eq-header nav {
     gap: 15px;
-    font-size: 16px;
+    font-size: 1rem;
   }
   .eq-wordmark > span {
     display: none;
@@ -1149,7 +1149,7 @@
     top: 153px;
   }
   .eq-value h2 {
-    font-size: 72px;
+    font-size: 4.5rem;
   }
   .eq-story-card {
     aspect-ratio: 46/44;
@@ -1161,7 +1161,7 @@
     gap: 40px;
   }
   .eq-team-list > button > span {
-    font-size: 50px;
+    font-size: 3.125rem;
   }
 }
 @media (max-width: 920px) {
@@ -1188,18 +1188,18 @@
     aspect-ratio: 46/50;
   }
   .eq-program h3 {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
 }
 @media (max-width: 768px) {
   .eq-site {
     --eq-margin: 20px;
-    --eq-h1: 52px;
-    --eq-h2: 36px;
-    --eq-h3: 32px;
-    --eq-h4: 24px;
-    --eq-body: 16px;
-    --eq-small: 18px;
+    --eq-h1: 3.25rem;
+    --eq-h2: 2.25rem;
+    --eq-h3: 2rem;
+    --eq-h4: 1.5rem;
+    --eq-body: 1rem;
+    --eq-small: 1.125rem;
   }
   .eq-header {
     height: 68px;
@@ -1207,11 +1207,11 @@
   .eq-wordmark {
     transform: scale(var(--brand-scale, 1));
     transform-origin: left center;
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .eq-wordmark > span {
     display: inline;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .eq-header .eq-menu {
     display: grid;
@@ -1243,13 +1243,13 @@
     pointer-events: none;
   }
   .eq-header nav a {
-    font-size: 36px;
+    font-size: 2.25rem;
     line-height: 1.1;
     min-height: 44px;
     white-space: normal;
   }
   .eq-header nav a[aria-label] {
-    font-size: 21px;
+    font-size: 1.3125rem;
     gap: 10px;
   }
   .eq-header nav a::after {
@@ -1279,7 +1279,7 @@
   }
   .eq-explore {
     bottom: 20px;
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .eq-hero {
     height: 100svh;
@@ -1295,7 +1295,7 @@
     padding-bottom: 25px;
   }
   .eq-hero-sub {
-    font-size: 21px;
+    font-size: 1.3125rem;
     line-height: 1.2;
     max-width: 440px;
     align-self: end;
@@ -1309,7 +1309,7 @@
     gap: 30px;
   }
   .eq-words {
-    font-size: 36px;
+    font-size: 2.25rem;
     line-height: 1.1;
   }
   .eq-story-logos {
@@ -1332,7 +1332,7 @@
     margin-top: 40px;
   }
   .eq-story-origin p {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .eq-values {
     --slide-height: 100svh;
@@ -1347,7 +1347,7 @@
     padding-top: 250px;
   }
   .eq-site .eq-value h2 {
-    font-size: 52px;
+    font-size: 3.25rem;
   }
   .eq-glyph {
     width: 140px;
@@ -1368,13 +1368,13 @@
     top: 86px;
     height: auto;
     align-items: flex-start;
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .eq-section {
     padding: 75px 20px;
   }
   .eq-intro {
-    font-size: 21px;
+    font-size: 1.3125rem;
     margin-top: 30px !important;
   }
   .eq-program-grid {
@@ -1386,7 +1386,7 @@
     padding: 16px;
   }
   .eq-program h3 {
-    font-size: 24px;
+    font-size: 1.5rem;
     max-width: calc(100% - 35px);
   }
   .eq-pill {
@@ -1395,7 +1395,7 @@
     right: 16px;
     border-radius: 30px 30px 0 0;
     transform: none;
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .eq-program-body p {
     padding: 0 60px 16px 16px;
@@ -1419,7 +1419,7 @@
   }
   .eq-card-detail {
     padding: 110px 16px 16px;
-    font-size: 16px;
+    font-size: 1rem;
     gap: 15px;
   }
   .eq-story-card.is-open .eq-card-toggle {
@@ -1433,7 +1433,7 @@
   }
   .eq-network {
     margin-top: 70px;
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .eq-logo-set {
     gap: 32px;
@@ -1461,13 +1461,13 @@
     gap: 15px;
   }
   .eq-team-list > button > span {
-    font-size: 32px;
+    font-size: 2rem;
   }
   .eq-team-list > button {
     min-height: 50px;
   }
   .eq-team-list small {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .eq-person-preview {
     padding: 12px;
@@ -1479,21 +1479,21 @@
     margin: -12px -12px 15px;
   }
   .eq-person-art > span {
-    font-size: 65px;
+    font-size: 4.0625rem;
   }
   .eq-person-art .eq-mark {
     width: 180px;
     height: 180px;
   }
   .eq-person-preview > h3 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .eq-person-preview > p {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .eq-person-meta {
     margin-top: 15px;
-    font-size: 14px;
+    font-size: 0.875rem;
     gap: 12px;
   }
   .eq-team-link {
@@ -1506,7 +1506,7 @@
     gap: 100px;
   }
   .eq-cta h2 {
-    font-size: 52px;
+    font-size: 3.25rem;
   }
   .eq-cta-buttons {
     flex-direction: column;
@@ -1531,15 +1531,15 @@
   .eq-footer-info {
     grid-column: 1/-1;
     grid-row: 1;
-    font-size: 16px;
+    font-size: 1rem;
     gap: 24px;
   }
   .eq-footer-info > p:first-child {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .eq-footer-wordmark {
     grid-row: 2;
-    font-size: 52px;
+    font-size: 3.25rem;
   }
   .eq-footer-nav {
     gap: 15px 22px;
@@ -1555,19 +1555,19 @@
     flex-direction: row;
     align-items: baseline;
     gap: 10px;
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .eq-event-date strong {
-    font-size: 60px;
+    font-size: 3.75rem;
   }
   .eq-event h3 {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
   .eq-event p {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .eq-event .eq-event-format {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .eq-past > h2 {
     margin-bottom: 50px;
@@ -1582,7 +1582,7 @@
   .eq-past-event > div {
     padding: 25px 0 0;
     gap: 15px;
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .eq-join-grid {
     grid-template-columns: 1fr;
@@ -1590,19 +1590,19 @@
     margin-top: 50px;
   }
   .eq-join-grid h3 {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
   .eq-join-grid p {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .eq-questions > h2 {
     margin-bottom: 40px;
   }
   .eq-questions summary {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .eq-questions details > p {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .eq-swatches {
     grid-template-columns: 1fr 1fr;
@@ -1623,7 +1623,7 @@
     justify-self: center;
   }
   .eq-quick-links .eq-button {
-    font-size: 24px;
+    font-size: 1.5rem;
     padding: 25px 16px;
   }
 }
@@ -1635,7 +1635,7 @@
     gap: 18px;
   }
   .eq-team-list > button > span {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
 }
 @media (max-width: 520px) {
@@ -1646,7 +1646,7 @@
     flex-basis: calc(100vw - 80px);
   }
   .eq-wordmark > span {
-    font-size: 12px;
+    font-size: 0.875rem;
   }
   .eq-team-interactive {
     grid-template-columns: 1fr;
@@ -1661,7 +1661,7 @@
     display: none;
   }
   .eq-team-list > button > span {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
   .eq-team-list small {
     opacity: 1;
@@ -1682,10 +1682,10 @@
     opacity: 1;
   }
   .eq-hero h1 {
-    font-size: 52px;
+    font-size: 3.25rem;
   }
   .eq-footer-wordmark {
-    font-size: 48px;
+    font-size: 3rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1750,7 +1750,7 @@
 }
 .eq-linkedin-icon {
   color: inherit;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1;
   font-weight: 700;
 }
@@ -1789,7 +1789,7 @@
     height: 180px;
   }
   .eq-person-art > span {
-    font-size: 80px;
+    font-size: 5rem;
   }
 }
 .eq-site .eq-sr-only {
@@ -1829,7 +1829,7 @@
   padding: 1.6em 0;
 }
 .eq-careers dt {
-  font-size: clamp(26px, 2.65vw, 46px);
+  font-size: clamp(1.625rem, 2.65vw, 2.875rem);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: 1.1;
@@ -1848,10 +1848,10 @@
   margin-top: clamp(60px, 9vw, 144px);
   padding-top: clamp(36px, 5vw, 80px);
 }
-.eq-team .eq-consulting-team h2 { font-size: clamp(40px, 6vw, 96px); }
+.eq-team .eq-consulting-team h2 { font-size: clamp(2.5rem, 6vw, 6rem); }
 .eq-consulting-team p { margin: 18px 0 24px; }
-.eq-team .eq-consulting-team h3 { font-size: 18px; letter-spacing: normal; margin-bottom: 16px; }
-.eq-consulting-team ul { font-size: clamp(24px, 2.8vw, 46px); line-height: 1.23; letter-spacing: -.03em; }
+.eq-team .eq-consulting-team h3 { font-size: 1.125rem; letter-spacing: normal; margin-bottom: 16px; }
+.eq-consulting-team ul { font-size: clamp(1.5rem, 2.8vw, 2.875rem); line-height: 1.23; letter-spacing: -.03em; }
 .eq-consulting-team ul + h3 { margin-top: 36px; }
 .eq-consulting-team > div:last-child { text-align: right; }
 @media (max-width: 760px) {
@@ -1860,7 +1860,7 @@
 }
 .eq-consulting-team li i {
   display: inline-block;
-  font-size: clamp(16px, 1.35vw, 22px);
+  font-size: clamp(1rem, 1.35vw, 1.375rem);
   font-style: italic;
   letter-spacing: normal;
   margin-inline-start: .15em;

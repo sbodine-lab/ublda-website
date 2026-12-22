@@ -1,4 +1,5 @@
 import { LinksPage } from "./LinksPage";
+import { Accessibility } from "./Accessibility";
 import {
   Contact,
   Membership,
@@ -40,6 +41,7 @@ import { Opportunities } from "./Opportunities";
 import "./motion.css";
 import "./editions.css";
 import "./grain.css";
+import "./access.css";
 
 gsap.registerPlugin(ScrollTrigger);
 function Button({ to, children }: { to: string; children: ReactNode }) {
@@ -67,7 +69,7 @@ function EventsPage() {
         <p>
           Two fireside chats and a panel in 2026. All U-M students are welcome.
         </p>
-        <nav>
+        <nav aria-label="On this page">
           <Link to="#upcoming-events">Upcoming</Link>
           <Link to="#past-events">Past events</Link>
           <Link to="/speakers">Speakers</Link>
@@ -329,6 +331,7 @@ export default function EquatorSite() {
       "/partnerships": "Partner with us | UBLDA",
       "/links": "Club links | UBLDA",
       "/contact": "Contact UBLDA",
+      "/accessibility": "Accessibility | UBLDA",
       "/resources": "Disability resources at U-M | UBLDA",
       "/opportunities": "Opportunities | UBLDA",
     };
@@ -413,6 +416,7 @@ export default function EquatorSite() {
   else if (pathname === "/join") content = <JoinPage />;
   else if (pathname === "/links") content = <LinksPage />;
   else if (pathname === "/contact") content = <Contact />;
+  else if (pathname === "/accessibility") content = <Accessibility />;
   else if (pathname === "/resources") content = <Resources />;
   else if (pathname === "/opportunities") content = <Opportunities />;
   else content = null;

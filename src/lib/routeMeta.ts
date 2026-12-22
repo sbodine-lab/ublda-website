@@ -93,6 +93,10 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'Contact UBLDA',
     'Write to UBLDA about joining, access needs, speakers, opportunities or press.',
   ),
+  accessibility: club(
+    'Accessibility | UBLDA',
+    'How we test ublda.org, how to report a barrier and how to ask for what you need at a UBLDA event.',
+  ),
   links: { ...club('Club links | UBLDA', 'Quick links to join UBLDA, see upcoming events and follow the club.'), noindex: true },
   'events/december-panel': club(
     'Who gets noticed? | UBLDA',

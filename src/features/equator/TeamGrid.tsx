@@ -59,7 +59,7 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
             {linkedin ? (
               <a href={linkedin} target="_blank" rel="noreferrer">
                 {body}
-                <span className="eq-sr-only"> on LinkedIn</span>
+                <span className="eq-sr-only"> on LinkedIn (opens in a new tab)</span>
               </a>
             ) : (
               <div>{body}</div>
