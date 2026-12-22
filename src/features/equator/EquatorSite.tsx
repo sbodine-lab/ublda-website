@@ -37,6 +37,7 @@ import "./mobile.css";
 import "./library.css";
 import "./club.css";
 import { scrollScenes } from "./scrollScenes";
+import { DidYouKnow } from "./DidYouKnow";
 import { Resources } from "./Resources";
 import { Opportunities } from "./Opportunities";
 import "./motion.css";
@@ -164,6 +165,7 @@ export default function EquatorSite() {
       "/accessibility": "Accessibility | UBLDA",
       "/community": "Community and clubs | UBLDA",
       "/resources": "Disability resources at U-M | UBLDA",
+      "/resources/did-you-know": "Did you know? | UBLDA",
       "/opportunities": "Opportunities | UBLDA",
     };
     const guest = speakers.find((s) => pathname === "/speakers/" + s.id);
@@ -249,6 +251,7 @@ export default function EquatorSite() {
   else if (pathname === "/accessibility") content = <Accessibility />;
   else if (pathname === "/community") content = <Community />;
   else if (pathname === "/resources") content = <Resources />;
+  else if (pathname === "/resources/did-you-know") content = <DidYouKnow />;
   else if (pathname === "/opportunities") content = <Opportunities />;
   else content = null;
   return (
