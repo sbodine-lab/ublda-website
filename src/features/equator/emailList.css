@@ -13,7 +13,7 @@
 .eq-site .email-list :is(.email-list-error,.sform-problem) { margin:10px 0 0; font:500 1rem/1.35 ClubSans,sans-serif; color:var(--box-error,#8a1c12); }
 .eq-site .email-list .sform-problem a { color:inherit; }
 .eq-site .email-list p:empty { display:none; }
-@media (max-width:359px) {
+@media (max-width:379px) {
   .email-list-row { flex-direction:column; }
   .email-list-box { flex:none; width:100%; }
 }

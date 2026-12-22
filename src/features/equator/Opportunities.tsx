@@ -26,6 +26,7 @@ import {
 import { PageHeading } from "./Editions";
 import { Agenda, AtMichigan, Catalog, Deadlines, Employers, FieldIndex, FullIndex, Mosaic, PhotoCredits, Sums } from "./OpportunityCatalog";
 import { Logo } from "./OpportunityLogo";
+import { useMotionPaused } from "./motionPreference";
 import "./opportunities.css";
 import "./opportunityCatalog.css";
 
@@ -92,6 +93,7 @@ function SaveButton({ o, saved, onToggle }: { o: Opportunity; saved: boolean; on
 }
 
 export function Opportunities() {
+  const paused = useMotionPaused();
   const [type, setType] = useState(() => {
     const t = readParams().get("in") ?? "";
     const now = oldTypes[t] ?? t;
@@ -246,7 +248,14 @@ export function Opportunities() {
         <label className="opps-search">
           <Search aria-hidden="true" />
           <span className="sr-only">Search opportunities</span>
-          <input type="search" ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search finance, remote, autism" />
+          <input type="search" ref={input} value={query} onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing || !query.trim()) return;
+              // Puts the results in view and closes a phone's keyboard.
+              e.currentTarget.blur();
+              document.querySelector(".opps-status")?.scrollIntoView({ block: "start", behavior: paused ? "instant" : "smooth" });
+            }}
+            placeholder="Search finance, remote, autism" />
         </label>
         <div className="opps-whom" role="group" aria-label="Who it is for">
           {whoOptions.map(([value, label]) => (
@@ -490,6 +499,7 @@ function Shelf({
   children: React.ReactNode;
 }) {
   const track = useRef<HTMLUListElement>(null);
+  const paused = useMotionPaused();
   const id = useId();
   const [at, setAt] = useState({ start: true, end: false });
   useEffect(() => {
@@ -511,8 +521,7 @@ function Shelf({
   const scroll = (dir: number) => {
     const el = track.current;
     if (!el) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" });
+    el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: paused ? "auto" : "smooth" });
   };
   return (
     <section

@@ -108,3 +108,6 @@
   .eq-site .board-shots { display: grid !important; }
   .eq-site .board-shots li { position: static !important; width: auto !important; margin: 0 !important; }
 }
+
+/* Keyboard focus never lands on something a scroll scene is still hiding. */
+.eq-site :is(.scene-panel, .story-blda):focus-within { opacity: 1 !important; transform: none !important; filter: none !important; }

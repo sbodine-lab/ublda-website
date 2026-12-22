@@ -11,7 +11,6 @@ import Consulting from "../../pages/Consulting";
 import {
   useEffect,
   useLayoutEffect,
-  useEffectEvent,
   useRef,
   useState,
   type ReactNode,
@@ -39,6 +38,7 @@ import "./mobile.css";
 import "./library.css";
 import "./club.css";
 import { scrollScenes } from "./scrollScenes";
+import { useArrive } from "./useArrive";
 import { DidYouKnow } from "./DidYouKnow";
 import { Resources } from "./Resources";
 import { Opportunities } from "./Opportunities";
@@ -115,10 +115,8 @@ function JoinPage() {
   );
 }
 export default function EquatorSite() {
-  const { pathname, hash, key: locationKey } = useLocation();
+  const { pathname } = useLocation();
   const root = useRef<HTMLDivElement>(null);
-  const previousLocation = useRef(locationKey);
-  const previousPathname = useRef(pathname);
   const systemMotion = useDeviceReducedMotion();
   const [paused, setPaused] = useState(() => {
     try {
@@ -128,9 +126,6 @@ export default function EquatorSite() {
     }
   });
   const motionPaused = paused || systemMotion;
-  const samePageScrollBehavior = useEffectEvent(() =>
-    motionPaused ? ("instant" as const) : ("smooth" as const),
-  );
   const toggleMotion = () => {
     const next = !paused;
     setPaused(next);
@@ -194,50 +189,7 @@ export default function EquatorSite() {
       disposed = true;
     };
   }, [home, pathname]);
-  useEffect(() => {
-    let disposed = false;
-    let frame = 0;
-    // Wait for page typography and its scroll measurements before following a
-    // destination. A new history key also covers repeated clicks on the same URL.
-    document.fonts.ready.then(() => {
-      if (disposed) return;
-      frame = requestAnimationFrame(() => {
-        if (disposed) return;
-        let id = hash.slice(1);
-        try {
-          id = decodeURIComponent(id);
-        } catch {
-          /* Keep malformed fragments harmless. */
-        }
-        const target = id
-          ? document.getElementById(id)
-          : root.current?.querySelector<HTMLElement>("main");
-        if (!target) return;
-        // Animate intentional same-page navigation with the browser's own
-        // interruptible scroll. New pages and reduced motion arrive immediately.
-        const samePage =
-          previousPathname.current === pathname &&
-          previousLocation.current !== locationKey;
-        const behavior = samePage ? samePageScrollBehavior() : "instant";
-        if (hash) target.scrollIntoView({ behavior, block: "start" });
-        else window.scrollTo({ top: 0, left: 0, behavior });
-        if (hash || previousLocation.current !== locationKey) {
-          const heading =
-            id && id !== "main-content"
-              ? target.querySelector<HTMLElement>("h1, h2, h3") || target
-              : target;
-          heading.setAttribute("tabindex", "-1");
-          heading.focus({ preventScroll: true });
-        }
-        previousLocation.current = locationKey;
-        previousPathname.current = pathname;
-      });
-    });
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(frame);
-    };
-  }, [hash, pathname, locationKey]);
+  useArrive(root, motionPaused);
   let content: ReactNode;
   if (home) content = <ClubHome />;
   else if (pathname === "/about") content = <About />;
