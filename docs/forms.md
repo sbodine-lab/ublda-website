@@ -1,6 +1,6 @@
 # Website forms
 
-The site has a coffee chat signup on the home page (see below) and four forms of its own: membership (`/join`), consulting (`/consulting/apply`), partners (`/partnerships`) and contact (`/contact`). Every entry becomes a row in a private Google Sheet called "UBLDA website forms" in Sam's U-M Drive. Partner, contact and consulting entries also send Sam an email. Membership sign-ups do not.
+The site has four forms of its own: membership (`/join`), consulting (`/consulting/apply`), partners (`/partnerships`) and contact (`/contact`). Every entry becomes a row in a private Google Sheet called "UBLDA website forms" in Sam's U-M Drive. Partner, contact and consulting entries also send Sam an email. Membership sign-ups do not.
 
 The Sheet is not shared with anyone and its address is not in this repository, because the repository is public.
 
@@ -15,7 +15,7 @@ The Sheet is not shared with anyone and its address is not in this repository, b
 - `src/features/equator/SiteForm.tsx` draws the partner and contact forms. A link such as `/contact?topic=speaker` skips the topic question.
 - `src/features/equator/useSend.ts` sends every form.
 - `src/lib/recruiting.ts` holds the recruiting timeline and the Meet the Clubs dates.
-- `google-apps-script.js` is a copy of the script attached to the Sheet. It checks each entry again and adds one row. It adds rows, and the only thing it returns from the Sheet is the names of members taking coffee chats.
+- `google-apps-script.js` is a copy of the script attached to the Sheet. It checks each entry again and adds one row. It never returns anything from the Sheet.
 
 The web app address is public by design. Anyone who has it can add a row, as with any public form, but nobody can read, change or remove one.
 
@@ -25,13 +25,9 @@ Set `CONSULTING_APPLICATIONS_OPEN` to `true` in `src/lib/siteForms.ts` and publi
 
 ## Coffee chats
 
-`src/features/equator/CoffeeChats.tsx` shows a signup after "We are growing" on the home page. A visitor picks someone from the executive board or the consulting team and suggests a day and time. The time is a request, not a booking.
+There is no booking or request form. `src/features/equator/CoffeeChats.tsx` shows members on the home page with their contacts, and visitors write to them directly. Nothing is collected.
 
-- **Who is on it:** everyone with an address in the "Coffee chat members" tab. Names must match the team page. Clear an address to take someone off. With nobody listed, the section does not appear. New people also need adding to `content.ts` or `consultingTeam.ts`.
-- **Requests:** the member is emailed the suggested time and their reply goes to the student. Each request is a row in the "Coffee chats" tab.
-- **Limits:** a student can send 3 requests a day and a member gets at most 8. Both numbers are at the top of `google-apps-script.js`.
-
-Never test this with the live form, because it emails real people. `npm test` simulates every send.
+Everyone with a `linkedin` or `email` in `content.ts` (the board) or `consultingTeam.ts` (the analysts) appears. Add either one only once the person says yes. Remove it to take someone off.
 
 ## Changing a question
 

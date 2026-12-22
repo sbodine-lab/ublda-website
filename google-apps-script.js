@@ -6,11 +6,8 @@
  * partner, contact and consulting entries. Membership sign-ups go to the Sheet
  * without an email. Setup and maintenance: docs/forms.md.
  *
- * A coffee chat request also emails the member it is for. Their addresses are
- * in the "Coffee chat members" tab.
- *
- * Nothing in this file is secret. The web app adds rows and returns one thing,
- * the names of the members taking coffee chats.
+ * Nothing in this file is secret. The web app only adds rows and never returns
+ * anything from the Sheet.
  *
  * @OnlyCurrentDoc
  */
@@ -38,33 +35,18 @@ var FORMS = {
     fields: ["topic", "name", "email", "message"],
     required: ["topic", "name", "email", "message"],
     notify: true
-  },
-  coffee: {
-    tab: "Coffee chats",
-    fields: ["member", "slot", "name", "uniqname", "topic"],
-    required: ["member", "slot", "name", "uniqname"],
-    notify: false
   }
 };
-var MEMBERS_TAB = "Coffee chat members";
-var MEMBERS_HEADERS = ["Member", "Email"];
-/** Requests one student can send, and one member can get, in 24 hours. */
-var ASKS_A_DAY = 3;
-var ASKED_A_DAY = 8;
-var LIMITS = { topic: 300, message: 4000, interest: 2000, problem: 2000, accommodations: 1500, resume: 400 };
+var LIMITS = { message: 4000, interest: 2000, problem: 2000, accommodations: 1500, resume: 400 };
 var MAX_PER_TEN_MINUTES = 150;
 
 /** Run once from the editor. Makes the tabs and asks for permission. */
 function setup() {
   Object.keys(FORMS).forEach(function (id) { tab_(FORMS[id]); });
-  membersTab_();
   Logger.log("Ready. Notifications go to " + Session.getEffectiveUser().getEmail());
 }
 
-function doGet(e) {
-  if (e && e.parameter && e.parameter.coffee) {
-    return reply_({ ok: true, members: members_().map(function (m) { return m.name; }) });
-  }
+function doGet() {
   return reply_({ ok: true, service: "UBLDA forms" });
 }
 
@@ -93,7 +75,6 @@ function doPost(e) {
     lock.waitLock(15000);
     try {
       if (tooMany_()) return reply_({ ok: false, error: "The form is busy. Please try again in a few minutes." });
-      if (data.form === "coffee") return reply_(ask_(form, entry));
       save_(form, entry);
     } finally {
       lock.releaseLock();
@@ -113,68 +94,6 @@ function save_(form, entry) {
   sheet.getRange(sheet.getLastRow() + 1, 1, 1, row.length).setValues([row]);
   SpreadsheetApp.flush();
 }
-
-/** Everyone with a usable address. Clear an address to take someone off. */
-function members_() {
-  return rows_(membersTab_(), 2).map(function (row) {
-    return { name: clean_(row[0], 80), email: clean_(row[1], 120) };
-  }).filter(function (m) { return m.name && /^[^\s@,;]+@[^\s@,;]+$/.test(m.email); });
-}
-
-/** Emails one member a request for a day and time, then saves it. */
-function ask_(form, entry) {
-  var member = members_().filter(function (m) { return m.name === entry.member; })[0];
-  if (!member) return { ok: false, error: "That member isn't taking coffee chats right now." };
-  // The day and time are Ann Arbor time, written like 2027-01-25T14:00.
-  var zone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
-  var start = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(entry.slot) ? Utilities.parseDate(entry.slot, zone, "yyyy-MM-dd'T'HH:mm") : null;
-  if (!start || start.getTime() < Date.now() || start.getTime() > Date.now() + 100 * 86400000)
-    return { ok: false, error: "Pick another day.", fields: ["slot"] };
-
-  var today = rows_(tab_(form), 5).filter(function (row) { return row[0] instanceof Date && Date.now() - row[0].getTime() < 86400000; });
-  if (today.filter(function (row) { return row[4] === entry.uniqname; }).length >= ASKS_A_DAY)
-    return { ok: false, error: "You can send " + ASKS_A_DAY + " requests a day." };
-  if (today.filter(function (row) { return row[1] === entry.member; }).length >= ASKED_A_DAY)
-    return { ok: false, error: first_(entry.member) + " has a lot of requests today." };
-
-  var student = entry.uniqname + "@umich.edu";
-  var when = Utilities.formatDate(start, zone, "EEEE, MMMM d 'at' h:mm a");
-  var stamp = function (ms) { return Utilities.formatDate(new Date(ms), "UTC", "yyyyMMdd'T'HHmmss'Z'"); };
-  // The request is the point, so nothing is saved unless it goes out.
-  try {
-    MailApp.sendEmail({
-      to: member.email,
-      replyTo: student,
-      name: "UBLDA",
-      subject: ("Coffee chat request from " + entry.name + " for " + when).replace(/[\r\n]+/g, " "),
-      body: [
-        "Hi " + first_(member.name) + ",",
-        entry.name + " would like to get coffee with you and suggested " + when + ".",
-        entry.topic ? "What they'd like to talk about: " + entry.topic : "",
-        "Reply to this email to say yes or suggest another time. Your reply goes to " + first_(entry.name) + " at " + student + ".",
-        "If the time works, this link adds it to your calendar and invites " + first_(entry.name) + ":\nhttps://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
-          encodeURIComponent("Coffee chat: " + first_(member.name) + " and " + first_(entry.name)) +
-          "&dates=" + stamp(start.getTime()) + "/" + stamp(start.getTime() + 30 * 60000) + "&add=" + encodeURIComponent(student)
-      ].filter(String).join("\n\n")
-    });
-  } catch (error) {
-    console.error("Coffee chat request failed: " + error);
-    return { ok: false, error: "That request didn't send." };
-  }
-  save_(form, entry);
-  return { ok: true };
-}
-
-function rows_(sheet, columns) {
-  var count = sheet.getLastRow() - 1;
-  return count > 0 ? sheet.getRange(2, 1, count, columns).getValues() : [];
-}
-
-function membersTab_() {
-  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(MEMBERS_TAB) || newTab_(MEMBERS_TAB, MEMBERS_HEADERS);
-}
-
-function first_(name) { return name.split(/\s+/)[0]; }
 
 /** An email failure never loses an entry: the row is already saved. */
 function notify_(form, entry) {
@@ -229,7 +148,7 @@ function clean_(value, max) {
 }
 
 function label_(key) {
-  return { way: "Interested in", interest: "Why UBLDA", problem: "Problem to solve", school: "School or college", slot: "Suggested time" }[key] ||
+  return { way: "Interested in", interest: "Why UBLDA", problem: "Problem to solve", school: "School or college" }[key] ||
     key.charAt(0).toUpperCase() + key.slice(1);
 }
 

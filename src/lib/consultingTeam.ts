@@ -1,4 +1,14 @@
-export const CONSULTANTS = [
+export type Consultant = {
+  name: string
+  program: string
+  role: string
+  /** Either one puts the person in the coffee chat row on the home page. Add them
+      only once the person says yes. */
+  linkedin?: string
+  email?: string
+}
+
+export const CONSULTANTS: Consultant[] = [
   { name: 'Abram Freilich', program: 'BBA ’29', role: 'Consultant' },
   { name: 'Alex Cohen', program: 'LSA ’29', role: 'Consultant' },
   { name: 'Anthony Cavallario', program: 'Business & Psychology ’30', role: 'Consultant' },
