@@ -30,6 +30,7 @@
 .opps-track::-webkit-scrollbar { display: none; }
 .opps-track li { position: relative; scroll-snap-align: start; min-width: 0; }
 .is-wrap .opps-row-head { min-height: 0; margin: 0; }
+.is-named .opps-row-head { margin-bottom: 18px; }
 .is-wrap .opps-track { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; gap: 36px 20px; }
 
 /* Go in person: one photo a card, with the date and place on a ruled line. */
@@ -83,7 +84,17 @@
 .eq-site .opps .opps-more { margin-top: 18px; padding: 0 18px; min-height: 44px; border-radius: 99px; border: 1px solid #0a365855; background: none; color: #0a3658; font-size: 15px; font-weight: 500; }
 .eq-site .opps .opps-more:hover { border-color: #0a3658; }
 
-/* Search, toggles and categories. */
+/* Fields: the first question the page asks. */
+.eq-site .opps .opps-tools > h2 { grid-column: 1 / -1; font: 400 clamp(30px, 3.2vw, 46px)/1.06 var(--serif) !important; letter-spacing: -.015em; }
+.opps-fields { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 22px; }
+.eq-site .opps .opps-fields button {
+  min-height: 52px; padding: 0 22px; border-radius: 99px; border: 1px solid #0a365826; background: #fff; color: #0a3658;
+  font: 400 20px/1 var(--serif); transition: background-color .2s, border-color .2s, color .2s;
+}
+.eq-site .opps .opps-fields button:hover { border-color: #0a3658; }
+.eq-site .opps .opps-fields button[aria-pressed="true"] { background: #0a3658; border-color: #0a3658; color: #faf9f6; }
+
+/* Search, toggles and types. */
 .opps-tools { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 16px; align-items: center; scroll-margin-top: 104px; overflow-anchor: none; }
 .opps-search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px; border-radius: 99px; border: 1px solid #0a365880; background: #fff; }
 .opps-search svg { width: 18px; height: 18px; flex: none; }
@@ -98,10 +109,10 @@
 .eq-site .opps .opps-toggles button:hover { border-color: #0a3658; }
 .eq-site .opps .opps-toggles button[aria-pressed="true"] { background: #0a3658; border-color: #0a3658; color: #faf9f6; }
 .opps-toggles svg { width: 16px; height: 16px; }
-.opps-tabs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1px solid #0a365822; }
+.opps-tabs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 22px; border-bottom: 1px solid #0a365822; }
 .eq-site .opps .opps-tabs button {
   flex: none; min-width: 44px; min-height: 48px; padding: 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none;
-  color: #0a3658d1; font-size: 16px; text-align: left; white-space: nowrap;
+  color: #0a3658d1; font-size: 15px; text-align: left; white-space: nowrap;
 }
 .eq-site .opps .opps-tabs button:hover { color: #0a3658; border-color: #0a365855; }
 .eq-site .opps .opps-tabs button[aria-pressed="true"] { color: #0a3658; font-weight: 600; border-color: #0a3658; }
@@ -203,6 +214,8 @@
   .opps-soon time { grid-row: span 3; align-self: start; padding-top: 3px; }
   .opps-soon-left { grid-column: 2; grid-row: auto; }
   .opps-tools { gap: 12px; }
+  .opps-fields { gap: 8px; margin-bottom: 14px; }
+  .eq-site .opps .opps-fields button { min-height: 46px; padding: 0 16px; font-size: 18px; }
   .opps-toggles, .opps-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--edge, 24px)); padding: 4px var(--edge, 24px); scrollbar-width: none; }
   .opps-toggles::-webkit-scrollbar, .opps-tabs::-webkit-scrollbar { display: none; }
   .opps-tabs { gap: 0 24px; padding-block: 0; }

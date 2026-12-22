@@ -3,22 +3,29 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import {
-  applyBy, byDate, calendarDates, calendarFile, categories, closingSoon, countdown, daysUntil, eventDates, inPerson,
-  notOpen, opportunities, readSaved, writeSaved, type Opportunity,
+  applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, daysUntil, eventDates, fields, inPerson,
+  notOpen, oldTypes, opportunities, readSaved, types, writeSaved, type Opportunity,
 } from '../src/features/equator/opportunityList.ts'
 
 const now = new Date(2026, 11, 21, 21, 0)
 const get = (id: string) => opportunities.find(o => o.id === id)!
 const entry = (o: Partial<Opportunity>) =>
-  ({ id: 'x', name: 'X', category: 'Build something', summary: '', when: '', url: 'https://example.org', checked: '2026-12-21', ...o }) as Opportunity
+  ({ id: 'x', name: 'X', type: 'Startup programs', fields: [], summary: '', when: '', url: 'https://example.org', checked: '2026-12-21', ...o }) as Opportunity
 
-test('entries have unique ids, known categories and dates that make sense', () => {
+test('entries have unique ids, a known type and fields and dates that make sense', () => {
   assert.equal(new Set(opportunities.map(o => o.id)).size, opportunities.length)
   for (const o of opportunities) {
-    assert.ok(categories.includes(o.category), o.id)
+    assert.ok(types.includes(o.type), o.id)
+    assert.ok(o.fields.every(f => fields.includes(f)) && new Set(o.fields).size === o.fields.length, o.id)
     for (const d of [o.deadline, o.starts, o.ends, o.opens]) if (d) assert.match(d, /^\d{4}-\d{2}-\d{2}$/, o.id)
     if (o.starts && o.ends) assert.ok(o.ends >= o.starts, o.id)
   }
+})
+
+test('every field and type has enough behind it to be worth a button', () => {
+  for (const f of fields) assert.ok(opportunities.filter(o => o.fields.includes(f)).length >= 4, f)
+  for (const t of types) assert.ok(opportunities.some(o => o.type === t), t)
+  for (const t of Object.values(oldTypes)) assert.ok(types.includes(t), t)
 })
 
 test('every photo keeps its credit, licence and source and exists on disk', () => {

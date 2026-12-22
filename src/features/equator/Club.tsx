@@ -274,7 +274,7 @@ function Conversations() {
 }
 // Dates and facts follow the club's own records (areas/events, areas/consulting).
 const yearImages = [
-  ["/events/parker-crowd.webp", "Students at Ross watch Andrew Parker on a classroom screen"],
+  ["/events/parker-print.webp", "Students at Ross watch Andrew Parker on a classroom screen"],
   ["/events/after-lewis-close.webp", "Students together after the April fireside chat with Lloyd Lewis"],
   ["/consulting/arc-ambassadors.webp", "Dozens of Arc Thrift Stores ambassadors gathered outdoors for a group photo"],
   ["/events/damon.webp", "Richard Bernstein, Zach Damon and Aparna Joshi at the December panel"],
@@ -538,7 +538,7 @@ const work: { title: string; text: string; link: string; to: string; image: stri
     text: "More than 100 internships, scholarships and conferences, plus a guide to disability resources at U-M.",
     link: "Browse opportunities",
     to: "/opportunities",
-    image: "/events/students-listening.webp",
+    image: "/events/students-print.webp",
     alt: "Students listen from two rows of a Ross classroom",
   },
 ];
