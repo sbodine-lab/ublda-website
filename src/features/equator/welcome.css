@@ -1,0 +1,38 @@
+/* After someone joins, from the email box or the join form. The still picture is the finished one. */
+.welcome { width:100%; padding-top:36px; border-radius:28px; background:#dcefeb; color:#0a3658; text-align:center; overflow:hidden; scroll-margin:96px 0 24px; }
+.eq-site .welcome p { margin:0 auto; padding:0 20px; max-width:none; color:inherit; font:400 1.125rem/1.4 ClubSans,sans-serif; }
+.eq-site .welcome .welcome-title { margin-bottom:10px; font:400 clamp(2.25rem,5vw,4rem)/1 var(--serif); letter-spacing:-.03em; outline:0; }
+.eq-site .welcome strong { font-weight:400; }
+.welcome .guided-links { justify-content:center; }
+.eq-site .edition .welcome .guided-links li:not(:first-child) a:not(:hover) { background:#fff; }
+.welcome-scene { position:relative; height:clamp(230px,26vw,340px); margin-top:20px; }
+.welcome-scene svg { position:absolute; left:50%; bottom:-1px; height:100%; aspect-ratio:2400/380; max-width:none; overflow:visible; translate:-50% 0; }
+.welcome-scene text { font:500 40px ClubSans,sans-serif; }
+.welcome-scene g, .welcome-band { transform-box:view-box; }
+
+@media (min-width:1900px) { .welcome-scene { height:400px; } }
+@media (prefers-reduced-motion:no-preference) {
+  .eq-site:not([data-motion-paused="true"]) :is(.welcome) {
+    & :is(p,ul) { animation:welcome-fade .5s backwards; }
+    & .welcome-band { transform-origin:-600px 0; animation:welcome-band .8s calc(var(--d) * 70ms) cubic-bezier(.6,0,.15,1) backwards; }
+    & .welcome-one { animation:welcome-rise .6s calc(.25s + var(--d) * 60ms) cubic-bezier(.2,.9,.25,1.1) backwards, welcome-hop .55s calc(2.35s + var(--d) * 80ms) cubic-bezier(.3,0,.4,1); }
+    & .welcome-friend { animation:welcome-rise-big .6s .3s cubic-bezier(.2,.9,.25,1.1) backwards; }
+    & .welcome-you { transform-origin:600px 716px; animation:welcome-drop .75s 1.15s backwards; }
+    & .welcome-a { transform-box:fill-box; transform-origin:50% 100%; animation:welcome-grow .5s 1.75s cubic-bezier(.2,.9,.25,1.15) backwards; }
+    & .welcome-over { animation:welcome-fade .3s 2s backwards; }
+    & .welcome-jump { animation:welcome-hop-big .6s 2.3s cubic-bezier(.3,0,.4,1); }
+  }
+}
+@keyframes welcome-fade { from { opacity:0; } }
+@keyframes welcome-band { from { transform:scaleX(0); } }
+@keyframes welcome-rise { from { transform:translateY(260px); } }
+@keyframes welcome-rise-big { from { transform:translateY(480px); } }
+@keyframes welcome-grow { from { transform:scaleY(0); } }
+@keyframes welcome-drop {
+  from { transform:translateY(-760px); animation-timing-function:cubic-bezier(.5,0,.9,.6); }
+  55% { transform:none; animation-timing-function:ease-out; }
+  68% { transform:scale(1.06,.9); }
+  84% { transform:scale(.98,1.03); }
+}
+@keyframes welcome-hop { 45% { transform:translateY(-34px); } }
+@keyframes welcome-hop-big { 45% { transform:translateY(-70px); } }

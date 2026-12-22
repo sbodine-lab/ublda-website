@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { emailListEntry, uniqnameProblem } from "../../lib/siteForms";
 import { FormProblem, FormTrap } from "./FormParts";
 import { useSend } from "./useSend";
+import { Welcome } from "./Welcome";
 import "./emailList.css";
 
 /** One box for people who only want our emails. */
@@ -10,17 +11,11 @@ export function EmailList({ title }: { title: string }) {
   const { state, problem, send, clearProblem } = useSend("membership");
   const [uniqname, setUniqname] = useState("");
   const [error, setError] = useState("");
-  const done = state === "done";
-  const thanks = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    if (done) thanks.current?.focus();
-  }, [done]);
-
+  if (state === "done") return <Welcome name={uniqname.trim().toLowerCase()} note="We’ll add you to our email list." />;
   return (
     <div className="email-list">
       <form
         noValidate
-        hidden={done}
         onSubmit={async (e) => {
           e.preventDefault();
           if (state === "sending") return;
@@ -63,7 +58,6 @@ export function EmailList({ title }: { title: string }) {
         <p className="email-list-error" id={`${id}-error`} role="alert">{error}</p>
         {!error && problem && <FormProblem problem={problem} />}
       </form>
-      <p className="email-list-done" ref={thanks} tabIndex={-1}>{done && "Thanks. We’ll add you to our email list."}</p>
     </div>
   );
 }
