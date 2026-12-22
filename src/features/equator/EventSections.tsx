@@ -60,15 +60,17 @@ function UpcomingEvent({ event, preview }: { event: ClubEvent; preview: boolean 
   );
 }
 
-const recaps: Record<string, string> = {
-  "disability-business-opportunity-panel": "/events/december-panel",
-  "lloyd-lewis-arc-thrift": "/events/arc-thrift",
-  "andrew-parker-nestidd": "/events/nestidd",
+/* Each recap, with a still from its story to click on. */
+const recaps: Record<string, { to: string; still: string; ground: string }> = {
+  "disability-business-opportunity-panel": { to: "/events/december-panel", still: "/stories/december-panel/dinner.webp", ground: "#ead69f" },
+  "lloyd-lewis-arc-thrift": { to: "/events/arc-thrift", still: "/stories/arc-thrift/call.webp", ground: "#a5d6cf" },
+  "andrew-parker-nestidd": { to: "/events/nestidd", still: "/stories/nestidd/fireside.webp", ground: "#0a3658" },
 };
 
 function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) {
   const { hash, key: locationKey } = useLocation();
   const detail = useRef<HTMLDetailsElement>(null);
+  const recap = recaps[event.id];
   useEffect(() => {
     if (!preview && hash === `#${event.id}` && detail.current) detail.current.open = true;
   }, [event.id, hash, preview, locationKey]);
@@ -84,9 +86,12 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
       </summary>
       <div className="eq-event-recap-copy">
         <div><p>{event.archiveDescription || event.description}</p>
-          {recaps[event.id] && <Link className="eq-text-link" to={recaps[event.id]}>Read the recap <ArrowUpRight size={18} aria-hidden="true" /></Link>}
+          {recap && <Link className="eq-text-link" to={recap.to}>Read the recap <ArrowUpRight size={18} aria-hidden="true" /></Link>}
         </div>
-        <p className="eq-event-location">{event.location}{event.time && <><br />{event.time.replace(" - ", " – ")} ET</>}</p>
+        <div>
+          {recap && <Link className="eq-recap-still" to={recap.to} style={{ background: recap.ground }} tabIndex={-1} aria-hidden="true"><img src={recap.still} alt="" width="1000" height="1000" loading="lazy" decoding="async" /></Link>}
+          <p className="eq-event-location">{event.location}{event.time && <><br />{event.time.replace(" - ", " – ")} ET</>}</p>
+        </div>
       </div>
     </details>
   );

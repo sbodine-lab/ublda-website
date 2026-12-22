@@ -5,6 +5,8 @@ import { MorphLink } from "./MorphLink";
 import { Cutout } from "./SpeakerCollage";
 import { speakers } from "./speakerProfiles";
 import { recaps } from "./recaps";
+import { Story } from "./stories/Story";
+import type { Models } from "./stories/models/kit";
 import "./recaps.css";
 
 const person = (id: string) => speakers.find((s) => s.id === id)!;
@@ -12,6 +14,12 @@ const person = (id: string) => speakers.find((s) => s.id === id)!;
 const short: Record<string, string> = {
   page: "Opening remarks", bernstein: "Michigan Supreme Court", joshi: "Michigan Ross professor", damon: "Filmmaker", wathore: "Ross MBA student",
   lewis: "CEO, Arc Thrift Stores", parker: "Co-founder and CEO, Nestidd",
+};
+
+const models: Record<string, () => Promise<{ models: Models }>> = {
+  "december-panel": () => import("./stories/models/december-panel"),
+  "arc-thrift": () => import("./stories/models/arc-thrift"),
+  nestidd: () => import("./stories/models/nestidd"),
 };
 
 export function EventRecap({ path }: { path: string }) {
@@ -39,6 +47,7 @@ export function EventRecap({ path }: { path: string }) {
           ))}
         </ul>
       </header>
+      <Story label="What happened" beats={recap.parts} load={models[recap.id]} pictures={`/stories/${recap.id}`} />
       {recap.photo && (
         <figure className="recap-photo"><img {...photo} style={{ objectPosition: focus }} loading="lazy" decoding="async" /></figure>
       )}

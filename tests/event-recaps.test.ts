@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { recaps } from '../src/features/equator/recaps.ts'
 
@@ -20,4 +21,16 @@ test('recap copy follows the house rules', () => {
   assert.doesNotMatch(copy, /\w+, [\w’ ]+, (and|or) \w+[.,]/)
   // Nobody recorded the talks, and contact details stay private.
   assert.doesNotMatch(copy, /[“”@]|\$\d/)
+})
+
+test('every recap part has a model, and every still picture has been made', () => {
+  for (const { id, parts: list } of Object.values(recaps)) {
+    const source = readFileSync(`src/features/equator/stories/models/${id}.ts`, 'utf8')
+    const keys = source.match(/export const models: Models = \{(.*?)\}/s)![1].split(',').map((k) => k.trim())
+    assert.deepEqual(keys, list.map((p) => p.key), id)
+    for (const p of list) {
+      const names = p.choices ? p.choices.options.map((_, i) => `${p.key}-${i}`) : [p.key]
+      for (const name of names) assert.ok(existsSync(`public/stories/${id}/${name}.webp`), `${id}/${name}`)
+    }
+  }
 })
