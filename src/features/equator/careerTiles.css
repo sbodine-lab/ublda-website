@@ -1,0 +1,19 @@
+/* Home page tile for careers and support. The chair stands full height, the
+   rest share the space beside it. */
+.eq-site .career-tiles {
+  display:grid; grid-template:repeat(2,minmax(0,1fr))/1.2fr 1fr 1fr;
+  grid-template-areas:"chair briefcase briefcase" "chair headphones suitcase";
+}
+.career-tiles > span { position:relative; overflow:hidden; background:var(--tone); }
+.eq-site .club-work .work-photo.career-tiles img {
+  position:absolute; inset:0; margin:auto; width:var(--w,84%); height:86%; object-fit:contain; border-radius:0;
+  filter:grayscale(1) contrast(1.04); transition:filter .5s cubic-bezier(.4,0,.2,1), scale .7s cubic-bezier(.2,.8,.2,1);
+}
+.thing-chair { grid-area:chair; --tone:#67b8b3; --w:92%; }
+.thing-briefcase { grid-area:briefcase; --tone:#d2a54b; }
+.thing-headphones { grid-area:headphones; --tone:#8d8839; }
+.thing-suitcase { grid-area:suitcase; --tone:#0a3658; }
+@media (hover:hover) {
+  .eq-site .club-work li a:is(:hover,:focus-visible) .work-photo.career-tiles img { filter:none; scale:1.05; }
+}
+@media (prefers-reduced-motion:reduce) { .eq-site .club-work .work-photo.career-tiles img { transition:none; } }
