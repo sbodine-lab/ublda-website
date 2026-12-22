@@ -30,6 +30,11 @@
 .speaker-numbers > div { display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:10px; }
 .speaker-numbers dt { max-width:26ch; font-size:0.9375rem; line-height:1.4; text-wrap:balance; }
 .speaker-numbers dd { margin:0; font:400 clamp(2.25rem,4.2vw,4.25rem)/1 var(--serif); letter-spacing:-.035em; }
+.speaker-film { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.2fr); gap:clamp(24px,4vw,72px); align-items:end; margin:clamp(32px,4vw,64px) 24px 0; }
+.speaker-film video { display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:24px; background:#0a3658; }
+.eq-site .speaker-film p { margin-top:18px; max-width:36ch; font-size:1.125rem; }
+.eq-site .speaker-film a { display:inline-flex; align-items:center; min-height:44px; color:inherit; text-decoration:underline; text-underline-offset:.2em; }
+.eq-site .speaker-film .speaker-film-credit { margin-top:0; font-size:0.9375rem; }
 .speaker-body { padding:clamp(24px,3vw,56px) 24px; }
 .speaker-body section, .speaker-work { display:grid; grid-template-columns:38% minmax(0,720px); gap:24px; padding-block:clamp(36px,4vw,64px); }
 .speaker-body section + section { border-top:1px solid #0a365826; }
@@ -76,6 +81,7 @@
 .speaker-next small { font:0.875rem/1 monospace; letter-spacing:.05em; }
 .speaker-next strong { display:block; margin:10px 0 4px; font:400 clamp(1.5rem,2.7vw,2.625rem)/1.05 var(--serif); letter-spacing:-.02em; }
 @media (max-width:900px) {
+  .speaker-film { grid-template-columns:minmax(0,1fr); margin-inline:16px; }
   .speaker-head { grid-template-columns:minmax(0,1fr); min-height:0; padding:92px 16px 0; }
   .speaker-head img { height:auto; max-height:none; aspect-ratio:4/5; }
   .eq-site .speaker .speaker-lead { margin-top:0; padding-top:28px; }

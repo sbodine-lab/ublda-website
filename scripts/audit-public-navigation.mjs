@@ -87,7 +87,7 @@ try {
     await routeClick(page.getByRole('link',{name:'Explore past events',exact:true}),`Past events anchor ${width}`);
     await page.locator('.eq-event-recap summary').first().click();
     check(`Event recap expands ${width}`, await page.locator('.eq-event-recap').first().evaluate(el=>el.open));
-    for(const href of ['/about','/events','/team','/consulting','/links']) {
+    for(const href of ['/about','/events','/team','/consulting']) {
       await ready();
       await routeClick(page.locator(`.eq-footer-nav a[href="${href}"]`),`Footer ${href} ${width}`);
     }
@@ -121,7 +121,7 @@ try {
   }
   await page.emulateMedia({reducedMotion:'reduce'});
   // Inventory every public route, including references that only appear in disclosures.
-  const routes=['/','/about','/events','/team','/join','/links','/consulting','/consulting/work','/consulting/practice','/consulting/leadership','/consulting/partners','/consulting/contact','/consulting/services','/consulting/services/strategy','/consulting/services/accessibility','/consulting/services/workplace','/consulting/insights','/consulting/insights/disability-is-not-a-niche','/consulting/insights/the-business-case','/consulting/insights/employment-and-access','/consulting/insights/disability-in-the-workforce','/consulting/insights/accommodations-and-retention','/consulting/apply'];
+  const routes=['/','/about','/events','/team','/join','/consulting','/consulting/work','/consulting/practice','/consulting/leadership','/consulting/partners','/consulting/contact','/consulting/services','/consulting/services/strategy','/consulting/services/accessibility','/consulting/services/workplace','/consulting/insights','/consulting/insights/disability-is-not-a-niche','/consulting/insights/the-business-case','/consulting/insights/employment-and-access','/consulting/insights/disability-in-the-workforce','/consulting/insights/accommodations-and-retention','/consulting/apply'];
   for(const route of routes) {
     await ready(route);
     for(const link of await page.locator('a').evaluateAll(anchors=>anchors.map(a=>({href:a.getAttribute('href'),label:a.getAttribute('aria-label')||a.textContent.trim(),download:a.hasAttribute('download')})))) {

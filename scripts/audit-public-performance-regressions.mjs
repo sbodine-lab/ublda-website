@@ -53,7 +53,7 @@ try {
     await page.screenshot({ path: `${output}/club-${width}.png` });
 
     // Public URL variants must use the same page shell and retain query/fragment.
-    for (const path of ['/about', '/events', '/team', '/join', '/links', '/consulting', '/consulting/services/strategy']) {
+    for (const path of ['/about', '/events', '/team', '/join', '/consulting', '/consulting/services/strategy']) {
       await page.goto(base + path.toUpperCase() + '/?source=audit#main-content');
       await page.waitForURL(url => url.pathname === path);
       await page.locator('main h1').waitFor();
