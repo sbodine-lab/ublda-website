@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { SpeakerTiles } from "./SpeakerCollage";
 import { AnimatedMark } from "./BrandMotion";
+import { HeroFacade } from "./HeroFacade";
 import { useMotionPaused } from "./motionPreference";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { BLDA_URL } from "./content";
@@ -356,98 +357,10 @@ const year: [string, string, string, string?, string?, string?][] = [
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/events/december-panel", "Event details"],
   ["Jan 13", "Find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
-/* The hero plays a short silent film made in Blender (public/film/logo*). This
-   switch is for a separate film with sound. To show its card and player, add
+/* This switch is for a film with sound. To show its card and player, add
    trailer.mp4, trailer-clean.mp4 and their posters, then set it to true. */
 const FILM_READY = false;
 
-// The upright cut of the hero film. grain.css moves the glass at the same sizes.
-const UPRIGHT = "(max-width:767px), (max-aspect-ratio:11/10)";
-// Browsers that can play AV1 get the smaller file. The rest get H.264.
-const AV1 = 'video/mp4; codecs="av01.0.08M.10"';
-// By this second the logo has come together. The film then repeats from here,
-// so the logo stays whole and keeps moving a little.
-const LOGO_WHOLE = 9.5;
-
-function HeroFilm() {
-  const paused = useMotionPaused();
-  // Pausing holds the film on its current frame. If motion was already off
-  // when the page opened, the film is never loaded and a still of the finished
-  // logo stands in for it.
-  const [loaded, setLoaded] = useState(!paused);
-  if (!paused && !loaded) setLoaded(true);
-  const film = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const el = film.current;
-    if (!el || paused) return;
-    const upright = matchMedia(UPRIGHT);
-    const changeFilm = () => {
-      el.poster = upright.matches
-        ? "/film/logo-portrait-start.jpg"
-        : "/film/logo-start.jpg";
-      el.load();
-      if (el.getBoundingClientRect().bottom > 0) void el.play().catch(() => {});
-    };
-    upright.addEventListener("change", changeFilm);
-    const observer = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) void el.play().catch(() => {});
-      else el.pause();
-    });
-    observer.observe(el);
-    return () => {
-      upright.removeEventListener("change", changeFilm);
-      observer.disconnect();
-      el.pause();
-    };
-  }, [paused]);
-  return (
-    <div className="club-film" aria-hidden="true">
-      {loaded ? (
-        <video
-          ref={film}
-          poster={
-            matchMedia(UPRIGHT).matches
-              ? "/film/logo-portrait-start.jpg"
-              : "/film/logo-start.jpg"
-          }
-          onEnded={(event) => {
-            const el = event.currentTarget;
-            el.currentTime = LOGO_WHOLE;
-            void el.play().catch(() => {});
-          }}
-          muted
-          playsInline
-        >
-          <source
-            media={UPRIGHT}
-            src="/film/logo-portrait.av1.mp4"
-            type={AV1}
-          />
-          <source
-            media={UPRIGHT}
-            src="/film/logo-portrait.mp4"
-            type="video/mp4"
-          />
-          <source src="/film/logo.av1.mp4" type={AV1} />
-          <source src="/film/logo.mp4" type="video/mp4" />
-        </video>
-      ) : (
-        <picture>
-          <source
-            media={UPRIGHT}
-            srcSet="/film/logo-portrait-still.avif"
-            type="image/avif"
-          />
-          <source media={UPRIGHT} srcSet="/film/logo-portrait-still.jpg" />
-          <source srcSet="/film/logo-still.avif" type="image/avif" />
-          <img src="/film/logo-still.jpg" alt="" />
-        </picture>
-      )}
-      <div className="film-glass" />
-      <div className="film-color" />
-    </div>
-  );
-}
 function FilmReel({ onWatch }: { onWatch: () => void }) {
   const paused = useMotionPaused();
   const film = useRef<HTMLVideoElement>(null);
@@ -521,13 +434,7 @@ function FilmPlayer({
       onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close();
       }}
-      onClose={() => {
-        video.current?.pause();
-        const background =
-          document.querySelector<HTMLVideoElement>(".club-film video");
-        if (background && background.getBoundingClientRect().bottom > 0)
-          void background.play().catch(() => {});
-      }}
+      onClose={() => video.current?.pause()}
     >
       <div>
         <button aria-label="Close film" onClick={() => dialog.current?.close()}>
@@ -628,7 +535,6 @@ export function ClubHome() {
     const player = dialog.current;
     const film = player?.querySelector("video");
     if (!player || !film) return;
-    document.querySelector<HTMLVideoElement>(".club-film video")?.pause();
     player.showModal();
     film.currentTime = 0;
     void film.play().catch(() => {});
@@ -637,7 +543,7 @@ export function ClubHome() {
     <>
       {FILM_READY && <FilmPlayer dialog={dialog} />}
       <div className="club-opening">
-        <HeroFilm />
+        <HeroFacade />
         <div className="club-first">
           <section className="club-hero">
             <div>
