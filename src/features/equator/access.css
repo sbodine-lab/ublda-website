@@ -52,7 +52,6 @@
 .eq-site .opps-mark { overflow-wrap: anywhere; }
 
 /* White words over photos and film */
-.eq-site .scene-about .scene-cover img { filter: brightness(.5) saturate(.75); }
 .eq-site .club-end.is-photo::before { background: linear-gradient(#06213c99, #06213c80 40%, #06213c99); }
 .eq-site .club-evidence { background: linear-gradient(#0a2a44b3, #06192bb3), #0a3658 url("/film/wash.jpg") center / cover; }
 

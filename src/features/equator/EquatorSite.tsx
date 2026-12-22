@@ -1,11 +1,11 @@
+import { About } from "./About";
 import { Accessibility } from "./Accessibility";
 import {
   Contact,
   Membership,
   Partnerships,
   Roster,
-  Scene,
-} from "./Editions";
+  } from "./Editions";
 import Consulting from "../../pages/Consulting";
 import {
   useEffect,
@@ -238,16 +238,7 @@ export default function EquatorSite() {
   }, [hash, pathname, locationKey]);
   let content: ReactNode;
   if (home) content = <ClubHome />;
-  else if (pathname === "/about")
-    content = (
-      <>
-        <Scene />
-        <div className="scene-links">
-          <Link to="/speakers">Meet our speakers</Link>
-          <Link to="/join">Join UBLDA</Link>
-        </div>
-      </>
-    );
+  else if (pathname === "/about") content = <About />;
   else if (pathname === "/team") content = <Roster />;
   else if (pathname.startsWith("/consulting")) content = <Consulting />;
   else if (pathname === "/speakers") content = <Speakers />;

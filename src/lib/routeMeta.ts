@@ -31,7 +31,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   about: club(
     'About UBLDA',
-    'UBLDA is the undergraduate counterpart to BLDA at Michigan Ross. A talk by the CEO of Arc Thrift Stores led to our first consulting project.',
+    'Meet the Michigan Ross students building community and awareness around disability in business through speakers, consulting and networking.',
   ),
   roadmap: club(
     'Our roadmap | UBLDA',
