@@ -10,6 +10,10 @@ export type Show = { tall: number; thick: number; side: string } & (
 );
 export type Piece = { kind: "Book" | "Course" | "Film" | "Company" | "Talk" | "Paper" | "Read" | "Profile" | "Podcast"; title: string; url: string; show?: Show };
 
+/** A class someone teaches. Check it each term: `where` gives the course number
+    and `art` picks a picture in ClassList.tsx. */
+export type Taught = { title: string; where: string; text: string; url: string; art: "table" | "cells" | "models" | "network" | "peaks" };
+
 export type Profile = {
   id: string;
   name: string;
@@ -22,6 +26,7 @@ export type Profile = {
   lead?: string;
   atUblda?: string;
   start: { label: string; why: string; url: string };
+  classes?: Taught[];
   work: Piece[];
   sources: [label: string, url: string][];
 };
@@ -38,20 +43,25 @@ export const speakers: Profile[] = [
     short: "Page studies how groups solve problems and opened our December panel on why a team gains from people who see a challenge differently.",
     lead: "Page studies how groups of people, and now groups that include AI, solve problems too big for any single expert.",
     atUblda: "Page opened our December panel by explaining why teams need people who approach a problem differently. The panel and dinner that followed took up hiring, disability disclosure and how managers recognize talent.",
-    start: { label: "Take Model Thinking on Coursera", why: "It’s free to enroll, needs no background and shows how Page thinks in the first module.", url: "https://www.coursera.org/learn/model-thinking" },
+    start: { label: "Read A New Seat at the Table", why: "In a short interview, Page explains how AI can sharpen a group’s thinking without replacing it.", url: "https://michiganross.umich.edu/news/new-seat-table-why-michigan-ross-researcher-finds-ai-essential-collective-thinking" },
+    classes: [
+      { title: "Seminar in Organizational Studies", where: "Ross, MO 840", text: "Visiting scholars share new research. Ross lists Page for fall 2026 and winter 2027. Seniors can take it for one credit.", url: "https://michiganross.umich.edu/courses/seminar-organizational-studies-9442", art: "table" },
+      { title: "Computational Methods in Management", where: "Ross, MO 899", text: "A short doctoral course, taught in rotation since 2023.", url: "https://michiganross.umich.edu/phd/areas-of-study/management-organizations/course-structure", art: "cells" },
+      { title: "Model Thinking", where: "Coursera", text: "One problem seen through many models, in about 24 hours. It’s free for U\u2060-\u2060M students.", url: "https://online.umich.edu/courses/model-thinking/", art: "models" },
+      { title: "Understanding Complexity", where: "The Great Courses", text: "Twelve lectures on how markets, companies and ecosystems behave.", url: "https://shop.thegreatcourses.com/understanding-complexity", art: "network" },
+      { title: "The Hidden Factor", where: "The Great Courses", text: "Twenty-four lectures on why groups gain from people who think differently.", url: "https://shop.thegreatcourses.com/the-hidden-factor-why-thinking-differently-is-your-greatest-asset", art: "peaks" },
+    ],
     work: [
       { kind: "Book", title: "The Difference", url: "https://press.princeton.edu/books/paperback/9780691271743/the-difference", show: { form: "book", image: "the-difference", width: 640, height: 975, tall: 0.96, thick: 0.15, side: "#a03c97" } },
       { kind: "Book", title: "Complex Adaptive Systems", url: "https://press.princeton.edu/books/ebook/9781400835522/complex-adaptive-systems-0", show: { form: "book", image: "complex-adaptive-systems", width: 640, height: 973, tall: 1, thick: 0.12, side: "#2f1f3c" } },
       { kind: "Book", title: "Diversity and Complexity", url: "https://press.princeton.edu/books/paperback/9780691137674/diversity-and-complexity", show: { form: "book", image: "diversity-and-complexity", width: 640, height: 995, tall: 0.88, thick: 0.13, side: "#e08a34" } },
       { kind: "Book", title: "The Diversity Bonus", url: "https://press.princeton.edu/books/paperback/9780691191539/the-diversity-bonus", show: { form: "book", image: "the-diversity-bonus", width: 640, height: 966, tall: 0.9, thick: 0.13, side: "#10a3ad" } },
       { kind: "Book", title: "The Model Thinker", url: "https://www.hachettebookgroup.com/titles/scott-e-page/the-model-thinker/9780465094639/", show: { form: "book", image: "the-model-thinker", width: 640, height: 960, tall: 0.98, thick: 0.17, side: "#e3bd00" } },
-      { kind: "Course", title: "The Hidden Factor", url: "https://shop.thegreatcourses.com/the-hidden-factor-why-thinking-differently-is-your-greatest-asset" },
-      { kind: "Read", title: "A New Seat at the Table", url: "https://michiganross.umich.edu/news/new-seat-table-why-michigan-ross-researcher-finds-ai-essential-collective-thinking" },
       { kind: "Profile", title: "Ross faculty page", url: PEOPLE + "scott-page" },
       { kind: "Paper", title: "AI Is Changing the Physics of Collective Intelligence", url: "https://www.brookings.edu/articles/ai-is-changing-the-physics-of-collective-intelligence-how-do-we-respond/" },
       { kind: "Podcast", title: "Becoming a Model Thinker", url: "https://fs.blog/knowledge-project-podcast/scott-page/" },
     ],
-    sources: [["The Diversity Bonus, on the Netflix Prize", "https://prod.lsa.umich.edu/social-solutions/diversity-democracy/oci-series/excerpts/volume-ii/the-netflix-prize.html"], ["Hong and Page, PNAS, 2004", "https://pmc.ncbi.nlm.nih.gov/articles/PMC528939/"], ["Abigail Thompson, 2014", "https://users.wfu.edu/gemmerj/files/S23/FYS/Thompson.pdf"], ["Michigan Today", "https://michigantoday.umich.edu/2012/04/19/a8210"], ["Page’s CV", "https://www.brookings.edu/wp-content/uploads/2025/11/CV-Scott-E-Page.pdf"], ["Michigan Ross, National Academy election", "https://michiganross.umich.edu/news/professor-scott-page-elected-national-academy-sciences"], ["Michigan Ross faculty page", PEOPLE + "scott-page"], ["Coursera", "https://www.coursera.org/learn/model-thinking"], ["Brookings", "https://www.brookings.edu/people/scott-e-page/"], ["UM-Dearborn", "https://umdearborn.edu/news/why-diversity-secret-solving-complex-problems"], ["The Knowledge Project", "https://fs.blog/knowledge-project-podcast/scott-page/"]],
+    sources: [["The Diversity Bonus, on the Netflix Prize", "https://prod.lsa.umich.edu/social-solutions/diversity-democracy/oci-series/excerpts/volume-ii/the-netflix-prize.html"], ["Hong and Page, PNAS, 2004", "https://pmc.ncbi.nlm.nih.gov/articles/PMC528939/"], ["Abigail Thompson, 2014", "https://users.wfu.edu/gemmerj/files/S23/FYS/Thompson.pdf"], ["Michigan Today", "https://michigantoday.umich.edu/2012/04/19/a8210"], ["Page’s CV", "https://www.brookings.edu/wp-content/uploads/2025/11/CV-Scott-E-Page.pdf"], ["Michigan Ross, National Academy election", "https://michiganross.umich.edu/news/professor-scott-page-elected-national-academy-sciences"], ["Michigan Ross faculty page", PEOPLE + "scott-page"], ["Michigan Ross course page", "https://michiganross.umich.edu/courses/seminar-organizational-studies-9442"], ["ICOS, on taking the seminar", "https://icos.umich.edu/about/icos-course"], ["Michigan Online", "https://online.umich.edu/courses/model-thinking/"], ["Coursera", "https://www.coursera.org/learn/model-thinking"], ["Brookings", "https://www.brookings.edu/people/scott-e-page/"], ["UM-Dearborn", "https://umdearborn.edu/news/why-diversity-secret-solving-complex-problems"], ["The Knowledge Project", "https://fs.blog/knowledge-project-podcast/scott-page/"]],
   },
   {
     id: "bernstein", name: "Richard H. Bernstein", ...PANEL, event: "Panelist",

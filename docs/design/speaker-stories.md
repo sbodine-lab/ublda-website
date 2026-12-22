@@ -29,6 +29,10 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 - `form: "paper"` needs no picture. It sets the title, source and author itself.
 - The stills from Resilience Revealed are CC BY-NC-SA, so keep the credit in Sources.
 
+## Classes
+
+`classes` in `speakerProfiles.ts` lists what a speaker teaches, and `ClassList.tsx` draws a picture for each. Check them each term against the Ross course page, which names the instructor and the terms.
+
 ## Event recaps
 
 `/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. `models/table.ts` is the round table that two of them share. The still-picture script takes the event's name too.
