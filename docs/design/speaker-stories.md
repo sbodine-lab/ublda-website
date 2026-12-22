@@ -27,3 +27,10 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 
 - Nobody recorded the talks. Say what was discussed, never what someone answered, and don't give attendance.
 - Put a new event in `recaps`, `EventRecap.tsx`, `EventSections.tsx`, `routeMeta.ts` and `scripts/prepare-github-pages.mjs`.
+
+## Opening of /events
+
+`EventSwirl.tsx` spins every past event out around the club's mark. Each event is an island in `stories/models/events.ts` and a row in `pastEvents.ts`, in the same order. Once an upcoming event has passed, add both, run the still-picture script with `events` and `tests/event-swirl.test.ts` will pass again.
+
+- It takes up one screen and doesn't hold the page while someone scrolls.
+- The buttons do everything a click on an island does. Pause and reduced motion show still pictures.
