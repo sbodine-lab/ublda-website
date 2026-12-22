@@ -1,6 +1,8 @@
-import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { teamPhoto } from "./content";
+import { teamProfiles } from "./teamProfiles";
 import "./teamGrid.css";
 
 export type TeamPerson = {
@@ -37,43 +39,146 @@ function Portrait({ name }: { name: string }) {
   );
 }
 
+const lastSpace = (name: string) => name.lastIndexOf(" ") + 1;
+
 export function TeamGrid({ people }: { people: TeamPerson[] }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const withProfile = people.filter(({ name }) => teamProfiles[name]);
+  const show = (name: string) => {
+    // The card's contents have to exist before it opens, so focus lands inside.
+    flushSync(() => setOpen(withProfile.findIndex((p) => p.name === name)));
+    dialog.current?.showModal();
+    // Keep the page behind the profile from scrolling.
+    document.documentElement.style.overflow = "hidden";
+  };
+  const step = (by: number) => {
+    setOpen((i) => (i === null ? i : (i + by + withProfile.length) % withProfile.length));
+    if (dialog.current) dialog.current.scrollTop = 0;
+  };
+  useEffect(() => () => void (document.documentElement.style.overflow = ""), []);
+
   return (
-    <ul className="team-grid">
-      {people.map(({ name, role, program, linkedin }) => {
-        const body = (
-          <>
-            <Portrait name={name} />
-            <strong>
-              {linkedin ? (
-                <>
-                  {name.slice(0, name.lastIndexOf(" ") + 1)}
-                  <span className="team-last">
-                    {name.slice(name.lastIndexOf(" ") + 1)}
-                    <ArrowUpRight aria-hidden="true" />
-                  </span>
-                </>
+    <>
+      <ul className="team-grid">
+        {people.map(({ name, role, program }) => {
+          const known = !!teamProfiles[name];
+          const body = (
+            <>
+              <Portrait name={name} />
+              <strong>
+                {name.slice(0, lastSpace(name))}
+                <span className="team-last">
+                  {name.slice(lastSpace(name))}
+                  {known && <Plus aria-hidden="true" />}
+                </span>
+              </strong>
+              <span className="team-role">{role}</span>
+              {program && <span className="team-role">{program}</span>}
+            </>
+          );
+          return (
+            <li key={name}>
+              {known ? (
+                <button type="button" aria-haspopup="dialog" onClick={() => show(name)}>
+                  {body}
+                </button>
               ) : (
-                name
+                <div>{body}</div>
               )}
-            </strong>
-            <span className="team-role">{role}</span>
-            {program && <span className="team-role">{program}</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <dialog
+        ref={dialog}
+        className="team-profile"
+        aria-labelledby="team-profile-h"
+        onClose={() => {
+          // The event arrives late, so someone else's profile may be open by now.
+          if (dialog.current?.open) return;
+          setOpen(null);
+          document.documentElement.style.overflow = "";
+        }}
+        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") step(-1);
+          if (e.key === "ArrowRight") step(1);
+        }}
+      >
+        {open !== null && (
+          <article>
+            <button type="button" className="team-close" aria-label="Close" onClick={() => dialog.current?.close()}>
+              <X aria-hidden="true" />
+            </button>
+            <Portrait key={withProfile[open].name} name={withProfile[open].name} />
+            <div className="team-story">
+              <div aria-live="polite">
+                <Story person={withProfile[open]} />
+              </div>
+              <div className="team-controls">
+                <button type="button" aria-label="Previous person" onClick={() => step(-1)}>
+                  <ChevronLeft aria-hidden="true" />
+                </button>
+                <button type="button" aria-label="Next person" onClick={() => step(1)}>
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </article>
+        )}
+      </dialog>
+    </>
+  );
+}
+
+function Story({ person: { name, role, program, linkedin } }: { person: TeamPerson }) {
+  const { about, clubs, interests, next } = teamProfiles[name];
+  return (
+    <>
+      <h2 id="team-profile-h">{name}</h2>
+      <p className="team-role">
+        {role}
+        {program && (
+          <>
+            <br />
+            {program}
           </>
-        );
-        return (
-          <li key={name}>
-            {linkedin ? (
-              <a href={linkedin} target="_blank" rel="noreferrer">
-                {body}
-                <span className="eq-sr-only"> on LinkedIn (opens in a new tab)</span>
-              </a>
-            ) : (
-              <div>{body}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+        )}
+      </p>
+      <p className="team-about">{about}</p>
+      {clubs.length > 0 && (
+        <>
+          <h3>Also involved in</h3>
+          <ul>
+            {clubs.map(([group, what]) => (
+              <li key={group}>
+                <b>{group}</b>
+                <span>{what}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {interests && (
+        <>
+          <h3>Outside class</h3>
+          <p>{interests}</p>
+        </>
+      )}
+      {next && (
+        <>
+          <h3>What’s next</h3>
+          <p>{next}</p>
+        </>
+      )}
+      {linkedin && (
+        <a href={linkedin} target="_blank" rel="noreferrer">
+          LinkedIn
+          <ArrowUpRight aria-hidden="true" />
+          <span className="eq-sr-only"> profile for {name} (opens in a new tab)</span>
+        </a>
+      )}
+    </>
   );
 }
