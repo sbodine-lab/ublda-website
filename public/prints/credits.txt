@@ -37,7 +37,7 @@ are models in stock footage, not UBLDA members:
   https://www.pexels.com/video/a-man-riding-a-wheelchair-8132025/
 
 Opportunities photos
-Used on the opportunities page, resized and converted to WebP. The four event photos and the Ottawa photo are shown as navy halftones made from the originals, and the ones under CC BY-SA keep that license:
+Used on the opportunities page, resized and converted to WebP, not cropped:
 - National Federation of the Blind members from Michigan visit Senator Debbie Stabenow in January 2014. Photo: Office of U.S. Senator Debbie Stabenow, CC BY 2.0.
   https://www.flickr.com/photos/55196193@N02/12196135226/
 - Disability Policy Seminar participants meet Senator Debbie Stabenow in March 2017. Photo: Office of U.S. Senator Debbie Stabenow, CC BY 2.0.

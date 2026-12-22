@@ -117,7 +117,7 @@ const nights = [
     date: "March 11, 2026",
     text: "Parker walked students through starting a company that provides housing for people with intellectual and developmental disabilities.",
     to: "/events/nestidd",
-    image: "/events/parker-print.webp", width: 2000, height: 1337,
+    image: "/events/parker-crowd.webp", width: 1605, height: 1067,
     alt: "Students watch Andrew Parker on a classroom screen",
   },
 ];
@@ -155,13 +155,13 @@ export function Speakers() {
 
 /* A photo from the evening each person spoke. */
 const evening: Record<string, { image: string; width: number; height: number; alt: string; to: string }> = {
-  page: { image: "/events/page-print.webp", width: 2000, height: 1401, alt: "Scott Page speaks into a microphone at the December panel", to: "/events/december-panel" },
-  bernstein: { image: "/events/bernstein-print.webp", width: 2000, height: 1091, alt: "Richard Bernstein speaks between Rashi Wathore and Zach Damon", to: "/events/december-panel" },
-  joshi: { image: "/events/joshi-print.webp", width: 2000, height: 1319, alt: "Aparna Joshi speaks on the panel beside Zach Damon", to: "/events/december-panel" },
-  damon: { image: "/events/damon-print.webp", width: 2000, height: 1379, alt: "Zach Damon smiles between Richard Bernstein and Aparna Joshi", to: "/events/december-panel" },
-  wathore: { image: "/events/wathore-print.webp", width: 2000, height: 1134, alt: "Rashi Wathore speaks on the panel beside Richard Bernstein", to: "/events/december-panel" },
-  lewis: { image: "/events/lewis-print.webp", width: 2000, height: 1334, alt: "Students together after the fireside chat with Lloyd Lewis", to: "/events/arc-thrift" },
-  parker: { image: "/events/parker-print.webp", width: 2000, height: 1337, alt: "Students watch Andrew Parker on a classroom screen", to: "/events/nestidd" },
+  page: { image: "/events/page-panel.webp", width: 1862, height: 1135, alt: "Scott Page holds a microphone beside Aparna Joshi and Zach Damon at the December panel", to: "/events/december-panel" },
+  bernstein: { image: "/events/bernstein-group.webp", width: 2000, height: 1263, alt: "Richard Bernstein stands with Scott Page, Zach Damon and students after the December panel", to: "/events/december-panel" },
+  joshi: { image: "/events/joshi-panel.webp", width: 1413, height: 785, alt: "Aparna Joshi answers a student at the December panel", to: "/events/december-panel" },
+  damon: { image: "/events/damon.webp", width: 1450, height: 1000, alt: "Zach Damon smiles between Richard Bernstein and Aparna Joshi", to: "/events/december-panel" },
+  wathore: { image: "/events/wathore.webp", width: 1450, height: 822, alt: "Rashi Wathore speaks on the panel beside Richard Bernstein", to: "/events/december-panel" },
+  lewis: { image: "/events/after-lewis-close.webp", width: 1600, height: 1067, alt: "Students together after the fireside chat with Lloyd Lewis", to: "/events/arc-thrift" },
+  parker: { image: "/events/parker-crowd.webp", width: 1605, height: 1067, alt: "Students watch Andrew Parker on a classroom screen", to: "/events/nestidd" },
 };
 
 export function SpeakerPage({ id }: { id: string }) {
