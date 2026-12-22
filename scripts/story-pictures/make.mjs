@@ -27,7 +27,7 @@ await Promise.all([...Object.entries(stories), ...events, ["roadmap", roadmap]].
     writeFileSync(`${folder}/${name}.webp`, Buffer.from(url.split(",")[1], "base64"));
   };
   if (id === "roadmap") {
-    // One building for the whole page, so each picture is a point on the climb.
+    // One building for the whole page, so each picture is a floor.
     let step = 1;
     for (const [i, beat] of beats.entries()) {
       const p = (i + (i ? 0.5 : 0.45) + (i === beats.length - 1 ? 0.45 : 0)) / beats.length;
@@ -35,7 +35,7 @@ await Promise.all([...Object.entries(stories), ...events, ["roadmap", roadmap]].
       for (let n = 0; n < beat.choices.options.length; n++) await save(`${beat.key}-${n}`, "world", p, n * step);
       step *= 3;
     }
-    for (const [i, u] of [0.5, 2.75, 4.7, 6.95].entries()) await save(`poster-${i}`, "poster", u / beats.length, 0, 1500, 1050);
+    await save("home", "home", 1, 0, 1200, 1200);
     return;
   }
   if (stories[id]) await save("backdrop", "backdrop", 1, 0, 900, 1240);

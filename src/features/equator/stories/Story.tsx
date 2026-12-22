@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { reloadIfOutdated } from "../../../lib/outdated";
 import { useMotionPaused } from "../motionPreference";
 import type { Beat } from "./copy";
 import type { Stage } from "./models/engine";
@@ -57,12 +58,14 @@ type Props = {
   extras?: Record<string, (choose: (option: number) => void) => ReactNode>;
   /** One model named "world" that the whole story moves through, instead of one for each part. */
   world?: boolean;
+  /** The page's own heading, beside the first model before the parts begin. */
+  opening?: ReactNode;
   className?: string;
 };
 
 /** A story in parts. One model at a time stands on a stage that stays put while
     the words go by. With motion off, each part has a still picture instead. */
-export function Story({ label, beats, load, pictures, extras = {}, world = false, className = "" }: Props) {
+export function Story({ label, beats, load, pictures, extras = {}, world = false, opening, className = "" }: Props) {
   const paused = useMotionPaused();
   const short = useShort();
   const [failed, setFailed] = useState(false);
@@ -130,8 +133,9 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
         made.watch(inSight);
         await made.warm(world ? "world" : latest.current.beats[0].key);
         if (gone) return;
-      } catch {
-        if (!gone) setFailed(true); // no WebGL, or the models didn't load
+      } catch (error) {
+        // No WebGL, or the models didn't load.
+        if (!gone && !reloadIfOutdated(error)) setFailed(true);
         return;
       }
       setReady(true);
@@ -188,6 +192,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
 
   return (
     <section className={"story" + (flow ? " is-flow" : "") + (className && " " + className)} aria-label={label} data-ground={flow ? undefined : current.ground} data-dark={!flow && dark(current)}>
+      {flow && opening}
       <div className="story-stage" ref={box}>
         {!flow && <canvas ref={canvas} aria-hidden="true" />}
         <nav className="story-rail" aria-label="Timeline">
@@ -204,6 +209,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
         </nav>
       </div>
       <div className="story-words">
+        {!flow && opening}
         {beats.map((beat, i) => (
           <section key={beat.key} id={anchor(beat)} aria-labelledby={anchor(beat) + "-h"} ref={(el) => { sections.current[i] = el; }}
             data-seen={flow || i <= seen} data-ground={flow ? beat.ground : undefined} data-dark={flow && dark(beat)}>

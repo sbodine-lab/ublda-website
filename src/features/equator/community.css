@@ -9,25 +9,12 @@
 }
 .eq-site :is(.commons, .growing) a:not(.club-btn, .commons-clubs a):hover { text-decoration-thickness: 2px; }
 
-/* Home: the way into the roadmap. Each picture shows more of the building. */
-.growing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 24px; align-items: center; margin-top: clamp(80px, 10vw, 168px); padding: clamp(40px, 5vw, 80px) 0 clamp(40px, 5vw, 80px) max(var(--edge, 24px), 9vw); background: #b0d9cf; color: #0a3658; overflow: clip; view-timeline: --growing; }
-.growing-art { position: relative; aspect-ratio: 1500 / 1050; }
-.eq-site .growing-art img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: contain; }
-.growing-art img:not(:last-child) { visibility: hidden; }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .eq-site:not([data-motion-paused="true"]) .growing-art img { visibility: visible; }
-    .eq-site:not([data-motion-paused="true"]) .growing-art img:not(:last-child) { animation: growing-out linear both; animation-timeline: --growing; }
-    .eq-site:not([data-motion-paused="true"]) .growing-art img:not(:first-child) { animation: growing-in linear both; animation-timeline: --growing; }
-    .eq-site:not([data-motion-paused="true"]) .growing-art img:is(:nth-child(2), :nth-child(3)) { animation: growing-in linear both, growing-out linear both; animation-timeline: --growing; }
-    .growing-art img:nth-child(1) { animation-range: cover 33% cover 43% !important; }
-    .growing-art img:nth-child(2) { animation-range: cover 25% cover 36%, cover 45% cover 55% !important; }
-    .growing-art img:nth-child(3) { animation-range: cover 37% cover 48%, cover 57% cover 67% !important; }
-    .growing-art img:nth-child(4) { animation-range: cover 49% cover 60% !important; }
-  }
-}
-@keyframes growing-in { from { opacity: 0; } }
-@keyframes growing-out { to { opacity: 0; } }
+/* Home: the way into the roadmap. The building stands on the section's bottom edge. */
+.growing { position: relative; display: grid; align-items: center; min-height: clamp(620px, 100svh, 1040px); margin-top: clamp(80px, 10vw, 168px); padding: clamp(40px, 5vw, 80px) max(var(--edge, 24px), 9vw); background: #b0d9cf; color: #0a3658; overflow: clip; }
+.growing > div:first-child { position: relative; z-index: 1; width: min(100%, 33vw); }
+.growing-art { position: absolute; inset: 0; display: flex; justify-content: flex-end; align-items: flex-end; }
+.growing-art canvas { width: 100%; height: 100%; }
+.eq-site .growing-art img { width: 60%; height: 100%; max-width: none; border-radius: 0; object-fit: contain; object-position: 50% 100%; }
 .eq-site .growing h2 { font-size: clamp(3rem, 6vw, 6.5rem); line-height: .96; }
 .eq-site :is(.growing, .commons) .club-btn { background: #0a3658; color: #faf9f6; }
 .eq-site :is(.growing, .commons) .club-btn:hover { background: #1a5651; }
@@ -61,9 +48,13 @@
 @media (max-width: 1023px) {
   .commons > section { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 899px) {
+  .growing { min-height: 0; padding: 56px var(--edge, 24px) 0; }
+  .growing > div:first-child { width: 100%; }
+  .growing-art { position: relative; inset: auto; height: min(108vw, 86svh); margin: 8px calc(var(--edge, 24px) * -1) 0; }
+  .eq-site .growing-art img { width: 100%; }
+}
 @media (max-width: 767px) {
-  .growing { grid-template-columns: minmax(0, 1fr); padding-inline: var(--edge, 24px); }
-  .growing-art { margin-inline: calc(var(--edge, 24px) * -1); }
   .commons-clubs ul { padding-right: 0; }
   .eq-site .commons-blda .club-btn { margin-right: 0; width: 100%; }
 }
