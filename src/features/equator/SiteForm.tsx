@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
-import { CONTACT_PROMPTS, checkForm, countWords, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
+import { CONTACT_PROMPTS, PARTNER_PROMPTS, checkForm, countWords, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
 import { useSend } from "./useSend";
 import { FormProblem, FormTrap } from "./FormParts";
 import "./siteForm.css";
@@ -12,7 +12,8 @@ import "./siteForm.css";
 export function SiteForm({ id, preset = {}, fixed, onDone }: { id: SiteFormId; preset?: Values; fixed?: Values; onDone?: () => void }) {
   const base = siteForms[id];
   const [topic, setTopic] = useState(fixed?.topic ?? preset.topic ?? "");
-  const prompt = id === "contact" ? CONTACT_PROMPTS[topic] : undefined;
+  const prompt: { label: string; hint?: string; submit?: string } | undefined =
+    id === "contact" ? CONTACT_PROMPTS[topic] : id === "partner" ? PARTNER_PROMPTS[fixed?.way ?? ""] : undefined;
   const spec = {
     ...base,
     fields: base.fields

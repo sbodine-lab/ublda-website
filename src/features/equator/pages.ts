@@ -13,7 +13,7 @@ export const Consulting = page(() => import("../../pages/Consulting").then((m) =
 export const Speakers = page(() => speakers().then((m) => m.Speakers));
 export const SpeakerPage = page(() => speakers().then((m) => m.SpeakerPage));
 export const Roster = page(() => editions().then((m) => m.Roster));
-export const Partnerships = page(() => editions().then((m) => m.Partnerships));
+export const Partnerships = page(() => import("./Partnerships").then((m) => m.Partnerships));
 export const Contact = page(() => editions().then((m) => m.Contact));
 export const Opportunities = page(() => import("./Opportunities").then((m) => m.Opportunities));
 export const Resources = page(() => import("./Resources").then((m) => m.Resources));

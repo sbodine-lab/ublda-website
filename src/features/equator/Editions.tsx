@@ -1,12 +1,10 @@
-import { useRef, useState, type ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { SiteForm } from "./SiteForm";
 import { GuidedForm } from "./GuidedForm";
 import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import "./join.css";
-import { useMotionPaused } from "./motionPreference";
 import { board } from "./content";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
@@ -186,60 +184,6 @@ export function Membership() {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-const ways: [title: string, copy: string][] = [
-  ["Recruit our members", "Tell students who care about disability inclusion where they can work with you."],
-  ["Speak with students", "Walk students through a decision that changed how you hire or who you serve."],
-  ["Sponsor or co-host an event", "Help us put on a panel or workshop at Michigan Ross."],
-  ["Propose a consulting project", "Give our student consulting team a question to research."],
-];
-export function Partnerships() {
-  const paused = useMotionPaused();
-  const [way, setWay] = useState("");
-  // Changing the choice keeps what is typed. A sent form starts again.
-  const [round, setRound] = useState(0);
-  const sent = useRef(false);
-  const pick = (title: string) => {
-    const again = sent.current;
-    sent.current = false;
-    flushSync(() => {
-      setWay(title);
-      if (again) setRound(round + 1);
-    });
-    document.getElementById("write")?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
-    document.querySelector<HTMLElement>("#write textarea")?.focus({ preventScroll: true });
-  };
-  return (
-    <div className="report">
-      <PageHeading aside="For companies and nonprofits.">Corporate relations</PageHeading>
-      <div className="report-grid partner-ways">
-        <div>
-          <span className="folio">01</span>
-          <h2>Ways to work with us</h2>
-        </div>
-        <div>
-          {ways.map(([title, copy]) => (
-            <button key={title} type="button" onClick={() => pick(title)}>
-              <span>
-                <strong>{title}</strong>
-                {copy}
-              </span>
-              <ArrowUpRight aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      </div>
-      <section className="report-grid write" id="write" aria-labelledby="write-h">
-        <div>
-          <span className="folio">02</span>
-          <h2 id="write-h">Tell us what you have in mind</h2>
-        </div>
-        <div className="sform-card">
-          <SiteForm key={round} id="partner" preset={{ way }} onDone={() => (sent.current = true)} />
-        </div>
-      </section>
     </div>
   );
 }

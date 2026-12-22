@@ -64,6 +64,13 @@ export const CONTACT_PROMPTS: Record<string, { title: string; label: string; hin
   'Suggest an opportunity': { title: 'Suggest an opportunity', label: 'What should we add?', hint: 'A name or a link is enough.', submit: 'Suggest it' },
 }
 export const PARTNER_WAYS = ['Recruit our members', 'Speak with students', 'Sponsor or co-host an event', 'Propose a consulting project']
+/** The one question each choice asks. */
+export const PARTNER_PROMPTS: Record<string, { label: string; hint?: string }> = {
+  [PARTNER_WAYS[0]]: { label: 'What are you recruiting for?', hint: 'A link to the role or program is enough.' },
+  [PARTNER_WAYS[1]]: { label: 'Who would speak and what about?' },
+  [PARTNER_WAYS[2]]: { label: 'What kind of event do you have in mind?' },
+  [PARTNER_WAYS[3]]: { label: 'What question should our team research?' },
+}
 
 export const siteForms: Record<SiteFormId, SiteFormSpec> = {
   membership: {
