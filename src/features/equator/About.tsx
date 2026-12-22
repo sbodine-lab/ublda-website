@@ -9,20 +9,28 @@ const moment = (id: string, widths: number[], height: number, alt: string): Phot
   src: `/team/moments/${id}`, widths, width: widths[widths.length - 1], height, alt,
 });
 
-function Picture({ photo, sizes, alt = photo.alt }: { photo: Photo; sizes: string; alt?: string }) {
-  const file = (w: number) => `${photo.src}-${w}.webp`;
+const files = ({ src, widths }: Photo) => widths.map((w) => `${src}-${w}.webp ${w}w`).join(", ");
+
+function Picture({ photo, sizes }: { photo: Photo; sizes: string }) {
   return (
     <img
-      src={file(photo.width)}
-      srcSet={photo.widths.map((w) => `${file(w)} ${w}w`).join(", ")}
+      src={`${photo.src}-${photo.width}.webp`}
+      srcSet={files(photo)}
       sizes={sizes}
       width={photo.width}
       height={photo.height}
-      alt={alt}
+      alt={photo.alt}
       loading="lazy"
     />
   );
 }
+
+const club = moment("about-line", [1500, 2200, 3000], 736, "UBLDA members standing together with their arms around each other");
+const six = moment("about-six", [800, 1400], 607, club.alt);
+const panel: Photo = {
+  src: "/events/about-panel", widths: [1400, 2600], width: 2600, height: 992,
+  alt: "Board members with the December panel’s speakers, including Rashi Wathore of BLDA",
+};
 
 const booth = moment("about-booth", [700, 1400], 933, "Two board members smiling on either side of the UBLDA banner");
 const table = moment("about-table", [700, 1400], 933, "Two board members with their arms around each other in front of a handmade UBLDA poster");
@@ -32,7 +40,6 @@ const rows: Photo[][] = [
   [
     table,
     moment("kitchen", [900, 1600], 1067, "Two board members laughing together in a kitchen"),
-    moment("smiles", [700, 1400], 1000, "Five board members and speaker Zach Damon smiling with their arms around each other after a panel"),
     moment("laugh", [700, 1395], 1140, "A board member in a baseball cap laughing on a couch"),
     moment("duo", [700, 1400], 1013, "Two board members side by side in a lecture hall"),
   ],
@@ -48,9 +55,9 @@ const rows: Photo[][] = [
 export function About() {
   return (
     <div className="ab">
-      {/* One picture stays behind the whole story. scrollScenes.ts holds the
-          panels in place and changes them on the same pane of glass. Without
-          it they scroll past as separate panes. */}
+      {/* One picture stays behind the whole story. scrollScenes.ts holds one
+          pane of glass in place and slides the panels through it. Without it
+          they scroll past as separate panes. */}
       <section className="ab-scene">
         <HeroScene scene="wall" whole />
         <div className="ab-screen">
@@ -66,19 +73,17 @@ export function About() {
           <section className="ab-panel ab-start" aria-labelledby="ab-start-h">
             <h2 id="ab-start-h" className="eq-sr-only">How we started</h2>
             <p className="ab-say">
-              Ross undergraduates had no club{" "}
-              <span className="ab-pill"><Picture photo={booth} sizes="240px" alt="" /></span>{" "}
-              for disability in business, so we started one{" "}
-              <span className="ab-pill"><Picture photo={table} sizes="240px" alt="" /></span>{" "}
-              in January 2026.
+              Ross undergraduates had no club for disability in business, so we
+              started one in January 2026.
             </p>
-            <p className="ab-founders">
-              Many of us who founded UBLDA have disabilities or a personal
-              connection to disability.
-            </p>
+            {/* Everyone from the April meeting. Phones get the six board members. */}
+            <picture className="ab-club">
+              <source media="(max-width: 767px)" srcSet={files(six)} sizes="100vw" width={six.width} height={six.height} />
+              <Picture photo={club} sizes="96vw" />
+            </picture>
           </section>
           <section className="ab-panel">
-            <div>
+            <div className="ab-words">
               <h2>We bring in speakers</h2>
               <p>
                 Seven people spoke with us in 2026, including a founder, a
@@ -86,10 +91,12 @@ export function About() {
               </p>
               <Link to="/speakers">Meet our speakers</Link>
             </div>
-            <img src="/events/damon.webp" width="1450" height="1000" loading="lazy" alt="Zach Damon smiles between Richard Bernstein and Aparna Joshi at our December panel" />
+            <div className="ab-photo">
+              <img src="/events/about-speakers-1312.webp" width="1312" height="905" loading="lazy" alt="Zach Damon smiles between Richard Bernstein and Aparna Joshi at our December panel" />
+            </div>
           </section>
           <section className="ab-panel">
-            <div>
+            <div className="ab-words">
               <h2>We work with clients</h2>
               <p>
                 After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us in
@@ -99,10 +106,12 @@ export function About() {
               </p>
               <Link to="/consulting/work">See our consulting work</Link>
             </div>
-            <img src="/events/after-lewis-close.webp" width="1600" height="1067" loading="lazy" alt="UBLDA members together after the April talk with Lloyd Lewis" />
+            <div className="ab-photo">
+              <img src="/consulting/arc-graduates.webp" width="1029" height="684" loading="lazy" alt="Three Arc Thrift Stores employees in red graduation caps with their arms around each other" />
+            </div>
           </section>
           <section className="ab-panel ab-mba">
-            <div>
+            <div className="ab-words">
               <h2>We meet Ross MBAs</h2>
               <p>
                 We are the undergraduate counterpart to{" "}
@@ -111,13 +120,15 @@ export function About() {
               </p>
               <Link to="/community">See our community</Link>
             </div>
-            <img src="/events/panel-group.webp" width="1800" height="679" loading="lazy" alt="Board members with the December panel’s speakers, including Rashi Wathore of BLDA" />
+            <div className="ab-photo">
+              <Picture photo={panel} sizes="92vw" />
+            </div>
           </section>
           {/* A curb cut, drawn as the story moves along. */}
           <div className="ab-line" aria-hidden="true">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 98H42L58 2H100" /></svg>
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 98H42L58 2H100" /></svg>
-            <i />
+            <div className="ab-drawn"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 98H42L58 2H100" /></svg></div>
+            <div className="ab-dot"><i /></div>
           </div>
         </div>
       </section>
@@ -125,6 +136,10 @@ export function About() {
       {/* The top edge of this section is a curb cut. */}
       <section className="ab-idea">
         <h2>What works for people with disabilities often works for everyone.</h2>
+        <p className="ab-founders">
+          Many of us who founded UBLDA have disabilities or a personal
+          connection to disability.
+        </p>
         <div>
           <p>
             Curb cuts were built for wheelchair users. People with strollers,
