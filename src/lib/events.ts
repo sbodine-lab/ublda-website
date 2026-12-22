@@ -89,9 +89,9 @@ export const events: ClubEvent[] = [
     month: 'Feb',
     day: '13',
     title: '2nd Annual RossAbilities Conference',
-    host: 'Business Leaders for Diverse Abilities (MBA)',
+    host: 'BLDA, the Ross MBA club',
     description:
-      'BLDA, the MBA club for disability and business at Ross, runs this annual conference on disability inclusion at work. UBLDA members attended as guests.',
+      'Business Leaders for Diverse Abilities (BLDA), the MBA club for disability and business at Ross, hosts this annual conference on disability inclusion at work. UBLDA members attended as guests.',
     location: 'Tauber Colloquium, Ross School of Business',
     past: true,
   },
@@ -103,9 +103,9 @@ export const events: ClubEvent[] = [
     day: '17',
     time: '12:00 PM - 2:00 PM',
     title: 'Adaptive Basketball Event',
-    host: 'Business Leaders for Diverse Abilities (MBA)',
+    host: 'BLDA, the Ross MBA club',
     description:
-      'UBLDA members joined BLDA on the court for an afternoon of wheelchair basketball.',
+      'Business Leaders for Diverse Abilities (BLDA), the MBA club for disability and business at Ross, hosted an afternoon of wheelchair basketball. UBLDA members joined them on the court.',
     location: 'Sports Coliseum, 721 S 5th Ave, Ann Arbor, MI',
     past: true,
   },
