@@ -44,7 +44,7 @@ function due(o: Opportunity) {
 export function Mosaic({ show }: { show: Show }) {
   return (
     <section className="cat-mosaic" aria-labelledby="cat-mosaic-h">
-      <h2 id="cat-mosaic-h">Every student can work on disability in business</h2>
+      <h2 id="cat-mosaic-h">Featured this week</h2>
       <ul>
         {mosaic().map(({ look, o, big }) => (
             <li key={look} className={`is-${look}`}>

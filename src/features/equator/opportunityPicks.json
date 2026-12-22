@@ -3,9 +3,10 @@
     { "look": "photo", "ids": ["la28-games-time-volunteer-program"] },
     {
       "look": "sum",
-      "ids": ["disability-in-global-conference-expo", "disability-belongs-leadership-program"],
+      "ids": ["disability-in-global-conference-expo", "mdisability-summer-internship-program", "disability-belongs-leadership-program"],
       "big": {
         "disability-in-global-conference-expo": ["990", "companies at the largest disability business conference"],
+        "mdisability-summer-internship-program": ["$4,000", "Summer internship in disability health at Michigan"],
         "disability-belongs-leadership-program": ["$20 an hour", "Remote fellowship at a national disability nonprofit"]
       }
     },
