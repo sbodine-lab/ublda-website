@@ -18,6 +18,7 @@ import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { BLDA_URL } from "./content";
 import { Growing } from "./HomeCommunity";
 import { CoffeeChats } from "./CoffeeChats";
+import { WhyJoin } from "./WhyJoin";
 
 // Menu thumbnails are Blender still lifes of club objects (studio-src/stills.py).
 const pages = [
@@ -618,6 +619,7 @@ export function ClubHome() {
       </div>
       <div className="club-book">
         <WhatWeDo />
+        <WhyJoin />
         {FILM_READY && <FilmReel onWatch={watchFilm} />}
         <section className="club-evidence" aria-label="Evidence">
           {!FILM_READY && (

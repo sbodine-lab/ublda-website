@@ -4,6 +4,10 @@ The site has a coffee chat signup on the home page (see below) and four forms of
 
 The Sheet is not shared with anyone and its address is not in this repository, because the repository is public.
 
+## Email list
+
+`EmailList.tsx` is a one-box sign-up on the home page and `/join`. It asks for a uniqname and adds a row to the Membership tab with "Email list only" as the year and school. Nobody is emailed. Add those people to the MCommunity group along with new members.
+
 ## How it fits together
 
 - `src/lib/siteForms.ts` holds the questions, the thank-you text and the web app address.
