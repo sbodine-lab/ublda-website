@@ -21,6 +21,7 @@ import { speakers } from "./speakerProfiles";
 import { ClubHome, Header, Footer } from "./Club";
 import { BLDA_URL, OCCB_URL } from "./content";
 import { Community } from "./Community";
+import { Roadmap } from "./Roadmap";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { UpcomingEvents, PastEvents } from "./EventSections";
@@ -174,6 +175,7 @@ export default function EquatorSite() {
       "/partnerships": "Partner with us | UBLDA",
       "/contact": "Contact UBLDA",
       "/accessibility": "Accessibility | UBLDA",
+      "/roadmap": "Our roadmap | UBLDA",
       "/community": "Community and clubs | UBLDA",
       "/resources": "Disability resources at U-M | UBLDA",
       "/resources/did-you-know": "Did you know? | UBLDA",
@@ -260,6 +262,7 @@ export default function EquatorSite() {
   else if (pathname === "/join") content = <JoinPage />;
   else if (pathname === "/contact") content = <Contact />;
   else if (pathname === "/accessibility") content = <Accessibility />;
+  else if (pathname === "/roadmap") content = <Roadmap />;
   else if (pathname === "/community") content = <Community />;
   else if (pathname === "/resources") content = <Resources />;
   else if (pathname === "/resources/did-you-know") content = <DidYouKnow />;
