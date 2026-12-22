@@ -66,6 +66,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   const paused = useMotionPaused();
   const short = useShort();
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
   const flow = paused || short || failed;
   const sections = useRef<(HTMLElement | null)[]>([]);
   const box = useRef<HTMLDivElement>(null);
@@ -110,7 +111,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   useEffect(() => {
     if (flow) return;
     const holder = box.current!, surface = canvas.current!;
-    let gone = false, started = false;
+    let gone = false, started = false, inSight = false;
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder;
       const top = 68, bottom = 74, phone = isPhone();
@@ -124,11 +125,16 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       try {
         const [{ createStage }, { models }] = await Promise.all([import("./models/engine"), load(), document.fonts.load("500 20px ClubSans")]);
         if (gone) return;
-        stage.current = createStage(surface, models);
+        const made = createStage(surface, models);
+        stage.current = made;
+        made.watch(inSight);
+        await made.warm(world ? "world" : latest.current.beats[0].key);
+        if (gone) return;
       } catch {
         if (!gone) setFailed(true); // no WebGL, or the models didn't load
         return;
       }
+      setReady(true);
       sizes.observe(holder);
       fit();
       follow();
@@ -136,7 +142,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     const lost = () => setFailed(true); // the pictures take over
     surface.addEventListener("webglcontextlost", lost);
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) void start(); }, { rootMargin: "900px 0px" });
-    const inView = new IntersectionObserver(([e]) => stage.current?.watch(e.isIntersecting));
+    const inView = new IntersectionObserver(([e]) => { inSight = e.isIntersecting; stage.current?.watch(inSight); }, { rootMargin: "200px 0px" });
     near.observe(holder); inView.observe(holder);
     addEventListener("pointermove", lean, { passive: true });
     return () => {
@@ -146,16 +152,14 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       removeEventListener("pointermove", lean);
       stage.current?.dispose();
       stage.current = null;
+      setReady(false);
     };
-  }, [flow, load, follow]);
+  }, [flow, load, follow, world]);
 
-  // Get the next model ready while the reader is still on this one.
+  // Get the other models ready while the reader is still, the next one first.
   useEffect(() => {
-    const next = beats[active + 1];
-    if (flow || world || !next) return;
-    const timer = setTimeout(() => stage.current?.ready(next.key), 700);
-    return () => clearTimeout(timer);
-  }, [active, beats, flow, world]);
+    if (ready && !world) stage.current?.prepare([...beats.slice(active), ...beats.slice(0, active).reverse()].map((beat) => beat.key));
+  }, [ready, active, beats, world]);
 
   /* A model with stages plays through them once, unless someone has chosen. */
   const steps = current.choices?.play ? current.choices.options.length : 0;

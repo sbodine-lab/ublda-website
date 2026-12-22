@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { REMOVAL_FORM_URL } from './lib/forms'
 import { canonicalPublicPath, isClubPath } from './lib/publicRoutes'
 import { countPage, VISITORS_URL } from './lib/visitCounts'
@@ -32,10 +32,17 @@ function ScrollToTop({ enabled }: { enabled: boolean }) {
   return null
 }
 
+/** Plain ground in the color of the page to come (--opening, set for each page
+    by scripts/prepare-github-pages.mjs). Words only when it takes a while. */
 function PageFallback() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 1500)
+    return () => clearTimeout(timer)
+  }, [])
   return (
-    <main id="main-content" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
-      <p>Opening page…</p>
+    <main id="main-content" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'var(--opening, transparent)', color: 'var(--opening-ink, inherit)' }}>
+      {slow && <p>Opening page…</p>}
     </main>
   )
 }

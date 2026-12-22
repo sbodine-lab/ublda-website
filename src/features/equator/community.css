@@ -20,10 +20,10 @@
     .eq-site:not([data-motion-paused="true"]) .growing-art img:not(:last-child) { animation: growing-out linear both; animation-timeline: --growing; }
     .eq-site:not([data-motion-paused="true"]) .growing-art img:not(:first-child) { animation: growing-in linear both; animation-timeline: --growing; }
     .eq-site:not([data-motion-paused="true"]) .growing-art img:is(:nth-child(2), :nth-child(3)) { animation: growing-in linear both, growing-out linear both; animation-timeline: --growing; }
-    .growing-art img:nth-child(1) { animation-range: contain 10% contain 20% !important; }
-    .growing-art img:nth-child(2) { animation-range: contain 0% contain 14%, contain 36% contain 46% !important; }
-    .growing-art img:nth-child(3) { animation-range: contain 26% contain 40%, contain 62% contain 72% !important; }
-    .growing-art img:nth-child(4) { animation-range: contain 52% contain 66% !important; }
+    .growing-art img:nth-child(1) { animation-range: cover 33% cover 43% !important; }
+    .growing-art img:nth-child(2) { animation-range: cover 25% cover 36%, cover 45% cover 55% !important; }
+    .growing-art img:nth-child(3) { animation-range: cover 37% cover 48%, cover 57% cover 67% !important; }
+    .growing-art img:nth-child(4) { animation-range: cover 49% cover 60% !important; }
   }
 }
 @keyframes growing-in { from { opacity: 0; } }

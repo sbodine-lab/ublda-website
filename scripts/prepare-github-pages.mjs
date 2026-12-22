@@ -191,8 +191,19 @@ const withMeta = (source, route) => {
   return source.replace('</title>', `</title>\n    ${extra.join('\n    ')}`)
 }
 
+// What each page opens on, so it doesn't flash pale first. The rest open on the site's own ground.
+const OPENINGS = {
+  '': '#22384f', about: '#3a130d', consulting: '#3581cd', events: '#ead69f', roadmap: '#0a3658',
+}
+const LIGHT_OPENINGS = ['events']
 const htmlFor = (route) => {
-  const page = withMeta(html, route)
+  let page = withMeta(html, route)
+  if (OPENINGS[route]) {
+    const ink = LIGHT_OPENINGS.includes(route) ? '#0a3658' : '#fff'
+    const plain = '<div id="root"></div>'
+    if (!page.includes(plain)) throw new Error(`index.html is missing ${plain} needed for the opening color.`)
+    page = page.replace(plain, `<div id="root" style="--opening: ${OPENINGS[route]}; --opening-ink: ${ink}"></div>`)
+  }
   const source = pageFile(route)
   return source ? page.replace('</head>', `  ${preloadsFor(source)}\n  </head>`) : page
 }

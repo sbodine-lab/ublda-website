@@ -102,6 +102,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const pointer = { x: 0.8, y: 0.5, toX: 0.8, toY: 0.5 };
     const at: Record<string, WebGLUniformLocation | null> = {};
     const upright = matchMedia(UPRIGHT);
+    const glass = el.parentElement!.querySelector<HTMLElement>(".film-glass")!;
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
@@ -172,6 +173,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       const further = scrolled() - deep;
       const gliding = Math.abs(further) > 0.0005 && quality === 1;
       if (last && !gliding && passed < FRAME - 4) return;
+      // Behind closed glass nobody can tell that it has stopped.
+      if (last && !gliding && glass.style.getPropertyValue("--wipe") === "100%") return;
       // A device that cannot keep up gets fewer pixels, then the still picture.
       slow =
         last && passed > 45 && passed < 1000 ? slow + 1 : Math.max(0, slow - 1);

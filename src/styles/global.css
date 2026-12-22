@@ -36,6 +36,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* The page's own color while its code arrives, instead of a pale flash. */
+#root:empty {
+  min-height: 100vh;
+  background: var(--opening, transparent);
+}
+
 /* Lock scroll when mobile nav is open */
 body.nav-open {
   overflow: hidden;

@@ -95,6 +95,25 @@ export default function EquatorSite() {
       disposed = true;
     };
   }, [home, pathname]);
+  // Scroll animations are measured in page heights, so measure again after
+  // something opens, closes or arrives late. `true` waits for scrolling to end.
+  useEffect(() => {
+    let timer = 0;
+    let height = 0;
+    const watch = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.height);
+      if (Math.abs(next - height) < 2) return;
+      const first = !height;
+      height = next;
+      clearTimeout(timer);
+      if (!first) timer = setTimeout(() => ScrollTrigger.refresh(true), 250);
+    });
+    watch.observe(root.current!);
+    return () => {
+      clearTimeout(timer);
+      watch.disconnect();
+    };
+  }, []);
   useArrive(root, motionPaused);
   useEffect(() => fetchRest(), []);
   let content: ReactNode;
