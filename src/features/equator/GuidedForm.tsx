@@ -228,7 +228,7 @@ function MemberCard({ id, values, done }: { id: SiteFormId; values: Values; done
   const initials = name.split(/\s+/).filter(Boolean).map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join("").toUpperCase();
   const shape = place ? shapes[[...place].reduce((sum, c) => sum + c.charCodeAt(0), 0) % shapes.length] : "arch";
   return (
-    <div className="mcard" data-tone={tones.indexOf(values.year ?? "")} data-shape={shape} data-done={done}>
+    <div className="mcard" data-card={id} data-tone={tones.indexOf(values.year ?? "")} data-shape={shape} data-done={done}>
       <div className="mcard-top">
         <img src="/logo-mark.svg" alt="" />
         <span>{id === "consulting" ? "UBLDA Consulting" : "UBLDA"}</span>
