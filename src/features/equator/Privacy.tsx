@@ -54,7 +54,14 @@ export function Privacy() {
             resources search.
           </p>
           <p>
-            GitHub hosts the site and Google runs our forms. Both receive your IP
+            We count visits with our own tool. It saves daily totals for page
+            views, visits, where visits came from, device type and forms sent. It
+            saves nothing about you. We delete totals after 25 months. If your
+            browser sends Do Not Track or Global Privacy Control, your visit
+            isn’t counted.
+          </p>
+          <p>
+            GitHub hosts the site and Google runs our forms and visit counts. Both receive your IP
             address, as any website does. Their own policies cover what they
             keep: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy</a> and{" "}
             <a href="https://policies.google.com/privacy">Google privacy</a>.
