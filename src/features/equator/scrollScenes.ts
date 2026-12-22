@@ -172,6 +172,49 @@ export function scrollScenes(root: HTMLElement) {
       }
       return () => scene.classList.remove("playing");
     });
+  // The board's photos slide out from behind the title and settle around it.
+  const people = root.querySelector<HTMLElement>(".board-photos");
+  if (people)
+    scenes.add("(min-height:560px) and (min-width:340px) and (prefers-reduced-motion:no-preference)", () => {
+      people.classList.add("playing");
+      const stage = people.querySelector<HTMLElement>(".board-stage")!;
+      const shots = gsap.utils.toArray<HTMLElement>(".board-shots li", people);
+      const fromCenter = (axis: "x" | "y") => (_: number, shot: HTMLElement) =>
+        axis === "x"
+          ? stage.offsetWidth / 2 - shot.offsetLeft - shot.offsetWidth / 2
+          : stage.offsetHeight / 2 - shot.offsetTop - shot.offsetHeight / 2;
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: people,
+          start: "top 45%",
+          end: "bottom bottom",
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
+      timeline
+        .fromTo(".board-title h2", { scale: 1.3 }, { scale: 1, duration: 0.8, ease: "power1.out" }, 0)
+        .fromTo(
+          shots,
+          { x: fromCenter("x"), y: fromCenter("y"), scale: 0.3, rotation: (i: number) => (i % 2 ? 14 : -14) },
+          { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.5, ease: "power2.out", stagger: 0.035 },
+          0.06,
+        )
+        .fromTo(shots, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none", stagger: 0.035 }, 0.06)
+        .fromTo(".board-title a", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 0.72)
+        .to({}, { duration: 0.12 });
+      // Keyboard focus moves on to the settled photos, so it is never on a hidden one.
+      const settle = (event: FocusEvent) => {
+        const trigger = timeline.scrollTrigger!;
+        if ((event.target as Element).matches(":focus-visible") && trigger.progress < 0.95)
+          scrollTo({ top: trigger.end, behavior: "instant" });
+      };
+      people.addEventListener("focusin", settle);
+      return () => {
+        people.removeEventListener("focusin", settle);
+        people.classList.remove("playing");
+      };
+    });
   // The speakers collage: its columns settle at slightly different speeds.
   if (root.querySelector(".collage"))
     scenes.add("(min-width:1000px)", () => {
