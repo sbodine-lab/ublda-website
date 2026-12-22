@@ -58,7 +58,3 @@ Used on the opportunities page, resized and converted to WebP, not cropped:
   https://www.flickr.com/photos/162991176@N03/55528729255/
 - David Best speaks at a Global Accessibility Awareness Day event in Ottawa in May 2016. Photo: Mike Gifford, CC BY-SA 2.0.
   https://www.flickr.com/photos/43661283@N00/26516037934/
-
-Home page, careers and support
-- Office chair, briefcase, headphones and suitcase. Photos: Amazon.com, from the Amazon Berkeley Objects dataset, CC BY 4.0. Backgrounds removed.
-  https://amazon-berkeley-objects.s3.amazonaws.com/index.html
