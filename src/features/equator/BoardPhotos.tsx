@@ -2,12 +2,11 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { mixed } from "../../lib/mixed";
 import "./boardPhotos.css";
 
 type Photo = { id: string; alt: string; widths: [number, number]; width: number; height: number };
 
-// The order is the order they come out from behind the title. Each one has its
-// place in boardPhotos.css under its id.
 const PHOTOS: Photo[] = [
   { id: "fair", alt: "Four UBLDA board members smiling at the club's table and banner under the trees at an outdoor student fair", widths: [900, 1800], width: 1800, height: 1201 },
   { id: "selfie", alt: "Two board members smiling close together in a selfie, one holding up two fingers", widths: [700, 1400], width: 1400, height: 1167 },
@@ -37,12 +36,14 @@ function Shot({ photo, sizes, lazy = true }: { photo: Photo; sizes: string; lazy
   );
 }
 
-/** Home: the board in their own photos. scrollScenes.ts moves them into place. */
+/** Home: the board in their own photos, in a new order every visit. Each slot has
+    its place in boardPhotos.css and scrollScenes.ts moves the photos into it. */
 export function BoardPhotos() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [photos] = useState(() => mixed(PHOTOS));
   const [open, setOpen] = useState<number | null>(null);
   const step = (by: number) =>
-    setOpen((i) => (i === null ? i : (i + by + PHOTOS.length) % PHOTOS.length));
+    setOpen((i) => (i === null ? i : (i + by + photos.length) % photos.length));
   return (
     <section className="board-photos" aria-labelledby="board-photos-h">
       <div className="board-stage">
@@ -55,8 +56,8 @@ export function BoardPhotos() {
           <Link to="/team">Meet the team</Link>
         </div>
         <ul className="board-shots">
-          {PHOTOS.map((photo, i) => (
-            <li key={photo.id} className={`shot-${photo.id}`}>
+          {photos.map((photo, i) => (
+            <li key={photo.id} className={`slot-${i} shot-${photo.id}`}>
               <button
                 type="button"
                 aria-haspopup="dialog"
@@ -86,7 +87,7 @@ export function BoardPhotos() {
         {open !== null && (
           <>
             <div aria-live="polite">
-              <Shot key={open} photo={PHOTOS[open]} sizes="92vw" lazy={false} />
+              <Shot key={open} photo={photos[open]} sizes="92vw" lazy={false} />
             </div>
             <div className="board-controls">
               <button type="button" aria-label="Previous photo" onClick={() => step(-1)}>
