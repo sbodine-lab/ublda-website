@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
+import { atMichigan, figure, mosaic, pick, picks, programs, sums, thisWeek } from '../src/features/equator/opportunityPicks.ts'
 import {
   applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, daysUntil, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
   notOpen, oldTypes, opportunities, readSaved, types, whoLabel, writeSaved, type Opportunity,
@@ -56,17 +57,66 @@ test('eligibility is stated for every listing', () => {
     if (o.only) assert.ok(forDisabled(o), o.id)
     if (o.general) assert.ok(forEveryone(o), o.id)
   }
-  assert.equal(whoLabel(get('nod-virtual-career-fair')), 'For people with disabilities')
-  assert.equal(whoLabel(get('nfb-scholarship-program')), 'For legally blind students')
-  assert.equal(whoLabel(get('axe-con-2027')), 'No disability required')
+  assert.equal(whoLabel(entry({ open: 'Disabled students' })), 'For people with disabilities')
+  assert.equal(whoLabel(entry({ open: 'Specific disability', only: 'legally blind students' })), 'For legally blind students')
+  assert.equal(whoLabel(entry({ open: 'Everyone' })), 'No disability required')
+})
+
+// Listings come and go every week, so a pick may name one that has been removed.
+test('featured picks fit their section and never sit in two tiles', () => {
+  const inTiles = picks.mosaic.flatMap(t => t.ids)
+  assert.equal(new Set(inTiles).size, inTiles.length)
+  const live = (ids: string[]) => ids.map(get).filter(Boolean)
+  for (const t of picks.mosaic) for (const o of live(t.ids)) {
+    assert.ok(forEveryone(o) && !o.general, o.id)
+    if (t.look === 'photo') assert.ok(o.photo, o.id)
+    if (['logo', 'tint', 'wide'].includes(t.look)) assert.ok(!o.logoDark, o.id)
+    if (t.look === 'sum') assert.ok(t.big?.[o.id] || figure(o), o.id)
+  }
+  for (const o of live(picks.atMichigan)) assert.ok(o.michigan, o.id)
+  for (const o of live(picks.sums.everyone.map(r => r[0]))) assert.ok(forEveryone(o), o.id)
+  for (const o of live([...picks.programs, ...picks.sums.disability.map(r => r[0])])) assert.ok(forDisabled(o), o.id)
+})
+
+test('the opening view turns over weekly and refills when picks run out', () => {
+  const three = ['a', 'b', 'c'].map(id => entry({ id, when: 'Rolling' }))
+  assert.deepEqual([0, 7, 14].map(d => thisWeek(three, new Date(2026, 11, 21 + d))!.id), ['a', 'b', 'c'])
+  assert.deepEqual(pick(['no-such-listing'], now), [])
+  const saved = structuredClone(picks)
+  try {
+    for (const t of picks.mosaic) t.ids = ['gone']
+    picks.atMichigan = ['gone', 'gone-2']
+    picks.programs = ['gone', 'gone-2']
+    picks.sums = { everyone: [['gone', '$1']], disability: [['gone', '$1']] }
+    const tiles = mosaic(now)
+    assert.ok(tiles.length >= 5)
+    assert.equal(new Set(tiles.map(t => t.o.id)).size, tiles.length)
+    for (const { o } of tiles) assert.ok(forEveryone(o) && !o.general, o.id)
+    assert.ok(atMichigan(now).length === 2 && atMichigan(now).every(o => o.michigan))
+    assert.ok(programs(now).length === 2 && programs(now).every(forDisabled))
+    assert.ok(sums('everyone', now).every(r => forEveryone(r.o) && r.sum.includes('$')))
+    assert.ok(sums('disability', now).every(r => forDisabled(r.o) && r.sum.includes('$')))
+  } finally {
+    Object.assign(picks, saved)
+  }
+})
+
+test('a figure is only taken from a single plain amount', () => {
+  const of = (pay: string) => figure(entry({ pay }))
+  assert.equal(of('$4,000 stipend'), '$4,000')
+  assert.equal(of('Up to $10,000'), 'Up to|$10,000')
+  assert.equal(of('$20 an hour'), 'Per hour|$20')
+  for (const pay of ['$1,000 to $10,000', '$1,000 or $2,500', '$8,000+ in prizes', 'Several of $1,000 or more']) assert.equal(of(pay), undefined, pay)
 })
 
 test('the in-person list runs in date order and drops events once they end', () => {
   const shelf = inPerson(now)
-  assert.equal(shelf[0].id, 'nfb-washington-seminar')
   assert.deepEqual(shelf.map(o => o.starts), shelf.map(o => o.starts).sort())
-  assert.ok(inPerson(new Date(2027, 1, 4, 20)).some(o => o.id === 'nfb-washington-seminar'))
-  assert.ok(!inPerson(new Date(2027, 1, 5)).some(o => o.id === 'nfb-washington-seminar'))
+  for (const o of shelf.slice(0, 3)) {
+    const last = new Date((o.ends ?? o.starts) + 'T20:00:00')
+    assert.ok(inPerson(last).includes(o), o.id)
+    assert.ok(!inPerson(new Date(last.getTime() + 86_400_000)).includes(o), o.id)
+  }
 })
 
 test('days are counted by calendar day', () => {
@@ -76,12 +126,15 @@ test('days are counted by calendar day', () => {
   assert.equal(countdown('2026-12-20', now), '')
 })
 
+const seminar = entry({ id: 'nfb', name: 'Washington Seminar', starts: '2027-02-01', ends: '2027-02-04', place: 'Washington, DC' })
+const policy = entry({ id: 'policy', name: 'Disability Policy Seminar 2027', deadline: '2027-03-12', starts: '2027-03-15', ends: '2027-03-16', place: 'Washington, DC' })
+
 test('an event start is not treated as an application deadline', () => {
-  assert.equal(applyBy(get('nfb-washington-seminar')), undefined)
-  assert.equal(applyBy(get('disability-policy-seminar-2027')), '2027-03-12')
+  assert.equal(applyBy(seminar), undefined)
+  assert.equal(applyBy(policy), '2027-03-12')
   assert.ok(closingSoon(now).every(o => o.deadline !== o.starts))
-  assert.equal(eventDates(get('nfb-washington-seminar')), 'Feb 1 to 4')
-  assert.equal(eventDates(get('easterseals-disability-film-challenge')), 'Mar 30 to Apr 4')
+  assert.equal(eventDates(seminar), 'Feb 1 to 4')
+  assert.equal(eventDates(entry({ starts: '2027-03-30', ends: '2027-04-04' })), 'Mar 30 to Apr 4')
 })
 
 test('open status follows the published opening and closing dates', () => {
@@ -102,14 +155,14 @@ test('lists read soonest first, then rolling, then not open yet', () => {
 })
 
 test('calendar files hold all-day events with safe line lengths', () => {
-  const file = calendarFile([get('nfb-washington-seminar'), get('disability-policy-seminar-2027')], now)
+  const file = calendarFile([seminar, policy], now)
   assert.equal(file.match(/BEGIN:VEVENT/g)?.length, 3)
   assert.match(file, /DTSTART;VALUE=DATE:20270201\r\nDTEND;VALUE=DATE:20270205/)
   assert.match(file, /SUMMARY:Deadline: Disability Policy Seminar 2027/)
   assert.match(file, /LOCATION:Washington\\, DC/)
   assert.ok(file.endsWith('END:VCALENDAR\r\n'))
   for (const line of calendarFile(opportunities, now).split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line)
-  assert.deepEqual(calendarDates(get('la28-games-time-volunteer-program'), now), [])
+  assert.deepEqual(calendarDates(entry({ starts: '2028-07-14', ends: '2028-08-27', dates: 'Summer 2028' }), now), [])
 })
 
 test('the shortlist survives blocked or damaged storage', () => {
