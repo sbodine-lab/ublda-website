@@ -4,6 +4,7 @@ import { MorphLink } from "./MorphLink";
 import { SpeakerCollage } from "./SpeakerCollage";
 import { SpeakerFilm } from "./SpeakerFilm";
 import { speakers, type Profile } from "./speakerProfiles";
+import { SpeakerBackdrop, SpeakerStory } from "./stories/SpeakerStory";
 import "./speakers.css";
 
 const photo = (id: string) => `/guests/${id}.webp`;
@@ -72,6 +73,9 @@ const evening: Record<string, { image?: string; width?: number; height?: number;
   parker: { to: "/events/nestidd" },
 };
 
+/* The colour behind each portrait. */
+const ground: Record<string, string> = { page: "teal", bernstein: "mint", joshi: "gold", damon: "teal", wathore: "teal", lewis: "olive", parker: "teal" };
+
 export function SpeakerPage({ id }: { id: string }) {
   const index = speakers.findIndex((s) => s.id === id);
   const person: Profile = speakers[index];
@@ -91,24 +95,13 @@ export function SpeakerPage({ id }: { id: string }) {
           <p className="speaker-role">{person.fullRole ?? person.role}</p>
           <p className="speaker-lead">{person.lead ?? person.short}</p>
         </div>
-        <img key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={photo(id)} alt={person.name} width="900" height="1125" fetchPriority="high" />
+        <div className="speaker-scene" data-ground={ground[id]}>
+          <SpeakerBackdrop id={id} />
+          <img key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={`/guests/${id}-cut-900.webp`} alt={person.name} width="900" height="1125" fetchPriority="high" />
+        </div>
       </header>
-      {person.numbers && (
-        <dl className="speaker-numbers">
-          {person.numbers.map(([figure, label]) => (
-            <div key={label}><dt>{label}</dt><dd>{figure}</dd></div>
-          ))}
-        </dl>
-      )}
       {person.film && <SpeakerFilm film={person.film} />}
-      <div className="speaker-body">
-        {person.chapters?.map(({ title, text }) => (
-          <section key={title}>
-            <h2>{title}</h2>
-            <div>{text.map((p) => <p key={p}>{p}</p>)}</div>
-          </section>
-        )) ?? <section><h2>Work</h2><div>{person.story.map((p) => <p key={p}>{p}</p>)}</div></section>}
-      </div>
+      <SpeakerStory key={id} id={id} name={person.name} />
       <section className={night.image ? "speaker-night" : "speaker-night is-plain"} aria-labelledby="night-title">
         {night.image && <img src={night.image} alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />}
         <div>
