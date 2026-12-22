@@ -640,9 +640,6 @@
   .eq-site .journal h1 {
     font-size: 1.5rem;
   }
-  .eq-site .journal > p {
-    min-height: 252px;
-  }
   .journal nav {
     flex-wrap: wrap;
     margin-bottom: 38px;

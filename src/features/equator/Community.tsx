@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { PageHeading } from "./Editions";
-import { BLDA_URL, OCCB_URL } from "./content";
+import { BLDA_URL } from "./content";
 import { campusOrgGroups } from "./campusOrgs";
 import "./community.css";
 
@@ -51,11 +51,6 @@ export function Community() {
           ))}
         </div>
       </section>
-
-      <p className="commons-sponsor">
-        The Michigan Ross <a href={OCCB_URL}>Office of Community, Culture and Belonging</a> sponsors
-        most of our events.
-      </p>
     </div>
   );
 }
