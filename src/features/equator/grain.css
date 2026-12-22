@@ -168,3 +168,7 @@
   .eq-site .res-tools input { font-size: 20px; }
   .eq-site .scene-about .scene-panel img { width: 72%; height: 36svh; margin-top: 40px; }
 }
+/* The consulting team page has its section links above the title, so the colour starts behind them. */
+.eq-site .program-nav { position: relative; z-index: 1; }
+.eq-site .program-nav + * .edition-title::before,
+.eq-site .program-nav + * .edition-title::after { top: -200px; }
