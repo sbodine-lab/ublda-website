@@ -181,7 +181,7 @@ vec3 behind(vec2 p, float wide) {
   }
   // The light that follows the pointer wakes the lamps behind the glass near it.
   vec2 near = torch.xy - p;
-  c *= 1. + 1.5 * torch.w * exp(-dot(near, near) * .035) * step(-6., torch.z) * step(torch.z, 0.);
+  c *= 1. + mix(1.5, .35, uDive) * torch.w * exp(-dot(near, near) * .035) * step(-6., torch.z) * step(torch.z, 0.);
   c *= 1. - shade / (1. + wide * 1.5);
   return c * (1. - clamp(slab, 0., 1.)) + vec3(.018, .028, .040);
 }
