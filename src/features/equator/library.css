@@ -45,3 +45,9 @@
   .eq-site .eq-cta { min-height: 0; padding-block: 80px; }
 }
 
+
+/* A still from the recap's story, inside a past event */
+.eq-recap-still { display:block; overflow:hidden; margin-bottom:20px; border-radius:24px; aspect-ratio:4/3; }
+.eq-site .eq-recap-still img { width:100%; height:100%; max-width:none; object-fit:cover; border-radius:0; transition:scale .6s cubic-bezier(.2,.7,.2,1); }
+.eq-recap-still:hover img { scale:1.05; }
+[data-motion-paused="true"] .eq-recap-still img { transition:none; scale:none; }
