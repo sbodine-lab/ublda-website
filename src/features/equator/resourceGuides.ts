@@ -2,6 +2,7 @@
 // fact was read on the linked official page on the `checked` date. Offices
 // change their hours, phone lines and deadlines, so recheck each source before
 // moving a date.
+import { campusOrgs } from "./campusOrgs.ts";
 import { resources, type Resource } from "./resourceList.ts";
 import { matcher } from "./search.ts";
 
@@ -734,6 +735,11 @@ function oneOff(a: string, b: string) {
 
 type Indexed = { entry: Entry; words: Set<string>; phrases: string[][]; name: Set<string>; body: Set<string>; text: string };
 
+// Student clubs are listed on the community page. Search finds them here too.
+const CLUB = "Student club";
+const clubs: Resource[] = campusOrgs.map((org) => ({ ...org, category: CLUB, needs: [], searchOnly: true }));
+const SOCIAL = /\b(clubs?|groups?|friends?|join|meet|community|volunteer\w*|people like me|lonely)\b/;
+
 const index: Indexed[] = [
   ...guides.map((guide) => ({
     entry: { kind: "guide", guide } as Entry,
@@ -741,7 +747,7 @@ const index: Indexed[] = [
     name: guide.title,
     body: [guide.answer, ...guide.steps.map((s) => s.text)].join(" "),
   })),
-  ...resources.map((resource) => ({
+  ...[...resources, ...clubs].map((resource) => ({
     entry: { kind: "resource", resource } as Entry,
     find: resource.find ?? "",
     name: resource.name,
@@ -813,6 +819,8 @@ export function ask(query: string, need = ""): Answer {
       });
       const hits = item.phrases.filter((p) => p.every((w) => asked.has(w)));
       score += Math.min(hits.length, 2) * 6;
+      // Someone naming a condition wants help first and a club second.
+      if (item.entry.kind === "resource" && item.entry.resource.category === CLUB && !SOCIAL.test(q)) score -= 3;
       // A guide says what to do, so it leads when it fits as well as an office.
       if (score >= 6 && item.entry.kind === "guide") score += 2;
       if (danger && item.entry.kind === "guide" && item.entry.guide.id === CRISIS) score += 1000;

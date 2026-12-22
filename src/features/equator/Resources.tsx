@@ -279,6 +279,7 @@ export function Resources() {
                   </ul>
                 </details>
               ))}
+              <Link className="res-link" to="/community#clubs">Campus disability groups<ArrowRight aria-hidden="true" /></Link>
               <Feedback key={target === "feedback" ? key : "feedback"} open={target === "feedback"} />
             </div>
           </section>
