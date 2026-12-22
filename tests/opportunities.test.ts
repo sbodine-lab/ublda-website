@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
+import { atMichigan, figure, mosaic, pick, picks, programs, sums, thisWeek } from '../src/features/equator/opportunityPicks.ts'
 import {
   allOpportunities, applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, current, daysUntil, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
   notOpen, oldTypes, opportunities, readSaved, types, whoLabel, writeSaved, type Opportunity,
@@ -65,6 +66,53 @@ test('eligibility is stated for every listing', () => {
   assert.equal(whoLabel(entry({ open: 'Disabled students' })), 'For people with disabilities')
   assert.equal(whoLabel(entry({ open: 'Specific disability', only: 'legally blind students' })), 'For legally blind students')
   assert.equal(whoLabel(entry({ open: 'Everyone' })), 'No disability required')
+})
+
+// Listings come and go every week, so a pick may name one that has been removed.
+test('featured picks fit their section and never sit in two tiles', () => {
+  const inTiles = picks.mosaic.flatMap(t => t.ids)
+  assert.equal(new Set(inTiles).size, inTiles.length)
+  const live = (ids: string[]) => opportunities.filter(o => ids.includes(o.id))
+  for (const t of picks.mosaic) for (const o of live(t.ids)) {
+    assert.ok(forEveryone(o) && !o.general, o.id)
+    if (t.look === 'photo') assert.ok(o.photo, o.id)
+    if (['logo', 'tint', 'wide'].includes(t.look)) assert.ok(!o.logoDark, o.id)
+    if (t.look === 'sum') assert.ok(t.big?.[o.id] || figure(o), o.id)
+  }
+  for (const o of live(picks.atMichigan)) assert.ok(o.michigan, o.id)
+  for (const o of live(picks.sums.everyone.map(r => r[0]))) assert.ok(forEveryone(o), o.id)
+  for (const o of live([...picks.programs, ...picks.sums.disability.map(r => r[0])])) assert.ok(forDisabled(o), o.id)
+})
+
+test('the opening view turns over weekly and refills when picks run out', () => {
+  const three = ['a', 'b', 'c'].map(id => entry({ id, when: 'Rolling' }))
+  assert.deepEqual([0, 7, 14].map(d => thisWeek(three, new Date(2026, 11, 21 + d))!.id), ['a', 'b', 'c'])
+  assert.deepEqual(pick(['no-such-listing'], now), [])
+  const saved = structuredClone(picks)
+  try {
+    for (const t of picks.mosaic) t.ids = ['gone']
+    picks.atMichigan = ['gone', 'gone-2']
+    picks.programs = ['gone', 'gone-2']
+    picks.sums = { everyone: [['gone', '$1']], disability: [['gone', '$1']] }
+    const tiles = mosaic(now)
+    assert.ok(tiles.length >= 5)
+    assert.equal(new Set(tiles.map(t => t.o.id)).size, tiles.length)
+    for (const { o } of tiles) assert.ok(forEveryone(o) && !o.general, o.id)
+    assert.ok(atMichigan(now).length === 2 && atMichigan(now).every(o => o.michigan))
+    assert.ok(programs(now).length === 2 && programs(now).every(forDisabled))
+    assert.ok(sums('everyone', now).every(r => forEveryone(r.o) && r.sum.includes('$')))
+    assert.ok(sums('disability', now).every(r => forDisabled(r.o) && r.sum.includes('$')))
+  } finally {
+    Object.assign(picks, saved)
+  }
+})
+
+test('a figure is only taken from a single plain amount', () => {
+  const of = (pay: string) => figure(entry({ pay }))
+  assert.equal(of('$4,000 stipend'), '$4,000')
+  assert.equal(of('Up to $10,000'), 'Up to|$10,000')
+  assert.equal(of('$20 an hour'), 'Per hour|$20')
+  for (const pay of ['$1,000 to $10,000', '$1,000 or $2,500', '$8,000+ in prizes', 'Several of $1,000 or more']) assert.equal(of(pay), undefined, pay)
 })
 
 test('the in-person list runs in date order and drops events once they end', () => {
