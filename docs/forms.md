@@ -11,9 +11,9 @@ The Sheet is not shared with anyone and its address is not in this repository, b
 - `src/features/equator/SiteForm.tsx` draws the partner and contact forms. A link such as `/contact?topic=speaker` skips the topic question.
 - `src/features/equator/useSend.ts` sends every form.
 - `src/lib/recruiting.ts` holds the recruiting timeline and the Meet the Clubs dates.
-- `google-apps-script.js` is a copy of the script attached to the Sheet. It checks each entry again and adds one row. It adds rows, and the only thing it returns from the Sheet is the list of open coffee chat times.
+- `google-apps-script.js` is a copy of the script attached to the Sheet. It checks each entry again and adds one row. It adds rows, and the only thing it returns from the Sheet is the names of members taking coffee chats.
 
-The web app address is public by design. Anyone who has it can add a row, as with any public form, but nobody can read, change or remove one. The open coffee chat times are public, without email addresses.
+The web app address is public by design. Anyone who has it can add a row, as with any public form, but nobody can read, change or remove one.
 
 ## Opening consulting applications
 
@@ -21,12 +21,11 @@ Set `CONSULTING_APPLICATIONS_OPEN` to `true` in `src/lib/siteForms.ts` and publi
 
 ## Coffee chats
 
-`src/features/equator/CoffeeChats.tsx` shows a signup after "We are growing" on the home page. It appears only when someone has an open time.
+`src/features/equator/CoffeeChats.tsx` shows a signup after "We are growing" on the home page. A visitor picks someone from the executive board or the consulting team and suggests a day and time. The time is a request, not a booking.
 
-- **Add times:** in the "Coffee chat times" tab, add a row with the member's name as the team page spells it, their email, a date, a start, an end and a place. The script splits each row into 20 minute chats. No site change is needed.
-- **Requests:** choosing a time emails the member the request and the student a copy. Each reply goes to the other person. The chat is saved in the "Coffee chats" tab.
-- **Cancel:** delete the row in "Coffee chats" to open the time again. To close a time, change or delete the member's row in "Coffee chat times".
-- **Limits:** times less than 12 hours away are hidden and each student can hold two upcoming chats. These numbers are at the top of `google-apps-script.js`.
+- **Who is on it:** everyone with an address in the "Coffee chat members" tab. Names must match the team page. Clear an address to take someone off. With nobody listed, the section does not appear. New people also need adding to `content.ts` or `consultingTeam.ts`.
+- **Requests:** the member is emailed the suggested time and their reply goes to the student. Each request is a row in the "Coffee chats" tab.
+- **Limits:** a student can send 3 requests a day and a member gets at most 8. Both numbers are at the top of `google-apps-script.js`.
 
 Never test this with the live form, because it emails real people. `npm test` simulates every send.
 

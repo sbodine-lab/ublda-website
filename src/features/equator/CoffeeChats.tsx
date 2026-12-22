@@ -1,44 +1,55 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CONSULTANTS } from "../../lib/consultingTeam";
-import { chatClock, chatDay, chatDays, checkChat, openChats, type ChatTime } from "../../lib/coffeeChats";
+import { chatMembers, checkChat, fortnight, HOURS, hourName, longDay, monthOf, slotOf } from "../../lib/coffeeChats";
 import { board, teamPhoto } from "./content";
 import { FormProblem, FormTrap } from "./FormParts";
+import { useMotionPaused } from "./motionPreference";
 import { useSend } from "./useSend";
 import "./siteForm.css";
 import "./guidedForm.css";
 import "./coffeeChats.css";
 
-const roles = new Map([...CONSULTANTS, ...board].map((person) => [person.name, person.role]));
+type Person = { name: string; role: string };
+const people: Person[] = [...board, ...CONSULTANTS];
 const firstName = (name: string) => name.split(" ")[0];
+const WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** Fortnights a visitor can look ahead. */
+const PAGES = 6;
 
-/** Members with open times sit behind a table. Choosing one pours their coffee
-    and lays out their times. The section stays away until someone has a time. */
+/** Members sit behind a table. Choosing one pours their coffee and opens a
+    request for a day and time. Hidden when nobody is taking requests. */
 export function CoffeeChats() {
-  const [times, setTimes] = useState<ChatTime[]>([]);
+  const [seated, setSeated] = useState<Person[]>([]);
   useEffect(() => {
     const stop = new AbortController();
-    openChats(stop.signal).then(setTimes, () => {});
+    chatMembers(stop.signal).then((names) => setSeated(people.filter((p) => names.includes(p.name))), () => {});
     return () => stop.abort();
   }, []);
-  return times.length ? <Table times={times} drop={(gone) => setTimes(times.filter((t) => t !== gone))} /> : null;
+  return seated.length ? <Table seated={seated} /> : null;
 }
 
-function Table({ times, drop }: { times: ChatTime[]; drop: (gone: ChatTime) => void }) {
+function Table({ seated }: { seated: Person[] }) {
   const uid = useId();
   const root = useRef<HTMLElement>(null);
+  const seats = useRef<HTMLDivElement>(null);
   const details = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
+  const paused = useMotionPaused();
+  const [now] = useState(() => Date.now());
   const [here, setHere] = useState(false);
   const [member, setMember] = useState("");
-  const [time, setTime] = useState<ChatTime>();
-  const [taken, setTaken] = useState("");
+  const [page, setPage] = useState(0);
+  const [day, setDay] = useState("");
+  const [hour, setHour] = useState<number>();
   const [values, setValues] = useState({ name: "", uniqname: "", topic: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { state, problem, send, clearProblem } = useSend("coffee");
-  // Sorted once, so nobody changes seats when a time goes.
-  const [members] = useState(() => [...new Set(times.map((t) => t.member))].sort());
-  const days = chatDays(times.filter((t) => t.member === member));
+  const days = fortnight(now, page);
+  const months = [...new Set(days.map((d) => monthOf(d.day)))].join(" and ");
+  const ready = !!member && !!day && hour !== undefined;
+  const when = ready ? `${longDay(day)} at ${hourName(hour)}` : "";
   const sent = state === "done";
   const busy = state === "sending" || sent;
 
@@ -50,12 +61,12 @@ function Table({ times, drop }: { times: ChatTime[]; drop: (gone: ChatTime) => v
       setHere(true);
       watch.disconnect();
     }, { threshold: 0.35 });
-    watch.observe(root.current!.querySelector(".chat-seats")!);
+    watch.observe(seats.current!);
     return () => watch.disconnect();
   }, []);
   useEffect(() => {
-    if (time) details.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
-  }, [time]);
+    if (ready) details.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [ready]);
   useEffect(() => {
     if (!sent) return;
     done.current?.focus({ preventScroll: true });
@@ -64,23 +75,19 @@ function Table({ times, drop }: { times: ChatTime[]; drop: (gone: ChatTime) => v
     return () => cancelAnimationFrame(frame);
   }, [sent]);
 
+  const slide = (way: number) => seats.current!.scrollBy({ left: way * seats.current!.clientWidth * 0.7, behavior: paused ? "instant" : "smooth" });
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy || !time) return;
+    if (busy || !ready) return;
     clearProblem();
-    setTaken("");
     const form = e.currentTarget;
     const found = checkChat(values);
     setErrors(found);
     const wrong = Object.keys(found)[0];
     if (wrong) return form.querySelector<HTMLElement>(`[name="${wrong}"]`)?.focus();
-    const refused = await send({ ...values, member: time.member, slot: time.slot, website: String(new FormData(form).get("website") ?? "") });
-    if (refused?.slot) {
-      clearProblem();
-      setTaken(refused.slot);
-      setTime(undefined);
-      drop(time);
-    } else if (refused) setErrors(refused);
+    const refused = await send({ ...values, member, slot: slotOf(day, hour), website: String(new FormData(form).get("website") ?? "") });
+    if (refused) setErrors(refused);
   }
   const field = (name: "name" | "uniqname") => ({
     id: `${uid}-${name}`,
@@ -98,27 +105,31 @@ function Table({ times, drop }: { times: ChatTime[]; drop: (gone: ChatTime) => v
 
   return (
     <section className="chats" ref={root} aria-labelledby={`${uid}-h`} data-here={here}>
-      <h2 id={`${uid}-h`}>Get coffee with a member</h2>
-      <div className="chat-seats" role="group" aria-label="Choose a member">
-        {members.map((name, i) => (
+      <div className="chats-top">
+        <h2 id={`${uid}-h`}>Get coffee with a member</h2>
+        <div className="chat-arrows">
+          <button type="button" aria-label="Previous members" onClick={() => slide(-1)}><ArrowLeft aria-hidden="true" /></button>
+          <button type="button" aria-label="More members" onClick={() => slide(1)}><ArrowRight aria-hidden="true" /></button>
+        </div>
+      </div>
+      <div className="chat-seats" ref={seats} role="group" aria-label="Choose a member">
+        {seated.map(({ name, role }, i) => (
           <button
             key={name}
             type="button"
             className="chat-seat"
-            style={{ "--i": i } as CSSProperties}
+            style={{ "--i": Math.min(i, 8) } as CSSProperties}
             aria-pressed={member === name}
             aria-disabled={busy}
             onClick={() => {
               if (busy) return;
               setMember(name);
-              setTime(undefined);
-              setTaken("");
               clearProblem();
             }}
           >
             <span className="chat-name">
               <strong>{name}</strong>
-              {roles.get(name)}
+              {role}
             </span>
             <span className="chat-person" aria-hidden="true">
               <img src={teamPhoto(name)} alt="" width="800" height="800" loading="lazy" />
@@ -128,46 +139,44 @@ function Table({ times, drop }: { times: ChatTime[]; drop: (gone: ChatTime) => v
         ))}
       </div>
       <div className="chat-table">
-        {sent && time ? (
+        {sent ? (
           <div className="chat-done">
-            <h3 ref={done} tabIndex={-1}>{firstName(time.member)} has your request.</h3>
+            <h3 ref={done} tabIndex={-1}>{firstName(member)} has your request.</h3>
             <p>
-              {chatDay(time.slot)} at {chatClock(time.slot)}
-              {time.place && <><br />{time.place}</>}
+              You suggested {when}.
+              <br />
+              {firstName(member)} will email you to settle on a time.
             </p>
-            <p>The details are in your U&#8288;-&#8288;M email.</p>
           </div>
         ) : member ? (
           <>
-            <div className="chat-times" key={member}>
-              <h3>When are you free?</h3>
-              <p className="chat-taken" role="alert">{taken}</p>
-              {!days.length && <p>{firstName(member)} has no other times open.</p>}
-              {days.map(({ key, day, place, times: open }) => (
-                <div key={key} className="chat-day">
-                  <p id={`${uid}-${key}`}>
-                    <strong>{day}</strong>
-                    {place}
-                  </p>
-                  <div className="guided-options" role="group" aria-labelledby={`${uid}-${key}`}>
-                    {open.map((t) => (
-                      <button key={t.slot} type="button" aria-pressed={time === t} aria-disabled={busy} onClick={() => {
-                        if (busy) return;
-                        setTime(t);
-                        setTaken("");
-                      }}>
-                        {chatClock(t.slot)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            <div className="chat-when">
+              <h3>When would you like to meet {firstName(member)}?</h3>
+              <div className="chat-month">
+                <p role="status">{months}</p>
+                <button type="button" aria-label="Earlier dates" aria-disabled={!page} onClick={() => setPage(Math.max(0, page - 1))}><ArrowLeft aria-hidden="true" /></button>
+                <button type="button" aria-label="Later dates" aria-disabled={page === PAGES - 1} onClick={() => setPage(Math.min(PAGES - 1, page + 1))}><ArrowRight aria-hidden="true" /></button>
+              </div>
+              <div className="chat-days" role="group" aria-label="Day">
+                {WEEK.map((name) => <span key={name} aria-hidden="true">{name.slice(0, 3)}</span>)}
+                {days.map(({ day: d, open }) => (
+                  <button key={d} type="button" disabled={!open} aria-pressed={day === d} aria-label={longDay(d)} onClick={() => !busy && setDay(d)}>
+                    {Number(d.slice(8))}
+                  </button>
+                ))}
+              </div>
+              <div className="guided-options" role="group" aria-label="Time">
+                {HOURS.map((h) => (
+                  <button key={h} type="button" aria-pressed={hour === h} onClick={() => !busy && setHour(h)}>
+                    {hourName(h)}
+                  </button>
+                ))}
+              </div>
             </div>
-            {time && (
+            {ready && (
               <form ref={details} onSubmit={submit} noValidate aria-label="Your details">
-                <h3>
-                  {chatDay(time.slot)} at {chatClock(time.slot)}
-                </h3>
+                <h3>{when}</h3>
+                <p>{firstName(member)} may suggest another time.</p>
                 <div className="guided-answer">
                   <label htmlFor={`${uid}-name`}>Full name</label>
                   <input {...field("name")} autoComplete="name" />
@@ -192,7 +201,7 @@ function Table({ times, drop }: { times: ChatTime[]; drop: (gone: ChatTime) => v
             )}
           </>
         ) : (
-          <p className="chat-start">Choose someone to see their open times.</p>
+          <p className="chat-start">Choose who you’d like to meet.</p>
         )}
       </div>
     </section>

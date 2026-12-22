@@ -1,11 +1,6 @@
-/** Coffee chat times. Members' free windows are kept in the "Coffee chat times"
-    tab of the forms Sheet, so adding times never needs a site change.
-    Setup: docs/forms.md. */
+/** Coffee chat requests. Who takes them is set in the "Coffee chat members" tab
+    of the forms Sheet. Setup: docs/forms.md. */
 import { FORM_ENDPOINT, checkForm, type SiteFormSpec, type Values } from './siteForms.ts'
-
-/** `slot` is Ann Arbor time, written like 2027-01-25T14:00. */
-export type ChatTime = { member: string; slot: string; place: string }
-export type ChatDay = { key: string; day: string; place: string; times: ChatTime[] }
 
 const spec: SiteFormSpec = {
   fields: [
@@ -18,28 +13,33 @@ const spec: SiteFormSpec = {
 }
 export const checkChat = (values: Values) => checkForm(spec, values)
 
-// The slot is already local to Ann Arbor. Reading and writing it as UTC keeps
-// the visitor's own time zone out of it.
-const show = (slot: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(new Date(`${slot}:00Z`))
-export const chatDay = (slot: string) => show(slot, { weekday: 'long', month: 'long', day: 'numeric' })
-export const chatClock = (slot: string) => show(slot, { hour: 'numeric', minute: '2-digit' })
+// Days are Ann Arbor dates like 2027-01-25. Handling them as UTC keeps the
+// visitor's own time zone out of it.
+const DAY = 86_400_000
+const show = (day: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`))
+export const longDay = (day: string) => show(day, { weekday: 'long', month: 'long', day: 'numeric' })
+export const monthOf = (day: string) => show(day, { month: 'long' })
 
-/** One member's times, split wherever the day or the place changes. */
-export function chatDays(times: ChatTime[]): ChatDay[] {
-  const days = new Map<string, ChatDay>()
-  for (const time of times) {
-    const key = `${time.slot.slice(0, 10)} ${time.place}`
-    if (!days.has(key)) days.set(key, { key, day: chatDay(time.slot), place: time.place, times: [] })
-    days.get(key)!.times.push(time)
-  }
-  return [...days.values()]
+/** Two weeks from Sunday to Saturday, `page` fortnights ahead of today. */
+export function fortnight(now: number, page: number): { day: string; open: boolean }[] {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Detroit' }).format(now)
+  const start = Date.parse(today)
+  const sunday = start - new Date(start).getUTCDay() * DAY + page * 14 * DAY
+  return Array.from({ length: 14 }, (_, i) => {
+    const day = new Date(sunday + i * DAY).toISOString().slice(0, 10)
+    return { day, open: day > today }
+  })
 }
 
-/** Open times, soonest first. */
-export async function openChats(signal: AbortSignal): Promise<ChatTime[]> {
+export const HOURS = Array.from({ length: 11 }, (_, i) => i + 9)
+export const hourName = (hour: number) => `${((hour + 11) % 12) + 1} ${hour < 12 ? 'AM' : 'PM'}`
+export const slotOf = (day: string, hour: number) => `${day}T${String(hour).padStart(2, '0')}:00`
+
+/** Names of the members taking coffee chats. */
+export async function chatMembers(signal: AbortSignal): Promise<string[]> {
   const response = await fetch(`${FORM_ENDPOINT}?coffee=1`, { credentials: 'omit', signal })
   if (!response.ok) throw new Error(String(response.status))
-  const { times } = await response.json()
-  return Array.isArray(times) ? times.filter((t) => t.member && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(t.slot)) : []
+  const { members } = await response.json()
+  return Array.isArray(members) ? members : []
 }
