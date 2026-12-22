@@ -19,7 +19,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Speakers, SpeakerPage } from "./Speakers";
 import { speakers } from "./speakerProfiles";
 import { ClubHome, Header, Footer } from "./Club";
-import { BLDA_URL, OCCB_URL } from "./content";
+import { BLDA_URL } from "./content";
 import { Community } from "./Community";
 import { Roadmap } from "./Roadmap";
 import gsap from "gsap";
@@ -54,9 +54,6 @@ function EventsPage() {
       <div className="journal swirl-after">
         <p>
           Two fireside chats and a panel in 2026. All U-M students are welcome.
-          The Michigan Ross{" "}
-          <a href={OCCB_URL}>Office of Community, Culture and Belonging</a> has
-          sponsored most of them.
         </p>
         <nav aria-label="On this page">
           <Link to="#upcoming-events">Upcoming</Link>
