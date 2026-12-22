@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Link } from "react-router-dom";
 import { EmailList } from "./EmailList";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
-import "./speakerCollage.css";
 import "./whyJoin.css";
 
 /* The club as a ribbon in the mark's four colours. It runs from January 2026
@@ -11,50 +10,44 @@ import "./whyJoin.css";
 
 const tones = ["#d2a54b", "#67b8b3", "#b0d9cf", "#faf9f6"];
 
-function Person({ src, tone, i }: { src: string; tone: string; i: number }) {
+/* Real groups from our own photos, standing on the ribbon in front of the
+   mark's colours. */
+function Group({ id, width, height, you }: { id: string; width: number; height: number; you?: boolean }) {
   return (
-    <span className="cutout why-person" style={{ "--tone": tone, "--i": i } as CSSProperties}>
-      <span className="cutout-shape" />
-      <span className="cutout-person"><img src={src} alt="" width="560" height={src.startsWith("/team") ? 560 : 700} loading="lazy" /></span>
+    <span className={`why-group why-group-${id}`}>
+      {["#67b8b3", "#d2a54b", "#b0d9cf"].map((tone, i) => (
+        <span className="why-arch" key={tone} style={{ background: tone, "--i": i } as CSSProperties} />
+      ))}
+      <img src={photo(id)} alt="" width={width} height={height} loading="lazy" style={{ "--i": 2 } as CSSProperties} />
+      {you && (
+        <svg className="why-you" viewBox="0 0 100 300" aria-hidden="true" style={{ "--i": 5 } as CSSProperties}>
+          <circle cx="50" cy="32" r="25" />
+          <path d="M8 304V118a42 42 0 0 1 84 0V304" />
+        </svg>
+      )}
     </span>
   );
 }
-const speaker = (id: string) => `/guests/${id}-cut-900.webp`;
-const member = (id: string) => `/team/${id}-cut.webp`;
-const board = ["samantha-naber", "sam-bodine", "lindsey-ye"].map(member);
-const speakers = ["bernstein", "lewis", "joshi", "page"].map(speaker);
-const consultants = ["alex-cohen", "paige-oneill", "colin-park", "lena-sbaschnig"].map(member);
-const crowd = (sources: string[], colours: string[]) =>
-  sources.map((src, i) => <Person key={src} src={src} tone={colours[i % colours.length]} i={i} />);
+const photo = (id: string) => `/team/moments/why-${id}.webp`;
 
 const paths: { title: string; text: string; alt: string; art: ReactNode }[] = [
   {
     title: "Lead something new",
     text: "There is plenty left to shape. Bring an idea and help us run it.",
-    alt: "Members of the UBLDA board with an empty place beside them for you",
-    art: (
-      <>
-        {crowd(board, ["#67b8b3", "#d2a54b", "#b0d9cf"])}
-        <span className="cutout why-person why-you" style={{ "--i": 3 } as CSSProperties}>
-          <svg viewBox="170 183 138 207" aria-hidden="true">
-            <circle cx="238" cy="213" r="25.5" />
-            <path d="M190 392V300a48 48 0 0 1 96 0V392" />
-          </svg>
-        </span>
-      </>
-    ),
+    alt: "Six UBLDA board members with their arms around each other and an empty place beside them for you",
+    art: <Group id="board" width={1500} height={1060} you />,
   },
   {
     title: "Bring in speakers",
     text: "Seven people spoke with us in 2026. Help pick who comes next.",
-    alt: "Four of our guest speakers",
-    art: crowd(speakers, ["#67b8b3", "#d2a54b", "#b0d9cf", "#8d8839"]),
+    alt: "Guest speakers and UBLDA members together after the December panel",
+    art: <Group id="speakers" width={1212} height={668} />,
   },
   {
     title: "Work for a real client",
     text: "Our undergraduates took on a question from Arc Thrift Stores. You could work on the next one.",
-    alt: "Four members of our consulting team",
-    art: crowd(consultants, ["#b0d9cf", "#67b8b3", "#8d8839", "#d2a54b"]),
+    alt: "UBLDA members after the talk with the CEO of Arc Thrift Stores that led to our first project",
+    art: <Group id="client" width={1500} height={362} />,
   },
   {
     title: "Meet Ross MBA students",
@@ -101,7 +94,7 @@ export function WhyJoin() {
       if (!e.isIntersecting) return;
       setSeen(true);
       // Everyone is ready before their turn to stand up.
-      [...speakers, ...consultants].forEach((src) => { new Image().src = src; });
+      ["speakers", "client"].forEach((id) => { new Image().src = photo(id); });
       io.disconnect();
     }, { threshold: 0.25 });
     io.observe(stage.current!);
@@ -175,7 +168,7 @@ export function WhyJoin() {
       </div>
       <div className="why-act">
         <Link className="why-go" to="/join">Join UBLDA</Link>
-        <EmailList title="Just want our emails?" />
+        <EmailList title="Get our emails" />
       </div>
     </section>
   );
