@@ -554,23 +554,6 @@ function CareersAndSupport() {
     </section>
   );
 }
-/* Follows the evidence, so a company reads why it matters and then what to do. */
-function CorporateRelations() {
-  return (
-    <section className="club-corporate" aria-labelledby="corporate-title">
-      <div className="club-row">
-        <div>
-          <h2 id="corporate-title">Corporate relations</h2>
-          <p>
-            Companies can recruit our members, speak with students, sponsor an
-            event or bring us a consulting project.
-          </p>
-        </div>
-        <Link to="/partnerships">Work with us</Link>
-      </div>
-    </section>
-  );
-}
 export function ClubHome() {
   const dialog = useRef<HTMLDialogElement>(null);
   const scene = useScene();
@@ -660,7 +643,6 @@ export function ClubHome() {
             ))}
           </div>
         </section>
-        <CorporateRelations />
         <BoardPhotos />
         <Conversations />
         <section id="capabilities" className="club-year">
