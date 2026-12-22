@@ -24,7 +24,7 @@ function compile(gl: WebGL2RenderingContext, shader: Shader) {
 }
 
 export function HeroScene({ scene }: { scene: Scene }) {
-  const { shader, still, start, focus, day, samples } = SCENES[scene];
+  const { shader, still, start, focus, day, samples, dive } = SCENES[scene];
   const paused = useMotionPaused();
   const canvas = useRef<HTMLCanvasElement>(null);
   // Kept between pauses, so the building carries on from where it stopped.
@@ -83,6 +83,7 @@ export function HeroScene({ scene }: { scene: Scene }) {
     let last = 0;
     let quality = 1;
     let slow = 0;
+    let deep = -1;
     let touch = 0;
     let touching = false;
     const pointer = { x: 0.8, y: 0.5, toX: 0.8, toY: 0.5 };
@@ -105,7 +106,16 @@ export function HeroScene({ scene }: { scene: Scene }) {
       gl.uniform1f(at.uDay, day);
       gl.uniform1i(at.uSamples, samples[quality < 1 ? 2 : sharp >= 1.25 ? 1 : 0]);
     };
+    // How far scrolling has taken the camera in, from 0 to 1.
+    const scrolled = () => {
+      const box = dive && el.closest(".club-opening")?.getBoundingClientRect();
+      if (!box) return 0;
+      // Upright, the glass has less of the picture left to close over.
+      const way = el.clientHeight * dive * (upright.matches ? 0.75 : 1);
+      return Math.min(1, Math.max(0, -box.top / way));
+    };
     const paint = () => {
+      gl.uniform1f(at.uDive, deep);
       gl.uniform1f(at.uTime, clock.current);
       gl.uniform2f(at.uPointer, pointer.x, pointer.y);
       gl.uniform1f(at.uTouch, touch);
@@ -134,13 +144,19 @@ export function HeroScene({ scene }: { scene: Scene }) {
           "uSamples",
           "uUpright",
           "uDay",
+          "uDive",
         ])
           at[name] = gl.getUniformLocation(program, name);
         ready = true;
+        deep = scrolled();
         resize();
       }
       const passed = now - last;
-      if (last && passed < FRAME - 4) return;
+      // Thirty frames a second suit the slow light. The glide follows the
+      // scroll, so it gets every frame while it moves.
+      const further = scrolled() - deep;
+      const gliding = Math.abs(further) > 0.0005 && quality === 1;
+      if (last && !gliding && passed < FRAME - 4) return;
       // A device that cannot keep up gets fewer pixels, then the still picture.
       slow =
         last && passed > 45 && passed < 1000 ? slow + 1 : Math.max(0, slow - 1);
@@ -148,9 +164,13 @@ export function HeroScene({ scene }: { scene: Scene }) {
         quality *= 0.8;
         slow = 0;
         if (quality < 0.6) {
-          tooSlow.current = true;
-          stop();
-          return;
+          // Close up, the still would be a jump back, so that waits for the top.
+          if (deep < 0.02) {
+            tooSlow.current = true;
+            stop();
+            return;
+          }
+          quality = 0.6;
         }
         resize();
       }
@@ -158,6 +178,7 @@ export function HeroScene({ scene }: { scene: Scene }) {
       last = now;
       clock.current += step;
       const ease = 1 - Math.exp(-step * 2.4);
+      deep += further * (1 - Math.exp(-step * 7));
       touch += ((touching ? 1 : 0) - touch) * ease;
       pointer.x += (pointer.toX - pointer.x) * ease;
       pointer.y += (pointer.toY - pointer.y) * ease;
@@ -213,7 +234,7 @@ export function HeroScene({ scene }: { scene: Scene }) {
       document.removeEventListener("visibilitychange", run);
       gl.deleteProgram(program);
     };
-  }, [paused, restored, shader, day, samples]);
+  }, [paused, restored, shader, day, samples, dive]);
 
   return (
     <div
@@ -231,7 +252,7 @@ export function HeroScene({ scene }: { scene: Scene }) {
         <source srcSet={`/film/${still}.avif`} type="image/avif" />
         <img src={`/film/${still}.jpg`} alt="" fetchPriority="high" />
       </picture>
-      <canvas ref={canvas} />
+      <canvas ref={canvas} data-dive={dive ? "" : undefined} />
       <div className="film-glass" />
       <div className="film-color" />
     </div>
