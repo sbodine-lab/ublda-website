@@ -80,10 +80,10 @@ function JoinPage() {
             [
               "Can graduate students join?",
               <>
-                Yes. Graduate students can be members. The consulting program is
-                for undergraduates. MBA students also have{" "}
-                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>{" "}
-                at Ross.
+                Our events are open to everyone. To get more involved, join{" "}
+                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
+                the club for Ross MBA students. The consulting program only takes
+                undergraduates.
               </>,
             ],
             [

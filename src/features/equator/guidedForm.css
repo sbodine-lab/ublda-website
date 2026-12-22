@@ -57,6 +57,8 @@
 .eq-site .guided-answer :is(input, textarea):focus-visible { outline: 3px solid #1a5651; outline-offset: 4px; border-radius: 6px; }
 .eq-site .guided-answer [aria-invalid] { border-color: #a3261b; }
 .guided-answer .sform-error, .guided-answer .sform-hint { display: block; margin-top: 12px; }
+.eq-site .edition .guided-grad p { margin: 0 0 24px; padding: 18px 22px; border-radius: 16px; background: #dcefeb; font-size: 1.0625rem; line-height: 1.45; }
+.eq-site .edition .guided-grad a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 .eq-site .guided-next { display: inline-flex; align-items: center; justify-content: center; gap: 10px; align-self: flex-start; min-width: 190px; min-height: 60px; padding: 0 34px; border: 0; border-radius: 40px; background: #b0d9cf; color: var(--navy); font: 1.125rem/1.2 ClubSans, Arial, sans-serif; cursor: pointer; transition: background .25s; }
 .eq-site .guided-next:hover { background: #a3d2c6; }
 .eq-site .guided-next[aria-disabled="true"] { cursor: progress; }
