@@ -59,9 +59,9 @@ function homes(): Model {
     views: [{ eye: [0, 0, 0], at: [0, 0, 0] }, { eye: [0, 0, 0], at: [0, 0, 0] }],
     update({ step, p }) {
       // Close on the first four, then back until all 900 fit.
-      const i = Math.min(Math.floor(step), 2), t = ease(step - i), far = mix([3.1, 6.6, 20, 23][i], [3.1, 6.6, 20, 23][i + 1], t), turnBy = -0.7 + p * 0.9 + step * 0.12;
+      const i = Math.min(Math.floor(step), 2), t = ease(step - i), far = mix([3.4, 8, 22, 25][i], [3.4, 8, 22, 25][i + 1], t), turnBy = -0.7 + p * 0.9 + step * 0.12;
       const eye: V3 = [Math.sin(turnBy) * far * 0.8, far * 0.62, Math.cos(turnBy) * far * 0.8];
-      model.views[0] = model.views[1] = { eye, at: [0, 0.1, 0] };
+      model.views[0] = model.views[1] = { eye, at: [0, -far * 0.035, 0] };
       if (step === last) return;
       last = step;
       const grown = (n: number) => {
