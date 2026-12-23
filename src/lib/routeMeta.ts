@@ -57,7 +57,7 @@ const DESCRIPTIONS: Record<string, string> = {
   resources:
     'Search U-M disability offices, accommodations and access help in your own words. Describe what’s going on and get a guide or step-by-step plan.',
   community:
-    'Meet people through UBLDA, connect with BLDA’s MBA members and find other disability-focused student clubs at the University of Michigan.',
+    'Find BLDA, the Ross MBA club for disability in business, and other disability-focused student clubs at the University of Michigan.',
   'resources/did-you-know':
     'Lesser-known U-M disability resources, from quiet study spaces to scholarships. New picks every Monday.',
   opportunities:

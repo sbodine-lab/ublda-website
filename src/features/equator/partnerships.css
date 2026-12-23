@@ -1,6 +1,6 @@
 /* Corporate relations: a title, one line and four choices. A choice opens its
    form underneath. Type, fields and buttons follow the join page. */
-.eq-site .edition .relate { --top: clamp(200px, 30vh, 320px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 4vw; align-items: start; min-height: 100svh; padding: var(--top) 8vw 160px 9.8vw; overflow-anchor: none; }
+.eq-site .edition .relate { --top: clamp(200px, 30vh, 320px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 4vw; align-items: start; min-height: 100svh; padding: var(--top) var(--edge) 160px; overflow-anchor: none; }
 /* The colour stays above the choices. */
 .eq-site .relate:is(.journal)::before, .eq-site .relate:is(.journal)::after { height: calc(var(--top) + 40px); }
 .eq-site .edition .relate .edition-title { position: sticky; top: 130px; display: block; padding: 0; }
@@ -25,7 +25,7 @@
 .rel-form { min-height: 0; overflow: clip; overflow-clip-margin: 6px; }
 .rel-form > * { padding: 8px 0 52px; }
 @media (max-width: 1023px) {
-  .eq-site .edition .relate { --top: clamp(150px, 24svh, 240px); display: block; padding: var(--top) 9.8vw 120px; }
+  .eq-site .edition .relate { --top: clamp(150px, 24svh, 240px); display: block; padding: var(--top) var(--edge) 120px; }
   .eq-site .relate:is(.journal)::before, .eq-site .relate:is(.journal)::after { height: calc(var(--top) + 220px); }
   .eq-site .edition .relate .edition-title { position: static; }
   .rel-ways { margin-top: clamp(56px, 9svh, 96px); }

@@ -97,14 +97,13 @@
   .eq-site .opps .edition-title { padding-top: 190px; padding-bottom: 32px; }
 }
 
-/* Home: the headline and its evidence share one large grainy card, coloured
-   by a blurred frame of the opening footage. */
+/* Home: the headline and its evidence share one grainy navy card. */
 .club-evidence {
   position: relative; isolation: isolate; overflow: hidden; color: #fff;
   margin: 0; padding: clamp(40px, 4vw, 64px) clamp(24px, 3.4vw, 56px) clamp(36px, 3.4vw, 56px);
-  border-radius: 32px; min-height: min(760px, 86svh);
-  display: flex; flex-direction: column; justify-content: space-between; gap: clamp(72px, 12vh, 160px);
-  background: linear-gradient(#0a2a4470, #06192b99) , #0a3658 url("/film/wash.jpg") center / cover;
+  border-radius: 24px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: clamp(64px, 9vh, 112px);
+  background: #0a3658;
 }
 .eq-site .club-evidence::before { opacity: .26; }
 .eq-site .club-evidence h2 { margin: 0; max-width: 17em; font-size: 2.5rem; line-height: 2.75rem; letter-spacing: -.018em; }

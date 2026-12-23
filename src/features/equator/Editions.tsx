@@ -143,7 +143,7 @@ export function Contact() {
               <Link to="/partnerships">Corporate relations</Link>
             </li>
             <li>
-              <strong>Hear about our next event</strong>
+              <strong>Become a member</strong>
               <Link to="/join">Join UBLDA</Link>
             </li>
             <li>

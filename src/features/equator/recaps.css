@@ -1,5 +1,5 @@
 /* Event recaps. The speakers open the page, then the story takes over. */
-.recap { background:#fafafa; color:var(--navy); overflow:clip; }
+.recap { background:#f6f6f4; color:var(--navy); overflow:clip; }
 .eq-site .recap p { margin:0; }
 .recap-head { min-height:min(100svh,1000px); padding:104px 24px 0; display:grid; gap:clamp(28px,4vh,56px); }
 .recap-head[data-cast="group"] { grid-template-rows:auto 1fr; }

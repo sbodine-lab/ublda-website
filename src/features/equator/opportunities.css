@@ -115,7 +115,9 @@
 .opps-card:hover .opps-name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .opps-pay, .opps-left { font-weight: 500; color: #1a5651; }
 .opps-card.is-later .opps-tile img { opacity: .72; }
-.eq-site .opps .opps-suggest { margin: 8px 0 0; font-size: 1rem; }
+/* Clearing a search that found nothing would otherwise hold on to this line
+   and carry the reader to the foot of the page. */
+.eq-site .opps .opps-suggest { margin: 8px 0 0; font-size: 1rem; overflow-anchor: none; }
 .eq-site .opps .opps-suggest > span { display: block; font-size: 0.875rem; line-height: 1.4; color: #1f4560; }
 .eq-site .opps .opps-suggest span a { min-height: 0; }
 .eq-site .opps .opps-suggest > a { display: inline-flex; align-items: center; min-height: 44px; color: #0a3658; text-decoration: underline; text-underline-offset: 4px; }

@@ -68,7 +68,7 @@ export function WhyJoin() {
   const still = useDeviceReducedMotion() || paused;
 
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting));
+    const io = new IntersectionObserver((seen) => setNear(seen.at(-1)!.isIntersecting));
     io.observe(list.current!);
     return () => io.disconnect();
   }, []);

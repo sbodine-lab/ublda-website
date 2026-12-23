@@ -55,9 +55,11 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
       }
     };
     let seen = false;
-    const watch = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting === seen) return;
-      seen = entry.isIntersecting;
+    const watch = new IntersectionObserver((entries) => {
+      // Turning a phone sends two readings at once. The last one is true now.
+      const here = entries.at(-1)!.isIntersecting;
+      if (here === seen) return;
+      seen = here;
       if (seen) {
         load();
         gsap.ticker.add(tick);

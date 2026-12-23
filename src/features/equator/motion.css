@@ -58,15 +58,15 @@
 }
 @media (min-height: 600px) {
   .eq-site[data-motion-paused="false"] .club-first {
-    height: 358svh;
-    margin-bottom: -225svh;
+    height: 328svh;
+    margin-bottom: -195svh;
   }
   .eq-site[data-motion-paused="false"] .club-hero {
     position: sticky;
     top: 0;
   }
   .eq-site[data-motion-paused="false"] .club-why {
-    min-height: 230svh;
+    min-height: 200svh;
     pointer-events: none;
   }
   /* Only the link, so the words never cover the hero's buttons while hidden. */

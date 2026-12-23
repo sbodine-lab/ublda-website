@@ -81,7 +81,8 @@ export function Opportunities() {
   }, []);
   // Moving from the catalog into a list is a page of its own, so Back returns.
   const go = useCallback((part: Partial<View>) => {
-    history.pushState(null, "", location.pathname);
+    // Its own key keeps its place apart from the one the reader came from.
+    history.pushState({ key: Date.now().toString(36) }, "", location.pathname);
     change(part);
     requestAnimationFrame(() => {
       tools.current?.scrollIntoView({ block: "start", behavior: "instant" });

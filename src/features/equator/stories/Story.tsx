@@ -163,8 +163,8 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     surface.addEventListener("webglcontextlost", lost);
     surface.addEventListener("pointerdown", grab); surface.addEventListener("pointermove", drag);
     surface.addEventListener("pointerup", drop); surface.addEventListener("pointercancel", drop);
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) void start(); }, { rootMargin: "900px 0px" });
-    const inView = new IntersectionObserver(([e]) => { inSight = e.isIntersecting; stage.current?.watch(inSight); }, { rootMargin: "200px 0px" });
+    const near = new IntersectionObserver((seen) => { if (seen.at(-1)!.isIntersecting && !started) void start(); }, { rootMargin: "900px 0px" });
+    const inView = new IntersectionObserver((seen) => { inSight = seen.at(-1)!.isIntersecting; stage.current?.watch(inSight); }, { rootMargin: "200px 0px" });
     near.observe(holder); inView.observe(holder);
     addEventListener("pointermove", lean, { passive: true });
     return () => {

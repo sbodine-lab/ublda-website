@@ -78,8 +78,8 @@ export function PhotoLogo() {
     const all = [...turns.flat(), el.querySelector(".plogo-mark")!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 3900, fill: "backwards" })];
     all.forEach((one) => one.pause());
     const watch = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (seen) => {
+        if (!seen.at(-1)!.isIntersecting) return;
         watch.disconnect();
         el.dataset.built = "true";
         all.forEach((one) => one.play());

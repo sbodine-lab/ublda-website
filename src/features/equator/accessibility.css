@@ -10,7 +10,7 @@
 .eq-site[data-motion-paused="true"] *::after { animation-play-state: paused !important; transition: none !important; scroll-behavior: auto !important; }
 .eq-site :is(a, button, summary) { scroll-margin-block: 95px 30px; }
 .eq-site main:focus { outline: none; }
-.eq-site :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
+.eq-site :is(h1, h2, h3)[tabindex="-1"]:focus, .eq-site #write:focus { outline: none; }
 .eq-site :is(a, button, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 /* Safari draws its own triangle beside ours. */
 .eq-site summary::-webkit-details-marker { display: none; }

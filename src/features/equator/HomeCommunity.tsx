@@ -67,8 +67,8 @@ function Building() {
     const sizes = new ResizeObserver(fit);
     const lost = () => setFailed(true); // the picture takes over
     surface.addEventListener("webglcontextlost", lost);
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) void start(); }, { rootMargin: "2400px 0px" });
-    const inView = new IntersectionObserver(([e]) => { inSight = e.isIntersecting; stage?.watch(inSight); go(); }, { threshold: 0.3 });
+    const near = new IntersectionObserver((seen) => { if (seen.at(-1)!.isIntersecting && !started) void start(); }, { rootMargin: "2400px 0px" });
+    const inView = new IntersectionObserver((seen) => { inSight = seen.at(-1)!.isIntersecting; stage?.watch(inSight); go(); }, { threshold: 0.3 });
     near.observe(holder); inView.observe(holder);
     return () => {
       gone = true;
