@@ -35,7 +35,7 @@
 [data-cast="screen"] .recap-cast { align-self:center; }
 [data-cast="screen"] .cutout { --tall:.68; --round:28px; --foot:28px 28px; --size:.7; --y:0%; }
 [data-cast="screen"] .cutout::before { content:""; position:absolute; inset:-14px; border-radius:40px; background:var(--navy); }
-[data-cast="screen"] .cutout::after { content:""; position:absolute; left:50%; bottom:-46px; width:34%; height:32px; translate:-50%; background:linear-gradient(var(--navy),var(--navy)) 50% 0/22% 100% no-repeat,linear-gradient(var(--navy),var(--navy)) 0 100%/100% 9px no-repeat; }
+[data-cast="screen"] .cutout::after { content:""; position:absolute; left:50%; bottom:-46px; width:34%; height:32px; transform:translateX(-50%); background:linear-gradient(var(--navy),var(--navy)) 50% 0/22% 100% no-repeat,linear-gradient(var(--navy),var(--navy)) 0 100%/100% 9px no-repeat; }
 [data-cast="screen"] .cutout-lewis { --tone:#67b8b3; }
 [data-cast="screen"] .cast-name { padding-top:66px; }
 [data-cast="screen"] .cutout { margin:60px 14px 0; }
@@ -75,6 +75,9 @@
   .recap-head[data-cast="group"] .recap-intro { grid-template-columns:minmax(0,1fr); }
   .recap-head[data-cast="group"] h1 { grid-row:auto; }
   [data-cast="group"] .recap-cast { grid-template-columns:repeat(6,minmax(0,1fr)); row-gap:44px; }
+  /* Names start on the same line across a row, whatever the height of the portraits. */
+  [data-cast="group"] .recap-cast li, .eq-site [data-cast="group"] .recap-cast a { display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:0; }
+  [data-cast="group"] .recap-cast .cutout { align-self:end; }
   [data-cast="group"] .recap-cast li { grid-column:span 2; }
   [data-cast="group"] .recap-cast li:nth-child(-n+2) { grid-column:span 3; }
   .recap-photo { width:auto; margin-inline:var(--edge,24px); aspect-ratio:4/3; border-radius:22px; }
