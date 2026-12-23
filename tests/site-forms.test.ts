@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { checkForm, initials, nameWords, sendForm, siteForms, tidy, uniqnameProblem, CONTACT_TOPICS, FORM_ENDPOINT, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
+import { checkForm, initials, nameWords, sendForm, siteForms, tidy, toColumns, uniqnameProblem, CONTACT_TOPICS, FORM_ENDPOINT, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
 
 /** Runs google-apps-script.js against a small stand-in for Google's services. */
 function script() {
@@ -47,17 +47,17 @@ function script() {
 }
 
 const answers: Record<string, string> = {
-  name: 'Test Person', uniqname: 'testers', email: 'person@example.com', year: 'Junior', school: 'Engineering', major: 'Economics',
+  name: 'Test Person', uniqname: 'testers', email: 'person@example.com', year: 'Junior', major: 'Economics',
   organization: 'Example', way: PARTNER_WAYS[0], topic: CONTACT_TOPICS[0], message: 'Hello',
 }
-const filled = (id: SiteFormId) => ({ ...siteForms[id].sends, ...Object.fromEntries(siteForms[id].fields.filter((f) => f.required).map((f) => [f.name, answers[f.name] ?? 'Answer'])) })
+const filled = (id: SiteFormId) => Object.fromEntries(siteForms[id].fields.filter((f) => f.required).map((f) => [f.name, answers[f.name] ?? 'Answer']))
 
 test('every question on the site has a column in the Sheet and the same required fields', () => {
   const { forms } = script()
   for (const id of Object.keys(siteForms) as SiteFormId[]) {
-    const names = siteForms[id].fields.map((f) => f.name)
+    const names = siteForms[id].fields.map((f) => f.column ?? f.name)
     assert.deepEqual(names.filter((n) => !forms[id].fields.includes(n)), [], id)
-    assert.deepEqual(forms[id].required.filter((n) => !siteForms[id].sends?.[n] && !siteForms[id].fields.find((f) => f.name === n)?.required), [], id)
+    assert.deepEqual(forms[id].required.filter((n) => !siteForms[id].fields.find((f) => (f.column ?? f.name) === n)?.required), [], id)
   }
 })
 
@@ -65,7 +65,7 @@ test('a complete entry passes the page check and becomes one row', () => {
   const { tabs, mail, post, forms } = script()
   for (const id of Object.keys(siteForms) as SiteFormId[]) {
     assert.deepEqual(checkForm(siteForms[id], filled(id)), {}, id)
-    assert.equal(post({ ...filled(id), form: id }).ok, true, id)
+    assert.equal(post({ ...toColumns(id, filled(id)), form: id }).ok, true, id)
     assert.equal(tabs[forms[id].tab].length, 2, id)
   }
   assert.equal(mail.length, 3, 'membership does not send an email')
@@ -95,17 +95,17 @@ test('formulas are stored as text, bots are ignored and a subject cannot carry e
   assert.ok(!/[\r\n]/.test(mail.at(-1)!.subject))
 })
 
-test('joining asks for a name and a uniqname and still fills every column the Sheet needs', () => {
+test('joining asks for year and major one at a time, and the major goes in the school column', () => {
   const { tabs, mail, post } = script()
-  assert.equal(siteForms.membership.fields.map((f) => f.name).join(), 'name,uniqname')
-  assert.equal(post({ ...siteForms.membership.sends, name: 'Test Person', uniqname: 'testers', form: 'membership' }).ok, true)
-  assert.equal(tabs.Membership[1].slice(1).join(), 'Test Person,testers,Not asked,Not asked')
+  assert.deepEqual(siteForms.membership.steps!.map((s) => s.fields.join()), ['name,uniqname', 'year', 'major'])
+  assert.equal(post({ ...toColumns('membership', filled('membership')), form: 'membership' }).ok, true)
+  assert.equal(tabs.Membership[1].slice(1).join(), 'Test Person,testers,Junior,Economics')
   assert.equal(mail.length, 0)
 })
 
 test('a uniqname works with or without the rest of the address', () => {
   const { tabs, post } = script()
-  assert.equal(post({ ...siteForms.membership.sends, name: 'Test Person', uniqname: ' Testers@umich.edu ', form: 'membership' }).ok, true)
+  assert.equal(post({ ...toColumns('membership', filled('membership')), uniqname: ' Testers@umich.edu ', form: 'membership' }).ok, true)
   assert.equal(tabs.Membership[1][2], 'testers')
   assert.equal(uniqnameProblem('testers@umich.edu'), '')
   assert.equal(tidy({ uniqname: ' Testers@UMICH.edu ' }).uniqname, 'testers')
@@ -130,7 +130,7 @@ test('a flood is saved but stops sending email, and one form filling up leaves t
   assert.equal(mail.length, 21)
   assert.match(mail.at(-1)!.subject, /many entries/)
   assert.match(send(150).error!, /busy/)
-  assert.equal(post({ ...filled('membership'), form: 'membership' }).ok, true)
+  assert.equal(post({ ...toColumns('membership', filled('membership')), form: 'membership' }).ok, true)
 })
 
 test('a full tab grows, a stuck lock answers busy and a refused reply address still sends the email', () => {
@@ -192,6 +192,8 @@ test('only a saved entry counts as sent', async (t) => {
   assert.equal((await send()).ok, true)
   reply = async () => Response.json({ ok: false, error: 'Please fill in every required field.', fields: ['message', 'school'] })
   assert.deepEqual((await send()).fields, ['message'])
+  reply = async () => Response.json({ ok: false, fields: ['school'] })
+  assert.deepEqual((await sendForm('membership', filled('membership'), 9)).fields, ['major'])
   // The script as first deployed answers a visit with ok, which is not a saved entry.
   for (const answer of [Response.json({ ok: true, service: 'UBLDA forms' }), new Response('<!doctype html>'), new Response('', { status: 500 })]) {
     reply = async () => answer

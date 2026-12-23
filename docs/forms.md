@@ -6,7 +6,9 @@ The Sheet is not shared with anyone and its address is not in this repository, b
 
 ## Membership
 
-Joining asks for a name and a uniqname only. The Sheet's script still needs a year and a school, so `sends` in `siteForms.ts` fills both with "Not asked". To ask again, add the field to `membership.fields` and `steps` and take it out of `sends`. The script doesn't need to change.
+Joining asks for a name and uniqname, then year, then major. Year and major are buttons, and "Other" opens a box to type in. The majors are the `majors` list in `siteForms.ts`.
+
+The Sheet's script has no major column for members and still requires a school, so the major goes in the School column (`column` in `siteForms.ts`). Rows from earlier in December 2026 say "Not asked" for both, and older rows hold a school.
 
 Joining is the only way to sign up. Rows in the Membership tab marked "Email list only" came from a home page box that was removed in December 2026. Keep them and add those people to the MCommunity group with everyone else.
 
