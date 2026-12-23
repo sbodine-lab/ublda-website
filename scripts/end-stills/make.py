@@ -2,7 +2,7 @@
 the room that phones load, and a still of every hour drawn by the page's own shader.
 Start the site with `npx vite --port 5199`, then run
 `python3 scripts/end-stills/make.py [crop] [snow] [day sunrise sunset night]`.
-With snow it makes the ones for winter break.
+With snow it makes the ones for ?sky=day-winter.
 It needs Pillow and Playwright for Python. Set CHROME to use another browser."""
 import io, os, sys
 from PIL import Image

@@ -1,7 +1,7 @@
 // The same part of the page under six skies stands right before this script in
 // the page's HTML, each in a <template>. This keeps the one that is over Ross
 // now, so the page opens under the right sky before any other code arrives. They
-// are written without snow, so it changes the picture through winter break.
+// are written without snow, so it changes the picture for ?sky=day-winter.
 // scripts/prepare-github-pages.mjs writes both.
 import { overhead } from "./overhead";
 import { inWinter } from "./winterBreak";

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { FAIR, type Light, lightOf, seasonOf, SNOW_AND_SUN } from "./light";
+import { FAIR, type Light, lightOf, seasonOf } from "./light";
 import { type Moon, moonAt, nextMoon } from "./moon";
 import { ANN_ARBOR, type Hour, overhead, wanted, WEATHERS } from "./overhead";
 import type { Sun } from "./sun";
@@ -12,7 +12,7 @@ export type Sky = {
   light: Light;
   sun: Sun;
   moon: Moon;
-  /** The snow and sunshine of winter break, not the weather outside. */
+  /** Deep snow and sunshine, picked in the address. */
   winter: boolean;
 };
 
@@ -38,24 +38,19 @@ const watchers = new Set<() => void>();
 function look(): Sky {
   const { sun, hour, bright, chosen } = overhead();
   const made = wanted().find((word) => Object.hasOwn(WEATHERS, word));
-  const winter = inWinter();
-  if (winter) weather = SNOW_AND_SUN;
-  else if (chosen || made) weather = { ...FAIR, ...(made && WEATHERS[made]) };
-  else {
-    if (weather === SNOW_AND_SUN) weather = FAIR; // The break has just ended.
-    if (seen && Date.now() - asked > 30 * MINUTE) {
-      asked = Date.now();
-      waiting = true;
-      void fetchWeather().then((now) => {
-        waiting = false;
-        if (!now) return;
-        weather = now;
-        update();
-      });
-    }
+  if (chosen || made) weather = { ...FAIR, ...(made && WEATHERS[made]) };
+  else if (seen && Date.now() - asked > 30 * MINUTE) {
+    asked = Date.now();
+    waiting = true;
+    void fetchWeather().then((now) => {
+      waiting = false;
+      if (!now) return;
+      weather = now;
+      update();
+    });
   }
   const moon = moonOver();
-  return { hour, bright, light: lightOf(sun, weather, moon, seasonOf(Date.now())), sun, moon, winter };
+  return { hour, bright, light: lightOf(sun, weather, moon, seasonOf(Date.now())), sun, moon, winter: inWinter() };
 }
 
 function update() {
