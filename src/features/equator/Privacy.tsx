@@ -19,7 +19,6 @@ export function Privacy() {
           </p>
           <ul>
             <li>The membership form asks for your name and uniqname. The consulting form also asks for your year and major.</li>
-            <li>The email list asks for your uniqname.</li>
             <li>Partner and contact forms ask for your name, email and message. Partners also give an organization.</li>
             <li>Anonymous feedback saves your message and nothing about you.</li>
           </ul>

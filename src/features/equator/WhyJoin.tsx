@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { EmailList } from "./EmailList";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import "./whyJoin.css";
 
@@ -184,7 +183,6 @@ export function WhyJoin() {
       </div>
       <div className="why-act">
         <Link className="why-go" to="/join">Join UBLDA</Link>
-        <EmailList title="Get our emails" />
       </div>
     </section>
   );

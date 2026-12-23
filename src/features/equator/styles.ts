@@ -21,7 +21,6 @@ import "./ribbon.css";
 import "./heroDay.css";
 import "./community.css";
 import "./coffeeChats.css";
-import "./emailList.css";
 import "./whyJoin.css";
 import "./roadmap.css";
 import "./recaps.css";

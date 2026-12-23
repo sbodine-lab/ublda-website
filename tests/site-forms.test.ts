@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { checkForm, emailListEntry, siteForms, uniqnameProblem, CONTACT_TOPICS, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
+import { checkForm, siteForms, uniqnameProblem, CONTACT_TOPICS, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
 
 /** Runs google-apps-script.js against a small stand-in for Google's services. */
 function script() {
@@ -93,11 +93,10 @@ test('joining asks for a name and a uniqname and still fills every column the Sh
   assert.equal(mail.length, 0)
 })
 
-test('an email list sign-up needs only a uniqname and emails nobody', () => {
-  const { tabs, mail, post } = script()
-  assert.equal(post({ ...emailListEntry(' Testers@umich.edu '), form: 'membership' }).ok, true)
-  assert.equal(tabs.Membership[1].slice(2).join(), 'testers,Email list only,Email list only')
-  assert.equal(mail.length, 0)
+test('a uniqname works with or without the rest of the address', () => {
+  const { tabs, post } = script()
+  assert.equal(post({ ...siteForms.membership.sends, name: 'Test Person', uniqname: ' Testers@umich.edu ', form: 'membership' }).ok, true)
+  assert.equal(tabs.Membership[1][2], 'testers')
   assert.equal(uniqnameProblem('testers@umich.edu'), '')
   assert.ok(uniqnameProblem('not a name'))
 })
