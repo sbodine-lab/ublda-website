@@ -9,6 +9,7 @@ import { past } from "../../src/features/equator/pastEvents.ts";
 import { roadmap } from "../../src/features/equator/roadmapGoals.ts";
 import { recaps } from "../../src/features/equator/recaps.ts";
 import { stories } from "../../src/features/equator/stories/copy.ts";
+import { PICKS } from "../../src/features/equator/stories/picks.ts";
 
 const only = process.argv[2];
 const events = Object.values(recaps).map((r) => [r.id, r.parts]);
@@ -39,7 +40,7 @@ await Promise.all([...Object.entries(stories), ...events, ["roadmap", roadmap]].
       const p = (i + (i ? 0.5 : 0.45) + (i === beats.length - 1 ? 0.45 : 0)) / beats.length;
       if (!beat.choices) { await save(beat.key, "world", p, 0); continue; }
       for (let n = 0; n < beat.choices.options.length; n++) await save(`${beat.key}-${n}`, "world", p, n * step);
-      step *= 3;
+      step *= PICKS;
     }
     await save("home", "home", 1, 0, 1200, 1200);
     // Stands in until the 3D arrives.

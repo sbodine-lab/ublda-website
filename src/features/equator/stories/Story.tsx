@@ -8,6 +8,7 @@ import { useWebGL } from "../webgl";
 import type { Beat } from "./copy";
 import type { Stage } from "./models/engine";
 import type { Models } from "./models/kit";
+import { packPicks } from "./picks";
 import "./stories.css";
 
 // Too short to hold a model beside the words, as when a page is zoomed in.
@@ -33,9 +34,10 @@ function Choices({ beat, pick, onPick, touched }: { beat: Beat; pick: number; on
     <div className="story-choices">
       <div role="group" aria-label={label}>
         {options.map((o, i) => (
-          <button key={o.label} type="button" aria-pressed={i === pick} onClick={() => onPick(i)}>{o.label}</button>
+          <button key={o.label} type="button" data-open={o.open} aria-pressed={i === pick} onClick={() => onPick(i)}>{o.label}</button>
         ))}
       </div>
+      {options.some((o) => o.picture) && <p className="eq-sr-only" aria-live="polite">{touched && options[pick].picture}</p>}
       {/* All the answers share one space, so the page never jumps. */}
       {options.some((o) => o.text) && (
         <div className="story-answer" aria-live={touched ? "polite" : "off"}>
@@ -50,10 +52,6 @@ function Choices({ beat, pick, onPick, touched }: { beat: Beat; pick: number; on
     </div>
   );
 }
-
-/** Every choice in a story as one number, three options to each, for a shared model. */
-const packPicks = (beats: Beat[], picks: Record<string, number>) =>
-  beats.filter((b) => b.choices).reduce((sum, b, i) => sum + (picks[b.key] ?? 0) * 3 ** i, 0);
 
 type Props = {
   /** Whose story it is, for screen readers. */
@@ -108,7 +106,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     const { beats: all, picks: chosen } = latest.current;
     const p = Math.min(1, Math.max(0, (line - rects[i].top) / rects[i].height));
     if (!world) stage.current?.show(all[i].key, p, chosen[all[i].key] ?? 0);
-    else stage.current?.show("world", (i + p) / all.length, packPicks(all, chosen));
+    else stage.current?.show("world", (i + p) / all.length, packPicks(all.filter((b) => b.choices).map((b) => chosen[b.key] ?? 0)));
   }, [world]);
 
   useEffect(() => {
