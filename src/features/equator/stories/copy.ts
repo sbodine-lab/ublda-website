@@ -336,13 +336,13 @@ export const stories: Record<string, Beat[]> = {
         "Lewis built a career at Smith Barney and IBM. His son Kennedy, who has Down syndrome, was born in 2003.",
         "Lewis joined Arc Thrift as CFO in 2005 and was CEO within months. He asked experienced managers for solutions and Arc turned around within a year.",
       ],
-      picture: "A navy business suit joins a rail of bright secondhand clothes.",
+      picture: "In a thrift shop a man hangs his navy business suit on a rail of bright secondhand clothes, which slide aside to make room.",
     },
     {
       key: "shirt", ground: "sand", stop: "Donations", when: "One donated shirt",
       title: "Where a shirt goes",
       line: "One donated shirt can help pay for advocacy for people with intellectual and developmental disabilities.",
-      picture: "A gold shirt goes from a donation bin to a shop rail and then turns into stacks of coins beside a group of people.",
+      picture: "A stage turns and takes one gold shirt from a donation bin to a shop rail. Then coins fall from it into stacks while a group of people cheers.",
       choices: { label: "Follow the shirt", options: [
         { label: "Donate", text: "Someone drops it at a store or donation station, or a truck picks it up." },
         { label: "Sell", text: "It gets about five weeks on the floor, then unsold items are recycled or shipped abroad." },
@@ -357,7 +357,7 @@ export const stories: Record<string, Beat[]> = {
         "Arc Thrift opened its first store on South Broadway in June 1968. It now reports 40 locations in Colorado, New Mexico and Texas and $156 million in revenue.",
         "On why Arc began hiring, Lewis told 303 Magazine “we needed to walk the talk and employ the people we serve.”",
       ],
-      picture: "Small shops fill a street grid as the years go by.",
+      picture: "Small lit shops fill a street grid at night as the years go by. The first shop is gold.",
       choices: { label: "Arc Thrift stores", play: true, options: [
         { label: "1968", figure: "1 store", text: "The first store opens on South Broadway." },
         { label: "2005", figure: "17 stores", text: "Lewis arrives." },
@@ -376,7 +376,7 @@ export const stories: Record<string, Beat[]> = {
         "On video calls the employees, whom Arc calls Ambassadors, kept asking, “When can I come back to work?”",
         "In February 2020 Lewis’s written testimony supported a Colorado bill to end pay below minimum wage for people with disabilities. That bill died. A later law ended the practice in July 2025.",
       ],
-      picture: "A closed shop beside three pay bars. Lewis’s is at half, salaried staff’s at three quarters and the Ambassadors’ at full.",
+      picture: "Beside a closed shop Lewis’s jar of coins is half full, salaried staff’s is three quarters full and the Ambassadors’ is full. People wave from the windows of their homes.",
     },
     {
       key: "caps", ground: "sea", stop: "Classes", when: "2012 to now",
@@ -387,7 +387,7 @@ export const stories: Record<string, Beat[]> = {
         "Twelve classes were on offer in 2020. Finishing six earned Arc’s version of a bachelor’s degree, nine a master’s and all twelve a PhD.",
         "Lewis later spoke at UBLDA, which led to our first consulting project, on taking the classes nationwide.",
       ],
-      picture: "Rows of graduates throw their caps, each standing for about 100 degrees.",
+      picture: "Rows of graduates throw 23 caps, each standing for about 100 degrees, while Lewis stands at a lectern and families watch.",
     },
   ],
   parker: [
