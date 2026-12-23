@@ -34,3 +34,9 @@ test('every recap part has a model, and every still picture has been made', () =
     }
   }
 })
+
+test('the panel collage has everyone who spoke and a cut-out of each', () => {
+  const { people } = JSON.parse(readFileSync('src/features/equator/panelCollage.json', 'utf8')) as { people: { id: string }[] }
+  assert.deepEqual(people.map((p) => p.id).sort(), [...recaps['/events/december-panel'].people].sort())
+  for (const { id } of people) assert.ok(existsSync(`public/guests/${id}-cut-900.webp`), id)
+})

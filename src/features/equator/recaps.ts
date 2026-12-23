@@ -16,6 +16,8 @@ export type Recap = {
   byVideo?: boolean;
   /** `focus` is the part of the picture to keep when it is cropped. */
   photo?: { focus: string; src: string; width: number; height: number; alt: string };
+  /** Describes PanelCollage, which stands in for a photo. */
+  collage?: string;
   parts: Beat[];
   next: [label: string, to: string];
 };
@@ -29,10 +31,7 @@ export const recaps: Record<string, Recap> = {
     where: "Room R1210, Michigan Ross",
     intro: "A Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student talked about hiring, disclosure and who managers see as talented.",
     people: ["page", "bernstein", "joshi", "damon", "wathore"],
-    photo: {
-      focus: "50% 72%", src: "/events/panel-four.webp", width: 1600, height: 1442,
-      alt: "Rashi Wathore, Richard Bernstein, Zach Damon and Aparna Joshi seated beneath a slide that introduces the panel",
-    },
+    collage: "A paper collage of Scott Page, Richard Bernstein, Zach Damon, Aparna Joshi and Rashi Wathore. Bands of colored paper ripple out from around them.",
     parts: [
       {
         key: "room", stop: "Arrive", when: "6:00 PM", ground: "navy",

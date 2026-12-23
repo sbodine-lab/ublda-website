@@ -43,6 +43,7 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 `/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. `models/table.ts` is the round table that two of them share. The still-picture script takes the event's name too.
 
 - Nobody recorded the talks. Say what was discussed, never what someone answered, and don't give attendance.
+- The December panel ends in `PanelCollage.tsx`, a cut paper collage of its speakers. `scripts/panel-collage.py` draws the paper from the outlines of their headshots. Run it again after changing a headshot, a place or a color.
 - Put a new event in `recaps`, `EventRecap.tsx`, `EventSections.tsx`, `routeMeta.ts` and `scripts/prepare-github-pages.mjs`.
 
 ## Opening of /events
