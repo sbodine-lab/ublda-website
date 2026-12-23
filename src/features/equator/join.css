@@ -41,8 +41,7 @@
 
 .joinup-way .guided-head { padding-left: var(--lead); }
 .joinup-way .guided-body { padding-left: var(--lead); }
-.joinup-way .welcome { display: flex; flex-direction: column; border-radius: inherit; }
-.joinup-way .welcome-scene { margin-top: auto; }
+.joinup-way .welcome { border-radius: inherit; }
 
 /* The form on its own, on the consulting recruitment page. */
 .joinup-form { margin: 0 var(--edge); scroll-margin-top: 96px; }

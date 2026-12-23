@@ -1,9 +1,15 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Download } from "lucide-react";
+import { nameWords, type Values } from "../../lib/siteForms";
+import type { CardGradient } from "./cardGradient";
+import { isLong, memberColors } from "./cardLooks";
+import { MemberCard } from "./MemberCard";
 import "./welcome.css";
 
 /* Someone just joined. One half of the UBLDA mark waits in a
    crowd of the same figures, the new person drops in beside them, and together
-   they complete the mark. Then the crowd jumps, from the middle outward. */
+   they complete the mark. Then the crowd jumps, from the middle outward.
+   Their card stays beside them to save and share. */
 const GROUND = 330;
 const tones = ["#d2a54b", "#67b8b3", "#8d8839", "#0a3658"];
 const bands = ["#d2a54b", "#67b8b3", "#b0d9cf", "#faf9f6"];
@@ -18,24 +24,56 @@ const crowd = [-1, 1].flatMap((side) =>
     }),
   ),
 );
+const month = new Intl.DateTimeFormat("en-US", { timeZone: "America/Detroit", month: "long", year: "numeric" });
+const picture = () => import("./cardPicture");
 const Part = ({ n }: { n: number }) => <use href={`/logo-mark.svg#p${n}`} />;
 
-export function Welcome({ name, note, children }: { name: string; note: string; children?: ReactNode }) {
+export function Welcome({ values, note, children }: { values: Values; note: string; children?: ReactNode }) {
+  const name = (values.name ?? "").trim();
+  const [since] = useState(() => `Member since ${month.format(new Date())}`);
+  const gradient = useRef<CardGradient>(null);
+  const saving = useRef(false);
+  const [problem, setProblem] = useState("");
   const card = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
     const { offsetHeight } = card.current!;
+    // Phones only open the share sheet soon after the tap.
+    picture().catch(() => {});
     card.current?.scrollIntoView({ block: offsetHeight > innerHeight - 120 ? "start" : "nearest" });
   }, []);
 
+  async function save() {
+    if (saving.current) return;
+    saving.current = true;
+    setProblem("");
+    try {
+      const { cardPicture, keep } = await picture();
+      await keep(await cardPicture({ name, since, long: isLong(name), colors: memberColors(name), gradient: gradient.current?.picture() ?? null }));
+    } catch {
+      setProblem("That didn’t save. Please try again.");
+    } finally {
+      saving.current = false;
+    }
+  }
+
   return (
     <div className="welcome" ref={card}>
-      <p className="welcome-title" ref={title} tabIndex={-1}>
-        Welcome, <strong>{name}</strong>
-      </p>
-      <p>{note}</p>
-      {children}
+      <div className="welcome-words">
+        <p className="welcome-title" ref={title} tabIndex={-1}>
+          Welcome, <strong>{nameWords(name)[0]}</strong>
+        </p>
+        <p>{note}</p>
+        <button type="button" className="welcome-save" onClick={save}>
+          <Download aria-hidden="true" /> Save your card
+        </button>
+        <p role="status">{problem}</p>
+        {children}
+      </div>
+      <div className="welcome-card" role="img" aria-label={`Your membership card. ${name}. ${since}.`}>
+        <MemberCard id="membership" values={values} since={since} gradient={gradient} />
+      </div>
       <div className="welcome-scene" aria-hidden="true">
         <svg viewBox="-600 0 2400 380">
           {crowd.map(({ x, flip, steps, tone }) => (
@@ -64,7 +102,7 @@ export function Welcome({ name, note, children }: { name: string; note: string; 
             </g>
           </g>
           {bands.map((tone, i) => (
-            <rect key={tone} className="welcome-band" style={{ "--d": i } as CSSProperties} x="-600" y={GROUND + i * 12.5} width="2400" height="13" fill={tone} />
+            <rect key={tone} className="welcome-band" style={{ "--d": i } as CSSProperties} x="-1800" y={GROUND + i * 12.5} width="4800" height="13" fill={tone} />
           ))}
         </svg>
       </div>
