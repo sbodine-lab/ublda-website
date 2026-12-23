@@ -53,6 +53,11 @@ export function Privacy() {
             close or reload it.
           </p>
           <p>
+            If you press Speak on the resources page, your device turns your voice
+            into text. The sound is never sent or saved. Read aloud only uses voices
+            already on your device.
+          </p>
+          <p>
             We count visits with our own tool. It saves daily totals for page
             views, visits, where visits came from, device type and forms sent. It
             saves nothing about you. We delete totals after 25 months. If your

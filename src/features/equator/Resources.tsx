@@ -7,7 +7,9 @@ import { alongside, alsoFor, ask, COMMON, CRISIS, entryKey, guides, planFor, typ
 import { Actions, GuideCard, GuideList, More, NeedList, OfficeCard, Urgent } from "./ResourceCards";
 import { Feedback } from "./ResourceFeedback";
 import { PlanCard } from "./ResourcePlan";
+import { Speak } from "./Speak";
 import { NEEDS, title, type Saved } from "./resourceView";
+import { useDay } from "./useDay";
 import { thisWeeksPicks } from "./didYouKnow";
 import { readHash, readParams } from "./search";
 import "./resources.css";
@@ -52,7 +54,8 @@ export function Resources() {
   }
   const query = saved.q ?? "";
   const need = knownNeed(saved.need ?? null);
-  const [lead] = useState(() => thisWeeksPicks().picks[0]);
+  useDay();
+  const { picks: [lead], since } = thisWeeksPicks();
   const input = useRef<HTMLTextAreaElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const fieldId = useId();
@@ -172,6 +175,10 @@ export function Resources() {
             </button>
           </div>
           <p role="status" className="sr-only">{status}</p>
+          <Speak onText={(said) => {
+            search(said.slice(0, 400), "");
+            showAnswer();
+          }} />
         </form>
       </div>
 
@@ -237,7 +244,7 @@ export function Resources() {
               <div>
                 <h2 tabIndex={-1}>Nothing found for {quoted(q)}</h2>
                 <p className="res-lead">Ask Services for Students with Disabilities (SSD).</p>
-                <Actions list={[{ label: "SSD", phone: "734-763-3000" }, { label: "SSD website", url: "https://studentaccessibility.umich.edu/ssd" }]} />
+                <Actions list={[{ label: "SSD", phone: "734-763-3000" }, { label: "SSD", email: "SSDOffice@umich.edu" }, { label: "SSD website", url: "https://studentaccessibility.umich.edu/ssd" }]} />
               </div>
             </div>
             <Urgent />
@@ -259,7 +266,7 @@ export function Resources() {
             </div>
           </section>
           <Link className="dyk-link" to="/resources/did-you-know">
-            <span>Did you know?</span>
+            <span>Did you know?<small>Week of {since}</small></span>
             <strong>{lead.fact}</strong>
             <ArrowRight aria-hidden="true" />
           </Link>

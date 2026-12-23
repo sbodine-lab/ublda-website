@@ -46,6 +46,7 @@ export function Accessibility() {
           <ul>
             <li>Every page works with a keyboard.</li>
             <li>The Pause button in the menu bar stops all animation.</li>
+            <li>On the disability resources page you can speak instead of typing. You can also have answers read aloud.</li>
             <li>Text grows with your browser’s text size setting.</li>
             <li>The site follows your device settings for reduced motion, higher contrast and less transparency.</li>
           </ul>
