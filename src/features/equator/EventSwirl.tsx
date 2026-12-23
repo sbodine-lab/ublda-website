@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { events } from "../../lib/events";
 import { useMotionPaused } from "./motionPreference";
 import { past } from "./pastEvents";
 import type { Stage } from "./stories/models/engine";
+import type { push } from "./stories/models/events";
 import "./event-swirl.css";
 
 const rows = past.map((row) => ({ ...row, event: events.find((e) => e.id === row.id)! }));
 const ARRIVE = 3600;
 
 /** Every past event circling the club's mark. Picking one brings it forward
-    with a link to its story. With motion off, still pictures stand in. */
+    with a link to its story, and a sideways drag turns the ring. With motion
+    off, still pictures stand in. */
 export function EventSwirl() {
   const paused = useMotionPaused();
   const [failed, setFailed] = useState(false);
@@ -22,6 +24,8 @@ export function EventSwirl() {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null);
+  const ring = useRef<typeof push | null>(null);
+  const drag = useRef({ id: -1, x: 0, turning: false });
   const far = useRef(0);
   const latest = useRef(pick);
   const navigate = useNavigate();
@@ -36,8 +40,9 @@ export function EventSwirl() {
     let gone = false, frame = 0;
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder, wide = w > 899;
-      const left = wide ? w * 0.36 : 0, size = wide ? Math.min((w - left) * 0.92, h) : Math.min(w * 1.02, h * 1.2);
-      stage.current?.resize(w, h, { left: left + (w - left - size) / 2, top: (h - size) / 2 + (wide ? h * 0.02 : 0), size });
+      // On small screens the last 36 pixels lie under the buttons, for the shadows.
+      const left = wide ? w * 0.36 : 0, tall = wide ? h : h - 36, size = wide ? Math.min((w - left) * 0.92, h * 0.9) : Math.min(w, tall * 1.15);
+      stage.current?.resize(w, h, { left: left + (w - left - size) / 2, top: (tall - size) / 2, size });
     };
     const sizes = new ResizeObserver(fit);
     const inView = new IntersectionObserver(([e]) => stage.current?.watch(e.isIntersecting));
@@ -46,10 +51,11 @@ export function EventSwirl() {
     surface.addEventListener("webglcontextlost", lost);
     void (async () => {
       try {
-        const [{ createStage }, { models }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/events")]);
+        const [{ createStage }, { models, push }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/events")]);
         if (gone) return;
         const made = createStage(surface, models);
         stage.current = made;
+        ring.current = Object.assign(push, { by: 0, held: false });
         await made.warm("swirl");
         if (gone) return;
       } catch {
@@ -79,7 +85,7 @@ export function EventSwirl() {
       sizes.disconnect(); inView.disconnect();
       removeEventListener("pointermove", lean);
       stage.current?.dispose();
-      stage.current = null;
+      stage.current = ring.current = null;
       setDrawn(false);
     };
   }, [still, show]);
@@ -89,7 +95,27 @@ export function EventSwirl() {
     return stage.current?.hit(e.clientX - r.left, e.clientY - r.top);
   };
   const current = rows[pick - 1];
+  const press = (e: PointerEvent) => { if (e.isPrimary && !e.button) drag.current = { id: e.pointerId, x: e.clientX, turning: false }; };
+  const move = (e: PointerEvent<HTMLCanvasElement>) => {
+    const d = drag.current, held = d.id === e.pointerId, surface = e.currentTarget;
+    if (!ring.current) return;
+    // A few pixels are still a click.
+    if (held && (d.turning || Math.abs(e.clientX - d.x) > 6)) {
+      if (d.turning) ring.current.by += (e.clientX - d.x) / (Math.min(surface.clientWidth, surface.clientHeight) * 0.4);
+      else surface.setPointerCapture(e.pointerId);
+      d.turning = ring.current.held = true;
+      d.x = e.clientX;
+    }
+    if (e.pointerType !== "mouse") return;
+    surface.style.cursor = held && d.turning ? "grabbing" : under(e) ? "pointer" : "";
+  };
+  const release = (e: PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.style.cursor = "";
+    drag.current.id = -1;
+    if (ring.current) ring.current.held = false;
+  };
   const tap = (e: { clientX: number; clientY: number }) => {
+    if (drag.current.turning) { drag.current.turning = false; return; }
     const hit = under(e);
     if (hit && hit === pick) void navigate(current.to);
     else if (hit) choose(hit);
@@ -100,7 +126,7 @@ export function EventSwirl() {
       <div className="swirl-stage" ref={box} aria-hidden="true">
         {still
           ? <img src={`/stories/events/swirl-${pick}.webp`} alt="" width="1200" height="1000" decoding="async" />
-          : <canvas ref={canvas} data-drawn={drawn} onClick={tap} onPointerMove={(e) => { if (e.pointerType === "mouse") e.currentTarget.style.cursor = under(e) ? "pointer" : ""; }} />}
+          : <canvas ref={canvas} data-drawn={drawn} onClick={tap} onPointerDown={press} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onPointerLeave={release} />}
       </div>
       <h1 id="swirl-title">Events at <br />Michigan Ross</h1>
       <div className="swirl-picks" role="group" aria-label="Past events">
