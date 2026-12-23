@@ -11,8 +11,11 @@ text is and ends by looking down on Ross.
   the words are.
 - `shaders.ts` and `renderer.ts` work out a field of clouds once on the graphics
   card, then follow sight lines through it for each frame. Clouds are drawn
-  smaller than the screen and laid over the rest. Slow devices get fewer pixels,
-  then pictures.
+  smaller than the screen and laid over the rest. One hidden frame is timed at
+  the start to decide how much smaller. A device that still falls behind gets
+  fewer pixels, then pictures.
+- Test on real hardware. Software drawing hides seams and pauses that show on a
+  real graphics card.
 - Nothing is drawn while the page's own colour covers the sky.
 
 The Arc University question is `src/pages/consulting/arc/`. The chairs are laid

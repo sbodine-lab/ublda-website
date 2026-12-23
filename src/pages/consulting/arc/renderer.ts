@@ -1,3 +1,4 @@
+import { breath, build } from "../webgl";
 import { STRIDE, chair, stage, type Mesh } from "./chair";
 import { DENVER, NARROW, WIDE } from "./seats";
 
@@ -193,9 +194,10 @@ const RED = [0.878, 0.212, 0.173];
 const BLUES = [[0.16, 0.44, 0.75], [0.24, 0.55, 0.85], [0.11, 0.36, 0.65], [0.4, 0.67, 0.91], [0.07, 0.25, 0.44]];
 
 export type Room = { width: number; height: number; /** The clear part below the question, from the top. */ from: number; to: number };
-export type Seats = ReturnType<typeof createSeats>;
+export type Seats = Awaited<ReturnType<typeof createSeats>>;
 
-export function createSeats(canvas: HTMLCanvasElement, small: boolean, still = false) {
+/** Sets the chairs out in small steps, so the page stays free to scroll. */
+export async function createSeats(canvas: HTMLCanvasElement, small: boolean, gone = () => false, still = false) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     antialias: true,
@@ -204,19 +206,15 @@ export function createSeats(canvas: HTMLCanvasElement, small: boolean, still = f
     failIfMajorPerformanceCaveat: !still && !(window as { softClouds?: boolean }).softClouds,
   });
   if (!gl) throw new Error("no graphics card");
-  const make = (vertex: string, fragment: string) => {
-    const program = gl.createProgram()!;
-    for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, text);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    return program;
+  const check = () => {
+    if (gone() || gl.isContextLost()) throw new Error("left");
   };
-  const picture = make(PICTURE, FLAT), soft = make(SHADOW, SOFT), paint = make(MARK, PAINT), solid = make(SOLID, LIT);
-  for (const one of [picture, soft, paint, solid]) if (!gl.getProgramParameter(one, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(one) ?? "shader");
+  const rest = async () => {
+    gl.flush();
+    await breath();
+    check();
+  };
+  const { picture, soft, paint, solid } = await build(gl, { picture: [PICTURE, FLAT], soft: [SHADOW, SOFT], paint: [MARK, PAINT], solid: [SOLID, LIT] }, check);
   const at = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name);
 
   const { seats: places, x, z, noise } = layOut(small);
@@ -236,6 +234,7 @@ export function createSeats(canvas: HTMLCanvasElement, small: boolean, still = f
       }),
     ),
   );
+  await rest();
   const each = listed(seats), open = listed(spaces);
   const near = seats.findIndex((s) => Math.hypot(s.x, s.z) > CLOSE);
   const perSeat = (first: number, tone: boolean, from: number, list = each) => {
@@ -257,7 +256,10 @@ export function createSeats(canvas: HTMLCanvasElement, small: boolean, still = f
     if (from >= 0) perSeat(3, true, from);
     return { array, count };
   };
-  const fine = shaped(chair(true), 0), plain = shaped(chair(false), near), middle = shaped(stage());
+  await rest();
+  const fine = shaped(chair(true), 0);
+  await rest();
+  const plain = shaped(chair(false), near), middle = shaped(stage());
   const flat = gl.createVertexArray();
   gl.bindVertexArray(flat);
   perSeat(0, false, 0);
@@ -278,8 +280,6 @@ export function createSeats(canvas: HTMLCanvasElement, small: boolean, still = f
   gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, tile * 8, tile * 4);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
   gl.viewport(0, 0, tile * 8, tile * 4);
-  gl.clearColor(0, 0, 0, 0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LESS);
   gl.enable(gl.BLEND);
@@ -297,6 +297,7 @@ export function createSeats(canvas: HTMLCanvasElement, small: boolean, still = f
     gl.uniform4f(at(picture, "add"), sky ? 0 : 5 / 255, sky ? 5 / 255 : 0, 0, 0);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, fine.count, TURNS);
+    if (i % 6 === 5) await rest();
   }
   gl.deleteFramebuffer(into);
   gl.deleteRenderbuffer(depth);
@@ -317,6 +318,91 @@ export function createSeats(canvas: HTMLCanvasElement, small: boolean, still = f
   const LENS = Math.tan((26 * Math.PI) / 360);
   let room: Room = { width: 1, height: 1, from: 0, to: 1 };
 
+  /** One view, from the class in Colorado (0) to the whole country (1). */
+  const view = (progress: number) => {
+    const { width, height, from, to } = room;
+    const aspect = width / height;
+    const clear = (to - from) / height;
+    const t = progress * progress * (3 - 2 * progress);
+    const rad = Math.PI / 180;
+    // Far enough for the country to fit below the question.
+    const steep = 58 * rad;
+    const wide = (x[1] - x[0] + 2) / 2, deep = (z[1] - z[0] + 3) / 2;
+    const end = Math.max(wide / (LENS * aspect * 0.95), (deep * Math.sin(steep)) / (LENS * clear * 1.02)) + deep * Math.cos(steep) * 0.4;
+    const start = (small ? 7.4 : 7.2) * Math.max(1, 0.62 / clear) * (aspect < 1 ? 1.45 : 1);
+    // Even steps in size, so it never seems to speed up.
+    const far = start * Math.pow(end / start, t);
+    const over = (far - start) / (end - start);
+    const pitch = 15 * rad + (steep - 15 * rad) * Math.pow(t, 0.8);
+    const turn = 26 * rad * (1 - t) * (1 - t);
+    const focus = [((x[0] + x[1]) / 2) * over, 0.25 * (1 - over), ((z[0] + z[1]) / 2) * over + 0.2];
+    const back = [Math.sin(-turn) * Math.cos(pitch), Math.sin(pitch), Math.cos(turn) * Math.cos(pitch)];
+    const eye = focus.map((v, i) => v + back[i] * far);
+    const right = [Math.cos(turn), 0, Math.sin(turn)];
+    const up = [back[1] * right[2] - back[2] * right[1], back[2] * right[0] - back[0] * right[2], back[0] * right[1] - back[1] * right[0]];
+    const n = far * 0.12, f = far * 3.2;
+    const sx = 1 / (LENS * aspect), sy = 1 / LENS;
+    // The middle of the clear part, as a shift of the picture.
+    const shift = 1 - (from + to) / height;
+    const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const [er, eu, eb] = [right, up, back].map((axis) => -dot(axis, eye));
+    const sight = new Float32Array(16);
+    const zz = (f + n) / (n - f), zw = (2 * f * n) / (n - f);
+    for (let i = 0; i < 3; i++) sight.set([right[i] * sx, up[i] * sy - back[i] * shift, back[i] * zz, -back[i]], i * 4);
+    sight.set([er * sx, eu * sy - eb * shift, eb * zz + zw, -eb], 12);
+
+    const reach = far * LENS * Math.max(aspect, 0.8) * 1.16 * Math.min(1, progress * 9) + 0.4;
+    const haze = [far * (1.35 + 0.4 * t), far * (2.5 + t)];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const shared = (program: WebGLProgram) => {
+      gl.useProgram(program);
+      gl.uniformMatrix4fv(at(program, "view"), false, sight);
+      gl.uniform1f(at(program, "reach"), reach);
+      gl.uniform3fv(at(program, "paper"), PAPER);
+      gl.uniform2fv(at(program, "haze"), haze);
+      gl.uniform2fv(at(program, "words"), [canvas.height * (0.965 - from / height), canvas.height * (1.012 - from / height)]);
+    };
+    return [
+      () => {
+        gl.disable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        shared(soft);
+        gl.bindVertexArray(flat);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, seats.length);
+      },
+      () => {
+        shared(paint);
+        gl.uniform1i(at(paint, "symbol"), 1);
+        gl.bindVertexArray(floor);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, spaces.length);
+      },
+      () => {
+        gl.disable(gl.BLEND);
+        gl.enable(gl.DEPTH_TEST);
+        shared(solid);
+        gl.uniform3fv(at(solid, "eye"), eye);
+        gl.uniform3fv(at(solid, "sun"), SUN);
+        gl.uniform1f(at(solid, "only"), 0);
+        gl.bindVertexArray(fine.array);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, fine.count, near);
+        gl.bindVertexArray(plain.array);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, plain.count, seats.length - near);
+        gl.uniform1f(at(solid, "only"), 1);
+        gl.bindVertexArray(middle.array);
+        gl.drawArrays(gl.TRIANGLES, 0, middle.count);
+      },
+    ];
+  };
+  // Each part drawn once, unseen, so the first real view is not a slow one.
+  for (const part of view(0.5)) {
+    part();
+    await rest();
+  }
+
   return {
     resize(next: Room, ratio: number) {
       room = next;
@@ -324,76 +410,8 @@ export function createSeats(canvas: HTMLCanvasElement, small: boolean, still = f
       if (canvas.width !== w) canvas.width = w;
       if (canvas.height !== h) canvas.height = h;
     },
-    /** From the class in Colorado (0) to the whole country (1). */
     draw(progress: number) {
-      const { width, height, from, to } = room;
-      const aspect = width / height;
-      const clear = (to - from) / height;
-      const t = progress * progress * (3 - 2 * progress);
-      const rad = Math.PI / 180;
-      // Far enough for the country to fit below the question.
-      const steep = 58 * rad;
-      const wide = (x[1] - x[0] + 2) / 2, deep = (z[1] - z[0] + 3) / 2;
-      const end = Math.max(wide / (LENS * aspect * 0.95), (deep * Math.sin(steep)) / (LENS * clear * 1.02)) + deep * Math.cos(steep) * 0.4;
-      const start = (small ? 7.4 : 7.2) * Math.max(1, 0.62 / clear) * (aspect < 1 ? 1.45 : 1);
-      // Even steps in size, so it never seems to speed up.
-      const far = start * Math.pow(end / start, t);
-      const over = (far - start) / (end - start);
-      const pitch = 15 * rad + (steep - 15 * rad) * Math.pow(t, 0.8);
-      const turn = 26 * rad * (1 - t) * (1 - t);
-      const focus = [((x[0] + x[1]) / 2) * over, 0.25 * (1 - over), ((z[0] + z[1]) / 2) * over + 0.2];
-      const back = [Math.sin(-turn) * Math.cos(pitch), Math.sin(pitch), Math.cos(turn) * Math.cos(pitch)];
-      const eye = focus.map((v, i) => v + back[i] * far);
-      const right = [Math.cos(turn), 0, Math.sin(turn)];
-      const up = [back[1] * right[2] - back[2] * right[1], back[2] * right[0] - back[0] * right[2], back[0] * right[1] - back[1] * right[0]];
-      const n = far * 0.12, f = far * 3.2;
-      const sx = 1 / (LENS * aspect), sy = 1 / LENS;
-      // The middle of the clear part, as a shift of the picture.
-      const shift = 1 - (from + to) / height;
-      const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-      const [er, eu, eb] = [right, up, back].map((axis) => -dot(axis, eye));
-      const view = new Float32Array(16);
-      const zz = (f + n) / (n - f), zw = (2 * f * n) / (n - f);
-      for (let i = 0; i < 3; i++) view.set([right[i] * sx, up[i] * sy - back[i] * shift, back[i] * zz, -back[i]], i * 4);
-      view.set([er * sx, eu * sy - eb * shift, eb * zz + zw, -eb], 12);
-
-      const reach = far * LENS * Math.max(aspect, 0.8) * 1.16 * Math.min(1, progress * 9) + 0.4;
-      const haze = [far * (1.35 + 0.4 * t), far * (2.5 + t)];
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      const shared = (program: WebGLProgram) => {
-        gl.useProgram(program);
-        gl.uniformMatrix4fv(at(program, "view"), false, view);
-        gl.uniform1f(at(program, "reach"), reach);
-        gl.uniform3fv(at(program, "paper"), PAPER);
-        gl.uniform2fv(at(program, "haze"), haze);
-        gl.uniform2fv(at(program, "words"), [canvas.height * (0.965 - from / height), canvas.height * (1.012 - from / height)]);
-      };
-      gl.disable(gl.DEPTH_TEST);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      shared(soft);
-      gl.bindVertexArray(flat);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, seats.length);
-      shared(paint);
-      gl.uniform1i(at(paint, "symbol"), 1);
-      gl.bindVertexArray(floor);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, spaces.length);
-      gl.disable(gl.BLEND);
-      gl.enable(gl.DEPTH_TEST);
-      shared(solid);
-      gl.uniform3fv(at(solid, "eye"), eye);
-      gl.uniform3fv(at(solid, "sun"), SUN);
-      gl.uniform1f(at(solid, "only"), 0);
-      gl.bindVertexArray(fine.array);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, fine.count, near);
-      gl.bindVertexArray(plain.array);
-      gl.drawArraysInstanced(gl.TRIANGLES, 0, plain.count, seats.length - near);
-      gl.uniform1f(at(solid, "only"), 1);
-      gl.bindVertexArray(middle.array);
-      gl.drawArrays(gl.TRIANGLES, 0, middle.count);
+      for (const part of view(progress)) part();
     },
     lost: () => gl.isContextLost(),
     end: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),

@@ -1,4 +1,5 @@
 import { BEHIND, DETAIL, FRONT, LIGHT, MARCH, OVER, QUAD, SHAPE } from "./shaders";
+import { breath, build } from "../webgl";
 import { FLOOR, METRE, ROSS, TOWER, opening, tilt, type Shot } from "./path";
 
 /** A place on the screen in CSS pixels: left, top, width and height. */
@@ -30,40 +31,21 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
     failIfMajorPerformanceCaveat: !(window as { softClouds?: boolean }).softClouds,
   });
   if (!gl) throw new Error("no graphics card");
-  const breath = () => new Promise((next) => setTimeout(next));
   const check = () => {
     if (gone() || gl.isContextLost()) throw new Error("left");
   };
 
-  const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const sources = { detail: DETAIL, shape: SHAPE, light: LIGHT, march: MARCH, behind: BEHIND, over: OVER, front: FRONT };
-  const programs = Object.fromEntries(
-    Object.entries(sources).map(([name, source]) => {
-      const program = gl.createProgram()!;
-      for (const [type, text] of [[gl.VERTEX_SHADER, QUAD], [gl.FRAGMENT_SHADER, source]] as const) {
-        const shader = gl.createShader(type)!;
-        gl.shaderSource(shader, text);
-        gl.compileShader(shader);
-        gl.attachShader(program, shader);
-      }
-      gl.linkProgram(program);
-      return [name, { program, at: new Map<string, WebGLUniformLocation | null>() }];
-    }),
-  ) as Record<keyof typeof sources, { program: WebGLProgram; at: Map<string, WebGLUniformLocation | null> }>;
-  for (const { program } of Object.values(programs)) {
-    while (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
-      await breath();
-      check();
-    }
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "shader");
-  }
+  type Name = keyof typeof sources;
+  const programs = await build(gl, Object.fromEntries(Object.entries(sources).map(([name, source]) => [name, [QUAD, source]])) as Record<Name, [string, string]>, check);
+  const spots = new Map<string, WebGLUniformLocation | null>();
 
-  const take = (name: keyof typeof sources, values: Values) => {
-    const { program, at } = programs[name];
-    gl.useProgram(program);
+  const take = (name: Name, values: Values) => {
+    gl.useProgram(programs[name]);
     for (const [key, value] of Object.entries(values)) {
-      if (!at.has(key)) at.set(key, gl.getUniformLocation(program, key));
-      const place = at.get(key)!;
+      const id = `${name} ${key}`;
+      if (!spots.has(id)) spots.set(id, gl.getUniformLocation(programs[name], key));
+      const place = spots.get(id)!;
       if (typeof value === "number") {
         if (SAMPLERS.has(key) || key === "steps") gl.uniform1i(place, value);
         else gl.uniform1f(place, value);
@@ -87,7 +69,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
     return texture;
   };
   const buffer = gl.createFramebuffer();
-  const layers = async (name: keyof typeof sources, texture: WebGLTexture, size: readonly number[], values: Values, turn: number) => {
+  const layers = async (name: Name, texture: WebGLTexture, size: readonly number[], values: Values, turn: number) => {
     for (let layer = 0; layer < size[2]; layer++) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
       gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, texture, 0, layer);
@@ -225,11 +207,23 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
       });
       fill();
     },
-    /** Waits for the card to finish and says how long that took. */
-    settle() {
-      const from = performance.now();
-      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-      return performance.now() - from;
+    /** How long the card takes over one view, in milliseconds. Nothing waits for it. */
+    async cost(shot: Shot) {
+      const time = async (times: number) => {
+        const from = performance.now();
+        for (let i = 0; i < times; i++) this.draw(shot, i * 0.02);
+        const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+        gl.flush();
+        while (gl.getSyncParameter(done, gl.SYNC_STATUS) !== gl.SIGNALED) {
+          await breath();
+          check();
+        }
+        gl.deleteSync(done);
+        return (performance.now() - from) / times;
+      };
+      // The first is always slower, while the card gets ready.
+      const first = await time(1);
+      return first > 60 ? first : await time(4);
     },
     lost: () => gl.isContextLost(),
     end: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),

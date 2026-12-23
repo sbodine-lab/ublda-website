@@ -69,7 +69,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
       try {
         const { createSeats } = await import("./renderer");
         if (gone) return;
-        seats = createSeats(el, narrow.matches);
+        seats = await createSeats(el, narrow.matches, () => gone);
         size();
       } catch {
         if (!gone) setFailed(true);
