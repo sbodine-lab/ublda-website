@@ -1,0 +1,231 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import gsap from "gsap";
+import { useMotionPaused } from "../../../features/equator/motionPreference";
+import { follow, placeOn, spring, type Page } from "./follow";
+import { isUpright, shot } from "./path";
+import type { Flight as Drawing, Frame, Ground } from "./renderer";
+import { setFlightStatus } from "./status";
+
+/** Settings that ask for the pictures instead. */
+const plain = () =>
+  (navigator as { connection?: { saveData?: boolean } }).connection?.saveData || matchMedia("(forced-colors: active)").matches;
+const isPhone = () => matchMedia("(max-width:767px)").matches;
+
+/** Where the opening's photograph sits, and the calm blue behind its words. */
+function onThePage() {
+  const [sky, building] = ["sky", "building"].map((name) => document.querySelector<HTMLImageElement>(`.ross-${name} img`));
+  if (!sky || !building) return;
+  const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = building;
+  let frame: Frame = [x, y, w, h];
+  if (building.naturalWidth && getComputedStyle(building).objectFit === "cover") {
+    const scale = Math.max(w / building.naturalWidth, h / building.naturalHeight);
+    const wide = building.naturalWidth * scale, tall = building.naturalHeight * scale;
+    frame = [x + (w - wide) / 2, y + (h - tall) * 0.12, wide, tall];
+  }
+  // The same patches as .ross-calm in editions.css.
+  const top = Math.min(220, Math.max(120, innerHeight * 0.19)) + 44;
+  const calm: Frame[] = isPhone()
+    ? [[innerWidth * -0.8, 6, innerWidth * 2.6, 340]]
+    : [[-310, top - 190, 840, 380], [innerWidth - 850, top - 190, 1240, 380]];
+  return { sky, building, frame, calm };
+}
+
+async function loadGround(phone: boolean): Promise<Ground | undefined> {
+  for (const type of ["avif", "webp"])
+    try {
+      const answer = await fetch(`/consulting/ross-ground${phone ? "-mobile" : ""}.${type}`);
+      const picture = await createImageBitmap(await answer.blob());
+      return { picture, covers: phone ? [-40, -150, 190, 115] : [-190, -150, 190, 115] };
+    } catch {
+      /* The next format. */
+    }
+}
+
+/** The sky behind the consulting pages. It stays in place while a page scrolls
+    over it, and the scroll flies the camera. */
+export function Flight() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const paused = useMotionPaused();
+  const { pathname } = useLocation();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const el = canvas.current!;
+    if (paused) {
+      setFlightStatus("still");
+      return;
+    }
+    setFlightStatus("waiting");
+    let gone = false;
+    let drawing: Drawing | undefined;
+    let asked = false;
+    let page: Page = { endFrom: Infinity, endTo: Infinity, screen: innerHeight };
+    let clock = 0;
+    let last: number | undefined;
+    let shown = "";
+    let quiet = 0;
+    // How finely the clouds are drawn, and the screen's own pace to hold it against.
+    let soft = isPhone() ? 0.66 : 0.6;
+    let pace = 0;
+    let slow = 0;
+    const camera = spring(13);
+
+    // The photograph the page is showing, and the one on the graphics card.
+    let dressed = "";
+    let dressing = "";
+    const dress = async () => {
+      const photo = onThePage();
+      const source = photo?.building.currentSrc;
+      if (!drawing || !photo || !source || dressing === source) return;
+      dressing = source;
+      await Promise.all([photo.sky.decode(), photo.building.decode()]);
+      const [sky, building] = await Promise.all([
+        createImageBitmap(photo.sky),
+        createImageBitmap(photo.building, { premultiplyAlpha: "premultiply" }),
+      ]);
+      if (gone || dressing !== source) return;
+      drawing.photograph({ sky, building, frame: photo.frame, calm: photo.calm });
+      dressed = source;
+      shown = "";
+      size();
+    };
+    let landing = false;
+    const land = async () => {
+      if (landing || !drawing) return;
+      landing = true;
+      const ground = await loadGround(isPhone());
+      if (ground && !gone) drawing.ground(ground);
+      shown = "";
+    };
+    const size = () => {
+      if (!drawing) return;
+      const { clientWidth: w, clientHeight: h } = el;
+      const most = isPhone() ? 2_600_000 : 5_200_000;
+      drawing.resize(w, h, Math.min(devicePixelRatio, 2, Math.sqrt(most / (w * h))), soft);
+      const photo = onThePage();
+      if (photo) drawing.reframe(photo);
+      shown = "";
+    };
+    const measure = () => {
+      const scene = document.querySelector<HTMLElement>(".scene-program.playing");
+      const end = document.querySelector<HTMLElement>(".consulting-end");
+      const top = (node: HTMLElement) => node.getBoundingClientRect().top + scrollY;
+      page = { endFrom: Infinity, endTo: Infinity, screen: innerHeight };
+      if (scene) {
+        page.climbFrom = top(scene);
+        page.climbTo = page.climbFrom + scene.offsetHeight - scene.querySelector<HTMLElement>(".scene-screen")!.offsetHeight;
+      }
+      if (end) {
+        page.endFrom = top(end);
+        page.endTo = page.endFrom + end.offsetHeight;
+      }
+      shown = "";
+    };
+    const giveUp = () => {
+      drawing?.end();
+      drawing = undefined;
+      delete el.dataset.live;
+      setFlightStatus("still");
+    };
+    const start = async () => {
+      if (asked || gone) return;
+      asked = true;
+      try {
+        if (plain()) throw new Error("pictures are enough");
+        const { createFlight } = await import("./renderer");
+        drawing = await createFlight(el, isPhone(), isUpright(el.clientWidth / el.clientHeight), () => gone);
+        size();
+        await dress();
+      } catch {
+        if (!gone) giveUp();
+      }
+    };
+
+    const tick = (_: number, ms: number) => {
+      const y = scrollY;
+      // A link or the End key goes straight there.
+      if (last !== undefined && Math.abs(y - last) > innerHeight * 2.5) camera.set(y);
+      last = y;
+      const at = camera.to(y, Math.min(ms, 60) / 1000);
+      const place = placeOn(page, at);
+      follow.timeline?.progress(place.climb);
+      const ending = y + innerHeight * 2.5 > page.endFrom;
+      if (ending || (y > 0 && page.climbTo !== undefined)) start();
+      if (ending) land();
+      // A little past the opening, so it is there before it comes back into view.
+      const climbing = page.climbTo !== undefined && at < page.climbTo + page.screen * 1.4;
+      const ready = drawing && !drawing.lost() && (climbing ? dressed : place.land > 0 && drawing.hasGround());
+      if (!ready || document.hidden) {
+        delete el.dataset.live;
+        if (ms > 4 && ms < 45) pace = pace ? pace + (ms - pace) * 0.05 : ms;
+        slow = 0;
+        return;
+      }
+      clock += Math.min(ms, 60) / 1000;
+      // Nothing is behind the courtyard until the page moves, and when only the
+      // wind does, every other frame is enough.
+      const key = at.toFixed(1);
+      quiet = key === shown ? quiet + 1 : 0;
+      shown = key;
+      if (quiet > 0 && place.climb === 0) return;
+      if (quiet > 30 && quiet % 2) return;
+      if (quiet === 0 && ms < 250) {
+        slow = ms > Math.max(pace, 8) * 1.45 ? slow + 1 : Math.max(0, slow - 0.6);
+        if (slow > 14) {
+          // Give the smaller size time to show what it can do.
+          slow = -40;
+          soft *= 0.78;
+          if (soft < 0.2) return giveUp();
+          size();
+        }
+      }
+      drawing!.draw(shot(place, el.width / el.height), clock);
+      if (el.dataset.live === undefined) setFlightStatus("drawn");
+      el.dataset.live = climbing ? "sky" : "ground";
+    };
+
+    follow.measure = () => {
+      measure();
+      dress();
+    };
+    measure();
+    gsap.ticker.add(tick);
+    const sizing = new ResizeObserver(() => {
+      measure();
+      size();
+      dress();
+    });
+    sizing.observe(el);
+    sizing.observe(document.body);
+    // The clouds are worked out once the first view is up and all is quiet.
+    let idle = 0;
+    const settled = () => {
+      idle = window.setTimeout(() => {
+        if (page.climbTo !== undefined) start();
+      }, 700);
+    };
+    if (document.readyState === "complete") settled();
+    else addEventListener("load", settled, { once: true });
+    const lost = (event: Event) => event.preventDefault();
+    const found = () => setAttempt((n) => n + 1);
+    el.addEventListener("webglcontextlost", lost);
+    el.addEventListener("webglcontextrestored", found);
+    return () => {
+      gone = true;
+      follow.measure = undefined;
+      gsap.ticker.remove(tick);
+      clearTimeout(idle);
+      sizing.disconnect();
+      removeEventListener("load", settled);
+      el.removeEventListener("webglcontextlost", lost);
+      el.removeEventListener("webglcontextrestored", found);
+      delete el.dataset.live;
+      // Development mounts twice on one canvas, which has to keep its context.
+      setTimeout(() => {
+        if (!el.isConnected) drawing?.end();
+      });
+    };
+  }, [paused, attempt]);
+  useEffect(() => follow.measure?.(), [pathname]);
+  return <canvas ref={canvas} className="flight" aria-hidden="true" />;
+}

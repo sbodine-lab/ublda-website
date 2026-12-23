@@ -13,14 +13,18 @@ Ross School of Business courtyard · Photo © Tim Griffith, via KPF
 https://www.kpf.com/project/ross-school-of-business
 
 Ross School of Business from above, at the foot of the consulting pages ·
-AI-generated picture by UBLDA after an aerial photograph by Aerial Associates.
-It is not a photograph and may differ from the building.
-https://www.kpf.com/story/the-making-of-university-of-michigan-stephen-m-ross-school-of-business
+3D model built and rendered by UBLDA. Building outlines and streets
+© OpenStreetMap contributors, via Overture Maps. Roofs and trees are modelled
+after published aerial photographs and floor plans, and some details are estimated.
+https://www.openstreetmap.org/copyright
 
-Clouds · modelled and rendered in Blender by UBLDA
+Clouds · drawn in the browser by UBLDA
 
-Map of the United States · outlines from us-atlas, after the U.S. Census Bureau
+Map of the United States in chairs · outlines from us-atlas, after the U.S. Census Bureau
 https://github.com/topojson/us-atlas
+
+Symbol of access on the floor · Lucide
+https://lucide.dev/license
 
 Lloyd Lewis · University of Chicago Booth School of Business
 https://www.chicagobooth.edu/alumni/distinguished-alumni-award/honorees/lloyd-lewis
