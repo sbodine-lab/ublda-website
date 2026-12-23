@@ -72,6 +72,31 @@ srgb = np.where(ground <= .0031308, ground * 12.92, 1.055 * np.maximum(ground, 0
 reach = (np.arange(W) > 2170)[None, :, None] * (1 - step(620, 900, np.arange(H, dtype=np.float32)))[:, None, None]
 cut = srgb * reach + cut * (1 - reach)
 
+# Behind the ribbed wall the streaks of cloud go on the way they were running, so
+# nothing marks where the wall stood once the camera has left it.
+at, to = np.array([2174, 690], np.float32), np.array([2387, 0], np.float32)
+along = (to - at) / np.linalg.norm(to - at)
+ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+past = (xs - at[0]) * -along[1] + (ys - at[1]) * along[0]
+borrow = lambda im: cv2.remap(im, xs - 330, ys + 175 - 25 * ys / 690, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+w = step(-110, -8, past) * step(.5, 1, cv2.GaussianBlur(borrow(known), (0, 0), 22))
+plate = plate * (1 - w[..., None]) + borrow(plate) * w[..., None]
+known = np.maximum(known, (w > .5).astype(np.float32))
+
+# Below the rooflines the fill is smooth, which would show their outline once the
+# building drops away. It takes its wisps from the sky higher up.
+wide = lambda im, r: cv2.resize(cv2.GaussianBlur(cv2.resize(im, (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), r / 8), (W, H), interpolation=cv2.INTER_CUBIC)
+wisps = plate - wide(plate, 70)
+have = known.copy()
+for dx, dy, much in ((60, 400, .9), (-230, 430, .8), (330, 400, .7)):
+    lower = lambda im: cv2.remap(im, xs + dx, ys - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    w = (1 - step(.55, 1, wide(have, 40))) * step(.5, 1, wide(lower(have), 24))
+    wisps = wisps * (1 - w[..., None]) + lower(wisps) * much * w[..., None]
+    have = np.maximum(have, (w > .6).astype(np.float32))
+smooth = wide(plate, 70)
+w = (1 - step(.55, 1, wide(known, 40)))[..., None]
+plate = plate * (1 - w) + (smooth + wisps) * w
+
 rgb = np.clip(plate, 0, 255).astype(np.uint8)
 rgba = np.dstack([np.clip(cut, 0, 255), fg * 255]).round().astype(np.uint8)
 rgba[fg < .01] = 0
