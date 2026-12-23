@@ -149,7 +149,7 @@ function path() {
     flat(still([], edge, road, [ROD, 0.9, 0.228, 0.9, paper, 2.9, 0, 2.4], [ROD, 0.8, 0.25, 0.8, navy, 2.9, 0, 2.4], ...range(17).map((i) => { const o = solid(CARD, sand); o.scale.set(0.05, 0.02, 0.25); along(o, way, (i + 0.5) / 18, 0.25); return o; }))), school, court, flats, own, walk, friend, lawyer, clouds(),
     ...[[[-3.2, -2.3], [0, -3.4], [3.5, -2.2], [-5.9, -0.6], [5.9, -0.7]], [[-2.4, 3.9], [1.9, 4.3], [-1.7, 2.3], [5.2, 2]], [[-5.2, 2.6], [0.1, -0.7], [4.7, 2.9]]].map((spots, k) => still([0, 0.2], ...spots.map(([x, z], i) => put([x, 0, z], k > 1 ? lamppost(1.4) : (k ? bush : tree)(i % 2 ? moss : pine, 1.4 - k * 0.3))))),
     still([0, 0.2], put([-1.9, 0, 3.4, 0.9], bench(gold, 1.2), put([0.2], sitter(lagoon, sand, 1, { pose: "read" })), still([0.2, 0.6, 0.35], [0.25, 0.15, 0.03, gold, 0, 0, 0, 0, -0.5]))));
-  return scene([[2.4, 3.5, 11.8], [1, 3.6, 13], [-1, 4, 13.6], [-3.6, 7, 17.6], [-3.4, 9.6, 21.6]], [[-3.8, 2.2, 1.6], [-2.4, 2.2, 0], [1.6, 2.2, 0], [1, 2, 0.4], [0, 2, 0.4]], root, ({ p, time, light }) => {
+  return scene([[2.4, 3.5, 11.8], [1, 3.6, 13], [-1, 4, 13.6], [-3.6, 7, 17.6], [-3.4, 9.6, 21.6]], [[-3.8, 1.8, 1.6], [-2.4, 1.7, 0], [1.6, 1.7, 0], [1, 1.8, 0.4], [0, 2, 0.4]], root, ({ p, time, light }) => {
     // The sun goes over as the years pass.
     light.from = [mix(-13, 9, p), 15, 11]; shine(light, [3.2, 0.9, 2], 4 * ease(p, 0.8, 0.9));
     move(p);
