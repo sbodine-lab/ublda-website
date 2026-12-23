@@ -8,9 +8,7 @@ The Sheet is not shared with anyone and its address is not in this repository, b
 
 Joining asks for a name and a uniqname only. The Sheet's script still needs a year and a school, so `sends` in `siteForms.ts` fills both with "Not asked". To ask again, add the field to `membership.fields` and `steps` and take it out of `sends`. The script doesn't need to change.
 
-## Email list
-
-`EmailList.tsx` is a one-box sign-up on the home page. It asks for a uniqname and adds a row to the Membership tab with "Email list only" as the year and school. Nobody is emailed. Add those people to the MCommunity group along with new members.
+Joining is the only way to sign up. Rows in the Membership tab marked "Email list only" came from a home page box that was removed in December 2026. Keep them and add those people to the MCommunity group with everyone else.
 
 ## How it fits together
 

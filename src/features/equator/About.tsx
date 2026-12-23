@@ -86,8 +86,8 @@ export function About() {
             <div className="ab-words">
               <h2>We bring in speakers</h2>
               <p>
-                Seven people spoke with us in 2026, including a founder, a
-                retail CEO and a Michigan Supreme Court justice.
+                The seven people who spoke with us in 2026 work in business,
+                law, film and research.
               </p>
               <Link to="/speakers">Meet our speakers</Link>
             </div>

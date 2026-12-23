@@ -39,11 +39,11 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   events: club(
     'Events | UBLDA',
-    'Two fireside chats and a panel at Michigan Ross in 2026, with a founder, a retail CEO and a Michigan Supreme Court justice.',
+    'Two fireside chats and a panel at Michigan Ross in 2026, with speakers from business, law, film and research.',
   ),
   speakers: club(
     'Guest speakers | UBLDA',
-    'The seven people who spoke with UBLDA in 2026, from a Michigan Supreme Court justice to the CEO of Arc Thrift Stores.',
+    'The seven people who spoke with UBLDA in 2026. They work in business, law, film and research.',
   ),
   'speakers/page': club(
     'Scott E. Page | UBLDA',

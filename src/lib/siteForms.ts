@@ -128,12 +128,6 @@ export const countWords = (text: string) => (text.trim() ? text.trim().split(/\s
 export const uniqnameProblem = (v: string) =>
   /^[a-z]{3,8}(@umich\.edu)?$/i.test(v.trim()) ? '' : 'A uniqname is 3 to 8 letters, the part before @umich.edu.'
 
-/** Someone who only wants our emails gives a uniqname. They go in the
-    Membership tab, marked so they can be told apart from members. */
-export const emailListEntry = (uniqname: string): Values => ({
-  name: uniqname.trim(), uniqname: uniqname.trim(), year: 'Email list only', school: 'Email list only',
-})
-
 /** Returns a message for each field that needs attention. */
 export function checkForm(spec: SiteFormSpec, values: Values): Record<string, string> {
   const errors: Record<string, string> = {}

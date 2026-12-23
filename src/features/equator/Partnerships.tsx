@@ -35,7 +35,7 @@ const WAYS: Way[] = [
     title: EVENT,
     line: "Help us put on a talk, panel or workshop at Michigan Ross.",
     photo: { name: "event", width: 960, alt: "Students listening to a panel in a Michigan Ross classroom" },
-    shown: "Our December 2026 panel brought four speakers to Michigan Ross, including a Michigan Supreme Court justice.",
+    shown: "Our December 2026 panel brought four speakers to Michigan Ross to talk about disability and careers.",
     link: ["Read the recap", "/events/december-panel"],
   },
   {
