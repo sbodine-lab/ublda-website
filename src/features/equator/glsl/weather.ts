@@ -61,16 +61,17 @@ vec3 throughFall(vec3 c, vec3 o, vec3 d, vec2 at, vec2 from, float px, float far
   vec3 wet = mix(uHorizon, uBright, .55) * mix(1.15, .95, uDay) + .012, flake = mix(uShade, vec3(white), .55) * mix(1.7, 1.75, uDay) + vec3(.030, .030, .034) * (1. - uDay);
   if (uRain > 0.) {
     // Far off the drops run together into a fine grey veil, which the gusts sweep past in curtains.
+    // There is little of it before the walls, where it would look like cloth.
     vec2 q = from + at * 40.;
     q.x += q.y * (.03 + .30 * uWind);
-    float blown = uDrift * 5. - uTime * 2.5, curtain = .5 + .5 * sin((q.x - blown) * .31) * sin((q.x - blown) * .13 + q.y * .06 + 1.);
+    float blown = uDrift * 2.4 - uTime * 1.2, curtain = .5 + .5 * sin((q.x - blown) * .31) * sin((q.x - blown) * .13 + q.y * .06 + 1.);
     float fine = noise(vec2(q.x * 13., q.y * .42 + uTime * 3.8)) * .6 + noise(vec2(q.x * 7.3 + 7., q.y * .30 + uTime * 2.7)) * .4;
-    c = mix(c, wet * mix(vec3(1.25, 1.35, 1.5), vec3(1.15), uDay) + WARM * lampsAt(o + d * min(far, 30.)) * mix(.13, .08, uDay), uRain * smoothstep(.34, 1., fine) * (.14 + .56 * curtain * curtain) * min(far * .03, 1.) * .55);
-    for (int i = blurred ? 2 : 0; i < RAINS; i++) {
+    c = mix(c, wet * mix(vec3(1.25, 1.35, 1.5), vec3(1.15), uDay) + WARM * lampsAt(o + d * min(far, 30.)) * mix(.13, .08, uDay), uRain * smoothstep(.34, 1., fine) * (.20 + .34 * curtain * curtain) * mix(.25, 1., smoothstep(30., 90., far)) * mix(.32, .20, uDay));
+    if (!blurred) for (int i = 0; i < RAINS; i++) {
       float t = RAIN_AT[i];
       if (t > far) continue;
       float a = rainSheet(i, from + at * t, px * t, blown);
-      if (a > 0.) c = mix(c, wet + WARM * lampsAt(o + d * t) * mix(1.25, .25, uDay), a * (i == 0 ? .72 : i == 3 ? .34 : .85));
+      if (a > 0.) c = mix(c, wet + WARM * lampsAt(o + d * t) * mix(1.25, .25, uDay), a * mix(.62, .42, uDay));
     }
   }
   if (uSnow > 0.) for (int i = blurred ? 3 : 0; i < SNOWS; i++) {
@@ -103,7 +104,7 @@ vec4 beads(vec2 p, float pixel) {
     float size = i == 0 ? .058 : .027;
     vec2 g = p / size + float(i) * 7.7, cell = floor(g);
     float r = roll(cell, float(i) + 21.), r2 = fract(r * 71.7), life = fract(uTime * (.05 + .05 * r2) + r * 31.);
-    if (r2 > .18 + .55 * uRain) continue;
+    if (r2 > (.06 + .20 * uRain) * (i == 0 ? 1. : .45)) continue;
     vec2 off = (g - cell - .3 - .4 * vec2(r, fract(r * 913.3))) * size;
     off.x += .12 * off.y * sin(r * 90.);
     float big = size * mix(.12, .30, fract(r * 331.)) * smoothstep(0., .25, life) * smoothstep(1., .96, life), k = length(off * vec2(1., .86)) / max(big, 1e-4), on = smoothstep(1. + pixel / max(big, 1e-4), 1. - pixel / max(big, 1e-4), k);
@@ -112,7 +113,7 @@ vec4 beads(vec2 p, float pixel) {
   // The ones that run, each down its own lane, in fits and starts.
   float lane = .17, column = floor(p.x / lane), r = roll(vec2(column, 5.), 31.), gap = 2.6, pace = .16 + .22 * r;
   float walk = uTime * pace, y = p.y + walk + .22 * sin(walk * 5.3 + r * 40.) + r * 57., drop = floor(y / gap), r2 = roll(vec2(column, drop), 37.);
-  if (r2 < .15 + .8 * uRain) {
+  if (r2 < .10 + .45 * uRain) {
     float up = (y / gap - drop) * gap - .1, x = p.x - (column + .5 + .5 * (r2 - .5)) * lane - .010 * sin(p.y * 9. + r * 20.) - .005 * sin(p.y * 23.);
     vec2 off = vec2(x, up) / vec2(.013, .017);
     float k = length(off), head = smoothstep(1.25, .8, k), tail = smoothstep(.0085, .0045, abs(x)) * step(0., up) * exp(-up * 1.1);

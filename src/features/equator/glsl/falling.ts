@@ -5,27 +5,27 @@
 export const FALLING = `
 uniform float uRain, uSnow, uWind;
 // Rain and snow hang in upright sheets of air, so many metres away, the farthest first.
-const int RAINS = 4, SNOWS = 6;
-const float RAIN_AT[4] = float[4](22., 10., 4.5, 1.7), SNOW_AT[6] = float[6](25., 15., 8.8, 4.8, 2.4, 1.);
+const int RAINS = 3, SNOWS = 6;
+const float RAIN_AT[3] = float[3](26., 15., 8.5), SNOW_AT[6] = float[6](25., 15., 8.8, 4.8, 2.4, 1.);
 // A random number for a cell, without a sine, since this runs once for every sheet.
 float roll(vec2 cell, float id) { vec3 q = fract((cell.xyx + id * 17.3) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
 // One sheet of rain at p, in metres across and up. px is how many metres a pixel
-// spans there. Drops fall at 9 m a second, so each draws a thin line while the
-// shutter is open. Close ones are out of focus: wide and faint. blown is how far
+// spans there. It is a calm, steady rain: drops fall at 6 m a second, well apart,
+// and each draws a short thin line while the shutter is open. blown is how far
 // the wind has carried the gusts, in metres.
 float rainSheet(int i, vec2 p, float px, float blown) {
-  float id = float(i) + 1., lane = i == 0 ? .080 : i == 1 ? .090 : i == 2 ? .13 : .16, gap = 1.5 + .35 * float(i);
-  // Gusts lean it over and drive it past in curtains.
-  p.x += p.y * (.03 + .30 * uWind + .05 * (1. + 2. * uWind) * sin(uTime * .37 + id * .8));
-  float gust = .5 + .5 * sin((p.x - blown) * .37 + id * 2.);
-  float x = p.x / lane, column = floor(x), y = (p.y + uTime * (8.6 + .4 * id)) / gap + 31. * roll(vec2(column, 3.), id), row = floor(y);
-  float r = roll(vec2(column, row), id), some = (.14 + .84 * uRain) * min(uRain * 7., 1.) * mix(.35, 1.25, gust);
+  float id = float(i) + 1., lane = .36 - .06 * float(i), gap = 2.9 - .3 * float(i);
+  // Gusts lean it over a little and thin it out behind them.
+  p.x += p.y * (.02 + .17 * uWind + .03 * (1. + uWind) * sin(uTime * .23 + id * .8));
+  float gust = .5 + .5 * sin((p.x - blown) * .27 + id * 2.);
+  float x = p.x / lane, column = floor(x), y = (p.y + uTime * (5.7 + .3 * id)) / gap + 31. * roll(vec2(column, 3.), id), row = floor(y);
+  float r = roll(vec2(column, row), id), some = (.22 + .74 * uRain) * min(uRain * 7., 1.) * mix(.6, 1.1, gust);
   if (r > some) return 0.;
   // More random numbers, from this one's later digits.
   float r2 = fract(r * 71.7), r3 = fract(r * 913.3), size = mix(.55, 1., r2 * r2);
-  float wide = .0030 * size, blur = max(i == 3 ? .010 : i == 2 ? .0028 : .0009, px * .55), tall = (.16 + .16 * size) * (i == 3 ? 1.5 : 1.);
-  float across = abs((x - column - .5 - .7 * (r3 - .5)) * lane), along = (y - row) * gap - fract(r * 331.) * (gap - tall);
+  float wide = .0034 * size, blur = max(.0009, px * .55), tall = .20 + .22 * size;
+  float across = abs((x - column - .5 - .8 * (r3 - .5)) * lane), along = (y - row) * gap - fract(r * 331.) * (gap - tall);
   return smoothstep(wide + blur, 0., across) * min(1.6 * wide / (.5 * wide + blur), 1.) * smoothstep(0., tall * .55, along) * smoothstep(tall, tall * .75, along) * min((some - r) * 12., 1.);
 }
 
@@ -66,7 +66,7 @@ float snowSheet(int i, vec2 p, float px, float blown) {
 
 float falling(vec2 p) {
   float a = 0., px = fwidth(p.y);
-  if (uRain > 0.) for (int i = 0; i < RAINS; i++) { float m = RAIN_AT[i] / 1.6; a = max(a, .5 * rainSheet(i, p * m, px * m, uTime * (2.5 + 15. * uWind))); }
+  if (uRain > 0.) for (int i = 0; i < RAINS; i++) { float m = RAIN_AT[i] / 1.6; a = max(a, .85 * rainSheet(i, p * m, px * m, uTime * (1.2 + 7. * uWind))); }
   if (uSnow > 0.) for (int i = 0; i < SNOWS; i++) { float m = SNOW_AT[i] / 1.6; a = max(a, .9 * snowSheet(i, p * m, px * m, uTime * (.25 + 4.8 * uWind))); }
   return a;
 }

@@ -4,17 +4,18 @@
  *  0  man with a backpack, red winter jacket
  *  1  woman in a camel coat with a shoulder bag
  *  2  grey-haired man in a tweed jacket with a coffee, brisk
- *  3  woman in a hijab and olive tunic (white in the sheet, colored below)
+ *  3  woman in a hijab and tunic
  *  4  woman in a dark suit with a white cane
  *  5  man in a rigid-frame manual wheelchair, pushing
  *  6  woman in a power wheelchair, hand on the joystick
  *  7  man in a blue sweater on forearm crutches
  *  PERSON[who] is (metres walked in one full cycle, natural speed in metres a
- *  second, half width in metres). `person(who, walked, p, soft)` is their
- *  colour in linear light, lit by the corridor's lamps, and how much they
- *  cover. At most four texture reads. The texture needs mipmaps, linear filters
- *  and v running up. Coverage is in its alpha, so load it from an Image, or
- *  from createImageBitmap with premultiplyAlpha 'none'. */
+ *  second, half width in metres). `person(who, walked, p, soft)` is how much of
+ *  the view they cover, for drawing them as shadows. The sheet holds their
+ *  colours too, which nothing reads now. At most four texture reads. The
+ *  texture needs mipmaps, linear filters and v running up. Coverage is in its
+ *  alpha, so load it from an Image, or from createImageBitmap with
+ *  premultiplyAlpha 'none'. */
 export const PEOPLE = `
 uniform sampler2D uPeople;
 const int PERSONS = 8;
@@ -53,7 +54,7 @@ const vec2 CROWD = vec2(2048., 1608.);
 const float GRAIN = 56., BELOW = .09;        // sharp drawings: dots to the metre, room below the floor
 const float REACH = 2.6667, FAR_BELOW = .42; // blurred ones: metres across, room below the floor
 
-vec4 dotAt(vec2 at, float level) { return textureLod(uPeople, vec2(at.x, CROWD.y - at.y) / CROWD, level); }
+float dotAt(vec2 at, float level) { return textureLod(uPeople, vec2(at.x, CROWD.y - at.y) / CROWD, level).a; }
 
 // The two drawings on either side of a moment in the loop, and how far between.
 vec3 around(float moment, float many) {
@@ -67,7 +68,7 @@ vec2 placeOf(float drawing, float across) {
   return vec2(drawing - row * across, row);
 }
 
-vec4 sharp(int who, float drawing, vec2 q, float level) {
+float sharp(int who, float drawing, vec2 q, float level) {
   vec4 cell = FRAME[who];
   float across = CYCLE[who].z;
   return dotAt(cell.xy + cell.zw * placeOf(drawing, across) + q, level);
@@ -75,7 +76,7 @@ vec4 sharp(int who, float drawing, vec2 q, float level) {
 
 // Part of the sheet holds copies already blurred by .1, .2 and .4 m, called 0, 1
 // and 2 here, so that a wide blur is as smooth as a narrow one.
-vec4 misty(float which, float drawing, vec2 p) {
+float misty(float which, float drawing, vec2 p) {
   float cell = 64. * exp2(-which);
   vec2 q = clamp(vec2(.5 + p.x / REACH, 1. - (p.y + FAR_BELOW) / REACH) * cell, .5, cell - .5);
   vec2 from = vec2(which > 1.5 ? 1024. : 0., which > .5 ? 1480. : 1224.);
@@ -86,14 +87,15 @@ vec4 misty(float which, float drawing, vec2 p) {
 // wheels never slip. p is the place seen from them: x the way they travel, y up
 // from the floor. soft is how far the glass smears an edge, in metres, from .02
 // to .45. Never make it smaller than a pixel.
-vec4 person(int who, float walked, vec2 p, float soft) {
+float person(int who, float walked, vec2 p, float soft) {
   vec2 rim = REACH * .5 - abs(p - vec2(0., REACH * .5 - FAR_BELOW));
-  if (min(rim.x, rim.y) <= 0.) return vec4(0.);
-  vec4 loop = CYCLE[who], c = vec4(0.);
+  if (min(rim.x, rim.y) <= 0.) return 0.;
+  vec4 loop = CYCLE[who];
+  float c = 0.;
   float moment = fract(walked / loop.x), fog = smoothstep(.08, .11, soft);
   if (fog < 1.) {
     vec2 size = FRAME[who].zw, q = vec2(p.x * GRAIN + size.x * .5, size.y - (p.y + BELOW) * GRAIN);
-    if (fog == 0. && min(min(q.x, q.y), min(size.x - q.x, size.y - q.y)) <= 0.) return vec4(0.);
+    if (fog == 0. && min(min(q.x, q.y), min(size.x - q.x, size.y - q.y)) <= 0.) return 0.;
     vec3 k = around(moment, loop.y);
     float wide = max(soft * GRAIN * .9, 1.), level = log2(wide);
     vec2 least = vec2(wide * .5), most = size - least;
@@ -105,25 +107,14 @@ vec4 person(int who, float walked, vec2 p, float soft) {
   if (fog > 0.) {
     vec3 k = around(moment, loop.y * .5) + vec3(loop.w, loop.w, 0.);
     float far = clamp(log2(soft / .11) * 1.074, 0., 2.), which = min(floor(far), 1.);
-    vec4 m = mix(misty(which, k.x, p), misty(which, k.y, p), k.z);
+    float m = mix(misty(which, k.x, p), misty(which, k.y, p), k.z);
     if (far > which) m = mix(m, mix(misty(which + 1., k.x, p), misty(which + 1., k.y, p), k.z), far - which);
     c = mix(c, m, fog);
   }
-  // Hues are stored 1.6 times too strong, colour as a square root, and coverage from .25 up.
-  c.rgb = max(mix(vec3(dot(c.rgb, vec3(.299, .587, .114))), c.rgb, 1. / 1.6), 0.);
-  c.rgb *= c.rgb / 1.25;
-  // White would vanish against the lit wall, so this hijab is slate and the tunic under it a quieter olive.
-  if (who == 3) {
-    float white = smoothstep(.10, .26, c.b) * smoothstep(.50, .75, c.b / max(c.r, .01)) * smoothstep(.4, .6, p.y);
-    vec3 tunic = mix(vec3(dot(c.rgb, vec3(.3, .6, .1))), c.rgb, .45) * vec3(.62, .68, .66);
-    c.rgb = mix(mix(c.rgb, tunic, smoothstep(1.40, 1.30, p.y)), vec3(.075, .088, .118) * (.4 + .8 * c.r), white);
-  }
-  // The body of the grey-haired man came without hair and sunburnt.
-  if (who == 2) {
-    float head = smoothstep(1.50, 1.56, p.y), hair = head * smoothstep(-.03, .03, p.y - 1.633 - .55 * p.x);
-    c.rgb = mix(c.rgb, mix(vec3(dot(c.rgb, vec3(.3, .6, .1))), c.rgb, .78) * vec3(.74, .75, .74), head);
-    c.rgb = mix(c.rgb, vec3(.125, .120, .115) * (.6 + c.r), hair);
-  }
-  return vec4(c.rgb, clamp((c.a - .256) / .74, 0., 1.) * smoothstep(0., .12, min(rim.x, rim.y)));
+  // Coverage is stored from .25 up.
+  c = clamp((c - .256) / .74, 0., 1.);
+  // Wheels, canes and crutches are thin and would melt away behind the glass.
+  if (who > 3) c = mix(1. - pow(1. - c, 2.2), c, smoothstep(.6, 1., p.y));
+  return c * smoothstep(0., .12, min(rim.x, rim.y));
 }
 `;
