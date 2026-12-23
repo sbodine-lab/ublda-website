@@ -232,14 +232,14 @@ const inline = async (entry) => {
 const early = await inline('src/lib/early.ts')
 const opening = await inline('src/features/equator/sky/opening.ts')
 
-// The opening, the view behind About and the footer stand under the sky over Ross, so each
-// is written for every sky it can have, without snow. sky/opening.ts keeps the right one.
+// The opening and the footer stand under the sky over Ross, so each is
+// written for every sky it can have, without snow. sky/opening.ts keeps the right one.
 const SKIES = ['night', 'dawn', 'sunrise', 'day', 'sunset', 'dusk']
 const wordsFor = async (route) => {
   const drawn = []
   for (const sky of SKIES) drawn.push(await draw(route, sky)) // One at a time, see src/prerender.tsx.
   let [words] = drawn
-  for (const part of ['club-end', 'club-opening', 'joinup-open', 'ab-view']) {
+  for (const part of ['club-end', 'club-opening', 'joinup-open']) {
     const parts = drawn.map((it) => {
       const at = find(it, part)
       return at && it.slice(at.start, at.end)

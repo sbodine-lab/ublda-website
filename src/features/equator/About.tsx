@@ -1,13 +1,17 @@
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { BLDA_URL } from "./content";
-import { HeroScene } from "./HeroScene";
 import "./about.css";
 
 type Photo = { src: string; widths: number[]; width: number; height: number; alt: string };
 const moment = (id: string, widths: number[], height: number, alt: string): Photo => ({
   src: `/team/moments/${id}`, widths, width: widths[widths.length - 1], height, alt,
 });
+
+// The glass at the entrance of Ross, photographed by Dennis Sparks. The strip is as
+// tall as the window, so its width follows the window's height.
+const glass = (type: string) => [1600, 2400, 3200, 3844].map((w) => `/film/ross-glass-${w}.${type} ${w}w`).join(", ");
+const glassSizes = "(max-width: 767px) 120svh, max(100vw, 270svh)";
 
 const files = ({ src, widths }: Photo) => widths.map((w) => `${src}-${w}.webp ${w}w`).join(", ");
 
@@ -56,11 +60,14 @@ const rows: Photo[][] = [
 export function About() {
   return (
     <div className="ab">
-      {/* The Winter Garden stays behind the story, and the camera walks into it
-          as the page scrolls. The story goes past in panes of light glass. */}
+      {/* The photograph stays behind the story and slides along the glass as the
+          page scrolls. The story goes past in panes of glass. */}
       <section className="ab-scene">
         <div className="ab-view">
-          <HeroScene scene="garden" whole />
+          <picture>
+            <source type="image/avif" srcSet={glass("avif")} sizes={glassSizes} />
+            <img src="/film/ross-glass-2400.webp" srcSet={glass("webp")} sizes={glassSizes} width="3844" height="1426" alt="" fetchPriority="high" />
+          </picture>
         </div>
         <div className="ab-story">
           <div className="ab-open">

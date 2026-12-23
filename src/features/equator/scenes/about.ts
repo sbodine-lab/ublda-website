@@ -3,12 +3,14 @@ import { SplitText } from "gsap/SplitText";
 import { alreadySeen } from "../../../lib/firstLook";
 import type { Scenes } from "../scrollScenes";
 
-/** About: the panes go past over the Winter Garden, a photo a little slower than
-    the words beside it. The camera behind them follows the scroll by itself. */
+/** About: the panes go past over a photograph of Ross, which slides along the
+    glass. A photo in the story moves a little slower than the words beside it. */
 export function about(root: HTMLElement, scenes: Scenes) {
   const story = root.querySelector<HTMLElement>(".ab-scene");
   if (!story) return;
   scenes.add("(prefers-reduced-motion:no-preference)", () => {
+    const view = story.querySelector<HTMLElement>(".ab-view img");
+    if (view) gsap.to(view, { x: () => -view.offsetLeft, ease: "none", scrollTrigger: { trigger: story, start: "top top", end: "bottom bottom", scrub: 0.6, invalidateOnRefresh: true } });
     const words = SplitText.create(".ab-open p", { type: "words", tag: "span", aria: "none" });
     if (!alreadySeen(story)) gsap.from(words.words, { opacity: 0, filter: "blur(14px)", y: 18, duration: 1.1, ease: "power2.out", stagger: 0.028, delay: 0.15, clearProps: "filter,transform" });
     gsap.from(".ab-club", {
