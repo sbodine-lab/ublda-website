@@ -1,11 +1,27 @@
 const clubPaths = new Set(['/', '/about', '/roadmap', '/events', '/speakers', '/team', '/join', '/contact', '/accessibility', '/privacy', '/partnerships', '/community', '/resources', '/resources/did-you-know', '/opportunities', '/events/december-panel', '/events/arc-thrift', '/events/nestidd', '/speakers/page', '/speakers/bernstein', '/speakers/joshi', '/speakers/damon', '/speakers/wathore', '/speakers/lewis', '/speakers/parker'])
 
-/** Match React Router's public URLs without exposing the retired page shells. */
+/** Old addresses that still get used, on signs, in emails and in our Instagram bio. */
+export const MOVED: Record<string, string> = {
+  '/links': '/',
+  '/apply': '/consulting/apply',
+  '/advisory': '/consulting',
+  '/mtc': '/join',
+  '/craft-night': '/events',
+  '/table.html': '/table',
+}
+/** Where an old address leads, or undefined for one that is still in use. */
+export const movedTo = (pathname: string) => MOVED[pathname]
+  ?? (pathname === '/consulting/leadership' ? '/consulting/team'
+    : /^\/consulting\/(services|partners|insights)(\/|$)/.test(pathname) ? '/consulting/work'
+    : undefined)
+const others = new Set(['/consulting', '/admin', '/unsubscribe', '/table', ...Object.keys(MOVED)])
+
+/** The address a page is kept under, for one typed in capitals or with a slash
+    at the end. An address we don't know stays as it is. */
 export function canonicalPublicPath(pathname: string): string {
   const candidate = pathname.replace(/\/+$/, '').toLowerCase() || '/'
-  return clubPaths.has(candidate) || candidate === '/consulting' || candidate.startsWith('/consulting/') || candidate === '/advisory'
-    ? candidate
-    : pathname
+  if (candidate.startsWith('/advisory/')) return '/advisory'
+  return clubPaths.has(candidate) || others.has(candidate) || candidate.startsWith('/consulting/') ? candidate : pathname
 }
 
 export const isClubPath = (pathname: string) => clubPaths.has(pathname)

@@ -33,7 +33,7 @@ export function PanelCollage({ label }: { label: string }) {
     const near = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       near.disconnect();
-      void import("./panelCollage.json").then((m) => setArt(m.default));
+      void import("./panelCollage.json").then((m) => setArt(m.default), () => {});
     }, { rootMargin: "100% 0px" });
     const here = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;

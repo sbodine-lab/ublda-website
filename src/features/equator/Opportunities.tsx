@@ -1,6 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, CalendarPlus, Check, Link2, Search, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { daysUntil } from "./calendarDay";
 import { matcher, norm, readHash, readParams, searchable, writeParams } from "./search";
 import {
@@ -122,6 +122,7 @@ function SaveButton({ o, saved, onToggle }: { o: Opportunity; saved: boolean; on
 
 export function Opportunities() {
   const paused = useMotionPaused();
+  const { key } = useLocation();
   const [view, setView] = useState(readView);
   const { q: query, field, type, who, michigan } = view;
   const change = useCallback((part: Partial<View>) => setView((was) => ({ ...was, ...part })), []);
@@ -133,6 +134,14 @@ export function Opportunities() {
   const input = useRef<HTMLInputElement>(null);
   const tools = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
+  // The menu's link to this page, pressed while on it, starts over.
+  const [visit, setVisit] = useState(key);
+  if (visit !== key) {
+    setVisit(key);
+    setView(readView());
+    setShortlist((was) => (inSaved() ? (was ?? readSaved()) : null));
+    setOpen(inHash());
+  }
 
   // Letters show up at once; the results follow when a slow phone catches up.
   const q = useDeferredValue(query.trim());

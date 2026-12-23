@@ -1,9 +1,9 @@
 import {
+  createElement,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "react-router-dom";
@@ -14,11 +14,11 @@ import { PageError } from "../../components/PageError";
 import { ClubHome, Header, Footer } from "./Club";
 import { EventPromo } from "./EventPromo";
 import { MotionPreference, holdPlace, useDeviceReducedMotion } from "./motionPreference";
-import { fetchRest } from "./pageLoading";
-import * as pages from "./pages";
-import { recaps } from "./recaps";
+import { fetchOnIntent, fetchRest } from "./pageLoading";
+import { ConsultingFooter, pageAt } from "./pages";
 import { scrollScenes } from "./scrollScenes";
 import { useArrive } from "./useArrive";
+import { alreadySeen } from "../../lib/firstLook";
 import { titleFor } from "../../lib/pageTitles";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -53,7 +53,7 @@ export default function EquatorSite() {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const clean = scrollScenes(root.current!);
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) =>
+        gsap.utils.toArray<HTMLElement>("[data-reveal]").filter((el) => !alreadySeen(el)).forEach((el) =>
           gsap.from(el, {
             y: 24,
             duration: 0.65,
@@ -99,26 +99,8 @@ export default function EquatorSite() {
   }, []);
   useArrive(root, motionPaused);
   useEffect(() => fetchRest(), []);
-  let content: ReactNode;
-  if (home) content = <ClubHome />;
-  else if (pathname === "/about") content = <pages.About />;
-  else if (pathname === "/team") content = <pages.Roster />;
-  else if (consulting) content = <pages.Consulting />;
-  else if (pathname === "/speakers") content = <pages.Speakers />;
-  else if (pathname.startsWith("/speakers/")) content = <pages.SpeakerPage key={pathname} id={pathname.slice(10)} />;
-  else if (pathname === "/partnerships") content = <pages.Partnerships />;
-  else if (recaps[pathname]) content = <pages.EventRecap key={pathname} path={pathname} />;
-  else if (pathname === "/events") content = <pages.EventsPage />;
-  else if (pathname === "/join") content = <pages.JoinPage />;
-  else if (pathname === "/contact") content = <pages.Contact />;
-  else if (pathname === "/accessibility") content = <pages.Accessibility />;
-  else if (pathname === "/privacy") content = <pages.Privacy />;
-  else if (pathname === "/roadmap") content = <pages.Roadmap />;
-  else if (pathname === "/community") content = <pages.Community />;
-  else if (pathname === "/resources") content = <pages.Resources />;
-  else if (pathname === "/resources/did-you-know") content = <pages.DidYouKnow />;
-  else if (pathname === "/opportunities") content = <pages.Opportunities />;
-  else content = null;
+  useEffect(() => fetchOnIntent((path) => void pageAt(path)?.load()), []);
+  const page = pageAt(pathname);
   return (
     <MotionPreference value={motionPaused}>
       <div
@@ -128,15 +110,6 @@ export default function EquatorSite() {
         data-nav-visible={!home}
         data-motion-paused={motionPaused}
       >
-        <svg
-          width="0"
-          height="0"
-          aria-hidden="true"
-          style={{ position: "absolute" }}
-        >
-          <defs>
-          </defs>
-        </svg>
         <a className="eq-skip" href="#main-content">
           Skip to content
         </a>
@@ -148,9 +121,9 @@ export default function EquatorSite() {
         />
         <main className={home ? "" : "edition"} id="main-content" tabIndex={-1}>
           {/* Consulting keeps one page for all its addresses. */}
-          <PageError inside key={pathname.startsWith("/consulting") ? "consulting" : pathname}>{content}</PageError>
+          <PageError inside key={consulting ? "consulting" : pathname}>{page ? createElement(page, { path: pathname }) : <ClubHome />}</PageError>
         </main>
-        {consulting ? <pages.ConsultingFooter /> : <Footer />}
+        {consulting ? <ConsultingFooter /> : <Footer />}
         {!consulting && <EventPromo />}
       </div>
     </MotionPreference>
