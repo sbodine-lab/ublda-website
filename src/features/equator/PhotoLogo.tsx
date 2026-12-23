@@ -1,14 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import cut from "./photoLogo.json";
+import { nextMix, readSeen, writeSeen } from "./photoMixes";
 import "./photoLogo.css";
 
-/* Each photo is cut to one piece of the UBLDA mark. `box` is where the piece
-   sits in the logo. The rest is measured inside that box: `shape` is the
-   photo's outline, `cell` the color showing around it and `full` where the
-   whole photo would lie. All in percent. */
-type Photo = (typeof cut)[number];
+/* The UBLDA mark in 32 pieces, each filled with a club photo. `box` is where
+   the piece sits in the logo. `shape` is the photo's outline inside that box and
+   `cell` the color showing around it. A mix gives every piece its photo and
+   where the whole photo would lie, measured on the same box. All in percent.
+   docs/photo-logo.md says how they are made. */
 type Point = [x: number, y: number];
 
 const polygon = (points: Point[]) => `polygon(${points.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})`;
@@ -22,11 +23,17 @@ const RECTANGLE = polygon(
 );
 /** The color's own box is this much larger than the photo's on each side, as in photoLogo.css. */
 const EDGE = 12;
-const PHOTOS = cut.map((photo) => ({
-  ...photo,
-  clip: polygon(points(photo.shape)),
-  rim: polygon(points(photo.cell).map(([x, y]) => [((x + EDGE) / (100 + 2 * EDGE)) * 100, ((y + EDGE) / (100 + 2 * EDGE)) * 100])),
+const PIECES = cut.pieces.map((piece) => ({
+  ...piece,
+  clip: polygon(points(piece.shape)),
+  rim: polygon(points(piece.cell).map(([x, y]) => [((x + EDGE) / (100 + 2 * EDGE)) * 100, ((y + EDGE) / (100 + 2 * EDGE)) * 100])),
 }));
+const MIXES = cut.mixes.map((mix) => mix.map(([photo]) => photo));
+const fill = (mix: number) => PIECES.map((piece, i) => {
+  const [photo, ...full] = cut.mixes[mix][i];
+  return { ...piece, ...cut.photos[photo], full, cut: `/team/logo/mix/${cut.photos[photo].id}-${i}.webp` };
+});
+type Photo = ReturnType<typeof fill>[number];
 const FRAME = polygon(
   Array.from({ length: 48 }, (_, i): Point => {
     const side = (100 * EDGE * 0.7) / (100 + 2 * EDGE);
@@ -38,13 +45,21 @@ const FRAME = polygon(
 const pieceInPhoto = (photo: Photo) =>
   polygon(points(photo.shape).map(([x, y]) => [((x - photo.full[0]) / photo.full[2]) * 100, ((y - photo.full[1]) / photo.full[3]) * 100]));
 
-const src = (id: string, size = "") => `/team/logo/${id}${size}.webp`;
-const fetchFull = (id: string) => void (new Image().src = src(id, "-full"));
+const whole = (id: string) => `/team/logo/mix/${id}.webp`;
+const fetchWhole = (id: string) => void (new Image().src = whole(id));
 const EASE = "cubic-bezier(.45,0,.1,1)";
 
-/** Photos of the club that gather into the UBLDA logo. Picking one lifts it out
-    and opens it to its full frame in front of the others. */
+/** Photos of the club that gather into the UBLDA logo, a new mix on every visit.
+    Picking one lifts it out and opens it to its full frame in front of the others. */
 export function PhotoLogo() {
+  // The page's file is the same for everyone, so it holds the plain logo.
+  const [mix] = useState(() => (import.meta.env.SSR ? null : nextMix(MIXES, readSeen(MIXES.length))));
+  const photos = useMemo(() => (mix === null ? [] : fill(mix)), [mix]);
+  useEffect(() => {
+    if (mix === null) return;
+    const seen = readSeen(MIXES.length);
+    if (seen.at(-1) !== mix) writeSeen([...seen, mix], MIXES.length);
+  }, [mix]);
   const paused = useMotionPaused();
   const still = useDeviceReducedMotion() || paused;
   const stage = useRef<HTMLDivElement>(null);
@@ -56,23 +71,25 @@ export function PhotoLogo() {
   useLayoutEffect(() => {
     const el = stage.current!;
     if (still || el.dataset.built) return;
-    const places = PHOTOS.map((_, i) => i).sort(() => Math.random() - 0.5);
+    const places = PIECES.map((_, i) => i).sort(() => Math.random() - 0.5);
     const across = 6;
-    const down = Math.ceil(PHOTOS.length / across);
-    const order = PHOTOS.map(({ box }, i) => ({ i, low: box[1] + box[3] })).sort((a, b) => b.low - a.low);
+    const down = Math.ceil(PIECES.length / across);
+    const order = PIECES.map(({ box }, i) => ({ i, low: box[1] + box[3] })).sort((a, b) => b.low - a.low);
     const turns = [...el.querySelectorAll<HTMLElement>(".plogo-piece")].map((piece, i) => {
-      const [x, y, w, h] = PHOTOS[i].box;
+      const [x, y, w, h] = PIECES[i].box;
       const place = places[i];
-      const toX = ((place % across) + 0.5 + (Math.random() - 0.5) * 0.5) * (108 / across) - 4;
+      // Turned pieces reach further, and none may widen a small page.
+      const reach = (w + h / 4) / 2 - 4;
+      const toX = Math.min(100 - reach, Math.max(reach, ((place % across) + 0.5 + (Math.random() - 0.5) * 0.5) * (108 / across) - 4));
       const toY = (Math.floor(place / across) + 0.5 + (Math.random() - 0.5) * 0.5) * (100 / down);
       const loose = `translate(${((toX - x - w / 2) / w) * 100}%, ${((toY - y - h / 2) / h) * 100}%) rotate(${(Math.random() - 0.5) * 26}deg) scale(.86)`;
-      const timing = { duration: 1500, delay: order.findIndex((one) => one.i === i) * 95, easing: EASE, fill: "backwards" as const };
+      const timing = { duration: 1500, delay: order.findIndex((one) => one.i === i) * 80, easing: EASE, fill: "backwards" as const };
       return [
         piece.animate([{ transform: loose }, { transform: "none" }], timing),
-        piece.firstElementChild!.animate([{ clipPath: FRAME }, { clipPath: FRAME, offset: 0.2 }, { clipPath: PHOTOS[i].rim }], timing),
+        piece.firstElementChild!.animate([{ clipPath: FRAME }, { clipPath: FRAME, offset: 0.2 }, { clipPath: PIECES[i].rim }], timing),
         // Once the logo stands, a ripple shows that the photos can be picked.
         piece.animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 700, delay: 4300 + x * 9, easing: "ease-in-out" }),
-        piece.lastElementChild!.animate([{ clipPath: RECTANGLE }, { clipPath: RECTANGLE, offset: 0.2 }, { clipPath: PHOTOS[i].clip }], timing),
+        piece.lastElementChild!.animate([{ clipPath: RECTANGLE }, { clipPath: RECTANGLE, offset: 0.2 }, { clipPath: PIECES[i].clip }], timing),
       ];
     });
     const all = [...turns.flat(), el.querySelector(".plogo-mark")!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 3900, fill: "backwards" })];
@@ -102,7 +119,7 @@ export function PhotoLogo() {
     stage.current!.querySelectorAll<HTMLElement>(".plogo-piece")[open].focus({ preventScroll: true });
     show(null);
   };
-  const step = (by: number) => show((open! + by + PHOTOS.length) % PHOTOS.length);
+  const step = (by: number) => show((open! + by + photos.length) % photos.length);
 
   const opened = open !== null;
   useEffect(() => {
@@ -134,7 +151,7 @@ export function PhotoLogo() {
         <img src="/logo-mark.svg" width={1000} height={1000} alt="" loading="lazy" decoding="async" />
       </span>
       <ul>
-        {PHOTOS.map((photo, i) => (
+        {photos.map((photo, i) => (
           <li key={photo.id}>
             <button
               type="button"
@@ -142,14 +159,12 @@ export function PhotoLogo() {
               style={{ left: `${photo.box[0]}%`, top: `${photo.box[1]}%`, width: `${photo.box[2]}%`, height: `${photo.box[3]}%` }}
               aria-expanded={open === i}
               onClick={() => (open === i ? close() : show(i))}
-              onPointerEnter={() => fetchFull(photo.id)}
-              onFocus={() => fetchFull(photo.id)}
+              onPointerEnter={() => fetchWhole(photo.id)}
+              onFocus={() => fetchWhole(photo.id)}
             >
               <span data-color={photo.color} style={{ clipPath: photo.rim }} />
               <img
-                src={src(photo.id)}
-                srcSet={`${src(photo.id, "-s")} ${Math.round(photo.box[2] * 8.4)}w, ${src(photo.id)} ${Math.round(photo.box[2] * 16.8)}w`}
-                sizes={`(max-width: 767px) ${Math.round(photo.box[2] * 0.92)}vw, ${Math.round(photo.box[2] * 0.5)}vw`}
+                src={photo.cut}
                 style={{ clipPath: photo.clip }}
                 alt={photo.alt}
                 loading="lazy"
@@ -159,8 +174,8 @@ export function PhotoLogo() {
           </li>
         ))}
       </ul>
-      {leaving !== null && leaving !== open && <Opened key={`${leaving} out`} photo={PHOTOS[leaving]} still={still} out onGone={() => setLeaving(null)} />}
-      <div aria-live="polite">{open !== null && <Opened key={open} photo={PHOTOS[open]} still={still} />}</div>
+      {leaving !== null && leaving !== open && <Opened key={`${leaving} out`} photo={photos[leaving]} still={still} out onGone={() => setLeaving(null)} />}
+      <div aria-live="polite">{open !== null && <Opened key={open} photo={photos[open]} still={still} />}</div>
       {opened && (
         <div className="plogo-controls" role="group" aria-label="Club photos">
           <button type="button" aria-label="Previous photo" onClick={() => step(-1)}>
@@ -211,8 +226,8 @@ function Opened({ photo, still, out, onGone }: { photo: Photo; still: boolean; o
       <span className="plogo-shade" />
       <span className="plogo-frame">
         {/* The piece itself holds the place while the whole photo loads. */}
-        <img src={src(photo.id)} alt="" style={{ left: `${(-left / width) * 100}%`, top: `${(-top / height) * 100}%`, width: `${10000 / width}%`, height: `${10000 / height}%` }} />
-        <img src={src(photo.id, "-full")} width={across} height={down} alt={photo.alt} />
+        <img src={photo.cut} alt="" style={{ left: `${(-left / width) * 100}%`, top: `${(-top / height) * 100}%`, width: `${10000 / width}%`, height: `${10000 / height}%` }} />
+        <img src={whole(photo.id)} width={across} height={down} alt={photo.alt} />
       </span>
     </figure>
   );
