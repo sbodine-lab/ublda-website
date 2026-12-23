@@ -1,21 +1,22 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { CONSULTANTS, type Consultant } from "../../lib/consultingTeam";
 import { mixed } from "../../lib/mixed";
 import { board, teamPhoto, type Member } from "./content";
+import { useMotionPaused } from "./motionPreference";
 import "./coffeeChats.css";
 
-const reachable = <T extends Member | Consultant>(group: T[]) => group.filter((p) => p.linkedin || p.email);
-
-/** An invitation to write to a member. They sit along a table and their coffee
-    pours as it scrolls in. Only people with a contact are here, in a new order
-    every visit. */
+/** An invitation to write to a member. The board and the analysts sit along one
+    long table that scrolls sideways, in a new order every visit. Their coffee
+    pours as the table comes into view. */
 export function CoffeeChats() {
   const uid = useId();
   const row = useRef<HTMLUListElement>(null);
-  const [people] = useState(() => mixed<Member | Consultant>(reachable(board), reachable(CONSULTANTS)));
+  const [people] = useState(() => mixed<Member | Consultant>(board, CONSULTANTS));
   const [here, setHere] = useState(false);
+  const [end, setEnd] = useState<"start" | "end" | "">("start");
+  const paused = useMotionPaused();
   useEffect(() => {
     const watch = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -25,6 +26,19 @@ export function CoffeeChats() {
     watch.observe(row.current!);
     return () => watch.disconnect();
   }, []);
+  const look = () => {
+    const { scrollLeft, scrollWidth, clientWidth } = row.current!;
+    setEnd(scrollLeft < 8 ? "start" : scrollLeft > scrollWidth - clientWidth - 8 ? "end" : "");
+  };
+  // Browsers leave a link that is partly in view where it is, so someone tabbing
+  // through would land on a cut-off person.
+  const follow = ({ target, currentTarget }: FocusEvent<HTMLLIElement>) => {
+    const person = currentTarget.getBoundingClientRect();
+    if (target.matches(":focus-visible") && (person.left < 0 || person.right > window.innerWidth))
+      currentTarget.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" });
+  };
+  const slide = (way: number) =>
+    row.current!.scrollBy({ left: way * row.current!.clientWidth * 0.75, behavior: paused ? "instant" : "smooth" });
 
   return (
     <section className="chats" aria-labelledby={`${uid}-h`} data-here={here}>
@@ -34,10 +48,18 @@ export function CoffeeChats() {
           Curious about UBLDA, classes or recruiting? Pick someone and send them
           a message.
         </p>
+        <div className="chat-arrows">
+          <button type="button" aria-label="Previous people" aria-disabled={end === "start"} onClick={() => slide(-1)}>
+            <ArrowLeft aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="More people" aria-disabled={end === "end"} onClick={() => slide(1)}>
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      <ul className="chat-seats" ref={row}>
+      <ul className="chat-seats" ref={row} onScroll={look}>
         {people.map(({ name, role, linkedin, email }, i) => (
-          <li key={name} style={{ "--i": i } as CSSProperties}>
+          <li key={name} onFocus={follow} style={{ "--i": Math.min(i, 8) } as CSSProperties}>
             <span className="chat-person" aria-hidden="true">
               <img src={teamPhoto(name)} alt="" width="800" height="800" loading="lazy" />
               <Cup />
@@ -49,18 +71,12 @@ export function CoffeeChats() {
               </strong>
               <span>{role}</span>
               <div>
+                <a href={`mailto:${email}`}>{email}</a>
                 {linkedin && (
                   <a href={linkedin} target="_blank" rel="noreferrer">
                     LinkedIn
                     <ArrowUpRight aria-hidden="true" />
                     <span className="eq-sr-only"> profile for {name} (opens in a new tab)</span>
-                  </a>
-                )}
-                {email && (
-                  <a href={`mailto:${email}`}>
-                    Email
-                    <Mail aria-hidden="true" />
-                    <span className="eq-sr-only"> {name}</span>
                   </a>
                 )}
               </div>

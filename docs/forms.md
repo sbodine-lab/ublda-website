@@ -32,7 +32,7 @@ Set `CONSULTING_APPLICATIONS_OPEN` to `true` in `src/lib/siteForms.ts` and publi
 
 There is no booking or request form. `src/features/equator/CoffeeChats.tsx` shows members on the home page with their contacts, and visitors write to them directly. Nothing is collected.
 
-Everyone with a `linkedin` or `email` in `content.ts` (the board) or `consultingTeam.ts` (the analysts) appears. Add either one only once the person says yes. Remove it to take someone off.
+Everyone in `content.ts` (the board) and `consultingTeam.ts` (the analysts) appears with their U-M email, and LinkedIn if we have it.
 
 ## Changing a question
 
