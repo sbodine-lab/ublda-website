@@ -118,6 +118,12 @@ html:has(#first-styles) .eq-site .club-why {
 html:has(#first-styles) .eq-site .is-day .club-why {
   background: var(--solid);
 }
+/* Where the words scroll away the picture goes with them, so they never leave
+   the glass behind them. */
+html:has(#first-styles) .club-opening .club-film,
+.eq-site[data-motion-paused="true"] .club-opening .club-film {
+  position: relative;
+}
 .eq-site[data-motion-paused="true"] .club-why,
 .eq-site .club-opening:has(.club-btn:focus-visible) .club-why {
   background: #0a3658;
@@ -425,6 +431,9 @@ html:has(#first-styles) .eq-site .is-day .club-why {
     min-height: 100svh;
     padding-top: 72px;
   }
+  .club-opening .club-film {
+    position: relative;
+  }
   .club-hero .club-thread,
   .club-facts,
   .club-head.at-top .club-float {
@@ -442,6 +451,15 @@ html:has(#first-styles) .eq-site .is-day .club-why {
   .eq-site .club-hero h1 {
     font-size: min(4.6vw, 2.25rem);
     max-width: none;
+  }
+}
+/* The smallest phones on their side: a little air under the menu. */
+@media (max-height: 380px) and (min-height: 261px) and (orientation: landscape) {
+  .eq-site .club-hero {
+    padding-top: 80px;
+  }
+  .eq-site .club-hero h1 {
+    font-size: min(4.2vw, 2rem);
   }
 }
 /* Tight crops from the same set used in the chapters. */

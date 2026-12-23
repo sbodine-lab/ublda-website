@@ -59,7 +59,7 @@ void main() {
   finger = (uPointer * uRes - frame.xy) / frame.z;
   // The moon keeps to the open sky between the words and the building.
   float rim = min(.5 * uRes.x / frame.z - .05, .45);
-  moon = uUpright ? vec3(-rim + .08 * uMoon.x, mix(.34, .45, uMoon.y), .015) : vec3(mix(-.58, -.42, uMoon.x), mix(.08, .37, uMoon.y), .0135);
+  moon = uUpright ? vec3(-rim + .04 * uMoon.x, mix(.39, .445, uMoon.y), .015) : vec3(mix(-.58, -.42, uMoon.x), mix(.08, .37, uMoon.y), .0135);
 }`;
 
 export const FRAGMENT = `#version 300 es

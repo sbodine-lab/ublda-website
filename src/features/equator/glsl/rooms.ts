@@ -63,6 +63,9 @@ vec3 hallWall(vec2 xy, float soft) {
 // The lower room has the same tables the other way round. One read when sharp,
 // else two.
 vec4 hallTables(vec2 xy, float soft) {
+  // Nobody sits quite still. The columns do.
+  float post = abs(fract((xy.x - HALL_START) / HALL_BAY + .5) - .5) * HALL_BAY;
+  xy.x += .012 * sin(uTime * .5 + xy.x * 1.9) * smoothstep(.25, .55, post) * smoothstep(.75, 1.3, xy.y - (xy.y < 8.55 ? 3.85 : 8.65));
   if (xy.y < 8.55) xy = vec2(2. * (HALL_START + HALL_BAY) - xy.x, xy.y + 4.8);
   float along = (xy.x - HALL_START) / HALL_LONG, wide = smoothstep(.14, .75, soft);
   bool low = xy.y < 10.65;

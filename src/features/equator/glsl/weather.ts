@@ -185,7 +185,7 @@ vec3 ledge(vec3 c, vec3 n, float up, float x, float corner, float pixel) {
   float lies = noise(vec2(x * .8, 4.)), deep = uSettled * (.070 * smoothstep(.28, .95, lies) + .014 * noise(vec2(x * 7., 9.)) - .006 + .034 * smoothstep(.45, .0, corner) * smoothstep(.2, .6, lies));
   if (deep < up - pixel) return c;
   float k = clamp(up / max(deep, .008), 0., 1.), grain = pixel < .01 ? (noise(vec2(x * 130., up * 150.)) - .5) * smoothstep(.01, .005, pixel) : 0., soft = pixel + .004;
-  vec3 snow = snowColor(normalize(n * (1. - k) + vec3(0., .25 + k, 0.))) * (.80 + .22 * smoothstep(.0, .7, k) + .12 * grain) + c * (.22 + .30 * k * k);
+  vec3 snow = snowColor(normalize(n * (1. - k) + vec3(0., .25 + k, 0.))) * (.80 + .22 * smoothstep(.0, .7, k) + .12 * grain) * mix(.75, 1., uDay) + c * (mix(.42, .22, uDay) + .30 * k * k);
   return mix(c, snow, clamp((min(up + .5 * soft, deep) - max(up - .5 * soft, 0.)) / soft, 0., 1.) * .96);
 }
 // The paving at p under snow. It lies in low waves, blue in their hollows, and
@@ -203,7 +203,8 @@ float packed(vec2 p, float up, float row, float pleats, float pixel) {
   float most = smoothstep(.70 - .16 * uWind, .95 - .16 * uWind, noise(p * vec2(.31, .43) + 11.));
   if (most <= 0. && up > .032 + pixel) return 0.;
   float crumbs = .030 * smoothstep(.66 - .30 * most, .95, noise(vec2(p.x * 2.7, row * 7.3))) * noise(vec2(p.x * 23., row));
-  float thread = clamp((crumbs - up) / pixel + .5, 0., 1.) * min(crumbs * 160., 1.);
+  // Far off they would break up into scratches, so they fade.
+  float thread = clamp((crumbs - up) / pixel + .5, 0., 1.) * min(crumbs * 160., 1.) * smoothstep(.022, .010, pixel);
   if (most <= 0.) return uSettled * thread * .7;
   float grain = .45 * noise(mat2(.8, .6, -.6, .8) * p * vec2(3.1, 5.3)) + .35 * noise(p * vec2(13., 9.)) + .20 * noise(p * vec2(47., 31.));
   return uSettled * max(thread * .8, most * smoothstep(.25, .90, grain + .06 * pleats + .10 * most) * (.01 + .15 * uWind * uWind));

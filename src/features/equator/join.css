@@ -66,7 +66,7 @@
 /* Upright, the title lies on the building, so the picture darkens behind it. */
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
   .eq-site .joinup-open .club-film::after { background: none; }
-  .eq-site .edition .joinup h1 { margin: 0 -24px; padding-inline: 9.8vw; 
+  .eq-site .edition .joinup h1 { margin: 0 -24px; padding-inline: 9.8vw;
     background: radial-gradient(76% 66px at 40% calc(100% - 46px), #06253f9e 58%, #06253f00), linear-gradient(#06253f00 calc(100% - 40px), #06253fd1); }
   .joinup-ways { position: relative; }
   .joinup-ways::before { content: ""; position: absolute; inset: 0 -24px -24px; z-index: -1; background: #06253fd1; }

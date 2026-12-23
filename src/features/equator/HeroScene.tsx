@@ -337,7 +337,10 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
     const size = new ResizeObserver(() => {
       if (!ready || gl.isContextLost()) return;
       resize();
-      paint();
+      if (!shader.ART?.some((it) => art.state(it) !== "here")) return paint();
+      // Turned on its side a screen may need another picture. The still shows until it is here.
+      stop();
+      run();
     });
     const sight = new IntersectionObserver((entries) => {
       visible = entries[entries.length - 1].isIntersecting;

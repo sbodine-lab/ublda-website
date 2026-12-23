@@ -177,6 +177,10 @@
 @media (max-aspect-ratio: 11/10) {
   .club-film img { object-position: 50% 0; }
 }
+/* In low windows the second link goes on its own line where it would leave the glass. */
+@media (min-width: 768px) and (max-width: 843px) and (max-height: 599px) {
+  .eq-site .club-hero .film-actions { gap: 0 20px; flex-wrap: wrap; max-width: calc(50vw - var(--align) - 20px); }
+}
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
   .eq-site .club-film .film-glass {
     clip-path: none;
@@ -219,7 +223,7 @@
   .eq-site .club-hero .film-actions { flex-direction: row; flex-wrap: wrap; justify-content: start; gap: 0 18px; }
   .eq-site .club-hero .film-actions a { font-size: .9375rem; white-space: nowrap; }
   .eq-site .club-hero .film-actions a.club-btn { min-width: 0; width: auto; padding: 0 20px; }
-  .eq-site .club-film .film-glass { clip-path: inset(0 calc(38vw - var(--wipe) * .38) 0 0); }
+  .eq-site .club-opening .film-glass { clip-path: inset(0 calc(38vw - var(--wipe) * .38) 0 0); }
 }
 /* Upright tablets, and any window too narrow for the film beside the words. */
 @media (min-width: 768px) and (max-aspect-ratio: 11/10) and (min-height: 600px) {

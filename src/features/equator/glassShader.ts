@@ -77,7 +77,7 @@ const float LOWER = 3.85, HALL = 8.65, STOREY = HALL - LOWER;              // fl
 const float GROUND = -1.6, WING = LONG + 1., CREST = 27.;                  // the paving, and the far wing with its roof
 const float MODULE = .89, TILE = MODULE / 3., PLEAT = TILE / 4.;           // terracotta: two smooth tiles, then a pleated one
 const float COURSE = .8, RIB = .045;                                       // height of a tile, and how far each module stands out
-const vec3 CLAY = vec3(.290, .072, .027);
+const vec3 CLAY = vec3(.288, .079, .030);
 ${NOISE}${SKY}${MOON}${STAR}${FALLING}${WEATHER}${TREES}${PEOPLE}${ROOMS}${TONE}
 // ---------------------------------------------------------------- light and lines
 
@@ -228,13 +228,14 @@ vec4 behind(vec3 p, vec3 d, float wide, float pixel) {
   vec2 slope = d.xy / max(d.z, .05) * mix(.15, 1., smoothstep(.35, .9, uDive)), q = p.xy + slope * 3.05;
   // The dark floor is polished and mirrors the room, more so the lower you look across it.
   float edge = pixel + .3 * soft, up = smoothstep(-edge, edge, q.y - base), mirror = mix(.30, .15, smoothstep(.3, 1.2, -slope.y));
-  vec3 c = hallWall(vec2(q.x, base + abs(q.y - base)), soft + .25 * (1. - up)) * mix(mirror, 1., up) + .02 * (1. - up);
+  vec3 c = hallWall(vec2(q.x, base + abs(q.y - base)), soft + .25 * (1. - up) + (hall ? 0. : mix(.07, .42, smoothstep(7.5, 7.2, q.y)))) * mix(mirror, 1., up) + .02 * (1. - up);
   float covered = 0.;
-  if (!hall || p.y < HALL + 3.2) for (int i = 0; i < 4; i++) {
-    // Four streams: two brisk, one with the wheelchairs and one that takes its time.
+  // Four streams of people, the furthest first: two brisk, one with the wheelchairs and one that takes its time.
+  for (int i = 3; i >= 0; i--) {
     float f = float(i), id = f * 3.7 + base * 2.3, way = i == 0 || i == 3 ? 1. : -1., pace = i == 1 ? 1.12 : i == 3 ? .92 : 1.32;
     float span = 11.5 + 2.1 * f, far = 1.5 + .30 * f, walked = pace * uTime + hash(id + 4.) * span;
     vec2 at = p.xy + slope * far - vec2(0., base);
+    if (at.y > 2.3) continue;
     float lap = (at.x * way - walked) / span, turn = floor(lap), x = (lap - turn - .5) * span;
     float pick = hash(id + turn * 1.7);
     int who = i == 1 ? 4 + int(pick * 2.99) : i == 3 ? (pick < .4 ? 7 : pick < .7 ? 5 : 4) : int(pick * 3.99);
@@ -242,7 +243,8 @@ vec4 behind(vec3 p, vec3 d, float wide, float pixel) {
     float deep = max(-at.y, 0.);
     vec4 one = person(who, walked, vec2(x, abs(at.y)), max(soft, .035) + min(deep, .05) + .10 * deep);
     one.a = min(one.a * 1.3, 1.);
-    c = mix(c, one.rgb * vec3(1.02, .88, .75) * (deep > 0. ? mirror : 1.), one.a);
+    one.rgb = mix(vec3(dot(one.rgb, vec3(.3, .6, .1))), one.rgb, .82) * vec3(1., .93, .85);
+    c = mix(c, one.rgb * (deep > 0. ? mirror : 1.), one.a);
     covered = max(covered, one.a);
   }
   q = p.xy + slope * .9 - vec2(0., base);
@@ -250,8 +252,10 @@ vec4 behind(vec3 p, vec3 d, float wide, float pixel) {
   vec4 near = hallTables(vec2(q.x, base + abs(q.y)), soft + min(deep, .04) + .12 * deep);
   c = mix(c, near.rgb * (deep > 0. ? mirror : 1.), near.a);
   covered = max(covered, near.a);
-  // The slab between the two rooms.
-  c = mix(c, vec3(.02, .024, .028), hall ? smoothstep(.10, .0, p.y - HALL) : max(smoothstep(.55, .42, HALL - p.y), smoothstep(.08, .0, p.y - LOWER)));
+  // The slab between the two rooms hides whatever is behind it.
+  float slab = hall ? smoothstep(.10, .0, p.y - HALL) : max(smoothstep(.55, .42, HALL - p.y), smoothstep(.08, .0, p.y - LOWER));
+  c = mix(c, vec3(.02, .024, .028), slab);
+  covered *= 1. - slab;
   // The light that follows the pointer wakes the lamps behind the glass near it.
   vec3 by = vec3(torch.xy - p.xy, max(torch.z, 0.));
   c *= 1. + mix(1.5, .35, uDive) * torch.w * exp(-dot(by, by) * .035);
@@ -280,13 +284,13 @@ vec3 across(vec3 p, vec3 r, float pixel, out vec3 soft) {
   bool wing = r.z * t > -21.;
   if (!wing) t = up;
   vec3 q = p + r * t;
-  float u = wing ? -q.z : q.x, block = floor(u / 13.);
-  float roof = wing ? CREST : 9. + 3. * step(.55, hash(block + 4.)), over = q.y - roof;
+  float u = wing ? -q.z : q.x, over = q.y - (wing ? CREST : 9.);
   vec3 lit = uShade * .85 + uSunlight * max(dot(wing ? vec3(-1., 0., 0.) : vec3(0., 0., 1.), uFrom), 0.) * sunlit(u, q.y);
   vec3 wall = lit * (.9 + .2 * hash(floor(u / .89))) * (wing ? CLAY * .28 + vec3(.044, .056, .060) : vec3(.18, .18, .18));
   float lost = uFog + uRain + uSnow > 0. ? haze(t, .5 * q.y) : 0.;       // thick air hides it first
   if (lost > 0.) wall = mix(wall, airColor(r.y), lost);
-  soft = mix(wall, softSky(r), smoothstep(-2.4, 2.4, over));
+  // Blurred, the wing has no hard corner either.
+  soft = mix(wall, softSky(r), max(smoothstep(-2.4, 2.4, over), wing ? smoothstep(7., 0., 21. - u) * smoothstep(6., 12., q.y) : 0.));
   float s = .06 + pixel * 2.5;
   if (over < 6.) {
     vec2 trees = treetops(vec2(u, q.y - GROUND), wing ? 9. : 12., pixel * 2.5);
@@ -319,8 +323,8 @@ vec3 frosted(vec3 p, vec3 d, float pixel) {
   c *= 1. + .05 * print;
   // By day the print on the glass is a satin white, with whoever is behind it as a soft shadow.
   float grey = dot(uShade, vec3(.3, .5, .2)), sun = max(-uFrom.z, 0.) * sunlit(p.x, p.y);
-  vec3 near = vec3(torch.xy - p.xy, max(torch.z, 0.)), day = mix(uShade, vec3(grey), .45) * vec3(.93, 1., 1.) * .70 + uSunlight * .50 * sun;
-  day += (uShade * .10 + uSunlight * .07 * max(uFrom.y, 0.)) * vec3(1., .88, .74) * exp(-(p.y - LOW) * .16);
+  vec3 near = vec3(torch.xy - p.xy, max(torch.z, 0.)), day = mix(uShade, vec3(grey), .30) * vec3(.93, 1., 1.) * .70 + uSunlight * vec3(.80, .96, 1.12) * .46 * sun;
+  day += (uShade * .10 + uSunlight * .05 * max(uFrom.y, 0.)) * vec3(1., .90, .80) * exp(-(p.y - LOW) * .16);
   day += (uSunlight * .5 + .12) * torch.w * exp(-dot(near, near) * .03);
   day *= .955 + .07 * each + .07 * (noise(vec2(p.x * .55, p.y * .11)) - .5) + .03 * print;
   // Straight on you see further in between the printed lines.
@@ -332,7 +336,7 @@ vec3 frosted(vec3 p, vec3 d, float pixel) {
   vec2 lean = (vec2(hash(cell + 3.1), hash(cell + 7.7)) - .5) * vec2(.016, .014) + (uv - .5) * vec2(.0022, -.0044) + (run - .3 * wet) * vec2(.009, .006);
   vec3 r = reflect(v, normalize(vec3(lean, -1.))), soft, sharp = across(p, r, pixel, soft);
   float k = 1. - face, shine = (.11 + .10 * run) + .87 * k * k * k * k;
-  c = mix(c, mix(soft, sharp, .35 + .45 * k) * vec3(.96, 1., 1.02), shine);
+  c = mix(c, mix(soft, sharp, .8 * smoothstep(.45, .85, k)) * vec3(.96, 1., 1.02), shine);
   if (drop.z > 0.) {
     // A drop is dark round its rim. It catches the sky at the top and gathers what it sees at the bottom.
     float rim_ = dot(drop.xy, drop.xy);
