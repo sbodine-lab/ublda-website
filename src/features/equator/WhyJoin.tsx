@@ -2,44 +2,49 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "./whyJoin.css";
 
-/* After Traced's opening: one photograph, half of it behind frosted glass. The
-   five reasons stand on the glass, all of them readable at once, and the
-   photograph changes to the one the reader has scrolled to. */
+/* Five reasons beside a wall of the club's own photographs. The wall stays whole.
+   The photograph that goes with the reason in view grows and its neighbours make
+   room. Every file is cut from the full-size original, so a photograph is still
+   sharp at its largest. */
 
 const reasons = [
   {
     title: "Join a fun community",
     text: "Get to know students who care about this as much as you do.",
-    photo: "table",
-    alt: "Three UBLDA board members smiling beside the club’s poster at an outdoor student fair",
   },
   {
     title: "Make an impact",
     text: "There is plenty left to shape. Help pick our next speaker or bring an idea of your own.",
-    photo: "lead",
-    alt: "An UBLDA board member standing to speak with guests in a Ross classroom",
   },
   {
     title: "Build your resume",
     text: "Work for a real client. Arc Thrift Stores was our first and you could work for the next.",
-    photo: "client",
-    alt: "UBLDA members after Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us",
   },
   {
     title: "Find great opportunities",
     text: "We find new programs every week, from paid internships to startup accelerators.",
-    photo: "path",
-    alt: "A student with a backpack walking across the Diag under red and orange trees",
   },
   {
     title: "Make work better for all of\u00a0us",
     text: "At our first client, people with and without disabilities work side by side. Work with us to make that normal.",
-    photo: "store",
-    alt: "An Arc Thrift Stores employee smiling on the sales floor",
   },
 ];
-const file = (photo: string, size: string) => `/team/moments/why-${photo}-${size}.webp`;
 const last = reasons.length - 1;
+
+type Photo = { id: string; reason?: number; widths: number[]; alt: string };
+const wall: Photo[][] = [
+  [
+    { id: "couch", reason: 0, widths: [900, 1600, 2400], alt: "Three UBLDA board members sitting together with their arms around each other" },
+    { id: "poster", widths: [900, 1600], alt: "Two board members beside the club’s handmade poster at a student fair" },
+    { id: "listen", reason: 3, widths: [900, 1600, 2400], alt: "Students listening to the December panel from the rows of a Ross classroom" },
+  ],
+  [{ id: "guests", reason: 1, widths: [900, 1600, 2400], alt: "Board members and guest speakers with their arms around each other after the December panel" }],
+  [
+    { id: "six", reason: 2, widths: [900, 1600, 2400], alt: "Six board members arm in arm after Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us" },
+    { id: "store", reason: 4, widths: [900, 1500], alt: "An Arc Thrift Stores employee laughing while hanging bags of toys on the sales floor" },
+  ],
+];
+const file = (id: string, width: number) => `/team/moments/join-${id}-${width}.webp`;
 
 /** The section stays put on large screens. Elsewhere it scrolls normally. */
 const isPinned = (section: HTMLElement) => getComputedStyle(section).getPropertyValue("--pinned").trim() === "1";
@@ -51,8 +56,7 @@ export function WhyJoin() {
   const [on, setOn] = useState(0);
   const [near, setNear] = useState(false);
 
-  // All the photographs load as the section comes near. Left to itself, the
-  // browser waits until each one shows.
+  // All the photographs load as the section comes near.
   useEffect(() => {
     const watch = new IntersectionObserver((entries) => {
       if (!entries.at(-1)!.isIntersecting) return;
@@ -71,10 +75,10 @@ export function WhyJoin() {
       frame = 0;
       const { top, height } = root.getBoundingClientRect();
       if (top > innerHeight || top + height < 0) return;
-      const photo = view.current!.getBoundingClientRect();
-      if (photo.width > innerWidth / 2 + 1) {
-        // On phones, the last reason that has come up toward the photograph.
-        const line = photo.bottom + innerHeight * 0.26;
+      const photos = view.current!.getBoundingClientRect();
+      if (photos.width > innerWidth * 0.9) {
+        // On phones, the last reason that has come up toward the photographs.
+        const line = photos.bottom + innerHeight * 0.26;
         const passed = [...list.current!.children].filter((row) => row.getBoundingClientRect().top < line).length;
         setOn(Math.max(0, passed - 1));
         return;
@@ -116,30 +120,26 @@ export function WhyJoin() {
   return (
     <section className="why-join" id="why-join" aria-labelledby="why-join-title" ref={section}>
       <div className="why-stage">
-        <div className="why-glass" aria-hidden="true">
-          {reasons.map(({ photo }, i) => (
-            <img key={photo} className={i === on ? "is-on" : undefined} src={file(photo, "glass")} alt="" width={96} height={72} loading={near ? "eager" : "lazy"} decoding="async" />
-          ))}
-        </div>
         <div className="why-head">
           <h2 id="why-join-title">Why join UBLDA?</h2>
           <p>Ross BBAs had no club for disability in business until us.</p>
         </div>
-        <div className="why-view" ref={view}>
-          {reasons.map(({ photo, alt }, i) => (
-            <img
-              key={photo}
-              className={i <= on ? "is-up" : undefined}
-              src={file(photo, "large")}
-              srcSet={`${file(photo, "720")} 720w, ${file(photo, "large")} 1200w`}
-              sizes="(max-width:900px) 100vw, 56vw"
-              alt={alt}
-              aria-hidden={i !== on}
-              width={1200}
-              height={1200}
-              loading={near ? "eager" : "lazy"}
-              decoding="async"
-            />
+        <div className="why-wall" ref={view}>
+          {wall.map((row, r) => (
+            <div key={r} className={row.some(({ reason }) => reason === on) ? "is-on" : undefined}>
+              {row.map(({ id, reason, widths, alt }) => (
+                <img
+                  key={id}
+                  className={reason === on ? `why-${id} is-on` : `why-${id}`}
+                  src={file(id, 900)}
+                  srcSet={widths.map((width) => `${file(id, width)} ${width}w`).join(", ")}
+                  sizes={id === "guests" ? "(max-width:900px) 100vw, 61vw" : "(max-width:900px) 75vw, 50vw"}
+                  alt={alt}
+                  loading={near ? "eager" : "lazy"}
+                  decoding="async"
+                />
+              ))}
+            </div>
           ))}
         </div>
         <ol className="why-reasons" ref={list}>
