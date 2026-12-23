@@ -7,9 +7,10 @@ export function stillness() {
   let [x, y] = [-1, -1];
   const stir = (event: Event) => {
     if (event.type === "pointermove") {
-      // Browsers also send this when the page moves under a resting pointer.
+      // Browsers also send this when the page moves under a resting pointer,
+      // and some mice tremble by themselves.
       const { screenX, screenY } = event as PointerEvent;
-      if (screenX === x && screenY === y) return;
+      if (Math.hypot(screenX - x, screenY - y) < 4) return;
       [x, y] = [screenX, screenY];
     }
     moved = performance.now();
@@ -53,12 +54,12 @@ export function shootingStars(
     else if (clear && still >= due) {
       began = now;
       due = still + (asked ? 8 : between(80, 200));
-      // Both ways lead out from one point high above the building, as real ones
-      // do. With the moon on the right it falls on the left.
+      // Both ways lead out from high above the building and stay clear of the
+      // menu. With the moon on the right it falls on the left.
       const [x, y] = [between(-0.03, 0.03), between(-0.02, 0.02)];
       path = moon || Math.random() < 0.35
-        ? [-0.93 + x, 1.17, -1.22 + x, 1.03 + y]
-        : [-0.74 + x, 1.17, -0.54 + x, 0.93 + y];
+        ? [-1 + x, 1.09, -1.25 + x, 0.94 + y]
+        : [-0.73 + x, 1.15, -0.54 + x, 0.92 + y];
     }
     const age = (now - began) / 1000;
     return age < LASTS ? { path, age } : undefined;

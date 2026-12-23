@@ -31,7 +31,7 @@ void main() {
   frame = vec3(uUpright ? vec2(.5 * uRes.x, uRes.y - size * .5) : vec2(.75, .5) * uRes, size);
   // The moon climbs from behind the terracotta roof and crosses the open sky on the right.
   float edge = (uUpright ? .5 : .25) * uRes.x / size - .93, x = mix(-.72, min(-.50, edge), uMoon.x);
-  moon = vec3(x, mix(.545 - .4555 * x, 1.07, uMoon.y), uUpright ? .021 : .0175);
+  moon = vec3(x, mix(.545 - .4555 * x, uUpright ? 1.07 : min(1.07, .65 + .5 * uRes.y / size), uMoon.y), uUpright ? .021 : .0175);
   // One light drifts across the wall. It dims when the pointer brings its own.
   lamp = vec4(-5., 9. + 3. * sin(s * 2.3 + 1.), 7. + 7. * sin(s * 3.1 + .6), (1. - .65 * uTouch) * uLamps * uLamps);
   // Over the words the light slows to a stop on the glass beside them.

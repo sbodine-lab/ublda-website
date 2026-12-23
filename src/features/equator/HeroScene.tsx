@@ -175,7 +175,9 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
     const settle = (step: number) => {
       const next = light.current;
       if (!next || shown === next) return;
-      shown = shown && !held.current ? between(shown, next, 1 - Math.exp(-step * 1.1)) : next;
+      // After hours in the background the moon has moved on, so it is simply there.
+      const leapt = !!shown && Math.hypot(next.moon[0] - shown.moon[0], next.moon[1] - shown.moon[1]) > 0.04;
+      shown = shown && !held.current && !leapt ? between(shown, next, 1 - Math.exp(-step * 1.1)) : next;
       for (const [key, value] of Object.entries(shown)) {
         const name = "u" + key[0].toUpperCase() + key.slice(1);
         const place = (at[name] ??= gl.getUniformLocation(program, name));
@@ -231,6 +233,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
         cancelAnimationFrame(request);
         deep = 0;
         settle(0);
+        gl.uniform1f(at.uAge, -1);
         paint();
         el.dataset.live = "true";
         return;
