@@ -50,8 +50,8 @@ export function buildGCalUrl(event: MarketingCalendarEvent): string {
     }
     dates = `${y}${m}${d}T${toMil(startStr)}/${y}${m}${d}T${toMil(endStr)}`
   } else {
-    const nextDay = String(parseInt(d) + 1).padStart(2, '0')
-    dates = `${y}${m}${d}/${y}${m}${nextDay}`
+    const next = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d) + 1))
+    dates = `${y}${m}${d}/${next.toISOString().slice(0, 10).replaceAll('-', '')}`
   }
 
   const params = new URLSearchParams({

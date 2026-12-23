@@ -14,6 +14,8 @@ test('a calendar entry keeps the hours written on the page', () => {
 
 test('an entry without a time covers the day', () => {
   assert.equal(dates({}), '20261001/20261002')
+  assert.equal(dates({ date: 'January 31, 2027' }), '20270131/20270201')
+  assert.equal(dates({ date: 'December 31, 2026' }), '20261231/20270101')
 })
 
 test('the words are escaped and the time zone is named', () => {

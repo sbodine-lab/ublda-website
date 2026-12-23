@@ -1,17 +1,41 @@
+/* The letters nearly every page needs come in small files made by
+   scripts/subset-fonts.py. A full font loads only for a character they lack. */
 @font-face {
-  font-family: ClubSans;
-  font-weight: 700;
-  src: url("/consulting/dm-sans-bold.woff2");
+  font-family: ClubSerif;
+  src: url("/fonts/tex-gyre-pagella/texgyrepagella-regular.woff2");
+  unicode-range: U+7F-9F, U+100-130, U+132-151, U+154-200F, U+2016-2017, U+201F, U+2023-2025, U+2027-202F, U+2031, U+2034-2038, U+203B-2043, U+2045-205F, U+2061-20AB, U+20AD-2121, U+2123-218F, U+2194-2211, U+2213-2214, U+2216-FB00, U+FB03-10FFFF;
   font-display: swap;
 }
 @font-face {
   font-family: ClubSerif;
-  src: url("/fonts/tex-gyre-pagella/texgyrepagella-regular.woff2");
+  src: url("/fonts/latin/ublda-serif.woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2010-2015, U+2018-201E, U+2020-2022, U+2026, U+2030, U+2032-2033, U+2039-203A, U+2044, U+2060, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FB01-FB02;
   font-display: swap;
 }
 @font-face {
   font-family: ClubSans;
   src: url("/consulting/dm-sans-regular.woff2");
+  unicode-range: U+7F-9F, U+100-130, U+132-151, U+154-200F, U+2016-2017, U+201F, U+2023-2025, U+2027-202F, U+2031, U+2034-2038, U+203B-2043, U+2045-205F, U+2061-20AB, U+20AD-2121, U+2123-218F, U+2194-2211, U+2213-2214, U+2216-FB00, U+FB03-10FFFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: ClubSans;
+  src: url("/fonts/latin/ublda-sans-regular.woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2010-2015, U+2018-201E, U+2020-2022, U+2026, U+2030, U+2032-2033, U+2039-203A, U+2044, U+2060, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FB01-FB02;
+  font-display: swap;
+}
+@font-face {
+  font-family: ClubSans;
+  font-weight: 700;
+  src: url("/consulting/dm-sans-bold.woff2");
+  unicode-range: U+7F-9F, U+100-130, U+132-151, U+154-200F, U+2016-2017, U+201F, U+2023-2025, U+2027-202F, U+2031, U+2034-2038, U+203B-2043, U+2045-205F, U+2061-20AB, U+20AD-2121, U+2123-218F, U+2194-2211, U+2213-2214, U+2216-FB00, U+FB03-10FFFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: ClubSans;
+  font-weight: 700;
+  src: url("/fonts/latin/ublda-sans-bold.woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2010-2015, U+2018-201E, U+2020-2022, U+2026, U+2030, U+2032-2033, U+2039-203A, U+2044, U+2060, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+FB01-FB02;
   font-display: swap;
 }
 /* While ClubSerif loads, the closest font on the device stands in at the same

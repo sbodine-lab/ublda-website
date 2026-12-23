@@ -47,7 +47,7 @@ To undo a bad change, open its pull request on GitHub, choose Revert and merge t
 | `src/pages/Consulting.tsx` | Every UBLDA Consulting page. |
 | `src/pages/Table.tsx` | The recruiting table screen at `/table`. Nothing links to it. |
 | `src/lib/` | Dates, events, forms, addresses and visitor counts. |
-| `public/` | Photos, fonts and other files, published as they are. |
+| `public/` | Photos, fonts and other files, published as they are. The small fonts in `fonts/latin` are made by `scripts/subset-fonts.py`. |
 | `scripts/` | Build steps and checks. |
 | `tests/` | Tests for the data, forms, addresses and writing rules. |
 | `google-apps-script.js`, `visitor-counts/` | Copies of the two Google scripts. Changing them here changes nothing until they are pasted into the Sheet. |
@@ -77,15 +77,26 @@ Some files in `src/components`, `src/pages` and `src/pages/consulting` are left 
 
 ## Add a page
 
-1. Write the component in `src/features/equator/` and add it to `pages.ts`.
+1. Write the component in `src/features/equator/` and add it to `PAGES` in `pages.ts`.
 2. Add its address to `src/lib/publicRoutes.ts`.
-3. Add it to the list of pages in `EquatorSite.tsx`.
-4. Add its title to `src/lib/pageTitles.ts` and its description to `src/lib/routeMeta.ts`.
-5. Add it to `STATIC_ROUTES` and `PAGE_FILES` in `scripts/prepare-github-pages.mjs`.
-6. Import its stylesheet in `styles.ts`, above `equator.css`. All the stylesheets load together and later ones adjust earlier ones, so the order matters.
-7. Link to it from `menuPages.ts` or from another page.
+3. Add its title to `src/lib/pageTitles.ts` and its description to `src/lib/routeMeta.ts`.
+4. Add it to `STATIC_ROUTES` and `PAGE_FILES` in `scripts/prepare-github-pages.mjs`.
+5. Import its stylesheet in `styles.ts`, above `equator.css`. All the stylesheets load together and later ones adjust earlier ones, so the order matters.
+6. Link to it from `menuPages.ts` or from another page.
 
-`tests/site-map.test.ts` fails if one of these is missed.
+`tests/site-map.test.ts` fails if one of these is missed. When a page moves, add its old address to `MOVED` in `src/lib/publicRoutes.ts`.
+
+## Pages drawn at build
+
+On a slow phone network the site's code takes seconds to arrive. So `scripts/prepare-github-pages.mjs` draws every page once, without a browser, and writes its words, pictures and first styles into its HTML file. People can read, scroll, type and follow links right away. When the code arrives, `src/lib/takeOver.ts` puts the working page in its place and keeps what the reader was doing.
+
+This only works if a page can be drawn without a browser:
+
+- While a component draws, don't read `window`, `document`, `matchMedia` or storage. Read them in an effect, or with `useSyncExternalStore` and a value for the server.
+- Something that depends on the time or on chance can differ from the file. It changes when the code arrives, so keep it away from the first screen. The sky is the exception: `sky/opening.ts` picks the right one before anything shows.
+- An arrival animation on the first screen should skip parts that are `alreadySeen` (`src/lib/firstLook.ts`), or it plays twice.
+
+If a page can't be drawn, the build stops and names it. `npm run dev` doesn't use any of this, so check a new page with the commands under "To see the site exactly as it is published".
 
 ## Switches
 

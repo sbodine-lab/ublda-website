@@ -1,7 +1,8 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { climb } from "../../pages/consulting/clouds/climb";
+import { alreadySeen } from "../../lib/firstLook";
+import { follow } from "../../pages/consulting/flight/follow";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -10,7 +11,10 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 export function scrollScenes(root: HTMLElement) {
   const opening = root.querySelector<HTMLElement>(".club-opening");
   const scenes = gsap.matchMedia();
-  if (opening)
+  let played = false;
+  const playOpening = () => {
+    if (!opening || played) return;
+    played = true;
     scenes.add(
       "(min-height:600px) and (prefers-reduced-motion:no-preference)",
       () => {
@@ -110,11 +114,16 @@ export function scrollScenes(root: HTMLElement) {
         };
       },
     );
+  };
+  // Splitting its words keeps a phone busy for a moment, and at the top of the
+  // page they look the same either way. So it waits until the page is at rest or
+  // someone starts to scroll.
+  if (scrollY > 0) playOpening();
+  else addEventListener("scroll", playOpening, { once: true, passive: true });
   const scene = root.querySelector<HTMLElement>(".scene");
   if (scene)
     scenes.add("(min-height:540px) and (min-width:350px)", () => {
       const panels = gsap.utils.toArray<HTMLElement>(".scene-panel", scene);
-      const screen = scene.querySelector<HTMLElement>(".scene-screen")!;
       // Fall back to flowing panels for zoomed text or a short viewport.
       scene.classList.add("playing");
       if (panels.some((panel) => (panel.firstElementChild as HTMLElement).offsetHeight > innerHeight * 0.76 - 84)) {
@@ -122,59 +131,33 @@ export function scrollScenes(root: HTMLElement) {
         return;
       }
       const panelsIn = panels.map((panel) =>
-        gsap.fromTo(
-          panel,
-          { y: 64, scale: 0.94, opacity: 0, filter: "blur(14px)" },
-          {
-            y: 0,
-            scale: 1,
-            filter: "blur(0px)",
-            opacity: 1,
-            ease: "power2.out",
-            duration: 1.1,
-            paused: true,
-          },
-        ),
+        gsap.fromTo(panel, { y: 48, opacity: 0 }, { y: 0, opacity: 1, ease: "power2.out", duration: 1.1, paused: true }),
       );
+      // The flight plays this with its camera. Where the sky can't be drawn, the
+      // photograph itself makes a simpler climb.
       const timeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: scene,
-          start: "top top",
-          end: () => "+=" + (scene.offsetHeight - screen.offsetHeight),
-          scrub: 1,
-          invalidateOnRefresh: true,
-          onUpdate: ({ progress }) => {
-            panelsIn.forEach((animation, i) => {
-              if (progress * panels.length >= i + 0.73)
-                animation.timeScale(1).play();
-              else animation.timeScale(2.4).reverse();
-            });
-          },
+        paused: true,
+        onUpdate: () => {
+          panelsIn.forEach((animation, i) => {
+            if (timeline.progress() * panels.length >= i + 0.72) animation.timeScale(1).play();
+            else animation.timeScale(2.4).reverse();
+          });
         },
       });
-      // The camera climbs: the building drops away in front, clouds come down
-      // out of the sky, the mist closes in and it comes out above them.
       timeline
-        .fromTo(climb, { progress: 0 }, { progress: 1, ease: "none", duration: 1 }, 0)
         .to(".ross-building img", { y: () => innerHeight * 1.25, scale: 1.3, transformOrigin: "50% 0%", ease: "power1.in", duration: 0.44 }, 0)
         .to(".ross-sky img", { scale: 2.1, transformOrigin: "46% 22%", ease: "sine.inOut", duration: 0.7 }, 0)
-        .to(".scene-opening", { opacity: 0, y: 90, filter: "blur(16px)", ease: "none", duration: 0.19 }, 0.03)
-        .to(".ross-calm", { opacity: 0, ease: "none", duration: 0.19 }, 0.03)
-        .to(".ross-haze", { opacity: 1, ease: "sine.inOut", duration: 0.24 }, 0.42);
+        .to(".scene-opening", { opacity: 0, y: () => innerHeight * 0.16, ease: "sine.in", duration: 0.17 }, 0.02)
+        .to(".ross-calm", { opacity: 0, ease: "none", duration: 0.17 }, 0.02)
+        .to(".ross-haze", { opacity: 1, ease: "sine.inOut", duration: 0.24 }, 0.42)
+        .to({}, { duration: 0 }, 1);
+      follow.timeline = timeline;
+      follow.measure?.();
       return () => {
-        climb.progress = 0;
+        follow.timeline = undefined;
         scene.classList.remove("playing");
+        follow.measure?.();
       };
-    });
-  // The Arc question: light spreads from Colorado to the rest of the map.
-  const map = root.querySelector<HTMLElement>(".arc-map");
-  if (map)
-    scenes.add("(prefers-reduced-motion:no-preference)", () => {
-      gsap.fromTo(
-        map.querySelector("i"),
-        { scale: 0.12 },
-        { scale: 1, ease: "power1.in", scrollTrigger: { trigger: map, start: "top 80%", end: "center 38%", scrub: 1 } },
-      );
     });
   // The board's photos slide out from behind the title and settle around it.
   const people = root.querySelector<HTMLElement>(".board-photos");
@@ -240,7 +223,7 @@ export function scrollScenes(root: HTMLElement) {
         return;
       }
       const words = SplitText.create(".ab-open p", { type: "words", tag: "span", aria: "none" });
-      gsap.from(words.words, { opacity: 0, filter: "blur(14px)", y: 18, duration: 1.1, ease: "power2.out", stagger: 0.028, delay: 0.15, clearProps: "filter,transform" });
+      if (!alreadySeen(story)) gsap.from(words.words, { opacity: 0, filter: "blur(14px)", y: 18, duration: 1.1, ease: "power2.out", stagger: 0.028, delay: 0.15, clearProps: "filter,transform" });
 
       const [say, club] = [".ab-say", ".ab-club"];
       const text = panels.map((panel) => panel.querySelector(".ab-words"));
@@ -454,7 +437,7 @@ export function scrollScenes(root: HTMLElement) {
     const cards = gsap.utils.toArray<HTMLElement>(
       ".report:not(.access) .report-grid > :not(.sform-card), .guest-chats article",
       root,
-    );
+    ).filter((card) => !alreadySeen(card));
     if (cards.length) {
       // Opacity only, so cards stay reachable by keyboard before they arrive.
       gsap.set(cards, { opacity: 0, y: 32, filter: "blur(12px)" });
@@ -495,8 +478,13 @@ export function scrollScenes(root: HTMLElement) {
         });
     });
   const idle = "requestIdleCallback" in window;
-  const later = idle ? requestIdleCallback(split, { timeout: 2000 }) : setTimeout(split, 300);
+  const rest = () => {
+    playOpening();
+    split();
+  };
+  const later = idle ? requestIdleCallback(rest, { timeout: 2000 }) : setTimeout(rest, 300);
   return () => {
+    removeEventListener("scroll", playOpening);
     if (idle) cancelIdleCallback(later as number);
     else clearTimeout(later);
     scenes.revert();

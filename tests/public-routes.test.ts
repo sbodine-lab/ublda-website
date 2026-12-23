@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canonicalPublicPath, isClubPath } from '../src/lib/publicRoutes.ts'
+import { canonicalPublicPath, isClubPath, MOVED } from '../src/lib/publicRoutes.ts'
 
 test('public URL variants reach the current club design', () => {
   for (const path of ['/about', '/roadmap', '/events', '/speakers', '/team', '/join', '/accessibility', '/privacy', '/partnerships', '/community', '/resources', '/resources/did-you-know', '/opportunities', '/events/december-panel', '/events/arc-thrift', '/events/nestidd', '/speakers/lewis', '/speakers/page']) {
@@ -15,6 +15,13 @@ test('consulting URL variants retain their destination', () => {
   assert.equal(canonicalPublicPath('/Consulting/'), '/consulting')
   assert.equal(canonicalPublicPath('/consulting/services/Strategy/'), '/consulting/services/strategy')
   assert.equal(canonicalPublicPath('/Advisory/'), '/advisory')
+})
+
+test('old addresses still lead somewhere', () => {
+  assert.equal(MOVED[canonicalPublicPath('/Links/')], '/')
+  assert.equal(MOVED[canonicalPublicPath('/advisory/services')], '/consulting')
+  assert.equal(canonicalPublicPath('/Unsubscribe/'), '/unsubscribe')
+  for (const to of Object.values(MOVED)) assert.equal(MOVED[to], undefined, `${to} moves twice`)
 })
 
 test('unrelated routes and case-sensitive identifiers remain untouched', () => {

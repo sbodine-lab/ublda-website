@@ -1,0 +1,123 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import gsap from "gsap";
+import { useMotionPaused } from "../../../features/equator/motionPreference";
+import { spring } from "../flight/follow";
+import type { Seats } from "./renderer";
+
+/** The question Arc asked, as chairs: one class around a lectern in Denver, and
+    then an audience set out in the shape of the country. */
+export function ArcQuestion({ link = false }: { link?: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const paused = useMotionPaused();
+  const [failed, setFailed] = useState(false);
+  const still = paused || failed;
+  useEffect(() => {
+    if (still) return;
+    const el = canvas.current!;
+    const stage = el.parentElement!, scene = stage.parentElement!, title = stage.querySelector("h2")!;
+    const narrow = matchMedia("(max-width:767px)");
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData || matchMedia("(forced-colors:active), (max-height:539px)").matches) {
+      setFailed(true);
+      return;
+    }
+    let seats: Seats | undefined;
+    let gone = false;
+    let shown = -1;
+    let fine = 1;
+    let slow = 0;
+    const camera = spring(11);
+    const size = () => {
+      if (!seats) return;
+      const { clientWidth: width, clientHeight: height } = stage;
+      const most = Math.sqrt((narrow.matches ? 2_400_000 : 4_600_000) / (width * height));
+      const from = title.offsetTop + title.offsetHeight;
+      seats.resize({ width, height, from: from + height * 0.02, to: height * 0.965 }, Math.min(devicePixelRatio, 2, most) * fine);
+      shown = -1;
+    };
+    const tick = (_: number, ms: number) => {
+      if (!seats || seats.lost()) return;
+      const { top, height } = scene.getBoundingClientRect();
+      const way = height - stage.offsetHeight;
+      const at = camera.to(-top, Math.min(ms, 60) / 1000);
+      // It holds for a moment once the whole country is there.
+      const progress = Math.min(1, Math.max(0, at / way / 0.88));
+      if (Math.abs(progress - shown) < 0.00005) return;
+      shown = progress;
+      seats.draw(progress);
+      el.dataset.live = "";
+      slow = ms > 26 && ms < 250 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow > 18 && fine > 0.45) {
+        slow = 0;
+        fine *= 0.75;
+        size();
+      }
+    };
+    let seen = false;
+    const watch = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === seen) return;
+      seen = entry.isIntersecting;
+      if (seen) {
+        load();
+        gsap.ticker.add(tick);
+      } else gsap.ticker.remove(tick);
+    }, { rootMargin: "60% 0px" });
+    let asked = false;
+    const load = async () => {
+      if (asked) return;
+      asked = true;
+      try {
+        const { createSeats } = await import("./renderer");
+        if (gone) return;
+        seats = await createSeats(el, narrow.matches, () => gone);
+        size();
+      } catch {
+        if (!gone) setFailed(true);
+      }
+    };
+    watch.observe(scene);
+    const sizing = new ResizeObserver(size);
+    sizing.observe(stage);
+    sizing.observe(title);
+    const lost = () => setFailed(true);
+    el.addEventListener("webglcontextlost", lost);
+    return () => {
+      gone = true;
+      watch.disconnect();
+      sizing.disconnect();
+      gsap.ticker.remove(tick);
+      el.removeEventListener("webglcontextlost", lost);
+      delete el.dataset.live;
+      // Development mounts twice on one canvas, which has to keep its context.
+      setTimeout(() => {
+        if (!el.isConnected) seats?.end();
+      });
+    };
+  }, [still]);
+  return (
+    <section className="program-arc" aria-labelledby="arc-title" data-still={still}>
+      <div className="arc-scene">
+        <div className="arc-stage">
+          <h2 id="arc-title">Could Arc University reach a national audience?</h2>
+          {still ? (
+            <picture>
+              <source media="(max-width:767px)" type="image/avif" srcSet="/consulting/arc-seats-mobile.avif" />
+              <source media="(max-width:767px)" srcSet="/consulting/arc-seats-mobile.webp" />
+              <source type="image/avif" srcSet="/consulting/arc-seats.avif" />
+              <img src="/consulting/arc-seats.webp" alt="" width={1600} height={940} loading="lazy" decoding="async" />
+            </picture>
+          ) : (
+            <canvas ref={canvas} aria-hidden="true" />
+          )}
+        </div>
+      </div>
+      <div className="arc-ask">
+        <img src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores" />
+        <div>
+          <p>Arc Thrift Stores is based in Colorado. It asked UBLDA whether an online version of Arc University, its education program for employees, could reach learners nationwide and cover its costs.</p>
+          {link && <Link className="club-btn is-navy" to="/consulting/work">Read about the project</Link>}
+        </div>
+      </div>
+    </section>
+  );
+}

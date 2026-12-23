@@ -17,6 +17,14 @@ const short: Record<string, string> = {
   lewis: "CEO, Arc Thrift Stores", parker: "Co-founder and CEO, Nestidd",
 };
 
+/* How wide each portrait is drawn. On a phone the first of a group has a row to itself. */
+const one = "(min-width:900px) calc(34vw - 37px), calc(70vw - 48px)";
+const group = [
+  "(min-width:900px) 20vw, (min-width:481px) 52vw, calc(75vw - 34px)",
+  "(min-width:900px) 19vw, (min-width:481px) 47vw, 46vw",
+  "(min-width:900px) 19vw, (min-width:481px) 32vw, 46vw",
+];
+
 const models: Record<string, () => Promise<{ models: Models }>> = {
   "december-panel": () => import("./stories/models/december-panel"),
   "arc-thrift": () => import("./stories/models/arc-thrift"),
@@ -41,7 +49,7 @@ export function EventRecap({ path }: { path: string }) {
           {recap.people.map((id, i) => (
             <li key={id} className={"cast-" + id} style={{ "--i": i } as CSSProperties}>
               <MorphLink to={`/speakers/${id}`}>
-                <Cutout id={id} sizes={recap.people.length > 1 ? "(min-width:900px) 19vw, 45vw" : "(min-width:900px) 40vw, 90vw"} />
+                <Cutout id={id} sizes={recap.people.length > 1 ? group[Math.min(i, 2)] : one} lazy={i > 2} />
                 <span className="cast-name"><strong>{person(id).name}</strong><small>{short[id]}</small></span>
               </MorphLink>
             </li>

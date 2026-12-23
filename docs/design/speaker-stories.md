@@ -52,10 +52,13 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 
 ## Event recaps
 
-`/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. `models/table.ts` is the round table that two of them share. The still-picture script takes the event's name too.
+`/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. The three models share the kit in `stories/models/kit.ts`. `models/table.ts` holds the December panel's round table and its paper cutter, `press()`, which cuts a whole scene into one mesh so it draws fast. The still-picture script takes the event's name too.
 
 - Nobody recorded the talks. Say what was discussed, never what someone answered, and don't give attendance.
 - The December panel ends in `PanelCollage.tsx`, a cut paper collage of its speakers. `scripts/panel-collage.py` draws the paper from the outlines of their headshots. Run it again after changing a headshot, a place or a color.
+- The Sign language class shows the ASL sign for “I love you”. Index finger, little finger and thumb are out and the middle two are down.
+- Never weigh, price or rank a person in a scene. The last panel topic weighs coins against an equals sign.
+- Each scene stays under 100 drawings and 280,000 triangles a frame, and the people on /events/arc-thrift are exactly 10, 300 and 600.
 - Put a new event in `recaps`, `EventRecap.tsx`, `EventSections.tsx`, `routeMeta.ts` and `scripts/prepare-github-pages.mjs`.
 
 ## Opening of /events
@@ -63,4 +66,5 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 `EventSwirl.tsx` spins every past event out around the club's mark. Each event is an island in `stories/models/events.ts` and a row in `pastEvents.ts`, in the same order. Once an upcoming event has passed, add both, run the still-picture script with `events` and `tests/event-swirl.test.ts` will pass again.
 
 - It takes up one screen and doesn't hold the page while someone scrolls.
+- Dragging or swiping sideways spins the islands. A finger moving up or down still scrolls.
 - The buttons do everything a click on an island does. Pause and reduced motion show still pictures.

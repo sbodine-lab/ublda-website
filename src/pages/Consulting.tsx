@@ -7,6 +7,10 @@ import '../features/equator/join.css'
 import '../features/equator/consulting.css'
 import { Scene, Roster, PageHeading } from "../features/equator/Editions"
 import { LEADERS } from '../lib/consultingTeam'
+import { RUSH } from '../lib/recruiting'
+import { CONSULTING_APPLICATIONS_OPEN } from '../lib/siteForms'
+import { useClock } from '../lib/useClock'
+import { ArcQuestion } from './consulting/arc/ArcQuestion'
 
 export { ConsultingFooter } from './consulting/ConsultingFooter'
 
@@ -21,23 +25,18 @@ const pages = {
   contact: 'Contact UBLDA Consulting',
 }
 type Page = keyof typeof pages
+const form = CONSULTING_APPLICATIONS_OPEN ? 'Consulting application' : 'Consulting interest form'
+/** Where recruiting stands, in a sentence. It changes when applications open
+    and once rush is over. */
+function useApplications() {
+  const over = useClock(RUSH.over) >= RUSH.over
+  if (over) return 'Rush is over for this winter.'
+  return CONSULTING_APPLICATIONS_OPEN ? 'Winter 2027 applications are open.' : 'Winter 2027 applications are not open yet.'
+}
 const links = [
   ['Overview', home], ['About', '/consulting/practice'], ['Projects', '/consulting/work'], ['Team', '/consulting/team'],
   ['Recruitment', '/consulting/apply'], ['Contact', '/consulting/contact'],
 ]
-
-/** The question Arc asked, over a map where light spreads out from Colorado. */
-function ArcQuestion({ link = false }: { link?: boolean }) {
-  return <section className="program-arc" aria-labelledby="arc-title">
-    <h2 id="arc-title">Could Arc University reach a national audience?</h2>
-    <div className="arc-map" aria-hidden="true"><i /><b /></div>
-    <div className="arc-ask">
-      <img src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores" />
-      <p>Arc Thrift Stores is based in Colorado. It asked UBLDA whether an online version of Arc University, its education program for employees, could reach learners nationwide and cover its costs.</p>
-      {link && <Link className="club-btn is-navy" to="/consulting/work">Read about the project</Link>}
-    </div>
-  </section>
-}
 
 function Projects() {
   return <>
@@ -82,6 +81,7 @@ function Projects() {
 }
 
 function Overview() {
+  const applications = useApplications()
   return <>
     <section className="program-doors" aria-label="Who we work with">
       <div>
@@ -91,8 +91,8 @@ function Overview() {
       </div>
       <div>
         <h2>For students</h2>
-        <p>As an analyst you research a client’s question and present a recommendation with your team. Any U-M undergraduate can apply. Winter 2027 applications are not open yet.</p>
-        <Link className="club-btn is-navy" to="/consulting/apply">Consulting interest form</Link>
+        <p>As an analyst you research a client’s question and present a recommendation with your team. Any U-M undergraduate can apply. {applications}</p>
+        <Link className="club-btn is-navy" to="/consulting/apply">{form}</Link>
       </div>
     </section>
     <ArcQuestion link />
@@ -120,10 +120,11 @@ function Practice() {
 }
 
 function Recruitment() {
+  const applications = useApplications()
   return <>
     <RecruitingTimeline />
     <div className="joinup-form" id="interest">
-      <GuidedForm id="consulting" title="Consulting interest form" note="Applications are not open yet. Undergraduates in every major and class year are welcome." />
+      <GuidedForm id="consulting" title={form} note={`${applications} Undergraduates in every major and class year are welcome.`} />
     </div>
     <div className="report access">
       <section className="report-grid">

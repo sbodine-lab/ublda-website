@@ -6,7 +6,7 @@ import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_PROMPTS, CONTACT_TOPICS } from "../../lib/siteForms";
 import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
-import { Clouds } from "../../pages/consulting/clouds/Clouds";
+import { useFlightStatus } from "../../pages/consulting/flight/status";
 
 // The courtyard photograph in two layers, so the camera can rise past the
 // building into the sky. Made by scripts/images/split-ross-sky.py.
@@ -24,14 +24,16 @@ function RossLayer({ name }: { name: "sky" | "building" }) {
   );
 }
 export function Scene() {
+  // The flight draws all of this again behind the page. These pictures are the
+  // first view, and stay where it can't be drawn.
+  const status = useFlightStatus();
   return (
     <section className="scene scene-program" id="our-story">
       <div className="scene-screen">
-        <div className="scene-cover">
+        <div className="scene-cover" data-sky={status}>
           <RossLayer name="sky" />
           <div className="ross-calm" />
           <div className="ross-haze" />
-          <Clouds view="upwards" />
           <RossLayer name="building" />
         </div>
         <div className="scene-opening">

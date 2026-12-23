@@ -69,7 +69,10 @@ export type Opportunity = {
 };
 
 /** Every entry on file, including ones that have passed. The page uses `opportunities`. */
-export const allOpportunities = data as Opportunity[];
+export const allOpportunities = data.map((entry) =>
+  // The file has the plain apostrophes people type. The page shows curly ones.
+  Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, typeof value === "string" && !/url$/i.test(key) ? value.replaceAll("'", "’") : value])),
+) as unknown as Opportunity[];
 
 /**
  * What a student wants to go into. The order follows where Ross BBAs go:

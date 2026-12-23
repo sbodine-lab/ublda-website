@@ -38,4 +38,6 @@
   .roadmap-open > div { width:100%; }
   .roadmap-story:not(.is-flow) .story-words > section { min-height:43svh; padding-bottom:9svh; }
   .is-flow .roadmap-open { grid-template-columns:minmax(0,1fr); min-height:0; padding:112px 20px 32px; }
+  /* "Community" fits on one line. */
+  .roadmap-story.is-flow .story-rail ol { grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); }
 }

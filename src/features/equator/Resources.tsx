@@ -525,12 +525,16 @@ function Feedback({ open }: { open: boolean }) {
     setState("sending");
     const body = new URLSearchParams();
     body.set(FEEDBACK_FORM.message, message);
+    const giveUp = new AbortController();
+    const timer = setTimeout(() => giveUp.abort(), 60_000);
     try {
-      await fetch(FEEDBACK_FORM.action, { method: "POST", mode: "no-cors", body });
+      await fetch(FEEDBACK_FORM.action, { method: "POST", mode: "no-cors", body, signal: giveUp.signal });
       setState("sent");
       form.reset();
     } catch {
       setState("error");
+    } finally {
+      clearTimeout(timer);
     }
   };
   return (
