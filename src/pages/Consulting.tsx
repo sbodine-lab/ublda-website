@@ -117,11 +117,9 @@ function Content({ page }: { page: Page }) {
   if (page === 'work') return <Projects />
   if (page === 'apply') return <>
     <RecruitingTimeline />
-    <section className="joinup-form" id="interest" aria-labelledby="interest-h">
-      <h2 className="joinup-title" id="interest-h">Consulting interest form</h2>
-      <p>Applications are not open yet. Undergraduates in every major and class year are welcome.</p>
-      <GuidedForm id="consulting" />
-    </section>
+    <div className="joinup-form" id="interest">
+      <GuidedForm id="consulting" title="Consulting interest form" note="Applications are not open yet. Undergraduates in every major and class year are welcome." />
+    </div>
     <section className="uc-body">
       <h2>{recruitment.replace(' recruitment', '')} team</h2>
       <p>{client} {team}</p>

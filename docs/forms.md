@@ -4,6 +4,10 @@ The site has four forms of its own: membership (`/join`), consulting (`/consulti
 
 The Sheet is not shared with anyone and its address is not in this repository, because the repository is public.
 
+## Membership
+
+Joining asks for a name and a uniqname only. The Sheet's script still needs a year and a school, so `sends` in `siteForms.ts` fills both with "Not asked". To ask again, add the field to `membership.fields` and `steps` and take it out of `sends`. The script doesn't need to change.
+
 ## Email list
 
 `EmailList.tsx` is a one-box sign-up on the home page. It asks for a uniqname and adds a row to the Membership tab with "Email list only" as the year and school. Nobody is emailed. Add those people to the MCommunity group along with new members.
@@ -11,7 +15,8 @@ The Sheet is not shared with anyone and its address is not in this repository, b
 ## How it fits together
 
 - `src/lib/siteForms.ts` holds the questions, the thank-you text and the web app address.
-- `src/features/equator/GuidedForm.tsx` draws the membership and consulting forms a step at a time. The `steps` list in `siteForms.ts` sets the order.
+- `src/features/equator/JoinPage.tsx` shows the two ways to join and opens the form for the one picked. `/join?program=membership` and `/join?program=consulting` open one straight away.
+- `src/features/equator/GuidedForm.tsx` draws the membership and consulting forms. The `steps` list in `siteForms.ts` sets what is on each screen. The member card appears once someone starts typing.
 - `src/features/equator/SiteForm.tsx` draws the partner and contact forms. A link such as `/contact?topic=speaker` skips the topic question.
 - `src/features/equator/useSend.ts` sends every form.
 - `src/lib/recruiting.ts` holds the recruiting timeline and the Meet the Clubs dates.

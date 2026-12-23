@@ -1,5 +1,5 @@
 /* Meet the Clubs, lined up under the join panel. */
-.mtc { display: grid; grid-template-columns: var(--cols); align-items: center; margin: 12px 24px 0; padding: 30px 0; border-radius: 28px; background: #0a3658; color: #fff; }
+.mtc { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 0 12px; margin: 72px 24px 0; padding: 30px 0; border-radius: 28px; background: #0a3658; color: #fff; }
 .eq-site .edition .mtc p { margin: 0; padding: 0 var(--in); color: inherit; }
 .eq-site .edition .mtc .mtc-date { font: 400 clamp(2rem, 3.4vw, 3rem)/1 var(--serif); letter-spacing: -.03em; white-space: nowrap; }
 .eq-site .edition .mtc .mtc-words { font-size: 1.125rem; line-height: 1.4; }
@@ -57,7 +57,8 @@
   .rush li:nth-child(n) :is(h3, p) { grid-area: auto; }
 }
 @media (max-width: 767px) {
-  .mtc { gap: 10px; margin: 8px 16px 0; padding: 20px 0 22px; border-radius: 22px; }
+  .mtc { gap: 10px; margin: 40px 16px 0; padding: 20px 0 22px; border-radius: 22px; }
+  .eq-site .edition .mtc .mtc-date { white-space: normal; }
   .mtc-words strong { font-size: 1.375rem; }
   .eq-site .edition .mtc .mtc-words { font-size: 1rem; }
   .rush { padding: 64px 16px 0; }

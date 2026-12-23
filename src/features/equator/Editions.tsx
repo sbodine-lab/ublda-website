@@ -1,16 +1,10 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
 import { SiteForm } from "./SiteForm";
-import { GuidedForm } from "./GuidedForm";
-import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
-import "./join.css";
 import { board } from "./content";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
-import { CONTACT_PROMPTS, CONTACT_TOPICS, type Values } from "../../lib/siteForms";
-import { RUSH } from "../../lib/recruiting";
-import { useClock } from "../../lib/useClock";
+import { CONTACT_PROMPTS, CONTACT_TOPICS } from "../../lib/siteForms";
 import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
 
 // The courtyard photograph in two layers, so the camera can rise past the
@@ -130,60 +124,6 @@ export function Roster({ program = false }: { program?: boolean }) {
           <TeamGrid people={program ? [...LEADERS, ...CONSULTANTS] : CONSULTANTS} />
         </div>
       </section>
-    </div>
-  );
-}
-
-/** Three places to go after signing up. */
-const after = [
-  ["Come to our events", "/events"],
-  ["Find an opportunity", "/opportunities"],
-  ["See our consulting work", "/consulting/work"],
-];
-export function Membership() {
-  const now = useClock(RUSH.over);
-  const [program, setProgram] = useState(() => new URLSearchParams(location.search).get("program") === "consulting");
-  // Answers carry over when someone switches between the two.
-  const [answers, setAnswers] = useState<Values>({});
-  const programs = [
-    ["Membership", "No rush and no application. Join any time."],
-    ["Consulting", now < RUSH.over ? `Rush runs ${RUSH.starts} to ${RUSH.ends}.` : "Rush is over for this winter."],
-  ];
-  return (
-    <div className="joinup">
-      <div className="edition-title">
-        <h1>Join UBLDA</h1>
-        <p>For U-M undergraduates in any major, with or without a disability. <Link to="/#why-join">Why join?</Link></p>
-      </div>
-      <div className="joinup-panel" id="sign-up">
-        <fieldset className="joinup-ways">
-          <legend className="eq-sr-only">What would you like to join?</legend>
-          {programs.map(([title, blurb], i) => (
-            <label key={title}>
-              <input type="radio" name="program" checked={program === !!i} onChange={() => setProgram(!!i)} />
-              <span>
-                <strong>{title}</strong>
-                {blurb}
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <GuidedForm key={String(program)} id={program ? "consulting" : "membership"} title={program ? "Consulting interest form" : undefined} start={answers} onChange={setAnswers} />
-      </div>
-      {program ? <RecruitingTimeline /> : <MeetTheClubs />}
-      <figure className="joinup-us">
-        <img src="/team/moments/join-1940.webp" srcSet="/team/moments/join-1100.webp 1100w, /team/moments/join-1940.webp 1940w" sizes="(max-width: 767px) 850px, 100vw"
-          width={1940} height={526} alt="Fourteen UBLDA members with their arms around each other after a fireside chat" loading="lazy" />
-      </figure>
-      <ul className="joinup-after">
-        {after.map(([label, to]) => (
-          <li key={to}>
-            <Link to={to}>
-              {label} <ArrowUpRight aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

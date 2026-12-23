@@ -40,14 +40,14 @@ const answers: Record<string, string> = {
   name: 'Test Person', uniqname: 'testers', email: 'person@example.com', year: 'Junior', school: 'Engineering', major: 'Economics',
   organization: 'Example', way: PARTNER_WAYS[0], topic: CONTACT_TOPICS[0], message: 'Hello',
 }
-const filled = (id: SiteFormId) => Object.fromEntries(siteForms[id].fields.filter((f) => f.required).map((f) => [f.name, answers[f.name] ?? 'Answer']))
+const filled = (id: SiteFormId) => ({ ...siteForms[id].sends, ...Object.fromEntries(siteForms[id].fields.filter((f) => f.required).map((f) => [f.name, answers[f.name] ?? 'Answer'])) })
 
 test('every question on the site has a column in the Sheet and the same required fields', () => {
   const { forms } = script()
   for (const id of Object.keys(siteForms) as SiteFormId[]) {
     const names = siteForms[id].fields.map((f) => f.name)
     assert.deepEqual(names.filter((n) => !forms[id].fields.includes(n)), [], id)
-    assert.deepEqual(forms[id].required.filter((n) => !siteForms[id].fields.find((f) => f.name === n)?.required), [], id)
+    assert.deepEqual(forms[id].required.filter((n) => !siteForms[id].sends?.[n] && !siteForms[id].fields.find((f) => f.name === n)?.required), [], id)
   }
 })
 
@@ -83,6 +83,14 @@ test('formulas are stored as text, bots are ignored and a subject cannot carry e
   assert.equal(tabs.Partners.length, 2)
   post({ ...filled('partner'), form: 'partner', organization: 'Example\nBcc: other@example.com' })
   assert.ok(!/[\r\n]/.test(mail.at(-1)!.subject))
+})
+
+test('joining asks for a name and a uniqname and still fills every column the Sheet needs', () => {
+  const { tabs, mail, post } = script()
+  assert.equal(siteForms.membership.fields.map((f) => f.name).join(), 'name,uniqname')
+  assert.equal(post({ ...siteForms.membership.sends, name: 'Test Person', uniqname: 'testers', form: 'membership' }).ok, true)
+  assert.equal(tabs.Membership[1].slice(1).join(), 'Test Person,testers,Not asked,Not asked')
+  assert.equal(mail.length, 0)
 })
 
 test('an email list sign-up needs only a uniqname and emails nobody', () => {
