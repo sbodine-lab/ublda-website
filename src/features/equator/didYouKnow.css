@@ -1,6 +1,6 @@
 /* Did you know: this week's four facts, set large on the club's colours. */
 .dyk .res-hero { padding-bottom: 56px; }
-.eq-site .resources.dyk .res-hero h1 { font-size: clamp(3rem, 8vw, 7rem); line-height: .98; }
+.eq-site .resources.dyk .res-hero h1 { font-size: var(--t-hero); line-height: .98; }
 .dyk-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .dyk-picks li {
   display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 420px; padding: 36px; border-radius: 28px;
@@ -9,8 +9,8 @@
 .dyk-picks li:nth-child(1) { grid-column: 1 / -1; min-height: 460px; padding: clamp(36px, 5vw, 72px); background: #0a3658; color: #faf9f6; }
 .dyk-picks li:nth-child(3) { background: #f4dfae; }
 .dyk-picks li:nth-child(4) { background: #e4ebde; }
-.eq-site .resources .dyk-picks h3 { margin: 0; font: 400 clamp(1.75rem, 2.5vw, 2.375rem)/1.12 var(--serif); letter-spacing: -.02em; text-wrap: balance; color: inherit; }
-.eq-site .resources .dyk-picks li:nth-child(1) h3 { max-width: 17ch; font-size: clamp(2.375rem, 5.6vw, 5.25rem); line-height: 1.02; letter-spacing: -.03em; }
+.eq-site .resources .dyk-picks h3 { margin: 0; font: 400 var(--t-section)/1.12 var(--serif); letter-spacing: -.02em; text-wrap: balance; color: inherit; }
+.eq-site .resources .dyk-picks li:nth-child(1) h3 { max-width: 17ch; font-size: var(--t-display); line-height: 1.02; letter-spacing: -.03em; }
 .eq-site .resources .dyk p { margin: 0; max-width: 52ch; font-size: 1.0625rem; line-height: 1.5; color: inherit; }
 .eq-site .resources .dyk-picks li:nth-child(1) p { max-width: 40ch; font-size: 1.25rem; }
 .eq-site .dyk :is(.dyk-picks, .dyk-more) a {

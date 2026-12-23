@@ -1,4 +1,4 @@
-import logoSource from "../../../public/logo-mark.svg?raw";
+import logoSource from "../../../public/logo-symbol.svg?raw";
 import { ParticleLogo } from "./ParticleLogo";
 
 const logoPaths =

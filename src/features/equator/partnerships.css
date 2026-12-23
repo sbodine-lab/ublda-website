@@ -4,7 +4,7 @@
 /* The colour stays above the choices. */
 .eq-site .relate:is(.journal)::before, .eq-site .relate:is(.journal)::after { height: calc(var(--top) + 40px); }
 .eq-site .edition .relate .edition-title { position: sticky; top: 130px; display: block; padding: 0; }
-.eq-site .edition .relate h1 { margin: 0; font: 400 clamp(3rem, 4.4vw, 5rem)/1 var(--serif); letter-spacing: -.03em; color: var(--navy); }
+.eq-site .edition .relate h1 { margin: 0; font-size: var(--t-title); letter-spacing: -.03em; color: var(--navy); }
 .eq-site .relate .edition-title p { margin: 28px 0 0; max-width: 26ch; font-size: clamp(1.125rem, 1.35vw, 1.375rem); line-height: 1.4; text-wrap: pretty; }
 
 .rel-ways { margin: 0; padding: 0; list-style: none; border-top: 1px solid #0a36583d; }
@@ -24,34 +24,17 @@
 .rel-ways li[data-open="true"] .rel-fold { grid-template-rows: 1fr; visibility: visible; }
 .rel-form { min-height: 0; overflow: clip; overflow-clip-margin: 6px; }
 .rel-form > * { padding: 8px 0 52px; }
-.eq-site .relate .sform { gap: 26px 28px; }
-.eq-site .relate .sform-field { gap: 0; }
-.eq-site .relate .sform-field > label { font-weight: 400; font-size: 1rem; }
-.eq-site .relate .sform :is(input:not([type="radio"]), textarea) { min-height: 54px; padding: 12px 0; border: 0; border-bottom: 1px solid #0a3658b8; border-radius: 0; background: none; font-size: 1.25rem; line-height: 1.4; }
-.eq-site .relate .sform textarea { field-sizing: content; max-height: 40svh; resize: none; }
-.eq-site .relate .sform :is(input:not([type="radio"]), textarea):focus-visible { outline: none; box-shadow: 0 2px 0 var(--navy); }
-.eq-site .relate .sform .sform-field [aria-invalid] { border-color: #a3261b; box-shadow: 0 1px 0 #a3261b; }
-.eq-site .relate .sform .sform-field [aria-invalid]:focus-visible { box-shadow: 0 2px 0 #a3261b; }
-.eq-site .relate .sform-error { margin-top: 10px; }
-.eq-site .relate .sform > button { justify-self: start; min-height: 54px; margin-top: 8px; padding: 0 36px; background: var(--navy); color: #fff; font-size: 1.0625rem; }
-.eq-site .relate .sform > button:hover { background: #1a5651; }
-.eq-site .relate .sform > button:focus-visible { outline: 3px solid #1a5651; outline-offset: 3px; }
-.eq-site .relate .sform-done { padding-top: 12px; }
-.eq-site .edition .relate .sform-done h2 { margin: 18px 0 14px; font: 400 1.75rem/1.1 var(--serif); letter-spacing: -.02em; }
-
 @media (max-width: 1023px) {
   .eq-site .edition .relate { --top: clamp(150px, 24svh, 240px); display: block; padding: var(--top) 9.8vw 120px; }
   .eq-site .relate:is(.journal)::before, .eq-site .relate:is(.journal)::after { height: calc(var(--top) + 220px); }
   .eq-site .edition .relate .edition-title { position: static; }
-  .eq-site .edition .relate h1 { font-size: clamp(2.75rem, 8vw, 4rem); }
   .rel-ways { margin-top: clamp(56px, 9svh, 96px); }
 }
 @media (max-width: 767px) {
-  .eq-site .edition .relate { padding-inline: 24px; }
+  .eq-site .edition .relate { padding-inline: var(--edge); }
   .eq-site .relate .edition-title p { margin-top: 20px; }
   .eq-site .rel-ways li > h2 button { min-height: 80px; font-size: 1.625rem; }
   .rel-form > * { padding-bottom: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .rel-fold, .rel-ways li > h2 svg { transition: none; } }
 .eq-site[data-motion-paused="true"] :is(.rel-fold, .rel-ways li > h2 svg) { transition: none; }
-@media (forced-colors: active) { .eq-site .relate .sform :is(input, textarea):focus-visible { outline: 2px solid Highlight; outline-offset: 4px; } }

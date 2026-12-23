@@ -1,0 +1,37 @@
+/* The consulting pages. Titles, text and forms use the same parts as the rest
+   of the site, so this only holds the section links, the two doors, the Arc
+   question and the portrait. */
+.program { color: var(--navy); padding-bottom: clamp(56px, 6vw, 96px); }
+.program > .report, .program > .roster { margin-bottom: calc(-1 * clamp(56px, 6vw, 96px)); }
+.eq-site .edition .program-nav { justify-content: flex-start; gap: 8px; padding: 0 var(--edge) clamp(40px, 5vw, 72px); }
+.eq-site .edition .scene + .program-nav { justify-content: center; padding-top: 48px; }
+
+.program-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 var(--edge); }
+.program-doors > div { display: flex; flex-direction: column; align-items: flex-start; min-height: min(400px, 48svh); padding: clamp(24px, 3.2vw, 56px); border-radius: 24px; background: #fff; }
+.eq-site .edition .program-doors h2 { margin: 0 0 16px; }
+.eq-site .edition .program-doors p { margin: 0 0 32px; max-width: 44ch; font-size: 1.125rem; line-height: 1.5; }
+.eq-site .program-doors .club-btn { margin-top: auto; padding: 0 32px; }
+
+/* Lines up with the two columns of a text page. */
+.program-arc { display: grid; grid-template-columns: 42% 58%; padding: clamp(72px, 9vw, 136px) var(--edge) clamp(40px, 5vw, 72px); }
+.eq-site .program-arc > img { width: 120px; height: auto; border-radius: 0; }
+.eq-site .edition .program-arc h2 { margin: 0; max-width: 13em; font-size: var(--t-title); line-height: 1.02; letter-spacing: -.03em; }
+.eq-site .edition .program-arc p { margin: 24px 0 0; max-width: 34em; font-size: 1.125rem; line-height: 1.55; }
+.eq-site .program-nav + .program-arc { padding-top: 24px; }
+.program-guest { display: grid; grid-template-columns: 42% 58%; align-items: center; margin: 24px var(--edge) 48px; border-radius: 24px; background: #e4ebde; overflow: hidden; }
+.eq-site .edition .program-guest img { width: 100%; height: min(600px, 74svh); object-fit: cover; object-position: 50% 18%; border-radius: 0; filter: grayscale(1) contrast(1.06); transition: filter .5s; }
+.eq-site .edition .program-guest:hover img { filter: none; }
+.program-guest figcaption { padding: clamp(24px, 4vw, 64px); }
+.eq-site .edition .program-guest h3 { margin: 0 0 16px; font-size: var(--t-section); }
+.eq-site .edition .program-guest p { margin: 0; max-width: 32em; font-size: 1.125rem; line-height: 1.5; }
+.program-guest small { display: block; margin-top: 24px; font-size: 0.875rem; }
+
+@media (max-width: 767px) {
+  .program-doors { grid-template-columns: minmax(0, 1fr); }
+  .program-doors > div { min-height: 0; border-radius: 20px; }
+  .eq-site .edition .program-nav { gap: 6px; }
+  .program-arc, .program-guest { grid-template-columns: minmax(0, 1fr); }
+  .eq-site .program-arc > img { width: 88px; margin-bottom: 24px; }
+  .program-guest { border-radius: 20px; }
+  .eq-site .edition .program-guest img { height: 100vw; max-height: 60svh; }
+}

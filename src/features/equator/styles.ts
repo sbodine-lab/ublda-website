@@ -10,7 +10,7 @@ import "./recruiting.css";
 import "./join.css";
 import "./photoLogo.css";
 import "./teamGrid.css";
-import "../../pages/consulting/Campus.css";
+import "./consulting.css";
 import "./speakerCollage.css";
 import "./stories/stories.css";
 import "./speakers.css";

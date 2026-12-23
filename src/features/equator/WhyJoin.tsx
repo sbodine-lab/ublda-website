@@ -64,7 +64,7 @@ const paths: { title: string; text: string; alt: string; art: ReactNode }[] = [
     alt: "The two figures of the UBLDA mark joining arms",
     art: (
       <span className="why-pair">
-        <svg viewBox="256 236 498 500" aria-hidden="true"><image href="/logo-mark.svg" width="1000" height="1000" /></svg>
+        <svg viewBox="256 236 498 500" aria-hidden="true"><image href="/logo-symbol.svg" width="1000" height="1000" /></svg>
       </span>
     ),
   },
@@ -182,7 +182,7 @@ export function WhyJoin() {
         </div>
       </div>
       <div className="why-act">
-        <Link className="why-go" to="/join">Join UBLDA</Link>
+        <Link className="club-btn" to="/join">Join UBLDA</Link>
       </div>
     </section>
   );

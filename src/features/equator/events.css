@@ -66,6 +66,8 @@
 .eq-event-actions .eq-button:hover, .eq-events-empty .eq-button:hover { background: var(--eq-teal); color: var(--eq-navy); }
 .eq-events-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 30px; }
 .eq-events-empty p { max-width: 600px; }
+.eq-site .eq-events-empty p { font-size: 1.25rem; }
+.eq-site .eq-events-empty .club-btn { margin: 0; }
 .eq-event-recap { border-top: 1px solid #0a365850; scroll-margin-top: 90px; }
 .eq-event-recap:last-child { border-bottom: 1px solid #0a365850; }
 .eq-event-recap summary {

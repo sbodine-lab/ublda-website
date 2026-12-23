@@ -258,32 +258,6 @@
 .club-step > div:last-child {
   position: relative;
 }
-.club-board {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  text-align: left;
-  margin: 0 auto;
-  background: white;
-  max-width: 924px;
-  padding: 32px;
-  border-radius: 24px;
-}
-.club-board img {
-  width: 50px;
-  height: 50px;
-}
-.eq-site .club-board h2 {
-  margin: 0;
-  font: 400 1.75rem/1.1 var(--serif);
-  letter-spacing: -0.015em;
-}
-.eq-site .club-board a {
-  margin-left: auto;
-  border: 1px solid;
-  border-radius: 32px;
-  padding: 16px 24px;
-}
 .club-deck {
   --unit: min(32vw, 466px);
   --g: 3vw;
@@ -337,13 +311,6 @@
   }
   .club-stage {
     display: none;
-  }
-  .club-board {
-    display: grid;
-    padding: 24px;
-  }
-  .eq-site .club-board a {
-    margin: 0 auto 0 0;
   }
   .club-step > div:last-child {
     min-height: 268px;

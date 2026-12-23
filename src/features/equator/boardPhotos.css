@@ -4,7 +4,7 @@
    every visit. --x and --y are the slot's resting center. */
 .board-photos { margin: clamp(80px, 10vw, 160px) calc(var(--edge) * -1); }
 .board-title { display: grid; justify-items: center; gap: 22px; text-align: center; }
-.eq-site .board-photos .board-title h2 { margin: 0; font: 400 clamp(2.75rem, 6.2vw, 6.5rem)/.98 var(--serif); letter-spacing: -.03em; color: #0a3658; }
+.eq-site .board-photos .board-title h2 { margin: 0; font: 400 var(--t-display)/.98 var(--serif); letter-spacing: -.03em; color: #0a3658; }
 .eq-site .board-photos .board-title h2 em { font-style: italic; }
 .eq-site .board-photos .board-title a { display: inline-flex; align-items: center; min-height: 44px; color: #0a3658; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 .eq-site .board-photos .board-title a:hover { text-decoration-thickness: 2px; }

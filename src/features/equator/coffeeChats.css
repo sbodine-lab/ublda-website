@@ -2,7 +2,7 @@
    Each person carries their own piece of the tabletop, so it runs on as the row
    scrolls sideways. */
 .chats { --side: var(--edge, 24px); padding: clamp(80px, 10vw, 160px) 0 0; color: #0a3658; }
-.eq-site .chats h2 { margin: 0; font: 400 clamp(2.5rem, 5.6vw, 5.25rem)/1 var(--serif); letter-spacing: -.025em; text-wrap: balance; word-break: normal; }
+.eq-site .chats h2 { margin: 0; font: 400 var(--t-display)/1 var(--serif); letter-spacing: -.025em; text-wrap: balance; word-break: normal; }
 /* Keeps its distance from the footer if nothing comes after it. */
 .chats:last-child { padding-bottom: clamp(80px, 10vw, 160px); }
 .chats-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 48px; padding: 0 var(--side); }
@@ -50,7 +50,7 @@
 
 @media (min-width: 768px) { .chat-card br { display: none; } }
 @media (max-width: 767px) {
-  .chats { --side: 16px; }
+  .chats { --side: var(--edge, 20px); }
   .chats-top p { margin-left: 0 !important; }
   .chat-arrows { display: none; }
   .eq-site .chat-seats li { flex-basis: clamp(168px, 43vw, 196px); }

@@ -656,13 +656,6 @@ export function ClubHome() {
       </div>
       <Growing />
       <CoffeeChats />
-      <section className="club-team" id="team">
-        <div className="club-board">
-          <AnimatedMark />
-          <h2>Executive board</h2>
-          <Link to="/team">Meet the team</Link>
-        </div>
-      </section>
     </>
   );
 }

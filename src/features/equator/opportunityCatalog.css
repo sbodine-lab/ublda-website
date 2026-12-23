@@ -3,7 +3,7 @@
 .eq-site .opps [class^="cat-"] button, .eq-site .opps .cat-lead { border: 0; color: inherit; text-align: left; }
 .eq-site .opps [class^="cat-"] .opps-more { border: 1px solid currentColor; text-align: center; margin-top: 28px; }
 .eq-site .opps :is(.cat-mosaic, .cat-fields, .cat-soon, .cat-um, .cat-sums, .cat-agenda, .cat-logos, .cat-index) > h2,
-.eq-site .opps :is(.cat-um, .cat-agenda) h2 { font: 400 clamp(1.875rem, 3vw, 2.75rem)/1.06 var(--serif) !important; letter-spacing: -.02em; margin: 0 0 28px; }
+.eq-site .opps :is(.cat-um, .cat-agenda) h2 { font: 400 var(--t-section)/1.06 var(--serif) !important; letter-spacing: -.02em; margin: 0 0 28px; }
 [class^="cat-"] :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 [class^="cat-"] li { min-width: 0; }
 .cat-name { font-size: 1.0625rem; font-weight: 500; line-height: 1.25; }

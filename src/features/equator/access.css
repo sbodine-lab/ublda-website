@@ -10,9 +10,10 @@
 .eq-site .club-head .club-brand { min-height: 44px; margin-right: 8px; }
 .eq-site .club-head .club-pause { width: 44px; min-width: 44px; margin-inline: 0 -8px; }
 .eq-site #club-menu a { min-height: 44px; }
+.eq-site :is(.chat-any, .access p, .ab-idea p) > a:only-child:not(.club-btn, [href^="mailto"]) { display: inline-flex; align-items: center; min-height: 44px; }
 .eq-site .club-row > a { display: inline-flex; align-items: center; min-height: 44px; }
-.eq-site :is(.program-nav, .scene-links, .journal nav) a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
-.eq-site .ledger > div > a, .eq-site .desk a, .eq-site .uc-next a, .eq-site .uc-overview > a, .eq-site .uc-prose > a,
+.eq-site :is(.program-nav, .journal nav) a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.eq-site .ledger > div > a,
 .eq-site .club-deck .card-link { display: inline-flex; align-items: center; min-height: 44px; }
 .eq-site .eq-skip { min-height: 44px; display: inline-flex; align-items: center; }
 .eq-site .club-hero .film-actions a { min-height: 44px; }
@@ -56,7 +57,6 @@
 .eq-site .access p { margin: 0 0 20px; }
 .eq-site .access ul { margin: 0; padding-left: 1.2em; list-style: disc; }
 .eq-site .access li + li { margin-top: 10px; }
-.eq-site .access a:not(.club-btn) { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Device setting: higher contrast */
 @media (prefers-contrast: more) {
@@ -85,7 +85,7 @@
 
 /* Windows contrast themes drop background colours, so controls need edges. */
 @media (forced-colors: active) {
-  .eq-site :is(.club-btn, .sform > button, .club-head nav, #club-menu a, .club-controls button, .opps-card, .uc-door, .scene-links a, .program-nav a, .journal nav a) { border: 1px solid ButtonText; }
+  .eq-site :is(.club-btn, .sform > button, .club-head nav, #club-menu a, .club-controls button, .opps-card, .program-nav a, .journal nav a) { border: 1px solid ButtonText; }
   .eq-site :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid Highlight !important; box-shadow: none !important; }
   .eq-site :is(button[aria-pressed="true"], [aria-current="page"], .program-nav a.active) { outline: 2px solid Highlight; outline-offset: -4px; }
   .eq-site .film-glass { background: Canvas !important; }

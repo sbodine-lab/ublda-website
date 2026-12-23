@@ -92,19 +92,7 @@ const boardWithProjects = board.map((person) =>
 export function Roster({ program = false }: { program?: boolean }) {
   return (
     <div className="roster">
-      <PageHeading>
-        {program ? (
-          <>
-            Consulting
-            <br />
-            team
-          </>
-        ) : (
-          <>
-            Our team
-          </>
-        )}
-      </PageHeading>
+      {!program && <PageHeading>Our team</PageHeading>}
       {!program && (
         <section id="team" className="ledger">
           <div>
@@ -117,8 +105,8 @@ export function Roster({ program = false }: { program?: boolean }) {
       )}
       <section className="ledger" id="consulting-team">
         <div>
-          <h2>Consulting</h2>
-          <p>Fall 2026</p>
+          <h2>{program ? "Fall 2026" : "Consulting"}</h2>
+          {!program && <p>Fall 2026</p>}
         </div>
         <div>
           <TeamGrid people={program ? [...LEADERS, ...CONSULTANTS] : CONSULTANTS} />

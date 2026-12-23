@@ -205,11 +205,11 @@ function MemberCard({ id, values, done }: { id: SiteFormId; values: Values; done
   return (
     <div className="mcard" data-card={id} data-tone={id === "consulting" ? tones.indexOf(values.year ?? "") : initials ? pick(initials) : 1} data-shape={shapes[pick(major || initials)]} data-done={done}>
       <div className="mcard-top">
-        <img src="/logo-mark.svg" alt="" />
+        <img src="/logo-symbol.svg" alt="" />
         <span>{id === "consulting" ? "UBLDA Consulting" : "UBLDA"}</span>
       </div>
       <div className="mcard-shape">
-        <b key={initials}>{initials || <img src="/logo-mark.svg" alt="" />}</b>
+        <b key={initials}>{initials || <img src="/logo-symbol.svg" alt="" />}</b>
       </div>
       <div className="mcard-words">
         <strong data-empty={!name}>{name || "Your name"}</strong>

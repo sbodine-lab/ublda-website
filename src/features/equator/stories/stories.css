@@ -20,8 +20,8 @@
 .story-text { --tall:480px; position:sticky; top:min(max(84px,50svh - var(--tall) / 2),100svh - var(--tall) - 24px); width:min(100%,32.5vw); max-width:580px; padding-block:24px; pointer-events:auto; }
 
 /* Words */
-.eq-site .story.story .story-when { font:0.9375rem/1.2 monospace; letter-spacing:.03em; }
-.eq-site .edition .story.story h2 { margin:14px 0 18px; color:inherit; font:400 clamp(2.25rem,min(4.1vw,6.6svh),4.5rem)/1 var(--serif); letter-spacing:-.035em; text-wrap:balance; }
+.eq-site .story.story .story-when { font:1rem/1.2 ClubSans,sans-serif; }
+.eq-site .edition .story.story h2 { margin:14px 0 18px; color:inherit; font:400 max(2.25rem,min(var(--t-title),6.6svh))/1 var(--serif); letter-spacing:-.035em; text-wrap:balance; }
 .eq-site .story.story .story-line { max-width:25em; margin:0; font-size:clamp(1.1875rem,1.45vw,1.4375rem); line-height:1.42; text-wrap:pretty; }
 .eq-site .story.story .story-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:20px; margin-right:24px; color:inherit; font-size:1.0625rem; text-decoration:underline; text-underline-offset:.2em; }
 .story-link svg { width:18px; }
@@ -83,7 +83,7 @@
 @media (max-width:767px) {
   .story:not(.is-flow) .story-stage { z-index:2; height:56svh; background-color:var(--ground); transition:background-color .8s cubic-bezier(.4,0,.2,1); }
   .story:not(.is-flow) .story-words { margin-top:0; }
-  .story:not(.is-flow) .story-words > section, .story:not(.is-flow) .story-words > section:last-child { min-height:64svh; padding:28px 20px 16svh; scroll-margin-top:55svh; }
+  .story:not(.is-flow) .story-words > section, .story:not(.is-flow) .story-words > section:last-child { min-height:43svh; padding:28px 20px 9svh; scroll-margin-top:55svh; }
   .story:not(.is-flow) .story-text { position:static; width:100%; padding:0; }
   .eq-site .story:not(.is-flow) :is(h2, button, a) { scroll-margin-top:60svh; }
   .story-stage canvas { mask-image:none; }
