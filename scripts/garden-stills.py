@@ -1,7 +1,8 @@
 """Makes the stills of the Winter Garden behind the About page, drawn by the
 page's own shader: public/film/garden[-hour][-portrait].avif and .jpg.
 Start the site with `npx vite --port 5199`, then run
-`python3 scripts/garden-stills.py [day sunrise sunset night]`.
+`python3 scripts/garden-stills.py [snow] [day sunrise sunset night]`.
+With snow it makes the ones for winter break.
 It needs Pillow and Playwright for Python. Set CHROME to use another browser."""
 import io, os, sys
 from PIL import Image
@@ -24,6 +25,8 @@ def fit(image, path, most, start, **how):
     print(os.path.basename(path), image.size, f"q{quality}", file.tell() // 1024, "KB")
 
 
+snow = "snow" in sys.argv
+hours = [it for it in sys.argv[1:] if it != "snow"] or ["day", "sunrise", "sunset", "night"]
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get("CHROME"), args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     for shape, (w, h), most, small in SHAPES:
@@ -33,13 +36,13 @@ with sync_playwright() as p:
             HTMLCanvasElement.prototype.getContext = function (kind, how) {
               return get.call(this, kind, how && { ...how, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true });
             };""")
-        for hour in sys.argv[1:] or ["day", "sunrise", "sunset", "night"]:
-            page.goto(f"http://127.0.0.1:5199/about?sky={hour}")
+        for hour in hours:
+            page.goto(f"http://127.0.0.1:5199/about?sky={hour}-{'winter' if snow else 'fair'}")
             page.add_style_tag(content=".ab-story, .club-head, .eq-skip { visibility: hidden !important } .ab-view canvas { transition: none !important }")
             page.wait_for_selector(".ab-view canvas[data-live]", timeout=120_000)
             page.wait_for_timeout(500)
             image = Image.open(io.BytesIO(page.screenshot(timeout=120_000))).convert("RGB")
-            name = f"{OUT}garden{'' if hour == 'night' else '-' + hour}{shape}"
+            name = f"{OUT}garden{'' if hour == 'night' else '-' + hour}{'-snow' * snow}{shape}"
             fit(image, name + ".avif", most, 62, speed=3)
             fit(image.resize((round(w * small), round(h * small)), Image.LANCZOS), name + ".jpg", most * 2, 82, progressive=True, optimize=True)
         page.close()

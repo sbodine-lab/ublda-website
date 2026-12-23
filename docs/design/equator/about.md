@@ -26,7 +26,8 @@ glass like those on Join. There are no people in the room.
   Phones load the `-portrait` ones, the middle part of the same pictures.
 - `garden.*`, `garden-day.*`, `garden-sunrise.*` and `garden-sunset.*` are stills of
   the finished scene. Make them again after any change to it with
-  `python3 scripts/garden-stills.py`.
+  `python3 scripts/garden-stills.py` and again with `snow`, for
+  winter break (`sky/winterBreak.ts`).
 
 The room is modelled in Blender from published photographs of the building. The
 scene is kept with the project's files, not here. No Ross or University of
