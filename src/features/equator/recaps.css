@@ -59,11 +59,12 @@
 .recap-go svg { flex:none; width:36px; height:36px; stroke-width:1.4; transition:rotate .3s; }
 .recap-go:hover svg { rotate:45deg; }
 
+/* Some scenes fill the stage, so the timeline has the page's color behind it. */
+.recap .story:not(.is-flow) .story-rail { border-radius:20px; background:var(--ground); transition:background-color .8s cubic-bezier(.4,0,.2,1); }
 /* The wide scenes fade out before they reach the words. */
 @media (min-width:768px) {
   .recap .story-stage canvas { mask-image:linear-gradient(90deg,transparent 36.5%,#000 45%); }
-  /* The timeline has its own ground, for scenes that come down to it. */
-  .recap .story:not(.is-flow) .story-rail { bottom:14px; padding:4px 0 2px; border-radius:20px; background:var(--ground); transition:background-color .8s cubic-bezier(.4,0,.2,1); }
+  .recap .story:not(.is-flow) .story-rail { bottom:14px; padding:4px 0 2px; }
 }
 @media (min-width:1001px) { .recap .story:not(.is-flow) .story-text { padding-right:2vw; } }
 

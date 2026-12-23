@@ -38,13 +38,13 @@ export const roadmap: Beat[] = [
     key: "newcomers", ground: "sand", stop: "New people",
     title: "Reach people new to this",
     line: "Plenty of students want to make an impact and have never thought about disability. We want to show them how much there is to do.",
-    picture: "On the fifth floor, white figures come out of the elevator, pass through a gold arch and take on color.",
+    picture: "On the fifth floor, new students come out of the elevator and walk through a gold arch to a room full of people.",
   },
   {
     key: "case", ground: "honey", stop: "Business",
     title: "Make the business case",
     line: "The moral case matters. We want business leaders to know the numbers too.",
-    picture: "The sixth floor shows 67 coins worth $10 billion each, 24 people with 7 in gold, or two bars where one is 2.6 times as tall.",
+    picture: "The sixth floor shows 67 shopping bags worth $10 billion each, 24 people with 7 in gold, or two bars where one is 2.6 times as tall.",
     choices: { label: "See the case", options: [
       { label: "Customers", figure: "$674 billion", text: "The after-tax income of working-age Americans with disabilities in 2024.", source: { label: "American Institutes for Research, 2026", url: "https://air.org/sites/default/files/2026-06/The-Purchasing-Power-of-Working-Age-Adults-With-Disabilities-Final-Report-April-2026.pdf" } },
       { label: "Teams", figure: "1 in 4", text: "More than a quarter of U.S. adults reported a disability in 2022.", source: { label: "CDC, 2024", url: "https://www.cdc.gov/media/releases/2024/s0716-Adult-disability.html" } },

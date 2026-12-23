@@ -24,7 +24,7 @@ export const stories: Record<string, Beat[]> = {
         "He argued that the test was visually biased because it relies so heavily on drawing diagrams. Northwestern was one of a handful of schools that considered him.",
         "In his third year he wrote a paper on the test and blind applicants.",
       ],
-      picture: "A student with a white cane walks up the path to a law school, where the door opens and light spills down the steps. Behind them the drawings lift off a giant exam sheet and drift away.",
+      picture: "A student with a long white cane walks up the path to a law school, where the door opens and light spills down the steps. A giant LSAT sheet full of diagrams stands on the lawn behind them.",
     },
     {
       key: "buses", ground: "sea", stop: "2005", when: "2005",
@@ -45,7 +45,7 @@ export const stories: Record<string, Beat[]> = {
         "He sued for the Michigan Paralyzed Veterans of America during a $226 million expansion. U-M said the stadium was exempt from the Americans with Disabilities Act because it was built before 1990, the Michigan Daily reported.",
         "The Justice Department joined. The case settled in 2008 and U-M denied breaking the law. After the first season U-M said nearly all the wheelchair-accessible seats had sold.",
       ],
-      picture: "Michigan Stadium from the air, with a full crowd and a marching band. Gold markers, one per pair of accessible seats, spread from the end zones to the sidelines while the scoreboard counts them.",
+      picture: "Michigan Stadium from the air, with a full crowd and a marching band. Gold markers, one per pair of accessible seats, spread from the end zones to the sidelines while a scoreboard with a wheelchair symbol counts the pairs.",
       choices: { label: "Accessible seats at Michigan Stadium", play: true, options: [
         { label: "Before", figure: "81 pairs", text: "The Justice Department counted 81 pairs, all in the end zones." },
         { label: "2008 season", figure: "177 pairs", text: "The settlement called for these, including about 96 along the east side." },
@@ -61,7 +61,7 @@ export const stories: Record<string, Beat[]> = {
         "Bernstein told CBS Detroit that “through litigation you really do have social change.”",
         "One traveler in the case, Deborah Thomas, had found no signs showing where the airport’s wheelchairs were. Under the settlement Delta agreed to train staff in disability etiquette.",
       ],
-      picture: "A traveler in a wheelchair goes from a parking garage onto a shuttle bus, through the terminal and to the gate. A gold line follows the whole way and up behind the plane as it takes off.",
+      picture: "A traveler in a wheelchair rolls from a parking garage up the ramp of a shuttle bus, through the terminal and up to the door of a waiting plane. A gold stripe on the floor marks the way.",
     },
     {
       key: "park", ground: "mint", stop: "2012", when: "2012",
@@ -82,7 +82,7 @@ export const stories: Record<string, Beat[]> = {
         "Michigan Alum reports that an assistant reads documents aloud and he comes close to memorizing them. Voters returned him in 2022 with about 2.1 million votes.",
         "In 2020 he wrote the lead opinion in Mays v. Governor, which let Flint residents’ case over the water crisis continue.",
       ],
-      picture: "Seven justices sit in tall chairs behind a curved bench while someone speaks from a lectern. Beside the one gold chair a reader reads aloud, and rings of sound and light spread through the hall.",
+      picture: "Seven justices sit in tall chairs behind a curved bench while someone speaks from a lectern. A long white cane leans on the one gold chair, a reader beside it reads aloud and lamps come on along the hall.",
     },
   ],
   page: [
@@ -95,7 +95,7 @@ export const stories: Record<string, Beat[]> = {
         "In talks he starts with an 1820s logging camp in northern Michigan. A complex problem is different because nobody gets it all right.",
         "The differences have to be relevant, Page says. For a hard physics problem you wouldn’t “bring Tony Hawk in to CERN.”",
       ],
-      picture: "Seven pines fall one at a time in front of a log cabin. A wooden board gets a gold stroke for each one.",
+      picture: "Seven pines fall one at a time in front of a log cabin. Each one adds a mark under its cutter’s cap on a board, and the red cap’s column ends up longest.",
     },
     {
       key: "team", ground: "navy", stop: "2004", when: "2004",
@@ -104,9 +104,9 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "Page published the model in PNAS with the economist Lu Hong. Each solver has a different method for climbing toward the best answer on a ring of random values.",
         "The best individuals got stuck in the same places.",
-        "The gap was small. With ten solvers the random team averaged 94.5 and the best team 92.6. With twenty on each team it nearly closed.",
+        "The gap was small. With ten solvers the random team averaged 94.5 and the best team 92.6. With twenty on each team the gap halved.",
       ],
-      picture: "Ten gold balls and ten white cubes hop around a ring of bars, looking for the highest one. The balls end up together on two hills while the cubes spread out, and one of them reaches the peak.",
+      picture: "Ten climbers with the same gold jackets and the same short ladders are stuck on a lower top. Ten people with different gear lay a plank over a gap, and one of them carries a lantern to the summit.",
     },
     {
       key: "printer", ground: "honey", stop: "Forecasts",
@@ -115,7 +115,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "Page told this story on The Knowledge Project podcast. Asked why, the crowd’s first answer was “butt-ugly.” The statistical model had no variable for that.",
       ],
-      picture: "A bulky green printer with big eyes pours striped paper onto the floor beside a tall stack of paper. When the crowd gives its forecast, people cringe and half the stack flies away.",
+      picture: "A boxy beige and green office printer sits on a table in a showroom, near a rising chart and eight cartons marked 400,000. When the crowd is asked, people hold up thumbs-down cards and four cartons marked 200,000 roll in.",
       choices: { label: "Ask for a forecast", options: [
         { label: "Ask the model", figure: "400,000", text: "The company’s statistical model forecasts sales of 400,000 printers." },
         { label: "Ask the crowd", figure: "200,000", text: "The crowd says 200,000 because the printer is ugly." },
@@ -127,9 +127,9 @@ export const stories: Record<string, Beat[]> = {
       line: "Netflix offered $1 million to whoever could predict movie ratings 10 percent better. One team only got there by joining with two rivals.",
       more: [
         "Page tells the story in The Diversity Bonus. Team BellKor’s fifty models combined were 8.43 percent better than Netflix’s system. BellKor merged with Big Chaos, an Austrian team that “knew better ways to combine them.”",
-        "A Canadian team, Pragmatic Theory, came next. Together they reached 10.06 percent. Over thirty other teams had joined as the Ensemble and tied that score. BellKor’s side turned in its code 22 minutes earlier and won.",
+        "A Canadian team, Pragmatic Theory, came next. Together they reached 10.06 percent. Over thirty other teams had joined as the Ensemble and tied that score. BellKor’s side turned in its code about 20 minutes earlier and won.",
       ],
-      picture: "Three towers of film cans stand on a cinema stage under a gold line marked 10 percent. Only the tower built by three teams reaches the line, and the screen lights up.",
+      picture: "On a cinema screen, a bar has to reach a flag marked 10 percent. One team falls short even with fifty models running, then three teams push their desks together, pass the flag and hold up a $1,000,000 check.",
       choices: { label: "Better than Netflix’s own system", play: true, options: [
         { label: "One model", figure: "6.58%", text: "Team BellKor’s best single model." },
         { label: "Fifty models", figure: "8.43%", text: "BellKor’s fifty models combined." },
@@ -144,7 +144,7 @@ export const stories: Record<string, Beat[]> = {
         "Model Thinking opened on Coursera in February 2012. It teaches people to run one problem through several models, since each leaves something out.",
         "His book The Model Thinker followed in 2018. In 2025 Page was elected to the National Academy of Sciences.",
       ],
-      picture: "A crowd of 214 small figures, one for every thousand students, faces a board with twelve dots. A line, a curve and a set of steps each pass through some of the dots.",
+      picture: "Scott Page shows a full lecture hall the same traffic jam as a map, a chart and a network. The hall has 214 students, one for every thousand who signed up.",
     },
   ],
   joshi: [
@@ -156,7 +156,7 @@ export const stories: Record<string, Beat[]> = {
         "Joshi studied political science in Mumbai and New Delhi, earned a doctorate at Rutgers in 2002 and taught at Illinois and Penn State.",
         "She came to Ross in 2024 and was named Raymond T. J. Perring Family Professor in September 2026.",
       ],
-      picture: "A paper plane draws a gold line round a brass globe, from Mumbai and New Delhi to New Jersey, Illinois, Pennsylvania and Ann Arbor. A small building springs up at each stop while a traveler with a suitcase waves.",
+      picture: "Aparna Joshi turns a big globe by hand in a study full of books and moving boxes. A red thread runs from Mumbai and New Delhi to New Jersey, Illinois, Pennsylvania and Ann Arbor, and each stop has a small building. A plane crosses the ocean with it.",
     },
     {
       key: "raters", ground: "honey", stop: "2014", when: "2014",
@@ -166,7 +166,7 @@ export const stories: Record<string, Beat[]> = {
         "The 2014 study covered more than 500 scientists and engineers in over 60 teams at a large public university. Team members rated each other’s expertise.",
         "Teams that mixed men and women did more when they had a higher share of highly educated women, more so in fields with more women on the faculty.",
       ],
-      picture: "A scientist with a flask stands inside a curved lab bench while eight colleagues each hold up a lens. In every lens the same person is a different size and has a score of one to five dots.",
+      picture: "A scientist works at a lab bench while five colleagues score the same person’s expertise. One after another they turn their cards round, and no two have the same number of stars.",
     },
     {
       key: "disclose", ground: "sea", stop: "2016", when: "2016",
@@ -176,7 +176,7 @@ export const stories: Record<string, Beat[]> = {
         "They interviewed 30 autistic adults and surveyed 210 autistic workers. People diagnosed later reported more discrimination and lower self-esteem at work after disclosing than people diagnosed earlier.",
         "People diagnosed earlier felt somewhat more anxious after telling colleagues. They were also more comfortable in jobs with more autism support. People diagnosed later preferred less support.",
       ],
-      picture: "The same person climbs five steps from childhood to adulthood, and an envelope opens over an early step or the last one. The adult lays it on a manager’s desk, and the office makes room or turns away.",
+      picture: "Two rooms stand side by side, and the chosen one lights up. In the clinic a child draws while a parent and a doctor talk, and in the office an adult tells a manager, who leans back with folded arms.",
       choices: { label: "When someone was diagnosed", options: [
         { label: "Earlier in life", text: "Felt somewhat more anxious after telling colleagues and were more comfortable in jobs with more autism support." },
         { label: "Later in life", text: "Reported more discrimination and lower self-esteem at work after disclosing. Preferred less autism support." },
@@ -191,7 +191,7 @@ export const stories: Record<string, Beat[]> = {
         "Their paper won the Academy of Management Journal’s 2025 Impact Award.",
         "A handover counted as a success when the company’s return on assets over three years reached the top quarter of its industry.",
       ],
-      picture: "In a boardroom with a chart made of blocks, the outgoing CEO hands over a gold key and leaves, builds a tower with the new CEO at one table or holds the ladder while she mends a leaking roof.",
+      picture: "In a boardroom with a chart on the wall screen, the outgoing CEO hands over a key and leaves, goes over a plan with the new CEO at one table or holds the ladder while she mends a leaking pipe.",
       choices: { label: "Handovers that worked", options: [
         { label: "Hand over", figure: "12 cases", text: "A long-serving CEO prepares her inside a company doing well, then leaves." },
         { label: "Partner", figure: "7 cases", text: "The outgoing CEO stays on the board and works alongside her." },
@@ -206,7 +206,7 @@ export const stories: Record<string, Beat[]> = {
         "Joshi and three co-authors, with Tiffany Johnson James listed first, wrote “The Social Dance.”",
         "It draws on surveys of hundreds of autistic employees and interviews with several dozen autistic employees and coworkers. Asking for what helps went with the best work outcomes, but the researchers found no one best way for everyone.",
       ],
-      picture: "Under a mirror ball in an office after hours, a dancer leaves footprints across a checkered floor. They run in a straight line alone, curve beside a partner’s or circle a calm, lit space of the dancer’s own.",
+      picture: "In one office the same person works alone by the window, copies colleagues at lunch with a notebook at hand or tells a manager what helps. Then the lamp gets softer, a quiet room opens and a colleague writes down the plan.",
       choices: { label: "Three strategies in the study", options: [
         { label: "Lone ranger", text: "Relies on precise, independent work instead of adapting and may end up isolated." },
         { label: "Expatriate", text: "Learns the office like a foreign culture and copies its customs, with constant anxiety." },
@@ -223,7 +223,7 @@ export const stories: Record<string, Beat[]> = {
         "Damon was born with cerebral palsy and raised in Ann Arbor. He traveled the state giving speeches.",
         "At Pioneer High he wrestled for four years, became an Eagle Scout and hosted a monthly show on community television. He still compares a film crew to a Scout troop.",
       ],
-      picture: "Striped tents at an art fair hold pots, paintings and mobiles. A giant camera on a tripod flashes at a child waving beside a low microphone.",
+      picture: "A small boy on forearm crutches speaks into a low microphone at an art fair with striped tents, and people sit and listen. A photographer’s flash goes off and the photo turns up on a March of Dimes poster.",
     },
     {
       key: "show", ground: "navy", stop: "2016", when: "2016",
@@ -234,7 +234,7 @@ export const stories: Record<string, Beat[]> = {
         "He later hosted from his apartment during the pandemic. The show is now a nonprofit.",
         "Damon told CanvasRebel the biggest obstacle was “fear of asking for help and fear of not having all the answers.”",
       ],
-      picture: "Curtains open on a talk show set with a band, a lit skyline and a small audience. A guest leaps from the armchair onto the desk, it splits in two and everyone laughs.",
+      picture: "Curtains open on a talk show set with a band, a lit skyline and a small audience. The host’s forearm crutches lean by the desk. A guest leaps from the armchair onto the desk, it splits in two and everyone laughs and claps.",
     },
     {
       key: "space", ground: "sea", stop: "2023", when: "2023",
@@ -243,7 +243,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "AstroAccess works to open spaceflight to people with disabilities. In 2023 Damon served as its volunteer deputy director of development.",
       ],
-      picture: "A person lets go of two forearm crutches and turns slowly in a round cabin as gravity fades. Two others float nearby and the sun rises behind the Earth.",
+      picture: "A picture of the flight Damon hoped for. A person turns slowly in a round cabin as gravity fades, with one forearm crutch on an arm and the other on a cord. Two others float nearby and the sun rises behind the Earth.",
     },
     {
       key: "thriller", ground: "pine", stop: "Thriller", when: "2025",
@@ -256,7 +256,7 @@ export const stories: Record<string, Beat[]> = {
       picture: "Three knocks shake a door in a dark hall while a small crew films. It swings open on a gold light and the dark shape outside turns from a hare into a goat and then a horse.",
     },
     {
-      key: "reel", ground: "mint", stop: "Film reel", when: "1940 to 2025",
+      key: "reel", ground: "mint", stop: "Film reel", when: "1945 to 2025",
       title: "History on the reel",
       line: "Damon’s film Resilience Revealed covers decades of local disability history, from curb cuts to wheelchair basketball.",
       more: [
@@ -264,10 +264,10 @@ export const stories: Record<string, Beat[]> = {
         "Many people turned down interviews. Damon answered by explaining why each person in particular was being asked.",
         "He is now vice chair of the city’s Commission on Disability Issues.",
       ],
-      picture: "A film reel turns to show six small scenes, one for each year. A strip of film arches over them with a frame for each.",
+      picture: "A film reel turns to show six small scenes, one for each year. A strip of film arches over them with the six years in order.",
       link: { label: "Watch the film at the library", url: "https://aadl.org/resiliencerevealed" },
       choices: { label: "Moments in the film", options: [
-        { label: "1940", text: "Kalamazoo tries curb cuts for veterans returning from war." },
+        { label: "1945", text: "Kalamazoo tries curb cuts for veterans returning from war." },
         { label: "1969", text: "Ann Arbor’s mayor and council set up a disability commission." },
         { label: "1973", text: "Curb cuts become mandatory across Michigan." },
         { label: "1976", text: "Michigan passes a disability civil rights act." },
@@ -284,7 +284,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "Wathore studied statistics and data analytics at Temple University. The PwC job was on the East Coast. The MBA brought Wathore to Michigan Ross.",
       ],
-      picture: "A figure leaps across three small worlds marked Temple, PwC and Ross. Behind them a pen checks off a giant ledger line by line and its pages turn.",
+      picture: "Wathore leaps from a brick hall and bell tower at Temple to a tall PwC tower and on to a small Michigan Ross building. On the street below, people wait at a food truck and a bus stop.",
     },
     {
       key: "ross", ground: "sand", stop: "2027", when: "Class of 2027",
@@ -293,7 +293,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "A full-time MBA student, Wathore is concentrating in Design Thinking and Innovation and belongs to Michigan Business Women and Business+Tech. The questions come with the role of student ambassador.",
       ],
-      picture: "Sticky notes fly off a studio board and settle into three neat groups. Strings tie them to the models on a team’s table and a paper rocket takes off.",
+      picture: "Students put notes on a classroom board under Design, Tech and Questions. Wathore adds one, then walks over to a visitor whose hand is up.",
     },
     {
       key: "blda", ground: "mint", stop: "BLDA", when: "2022 to 2026",
@@ -302,8 +302,8 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "As VP of Finance, Wathore helps lead a club known as BLDA that started in 2022. It has since picked up a school award and begun running its own conference. It had 59 members in early 2024.",
       ],
-      picture: "Two halves marked BLDA and UBLDA close into one circle. A ring rolls in for each year as more people gather and cheer.",
-      choices: { label: "BLDA so far", options: [
+      picture: "A club room fills up year by year. A sign-up table comes first, then an award, then a stage with a ramp. By 2026 Wathore is at the table and Sara Minkara, in a white hijab, speaks on the wall screen.",
+      choices: { label: "BLDA so far", play: true, options: [
         { label: "2022", text: "Kris Lopes, MBA ’23, starts the club." },
         { label: "2023", text: "BLDA is named Michigan Ross Club of the Year." },
         { label: "2025", text: "The first RossAbilities Conference takes place at Ross in February." },
@@ -318,7 +318,7 @@ export const stories: Record<string, Beat[]> = {
         "The event page also listed ramps, elevators and nursing rooms on request. It asked guests to skip strong fragrances.",
         "Anyone for whom the $10 price was a barrier was invited to get in touch.",
       ],
-      picture: "A speaker on a stage with a ramp. Captions, an interpreter, a quiet corner and a laptop join the room one by one.",
+      picture: "Someone rolls up a ramp to join the speaker on stage. An interpreter signs under live captions, someone rests in a quiet room next door and someone at home watches on a laptop.",
       choices: { label: "Access at the conference", options: [
         { label: "Captions", text: "BLDA offered live captions." },
         { label: "Interpreters", text: "BLDA offered ASL interpreters." },
@@ -336,13 +336,13 @@ export const stories: Record<string, Beat[]> = {
         "Lewis built a career at Smith Barney and IBM. His son Kennedy, who has Down syndrome, was born in 2003.",
         "Lewis joined Arc Thrift as CFO in 2005 and was CEO within months. He asked experienced managers for solutions and Arc turned around within a year.",
       ],
-      picture: "In a thrift shop a man hangs his navy business suit on a rail of bright secondhand clothes, which slide aside to make room.",
+      picture: "In a thrift shop Lewis changes from a navy suit into a shop apron. He hangs his jacket with the secondhand clothes and a cashier shows him the till.",
     },
     {
       key: "shirt", ground: "sand", stop: "Donations",
       title: "Where a shirt goes",
       line: "One donated shirt can help pay for advocacy for people with intellectual and developmental disabilities.",
-      picture: "A stage turns and takes one gold shirt from a donation bin to a shop rail. Then coins fall from it into stacks while a group of people cheers.",
+      picture: "Someone donates a gold shirt at the back door of a store and someone else buys it at the till. The buyer wears it to speak at a statehouse hearing while supporters listen.",
       choices: { label: "Follow the shirt", options: [
         { label: "Donate", text: "Someone drops it at a store or donation station, or a truck picks it up." },
         { label: "Sell", text: "It gets about five weeks on the floor, then unsold items are recycled or shipped abroad." },
@@ -357,14 +357,14 @@ export const stories: Record<string, Beat[]> = {
         "Arc Thrift opened its first store on South Broadway in June 1968. It now reports 40 locations in Colorado, New Mexico and Texas and $156 million in revenue.",
         "On why Arc began hiring, Lewis told 303 Magazine “we needed to walk the talk and employ the people we serve.”",
       ],
-      picture: "Small lit shops fill a street grid at night as the years go by. The first shop is gold.",
+      picture: "Small lit shops fill a map of Colorado as the years go by. Later a few open in New Mexico and Texas. The first shop is gold.",
       choices: { label: "Arc Thrift stores", play: true, options: [
         { label: "1968", figure: "1 store", text: "The first store opens on South Broadway." },
         { label: "2005", figure: "17 stores", text: "Lewis arrives." },
         { label: "2013", figure: "22 stores", text: "Lewis has been in charge for eight years." },
         { label: "2019", figure: "30 stores", text: "About 300 of 1,700 employees have intellectual and developmental disabilities." },
         { label: "2025", figure: "37 stores", text: "The 37th store is Arc’s first in New Mexico." },
-        { label: "2026", figure: "40 locations", text: "Arc’s count at the end of September." },
+        { label: "2026", figure: "40 stores", text: "The 40th store is Arc’s first in Texas." },
       ] },
     },
     {
@@ -376,7 +376,7 @@ export const stories: Record<string, Beat[]> = {
         "On video calls the employees, whom Arc calls Ambassadors, kept asking, “When can I come back to work?”",
         "In February 2020 Lewis’s written testimony supported a Colorado bill to end pay below minimum wage for people with disabilities. That bill died. A later law ended the practice in July 2025.",
       ],
-      picture: "Beside a closed shop Lewis’s jar of coins is half full, salaried staff’s is three quarters full and the Ambassadors’ is full. People wave from the windows of their homes.",
+      picture: "The shop is closed and people step out of their homes with pay slips. Lewis’s says 50%, a manager’s says 75% and two Ambassadors’ say 100%.",
     },
     {
       key: "caps", ground: "sea", stop: "Classes", when: "2012 to now",
@@ -387,7 +387,7 @@ export const stories: Record<string, Beat[]> = {
         "Twelve classes were on offer in 2020. Finishing six earned Arc’s version of a bachelor’s degree, nine a master’s and all twelve a PhD.",
         "Lewis later spoke at UBLDA, which led to our first consulting project, on taking the classes nationwide.",
       ],
-      picture: "Rows of graduates throw 23 caps, each standing for about 100 degrees, while Lewis stands at a lectern and families watch.",
+      picture: "Lewis shakes a graduate’s hand on stage and another graduate comes up the ramp in a wheelchair. Classmates throw their caps while families watch.",
     },
   ],
   parker: [
@@ -399,7 +399,7 @@ export const stories: Record<string, Beat[]> = {
         "The friends from U-M first pooled savings with family and friends to buy a small apartment building. A family friend needed a long-term home. “It wasn’t really a business idea on our part.”",
         "They spent almost a year learning disability housing. In 2024 Nestidd still owned all four homes.",
       ],
-      picture: "Four different houses on a street at dusk. Their windows light up one house at a time as someone in a wheelchair goes up a ramp to an open door.",
+      picture: "Parker shakes hands with someone from the agency on a street of four different houses at dusk. Windows light up one house at a time and someone in a wheelchair goes up a ramp to an open door.",
     },
     {
       key: "lease", ground: "mint", stop: "Leases",
@@ -408,7 +408,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "The agency gets a “home menu” of about 25 houses to choose from. Leases run five to ten years. Most homes look like the others on the street and some get a ramp or a roll-in shower.",
       ],
-      picture: "The front of a house folds away and shows bedrooms, a roll-in shower, a kitchen and a ramp. The part each group handles is in full color.",
+      picture: "The front of a house folds away and shows four people at home, with bedrooms, a kitchen and a roll-in shower. Builders work on the roof and the ramp, people from the agency help inside and someone brings a letter from Medicaid.",
       choices: { label: "Who does what", options: [
         { label: "Nestidd", text: "Nestidd buys the house, adapts it and handles the big repairs." },
         { label: "Care agency", text: "The agency leases the house and supports the people who live there." },
@@ -423,7 +423,7 @@ export const stories: Record<string, Beat[]> = {
         "Patricia Menszak managed 26 group homes for the agency. Menszak turned to Nestidd instead of finding a house alone, the Philadelphia Inquirer reported in February 2020.",
         "The plan was for the agency to lease a new house from Nestidd and for Nestidd to buy the old one. Nestidd had already provided a house for three men in Prospect Park.",
       ],
-      picture: "Three women wait at the bottom of a steep staircase. Its steps fly off and lie down as a flat path to a house with an open door and no stairs.",
+      picture: "Three women look up a steep staircase. At a new house a crew swaps the front steps for a ramp, movers carry in an armchair and the women go home.",
     },
     {
       key: "homes", ground: "navy", stop: "Today", when: "2017 to now",
@@ -433,7 +433,7 @@ export const stories: Record<string, Beat[]> = {
         "The company raised $100 million in equity in 2022. Its count of homes has climbed from four in 2017 to more than 900 now. In 2024 those homes were in about 30 states.",
         "Growing took a special kind of loan, because lenders were set up for owners whose houses are all in one area. Parker credits a Freddie Mac program.",
       ],
-      picture: "Tiny lit houses, one for each home, spread outward from the first four over the pieces of a map at night.",
+      picture: "One neighborhood at night, seen from farther and farther away. Lights come on in every home Nestidd owns, from the first four to 900.",
       choices: { label: "Homes owned by Nestidd", play: true, options: [
         { label: "2017", figure: "4 homes", text: "Nestidd buys its first homes for a care agency in Philadelphia." },
         { label: "2020", figure: "65 homes", text: "The homes are spread across seven states." },
@@ -449,7 +449,7 @@ export const stories: Record<string, Beat[]> = {
         "The nonprofit is called Plantidd and many of those homes are not owned by Nestidd.",
         "Parker told Freddie Mac that “long-term care is about more than just the care. It’s about the person who’s receiving it.”",
       ],
-      picture: "Vegetables and flowers grow in raised beds behind a house. Three people water them, pick tomatoes and carry the harvest to a table.",
+      picture: "Vegetables and flowers grow in raised beds behind a house. Someone in a wheelchair picks tomatoes from a smooth path, someone waters the beds and someone carries a crate to the table.",
     },
   ],
 };

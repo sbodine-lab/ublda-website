@@ -10,10 +10,6 @@ export type Show = { tall: number; thick: number; side: string } & (
 );
 export type Piece = { kind: "Book" | "Course" | "Film" | "Company" | "Talk" | "Paper" | "Read" | "Profile" | "Podcast"; title: string; url: string; show?: Show };
 
-/** A class someone teaches. Check it each term: `where` gives the course number
-    and `art` picks a picture in ClassList.tsx. */
-export type Taught = { title: string; where: string; text: string; url: string; art: "table" | "cells" | "models" | "network" | "peaks" };
-
 export type Profile = {
   id: string;
   name: string;
@@ -26,7 +22,6 @@ export type Profile = {
   lead?: string;
   atUblda?: string;
   start: { label: string; why: string; url: string };
-  classes?: Taught[];
   work: Piece[];
   sources: [label: string, url: string][];
 };
@@ -47,13 +42,6 @@ export const speakers: Profile[] = [
     lead: "Page studies how groups of people, and now groups that include AI, solve problems too big for any single expert.",
     atUblda: "Page opened our December panel by explaining why teams need people who approach a problem differently. The panel and dinner that followed took up hiring, disability disclosure and how managers recognize talent.",
     start: { label: "Read A New Seat at the Table", why: "In a short interview, Page explains how AI can sharpen a group’s thinking without replacing it.", url: "https://michiganross.umich.edu/news/new-seat-table-why-michigan-ross-researcher-finds-ai-essential-collective-thinking" },
-    classes: [
-      { title: "Seminar in Organizational Studies", where: "Ross, MO 840", text: "Visiting scholars share new research. Ross lists Page for Fall 2026 and Winter 2027. Seniors can take it for one credit.", url: "https://michiganross.umich.edu/courses/seminar-organizational-studies-9442", art: "table" },
-      { title: "Computational Methods in Management", where: "Ross, MO 899", text: "A short doctoral course, taught in rotation since 2023.", url: "https://michiganross.umich.edu/phd/areas-of-study/management-organizations/course-structure", art: "cells" },
-      { title: "Model Thinking", where: "Coursera", text: "One problem seen through many models, in about 24 hours. It’s free for U\u2060-\u2060M students.", url: "https://online.umich.edu/courses/model-thinking/", art: "models" },
-      { title: "Understanding Complexity", where: "The Great Courses", text: "Twelve lectures on how markets, companies and ecosystems behave.", url: "https://shop.thegreatcourses.com/understanding-complexity", art: "network" },
-      { title: "The Hidden Factor", where: "The Great Courses", text: "Twenty-four lectures on why groups gain from people who think differently.", url: "https://shop.thegreatcourses.com/the-hidden-factor-why-thinking-differently-is-your-greatest-asset", art: "peaks" },
-    ],
     work: [
       { kind: "Book", title: "The Difference", url: "https://press.princeton.edu/books/paperback/9780691271743/the-difference", show: { form: "book", image: "the-difference", width: 640, height: 975, tall: 0.96, thick: 0.15, side: "#a03c97" } },
       { kind: "Book", title: "Complex Adaptive Systems", url: "https://press.princeton.edu/books/ebook/9781400835522/complex-adaptive-systems-0", show: { form: "book", image: "complex-adaptive-systems", width: 640, height: 973, tall: 1, thick: 0.12, side: "#2f1f3c" } },

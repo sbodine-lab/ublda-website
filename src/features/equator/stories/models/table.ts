@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, chair, clamp, dye, ease, group, many, mix, paint, poses, roller, seated, solid, turn, walker, type Frame, type Mover, type Pose, type PoseName, type V3, type View } from "./kit";
+import { clamp, dye, group, mix, paint, poses, seated, solid, turn, type Mover, type Pose, type PoseName, type V3, type View } from "./kit";
 
 /* Pieces that the event scenes share. */
 /** Grows from 0 to 1, goes a little past it and settles. */
@@ -13,12 +13,7 @@ export const TAU = Math.PI * 2, RUST = "#c4704a", SKIN = ["#e8c9a0", "#8a5a3c", 
 /* Close neighbors of the palette: two woods, two blues, a green, a red and lamplight. */
 export const WOOD = "#b07b45", OAK = "#8a5a34", BLUE = "#2b72a8", DEEP = "#174a72", FERN = "#2f6b57", TOMATO = "#c4552d", CREAM = "#fff1c9", LIT = "#ffcf7a";
 const none: V3 = [0, 0, 0];
-/** How far an option has come since it was picked, from 0 to 1 over two seconds. It undoes the
-    engine's easing, so a scene can play at its own pace. Whatever leaves stays finished. */
-export const played = ({ on, pick }: Frame, i: number) => (pick === i && on(i) < 1 ? clamp(-Math.log(1 - on(i)) / 7.2) : 1);
 export const flat = <T extends THREE.Object3D>(o: T) => { o.traverse((m) => { m.castShadow = false; }); return o; };
-/** Shows something at a size, and hides it when it has none. */
-export const grow = (o: THREE.Object3D, t: number) => { o.visible = t > 0.001; o.scale.setScalar(Math.max(t, 0.001)); };
 export const shines = (m: THREE.Mesh, color: string, by = 1) => { const k = m.material as THREE.MeshLambertMaterial; k.emissive.set(color); k.emissiveIntensity = by; m.castShadow = false; };
 
 /* ---- People who move ---- */
@@ -61,17 +56,6 @@ export function actor(who: Mover, ...parts: (Pose | PoseName)[]) {
   });
 }
 export type Actor = ReturnType<typeof actor>;
-/** Where someone's right hand is in the whole scene. They have to be in their place already. */
-export function palm(who: Mover) {
-  const hand = who.hands.R, at = new THREE.Vector3();
-  who.updateWorldMatrix(true, true);
-  const from = hand.parent!.matrixWorld.clone();
-  hand.add(new THREE.Group());
-  return () => at.setFromMatrixPosition(hand.matrix).applyMatrix4(from);
-}
-/** Many copies of one still figure. */
-export const crowd = (n: number, who: THREE.Object3D) => many((who.children[0] as Mesh).geometry, n, "#ffffff");
-
 /* ---- Card ---- */
 /** A card cut along an outline, written with the letters of an SVG path: M, L and Q. */
 export const card = (d: string, color: string, z = 0, h = 0.03, x = 0, y = 0) => {
@@ -93,16 +77,6 @@ export const lathe = (points: number[][], color: string, at = none, sides = 20) 
 export const ball = (r: number, color: string, at = none) => solid(new THREE.SphereGeometry(r, 14, 10), color, at);
 /** A coin of card facing +z. */
 export const disc = (r: number, color: string, x = 0, y = 0, z = 0, h = 0.03) => { const m = turn(press().color(color).plate(r, h, 0, 0, 0, r > 1 ? 72 : 24).mesh(), 0, Math.PI / 2); m.position.set(x, y, z); return m; };
-export const bubble = (color: string, side: number, ...sign: THREE.Object3D[]) => own(null, 
-  card(`M-.54 0L-.2 0L${side * -0.3} -.34L.2 0L.54 0Q.78 0 .78 .24L.78 .8Q.78 1.04 .54 1.04L-.54 1.04Q-.78 1.04 -.78 .8L-.78 .24Q-.78 0 -.54 0`, color, 0, 0.12), ...sign);
-export const dots = (color: string) => [-0.36, 0, 0.36].map((x) => disc(0.09, color, x, 0.52, 0.05));
-/** A cloud of stacked card. */
-export const cloud = (w: number, k: number) => {
-  const c = press().color(C.paper);
-  [1, 0.76, 0.42].forEach((s, i) => c.plate((a) => w * s * (0.74 + 0.1 * Math.sin(a * 5 + s * 9 + k) + 0.28 * Math.abs(Math.sin(a + 0.1 * k))), 0.17, w * 0.07 * i, i * 0.19, -0.03 * i * i, 40));
-  return flat(c.mesh());
-};
-
 /** A whole scene. The ground comes up first and goes away last. */
 export const stage = (ground: THREE.Object3D, ...rest: THREE.Object3D[]) => { ground.userData.first = true; return group(none, ground, ...rest); };
 /** Pieces fused into one mesh. With `more` it has a paint of its own. */
@@ -111,15 +85,6 @@ export function own(more: THREE.MeshLambertMaterialParameters | null, ...parts: 
   if (more) mesh.material = paint("#ffffff", { vertexColors: true, ...more });
   return mesh;
 }
-/** Pieces that shine in one color. */
-export function lamp(color: string, shine: number, ...parts: THREE.Object3D[]) {
-  const mesh = own({ vertexColors: false, color, emissive: color, emissiveIntensity: shine }, ...parts);
-  mesh.castShadow = false;
-  return mesh;
-}
-/** Many copies of a finished piece, colors and all. */
-export const copies = (n: number, ...parts: THREE.Object3D[]) => many(own(null, ...parts).geometry, n, "#ffffff");
-
 /** Copies the corners of a piece to where they are in the whole. */
 function take(p: ArrayLike<number>, q: ArrayLike<number>, k: ArrayLike<number> | undefined, { r, g, b }: THREE.Color, e: number[], f: number[], pos: Float32Array, up: Float32Array, ink: Float32Array, at: number) {
   for (let i = 0, o = at; i < p.length; i += 3, o += 3) {
@@ -246,50 +211,4 @@ export function swing(a: Shot, b: Shot, c: Shot) {
     return view;
   };
   return { shot: s, model: { look, views: [view, view] as [View, View], alive: true } };
-}
-
-/** How each of the four takes each topic. */
-const moods: Sits[][] = [["write", "talk", "think", "hand"], ["talk", "think", "lap", "palms"], ["laugh", "palms", "talk", "lap"], ["think", "lap", "talk", "think"], ["palms", "talk", "think", "laugh"]];
-/** Four people at a round table. The object in the middle changes with each choice. */
-export function table(things: THREE.Group[], { top, foot, people }: { top: string; foot: string; people: string[] }) {
-  const TOP = 1.28, holders = things.map((thing) => group([0, TOP, 0.15], thing)), edge = top === C.paper ? C.honey : C.paper;
-  // Where they sit, which way they look and how big they are
-  const seats = [[-3.35, 1.05, 0.2, 2.15], [-2.15, -2.75, 0.62, 2.4], [2.15, -2.75, -0.62, 2.3], [3.35, 0.95, -1.36, 2.35]];
-  // Everyone has a notepad, a pencil and a microphone in front of them.
-  const setting = (angle: number, color: string) => turn(group([0, TOP, 0],
-    press().color(color).box(0.5, 0.035, 0.5, 0.2, 0, 2.21).color(edge).box(0.44, 0.02, 0.42, 0.2, 0.035, 2.23).color(foot).box(0.035, 0.03, 0.36, 0.32, 0.055, 2.23, 0.5)
-      .plate(0.13, 0.05, -0.36, 0, 2.05, 14).bar([-0.36, 0.04, 2.05], [-0.36, 0.36, 2.17], 0.016).mesh(ball(0.062, C.gold, [-0.36, 0.38, 2.18]))), angle);
-  const who = people.map((color, i) => {
-    const look = { seed: [11, 37, 13, 16][i] }, h = seats[i][3];
-    return actor(i ? walker(color, SKIN[[0, 1, 4, 2][i]], h, look) : roller(color, SKIN[0], foot, h, look), ...moods.map((m) => sit(m[i])), sit("clap"));
-  });
-  const wood = press().color(edge).plate(2.7, 0.12, 0, TOP - 0.2, 0, 56).color(top).plate(2.75, 0.08, 0, TOP - 0.08, 0, 56)
-    .color(foot).plate(1.35, 0.14, 0, 0, 0, 40, 0.88).plate(0.3, TOP - 0.44, 0, 0.12, 0, 20, 0.8).plate(0.24, 0.2, 0, TOP - 0.4, 0, 24, 2.6);
-  let odd = 0;
-  return {
-    parts: [
-      group(none, wood.mesh(...seats.map(([x, z], i) => setting(Math.atan2(x, z), people[i])), ...seats.slice(1).map(([x, z, look, h]) => turn(group([x, 0, z], chair(edge, h, foot)), look))), ...holders),
-      ...seats.map(([x, z, look], i) => group([x, 0, z], turn(group(none, who[i]), look))),
-    ],
-    /** `joy` from 0 to 1 has them clap. */
-    change({ on, time, dt }: Frame, joy = 0) {
-      let swap = 0;
-      for (let i = 0; i < holders.length; i++) {
-        const h = holders[i], t = on(i), s = pop(t, 0.5, 1);
-        h.visible = t > 0.51;
-        h.scale.setScalar(Math.max(s, 0.0001));
-        h.position.y = TOP + Math.sin(ease(t, 0.5, 0.97) * Math.PI) * 0.5;
-        h.rotation.y = (1 - ease(t, 0.5, 0.97)) * -0.9;
-        swap = Math.max(swap, Math.sin(Math.PI * t));
-      }
-      odd++;
-      // They take turns to move, two on each frame. Everyone leans in as the object changes.
-      for (let i = 0; i < 4; i++) if (!dt || (i + odd) % 2) who[i].act((k) => (k > 4 ? joy : on(k) * (1 - joy)), (q) => {
-        q.back[0] += swap * 0.16 + Math.sin(time * 0.8 + i * 1.9) * 0.02;
-        q.head[0] += Math.sin(time * 1.7 + i * 2) * 0.03; q.head[2] += Math.sin(time * 0.5 + i * 2.4) * 0.2;
-        q.armL[2] += Math.sin(time * 2.3 + i) * 0.07; q.armR[3] += Math.sin(time * 1.9 + i * 3) * 0.05;
-        if (joy) { const c = Math.abs(Math.sin(time * 7 + i)) * 0.22 * joy; q.armL[3] -= c; q.armR[3] -= c; }
-      });
-    },
-  };
 }

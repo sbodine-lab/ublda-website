@@ -1,6 +1,5 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { ClassList } from "./ClassList";
 import { MorphLink } from "./MorphLink";
 import { Nestidd } from "./Nestidd";
 import { SpeakerCollage } from "./SpeakerCollage";
@@ -75,9 +74,6 @@ const evening: Record<string, { image?: string; width?: number; height?: number;
   parker: { to: "/events/nestidd" },
 };
 
-/* The colour behind each portrait. */
-const ground: Record<string, string> = { page: "sea", bernstein: "mint", joshi: "honey", damon: "navy", wathore: "sand", lewis: "honey", parker: "navy" };
-
 export function SpeakerPage({ id }: { id: string }) {
   const index = speakers.findIndex((s) => s.id === id);
   const person: Profile = speakers[index];
@@ -95,10 +91,7 @@ export function SpeakerPage({ id }: { id: string }) {
           <p className="speaker-role">{person.fullRole ?? person.role}</p>
           <p className="speaker-lead">{person.lead ?? person.short}</p>
         </div>
-        <div className="speaker-scene" data-ground={ground[id]}>
-          <img className="speaker-model" src={`/stories/${id}/backdrop.webp`} alt="" width="900" height="1240" />
-          <img className="speaker-cut" key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={`/guests/${id}-cut-900.webp`} alt="" width="900" height="1125" fetchPriority="high" />
-        </div>
+        <img className="speaker-portrait" key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={photo(id + "-900")} alt="" width="900" height="1125" fetchPriority="high" />
       </header>
       <SpeakerStory key={id} id={id} name={person.name} />
       <section className="speaker-night" aria-labelledby="night-title">
@@ -112,12 +105,6 @@ export function SpeakerPage({ id }: { id: string }) {
         </div>
       </section>
       {id === "parker" && <Nestidd />}
-      {person.classes && (
-        <section className="speaker-classes" aria-labelledby="classes-title">
-          <h2 id="classes-title">{person.name.split(" ").at(-1)}’s classes</h2>
-          <ClassList items={person.classes} />
-        </section>
-      )}
       <section className="speaker-work" aria-labelledby="work-title">
         <h2 id="work-title">{person.name.split(" ").at(-1)}’s work</h2>
         {shown.length > 0 && <WorkShelf items={shown} />}

@@ -57,6 +57,8 @@ export function walking(turns: number, much = 1, arms: Pose = {}): Pose {
     back: [0.04 * much, 0, -swing * 0.1], drop: (1 - Math.abs(Math.cos(a))) * 0.035 * much, ...arms,
   };
 }
+/** Hands on the armrests of a wheelchair with a motor, one of them at the joystick. */
+const STEER: Pose = { armL: [0.16, 0.12, 1.42, -0.1], armR: [0.16, 0.12, 1.42, -0.1] };
 /** Pushing the wheels of a wheelchair along. */
 export function pushing(turns: number, much = 1): Pose {
   const a = Math.sin(turns * Math.PI * 2), b = Math.cos(turns * Math.PI * 2);
@@ -72,7 +74,17 @@ export type Look = {
   /** Anything different about this one. The same number always gives the same person. */
   seed?: number;
   pose?: Pose | PoseName;
+  glasses?: boolean;
+  /** A short beard in the color of the hair. */
+  beard?: boolean;
+  /** A child, with a bigger head for the body. Give a height of 0.55 to 0.8 of an adult's. */
+  child?: boolean;
+  /** A wheelchair with a motor. Without it, people push their own. */
+  power?: boolean;
 };
+/** What changes the shape of a figure and not only its colors. */
+type Build = { hair: Hair; style?: Look["cut"]; ride: boolean; low: boolean } & Pick<Look, "glasses" | "beard" | "child" | "power">;
+const built = (hair: Hair, { cut, glasses, beard, child, power }: Look, ride: boolean, low = false): Build => ({ hair, style: cut, ride, low, glasses, beard, child, power });
 type Part = "top" | "legs" | "skin" | "hair" | "shoes" | "chair" | "tyre" | "ink";
 const PARTS: Part[] = ["top", "legs", "skin", "hair", "shoes", "chair", "tyre", "ink"];
 type Bone = "root" | "back" | "head" | "armL" | "foreL" | "armR" | "foreR" | "legL" | "shinL" | "legR" | "shinR" | "wheelL" | "wheelR";
@@ -82,8 +94,8 @@ const HIP = 0.6, KNEE = 0.33, SHOULDER = 0.985, ELBOW = 0.775, ARM = 0.178, LEG 
 type Rig = { position: Float32Array; normal: Float32Array; bone: Uint8Array; part: Uint8Array; index: number[] };
 const rigs = new Map<string, Rig>();
 /** The parts of one kind of figure in its rest pose, arms and legs straight down. */
-function rig(hair: Hair, style: Look["cut"], ride: boolean, low: boolean): Rig {
-  const key = [hair, style, ride, low].join();
+function rig({ hair, style, ride, low, glasses, beard, child, power }: Build): Rig {
+  const key = [hair, style, ride, low, glasses, beard, child, ride && power].join();
   const ready = rigs.get(key);
   if (ready) return ready;
   const bits: { g: THREE.BufferGeometry; bone: Bone; part: Part }[] = [];
@@ -104,6 +116,12 @@ function rig(hair: Hair, style: Look["cut"], ride: boolean, low: boolean): Rig {
   add("head", "skin", orb(0.15, 0.96, 1.08, 1), 0, 1.215);
   if (!low) { add("head", "skin", orb(0.024, 0.9, 1, 1, 7, 5), 0, 1.2, 0.152); add("head", "skin", orb(0.03, 0.5, 1, 0.8, 6, 4), 0.146, 1.21, 0); add("head", "skin", orb(0.03, 0.5, 1, 0.8, 6, 4), -0.146, 1.21, 0); }
   if (!low) for (const x of [0.052, -0.052]) add("head", "ink", orb(0.0145, 1, 1.25, 0.6, 7, 5), x, 1.232, 0.1425);
+  if (glasses && !low) {
+    for (const x of [0.055, -0.055]) add("head", "ink", new THREE.TorusGeometry(0.036, 0.0065, 5, 16).scale(1.12, 0.86, 1).rotateY(x * 5), x, 1.232, 0.15);
+    add("head", "ink", new THREE.BoxGeometry(0.034, 0.009, 0.009), 0, 1.238, 0.16);
+    for (const side of [1, -1]) add("head", "ink", new THREE.BoxGeometry(0.008, 0.01, 0.15).rotateY(side * -0.3), side * 0.121, 1.24, 0.085);
+  }
+  if (beard) add("head", "hair", new THREE.SphereGeometry(0.105, low ? 8 : 14, low ? 5 : 8, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.54).scale(0.86, 0.82, 0.86), 0, 1.155, 0.062);
   // Hair sits over the back of the head and leaves the face clear.
   const mop = (r: number, down: number, tip: number) => new THREE.SphereGeometry(r, low ? 9 : 16, low ? 4 : 7, 0, Math.PI * 2, 0, down).rotateX(tip).scale(1, 1.08, 1.03);
   const lump = (r: number, sx: number, sy: number, sz: number, x: number, y: number, z: number) => add("head", "hair", orb(r, sx, sy, sz, 10, 6), x, y, z);
@@ -137,20 +155,36 @@ function rig(hair: Hair, style: Look["cut"], ride: boolean, low: boolean): Rig {
       add(bone, part, new THREE.CylinderGeometry(r, r, h, low ? 5 : 7, 1).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.normalize())), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
     };
     const block = (w: number, h: number, d: number, at: V3, tip = 0) => { const g = (box(w, h, d, C.navy, [0, 0, 0], 0.03).geometry as THREE.BufferGeometry).clone(); g.rotateX(tip); add("root", "chair", g, ...at); };
-    block(0.4, 0.07, 0.42, [0, 0.4, 0.02]); block(0.4, 0.44, 0.06, [0, 0.45, -0.19], -0.1);
-    for (const side of [1, -1]) {
-      tube([side * 0.2, 0.42, -0.19], [side * 0.2, 0.96, -0.245], 0.017); tube([side * 0.2, 0.95, -0.24], [side * 0.2, 0.95, -0.36], 0.026, "tyre");
-      tube([side * 0.2, 0.4, 0.22], [side * 0.13, 0.13, 0.36], 0.017); tube([side * 0.2, 0.4, -0.18], [side * 0.2, 0.4, 0.22], 0.017);
-      tube([side * 0.2, 0.42, 0.16], [side * 0.2, 0.2, 0.2], 0.014);
-      add("root", "tyre", new THREE.CylinderGeometry(0.075, 0.075, 0.035, low ? 8 : 14).rotateZ(Math.PI / 2), side * 0.2, 0.075, 0.24);
-      const wheel: Bone = side > 0 ? "wheelL" : "wheelR";
-      add(wheel, "tyre", new THREE.TorusGeometry(WHEEL - 0.022, 0.024, low ? 5 : 7, low ? 16 : 28).rotateY(Math.PI / 2), side * TRACK, WHEEL);
-      if (!low) add(wheel, "chair", new THREE.TorusGeometry(WHEEL - 0.075, 0.01, 5, 24).rotateY(Math.PI / 2), side * (TRACK + 0.035), WHEEL);
-      add(wheel, "chair", new THREE.CylinderGeometry(0.036, 0.036, 0.07, low ? 6 : 10).rotateZ(Math.PI / 2), side * TRACK, WHEEL);
-      range(low ? 2 : 4).forEach((i) => add(wheel, "chair", new THREE.BoxGeometry(0.009, WHEEL * 2 - 0.05, 0.012).rotateX((i / (low ? 2 : 4)) * Math.PI), side * TRACK, WHEEL));
+    block(0.4, 0.07, 0.42, [0, 0.4, 0.02]);
+    if (power) {
+      // A motor and a battery under the seat, four small wheels, a headrest and a joystick by one hand
+      block(0.42, 0.5, 0.07, [0, 0.45, -0.2], -0.08); block(0.2, 0.12, 0.06, [0, 1.1, -0.25]); tube([0, 0.9, -0.24], [0, 1.12, -0.26], 0.018);
+      block(0.38, 0.2, 0.46, [0, 0.13, -0.02]); block(0.12, 0.12, 0.2, [0, 0.31, 0]);
+      for (const side of [1, -1]) {
+        for (const [r, z] of [[0.15, -0.14], [0.09, 0.24]]) { add("root", "tyre", new THREE.CylinderGeometry(r, r, 0.07, low ? 9 : 18).rotateZ(Math.PI / 2), side * 0.235, r, z); add("root", "chair", new THREE.CylinderGeometry(r * 0.5, r * 0.5, 0.076, low ? 6 : 12).rotateZ(Math.PI / 2), side * 0.235, r, z); }
+        block(0.07, 0.035, 0.32, [side * 0.235, 0.64, 0.02]); tube([side * 0.235, 0.45, -0.1], [side * 0.235, 0.65, -0.1], 0.016);
+      }
+      tube([-0.235, 0.67, 0.17], [-0.235, 0.75, 0.18], 0.012, "ink"); add("root", "ink", orb(0.022, 1, 1, 1, 7, 5), -0.235, 0.76, 0.18);
+      tube([0, 0.34, 0.2], [0, 0.14, 0.34], 0.022);
+    } else {
+      // Light and low at the back, for someone who pushes their own
+      block(0.38, 0.27, 0.05, [0, 0.46, -0.185], -0.12);
+      for (const side of [1, -1]) {
+        tube([side * 0.19, 0.42, -0.18], [side * 0.19, 0.75, -0.225], 0.016);
+        tube([side * 0.2, 0.4, 0.22], [side * 0.13, 0.13, 0.36], 0.017); tube([side * 0.2, 0.4, -0.18], [side * 0.2, 0.4, 0.22], 0.017);
+        tube([side * 0.2, 0.42, 0.16], [side * 0.2, 0.2, 0.2], 0.014);
+        add("root", "tyre", new THREE.CylinderGeometry(0.075, 0.075, 0.035, low ? 8 : 14).rotateZ(Math.PI / 2), side * 0.2, 0.075, 0.24);
+        const wheel: Bone = side > 0 ? "wheelL" : "wheelR";
+        add(wheel, "tyre", new THREE.TorusGeometry(WHEEL - 0.022, 0.024, low ? 5 : 7, low ? 16 : 28).rotateY(Math.PI / 2), side * TRACK, WHEEL);
+        if (!low) add(wheel, "chair", new THREE.TorusGeometry(WHEEL - 0.075, 0.01, 5, 24).rotateY(Math.PI / 2), side * (TRACK + 0.035), WHEEL);
+        add(wheel, "chair", new THREE.CylinderGeometry(0.036, 0.036, 0.07, low ? 6 : 10).rotateZ(Math.PI / 2), side * TRACK, WHEEL);
+        range(low ? 2 : 4).forEach((i) => add(wheel, "chair", new THREE.BoxGeometry(0.009, WHEEL * 2 - 0.05, 0.012).rotateX((i / (low ? 2 : 4)) * Math.PI), side * TRACK, WHEEL));
+      }
     }
     block(0.32, 0.022, 0.16, [0, 0.115, 0.37]);
   }
+  // A child's head is nearly as big as an adult's.
+  if (child) for (const { g, bone } of bits) if (bone === "head") g.translate(0, -NECK, 0).scale(1.38, 1.38, 1.38).translate(0, NECK, 0);
   const total = bits.reduce((n, { g }) => n + g.attributes.position.count, 0);
   const it: Rig = { position: new Float32Array(total * 3), normal: new Float32Array(total * 3), bone: new Uint8Array(total), part: new Uint8Array(total), index: [] };
   let base = 0;
@@ -231,10 +265,10 @@ function shape(from: Rig, colors: Dress) {
 const bodies = new Map<string, THREE.BufferGeometry>();
 function body(top: Color, skin: Color, chair: Color | undefined, h: number, look: Look, usual: Pose) {
   const ride = chair !== undefined, { hair, colors } = dressed(hex(top), hex(skin), h, look, chair && hex(chair)), pose = poseOf(look, usual);
-  const key = JSON.stringify([hair, look.cut, ride, colors, pose]);
+  const build = built(hair, look, ride), key = JSON.stringify([build, colors, pose]);
   let g = bodies.get(key);
   if (!g) {
-    const from = rig(hair, look.cut, ride, false);
+    const from = rig(build);
     g = shape(from, colors);
     bend(from, pose, ride, 0, g.attributes.position.array as Float32Array, g.attributes.normal.array as Float32Array);
     bodies.set(key, g);
@@ -248,14 +282,14 @@ export const person = (top: Color, skin: Color = top, h = 1, look: Look = {}) =>
 export const sitter = (top: Color, skin: Color = top, h = 1, look: Look = {}) => size(group([0, 0, 0], body(top, skin, undefined, h, { ...look, pose: seated(look.pose ?? {}) }, poses.sit)), h);
 /** Someone using a wheelchair, facing right. */
 export function rider(top: Color, skin: Color = top, chair: Color = C.navy, h = 1, look: Look = {}) {
-  return size(group([0, 0, 0], turn(body(top, skin, chair, h, look, pushing(0, 0)), Math.PI / 2)), h);
+  return size(group([0, 0, 0], turn(body(top, skin, chair, h, look, look.power ? STEER : pushing(0, 0)), Math.PI / 2)), h);
 }
 
 /** Someone who moves. Call `pose` in a model's update with a pose, or a mix of
     two from `between`. `hands` carry things. A rider's wheels go round with `roll`. */
 function mover(top: Color, skin: Color, chair: Color | undefined, h: number, look: Look) {
   const ride = chair !== undefined, { hair, colors } = dressed(hex(top), hex(skin), h, look, chair && hex(chair));
-  const from = rig(hair, look.cut, ride, false), g = shape(from, colors), mesh = solid(g, dye);
+  const from = rig(built(hair, look, ride)), g = shape(from, colors), mesh = solid(g, dye);
   const [position, normal] = [g.attributes.position, g.attributes.normal] as THREE.BufferAttribute[];
   position.usage = normal.usage = THREE.DynamicDrawUsage;
   // Room for a raised arm, so nobody disappears at the edge of the picture.
@@ -266,7 +300,7 @@ function mover(top: Color, skin: Color, chair: Color | undefined, h: number, loo
     mesh.add(hand);
   }
   const holder = size(group([0, 0, 0], ride ? turn(group([0, 0, 0], mesh), Math.PI / 2) : mesh), h);
-  let rolled = 0, now: Pose = poseOf(look, ride ? pushing(0, 0) : poses.stand);
+  let rolled = 0, now: Pose = poseOf(look, ride ? (look.power ? STEER : pushing(0, 0)) : poses.stand);
   const set = () => {
     bend(from, now, ride, rolled, position.array as Float32Array, normal.array as Float32Array);
     position.needsUpdate = normal.needsUpdate = true;
@@ -279,7 +313,7 @@ function mover(top: Color, skin: Color, chair: Color | undefined, h: number, loo
     /** Walks to `far` units along, with `much` from 0 (standing) to 1. */
     walk(far: number, much = 1, arms: Pose = {}) { now = walking(far / (STRIDE * h), much, arms); set(); },
     /** Rolls to `far` units along, pushing on the way. */
-    roll(far: number, much = 1) { rolled = far / (WHEEL * h); now = pushing(far / (1.6 * h), much); set(); },
+    roll(far: number, much = 1) { rolled = far / (WHEEL * h); now = look.power ? STEER : pushing(far / (1.6 * h), much); set(); },
   });
 }
 export const walker = (top: Color, skin: Color = top, h = 1, look: Look = {}) => mover(top, skin, undefined, h, look);
@@ -289,7 +323,7 @@ export type Mover = ReturnType<typeof mover>;
 /** One figure in separate shapes for a crowd, where each shape is one
     InstancedMesh with its own colour for every person. Riders face right. */
 export function crowdShapes(kind: "stand" | "sit" | "ride" = "stand", look: Look = {}, low = true) {
-  const ride = kind === "ride", from = rig(look.hair ?? "short", look.cut, ride, low);
+  const ride = kind === "ride", from = rig(built(look.hair ?? "short", look, ride, low));
   const position = new Float32Array(from.position.length), normal = new Float32Array(from.position.length);
   const pose = kind === "sit" ? seated(look.pose ?? {}) : poseOf(look, ride ? pushing(0, 0) : poses.stand);
   bend(from, pose, ride, 0, position, normal);
