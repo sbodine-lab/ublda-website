@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Check, Copy, Plus, X } from "lucide-react";
 import { entryKey, SSD_FORM, type Contact, type Entry } from "./resourceGuides";
 import { Actions, GuideSteps } from "./ResourceCards";
+import { ReadAloud } from "./ReadAloud";
 import { officeActions, title } from "./resourceView";
 
-const reach = (c: Contact) => `${c.label ? `${c.label} ` : ""}${c.phone ?? c.email ?? c.url ?? ""}`;
+const reach = (c: Contact) => `${c.text ? "Text " : ""}${c.label && c.label !== (c.text ?? c.phone) ? `${c.label} ` : ""}${c.text ?? c.phone ?? c.email ?? c.url ?? ""}`;
 const answerOf = (e: Entry) => (e.kind === "guide" ? e.guide.answer : e.resource.summary);
 const actionsOf = (e: Entry) => (e.kind === "guide" ? e.guide.actions : officeActions(e.resource));
 
@@ -30,10 +31,13 @@ export function PlanCard({ steps, missed, onRemove }: { steps: Entry[]; missed: 
     <section className="res-plan" aria-labelledby="plan-h">
       <div className="res-plan-head">
         <h2 id="plan-h" tabIndex={-1}>Your {steps.length}-step plan</h2>
+        <div className="res-plan-tools">
+        <ReadAloud />
         <button type="button" onClick={copy}>
           {done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           <span aria-live="polite">{done ? "Copied" : "Copy plan"}</span>
         </button>
+        </div>
       </div>
       {shared.length > 1 && <p className="res-shared">Steps {inWords(shared)} start with the same SSD form, so send it once.</p>}
       <ol>
@@ -58,7 +62,7 @@ export function PlanCard({ steps, missed, onRemove }: { steps: Entry[]; missed: 
       </ol>
       {missed.map((m) => (
         <p key={m} className="res-missed">
-          No guide here covers “{m}”, so ask <a href="tel:7347633000">SSD at 734-763-3000</a> about it.
+          No guide here covers “{m}”. Ask <a href="tel:7347633000">SSD at 734-763-3000</a> or <a href="mailto:SSDOffice@umich.edu">SSDOffice@umich.edu</a>.
         </p>
       ))}
     </section>

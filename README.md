@@ -156,6 +156,7 @@ Ask the current co-presidents for access. Don't write passwords here.
 - [Forms](docs/forms.md)
 - [Visitor counts](docs/visitor-counts.md)
 - [Privacy](docs/privacy.md)
+- [Speaking and reading aloud](docs/speech.md)
 - [Mailing list removals](docs/mailing-list.md)
 - [Accessibility](docs/accessibility/2026-12-22-wcag-22.md)
 - [Opportunities](scripts/opportunities/README.md)

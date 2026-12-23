@@ -3,12 +3,14 @@ import { Link } from "react-router-dom";
 import { daysUntil } from "./calendarDay";
 import { CRISIS, entryKey, guides, type Contact, type Entry, type Guide } from "./resourceGuides";
 import { resources, type Resource } from "./resourceList";
+import { ReadAloud } from "./ReadAloud";
 import { NEEDS, officeActions, tel, type Saved } from "./resourceView";
 
 const day = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 export function Reach({ to }: { to: Contact }) {
+  if (to.text) return <a href={`sms:${to.text}`}>Text {to.label}</a>;
   if (to.phone)
     return (
       <a href={tel(to.phone)}>
@@ -51,6 +53,7 @@ export function GuideCard({ guide }: { guide: Guide }) {
         <h2 tabIndex={-1}>{guide.title}</h2>
         <p className="res-lead">{guide.answer}</p>
         <Actions list={guide.actions} />
+        <ReadAloud />
       </div>
       <GuideSteps guide={guide} />
     </article>
@@ -65,6 +68,7 @@ export function OfficeCard({ resource: r }: { resource: Resource }) {
         <p className="res-lead">{r.summary}</p>
         {r.where && <p>{r.where}</p>}
         <Actions list={officeActions(r)} />
+        <ReadAloud />
       </div>
     </article>
   );
@@ -135,10 +139,14 @@ export function Urgent() {
       <div>
       <ul>
         <li><a href="tel:911">911</a><span>If anyone is in danger</span></li>
-        <li><a href="tel:7347648312">734-764-8312</a><span>CAPS, day or night. Press{"\u00a0"}0</span></li>
-        <li><a href="tel:988">988</a><span>Crisis line. Call or text</span></li>
+        <li><a href="tel:7347648312">734-764-8312</a><span>U-M counseling (CAPS), day or night. Press{"\u00a0"}0</span></li>
+        <li><a href="tel:988">988</a><span>Crisis line, day or night</span></li>
       </ul>
-      <Link to={`/resources#${CRISIS}`}>More urgent help<ArrowRight aria-hidden="true" /></Link>
+      <div className="res-urgent-more">
+        <a href="sms:988">Text 988</a>
+        <a href="https://988lifeline.org/deaf-hard-of-hearing-hearing-loss/">988 in ASL</a>
+        <Link to={`/resources#${CRISIS}`}>More urgent help<ArrowRight aria-hidden="true" /></Link>
+      </div>
       </div>
     </section>
   );

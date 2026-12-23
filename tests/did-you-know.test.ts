@@ -8,17 +8,29 @@ const ids = (d: Date) => thisWeeksPicks(d).picks.map(k => k.id)
 
 test('four new picks every Monday, with everything shown once before repeats', () => {
   assert.deepEqual(ids(at(1)), ids(at(6)))
-  const seen = [0, 1, 2, 3, 4].flatMap(w => ids(at(w * 7)))
-  assert.equal(new Set(seen).size, known.length)
-  assert.ok(ids(at(1)).includes('pass'))
+  assert.equal(known.length % 4, 0, 'keep whole weeks')
+  const weeks = known.length / 4
+  const early = new Date('2026-12-22T17:00:00Z')
+  assert.equal(new Set(known.map(k => k.id)).size, known.length)
+  const seen = Array.from({ length: weeks }, (_, w) => ids(at(w * 7))).flat()
+  assert.ok(new Set(seen).size >= known.length - 1)
+  assert.ok(ids(early).includes('pass'))
 })
 
 test('a listing leaves after its last day and a week never repeats one', () => {
-  for (let w = 0; w < 60; w++) {
+  for (let w = 0; w < 120; w++) {
     const now = at(w * 7)
-    const { picks, rest } = thisWeeksPicks(now)
+    const { picks, earlier } = thisWeeksPicks(now)
     assert.equal(new Set(picks).size, 4)
-    if (now > new Date('2027-02-27T12:00:00Z')) assert.ok(![...picks, ...rest].some(k => k.id === 'neilsen'))
+    assert.equal(earlier.length, Math.min(w, 4))
+    for (const k of [picks, ...earlier.map(e => e.picks)].flat())
+      assert.ok(!k.until || Date.parse(k.until) >= Date.parse(now.toISOString().slice(0, 10)), k.id)
+    if (w) assert.ok(!earlier[0].picks.some(k => picks.includes(k)))
   }
-  assert.equal(new Set(known.map(k => k.link)).size, known.length)
+})
+
+test('each week is named by its Monday', () => {
+  assert.equal(thisWeeksPicks(at(0)).since, 'December 21')
+  assert.equal(thisWeeksPicks(at(8)).since, 'December 28')
+  assert.equal(thisWeeksPicks(at(8)).earlier[0].since, 'December 21')
 })

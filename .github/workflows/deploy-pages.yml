@@ -5,6 +5,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Just after midnight on Monday in Ann Arbor, so the drawn pages carry the
+    # new week's "Did you know?" facts.
+    - cron: '10 5 * * 1'
   workflow_dispatch:
 
 permissions:
