@@ -3,7 +3,7 @@
    Colours come from the program, in join.css. */
 .guided { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; color: var(--ink); }
 .guided-head { grid-area: 1 / 1; padding: var(--in) var(--in) 0; }
-.eq-site .edition .guided-head h2 { margin: 0; color: inherit; font: 400 clamp(2.25rem, 3.4vw, 3.5rem)/1 var(--serif); letter-spacing: -.03em; }
+.eq-site .edition .guided-head h2 { margin: 0; color: inherit; font: 400 clamp(2.125rem, 2.9vw, 3.375rem)/1.05 var(--serif); letter-spacing: -.025em; }
 .eq-site .edition .guided-head p { margin: 14px 0 0; max-width: 46ch; color: inherit; font-size: 1.125rem; line-height: 1.4; }
 .eq-site .guided-head a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
 .guided-stage { grid-area: 1 / 2 / -1 / 3; display: grid; place-items: center; padding: 32px 24px; perspective: 1200px; }
@@ -44,21 +44,27 @@
 .eq-site .edition .guided-body h3 { margin: 0 0 20px; color: inherit; font: 400 clamp(1.625rem, 2.4vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.025em; }
 .guided-fields { display: grid; gap: 26px 28px; }
 .guided-answer { min-width: 0; }
-.guided-label { display: block; margin-bottom: 8px; color: inherit; font: 400 1.0625rem/1.3 ClubSans, Arial, sans-serif; }
-.guided-box { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 18px; border: 1px solid var(--rule); border-radius: 12px; background: #fff; color: #0a3658; transition: border-color .2s; }
-.guided-box > span { flex: none; color: #33566e; font-size: 1.0625rem; }
-.eq-site .guided-answer input { flex: 1; min-width: 0; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: inherit; font: 400 1.1875rem/1.25 ClubSans, Arial, sans-serif; outline: none; }
+.guided-label { display: block; margin-bottom: 0; color: inherit; font: 400 1rem/1.3 ClubSans, Arial, sans-serif; }
+.guided-box { display: flex; align-items: center; gap: 10px; min-height: 54px; border-bottom: 1px solid var(--rule); color: inherit; transition: border-color .2s, box-shadow .2s; }
+.guided-box > span { flex: none; font-size: 1.125rem; }
+.eq-site .guided-answer input { flex: 1; min-width: 0; width: 100%; min-height: 52px; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 400 1.375rem/1.25 ClubSans, Arial, sans-serif; outline: none; }
 .eq-site .guided-answer textarea { width: 100%; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 12px; background: #fff; color: #0a3658; font: 1.125rem/1.45 ClubSans, Arial, sans-serif; }
-.guided-box:focus-within, .eq-site .guided-answer textarea:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+.guided-box:focus-within { border-color: currentColor; box-shadow: 0 2px 0 currentColor; }
+.eq-site .guided-answer textarea:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+/* Saved details fill in without the browser's own box behind them. */
+.eq-site .guided-answer input:autofill { background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); }
+.guided-box:has([aria-invalid]) { box-shadow: 0 1px 0 var(--wrong); }
+.guided-box:has([aria-invalid]):focus-within { box-shadow: 0 2px 0 var(--wrong); }
+@media (forced-colors: active) { .guided-box:focus-within { outline: 2px solid Highlight; outline-offset: 4px; } }
 .guided-box:has([aria-invalid]), .eq-site .guided-answer textarea[aria-invalid] { border-color: var(--wrong); }
 .guided-answer .sform-error, .guided-answer .sform-hint { display: block; margin-top: 10px; color: inherit; font-size: 1rem; }
 .guided-answer .sform-error { color: var(--wrong); }
-.guided-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.guided-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .eq-site .guided-options button { min-height: 48px; padding: 8px 20px; border: 1px solid var(--rule); border-radius: 24px; background: none; color: inherit; font: 1.0625rem/1.25 ClubSans, Arial, sans-serif; cursor: pointer; transition: background .2s, color .2s; }
 @media (hover: hover) { .eq-site .guided-options button:not([aria-pressed="true"]):hover { border-color: currentColor; background: #ffffff2e; } }
 .eq-site .guided-options button[aria-pressed="true"] { border-color: #fff; background: #fff; color: #0a3658; }
 .eq-site :is(.guided-options, .guided-top) button:focus-visible, .eq-site .guided-next:focus-visible, .eq-site .guided-head a:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
-.eq-site .guided-next { align-self: flex-start; min-width: 220px; min-height: 56px; margin-top: 28px; padding: 0 34px; border: 0; border-radius: 28px; background: var(--go); color: var(--go-ink); font: 400 1.125rem/1.1 ClubSans, Arial, sans-serif; cursor: pointer; transition: background .25s; }
+.eq-site .guided-next { align-self: flex-start; min-height: 54px; margin-top: 34px; padding: 0 36px; border: 0; border-radius: 28px; background: var(--go); color: var(--go-ink); font: 400 1.0625rem/1.2 ClubSans, Arial, sans-serif; cursor: pointer; transition: background .25s; }
 .eq-site .guided-next:hover { background: var(--go-hover); }
 .eq-site .guided-next[aria-disabled="true"] { cursor: progress; }
 .eq-site .guided .sform-problem { margin: 14px 0 0; line-height: 1.45; color: var(--wrong); }
@@ -112,7 +118,6 @@
   .mcard-check svg { width: 22px; height: 22px; }
   .guided-body { padding-top: 20px; }
   .guided-fields { gap: 18px; }
-  .guided-box { padding: 0 16px; }
   .eq-site .guided-options button { flex: 1 1 40%; padding: 8px 10px; overflow-wrap: normal; }
   .eq-site .guided-next { align-self: stretch; margin-top: 22px; padding: 0 16px; }
   .guided-done { grid-row: 2; }
