@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { climb } from "../../pages/consulting/clouds/climb";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -156,22 +157,26 @@ export function scrollScenes(root: HTMLElement) {
           invalidateOnRefresh: true,
           onUpdate: ({ progress }) => {
             panelsIn.forEach((animation, i) => {
-              if (progress * panels.length >= i + 0.52)
+              if (progress * panels.length >= i + 0.73)
                 animation.timeScale(1).play();
               else animation.timeScale(2.4).reverse();
             });
           },
         },
       });
-      // The camera climbs: the building drops away in front, the sky opens
-      // behind it and brightens into the page below.
+      // The camera climbs: the building drops away in front, clouds come down
+      // out of the sky, the mist closes in and it comes out above them.
       timeline
-        .to(".ross-building img", { y: () => innerHeight * 1.25, scale: 1.3, transformOrigin: "50% 0%", ease: "power1.in", duration: 0.62 }, 0)
-        .to(".ross-sky img", { scale: 2.1, transformOrigin: "46% 22%", ease: "sine.inOut", duration: 1 }, 0)
-        .to(".scene-opening", { opacity: 0, y: 90, filter: "blur(16px)", ease: "none", duration: 0.26 }, 0.04)
-        .to(".ross-calm", { opacity: 0, ease: "none", duration: 0.26 }, 0.04)
-        .to(".ross-haze", { opacity: 1, ease: "sine.inOut", duration: 0.36 }, 0.36);
-      return () => scene.classList.remove("playing");
+        .fromTo(climb, { progress: 0 }, { progress: 1, ease: "none", duration: 1 }, 0)
+        .to(".ross-building img", { y: () => innerHeight * 1.25, scale: 1.3, transformOrigin: "50% 0%", ease: "power1.in", duration: 0.44 }, 0)
+        .to(".ross-sky img", { scale: 2.1, transformOrigin: "46% 22%", ease: "sine.inOut", duration: 0.7 }, 0)
+        .to(".scene-opening", { opacity: 0, y: 90, filter: "blur(16px)", ease: "none", duration: 0.19 }, 0.03)
+        .to(".ross-calm", { opacity: 0, ease: "none", duration: 0.19 }, 0.03)
+        .to(".ross-haze", { opacity: 1, ease: "sine.inOut", duration: 0.24 }, 0.42);
+      return () => {
+        climb.progress = 0;
+        scene.classList.remove("playing");
+      };
     });
   // The board's photos slide out from behind the title and settle around it.
   const people = root.querySelector<HTMLElement>(".board-photos");

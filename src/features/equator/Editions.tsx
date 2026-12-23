@@ -6,26 +6,23 @@ import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_PROMPTS, CONTACT_TOPICS } from "../../lib/siteForms";
 import { CONSULTANTS, LEADERS } from "../../lib/consultingTeam";
+import { Clouds } from "../../pages/consulting/clouds/Clouds";
 
 // The courtyard photograph in two layers, so the camera can rise past the
 // building into the sky. Made by scripts/images/split-ross-sky.py.
 function RossLayer({ name }: { name: "sky" | "building" }) {
   const file = `/consulting/ross-split-${name}-`;
+  const wide = (type: string) =>
+    name === "sky" ? `${file}1600.${type}` : `${file}1600.${type} 1600w, ${file}2200.${type} 2200w`;
   return (
     <picture className={`ross-layer ross-${name}`}>
+      <source media="(max-width:767px)" type="image/avif" srcSet={`${file}mobile.avif`} />
       <source media="(max-width:767px)" srcSet={`${file}mobile.webp`} />
-      <img
-        src={`${file}1600.webp`}
-        srcSet={`${file}1600.webp 1600w, ${file}2478.webp 2478w`}
-        sizes="100vw"
-        alt=""
-        fetchPriority="high"
-      />
+      <source type="image/avif" srcSet={wide("avif")} sizes="100vw" />
+      <img src={`${file}1600.webp`} srcSet={wide("webp")} sizes="100vw" alt="" fetchPriority="high" />
     </picture>
   );
 }
-
-/** The opening of the consulting site. */
 export function Scene() {
   return (
     <section className="scene scene-program" id="our-story">
@@ -33,8 +30,9 @@ export function Scene() {
         <div className="scene-cover">
           <RossLayer name="sky" />
           <div className="ross-calm" />
-          <RossLayer name="building" />
           <div className="ross-haze" />
+          <Clouds view="upwards" />
+          <RossLayer name="building" />
         </div>
         <div className="scene-opening">
           <h1>
