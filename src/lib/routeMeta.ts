@@ -130,7 +130,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'Michigan Ross students work with disability-forward organizations and companies that want to be more accessible to employees and customers.',
   ),
   'consulting/practice': consulting(
-    'About Us | UBLDA Consulting',
+    'About | UBLDA Consulting',
     'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and companies that want to be more accessible.',
   ),
   'consulting/work': consulting(
@@ -138,7 +138,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'In fall 2026, UBLDA analysts took on whether Arc Thrift Stores’ employee classes could reach learners nationwide and cover their costs.',
   ),
   'consulting/team': consulting(
-    'Meet the Team | UBLDA Consulting',
+    'Team | UBLDA Consulting',
     'The student project managers and analysts of UBLDA Consulting at Michigan Ross.',
   ),
   'consulting/apply': consulting(
@@ -146,7 +146,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
     'The Winter 2027 recruiting timeline and interest form. U-M undergraduates of any major or class year are welcome.',
   ),
   'consulting/contact': consulting(
-    'Contact Us | UBLDA Consulting',
+    'Contact | UBLDA Consulting',
     'Tell us what decision your organization faces. Write to the UBLDA Consulting project managers about a project or recruitment.',
   ),
 }

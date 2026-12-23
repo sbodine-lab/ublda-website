@@ -3,7 +3,7 @@
 .roadmap-open { display:grid; align-items:center; min-height:100svh; padding:96px clamp(24px,4.4vw,80px) 40px; }
 .roadmap-open > div { width:min(100%,37vw); max-width:680px; pointer-events:auto; }
 .roadmap-story:not(.is-flow) .roadmap-open img { display:none; }
-.eq-site .edition .roadmap-open h1 { margin:0 0 .32em; color:inherit; font:400 clamp(3.25rem,min(7vw,13svh),8.5rem)/.9 var(--serif); letter-spacing:-.045em; text-wrap:balance; word-break:normal; overflow-wrap:normal; }
+.eq-site .edition .roadmap-open h1 { margin:0 0 .32em; color:inherit; font:400 max(3rem,min(var(--t-hero),13svh))/.9 var(--serif); letter-spacing:-.045em; text-wrap:balance; word-break:normal; overflow-wrap:normal; }
 .eq-site .edition .roadmap-open p { margin:0 0 .85em; max-width:27em; color:inherit; font-size:clamp(1.125rem,1.35vw,1.375rem); line-height:1.45; text-wrap:pretty; }
 .eq-site .edition .roadmap-open h1 + p { max-width:19em; margin-bottom:.75em; font:400 clamp(1.5rem,min(2.2vw,3.8svh),2.375rem)/1.16 var(--serif); letter-spacing:-.02em; }
 
@@ -36,6 +36,6 @@
   .roadmap-story:not(.is-flow) .story-rail { bottom:8px; padding:0; }
   .roadmap-story:not(.is-flow) .roadmap-open { min-height:44svh; padding:24px 20px 10svh; }
   .roadmap-open > div { width:100%; }
-  .roadmap-story:not(.is-flow) .story-words > section { min-height:76svh; padding-bottom:16svh; }
+  .roadmap-story:not(.is-flow) .story-words > section { min-height:43svh; padding-bottom:9svh; }
   .is-flow .roadmap-open { grid-template-columns:minmax(0,1fr); min-height:0; padding:112px 20px 32px; }
 }

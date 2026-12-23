@@ -67,7 +67,7 @@ export function SpeakerTiles() {
   return (
     <span className="work-photo speaker-tiles" role="img" aria-label="Portraits of our seven guest speakers">
       {["bernstein", "joshi", "damon", "page"].map((id) => <Cutout key={id} id={id} sizes="140px" lazy />)}
-      <span className="tiles-mark"><img src="/logo-mark.svg" alt="" loading="lazy" /></span>
+      <span className="tiles-mark"><img src="/logo-symbol.svg" alt="" loading="lazy" /></span>
       {["wathore", "lewis", "parker"].map((id) => <Cutout key={id} id={id} sizes="140px" lazy />)}
     </span>
   );

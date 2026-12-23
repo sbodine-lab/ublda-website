@@ -16,7 +16,7 @@ try {
     await page.setViewportSize({ width, height: 900 });
     for (const route of selectedRoutes) {
       await page.goto(base + route);
-      await page.locator('.uc-campus h1').first().waitFor();
+      await page.locator('.program h1').first().waitFor();
       await page.evaluate(() => document.fonts.ready);
       await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
       if (width === 320) await page.getByRole('button', { name: 'Menu' }).click();
@@ -25,11 +25,11 @@ try {
         return {
           title: document.title, h1Count: document.querySelectorAll('h1').length,
           overflow: document.documentElement.scrollWidth > innerWidth,
-          outsideViewport: [...document.querySelectorAll('.uc-campus h1, .uc-campus h2, .uc-campus h3, .uc-campus p, .uc-campus a, .uc-campus button, .uc-campus label')].filter(el => {
+          outsideViewport: [...document.querySelectorAll('.program h1, .program h2, .program h3, .program p, .program a, .program button, .program label')].filter(el => {
             if(!el.getClientRects().length || el.closest('[aria-hidden="true"], [inert]'))return false;
             const rect=el.getBoundingClientRect();return rect.left < -1 || rect.right > innerWidth+1;
           }).map(el=>({element:el.className||el.tagName,text:el.textContent.trim().slice(0,80)})),
-          splitHeadingWords: [...document.querySelectorAll('.uc-campus h1, .uc-campus h2, .uc-campus h3')].flatMap(heading => {
+          splitHeadingWords: [...document.querySelectorAll('.program h1, .program h2, .program h3')].flatMap(heading => {
             const split=[];
             const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT);
             while(walker.nextNode()) {

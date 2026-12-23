@@ -6,7 +6,7 @@
 }
 .eq-site .edition .collage h1 {
   grid-area:1/1; align-self:start; z-index:1; margin:0; padding-top:clamp(12px,3vh,40px);
-  font:400 clamp(3.25rem,5.8vw,7.5rem)/.94 var(--serif); letter-spacing:-.045em; overflow-wrap:normal;
+  font:400 var(--t-display)/.94 var(--serif); letter-spacing:-.045em; overflow-wrap:normal;
 }
 .collage-col { list-style:none; margin:0; padding:0; grid-row:1; display:flex; flex-direction:column; gap:clamp(56px,5.2vw,84px); }
 .collage-col li { margin:0; }
@@ -53,7 +53,7 @@
 @keyframes person-in { from { translate:0 42%; opacity:0; } 40% { opacity:1; } }
 
 @media (max-width:999px) {
-  .collage { grid-template-columns:1fr 1fr; column-gap:16px; padding:92px 16px 56px; }
+  .collage { grid-template-columns:1fr 1fr; column-gap:16px; padding:92px var(--edge,24px) 56px; }
   .eq-site .edition .collage h1 { grid-area:1/1/2/3; padding:12px 0 36px; font-size:clamp(2.75rem,13vw,6rem); }
   .collage-half { display:flex; flex-direction:column; gap:56px; }
   .collage .collage-col { padding-top:0; }

@@ -108,11 +108,11 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
   return (
     <section className="eq-section eq-upcoming-events" id={preview ? "events" : "upcoming-events"} data-tone={preview ? "teal" : "cream"} aria-labelledby="upcoming-events-title">
       <div className="eq-events-heading">
-        <h2 id="upcoming-events-title" data-reveal>Upcoming<br />events</h2>
+        <h2 id="upcoming-events-title" data-reveal>Upcoming events</h2>
         {preview && <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
-      {!upcoming.length && <div className="eq-events-empty"><p>{now < MEET_THE_CLUBS.over ? `Find us at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}.` : "Members get the next invitation by email."}</p><Link className="eq-button" to="/join#sign-up">Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
+      {!upcoming.length && <div className="eq-events-empty"><p>{now < MEET_THE_CLUBS.over ? `Find us at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}.` : "Members get the next invitation by email."}</p><Link className="club-btn is-navy" to="/join#sign-up">Join UBLDA</Link></div>}
     </section>
   );
 }

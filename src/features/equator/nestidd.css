@@ -11,7 +11,7 @@
 .nestidd li { aspect-ratio:19.28/20.18; background:#fff; clip-path:polygon(0 13.3%,18.9% 13.3%,18.9% 20.75%,51.7% 0,100% 34.1%,100% 100%,0 100%); }
 .eq-site .edition .nestidd li img { display:block; width:100%; height:100%; max-width:none; object-fit:cover; border-radius:0; }
 .eq-site .speaker .nestidd p { max-width:32em; font-size:1.125rem; line-height:1.5; color:#fff; }
-.eq-site .speaker .nestidd .nestidd-line { margin-bottom:20px; font:400 clamp(2.25rem,4.2vw,4.25rem)/1.02 var(--serif); letter-spacing:-.025em; text-wrap:balance; }
+.eq-site .speaker .nestidd .nestidd-line { margin-bottom:20px; font:400 var(--t-title)/1.02 var(--serif); letter-spacing:-.025em; text-wrap:balance; }
 .eq-site .speaker .nestidd .nestidd-links { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin-top:28px; }
 .eq-site .nestidd-links a.club-btn { margin:0; background:#fff; color:#003155; }
 .eq-site .nestidd-links a:not(.club-btn) { display:inline-flex; align-items:center; min-height:44px; color:#fff; font-size:1rem; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.22em; }

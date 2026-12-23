@@ -122,7 +122,7 @@ export const speakers: Profile[] = [
   },
   {
     id: "wathore", name: "Rashi Wathore", ...PANEL, event: "Panelist",
-    role: "MBA student, Michigan Ross · BLDA VP of Finance",
+    role: "Ross MBA student, VP of Finance at BLDA",
     short: "Wathore worked in audit and IT consulting before starting an MBA at Ross and spoke with students about internships and disability at work.",
     lead: "Wathore began her career in audit and IT consulting at PwC and is now a Ross MBA student recruiting for technology.",
     atUblda: "Wathore spoke about internships and disability at work as an MBA student who had already worked in consulting.",

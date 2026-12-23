@@ -6,8 +6,8 @@
 .mtc-words strong { display: block; margin-bottom: 4px; font: 400 1.75rem/1.15 var(--serif); letter-spacing: -.02em; }
 
 .rush { container: rush / inline-size; padding: 88px 24px 0; color: var(--navy); }
-.uc-campus .rush { width: min(1228px, 100%); margin: 0 auto; padding: 56px 24px 72px; }
-.eq-site .edition .rush h2 { margin: 0 0 26px; font-size: clamp(1.75rem, 3vw, 2.5rem); color: var(--navy); }
+.program .rush { padding: 0 var(--edge) 72px; }
+.eq-site .edition .rush h2 { margin: 0 0 26px; font-size: var(--t-section); color: var(--navy); }
 /* Dates sit in circles strung on the ribbon. Ones still to be set are outlined. */
 .rush-path { position: relative; margin-top: -44px; }
 .rush-ribbon { position: absolute; inset: 0 0 auto; width: 100%; height: 312px; overflow: visible; }
@@ -19,7 +19,7 @@
 .rush li:nth-child(5) { --fill: #b0d9cf; }
 .eq-site .edition .rush li .rush-when { order: -1; display: grid; place-items: center; text-align: center; width: 156px; height: 156px; margin-bottom: 18px; padding: 0 20px; border-radius: 50%; background: var(--fill); color: var(--ink); font-size: 1.1875rem; line-height: 1.25; text-wrap: balance; }
 .eq-site .edition .rush li[data-open="true"] .rush-when { background: #fff; border: 2.5px dashed #0a3658; }
-.eq-site .edition .rush h3 { margin: 0; font: 400 clamp(1.375rem, 1.9vw, 1.75rem)/1.12 var(--serif); letter-spacing: -.02em; color: inherit; text-wrap: balance; }
+.eq-site .edition .rush h3 { margin: 0; font: 400 var(--t-item)/1.12 var(--serif); letter-spacing: -.02em; color: inherit; text-wrap: balance; }
 .eq-site .edition .rush li p { margin: 6px 0 0; font-size: 1.0625rem; line-height: 1.35; color: inherit; }
 .rush-contact { display: flex; align-items: center; gap: 16px 24px; margin-top: 44px; }
 .eq-site .edition .rush-contact p { margin: 0; font-size: 1.125rem; line-height: 1.4; }
@@ -35,6 +35,10 @@
   @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
     .eq-site:not([data-motion-paused="true"]) .rush-ribbon { animation: rush-draw linear both; animation-timeline: view(); animation-range: entry 40% cover 48%; }
   }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  /* On the consulting page it is on screen from the start. */
+  .eq-site:not([data-motion-paused="true"]) .program .rush-ribbon { animation: rush-draw 1.3s .2s cubic-bezier(.4, 0, .2, 1) both; animation-timeline: auto; }
 }
 @keyframes rush-draw { from { clip-path: inset(-20px 90% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
 
@@ -57,12 +61,12 @@
   .rush li:nth-child(n) :is(h3, p) { grid-area: auto; }
 }
 @media (max-width: 767px) {
-  .mtc { gap: 10px; margin: 40px 16px 0; padding: 20px 0 22px; border-radius: 22px; }
+  .mtc { gap: 10px; margin: 40px var(--edge) 0; padding: 20px 0 22px; border-radius: 22px; }
   .eq-site .edition .mtc .mtc-date { white-space: normal; }
   .mtc-words strong { font-size: 1.375rem; }
   .eq-site .edition .mtc .mtc-words { font-size: 1rem; }
-  .rush { padding: 64px 16px 0; }
-  .uc-campus .rush { padding: 40px 16px 56px; }
+  .rush { padding: 64px var(--edge) 0; }
+  .program .rush { padding-bottom: 56px; }
   .rush-contact { flex-wrap: wrap; }
   .rush-contact p { flex: 1 1 60%; }
   .eq-site .edition .rush .rush-contact a { width: 100%; justify-content: center; }
