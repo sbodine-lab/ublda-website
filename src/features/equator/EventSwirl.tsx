@@ -50,7 +50,7 @@ export function EventSwirl() {
       stage.current?.resize(w, h, { left: left + (w - left - size) / 2, top: over + (tall - size) / 2 - 6, size });
     };
     const sizes = new ResizeObserver(fit);
-    const inView = new IntersectionObserver(([e]) => stage.current?.watch(e.isIntersecting));
+    const inView = new IntersectionObserver((seen) => stage.current?.watch(seen.at(-1)!.isIntersecting));
     // Leaning would turn the camera against the drag, so it waits.
     const lean = (e: globalThis.PointerEvent) => { if (e.pointerType === "mouse" && !ring.current?.held) stage.current?.lean(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); };
     const lost = () => setFailed(true); // the pictures take over

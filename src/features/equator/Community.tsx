@@ -13,10 +13,10 @@ export function Community() {
 
       <section className="commons-blda" id="networking" aria-labelledby="networking-h">
         <div>
-          <h2 id="networking-h">Meet Ross MBA students</h2>
+          <h2 id="networking-h">The Ross MBA club</h2>
           <p>
-            Business Leaders for Diverse Abilities (BLDA) is the Ross MBA club
-            for disability in business.
+            Business Leaders for Diverse Abilities (BLDA) brings together Ross MBA
+            students who care about disability in business.
           </p>
           <a className="club-btn" href={BLDA_URL}>Visit BLDA</a>
         </div>

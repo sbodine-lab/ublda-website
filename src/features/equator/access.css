@@ -50,9 +50,6 @@
 @media (max-height: 260px) { .club-head { position: absolute; } }
 .eq-site .opps-mark { overflow-wrap: anywhere; }
 
-/* White words over photos and film */
-.eq-site .club-evidence { background: linear-gradient(#0a2a44b3, #06192bb3), #0a3658 url("/film/wash.jpg") center / cover; }
-
 /* The accessibility page */
 .eq-site .access .report-grid { padding-top: 40px; padding-bottom: 40px; }
 .eq-site .access .report-grid:last-child { padding-bottom: 120px; }

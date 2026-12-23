@@ -335,6 +335,10 @@
   border-radius: 20px;
 }
 .eq-site .club-deck h3 {
+  /* As tall as the link the front card holds, so the row keeps its height. */
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   margin: 24px 16px 8px;
   font-size: min(1.875rem, 10vw);
 }

@@ -1,5 +1,5 @@
 /* Talks. */
-.nights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(48px,6vw,96px) 24px; padding:clamp(64px,8vw,130px) 24px; background:#fafafa; color:var(--navy); }
+.nights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(48px,6vw,96px) 24px; padding:clamp(64px,8vw,130px) 24px; background:#f6f6f4; color:var(--navy); }
 .eq-site .nights a { display:block; color:inherit; }
 .nights time { display:block; margin-top:22px; font:1rem/1.2 ClubSans,sans-serif; }
 .eq-site .edition .nights h2 { margin:12px 0 12px; font:400 var(--t-section)/1.06 var(--serif); letter-spacing:-.02em; text-wrap:balance; }
@@ -14,7 +14,7 @@
 .profile-invite div { display:flex; flex-wrap:wrap; gap:12px; }
 
 /* One page per speaker. */
-.speaker { background:#fafafa; color:var(--navy); }
+.speaker { background:#f6f6f4; color:var(--navy); }
 .speaker-head { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,38%); gap:clamp(32px,5vw,96px); min-height:min(100svh,960px); padding:112px 24px 24px; align-items:stretch; }
 .speaker-head > div { display:flex; flex-direction:column; }
 .eq-site .edition .speaker-portrait { display:block; justify-self:end; align-self:start; width:100%; max-width:calc((max(556px,min(100svh,960px)) - 136px) * .8); height:auto; aspect-ratio:4/5; object-fit:cover; border-radius:32px; }

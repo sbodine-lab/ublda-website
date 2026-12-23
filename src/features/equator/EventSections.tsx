@@ -112,7 +112,7 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
         {preview && <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
-      {!upcoming.length && <div className="eq-events-empty"><p>{now < MEET_THE_CLUBS.over ? `Find us at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}.` : "Members get the next invitation by email."}</p><Link className="club-btn is-navy" to="/join#sign-up">Join UBLDA</Link></div>}
+      {!upcoming.length && <div className="eq-events-empty"><p>{now < MEET_THE_CLUBS.over ? `Find us at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}. ${MEET_THE_CLUBS.ourDay}.` : "Members get the next invitation by email."}</p><Link className="club-btn is-navy" to="/join">Join UBLDA</Link></div>}
     </section>
   );
 }

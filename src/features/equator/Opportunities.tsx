@@ -81,7 +81,10 @@ export function Opportunities() {
   }, []);
   // Moving from the catalog into a list is a page of its own, so Back returns.
   const go = useCallback((part: Partial<View>) => {
-    history.pushState(null, "", location.pathname);
+    // The catalog keeps its place and the list gets a key of its own, so Back
+    // finds the first one again.
+    history.replaceState({ ...history.state, top: Math.round(scrollY) }, "");
+    history.pushState({ key: Date.now().toString(36) }, "", location.pathname);
     change(part);
     requestAnimationFrame(() => {
       tools.current?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -94,6 +97,11 @@ export function Opportunities() {
       setView(readView());
       setShortlist((was) => (inSaved() ? (was ?? readSaved()) : null));
       read();
+      const top = history.state?.top;
+      if (top === undefined) return;
+      // Used once. Closing a listing later on must not move the page.
+      history.replaceState({ ...history.state, top: undefined }, "");
+      requestAnimationFrame(() => scrollTo({ top, behavior: "instant" }));
     };
     window.addEventListener("popstate", back);
     window.addEventListener("hashchange", read);

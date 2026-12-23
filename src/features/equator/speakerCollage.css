@@ -2,7 +2,7 @@
    the shape holds them at the sides and below, and their head can rise out. */
 .collage {
   display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:clamp(16px,2.4vw,44px);
-  padding:104px 24px clamp(16px,2vw,32px); background:#fafafa; color:var(--navy); overflow:clip;
+  padding:104px 24px clamp(16px,2vw,32px); background:#f6f6f4; color:var(--navy); overflow:clip;
 }
 .eq-site .edition .collage h1 {
   grid-area:1/1; align-self:start; z-index:1; margin:0; padding-top:clamp(12px,3vh,40px);

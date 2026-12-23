@@ -38,9 +38,9 @@ export function NetworkTiles() {
       });
     };
     const watch = new IntersectionObserver(
-      ([entry]) => {
+      (seen) => {
         clearInterval(timer);
-        if (entry.isIntersecting) timer = window.setInterval(move, 2200);
+        if (seen.at(-1)!.isIntersecting) timer = window.setInterval(move, 2200);
       },
       { threshold: 0.5 },
     );

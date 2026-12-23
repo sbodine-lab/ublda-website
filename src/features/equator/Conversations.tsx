@@ -9,12 +9,13 @@ import { useMotionPaused } from "./motionPreference";
 const STAY = 6000;
 const n = guests.length;
 
-/** The order and who is in front, for readers who open a profile and come Back. */
-let last: { order: typeof guests; index: number } | undefined;
+/** The order, who is in front and whether the row was stopped, for readers who
+    open a profile and come Back. */
+let last: { order: typeof guests; index: number; stopped: boolean } | undefined;
 
 /** Everyone who spoke, in a new order each visit. The row moves along slowly by
-    itself while it is on screen, and waits for anyone who points at it, tabs
-    into it or stops it. `index` keeps counting, so the row never runs back. */
+    itself while it is on screen, waits for anyone who points at it or tabs into
+    it, and stops for good once someone picks a speaker. `index` keeps counting, so the row never runs back. */
 export function Conversations() {
   // The first page of a visit counts as a move back too, but has nothing kept.
   const [kept] = useState(useNavigationType() === "POP" ? last : undefined);
@@ -23,15 +24,15 @@ export function Conversations() {
   /** How many cards keep their place on the left while the row moves on. */
   const [behind, setBehind] = useState(1);
   const [moved, setMoved] = useState(false);
-  const [stopped, setStopped] = useState(false);
+  const [stopped, setStopped] = useState(kept?.stopped ?? false);
   const [busy, setBusy] = useState(false);
   const [inView, setInView] = useState(false);
   const still = useMotionPaused();
   const deck = useRef<HTMLDivElement>(null);
   const front = ((index % n) + n) % n;
-  useEffect(() => { last = { order, index }; }, [order, index]);
+  useEffect(() => { last = { order, index, stopped }; }, [order, index, stopped]);
   useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.5 });
+    const watch = new IntersectionObserver((seen) => setInView(seen.at(-1)!.isIntersecting), { threshold: 0.5 });
     watch.observe(deck.current!);
     return () => watch.disconnect();
   }, []);
@@ -46,6 +47,7 @@ export function Conversations() {
     return () => clearTimeout(timer);
   }, [running, index]);
   const go = (to: number) => {
+    setStopped(true);
     setMoved(true);
     setBehind(Math.max(1, to - index));
     setIndex(to);

@@ -27,7 +27,7 @@
 /* The logo's own file is small, so it is shown no larger than it stays sharp. */
 .eq-site .commons-blda img { width: min(100%, 260px); height: auto; border-radius: 16px; }
 .eq-site .commons-blda .club-btn { margin: 28px 0 0; padding-inline: 26px; }
-.commons-clubs { padding: clamp(72px, 8vw, 128px) calc(var(--edge, 24px) + clamp(0px, 4vw, 64px)) clamp(80px, 8vw, 120px); }
+.commons-clubs { padding: clamp(72px, 8vw, 128px) var(--edge, 24px) clamp(80px, 8vw, 120px); }
 .commons-clubs details { border-top: 1px solid #0a365833; interpolate-size: allow-keywords; }
 .commons-clubs details:last-child { border-bottom: 1px solid #0a365833; }
 .commons-clubs summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 88px; cursor: pointer; list-style: none; }

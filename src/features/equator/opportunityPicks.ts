@@ -75,7 +75,7 @@ const afterSum = (hook: string, sum: string) =>
   hook.startsWith(`${sum} `) ? hook.charAt(sum.length + 1).toUpperCase() + hook.slice(sum.length + 2) : hook;
 
 /** Listings a tile can show in one week. */
-const HAND = 3;
+const HAND = 5;
 
 /** This week's listings for each tile. None is in two tiles. */
 export function hands(now = new Date()) {

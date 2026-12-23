@@ -188,6 +188,10 @@ const questions: [question: string, answer: ReactNode][] = [
   ],
   [
     "How can I request accessibility support?",
-    "Tell us on the contact page before the event or email snaber@umich.edu.",
+    <>
+      Tell us on the <Link to="/contact?topic=access#write">contact page</Link>{" "}
+      before the event or email{" "}
+      <a href="mailto:snaber@umich.edu">snaber@umich.edu</a>.
+    </>,
   ],
 ];

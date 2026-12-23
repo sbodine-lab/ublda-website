@@ -18,8 +18,8 @@ export function CoffeeChats() {
   const [end, setEnd] = useState<"start" | "end" | "">("start");
   const paused = useMotionPaused();
   useEffect(() => {
-    const watch = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+    const watch = new IntersectionObserver((seen) => {
+      if (!seen.at(-1)!.isIntersecting) return;
       setHere(true);
       watch.disconnect();
     }, { rootMargin: "0px 0px -25%" });

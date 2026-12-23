@@ -29,7 +29,7 @@ export const recaps: Record<string, Recap> = {
     date: "December 3, 2026",
     isoDate: "2026-12-03",
     where: "Room R1210, Michigan Ross",
-    intro: "A Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student talked about hiring, disclosure and who managers see as talented.",
+    intro: "At Disability, Business & Opportunity, a Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student talked about hiring, disclosure and who managers see as talented.",
     people: ["page", "bernstein", "joshi", "damon", "wathore"],
     collage: "A paper collage of Scott Page, Richard Bernstein, Zach Damon, Aparna Joshi and Rashi Wathore. Bands of colored paper ripple out from around them.",
     parts: [

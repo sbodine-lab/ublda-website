@@ -91,8 +91,8 @@ export function CareerBoard() {
       if (seen && !stopped) timer = window.setTimeout(() => (document.hidden ? schedule(1000) : void advance()), ms);
     };
     const watch = new IntersectionObserver(
-      ([entry]) => {
-        seen = entry.isIntersecting;
+      (entries) => {
+        seen = entries.at(-1)!.isIntersecting;
         if (seen) schedule(1400);
         else clearTimeout(timer);
       },

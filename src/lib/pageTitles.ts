@@ -5,7 +5,7 @@ export const PAGE_TITLES: Record<string, string> = {
   about: 'About UBLDA',
   roadmap: 'Our roadmap | UBLDA',
   events: 'Events | UBLDA',
-  'events/december-panel': 'Who gets noticed? December 2026 panel | UBLDA',
+  'events/december-panel': 'Disability, Business & Opportunity panel | UBLDA',
   'events/arc-thrift': 'Learning at work with Lloyd Lewis | UBLDA',
   'events/nestidd': 'Building Nestidd with Andrew Parker | UBLDA',
   speakers: 'Guest speakers | UBLDA',

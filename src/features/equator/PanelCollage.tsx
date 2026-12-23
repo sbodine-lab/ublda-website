@@ -30,13 +30,13 @@ export function PanelCollage({ label }: { label: string }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     // Fetched a screen ahead, then played once most of it can be seen.
-    const near = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+    const near = new IntersectionObserver((seen) => {
+      if (!seen.at(-1)!.isIntersecting) return;
       near.disconnect();
       void import("./panelCollage.json").then((m) => setArt(m.default), () => {});
     }, { rootMargin: "100% 0px" });
-    const here = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
+    const here = new IntersectionObserver((seen) => {
+      if (!seen.at(-1)!.isIntersecting) return;
       here.disconnect();
       setSeen(true);
     }, { threshold: 0.4 });
