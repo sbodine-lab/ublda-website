@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { roomLight, seasonOf } from '../src/features/equator/footer/endLight.ts'
+import { roomLight, townOf } from '../src/features/equator/footer/endLight.ts'
 import { ROOM, ROOM_UPRIGHT, viewOf } from '../src/features/equator/footer/endView.ts'
-import { FAIR, lightOf } from '../src/features/equator/sky/light.ts'
+import { FAIR, lightOf, seasonOf } from '../src/features/equator/sky/light.ts'
 import { moonAt } from '../src/features/equator/sky/moon.ts'
 
 const WINDOWS = [[2560, 1080], [1920, 1080], [1440, 900], [1024, 768], [1060, 1000], [1000, 1000], [768, 1024], [430, 932], [390, 844], [360, 640]]
@@ -57,11 +57,11 @@ test('the sun sets in this window and never rises in it', () => {
 })
 
 test('the trees follow the year and snow on the ground', () => {
-  const on = (month: number, day: number, settled = 0) => seasonOf(new Date(2026, month - 1, day), settled)
-  assert.equal(on(1, 15).season, 'bare')
-  assert.equal(on(5, 4).season, 'bare')
-  assert.deepEqual(on(5, 6), { season: 'leafy', turned: 0 })
-  assert.deepEqual(on(10, 30), { season: 'leafy', turned: 1 })
-  assert.equal(on(11, 12).season, 'bare')
-  assert.equal(on(11, 12, 0.8).season, 'snow')
+  const on = (month: number, day: number, settled = 0) => townOf({ season: seasonOf(Date.UTC(2026, month - 1, day)), settled })
+  assert.equal(on(1, 15).town, 'bare')
+  assert.equal(on(4, 28).town, 'bare')
+  assert.deepEqual(on(5, 6), { town: 'leafy', turned: 0 })
+  assert.deepEqual(on(10, 28), { town: 'leafy', turned: 1 })
+  assert.equal(on(11, 14).town, 'bare')
+  assert.equal(on(11, 14, 0.8).town, 'snow')
 })

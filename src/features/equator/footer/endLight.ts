@@ -4,7 +4,7 @@ import type { Moon } from "../sky/moon";
 import { rad, type Sun } from "../sky/sun.ts";
 
 type Color = [number, number, number];
-export type Season = "bare" | "leafy" | "snow";
+export type Town = "bare" | "leafy" | "snow";
 
 /** Where the eye looks, in degrees round from north. */
 const AHEAD = 294;
@@ -122,13 +122,12 @@ export function roomLight(light: Light, sun: Sun, moon: Moon) {
   };
 }
 
-/** What grows in Ann Arbor on a day of the year, and how far its leaves have
-    turned. Snow on the ground comes first. */
-export function seasonOf(date: Date, settled: number, asked: string[] = []): { season: Season; turned: number } {
-  if (settled > 0.5) return { season: "snow", turned: 0 };
-  if (asked.includes("autumn")) return { season: "leafy", turned: 1 };
-  if (asked.includes("leafy")) return { season: "leafy", turned: 0 };
-  const day = date.getMonth() * 31 + date.getDate();
-  const leafy = day >= 4 * 31 + 5 && day <= 10 * 31 + 10;
-  return { season: leafy ? "leafy" : "bare", turned: leafy ? step(9 * 31 + 4, 9 * 31 + 27, day) : 0 };
+/** Which town stands outside and how far its leaves have turned. The leaves are a
+    number from sky/light.ts. Snow on the ground comes first. */
+export function townOf({ season, settled }: Pick<Light, "season" | "settled">, asked: string[] = []): { town: Town; turned: number } {
+  if (settled > 0.5) return { town: "snow", turned: 0 };
+  if (asked.includes("autumn")) return { town: "leafy", turned: 1 };
+  if (asked.includes("leafy")) return { town: "leafy", turned: 0 };
+  const leafy = season > 0.5 && season < 3.5;
+  return { town: leafy ? "leafy" : "bare", turned: leafy ? Math.min(1, Math.max(0, season - 2)) : 0 };
 }

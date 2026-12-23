@@ -6,7 +6,7 @@ import { wanted } from "../sky/overhead";
 import { plates } from "../sky/plates";
 import { shootingStars, stillness } from "../sky/stillness";
 import { awaitingWeather, type Sky } from "../sky/useSky";
-import { roomLight, seasonOf } from "./endLight";
+import { roomLight, townOf } from "./endLight";
 import { FRAGMENT, PACK, VERTEX } from "./endShader";
 import { CITY, CITY_SCALE, FILM, FOLDER, PEOPLE, type Rect, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
 import { mist } from "./mist";
@@ -120,7 +120,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   const all = new Set<WebGLTexture>();
   let room: Rect = ROOM;
   let part = ""; // Which picture of the room is loaded.
-  let season = "";
+  let town = ""; // Which town is loaded.
   const texture = (mips: boolean) => {
     const made = gl.createTexture();
     all.add(made);
@@ -210,7 +210,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     await upload(await picture(`${name}-${second}`), true),
     await loadMasks(`${name}-masks`),
   ];
-  const growing = () => seasonOf(new Date(), state().sky.light.settled, wanted());
+  const outside = () => townOf(state().sky.light, wanted());
   const short = () => part !== "room" && part !== (upright.matches ? "room-upright" : "room");
   // The pictures for this window and this season. Asks again only when a
   // different one is needed.
@@ -226,10 +226,10 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
         part = wantedPart;
         room = part === "room" ? ROOM : ROOM_UPRIGHT;
       }
-      const now = growing().season;
-      if (season !== now) {
+      const now = outside().town;
+      if (town !== now) {
         hang(CITIES, await load(`city-${now}`, "night"));
-        season = now;
+        town = now;
       }
       loading = false;
       run();
@@ -307,7 +307,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     }
     set("uCover", clouds.within(light.cover));
     set("uInk", sky.bright ? 1 : 0);
-    set("uTurned", growing().turned);
+    set("uTurned", outside().turned);
   };
   const paint = (step: number, { box, over, now, most } = covered()) => {
     gl.useProgram(program);
@@ -361,7 +361,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       if (first === "missing") giveUp();
       if (first !== "here") return false;
     }
-    return !busy && !!season && !short();
+    return !busy && !!town && !short();
   };
   const show = () => {
     if (!live) el.dataset.live = "true";
@@ -439,7 +439,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       return;
     }
     pinned = getComputedStyle(el.parentElement!).position === "sticky";
-    if (short() || growing().season !== season) void gather();
+    if (short() || outside().town !== town) void gather();
     request = requestAnimationFrame(draw);
   };
   const move = (event: PointerEvent) => {

@@ -220,9 +220,11 @@ void main() {
     vec3 o = outside(p, blur);
     vec3 air = mix(uHorizon, mix(uDim, uBright, .5), uGrey) * uOpen;
     if (uRain + uSnow > 0.) {
-      float a = falling(at * .56 + .5);
+      float a = 0.;
+      if (uRain > 0.) for (int i = 0; i < 3; i++) { float t = max(RAIN_AT[i], 5.5); a = max(a, rainSheet(i, at * t, uPixel * t, uDrift * 5. - uTime * 2.5)); }
+      if (uSnow > 0.) for (int i = 0; i < 4; i++) { float t = max(SNOW_AT[i], 5.5); a = max(a, .92 * snowSheet(i, at * t, uPixel * t, uDrift * 1.6 - uTime * 1.35)); }
       // Flakes are white against the town and gray against a bright sky.
-      vec3 flake = mix(uBright * uOpen * .9 + mix(.20, .06, uDay), uDim * uOpen * .8, uDay * smoothstep(.55, .95, luma(o) / luma(uBright * uOpen)));
+      vec3 flake = mix(uBright * uOpen * .9 + mix(.20, .06, uDay), uDim * uOpen * .62, uDay * smoothstep(.55, .95, luma(o) / luma(uBright * uOpen)));
       o = mix(o, uSnow > uRain ? flake : air * .8 + .05, a * (1. - ice.x) * (uSnow > uRain ? 1. : .55 * (1. - drop.z)));
     }
     o = mix(o, air, mist * .28 * (1. - drop.z));                // mist catches the light of the sky

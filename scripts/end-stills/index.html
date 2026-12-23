@@ -31,7 +31,7 @@
     old.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
     const sun = { height, bearing };
     const at = moon === undefined ? { ...moonAt(0, 42.28, -83.74), height: -20 } : { ...nextMoon(moon.phase, 42.28, -83.74), height: moon.height, bearing: moon.bearing };
-    const sky = { hour: "day", bright: height > -2, sun, moon: at, light: lightOf(sun, { ...FAIR, ...weather }, at) };
+    const sky = { hour: "day", bright: height > -2, sun, moon: at, light: lightOf(sun, { ...FAIR, ...weather }, at, 0) }; // Bare trees.
     scene = startScene(canvas, () => ({ held: true, sky }), { clock: time });
     while (!canvas.dataset.live) await new Promise((done) => setTimeout(done, 40));
   };
