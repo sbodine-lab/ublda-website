@@ -46,8 +46,11 @@
   .eq-site:not([data-motion-paused="true"]) .why-reasons::after { transition:translate .7s cubic-bezier(.7,0,.2,1), height .7s cubic-bezier(.7,0,.2,1); }
 }
 
+/* On short screens the words scroll and the photograph stays beside them. */
+@media (max-height:46.99em) { .why-view { position:sticky; top:0; height:100svh; } }
+
 /* On phones the photograph stays at the top while the reasons pass under it. */
-@media (max-width:900px) {
+@media (max-width:900px) and (orientation:portrait), (max-width:560px) {
   .why-stage { display:block; min-height:0; }
   .why-glass { display:none; }
   .why-head { padding:64px var(--edge,20px) 0; }

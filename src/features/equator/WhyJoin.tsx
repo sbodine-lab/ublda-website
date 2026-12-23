@@ -49,6 +49,19 @@ export function WhyJoin() {
   const view = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const [on, setOn] = useState(0);
+  const [near, setNear] = useState(false);
+
+  // All the photographs load as the section comes near. Left to itself, the
+  // browser waits until each one shows.
+  useEffect(() => {
+    const watch = new IntersectionObserver((entries) => {
+      if (!entries.at(-1)!.isIntersecting) return;
+      setNear(true);
+      watch.disconnect();
+    }, { rootMargin: "150% 0px" });
+    watch.observe(section.current!);
+    return () => watch.disconnect();
+  }, []);
 
   // Which reason the page has reached.
   useEffect(() => {
@@ -105,7 +118,7 @@ export function WhyJoin() {
       <div className="why-stage">
         <div className="why-glass" aria-hidden="true">
           {reasons.map(({ photo }, i) => (
-            <img key={photo} className={i === on ? "is-on" : undefined} src={file(photo, "glass")} alt="" width={96} height={72} loading="lazy" decoding="async" />
+            <img key={photo} className={i === on ? "is-on" : undefined} src={file(photo, "glass")} alt="" width={96} height={72} loading={near ? "eager" : "lazy"} decoding="async" />
           ))}
         </div>
         <div className="why-head">
@@ -124,7 +137,7 @@ export function WhyJoin() {
               aria-hidden={i !== on}
               width={1200}
               height={1200}
-              loading="lazy"
+              loading={near ? "eager" : "lazy"}
               decoding="async"
             />
           ))}
