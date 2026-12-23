@@ -27,9 +27,9 @@ export function findPlace(root: HTMLElement) {
   const middle = innerHeight / 2;
   let nearest = Infinity;
   let held: Element | null = null;
-  // Backdrops, hidden copies, waiting panels and what stays put beside a story
+  // Backdrops, hidden copies and what stays put beside a story
   // say nothing about the place.
-  root.querySelectorAll(":is(main, footer) :not(.club-film *, .end-view *, .sr-only, .ab-pane, .ab-line *, .playing .ab-panel:not(.now) *, .story-stage, .story-stage *)").forEach((el) => {
+  root.querySelectorAll(":is(main, footer) :not(.club-film *, .end-view *, .sr-only, .story-stage, .story-stage *)").forEach((el) => {
     if (el.childElementCount) return;
     const { top, height, width } = el.getBoundingClientRect();
     const away = Math.abs(top + height / 2 - middle);
