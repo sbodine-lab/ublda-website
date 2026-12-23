@@ -7,13 +7,13 @@ export type Consultant = {
 }
 
 export const CONSULTANTS: Consultant[] = [
-  { name: 'Abram Freilich', program: 'BBA ’29', role: 'Consultant', email: 'abramf@umich.edu', linkedin: 'https://www.linkedin.com/in/abram-freilich/' },
-  { name: 'Alex Cohen', program: 'LSA ’29', role: 'Consultant', email: 'ahco@umich.edu', linkedin: 'https://www.linkedin.com/in/alex-cohen123/' },
-  { name: 'Anthony Cavallario', program: 'Business & Psychology ’30', role: 'Consultant', email: 'amcav@umich.edu', linkedin: 'https://www.linkedin.com/in/anthony-cavallario/' },
-  { name: 'Colin Park', program: 'Economics ’30', role: 'Consultant', email: 'colinnp@umich.edu', linkedin: 'https://www.linkedin.com/in/colinnampark/' },
-  { name: 'Laith Kasim', program: 'BBA ’29', role: 'Consultant', email: 'lkasim@umich.edu', linkedin: 'https://www.linkedin.com/in/laithkasim/' },
-  { name: 'Lena Sbaschnig', program: 'BBA ’29', role: 'Consultant', email: 'lenasbas@umich.edu', linkedin: 'https://www.linkedin.com/in/lena-sbaschnig/' },
-  { name: 'Paige O’Neill', program: 'Economics ’29', role: 'Consultant', email: 'pwoneill@umich.edu', linkedin: 'https://www.linkedin.com/in/paigewoneill/' },
+  { name: 'Abram Freilich', program: 'BBA ’29', role: 'Analyst', email: 'abramf@umich.edu', linkedin: 'https://www.linkedin.com/in/abram-freilich/' },
+  { name: 'Alex Cohen', program: 'LSA ’29', role: 'Analyst', email: 'ahco@umich.edu', linkedin: 'https://www.linkedin.com/in/alex-cohen123/' },
+  { name: 'Anthony Cavallario', program: 'Business & Psychology ’30', role: 'Analyst', email: 'amcav@umich.edu', linkedin: 'https://www.linkedin.com/in/anthony-cavallario/' },
+  { name: 'Colin Park', program: 'Economics ’30', role: 'Analyst', email: 'colinnp@umich.edu', linkedin: 'https://www.linkedin.com/in/colinnampark/' },
+  { name: 'Laith Kasim', program: 'BBA ’29', role: 'Analyst', email: 'lkasim@umich.edu', linkedin: 'https://www.linkedin.com/in/laithkasim/' },
+  { name: 'Lena Sbaschnig', program: 'BBA ’29', role: 'Analyst', email: 'lenasbas@umich.edu', linkedin: 'https://www.linkedin.com/in/lena-sbaschnig/' },
+  { name: 'Paige O’Neill', program: 'Economics ’29', role: 'Analyst', email: 'pwoneill@umich.edu', linkedin: 'https://www.linkedin.com/in/paigewoneill/' },
 ]
 
 export const LEADERS = [
