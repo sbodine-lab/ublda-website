@@ -3,17 +3,17 @@ export type Consultant = {
   program: string
   role: string
   email: string
-  linkedin?: string
+  linkedin: string
 }
 
 export const CONSULTANTS: Consultant[] = [
-  { name: 'Abram Freilich', program: 'BBA ’29', role: 'Consultant', email: 'abramf@umich.edu' },
-  { name: 'Alex Cohen', program: 'LSA ’29', role: 'Consultant', email: 'ahco@umich.edu' },
-  { name: 'Anthony Cavallario', program: 'Business & Psychology ’30', role: 'Consultant', email: 'amcav@umich.edu' },
-  { name: 'Colin Park', program: 'Economics ’30', role: 'Consultant', email: 'colinnp@umich.edu' },
-  { name: 'Laith Kasim', program: 'BBA ’29', role: 'Consultant', email: 'lkasim@umich.edu' },
-  { name: 'Lena Sbaschnig', program: 'BBA ’29', role: 'Consultant', email: 'lenasbas@umich.edu' },
-  { name: 'Paige O’Neill', program: 'Economics ’29', role: 'Consultant', email: 'pwoneill@umich.edu' },
+  { name: 'Abram Freilich', program: 'BBA ’29', role: 'Consultant', email: 'abramf@umich.edu', linkedin: 'https://www.linkedin.com/in/abram-freilich/' },
+  { name: 'Alex Cohen', program: 'LSA ’29', role: 'Consultant', email: 'ahco@umich.edu', linkedin: 'https://www.linkedin.com/in/alex-cohen123/' },
+  { name: 'Anthony Cavallario', program: 'Business & Psychology ’30', role: 'Consultant', email: 'amcav@umich.edu', linkedin: 'https://www.linkedin.com/in/anthony-cavallario/' },
+  { name: 'Colin Park', program: 'Economics ’30', role: 'Consultant', email: 'colinnp@umich.edu', linkedin: 'https://www.linkedin.com/in/colinnampark/' },
+  { name: 'Laith Kasim', program: 'BBA ’29', role: 'Consultant', email: 'lkasim@umich.edu', linkedin: 'https://www.linkedin.com/in/laithkasim/' },
+  { name: 'Lena Sbaschnig', program: 'BBA ’29', role: 'Consultant', email: 'lenasbas@umich.edu', linkedin: 'https://www.linkedin.com/in/lena-sbaschnig/' },
+  { name: 'Paige O’Neill', program: 'Economics ’29', role: 'Consultant', email: 'pwoneill@umich.edu', linkedin: 'https://www.linkedin.com/in/paigewoneill/' },
 ]
 
 export const LEADERS = [

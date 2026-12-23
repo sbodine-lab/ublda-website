@@ -44,10 +44,7 @@ export function CoffeeChats() {
     <section className="chats" aria-labelledby={`${uid}-h`} data-here={here}>
       <div className="chats-top">
         <h2 id={`${uid}-h`}>Let’s get coffee</h2>
-        <p>
-          Curious about UBLDA, classes or recruiting? Pick someone and send them
-          a message.
-        </p>
+        <p>Send anyone an email or connect with them on LinkedIn.</p>
         <div className="chat-arrows">
           <button type="button" aria-label="Previous people" aria-disabled={end === "start"} onClick={() => slide(-1)}>
             <ArrowLeft aria-hidden="true" />
@@ -72,13 +69,11 @@ export function CoffeeChats() {
               <span>{role}</span>
               <div>
                 <a href={`mailto:${email}`}>{email}</a>
-                {linkedin && (
-                  <a href={linkedin} target="_blank" rel="noreferrer">
-                    LinkedIn
-                    <ArrowUpRight aria-hidden="true" />
-                    <span className="eq-sr-only"> profile for {name} (opens in a new tab)</span>
-                  </a>
-                )}
+                <a href={linkedin} target="_blank" rel="noreferrer">
+                  LinkedIn
+                  <ArrowUpRight aria-hidden="true" />
+                  <span className="eq-sr-only"> profile for {name} (opens in a new tab)</span>
+                </a>
               </div>
             </div>
           </li>
