@@ -1,7 +1,9 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { gallery, sparing } from "./art";
 import { type Scene, SCENES, type Shader } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
 import { between, type Light } from "./sky/light";
+import { plates } from "./sky/plates";
 import { shootingStars, stillness } from "./sky/stillness";
 import { awaitingWeather, useSky, watchWeather } from "./sky/useSky";
 import "./heroDay.css";
@@ -102,7 +104,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || !shader || !near || tooSlow.current) return;
+    if (!el || !shader || !near || tooSlow.current || (shader.ART && sparing())) return;
     // Without a graphics card the still picture stays.
     const gl = el.getContext("webgl2", {
       alpha: false,
@@ -114,6 +116,8 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
     if (!gl || gl.isContextLost()) return;
     const program = compile(gl, shader);
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
+    const art = gallery(gl, program);
+    const clouds = shader.ART && outdoors ? plates(art) : undefined;
 
     let request = 0;
     let ready = false;
@@ -172,14 +176,18 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
     // The sky changes slowly when the weather arrives or the hour moves on.
     const settle = (step: number) => {
       const next = light.current;
-      if (!next || shown === next) return;
+      if (!next) return;
+      const change = clouds?.turn(next.cover, held.current ? undefined : step);
+      if (change) gl.uniform1f(at.uForming, change.forming);
+      if (shown === next && !change) return;
       // After hours in the background the moon has moved on, so it is simply there.
       const leapt = !!shown && Math.hypot(next.moon[0] - shown.moon[0], next.moon[1] - shown.moon[1]) > 0.04;
       shown = shown && !held.current && !leapt ? between(shown, next, 1 - Math.exp(-step * 1.1)) : next;
       for (const [key, value] of Object.entries(shown)) {
         const name = "u" + key[0].toUpperCase() + key.slice(1);
         const place = (at[name] ??= gl.getUniformLocation(program, name));
-        if (typeof value === "number") gl.uniform1f(place, value);
+        if (key === "cover" && clouds) gl.uniform1f(place, clouds.within(shown.cover));
+        else if (typeof value === "number") gl.uniform1f(place, value);
         else gl.uniform3f(place, ...value);
       }
     };
@@ -217,15 +225,27 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
           "uDive",
           "uAge",
           "uPath",
+          "uForming",
         ])
           at[name] = gl.getUniformLocation(program, name);
         gl.uniform1f(gl.getUniformLocation(program, "uDay"), day);
         gl.uniform1f(at.uAge, -1);
+        gl.uniform1f(at.uForming, 1);
         ready = true;
         deep = scrolled();
         resize();
       }
+      // Pictures are handed over one a frame. If one can't be had, the still stays.
+      const states = shader.ART?.map(art.state) ?? [];
+      if (states.includes("missing")) return cancelAnimationFrame(request);
+      const busy = art.receive();
       if (outdoors && !el.dataset.live && awaitingWeather() && performance.now() < patience) return;
+      if (clouds && !el.dataset.live) {
+        const first = clouds.open(light.current!.cover);
+        if (first === "missing") return cancelAnimationFrame(request);
+        if (first !== "here") return;
+      }
+      if (busy || states.some((state) => state !== "here")) return;
       if (held.current) {
         // Paused, or motion is turned down: one picture of this sky.
         cancelAnimationFrame(request);
@@ -234,6 +254,8 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
         gl.uniform1f(at.uAge, -1);
         paint();
         el.dataset.live = "true";
+        // Clouds of another kind may still be on their way.
+        if (clouds && !clouds.settled(light.current!.cover)) request = requestAnimationFrame(draw);
         return;
       }
       const passed = now - last;
@@ -334,6 +356,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
       removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", run);
+      art.close();
       gl.deleteProgram(program);
     };
   }, [restored, shader, near, day, samples, dive, whole, back, outdoors]);

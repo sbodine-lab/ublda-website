@@ -28,39 +28,39 @@ type Tones = {
 };
 const TONES: [number, Tones][] = [
   [-10, {
-    zenith: [0.005, 0.016, 0.052], horizon: [0.036, 0.092, 0.165], glow: [0, 0, 0],
+    zenith: [0.006, 0.015, 0.05], horizon: [0.038, 0.078, 0.15], glow: [0, 0, 0],
     sunlight: [0.085, 0.15, 0.26], shade: [0.03, 0.062, 0.115],
-    bright: [0.056, 0.11, 0.19], dim: [0.03, 0.062, 0.12], lamps: 1,
+    bright: [0.062, 0.086, 0.13], dim: [0.012, 0.021, 0.044], lamps: 1,
   }],
   [-5, {
-    zenith: [0.01, 0.034, 0.115], horizon: [0.16, 0.17, 0.27], glow: [0.42, 0.17, 0.07],
+    zenith: [0.012, 0.032, 0.112], horizon: [0.19, 0.165, 0.29], glow: [0.42, 0.17, 0.07],
     sunlight: [0.04, 0.05, 0.1], shade: [0.085, 0.12, 0.21],
-    bright: [0.3, 0.17, 0.2], dim: [0.06, 0.08, 0.16], lamps: 1,
+    bright: [0.33, 0.18, 0.205], dim: [0.045, 0.055, 0.125], lamps: 1,
   }],
   [-1, {
-    zenith: [0.03, 0.062, 0.18], horizon: [0.7, 0.29, 0.16], glow: [1.5, 0.5, 0.14],
-    sunlight: [0.3, 0.12, 0.06], shade: [0.2, 0.2, 0.32],
-    bright: [1.05, 0.45, 0.3], dim: [0.2, 0.15, 0.25], lamps: 0.92,
+    zenith: [0.03, 0.06, 0.19], horizon: [0.78, 0.33, 0.25], glow: [1.4, 0.5, 0.16],
+    sunlight: [0.82, 0.38, 0.21], shade: [0.2, 0.2, 0.32],
+    bright: [1.22, 0.51, 0.235], dim: [0.15, 0.11, 0.215], lamps: 0.92,
   }],
   [3, {
-    zenith: [0.04, 0.11, 0.29], horizon: [0.9, 0.46, 0.22], glow: [1.6, 0.68, 0.2],
-    sunlight: [1.7, 0.74, 0.28], shade: [0.2, 0.21, 0.3],
-    bright: [1.35, 0.72, 0.42], dim: [0.32, 0.25, 0.34], lamps: 0.72,
+    zenith: [0.038, 0.09, 0.25], horizon: [0.92, 0.48, 0.29], glow: [1.6, 0.68, 0.2],
+    sunlight: [1.65, 0.78, 0.33], shade: [0.2, 0.21, 0.3],
+    bright: [1.4, 0.72, 0.34], dim: [0.22, 0.17, 0.26], lamps: 0.72,
   }],
   [10, {
-    zenith: [0.042, 0.15, 0.4], horizon: [0.42, 0.52, 0.66], glow: [0.75, 0.5, 0.26],
-    sunlight: [1.35, 0.88, 0.5], shade: [0.3, 0.36, 0.48],
-    bright: [1.45, 1.2, 0.95], dim: [0.42, 0.44, 0.54], lamps: 0.42,
+    zenith: [0.04, 0.106, 0.275], horizon: [0.64, 0.56, 0.66], glow: [0.75, 0.5, 0.26],
+    sunlight: [1.4, 0.95, 0.56], shade: [0.3, 0.36, 0.48],
+    bright: [1.38, 1, 0.64], dim: [0.29, 0.3, 0.4], lamps: 0.42,
   }],
   [24, {
-    zenith: [0.03, 0.132, 0.42], horizon: [0.26, 0.47, 0.78], glow: [0.3, 0.3, 0.26],
-    sunlight: [0.98, 0.8, 0.6], shade: [0.3, 0.38, 0.5],
-    bright: [1.45, 1.42, 1.36], dim: [0.5, 0.58, 0.7], lamps: 0.3,
+    zenith: [0.036, 0.098, 0.26], horizon: [0.42, 0.53, 0.88], glow: [0.28, 0.27, 0.22],
+    sunlight: [1.16, 0.96, 0.74], shade: [0.3, 0.38, 0.5],
+    bright: [1.2, 1.16, 1.09], dim: [0.3, 0.35, 0.445], lamps: 0.3,
   }],
   [55, {
-    zenith: [0.025, 0.12, 0.42], horizon: [0.2, 0.43, 0.8], glow: [0.14, 0.18, 0.2],
-    sunlight: [0.98, 0.84, 0.66], shade: [0.31, 0.4, 0.53],
-    bright: [1.5, 1.5, 1.48], dim: [0.54, 0.64, 0.78], lamps: 0.26,
+    zenith: [0.032, 0.092, 0.25], horizon: [0.38, 0.52, 0.9], glow: [0.14, 0.18, 0.2],
+    sunlight: [1.18, 1.02, 0.82], shade: [0.31, 0.4, 0.53],
+    bright: [1.2, 1.2, 1.18], dim: [0.31, 0.365, 0.47], lamps: 0.26,
   }],
 ];
 
@@ -104,17 +104,25 @@ function tonesAt(height: number): Tones {
   return c;
 }
 
-// The picture looks east. The sun comes up behind the building and is round to
-// the right of it soon after, then crosses to the left and sets behind the
-// viewer. Kept a little to the front, so the wall is lit for most of the day.
-function turnOf({ height, bearing }: Sun) {
-  if (bearing < 150) return mix(1, -0.85, step(-1, 5, height));
-  return bearing < 180 ? mix(-0.85, -1.05, (bearing - 150) / 30)
-    : Math.max(-2.3, -1.05 - ((bearing - 180) / 60) * 0.75);
+// The picture looks northwest from the Garden Walk: x runs west along the
+// frosted side and z runs north along the terracotta. So the sun comes from
+// behind the viewer and lights the wall in the morning, crosses to the left
+// over the frosted side at noon and sets behind the building.
+function towards({ height, bearing }: Sun): Color {
+  const climb = Math.max(height, 0) * rad, round = bearing * rad;
+  return [-Math.sin(round) * Math.cos(climb), Math.sin(climb), Math.cos(round) * Math.cos(climb)];
 }
 
-// The picture shows a small piece of the eastern sky, where the real moon
-// passes for an hour or two a night. So its whole path is drawn in that piece:
+// How high the shadow of whatever stands opposite reaches up the walls: the
+// tall residence across the courtyard to the east, the low parking structure
+// to the south.
+function shadowOf({ height, bearing }: Sun) {
+  const east = 1 - step(105, 150, bearing);
+  return mix(5, 13, east) - mix(38, 32, east) * Math.tan(Math.max(height, 0) * rad);
+}
+
+// The picture shows a small piece of the northern sky, where the real moon
+// seldom passes. So its whole path is drawn in that piece:
 // it comes up behind the roof when it really rises and goes down when it sets.
 function moonlight(moon: Moon | undefined, sun: Sun): Pick<Light, "moon" | "moonSun" | "moonFace"> {
   if (!moon) return { moon: [0.5, 1, 0], moonSun: [0, 0, 1], moonFace: [0, 1, 1] };
@@ -151,14 +159,17 @@ export function lightOf(sun: Sun, weather: Weather, moon?: Moon): Light {
   const dark = (1 - 0.6 * weather.rain) * mix(0.42, 1, step(-7, 6, height));
   // Grey by day and slate at night.
   const flat: Color = [
-    sum * mix(1, 1.3, day) * dark,
+    sum * mix(1.12, 1.3, day) * dark,
     sum * mix(1.4, 1.42, day) * dark,
-    sum * mix(1.95, 1.58, day) * dark,
+    sum * mix(1.82, 1.58, day) * dark,
   ];
   tones.zenith = blend(tones.zenith, tint(flat, [0.72, 0.76, 0.84]), grey * 0.94);
   tones.horizon = blend(tones.horizon, tint(flat, [1.3, 1.26, 1.2]), grey * 0.88);
   tones.bright = blend(tones.bright, tint(flat, [1.5, 1.48, 1.44]), grey * 0.92);
   tones.dim = blend(tones.dim, tint(flat, [0.74, 0.77, 0.83]), grey * 0.92);
+  // Rain hangs in ragged grey sheets. Snow makes the sky nearly even.
+  tones.bright = blend(tones.bright, tones.dim, 0.35 * weather.rain);
+  tones.dim = blend(tones.dim, tones.bright, 0.45 * weather.snow);
   tones.glow = tint(tones.glow, [1 - 0.8 * grey, 1 - 0.8 * grey, 1 - 0.8 * grey]);
   const sunny = 1 - 0.97 * grey;
   tones.sunlight = tint(tones.sunlight, [sunny, sunny, sunny]);
@@ -167,16 +178,13 @@ export function lightOf(sun: Sun, weather: Weather, moon?: Moon): Light {
   tones.lamps = mix(tones.lamps, 1, 0.55 * grey * (0.5 + 0.5 * wet) * day);
 
   // At night a little light from the town falls on the walls from behind the viewer.
-  const turn = turnOf({ height, bearing });
-  const climb = Math.max(height, 0) * rad;
-  const from: Color = height < -4
-    ? [-0.608, 0.507, 0.61]
-    : [Math.sin(turn) * Math.cos(climb), Math.sin(climb), Math.cos(turn) * Math.cos(climb)];
+  const night = height < -4;
+  const from: Color = night ? [-0.608, 0.507, 0.61] : towards(sun);
   return {
     ...tones,
     ...weather,
     from,
-    shadow: height < -4 ? -20 : 11.5 - 32 * Math.tan(climb),
+    shadow: night ? -20 : shadowOf(sun),
     day,
     ...moonlight(moon, sun),
   };

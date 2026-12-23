@@ -7,10 +7,18 @@
    the clear end and the terracotta, and y up from the photographer's eye. The
    sizes come from the photograph's vanishing points. */
 
+import type { Art } from "./art";
 import { FALLING } from "./glsl/falling";
 import { NOISE } from "./glsl/noise";
+import { PEOPLE } from "./glsl/people";
+import { ROOMS } from "./glsl/rooms";
 import { MOON, SKY, STAR } from "./glsl/sky";
 import { TONE } from "./glsl/tone";
+
+export const ART: Art[] = [
+  { name: "uPeople", file: "people", shrinks: true },
+  { name: "uRooms", file: "rooms", shrinks: true },
+];
 
 export const VERTEX = `#version 300 es
 precision highp float;
@@ -62,203 +70,352 @@ flat in vec4 lamp, torch;
 out vec4 color;
 
 const float LOW = 2.8, TOP = 17.2, LONG = 43., DEEP = 3.15, ROOF = 16.2;   // the glass box and the terracotta roof
-const float ROW = 1.2, PANE = 3.7, FIRST = 2.33, STOREY = 4.8;             // glass panes and floors
-const float CELL = .62, TOOTH = .1033, SET = .035;                         // terracotta panels and flutes
-const vec3 CLAY = vec3(.40, .115, .046);
-${NOISE}${SKY}${MOON}${STAR}${FALLING}${TONE}
+const float ROW = 1.2, PANE = 3.7, FIRST = 2.33;                           // glass panes
+const float LOWER = 3.85, HALL = 8.65, STOREY = HALL - LOWER;              // floors: a room below, and the study hall up to the glass roof
+const float GROUND = -1.6, WING = LONG + 1., CREST = 27.;                  // the paving, and the far wing with its roof
+const float MODULE = .89, TILE = MODULE / 3., PLEAT = TILE / 4.;           // terracotta: two smooth tiles, then a pleated one
+const float COURSE = .8, RIB = .045;                                       // height of a tile, and how far each module stands out
+const vec3 CLAY = vec3(.290, .072, .027);
+${NOISE}${SKY}${MOON}${STAR}${FALLING}${PEOPLE}${ROOMS}${TONE}
+// ---------------------------------------------------------------- light and lines
+
+// How much of a pixel a band from a to b covers. Fine lines fade out with it
+// instead of shimmering.
+float within(float x, float a, float b, float px) { return clamp((min(x + .5 * px, b) - max(x - .5 * px, a)) / px, 0., 1.); }
+// The same for a stripe that repeats every metre and is wide metres broad.
+float stripes(float x, float wide, float px) {
+  vec2 e = x + vec2(-.5, .5) * px, f = floor(e) * wide + min(fract(e), wide);
+  return (f.y - f.x) / px;
+}
+// How much sun gets past the roofs across the courtyard, which step up and
+// down. Low sun only clears them for the top of the wall, and the edge of the
+// shadow is soft once the sun is at the horizon. x is along the wall.
+float sunlit(float x, float y) {
+  float soft = .30 + 4. * smoothstep(.06, .0, uFrom.y);
+  float f = fract(x * .058 + .167), s = soft * .03;
+  return smoothstep(-soft, soft, y - uShadow - 1.7 * (smoothstep(.55 - s, .55 + s, f) - smoothstep(1. - 2. * s, 1., f)));
+}
+// Pale aluminium: copings, frames and corner posts.
+vec3 aluminium(vec3 n, vec3 p) { return mix(uShade, vec3(dot(uShade, vec3(.3, .5, .2))), .5) * mix(.50, .80, uDay) + .62 * uSunlight * max(dot(n, uFrom), 0.) * sunlit(p.x + p.z, p.y) + vec3(.020, .017, .014) * uLamps; }
+// The sky without its clouds, as satin surfaces blur it.
+vec3 softSky(vec3 v) {
+  float near = max(dot(v, uFrom), 0.);
+  return mix(mix(uHorizon, uZenith, smoothstep(.0, .72, v.y)), mix(uDim, uBright, .6), min(1.1 * uCover, .9)) + uGlow * .45 * near * near * near;
+}
+
 // ---------------------------------------------------------------- terracotta
 
-struct Clay { float t; vec2 n; float groove, depth; bool flute; };
+// How much light from the side reaches down a pleat: steep light, all of it.
+vec2 reach(vec2 depth, float slope, float blur) { float lit = 2. / (1. + abs(slope)); return 1. - smoothstep(vec2(lit - blur), vec2(lit + blur), depth); }
 
-// Follows a ray in plan along the terracotta: x along the wall, y into it.
-Clay clay(vec2 o, vec2 d) {
-  float t = -o.y / d.y, dir = d.x < 0. ? -1. : 1., inv = 1. / (abs(d.x) < 1e-5 ? 1e-5 * dir : d.x);
-  float cell = floor((o.x + d.x * t) / CELL);
-  Clay hit = Clay(t, vec2(0., -1.), 0., 0., false);
-  for (int c = 0; c < 3; c++) {
-    float k = mod(cell, 3.);
-    if (k < .5) {
-      hit.t = t;
-      hit.n = o.y + d.y * t > 1e-3 ? vec2(-dir, 0.) : vec2(0., -1.);
-      return hit;
-    }
-    float leave = ((dir > 0. ? cell + 1. : cell) * CELL - o.x) * inv, face = k < 1.5 ? 1. : -1.;
-    float j = floor((o.x + d.x * t) / TOOTH + dir * 1e-3);
-    for (int n = 0; n < 7; n++) {
-      float x0 = j * TOOTH, next = min(((dir > 0. ? x0 + TOOTH : x0) - o.x) * inv, leave), from = face > 0. ? x0 : x0 + TOOTH;
-      float s = (SET - o.y + (o.x - from) * face) / (d.y - d.x * face);
-      if (s > t - 1e-4 && s < next + 1e-4) return Clay(s, vec2(face, -1.) * .70711, j, clamp((o.y + d.y * s - SET) / TOOTH, 0., 1.), true);
-      if (next >= leave - 1e-5) break;
-      if (face * dir > 0. && o.y + d.y * next > SET) return Clay(next, vec2(-dir, 0.), j, clamp((o.y + d.y * next - SET) / TOOTH, 0., 1.), true);
-      t = next;
-      j += dir;
-    }
-    t = leave;
-    cell += dir;
+// The terracotta in the plane x = set, up to its roof. Every module is two
+// smooth tiles, one turned a little to each side, then one folded into pleats
+// at 45 degrees, and stands out from the last by a rib. The pleats are worked
+// out as two faces and how much of the pixel each one fills, so they turn into
+// their true average color far away.
+vec3 terracotta(vec3 o, vec3 d, float px, float set, float roof) {
+  float t = (set - o.x) / d.x, slant = d.z / d.x, pixel = t * px;
+  vec3 p = o + d * t, v = -normalize(d);
+  float wide = pixel / max(-v.x, .15), m = p.z - 2.91, module = floor(m / MODULE);
+  m -= module * MODULE;
+  float tile = min(floor(m / TILE), 2.), u = m - tile * TILE, y = (p.y - 15.33) / COURSE, course = floor(y);
+  float beside = set < 1. ? p.z - DEEP : 40., under = roof - p.y, foot = p.y - GROUND;
+  bool pleated = tile > 1.5;
+  vec3 a = normalize(vec3(-1., 0., tile < .5 ? -.16 : .07)), b = a;
+  vec2 depth = vec2(0.);
+  float share = 1., blur = .12 + wide / PLEAT;
+  if (pleated) {
+    a = vec3(-.70711, 0., .70711);
+    b = vec3(-.70711, 0., -.70711);
+    float f = u / PLEAT;
+    share = stripes(f, clamp(.5 - .5 * slant, 0., 1.), wide / PLEAT);
+    f = fract(f);
+    depth = mix(vec2(.5), clamp(vec2(2. * f / max(1. - slant, .05), 2. * (1. - f) / max(1. + slant, .05)), 0., 1.), smoothstep(1., .35, wide / PLEAT));
   }
-  return hit;
-}
-float clear(vec2 p, vec2 l, float groove) {
-  float ridge = (groove + step(0., l.x)) * TOOTH, z = p.y + (ridge - p.x) * l.y / l.x;
-  return smoothstep(.008, -.004, z - SET);
-}
-
-// Light of the frosted box, which spills on whatever faces it.
-vec3 terracotta(vec3 o, vec3 d, float px, float set) {
-  Clay hit = clay(vec2(o.z, o.x - set), vec2(d.z, d.x));
-  vec3 p = o + d * hit.t, n = vec3(hit.n.y, 0., hit.n.x), v = -normalize(d);
-  float pixel = hit.t * px, fine = smoothstep(.02, .004, pixel), cell = floor(p.z / CELL), course = floor(p.y / ROW);
-  float tone = .88 + .15 * hash(vec2(cell, course)) + .26 * (hash(cell + 9.) - .5);
-  tone *= 1. + fine * .16 * (noise(vec2(p.z * 160., p.y * 2.)) - .5) + .10 * (noise(p.zy * vec2(3., .5)) - .5);
-  float gap = line((fract(p.y / ROW) - .5) * ROW, .007, pixel) + .6 * line((fract(p.z / CELL) - .5) * CELL - .5 * CELL * sign(fract(p.z / CELL) - .5), .006, pixel);
-  float open = hit.flute ? 1. - .75 * hit.depth : 1.;
-  vec3 c = uShade * open;
-  // The sun, or the moon at night. Low sun only clears the roofs across the courtyard for the top of the wall.
-  float sun = max(dot(n, uFrom), 0.) * smoothstep(.02, -.06, uFrom.x) * smoothstep(-1.4, 1.4, p.y - uShadow);
-  if (sun > 0. && hit.flute) sun *= clear(vec2(p.z, p.x - set), uFrom.zx, hit.groove);
-  c += uSunlight * sun;
+  // The open sky, darker down the pleats, in the corner with the glass box and under the roof edge.
+  float open = (1. - .50 * exp(-max(beside, 0.) * 1.7)) * (1. - .42 * exp(-max(under - .2, 0.) * 3.2)) * (1. - .35 * exp(-max(foot, 0.) * .8));
+  vec3 la = uShade * open * (1. - .52 * depth.x), lb = uShade * open * (1. - .52 * depth.y);
+  // Sun, or the town at night. From the left, the glass box throws its shadow along the wall.
+  float sun = smoothstep(.02, -.06, uFrom.x) * sunlit(p.z, p.y), side = uFrom.z / min(uFrom.x, -.05);
+  if (side > 0. && beside < 8.) {
+    float far = max(beside, 0.) * uFrom.y / max(-uFrom.z, .02), soft = .05 + .05 * max(beside, 0.) + 2. * smoothstep(.06, .0, uFrom.y);
+    sun *= 1. - smoothstep(soft, -soft, beside - 1.6 * side) * smoothstep(-soft, soft, TOP - far - p.y);
+  }
+  vec2 on = max(vec2(dot(a, uFrom), dot(b, uFrom)), 0.) * sun;
+  if (pleated) on *= reach(depth, side, blur);
+  la += uSunlight * on.x;
+  lb += uSunlight * on.y;
+  // The courtyard throws warm light back on the lower wall.
+  vec3 back = (uShade * .30 + uSunlight * .30 * max(uFrom.y, 0.) * uDay) * vec3(1., .78, .55) * exp(-max(foot, 0.) * .10);
+  // At night lamps at the foot of the wall wash up the piers, and the lit box glows from the left.
+  float pier = (fract((p.z - 9.4) / 2.1 + .5) - .5) * 2.1, beam = .45 + foot * .10;
+  back += vec3(1.1, .74, .42) * uLamps * uLamps * exp(-pier * pier / (beam * beam)) / (1. + foot * foot * .045);
+  vec3 glow = vec3(1., .70, .42) * uLamps * .55 * exp(-max(beside, 0.) * .60) * (.45 + .55 * smoothstep(.9, 2.4, abs(mod(p.y - LOW - 2.9, STOREY) - 2.4))) * step(LOW, p.y);
+  la += back + glow * max(-.45 * a.x - .89 * a.z, 0.);
+  lb += back + glow * max(-.45 * b.x - .89 * b.z, 0.);
   for (int i = 0; i < 2; i++) {
     vec4 from = i == 0 ? lamp : torch;
     if (from.w < .01) continue;
     vec3 l = from.xyz - p;
     float far = length(l);
     l /= far;
-    float lit = max(dot(n, l), 0.) + .25 * pow(max(dot(reflect(-l, n), v), 0.), 14.);
-    if (hit.flute) lit *= clear(vec2(p.z, p.x - set), l.zx, hit.groove);
-    c += mix(vec3(1.5, .82, .33), vec3(2.6, 1.9, 1.1), uDay) * 7. * lit * from.w / (4. + far * far);
+    vec3 h = normalize(l + v);
+    vec2 lit = max(vec2(dot(a, l), dot(b, l)), 0.) + .22 * pow(max(vec2(dot(a, h), dot(b, h)), 0.), vec2(40.));
+    if (pleated) lit *= reach(depth, l.z / min(l.x, -.01), blur);
+    vec3 k = mix(vec3(1.5, 1., .55), vec3(2.6, 1.9, 1.1), uDay) * (i == 0 ? 2.8 : 8.) * from.w / (4. + far * far);
+    la += k * lit.x;
+    lb += k * lit.y;
   }
-  c += vec3(.050, .036, .028) * uLamps * open * exp(-max(p.z - DEEP, 0.) * .12);
-  // Rain darkens the clay and leaves a sheen on it.
-  c = mix(CLAY, vec3(.41, .083, .026), uDay) * tone * (1. - .8 * min(gap, 1.)) * (1. - .38 * uRain) * c * 1.9;
-  return c + mix(vec3(.004, .012, .026), uShade * .02, uDay) * open + uHorizon * uRain * .10 * pow(1. - abs(v.x), 3.) * open;
+  // Fired clay is never quite even: tile by tile, in faint streaks, and stained below the roof and the sills.
+  float each = mix(hash(module * 3. + tile), hash(vec2(module * 3. + tile, course)), .4), streak = noise(vec2(p.z * 3.1, p.y * .17));
+  vec3 clay = CLAY * mix(vec3(.91, .85, .82), vec3(1.06, 1.11, 1.14), each) * (.94 + .12 * hash(module + 9.)) * (.95 + .10 * streak);
+  clay *= 1. + smoothstep(.02, .004, wide) * .14 * (noise(vec2(p.z * 170., p.y * 3.)) - .5);
+  float drip = set < 1. && p.y < 4. && p.z > 7.8 && mod(p.z - 7.8, 2.1) < 1.1 ? 4. - p.y : under;
+  clay *= 1. - .34 * smoothstep(.35, .85, streak) * exp(-max(drip, 0.) * .5);
+  if (tile < .5) clay = mix(clay, vec3(dot(clay, vec3(.4, .4, .2))), .14) * 1.12;
+  // Light bounces between the pleats and comes back redder, so their shadows stay warm.
+  vec3 fa = clay * (la + (pleated ? clay * lb * (.3 + .6 * depth.x) : vec3(0.))), fb = clay * (lb + (pleated ? clay * la * (.3 + .6 * depth.y) : vec3(0.)));
+  // A satin sheen, stronger at a glancing angle and in the rain.
+  vec3 air = softSky(vec3(v.x, .35, -v.z)) * open * (1. + 5. * uRain);
+  vec2 edge = 1. - clamp(vec2(dot(a, v), dot(b, v)), 0., 1.);
+  edge *= edge;
+  edge = .018 + .22 * edge * edge * (1. - .5 * depth);
+  vec3 c = mix(fb + air * edge.y, fa + air * edge.x, share) * (1. - .34 * uRain);
+  // The side of the rib faces the glass box.
+  float rib = RIB * max(slant, 0.);
+  c = mix(c, clay * 1.1 * (uShade * open + uSunlight * max(-uFrom.z, 0.) * sun + back + glow + (lb - uShade * open) * .3), within(m, 0., rib, wide));
+  c *= 1. - .22 * smoothstep(.05, .0, MODULE - m) - .45 * within(u, 0., .004, wide) * step(.5, tile) + (1.3 - .5 * uDay) * within(m, rib, rib + .016, wide);
+  // Thin joints between the courses, with a little light on the edge below.
+  float joint = (y - course - .5) * COURSE;
+  joint -= sign(joint) * .5 * COURSE;
+  c *= 1. - .72 * within(joint, -.006, .006, pixel) + .22 * within(joint, -.020, -.006, pixel);
+  // The coping: a clay edge, a pale metal strip and a dark gap below its lip.
+  if (under < .30) {
+    vec3 pale = aluminium(vec3(-1., 0., 0.), p);
+    c *= 1. - .45 * within(under, .20, .25, pixel) + .30 * within(under, .105, .20, pixel);
+    c = mix(c, pale, within(under, .060, .105, pixel));
+    c = mix(c, pale * .22, within(under, .020, .060, pixel));
+    c = mix(c, pale * 1.15, within(under, -.1, .020, pixel));
+  }
+  return c;
 }
 
 // ---------------------------------------------------------------- glass
 
-float floorOf(float y) { return floor((y - LOW - .5) / STOREY); }
-float awake(float storey, float x) { return .62 + .38 * smoothstep(.2, .7, noise(vec2(x * .10 + storey * 7.3, uTime * .045 + storey * 3.1))); }
-
-float ball(vec2 p, vec2 c, float r) { return length(p - c) - r; }
-float rod(vec2 p, vec2 a, vec2 b, float r) { p -= a; b -= a; return length(p - b * clamp(dot(p, b) / dot(b, b), 0., 1.)) - r; }
-float join(float a, float b) { float h = max(.11 - abs(a - b), 0.) / .11; return min(a, b) - h * h * .0275; }
-// Someone passing behind the frosted glass: walking, or in a wheelchair.
-float passer(vec2 p, float stride, bool seated) {
-  float d;
-  if (seated) {
-    d = join(ball(p, vec2(.05, 1.26), .13), rod(p, vec2(-.03, .64), vec2(.0, 1.04), .15));
-    d = join(d, rod(p, vec2(.0, .58), vec2(.42, .57), .085));
-    d = join(d, rod(p, vec2(.42, .52), vec2(.52, .14), .055));
-    return min(d, abs(ball(p, vec2(-.06, .31), .29)) - .03);
+// What the frosted side lets through at p, where the ray d meets it: the study
+// hall, the room under it and people going by. Seen from the side the glass
+// blurs more along the wall, by wide. The last number is how much the people
+// and tables take away.
+vec4 behind(vec3 p, vec3 d, float wide, float pixel) {
+  if (p.y < LOWER) return vec4(.02, .03, .04, 0.);
+  bool hall = p.y > HALL;
+  float base = hall ? HALL : LOWER, soft = max(.03 + wide * .35, pixel);
+  // Facing the glass you look right in. From down the courtyard only what is near it shows.
+  vec2 slope = d.xy / max(d.z, .05) * mix(.15, 1., smoothstep(.35, .9, uDive)), q = p.xy + slope * 3.05;
+  // The dark floor is polished and mirrors the wall.
+  vec3 c = q.y > base ? hallWall(q, soft) : hallWall(vec2(q.x, 2. * base - q.y), soft + .25) * .30 + .012;
+  float covered = 0.;
+  if (!hall || p.y < HALL + 3.2) for (int i = 0; i < 4; i++) {
+    // Four streams: two brisk, one with the wheelchairs and one that takes its time.
+    float f = float(i), id = f * 3.7 + base * 2.3, way = i == 0 || i == 3 ? 1. : -1., pace = i == 1 ? 1.12 : i == 3 ? .92 : 1.32;
+    float span = 13. + 2.6 * f, far = 1.7 + .32 * f, walked = pace * uTime + hash(id + 4.) * span;
+    vec2 at = p.xy + slope * far - vec2(0., base);
+    float lap = (at.x * way - walked) / span, turn = floor(lap), x = (lap - turn - .5) * span;
+    float pick = hash(id + turn * 1.7);
+    int who = i == 1 ? 4 + int(pick * 2.99) : i == 3 ? (pick < .4 ? 7 : pick < .7 ? 5 : 4) : int(pick * 3.99);
+    if (abs(x) > PERSON[who].z + soft) continue;
+    vec4 one = person(who, walked, vec2(x, at.y), max(soft, .035));
+    c = mix(c, one.rgb * vec3(.95, .82, .70), one.a);
+    covered = max(covered, one.a);
   }
-  float step = .22 * sin(stride), knee = .06 + .05 * abs(sin(stride));
-  d = join(ball(p, vec2(.05, 1.60), .13), rod(p, vec2(.0, .80), vec2(.02, 1.34), .165));
-  d = join(d, rod(p, vec2(.02, 1.36), vec2(-step * .7, .98), .055));
-  d = join(d, min(rod(p, vec2(.0, .84), vec2(step * .55 + knee, .46), .085), rod(p, vec2(step * .55 + knee, .46), vec2(step, .06), .06)));
-  return join(d, min(rod(p, vec2(.0, .84), vec2(-step * .45, .46), .085), rod(p, vec2(-step * .45, .46), vec2(-step, .06), .06)));
-}
-
-// What the frosted side lets through at a point: lamps, floors and people, all
-// soft. Seen from the side the glass blurs more along the wall, by wide. The
-// last number is how much the people take away.
-vec4 behind(vec2 p, float wide) {
-  float storey = floorOf(p.y), h = p.y - (LOW + .5 + storey * STOREY), wake = awake(storey, p.x);
-  if (storey < -.5) return vec4(.02, .03, .04, 0.);
-  float slab = max(smoothstep(.26, .0, h), smoothstep(4.5, 4.8, h));
-  vec3 c = mix(vec3(.26, .36, .40), vec3(1.05, .80, .50), smoothstep(.2, 4., h)) * .46 * wake;
-  // Upright light tubes stand along the passage.
-  float k = floor(p.x / 1.85 + .5), kind = hash(vec2(k, storey + 3.)), dx = p.x - k * 1.85, off = dx - (kind - .64) * .6;
-  if (kind > .28) {
-    float dy = max(abs(h - 2.7 - .5 * hash(k + storey * 5.)) - .5, 0.), tube = .004 + wide * wide * .10, halo = .16 + wide * wide * .4;
-    c += vec3(1.05, .84, .56) * wake * (1.5 * sqrt(.004 / tube) * exp(-off * off / tube - dy * dy * 160.)
-      + .55 * exp(-(off * off / halo + dy * dy * 4.)) * (1. - pow(abs(dx) / .925, 4.)));
-  }
-  float shade = 0.;
-  for (int i = 0; i < 4; i++) {
-    float f = float(i), id = f * 3.7 + storey * 11.3, way = hash(id) > .5 ? 1. : -1., pace = mix(.55, .85, hash(id + 1.));
-    float span = i == 0 && storey == 1. ? 6.5 : 11.;       // the floor you end up facing is the busiest
-    float lap = (p.x - way * pace * uTime) / span - hash(id + 4.), x = (fract(lap) - .5) * span, who = id + floor(lap) * 1.7;
-    if (abs(x) > 1.4 + wide) continue;
-    float soft = mix(.10, .17, hash(who + 5.)) + wide * .35;
-    shade = max(shade, smoothstep(soft, -soft, passer(vec2(x * way, h), uTime * pace * 4.2 + who, hash(who + 2.) < .28)) * mix(.72, .50, soft * 3.));
-  }
+  vec4 near = hallTables(p.xy + slope * .9, soft);
+  c = mix(c, near.rgb, near.a);
+  covered = max(covered, near.a);
+  // The slab between the two rooms.
+  c = mix(c, vec3(.02, .024, .028), hall ? smoothstep(.10, .0, p.y - HALL) : smoothstep(.55, .42, HALL - p.y));
   // The light that follows the pointer wakes the lamps behind the glass near it.
-  vec3 near = vec3(torch.xy - p, max(torch.z, 0.));
-  c *= 1. + mix(1.5, .35, uDive) * torch.w * exp(-dot(near, near) * .035);
-  shade /= 1. + wide * 1.5;
-  return vec4(c * (1. - shade) * (1. - clamp(slab, 0., 1.)) + vec3(.018, .028, .040), shade);
+  vec3 by = vec3(torch.xy - p.xy, max(torch.z, 0.));
+  c *= 1. + mix(1.5, .35, uDive) * torch.w * exp(-dot(by, by) * .035);
+  return vec4(c, covered);
 }
 
-// What the frosted side mirrors: the roofs across the courtyard, then the sky.
-vec3 across(vec3 p, vec3 d) {
-  float t = 17. / max(d.z, .02), x = p.x + d.x * t, y = p.y + d.y * t;
-  float roof = x > 34. ? 26. : 19.;
-  vec3 wall = uShade * mix(vec3(.30, .22, .20), vec3(.20, .22, .25), step(.45, fract(y * .22))) * (.85 + .3 * hash(floor(x * .4)));
-  return mix(wall, sky(vec3(d.x, d.y, -d.z)) * mix(1.4, 1., uDay), smoothstep(-.25, .25, y - roof));
+// ---------------------------------------------------------------- what the glass mirrors
+
+// Treetops in the courtyard, at a point across and up from the paving: how
+// much of it they cover, and in y how much light their leaves catch.
+vec2 treetops(vec2 q, float high, float px) {
+  float big = noise(q * vec2(.19, .26) + 3.), limb = noise(mat2(.8, .6, -.6, .8) * q * .95), twig = noise(mat2(.5, .87, -.87, .5) * q * 3.1), leaf = noise(mat2(.94, .34, -.34, .94) * q * 9.3);
+  float near = smoothstep(.16, .03, px), thick = (high - q.y) * .42 + 2.6 * (big - .42) + 1.2 * (limb - .5) + near * (.7 * (twig - .5) + .5 * (leaf - .5));
+  return vec2(smoothstep(-.10 - px, .10 + px, thick), smoothstep(.25, .95, .35 * limb + .65 * mix(.45, .35 * twig + .65 * leaf, near) + .10 * near) * (.4 + .8 * limb));
 }
+// The color of those leaves. Snow dusts them.
+vec3 foliage(float light) { return uShade * mix(vec3(.040, .054, .034) * (.4 + 1.4 * light), vec3(.09 + .55 * light * light), uSettled) + uSunlight * vec3(.21, .25, .11) * light * light * mix(.35, 1., smoothstep(.0, .3, uFrom.y)) + vec3(.004, .003, .002) * uLamps; }
+
+// What the clear end and the tall windows mirror: the trees behind the viewer, and the sky over them.
+vec3 behindUs(vec3 p, vec3 r, float pixel) {
+  float t = 23. / max(-r.x, .05);
+  vec2 trees = treetops(vec2(p.z + r.z * t, p.y + r.y * t - GROUND), 15.6, pixel * 1.8);
+  vec3 c = foliage(trees.y);
+  return trees.x > .99 ? c : mix(sky(r) * mix(1.5, 1., uDay), c, trees.x);
+}
+
+// What the frosted side mirrors: the far wing, the low parking structure
+// across the walk, treetops before them and the sky above. The sharp picture comes
+// back and the blurred one goes in soft.
+vec3 across(vec3 p, vec3 r, float pixel, out vec3 soft) {
+  float t = (WING - p.x) / max(r.x, .001), up = 21. / max(-r.z, .02);
+  bool wing = r.z * t > -21.;
+  if (!wing) t = up;
+  vec3 q = p + r * t;
+  float u = wing ? -q.z : q.x, block = floor(u / 13.);
+  float roof = wing ? CREST : 9. + 3. * step(.55, hash(block + 4.)), over = q.y - roof;
+  vec3 lit = uShade * .85 + uSunlight * max(dot(wing ? vec3(-1., 0., 0.) : vec3(0., 0., 1.), uFrom), 0.) * sunlit(u, q.y);
+  vec3 wall = lit * (.9 + .2 * hash(floor(u / .89))) * (wing ? CLAY * .28 + vec3(.044, .056, .060) : vec3(.18, .18, .18));
+  soft = mix(wall, softSky(r), smoothstep(-2.4, 2.4, over));
+  float s = .06 + pixel * 2.5;
+  if (over < 6.) {
+    vec2 trees = treetops(vec2(u, q.y - GROUND), wing ? 9. : 12., pixel * 2.5);
+    wall = mix(wall, foliage(trees.y), trees.x);
+  }
+  return over < -s ? wall : mix(wall, sky(r) * mix(1.5, 1., uDay), smoothstep(-s, s, over));
+}
+
+// ---------------------------------------------------------------- the glass box
 
 vec3 frosted(vec3 p, vec3 d, float pixel) {
   vec3 v = normalize(d);
-  float column = floor((p.x - FIRST) / PANE), row = floor((TOP - p.y) / ROW), face = abs(v.z);
+  vec2 at = vec2((p.x - FIRST) / PANE, (TOP - p.y) / ROW), cell = floor(at), uv = at - cell, rim = (.5 - abs(uv - .5)) * vec2(PANE, ROW);
+  float face = abs(v.z), wide = pixel / max(face, .1), each = hash(cell);
   // Rain running down the glass bends what is behind it.
   float run = uRain > 0. ? (noise(vec2(p.x * 7., p.y * .9 + uTime * .8)) - .5) * .22 * uRain : 0.;
-  vec4 inside = behind(p.xy + vec2(run, 0.), .22 * (1. / max(face, .15) - 1.));
-  float each = .92 + .14 * hash(vec2(column, row));
-  vec3 c = inside.rgb * each * mix(1., uLamps, uDay);
-  // By day the glass is silver, with whoever is behind it as a soft shadow.
-  vec3 day = uShade * vec3(1.02, 1., .97) * .84 + uSunlight * .55 * max(-uFrom.z, 0.) * smoothstep(-1.4, 1.4, p.y - uShadow);
-  vec3 near = vec3(torch.xy - p.xy, max(torch.z, 0.));
+  vec4 inside = behind(p + vec3(run, 0., 0.), d, .22 * (1. / max(face, .15) - 1.), pixel);
+  // The light from inside falls off towards the frame round each pane.
+  float fall = (1. - mix(.40, .10, uDay) * exp(-rim.y * 7.)) * (1. - mix(.30, .07, uDay) * exp(-rim.x * 5.));
+  vec3 c = inside.rgb * mix(1., uLamps, uDay) * fall * mix(vec3(.90, .92, .95), vec3(1.08, 1.05, 1.02), each);
+  // By day the print on the glass is a satin white, with whoever is behind it as a soft shadow.
+  float grey = dot(uShade, vec3(.3, .5, .2)), sun = max(-uFrom.z, 0.) * sunlit(p.x, p.y);
+  vec3 near = vec3(torch.xy - p.xy, max(torch.z, 0.)), day = mix(uShade, vec3(grey), .45) * vec3(.93, 1., 1.) * .70 + uSunlight * .50 * sun;
+  day += (uShade * .10 + uSunlight * .07 * max(uFrom.y, 0.)) * vec3(1., .88, .74) * exp(-(p.y - LOW) * .16);
   day += (uSunlight * .5 + .12) * torch.w * exp(-dot(near, near) * .03);
-  c += day * uDay * each * (1. - .55 * inside.a);
-  c = mix(c, across(p, d), .05 + .20 * uDay + .50 * pow(1. - face, 4.));
-  float x = (p.x - FIRST) / PANE, wide = pixel / max(face, .1);
-  float joint = max(line((fract(x + .5) - .5) * PANE, .016, wide), line((fract((TOP - p.y) / ROW + .5) - .5) * ROW, .016, pixel));
-  vec2 in_ = min(vec2(.5) - abs(fract(vec2(x, (TOP - p.y) / ROW)) - .5), .5) * vec2(PANE, ROW);
-  c *= 1. - .16 * exp(-min(in_.x, in_.y) * 16.);                 // each pane darkens towards its frame
-  c = mix(c, vec3(.018, .026, .034) + uShade * uDay * .16, joint * .85);
-  return mix(c, vec3(.055, .070, .085) + uShade * uDay * .4, smoothstep(.06 + wide, .06 - wide, p.x));
+  day *= .955 + .07 * each + .07 * (noise(vec2(p.x * .55, p.y * .11)) - .5) + .03 * smoothstep(.009, .003, pixel) * sin(p.y * 251.);
+  // Straight on you see further in between the printed lines.
+  float open = smoothstep(.55, 1., face);
+  c = c * (1. + uDay * open * 1.6) + day * uDay * fall * (1. - .30 * open) * (1. - mix(.45, .72, open) * inside.a);
+  // No two panes stand quite in one plane, and each is a little bowed, so what they mirror steps from one to the next.
+  vec2 lean = (vec2(hash(cell + 3.1), hash(cell + 7.7)) - .5) * vec2(.016, .014) + (uv - .5) * vec2(.0022, -.0044) + run * vec2(.05, .02);
+  vec3 r = reflect(v, normalize(vec3(lean, -1.))), soft, sharp = across(p, r, pixel, soft);
+  float k = 1. - face, shine = .11 + .87 * k * k * k * k;
+  c = mix(c, mix(soft, sharp, .35 + .45 * k) * vec3(.96, 1., 1.02), shine);
+  // Dark joints with a hairline of light on the edge below or beside them.
+  float x = (uv.x - step(.5, uv.x)) * PANE, y = (uv.y - step(.5, uv.y)) * ROW;
+  vec3 pale = aluminium(vec3(0., 0., -1.), p) * .82, dark = vec3(.006, .008, .010) + uShade * uDay * .07;
+  c = mix(c, pale * .9, max(within(x, .013, .024, wide), within(y, .014, .023, pixel)) * .7);
+  c = mix(c, dark, max(within(x, -.013, .013, wide), within(y, -.014, .014, pixel)));
+  // The corner post, the rail along the roof and the one below.
+  c = mix(c, pale, max(within(p.x, -1., .075, wide), max(within(TOP - p.y, -1., .045, pixel), within(p.y - LOW, -1., .10, pixel))));
+  return mix(c, dark, max(within(p.x, .075, .095, wide), within(p.y - LOW, .10, .125, pixel)));
 }
 
-// Through the clear end you look down the passage behind the frosted side.
+// Puts the glass, its bars and posts over whatever is inside the clear end.
+vec3 glazed(vec3 inside, vec3 p, vec3 d, float pixel) {
+  float down = (TOP - p.y) / ROW, row = floor(down), y = down - row;
+  vec3 v = normalize(d);
+  // Each pane leans its own way and is a little bowed.
+  vec2 lean = (vec2(hash(row + .5), hash(row + 2.5)) - .5) * .014 + vec2(p.z / DEEP - .5, .5 - y) * .005;
+  float k = 1. - abs(v.x), shine = .20 + .75 * k * k * k * k * k;
+  vec3 c = inside * vec3(.80, .95, .93) * (1. - shine) + behindUs(p, reflect(v, normalize(vec3(-1., lean.y, lean.x))), pixel) * vec3(.74, .95, 1.) * shine;
+  // Dark bars run across behind the glass. Their depth shows below them from the ground and above them from up high.
+  y = (y - step(.5, y)) * ROW;
+  float deep = .07 * d.y / d.x;
+  vec3 pale = aluminium(vec3(-1., 0., 0.), p), dark = vec3(.008, .010, .012) + uShade * uDay * .07;
+  c = mix(c, dark * .6 + inside * .16, within(y, min(-.022, -.022 + deep), max(.022, .022 + deep), pixel));
+  c = mix(c, dark, within(y, -.022, .022, pixel));
+  c = mix(c, pale * .6, within(y, -.024, -.013, pixel));
+  // Posts at both corners, and the rails above and below.
+  float edge = min(p.z, DEEP - p.z), wide = pixel / max(abs(v.x), .15);
+  c = mix(c, dark, max(within(edge, .055, .075, wide), within(TOP - p.y, .045, .10, pixel)));
+  return mix(c, pale * (p.z < 1. ? .60 : .75), max(within(edge, -1., .055, wide), max(within(TOP - p.y, -1., .045, pixel), within(p.y - LOW, -1., .10, pixel))));
+}
+
 vec3 clearEnd(vec3 p, vec3 d, float pixel) {
-  float row = floor((TOP - p.y) / ROW), bar = line((fract((TOP - p.y) / ROW + .5) - .5) * ROW, .035, pixel);
-  vec3 v = normalize(d), c;
-  float storey = floorOf(p.y), base = LOW + .5 + storey * STOREY, wake = awake(storey, 1.);
-  // Two dark bands cover the lower floors. The upper floor shows its bare edge.
-  bool band = row > 6.5 && mod(row, 4.) > 2.5;
-  if (band) c = vec3(.010, .016, .022) + uShade * uDay * .05;
-  else if (p.y - base > 4.25) c = vec3(.030, .034, .040) + uShade * uDay * .12;
-  else {
-    float up = ((d.y > 0. ? base + 4.2 : base) - p.y) / d.y, side = (DEEP - .1 - p.z) / d.z, back = 24. / d.x, t = min(min(abs(up), side), back);
-    vec3 q = p + d * t;
-    float fade = 1. / (1. + q.x * .10);
-    if (t == side) {
-      float post = line((fract(q.x / 2.4) - .5) * 2.4, .05, pixel * 2.);
-      c = mix(vec3(.86, .50, .22), vec3(.98, .70, .40), smoothstep(0., 4., q.y - base)) * (.62 - .30 * post) * fade;
-    } else if (t == abs(up) && d.y > 0.) {
-      float strip = abs(q.z - 1.2);
-      c = vec3(.80, .56, .30) * (.50 + .5 * exp(-strip * 3.)) * fade + vec3(2.2, 1.7, 1.1) * smoothstep(.09 + pixel, .06, strip) * step(.2, fract(q.x / 2.4)) * fade;
-    } else c = vec3(.30, .18, .09) * fade;
-    c *= 1.05 * wake * (.72 + .28 * smoothstep(0., .5, min(DEEP - .1 - q.z + step(side, t) * .5, 9.))) * (.75 + .25 * smoothstep(0., .6, base + 4.2 - q.y + step(abs(up), t) * .6));
-    // Round white columns stand just inside the glass.
-    for (int i = 0; i < 3; i++) {
-      vec2 o = p.xz - (i == 0 ? vec2(.75, .50) : i == 1 ? vec2(.75, 2.62) : vec2(6.2, 2.62)), e = d.xz;
-      float a = dot(e, e), b = dot(o, e), g = b * b - a * (dot(o, o) - .032);
-      if (g < 0. || b > 0.) continue;
-      float s = (-b - sqrt(g)) / a;
-      if (s > t) continue;
-      t = s;
-      vec2 n = normalize(o + e * s);
-      c = vec3(1.15, 1., .82) * (.42 + .80 * max(dot(n, normalize(vec2(.5, .8))), 0.) + .12 * max(-n.x, 0.)) * wake;
-    }
-    c *= mix(vec3(1.), (uLamps * .6 + uShade * .25) * vec3(.80, 1., 1.02), uDay);
+  // Two bands of black glass cover the lower floors.
+  float row = floor((TOP - p.y) / ROW);
+  vec3 near = vec3(torch.yz - p.yz, max(torch.x, 0.)), inside = vec3(.004, .005, .006), sky;
+  if (row < 6.5 || mod(row, 4.) < 2.5) {
+    clearRoom(parallax(p, d), pixel, inside, sky);
+    inside = inside * uLamps * mix(1., uLamps, uDay) + sky * uShade;
   }
-  if (!band) c = mix(c, vec3(.10, .10, .10), line(fract((p.y - LOW - .5) / STOREY) * STOREY - 1.08, .022, pixel) * .8);
-  float mirror = .14 + .20 * uDay + .75 * pow(1. - abs(v.x), 4.);
-  vec3 near = vec3(torch.yz - p.yz, max(torch.x, 0.));
-  c *= 1. + .8 * torch.w * exp(-dot(near, near) * .04);
-  c = mix(c, sky(vec3(-d.x, d.y, d.z)) * mix(vec3(1.4), vec3(.60, .78, .90), uDay), mirror);
-  float edge = min(p.z, DEEP - p.z);
-  return mix(c, vec3(.055, .070, .085) + uShade * uDay * .25, max(bar, smoothstep(.05 + pixel, .05 - pixel, edge)) * .9);
+  return glazed(inside * (1. + .8 * torch.w * exp(-dot(near, near) * .04)), p, d, pixel);
+}
+
+// ---------------------------------------------------------------- openings and the ground
+
+// What is behind a tall window: offices, some lit and some dark. at runs from 0
+// to 1 across the window and counts up it in offices.
+vec3 study(float bay, vec2 at, float pixel) {
+  float unit = floor(at.y), which = hash(vec2(bay, unit + 2.));
+  vec3 lamps, sky;
+  office(vec2(at.x, at.y - unit), which * 7.3, pixel, lamps, sky);
+  return lamps * uLamps * mix(1., uLamps, uDay) * smoothstep(.40, .55, which + .35 * noise(vec2(bay * 3.1 + unit, uTime * .02))) + sky * uShade;
+}
+
+// A tall window in the wall, 1.1 m wide and 9 m high. w and h are where the
+// ray meets the opening. It is set back, so its sides and head show.
+vec3 tallWindow(vec3 p, vec3 d, float w, float h, float bay, float pixel) {
+  const float WIDE = 1.1, HIGH = 9., BACK = .30;
+  float a = d.z / d.x + 1e-5, b = d.y / d.x + 1e-5, side = (a > 0. ? WIDE - w : -w) / a, end = (b > 0. ? HIGH - h : -h) / b, in_ = min(min(side, end), BACK);
+  float deep = in_ / BACK, sun = sunlit(p.z, p.y);
+  vec3 v = normalize(d), warm = vec3(1., .60, .30) * uLamps * .05;
+  if (in_ < BACK) {
+    vec3 n = side < end ? vec3(0., 0., -sign(a)) : vec3(0., -sign(b), 0.);
+    if (side >= end && b < 0.) return aluminium(vec3(0., 1., 0.), p) * .8;
+    return CLAY * (uShade * (.80 - .45 * deep) * (side < end ? 1. : .45) + uSunlight * max(dot(n, uFrom), 0.) * sun * smoothstep(.9, .3, deep) + warm + uShade * vec3(.3, .22, .15) * uDay);
+  }
+  float z = w + a * BACK, y = h + b * BACK, wide = pixel / max(v.x, .2), q = min(z, WIDE - z), cross_ = (fract(y / 2.25 + .5) - .5) * 2.25;
+  vec2 lean = (vec2(hash(vec2(bay, floor(y / 2.25))), hash(vec2(bay + 9., floor(y / 2.25)))) - .5) * .012;
+  float k = 1. - abs(v.x), shine = .16 + .8 * k * k * k * k * k;
+  vec3 c = mix(study(bay, vec2(z / WIDE, y / 2.25), pixel) * vec3(.88, .97, .95), behindUs(p, reflect(v, normalize(vec3(-1., lean))), pixel) * vec3(.86, .97, 1.), shine);
+  c *= 1. - .35 * smoothstep(.16, .06, q) - .3 * smoothstep(.5, .0, HIGH - y);
+  // Pale frames stand a hand's width before the glass, with their own shaded side.
+  vec3 pale = aluminium(vec3(-1., 0., 0.), p) * (.72 + .28 * smoothstep(HIGH, HIGH - .6, y));
+  float turn = .05 * a;
+  c = mix(c, pale * .42, max(within(z, WIDE - .07 - max(turn, 0.), WIDE, wide), within(cross_, -.022 - max(-.05 * b, 0.), .022 + max(.05 * b, 0.), pixel)));
+  c = mix(c, pale, max(max(within(q, -1., .055, wide), within(cross_, -.022, .022, pixel)), max(within(HIGH - y, -1., .06, pixel), within(y, -1., .06, pixel))));
+  return c;
+}
+
+// The underside of the building: smooth panels with a few small lamps.
+vec3 soffit(vec3 p, float pixel) {
+  vec2 q = vec2(p.x - FIRST, p.z), g = vec2(mod(q.x, PANE) - .5 * PANE, p.z - 1.55);
+  float spot = length(g), edge = min(min(p.x, p.z), 3.), wide = pixel * 5.;
+  vec3 c = vec3(.62, .57, .50) * ((uShade * .34 + uSunlight * .16 * max(uFrom.y, 0.)) * vec3(1., .92, .80) * (.55 + .45 * exp(-edge * .5)) * mix(.8, 1., uDay)
+    + vec3(1., .66, .36) * uLamps * uLamps * (.10 + .34 * exp(-spot * spot * 1.1)));
+  c *= 1. - .30 * max(within(abs(g.x) - .5 * PANE, -.02, .02, wide), within(p.z - 1.55, -.012, .012, wide));
+  c += vec3(1.5, 1.1, .68) * uLamps * smoothstep(.10 + pixel, .06, spot);
+  return mix(c, aluminium(vec3(0., -1., 0.), p) * .7, within(edge, -1., .10, wide));
+}
+
+// The ground floor, set back and glazed, seen at a point x along it and y up from the paving.
+vec3 groundFloor(float x, float y, vec3 v, vec3 n, float pixel) {
+  float k = 1. - abs(dot(v, n)), shine = .10 + .8 * k * k * k * k * k, wide = pixel / max(1. - k, .12);
+  vec3 c = mix(vec3(1., .66, .36), vec3(.8, .74, .62), uDay) * mix(1., uLamps * .5, uDay) * (.10 + .30 * smoothstep(.5, 4.4, y)) * (.85 + .15 * hash(floor(x / 1.85)));
+  c = mix(c + uShade * uDay * .05, uShade * mix(vec3(.17, .195, .165), vec3(.46), smoothstep(-.3, .5, y - 1.9 - 1.5 * noise(vec2(x * .55, 2.)))) + uSunlight * vec3(.040, .045, .025), shine);
+  vec3 pale = uShade * .42 + vec3(.02, .015, .01) * uLamps;
+  c = mix(c, pale, max(within((fract(x / 1.85) - .5) * 1.85, -.03, .03, wide), within(y - 3.2, -.03, .03, pixel)));
+  return mix(c, uShade * vec3(.34, .33, .31) * (.8 + .2 * smoothstep(0., .7, y)) + vec3(.02, .013, .007) * uLamps, within(y, -1., .75, pixel)) * (1. - .5 * smoothstep(3.6, 4.4, y));
+}
+
+// Stone paving in the courtyard, lit by the ground floor at night, wet in the rain and white after snow.
+vec3 paving(vec3 p, vec3 v, float pixel) {
+  float flat_ = pixel / max(abs(v.y), .02), row = floor(p.z / .62), x = p.x + .55 * mod(row, 2.);
+  float each = hash(vec2(floor(x / 1.24), row)), fade = smoothstep(1.2, .3, flat_), from = max(max(-p.x + 2., -p.z + 2.6), 0.);
+  vec3 lit = uShade * (.42 + .58 * smoothstep(0., 5., max(-p.x, -p.z) + 1.)) + uSunlight * max(uFrom.y, 0.) * smoothstep(6., 7., max(-p.x, -p.z) - uShadow * .5);
+  lit += vec3(1., .60, .30) * uLamps * uLamps * .75 / (1. + from * from * .035);
+  vec3 c = vec3(.215, .22, .23) * lit * (1. + fade * .16 * (each - .5));
+  c *= 1. - .35 * max(within((fract(p.z / .62) - .5) * .62, -.006, .006, flat_), within((fract(x / 1.24) - .5) * 1.24, -.006, .006, flat_));
+  c = mix(c, uShade * 1.5 + lit * .3, min(uSettled * .92, 1.));
+  float k = 1. - abs(v.y);
+  return mix(c * (1. - .4 * uRain), softSky(vec3(v.x, .3, v.z)) + vec3(.10, .06, .03) * uLamps, (.03 + .5 * uRain) * k * k * k);
 }
 
 // ---------------------------------------------------------------- the whole view
@@ -267,61 +424,56 @@ vec3 clearEnd(vec3 p, vec3 d, float pixel) {
 float bank(float x) { return uSettled * (.05 + .10 * noise(vec2(x * .45, 3.)) + .02 * noise(vec2(x * 3., 8.))); }
 vec3 drift(vec3 n) { return mix(vec3(dot(uShade, vec3(.3, .5, .2))), uShade, .35) * mix(1.5, 1.9, uDay) + uSunlight * .8 * max(dot(n, uFrom), 0.) + vec3(.022, .028, .038); }
 
+// The parts of the view a ray can meet. AIR is open sky.
+const int AIR = 0, FAR_WING = 1, WALL = 2, CLEAR_END = 3, FROSTED = 4, SOFFIT = 5, SHOPFRONT = 6, FLANK = 7, PAVING = 8, SNOW_END = 9, SNOW_SIDE = 10;
+
 vec3 look(vec3 o, vec3 d, float px) {
-  float t = 1e4;
-  vec3 c = sky(d), p;
+  // First find what the ray meets, so only that is drawn.
+  int what = AIR;
+  float t = 1e4, s = (WING - o.x) / d.x;
+  vec3 p, c, v = normalize(d);
   // The far wing behind the frosted side.
-  float s = (LONG + 1. - o.x) / d.x;
-  if (s > 0.) { p = o + d * s; if (p.y < 27. && p.z > -14.) { t = s; c = terracotta(o, d, px, LONG + 1.) * mix(.55, .8, uDay); } }
+  if (s > 0.) { p = o + d * s; if (p.y < CREST && p.y > GROUND && p.z > -14.) { t = s; what = FAR_WING; } }
   // The terracotta wall beside the glass.
   s = (.15 - o.x) / d.x;
-  if (s > 0. && s < t) {
-    p = o + d * s;
-    if (p.z > DEEP && p.y >= ROOF && p.y < ROOF + bank(p.z)) { t = s; c = drift(vec3(-1., 0., 0.)); }
-    if (p.z > DEEP && p.y < ROOF) {
-      t = s;
-      float pixel = s * px, u = p.z - 7.8, bay = floor(u / 2.1), w = u - bay * 2.1, pane = p.y - 4.;
-      c = terracotta(o, d, px, .15);
-      if (u > 0. && w < 1.1 && pane > 0. && pane < 9.) {
-        // Tall windows with pale frames, set into the wall.
-        float in_ = .30 / d.x, z = w + d.z * in_, y = pane + d.y * in_, unit = floor(y / 2.25);
-        float on = step(.45, hash(vec2(bay, unit + 2.))) * smoothstep(.25, .6, noise(vec2(bay * 3.1 + unit, uTime * .04)) + .25);
-        if (z > 1.1) c *= .35;
-        else {
-          c = mix(vec3(.008, .016, .028), vec3(1., .62, .30) * (.22 + .5 * pow(fract(y / 2.25), 2.)) * mix(1., uLamps, uDay), on) + sky(vec3(-d.x, d.y, d.z)) * (.12 + .22 * uDay);
-          float trim = max(line(min(z - .06, 1.04 - z), .05, pixel), line((fract(y / 2.25 + .5) - .5) * 2.25, .05, pixel));
-          c = mix(c, vec3(.20, .23, .26) + uShade * uDay * .8, trim * .8);
-        }
-      }
-      c = mix(c, vec3(.16, .19, .22) + uShade * uDay * .9, smoothstep(ROOF - .10 - pixel, ROOF - .10 + pixel, p.y));
-    }
-  }
+  if (s > 0. && s < t) { p = o + d * s; if (p.z > DEEP && p.y > LOW && p.y < ROOF + bank(p.z)) { t = s; what = p.y < ROOF ? WALL : SNOW_END; } }
   // The glass box: the clear end, the frosted side and the underside.
   s = -o.x / d.x;
-  if (s > 0. && s < t) { p = o + d * s; if (p.z > 0. && p.z < DEEP && p.y > LOW && p.y < TOP + bank(p.z)) { t = s; c = p.y < TOP ? clearEnd(p, d, s * px) : drift(vec3(-1., 0., 0.)); } }
+  if (s > 0. && s < t) { p = o + d * s; if (p.z > 0. && p.z < DEEP && p.y > LOW && p.y < TOP + bank(p.z)) { t = s; what = p.y < TOP ? CLEAR_END : SNOW_END; } }
   s = -o.z / d.z;
-  if (s > 0. && s < t) { p = o + d * s; if (p.x > 0. && p.x < LONG && p.y > LOW && p.y < TOP + bank(-p.x)) { t = s; c = p.y < TOP ? frosted(p, d, s * px) : drift(vec3(0., 0., -1.)); } }
+  if (s > 0. && s < t) { p = o + d * s; if (p.x > 0. && p.x < LONG && p.y > LOW && p.y < TOP + bank(-p.x)) { t = s; what = p.y < TOP ? FROSTED : SNOW_SIDE; } }
   s = (LOW - o.y) / d.y;
-  if (s > 0. && s < t) {
-    p = o + d * s;
-    if (p.x > 0. && p.x < LONG && p.z > 0. && p.z < 9.) {
-      t = s;
-      float spot = length(vec2(mod(p.x - 1.2, 3.7) - 1.85, p.z - 1.4));
-      c = (vec3(.10, .085, .07) + vec3(1., .72, .42) * (.5 * exp(-spot * spot * 2.) + 1.5 * smoothstep(.10, .07, spot))) * mix(1., uLamps, uDay) + uShade * uDay * .4;
-    }
-  }
-  if (t > 9e3 && d.y * 20. < 1.) {
-    // Below: the glazed ground floor and the paving, mostly behind the words.
+  if (s > 0. && s < t) { p = o + d * s; if (p.x > 0. && p.x < LONG && p.z > 0.) { t = s; what = SOFFIT; } }
+  // Low in the picture, mostly behind the words: the ground floor and the paving.
+  if (d.y < .25) {
     s = (2.6 - o.z) / d.z;
-    p = o + d * s;
-    if (s > 0. && p.x > 2. && p.x < LONG && p.y > -1.6 && p.y < LOW) c = vec3(.55, .36, .18) * (.6 - .3 * line((fract(p.x / 1.85) - .5) * 1.85, .05, s * px)) * mix(1., uLamps, uDay) + uShade * uDay * .3;
-    else if (d.y < 0.) c = vec3(.020, .028, .038) + uShade * uDay * .5;
+    if (s > 0. && s < t) { p = o + d * s; if (p.x > 2. && p.x < LONG && p.y > GROUND && p.y < LOW) { t = s; what = SHOPFRONT; } }
+    s = (2. - o.x) / d.x;
+    if (s > 0. && s < t) { p = o + d * s; if (p.z > 2.6 && p.y > GROUND && p.y < LOW) { t = s; what = FLANK; } }
+    s = (GROUND - o.y) / d.y;
+    if (s > 0. && s < t) { t = s; what = PAVING; }
   }
-  if (t > 9e3 && (uMoon.z > 0. || uAge >= 0.)) {
-    vec2 at = vec2(dot(d, vec3(-.7901, 0., .6130)), d.y) * 1.601 / dot(d, vec3(.6130, 0., .7901));
-    if (uMoon.z > 0.) c += moonlight(at, 1. / frame.z);
-    if (uAge >= 0.) c += shootingStar(at, 1. / frame.z) * (1. - veil);
+  p = o + d * t;
+  float pixel = t * px;
+  if (what == AIR) {
+    c = sky(d);
+    if (uMoon.z > 0. || uAge >= 0.) {
+      vec2 at = vec2(dot(d, vec3(-.7901, 0., .6130)), d.y) * 1.601 / dot(d, vec3(.6130, 0., .7901));
+      if (uMoon.z > 0.) c += moonlight(at, 1. / frame.z);
+      if (uAge >= 0.) c += shootingStar(at, 1. / frame.z) * (1. - veil);
+    }
+  } else if (what == FROSTED) c = frosted(p, d, pixel);
+  else if (what == CLEAR_END) c = clearEnd(p, d, pixel);
+  else if (what == FAR_WING) c = terracotta(o, d, px, WING, CREST);
+  else if (what == WALL) {
+    float u = p.z - 7.8, bay = floor(u / 2.1), w = u - bay * 2.1, h = p.y - 4.;
+    c = u > 0. && w < 1.1 && h > 0. && h < 9. ? tallWindow(p, d, w, h, bay, pixel) : terracotta(o, d, px, .15, ROOF);
   }
+  else if (what == SOFFIT) c = soffit(p, pixel);
+  else if (what == SHOPFRONT) c = groundFloor(p.x, p.y - GROUND, v, vec3(0., 0., -1.), pixel);
+  else if (what == FLANK) c = groundFloor(p.z, p.y - GROUND, v, vec3(-1., 0., 0.), pixel);
+  else if (what == PAVING) c = paving(p, v, pixel);
+  else c = drift(what == SNOW_END ? vec3(-1., 0., 0.) : vec3(0., 0., -1.));
   // Fog takes what is further away first.
   if (uFog > 0.) c = mix(c, mix(uHorizon, uBright, .4), (1. - exp(-min(t, 90.) * length(d) * .012 * uFog)));
   return c;
@@ -336,7 +488,7 @@ void main() {
   for (int k = 0; k < samples; k++) {
     vec2 q = gl_FragCoord.xy - .5 + vec2(fract(float(k) * .618 + .5), (float(k) + .5) / float(samples));
     q = (q - frame.xy) / frame.z;
-    vec3 s = look(eye, (ahead * lens.x + right * (q.x + lens.y) + vec3(0., q.y + lens.z, 0.)) / lens.x, px * lens.x / lens.x);
+    vec3 s = look(eye, (ahead * lens.x + right * (q.x + lens.y) + vec3(0., q.y + lens.z, 0.)) / lens.x, px);
     c += s / (1. + .30 * max(s.r, max(s.g, s.b)));
   }
   c /= float(samples);
