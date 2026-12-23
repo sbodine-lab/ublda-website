@@ -47,15 +47,19 @@
 .joinup-form { margin: 0 var(--edge); scroll-margin-top: 96px; }
 .joinup-form > .guided { position: relative; isolation: isolate; border-radius: 20px; background: #0a2f4e; --in: clamp(24px, 3.2vw, 56px); }
 
-/* The club: words on the page's left line, the photo logo beside them. */
-.joinup-us { overflow: hidden; overflow: clip; display: flex; align-items: center; justify-content: space-between; gap: 40px clamp(40px, 6vw, 110px); padding: 130px 8vw 60px 9.8vw; }
-.joinup-us > .plogo { --plogo: min(86svh, 54vw, 900px); flex: none; }
+/* The club: three ruled links on the same columns as the questions below. */
+.joinup-us { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 20px 32px; padding: 130px 8vw 0 9.8vw; }
 .eq-site .edition .joinup :is(.joinup-us, .rush, .ledger) h2 { margin: 0; font: 400 var(--t-section)/1.05 var(--serif); letter-spacing: -.025em; }
 .eq-site .edition .joinup .rush h2 { margin-bottom: 26px; }
-.eq-site .edition .joinup-us > div > ul { display: grid; justify-items: start; gap: 6px; margin: 36px 0 0; padding: 0; list-style: none; }
-.eq-site .edition .joinup-us > div > ul li { margin: 0; }
-.eq-site .edition .joinup-us a { display: inline-flex; align-items: center; min-height: 44px; color: var(--navy); font-size: 1.0625rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
-.eq-site .edition .joinup-us a:hover { text-decoration-thickness: 2px; }
+.eq-site .edition .joinup .joinup-us h2 { margin-top: 18px; }
+.eq-site .edition .joinup-us ul { margin: 0; padding: 0; list-style: none; }
+.eq-site .edition .joinup-us li { margin: 0; border-bottom: 1px solid #0a365826; }
+.eq-site .edition .joinup-us a { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; color: var(--navy); font: 400 var(--t-item)/1.2 var(--serif); letter-spacing: -.015em; text-decoration: none; }
+.eq-site .edition .joinup-us a svg { flex: none; width: 24px; height: 24px; transition: translate .25s; }
+@media (hover: hover) {
+  .eq-site .edition .joinup-us a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  .eq-site .edition .joinup-us a:hover svg { translate: 6px 0; }
+}
 .joinup .mtc { margin-top: 24px; border-radius: 20px; }
 .eq-site .edition .joinup .mtc-date { padding-left: var(--lead); }
 .joinup .rush { padding: 96px 8vw 0 9.8vw; }
@@ -105,18 +109,14 @@
   .joinup-ways:not([data-open=""]) .joinup-offer { padding: 10px 12px 10px 20px; }
   .eq-site .edition .joinup-ways:not([data-open=""]) .joinup-offer h2 { font-size: 1.25rem; }
   .joinup-ways:not([data-open=""]) .joinup-offer p { display: none; }
-  .joinup-us { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 72px var(--edge) 24px; }
-  .joinup-us > div:first-child { display: contents; }
-  .joinup-us > .plogo { order: 1; }
-  .eq-site .edition .joinup-us > div > ul { order: 2; margin: 8px 0 0; }
-  .joinup-us > .plogo { --plogo: 100%; }
+  .joinup-us { grid-template-columns: minmax(0, 1fr); padding: 72px var(--edge) 0; }
   .joinup .rush { padding: 56px var(--edge) 0; }
   .joinup .ledger { padding: 56px var(--edge) 46px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .eq-site:not([data-motion-paused="true"]) .joinup-ways:not([data-open=""]) .joinup-offer { animation: joinup-in .4s .15s backwards; }
 }
-@media (prefers-reduced-motion: reduce) { .joinup-offer button, .joinup-offer button svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .joinup-offer button, .joinup-offer button svg, .joinup-us a svg { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .joinup-way { --glass: #eef6f4; } .joinup-way[data-way="consulting"] { --glass: #04203a; } }
 @keyframes joinup-in { from { opacity: 0; } }
 @media (forced-colors: active) { .joinup-way, .joinup-offer button, .joinup-form > .guided { border: 1px solid ButtonText; } }

@@ -6,26 +6,29 @@
 .eq-site .why-join .why-head p { grid-area:2/1; font:400 clamp(1.125rem,1.35vw,1.5rem)/1.3 var(--serif); text-wrap:balance; }
 .eq-site .why-join a.club-btn { grid-area:1/2/3/3; margin:0; }
 
-/* The name sits at the top of its row, the sentence at the foot, with the photograph between. */
-.why-reasons { list-style:none; margin:0; padding:0; border-bottom:1px solid #0a365833; }
-.why-reasons li { display:grid; grid-template-columns:minmax(0,23fr) minmax(0,52fr) minmax(0,25fr); margin:0; padding:clamp(12px,1.1vw,18px) 0; border-top:1px solid #0a365833; }
-.eq-site .club-book .why-join h3 { padding-right:24px; font:400 min(2.6vw,var(--t-section))/1.08 var(--serif); letter-spacing:-.02em; text-wrap:balance; }
-.eq-site .why-join img { display:block; width:100%; max-width:none; aspect-ratio:1.9; object-fit:cover; border-radius:12px; filter:none; background:#cfe0ec; }
-.eq-site .why-join li p { align-self:end; padding-left:28px; font:400 clamp(1.0625rem,1.2vw,1.25rem)/1.45 ClubSans,sans-serif; text-wrap:pretty; }
-/* Group photographs keep their full width so nobody is cut off. */
-.eq-site .why-join .why-guests { aspect-ratio:2.34; }
-.eq-site .why-join .why-couch { object-position:50% 25%; }
-.eq-site .why-join .why-store { object-position:50% 14%; }
+/* The logo stands in the middle of five ruled rows: name on its left, sentence on its right. */
+.why-body { --logo: min(50vw, 86svh, 840px); display: grid; }
+.why-body > * { grid-area: 1 / 1; }
+.why-body > .plogo { --plogo: var(--logo); place-self: center; z-index: 1; }
+.why-reasons { display: grid; grid-auto-rows: 1fr; min-height: calc(var(--logo) + 24px); margin: 0; padding: 0; border-bottom: 1px solid #0a365833; list-style: none; }
+.why-reasons li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--logo); margin: 0; padding: 18px 0; border-top: 1px solid #0a365833; }
+.eq-site .club-book .why-join h3 { font: 400 min(2.6vw, var(--t-section))/1.08 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+.eq-site .why-join li p { margin: 6px 0 0; font: 400 clamp(1rem, 1.2vw, 1.25rem)/1.45 ClubSans, sans-serif; text-wrap: pretty; }
+@media (min-width: 1361px) { .eq-site .why-join li p { padding-left: 2.4vw; } }
 
-@media (max-width:900px) {
-  .why-reasons { display:grid; gap:40px; border:0; }
-  .why-reasons li { grid-template-columns:minmax(0,1fr); padding:0; border:0; }
-  .eq-site .club-book .why-join h3 { order:1; padding:16px 0 0; font-size:var(--t-item); }
-  .eq-site .why-join li p { order:2; padding:8px 0 0; }
-  .eq-site .why-join .why-couch { aspect-ratio:3/2; }
-  .eq-site .why-join .why-store { aspect-ratio:3/2; }
+/* Narrower windows have no room for text on both sides, so the rows stand beside the logo. */
+@media (max-width: 1360px) {
+  .why-body { --logo: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4vw; }
+  .why-body > * { grid-area: auto; }
+  .why-reasons { min-height: 0; }
+  .why-reasons li { display: block; }
 }
-@media (max-width:600px) {
-  .why-head { grid-template-columns:minmax(0,1fr); }
-  .eq-site .why-join a.club-btn { grid-area:auto; justify-self:start; margin-top:10px; }
+@media (max-width: 767px) {
+  .why-body { --logo: min(100%, 620px); gap: 32px; grid-template-columns: minmax(0, 1fr); }
+  .why-reasons { grid-auto-rows: auto; }
+  .eq-site .club-book .why-join h3 { font-size: var(--t-item); }
+}
+@media (max-width: 600px) {
+  .why-head { grid-template-columns: minmax(0, 1fr); }
+  .eq-site .why-join a.club-btn { grid-area: auto; justify-self: start; margin-top: 10px; }
 }

@@ -6,7 +6,6 @@ import { BLDA_URL } from "./content";
 import { GuidedForm } from "./GuidedForm";
 import { HeroScene } from "./HeroScene";
 import { SCENES } from "./heroScenes";
-import { PhotoLogo } from "./PhotoLogo";
 import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import { under } from "./sky/overhead";
@@ -125,17 +124,14 @@ export function JoinPage() {
       </div>
       {open.program === "consulting" ? <RecruitingTimeline /> : <MeetTheClubs />}
       <section className="joinup-us" aria-labelledby="joinup-us-h">
-        <div>
-          <h2 id="joinup-us-h">Meet the club</h2>
-          <ul>
-            {next.map(([label, to]) => (
-              <li key={to}>
-                <Link to={to}>{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <PhotoLogo />
+        <h2 id="joinup-us-h">Meet the club</h2>
+        <ul>
+          {next.map(([label, to]) => (
+            <li key={to}>
+              <Link to={to}>{label} <ArrowRight aria-hidden="true" /></Link>
+            </li>
+          ))}
+        </ul>
       </section>
       <section className="ledger">
         <div>
