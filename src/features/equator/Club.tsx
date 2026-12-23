@@ -693,8 +693,8 @@ export function Footer() {
   return (
     <footer className={"club-end" + under(sky)}>
       <HeroScene scene="glass" back />
-      {/* The join page has just asked. */}
-      {pathname === "/join" ? (
+      {/* The join page has just asked, and companies aren't here to join. */}
+      {pathname === "/join" || pathname === "/partnerships" ? (
         <div className="club-invite">
           <p>
             Disability changes <br />
