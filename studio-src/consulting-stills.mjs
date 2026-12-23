@@ -1,7 +1,7 @@
 /* Makes the still pictures of the consulting pages from the code that draws them.
    They show when motion is paused, on Save-Data and without a graphics card.
    Start the site with `npx vite --port 5199`, then
-   node studio-src/consulting-stills.mjs <folder>
+   node studio-src/consulting-stills.mjs <folder> [names of the pictures to make]
    Set CHROME to a browser's path to use that one instead of Playwright's own.
    It writes lossless PNGs. Save them to public/consulting as AVIF (quality 46 to
    56) and WebP (66 to 74) under the same names. */
@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 
-const [out = 'stills'] = process.argv.slice(2)
+const [out = 'stills', ...only] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage()
@@ -28,7 +28,7 @@ const SEATS = [
   { name: 'arc-seats', size: [1600, 940], from: -50, to: 930, ratio: 1 },
   { name: 'arc-seats-mobile', size: [760, 510], from: -40, to: 506, ratio: 1.3 },
 ]
-for (const still of [...SKIES, ...SEATS]) {
+for (const still of [...SKIES, ...SEATS].filter((one) => !only.length || only.includes(one.name))) {
   await page.goto('http://localhost:5199/stills')
   const url = await page.evaluate(async (still) => {
     window.softClouds = true
@@ -46,9 +46,10 @@ for (const still of [...SKIES, ...SEATS]) {
       const flight = await createFlight(canvas, small, isUpright(still.aspect), () => false)
       const ground = await (await fetch(`/consulting/ross-ground${small ? '-mobile' : ''}.webp`)).blob()
       flight.ground({ picture: await createImageBitmap(ground), covers: small ? [-40, -150, 190, 115] : [-190, -150, 190, 115] })
-      flight.resize(width, height, 1, 1)
-      const view = shot({ climb: still.climb ?? 1, leave: still.land ? 1 : 0, land: still.land ?? 0 }, still.aspect)
-      flight.draw({ ...view, lens: view.lens * still.tall, pitch: view.pitch + (still.tip ?? 0) }, 12)
+      flight.resize(width, height, 1, 0.7)
+      const view = shot({ climb: still.climb ?? 1, leave: still.land ? 1 : 0, land: still.land ?? 0, rise: (still.land ?? 0) * 2.1 }, still.aspect)
+      // Each frame refines the ones before it.
+      for (let i = 0; i < 16; i++) flight.draw({ ...view, lens: view.lens * still.tall, pitch: view.pitch + (still.tip ?? 0) }, 12)
     }
     // On the page's own colour, cut to the part that shows.
     const [top, bottom] = still.keep ?? [0, canvas.height]

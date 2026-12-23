@@ -41,5 +41,6 @@ export function placeOn(page: Page, y: number): Place {
     climb: opening ? clamp((y - climbFrom) / (climbTo - climbFrom)) : 1,
     leave: opening ? clamp((y - climbTo) / screen) : 1,
     land: clamp((y + screen - endFrom) / (endTo - endFrom)),
+    rise: Math.max(0, (y + screen - endFrom) / screen),
   };
 }
