@@ -1,7 +1,8 @@
-/* The glass corner of the Ross School of Business at night, drawn live in the
-   browser from the viewpoint of Tim Griffith's courtyard photograph for KPF
+/* The glass corner of the Ross School of Business, drawn live in the browser
+   from the viewpoint of Tim Griffith's courtyard photograph for KPF
    (public/consulting/ross-court-2880.webp). A long box of frosted glass hangs
-   over the courtyard, clear at its end, with the terracotta wall behind it.
+   over the courtyard, clear at its end, with the terracotta wall behind it. The
+   hour and the weather come in as light and color from sky/light.ts.
    One unit is a metre. x runs along the frosted side from the corner, z along
    the clear end and the terracotta, and y up from the photographer's eye. The
    sizes come from the photograph's vanishing points. */
@@ -9,7 +10,7 @@
 export const VERTEX = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uPointer;
-uniform float uTime, uDive, uTouch;
+uniform float uTime, uDive, uTouch, uLamps;
 uniform bool uUpright;
 flat out vec3 eye, ahead, right, frame, lens;   // frame: centre and size of the picture. lens: length and shift
 flat out vec4 lamp, torch;                      // a light that drifts by itself and one that follows the pointer
@@ -27,18 +28,24 @@ void main() {
   float size = uUpright ? max(uRes.x * 1.05, uRes.y * .4725) : max(uRes.y, uRes.x * .4286);
   frame = vec3(uUpright ? vec2(.5 * uRes.x, uRes.y - size * .5) : vec2(.75, .5) * uRes, size);
   // One light drifts across the wall. It dims when the pointer brings its own.
-  lamp = vec4(-5., 9. + 3. * sin(s * 2.3 + 1.), 7. + 7. * sin(s * 3.1 + .6), 1. - .65 * uTouch);
-  vec2 to = uUpright ? uPointer : vec2(max(uPointer.x, .56), uPointer.y);  // over the words it lights the glass beside them
+  lamp = vec4(-5., 9. + 3. * sin(s * 2.3 + 1.), 7. + 7. * sin(s * 3.1 + .6), (1. - .65 * uTouch) * uLamps * uLamps);
+  // Over the words the light slows to a stop on the glass beside them.
+  vec2 to = uUpright ? uPointer : vec2(.56 + .05 * log(1. + exp((uPointer.x - .56) / .05)), uPointer.y);
   vec3 d = aim((to * uRes - frame.xy) / frame.z);
-  float side = d.z > .01 ? -eye.z / d.z : 1e4, end = d.x > .01 && eye.x < 0. ? -eye.x / d.x : 1e4;
-  bool front = eye.x + d.x * side > 0.;
-  torch = vec4(eye + d * min(front ? side : end, 60.) + (front ? vec3(0., 0., -2.6) : vec3(-3., 0., 0.)), 1.5 * uTouch);
+  float side = d.z > .01 ? -eye.z / d.z : 1e4, end = d.x > .01 && eye.x < 0. ? -eye.x / d.x : side;
+  // It hangs in front of the face it is over and swings round the corner between them.
+  float round = eye.x < 0. ? smoothstep(-7., 9., eye.x + d.x * side) : 1.;
+  torch = vec4(mix(eye + d * min(end, 60.) - vec3(3., 0., 0.), eye + d * min(side, 60.) - vec3(0., 0., 2.6), round), 1.5 * uTouch);
 }`;
 
 export const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uRes;
-uniform float uTime, uDive;
+uniform float uTime, uDive, uDrift;                             // uDrift: how far the wind has blown the clouds
+uniform vec3 uZenith, uHorizon, uGlow, uBright, uDim;           // sky overhead, low down and round the sun, clouds lit and shaded
+uniform vec3 uFrom, uSunlight, uShade;                          // the sun's direction, its light and the open sky's
+uniform float uDay, uShadow, uLamps;                            // daylight, height of the shadow across the courtyard, lit rooms
+uniform float uCover, uRain, uSnow, uFog, uWind, uSettled;
 uniform int uSamples;
 uniform bool uUpright;
 flat in vec3 eye, ahead, right, frame, lens;
@@ -61,12 +68,26 @@ float noise(vec2 p) {
 float line(float x, float w, float px) { return smoothstep(w + px, max(w - px, 0.), abs(x)) * min(1., w / px + .15); }
 
 vec3 sky(vec3 d) {
-  float h = d.y / length(d);
-  vec3 c = mix(vec3(.036, .092, .165), vec3(.005, .016, .052), smoothstep(.0, .72, h));
-  // Thin high cloud, lit a little by the town.
-  vec2 q = d.xz / (max(d.y, 0.) + .22) * mat2(.8, -.6, .6, .8) * vec2(.9, 2.3) + uTime * vec2(.006, .003);
-  float cloud = .5 * noise(q) + .27 * noise(q * 2.3 + 7.) + .15 * noise(q * 5.1 + 3.) + .08 * noise(q * 11.);
-  return c + vec3(.030, .046, .066) * smoothstep(.46, .86, cloud) * smoothstep(-.05, .3, h);
+  vec3 v = normalize(d);
+  float h = v.y, near = max(dot(v, uFrom), 0.);
+  vec3 c = mix(uHorizon, uZenith, smoothstep(.0, .72, h));
+  c += uGlow * (.5 * pow(near, 4.) + .7 * pow(near, 40.)) * (1. - .7 * smoothstep(.0, .9, h));
+  // Cloud, from a thin high veil to a closed sky.
+  vec2 q = v.xz / (max(h, 0.) + .22) * mat2(.8, -.6, .6, .8) * vec2(1.1, 2.6) + uDrift * vec2(.007, .0035), sunward = uFrom.xz * .35;
+  q += .5 * (noise(q * .8 + 4.) - .5);
+  float n = 0., m = 0., a = .46;
+  for (int i = 0; i < 6; i++) {
+    n += a * noise(q);
+    if (i < 3) m += a * noise(q + sunward);
+    q = mat2(1.62, 1.24, -1.24, 1.62) * q + 3.1;
+    sunward *= 2.04;
+    a *= .52;
+  }
+  float edge = mix(.66, .12, uCover), cloud = smoothstep(edge - .10, edge + .24, n) * smoothstep(-.05, .3, h + .3 * uCover);
+  if (cloud < .004) return c;
+  // The side towards the sun is lit, the thick middle is not.
+  float lit = clamp(.70 + 2.4 * (n - m - .06) - .45 * smoothstep(edge + .1, edge + .6, n), 0., 1.);
+  return mix(c, mix(uDim, uBright, lit) + uGlow * .35 * pow(near, 6.), cloud * .92);
 }
 
 // ---------------------------------------------------------------- terracotta
@@ -115,9 +136,11 @@ vec3 terracotta(vec3 o, vec3 d, float px, float set) {
   tone *= 1. + fine * .16 * (noise(vec2(p.z * 160., p.y * 2.)) - .5) + .10 * (noise(p.zy * vec2(3., .5)) - .5);
   float gap = line((fract(p.y / ROW) - .5) * ROW, .007, pixel) + .6 * line((fract(p.z / CELL) - .5) * CELL - .5 * CELL * sign(fract(p.z / CELL) - .5), .006, pixel);
   float open = hit.flute ? 1. - .75 * hit.depth : 1.;
-  vec3 c = vec3(.030, .062, .115) * open;
-  float high = max(dot(n, normalize(vec3(-.6, .5, .62))), 0.);
-  c += vec3(.085, .150, .26) * high * (hit.flute ? clear(vec2(p.z, p.x - set), vec2(.62, -.6), hit.groove) : 1.);
+  vec3 c = uShade * open;
+  // The sun, or the moon at night. Low sun only clears the roofs across the courtyard for the top of the wall.
+  float sun = max(dot(n, uFrom), 0.) * smoothstep(.02, -.06, uFrom.x) * smoothstep(-1.4, 1.4, p.y - uShadow);
+  if (sun > 0. && hit.flute) sun *= clear(vec2(p.z, p.x - set), uFrom.zx, hit.groove);
+  c += uSunlight * sun;
   for (int i = 0; i < 2; i++) {
     vec4 from = i == 0 ? lamp : torch;
     if (from.w < .01) continue;
@@ -126,10 +149,12 @@ vec3 terracotta(vec3 o, vec3 d, float px, float set) {
     l /= far;
     float lit = max(dot(n, l), 0.) + .25 * pow(max(dot(reflect(-l, n), v), 0.), 14.);
     if (hit.flute) lit *= clear(vec2(p.z, p.x - set), l.zx, hit.groove);
-    c += vec3(1.5, .82, .33) * 7. * lit * from.w / (4. + far * far);
+    c += mix(vec3(1.5, .82, .33), vec3(2.6, 1.9, 1.1), uDay) * 7. * lit * from.w / (4. + far * far);
   }
-  c += vec3(.050, .036, .028) * open * exp(-max(p.z - DEEP, 0.) * .12);
-  return CLAY * tone * (1. - .8 * min(gap, 1.)) * c * 1.9 + vec3(.004, .012, .026) * open;
+  c += vec3(.050, .036, .028) * uLamps * open * exp(-max(p.z - DEEP, 0.) * .12);
+  // Rain darkens the clay and leaves a sheen on it.
+  c = mix(CLAY, vec3(.41, .083, .026), uDay) * tone * (1. - .8 * min(gap, 1.)) * (1. - .38 * uRain) * c * 1.9;
+  return c + mix(vec3(.004, .012, .026), uShade * .02, uDay) * open + uHorizon * uRain * .10 * pow(1. - abs(v.x), 3.) * open;
 }
 
 // ---------------------------------------------------------------- glass
@@ -157,10 +182,11 @@ float passer(vec2 p, float stride, bool seated) {
 }
 
 // What the frosted side lets through at a point: lamps, floors and people, all
-// soft. Seen from the side the glass blurs more along the wall, by wide.
-vec3 behind(vec2 p, float wide) {
+// soft. Seen from the side the glass blurs more along the wall, by wide. The
+// last number is how much the people take away.
+vec4 behind(vec2 p, float wide) {
   float storey = floorOf(p.y), h = p.y - (LOW + .5 + storey * STOREY), wake = awake(storey, p.x);
-  if (storey < -.5) return vec3(.02, .03, .04);
+  if (storey < -.5) return vec4(.02, .03, .04, 0.);
   float slab = max(smoothstep(.26, .0, h), smoothstep(4.5, 4.8, h));
   vec3 c = mix(vec3(.26, .36, .40), vec3(1.05, .80, .50), smoothstep(.2, 4., h)) * .46 * wake;
   // Upright light tubes stand along the passage.
@@ -180,23 +206,40 @@ vec3 behind(vec2 p, float wide) {
     shade = max(shade, smoothstep(soft, -soft, passer(vec2(x * way, h), uTime * pace * 4.2 + who, hash(who + 2.) < .28)) * mix(.72, .50, soft * 3.));
   }
   // The light that follows the pointer wakes the lamps behind the glass near it.
-  vec2 near = torch.xy - p;
-  c *= 1. + mix(1.5, .35, uDive) * torch.w * exp(-dot(near, near) * .035) * step(-6., torch.z) * step(torch.z, 0.);
-  c *= 1. - shade / (1. + wide * 1.5);
-  return c * (1. - clamp(slab, 0., 1.)) + vec3(.018, .028, .040);
+  vec3 near = vec3(torch.xy - p, max(torch.z, 0.));
+  c *= 1. + mix(1.5, .35, uDive) * torch.w * exp(-dot(near, near) * .035);
+  shade /= 1. + wide * 1.5;
+  return vec4(c * (1. - shade) * (1. - clamp(slab, 0., 1.)) + vec3(.018, .028, .040), shade);
+}
+
+// What the frosted side mirrors: the roofs across the courtyard, then the sky.
+vec3 across(vec3 p, vec3 d) {
+  float t = 17. / max(d.z, .02), x = p.x + d.x * t, y = p.y + d.y * t;
+  float roof = x > 34. ? 26. : 19.;
+  vec3 wall = uShade * mix(vec3(.30, .22, .20), vec3(.20, .22, .25), step(.45, fract(y * .22))) * (.85 + .3 * hash(floor(x * .4)));
+  return mix(wall, sky(vec3(d.x, d.y, -d.z)) * mix(1.4, 1., uDay), smoothstep(-.25, .25, y - roof));
 }
 
 vec3 frosted(vec3 p, vec3 d, float pixel) {
   vec3 v = normalize(d);
   float column = floor((p.x - FIRST) / PANE), row = floor((TOP - p.y) / ROW), face = abs(v.z);
-  vec3 c = behind(p.xy, .22 * (1. / max(face, .15) - 1.)) * (.92 + .14 * hash(vec2(column, row)));
-  c = mix(c, sky(vec3(d.x, d.y, -d.z)) * 1.4, .05 + .50 * pow(1. - face, 4.));
+  // Rain running down the glass bends what is behind it.
+  float run = uRain > 0. ? (noise(vec2(p.x * 7., p.y * .9 + uTime * .8)) - .5) * .22 * uRain : 0.;
+  vec4 inside = behind(p.xy + vec2(run, 0.), .22 * (1. / max(face, .15) - 1.));
+  float each = .92 + .14 * hash(vec2(column, row));
+  vec3 c = inside.rgb * each * mix(1., uLamps, uDay);
+  // By day the glass is silver, with whoever is behind it as a soft shadow.
+  vec3 day = uShade * vec3(1.02, 1., .97) * .84 + uSunlight * .55 * max(-uFrom.z, 0.) * smoothstep(-1.4, 1.4, p.y - uShadow);
+  vec3 near = vec3(torch.xy - p.xy, max(torch.z, 0.));
+  day += (uSunlight * .5 + .12) * torch.w * exp(-dot(near, near) * .03);
+  c += day * uDay * each * (1. - .55 * inside.a);
+  c = mix(c, across(p, d), .05 + .20 * uDay + .50 * pow(1. - face, 4.));
   float x = (p.x - FIRST) / PANE, wide = pixel / max(face, .1);
   float joint = max(line((fract(x + .5) - .5) * PANE, .016, wide), line((fract((TOP - p.y) / ROW + .5) - .5) * ROW, .016, pixel));
   vec2 in_ = min(vec2(.5) - abs(fract(vec2(x, (TOP - p.y) / ROW)) - .5), .5) * vec2(PANE, ROW);
   c *= 1. - .16 * exp(-min(in_.x, in_.y) * 16.);                 // each pane darkens towards its frame
-  c = mix(c, vec3(.018, .026, .034), joint * .85);
-  return mix(c, vec3(.055, .070, .085), smoothstep(.06 + wide, .06 - wide, p.x));
+  c = mix(c, vec3(.018, .026, .034) + uShade * uDay * .16, joint * .85);
+  return mix(c, vec3(.055, .070, .085) + uShade * uDay * .4, smoothstep(.06 + wide, .06 - wide, p.x));
 }
 
 // Through the clear end you look down the passage behind the frosted side.
@@ -206,8 +249,8 @@ vec3 clearEnd(vec3 p, vec3 d, float pixel) {
   float storey = floorOf(p.y), base = LOW + .5 + storey * STOREY, wake = awake(storey, 1.);
   // Two dark bands cover the lower floors. The upper floor shows its bare edge.
   bool band = row > 6.5 && mod(row, 4.) > 2.5;
-  if (band) c = vec3(.010, .016, .022);
-  else if (p.y - base > 4.25) c = vec3(.030, .034, .040);
+  if (band) c = vec3(.010, .016, .022) + uShade * uDay * .05;
+  else if (p.y - base > 4.25) c = vec3(.030, .034, .040) + uShade * uDay * .12;
   else {
     float up = ((d.y > 0. ? base + 4.2 : base) - p.y) / d.y, side = (DEEP - .1 - p.z) / d.z, back = 24. / d.x, t = min(min(abs(up), side), back);
     vec3 q = p + d * t;
@@ -231,27 +274,34 @@ vec3 clearEnd(vec3 p, vec3 d, float pixel) {
       vec2 n = normalize(o + e * s);
       c = vec3(1.15, 1., .82) * (.42 + .80 * max(dot(n, normalize(vec2(.5, .8))), 0.) + .12 * max(-n.x, 0.)) * wake;
     }
+    c *= mix(vec3(1.), (uLamps * .6 + uShade * .25) * vec3(.80, 1., 1.02), uDay);
   }
   if (!band) c = mix(c, vec3(.10, .10, .10), line(fract((p.y - LOW - .5) / STOREY) * STOREY - 1.08, .022, pixel) * .8);
-  float mirror = .14 + .75 * pow(1. - abs(v.x), 4.);
-  c *= 1. + .8 * torch.w * exp(-dot(torch.yz - p.yz, torch.yz - p.yz) * .04);
-  c = mix(c, sky(vec3(-d.x, d.y, d.z)) * 1.4, mirror);
+  float mirror = .14 + .20 * uDay + .75 * pow(1. - abs(v.x), 4.);
+  vec3 near = vec3(torch.yz - p.yz, max(torch.x, 0.));
+  c *= 1. + .8 * torch.w * exp(-dot(near, near) * .04);
+  c = mix(c, sky(vec3(-d.x, d.y, d.z)) * mix(vec3(1.4), vec3(.60, .78, .90), uDay), mirror);
   float edge = min(p.z, DEEP - p.z);
-  return mix(c, vec3(.055, .070, .085), max(bar, smoothstep(.05 + pixel, .05 - pixel, edge)) * .9);
+  return mix(c, vec3(.055, .070, .085) + uShade * uDay * .25, max(bar, smoothstep(.05 + pixel, .05 - pixel, edge)) * .9);
 }
 
 // ---------------------------------------------------------------- the whole view
+
+// Snow lying along a roof edge: how deep it is, and its color.
+float bank(float x) { return uSettled * (.05 + .10 * noise(vec2(x * .45, 3.)) + .02 * noise(vec2(x * 3., 8.))); }
+vec3 drift(vec3 n) { return mix(vec3(dot(uShade, vec3(.3, .5, .2))), uShade, .35) * mix(1.5, 1.9, uDay) + uSunlight * .8 * max(dot(n, uFrom), 0.) + vec3(.022, .028, .038); }
 
 vec3 look(vec3 o, vec3 d, float px) {
   float t = 1e4;
   vec3 c = sky(d), p;
   // The far wing behind the frosted side.
   float s = (LONG + 1. - o.x) / d.x;
-  if (s > 0.) { p = o + d * s; if (p.y < 27. && p.z > -14.) { t = s; c = terracotta(o, d, px, LONG + 1.) * .55; } }
+  if (s > 0.) { p = o + d * s; if (p.y < 27. && p.z > -14.) { t = s; c = terracotta(o, d, px, LONG + 1.) * mix(.55, .8, uDay); } }
   // The terracotta wall beside the glass.
   s = (.15 - o.x) / d.x;
   if (s > 0. && s < t) {
     p = o + d * s;
+    if (p.z > DEEP && p.y >= ROOF && p.y < ROOF + bank(p.z)) { t = s; c = drift(vec3(-1., 0., 0.)); }
     if (p.z > DEEP && p.y < ROOF) {
       t = s;
       float pixel = s * px, u = p.z - 7.8, bay = floor(u / 2.1), w = u - bay * 2.1, pane = p.y - 4.;
@@ -262,36 +312,60 @@ vec3 look(vec3 o, vec3 d, float px) {
         float on = step(.45, hash(vec2(bay, unit + 2.))) * smoothstep(.25, .6, noise(vec2(bay * 3.1 + unit, uTime * .04)) + .25);
         if (z > 1.1) c *= .35;
         else {
-          c = mix(vec3(.008, .016, .028), vec3(1., .62, .30) * (.22 + .5 * pow(fract(y / 2.25), 2.)), on) + sky(vec3(-d.x, d.y, d.z)) * .12;
+          c = mix(vec3(.008, .016, .028), vec3(1., .62, .30) * (.22 + .5 * pow(fract(y / 2.25), 2.)) * mix(1., uLamps, uDay), on) + sky(vec3(-d.x, d.y, d.z)) * (.12 + .22 * uDay);
           float trim = max(line(min(z - .06, 1.04 - z), .05, pixel), line((fract(y / 2.25 + .5) - .5) * 2.25, .05, pixel));
-          c = mix(c, vec3(.20, .23, .26), trim * .8);
+          c = mix(c, vec3(.20, .23, .26) + uShade * uDay * .8, trim * .8);
         }
       }
-      c = mix(c, vec3(.16, .19, .22), smoothstep(ROOF - .10 - pixel, ROOF - .10 + pixel, p.y));
+      c = mix(c, vec3(.16, .19, .22) + uShade * uDay * .9, smoothstep(ROOF - .10 - pixel, ROOF - .10 + pixel, p.y));
     }
   }
   // The glass box: the clear end, the frosted side and the underside.
   s = -o.x / d.x;
-  if (s > 0. && s < t) { p = o + d * s; if (p.z > 0. && p.z < DEEP && p.y > LOW && p.y < TOP) { t = s; c = clearEnd(p, d, s * px); } }
+  if (s > 0. && s < t) { p = o + d * s; if (p.z > 0. && p.z < DEEP && p.y > LOW && p.y < TOP + bank(p.z)) { t = s; c = p.y < TOP ? clearEnd(p, d, s * px) : drift(vec3(-1., 0., 0.)); } }
   s = -o.z / d.z;
-  if (s > 0. && s < t) { p = o + d * s; if (p.x > 0. && p.x < LONG && p.y > LOW && p.y < TOP) { t = s; c = frosted(p, d, s * px); } }
+  if (s > 0. && s < t) { p = o + d * s; if (p.x > 0. && p.x < LONG && p.y > LOW && p.y < TOP + bank(-p.x)) { t = s; c = p.y < TOP ? frosted(p, d, s * px) : drift(vec3(0., 0., -1.)); } }
   s = (LOW - o.y) / d.y;
   if (s > 0. && s < t) {
     p = o + d * s;
     if (p.x > 0. && p.x < LONG && p.z > 0. && p.z < 9.) {
       t = s;
       float spot = length(vec2(mod(p.x - 1.2, 3.7) - 1.85, p.z - 1.4));
-      c = vec3(.10, .085, .07) + vec3(1., .72, .42) * (.5 * exp(-spot * spot * 2.) + 1.5 * smoothstep(.10, .07, spot));
+      c = (vec3(.10, .085, .07) + vec3(1., .72, .42) * (.5 * exp(-spot * spot * 2.) + 1.5 * smoothstep(.10, .07, spot))) * mix(1., uLamps, uDay) + uShade * uDay * .4;
     }
   }
   if (t > 9e3 && d.y * 20. < 1.) {
     // Below: the glazed ground floor and the paving, mostly behind the words.
     s = (2.6 - o.z) / d.z;
     p = o + d * s;
-    if (s > 0. && p.x > 2. && p.x < LONG && p.y > -1.6 && p.y < LOW) c = vec3(.55, .36, .18) * (.6 - .3 * line((fract(p.x / 1.85) - .5) * 1.85, .05, s * px));
-    else if (d.y < 0.) c = vec3(.020, .028, .038);
+    if (s > 0. && p.x > 2. && p.x < LONG && p.y > -1.6 && p.y < LOW) c = vec3(.55, .36, .18) * (.6 - .3 * line((fract(p.x / 1.85) - .5) * 1.85, .05, s * px)) * mix(1., uLamps, uDay) + uShade * uDay * .3;
+    else if (d.y < 0.) c = vec3(.020, .028, .038) + uShade * uDay * .5;
   }
+  // Fog takes what is further away first.
+  if (uFog > 0.) c = mix(c, mix(uHorizon, uBright, .4), (1. - exp(-min(t, 90.) * length(d) * .012 * uFog)));
   return c;
+}
+
+// Rain as thin slanting lines and snow as soft flakes, in layers of depth. p is
+// in heights of the picture.
+float falling(vec2 p) {
+  float a = 0.;
+  if (uRain > 0.) for (int i = 0; i < 4; i++) {
+    float f = float(i), size = 26. + 24. * f;
+    vec2 q = p * size;
+    q.x += q.y * (.03 + .20 * uWind);
+    float lane = floor(q.x), y = q.y * .20 + uTime * (8.6 - .4 * f) + hash(lane + f * 31.) * 40., drop = fract(y);
+    float some = step(hash(vec2(lane, floor(y)) + f * 7.), .08 + .34 * uRain);
+    a += some * smoothstep(.0, .42, drop) * smoothstep(.50, .42, drop) * smoothstep(.07 + .05 * f, .0, abs(fract(q.x) - .5)) * (.34 - .06 * f);
+  }
+  if (uSnow > 0.) for (int i = 0; i < 6; i++) {
+    float f = float(i), size = 9. + 6. * f + 1.1 * f * f, fall = size * (.21 - .022 * f);
+    vec2 q = p * size + vec2(uTime * fall * (.12 + 1.5 * uWind) + .30 * sin(uTime * .45 + f * 2.1 + p.y * 3.), uTime * fall), cell = floor(q);
+    float r = hash(cell + f * 17.), big = mix(.035, .11, pow(hash(cell + 3.7 + f), 2.));
+    vec2 at = .2 + .6 * vec2(hash(cell + 9.1), hash(cell + 5.3)) + .1 * vec2(sin(uTime * .9 + r * 40.), 0.);
+    a = max(a, step(r, (.10 + .10 * f) * (.35 + .75 * uSnow)) * smoothstep(big, big * .1 * f - big * .2, length(fract(q) - at)) * mix(.30, .75, min(f / 4., 1.)) * mix(.55, 1., hash(cell + 7.9)));
+  }
+  return a;
 }
 
 void main() {
@@ -306,9 +380,16 @@ void main() {
     vec3 s = look(eye, (ahead * lens.x + right * (q.x + lens.y) + vec3(0., q.y + lens.z, 0.)) / lens.x, px * lens.x / lens.x);
     c += s / (1. + .30 * max(s.r, max(s.g, s.b)));
   }
-  c *= 1.1 / float(samples);
-  if (!uUpright) c *= mix(.76, 1., smoothstep(.38, .50, at.x));      // a little darker behind the words
+  c /= float(samples);
+  if (uRain + uSnow > 0.) {
+    float a = falling((gl_FragCoord.xy - frame.xy) / frame.z);
+    c = mix(c, c * .6 + (uSnow > uRain ? uBright * .9 + mix(.24, .10, uDay) : uHorizon * .5 + .08), a);
+  }
+  c *= 1.1;
+  if (!uUpright) c *= mix(mix(.76, 1., uDay), 1., smoothstep(.38, .50, at.x));      // a little darker behind the words
   c = pow((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), vec3(1. / 2.2));
   c = mix(vec3(dot(c, vec3(.25, .65, .10))), c, 1.10);
+  c = clamp(c, 0., 1.);
+  c = mix(c, c * c * (3. - 2. * c), .32 * uDay);
   color = vec4(c + (hash(gl_FragCoord.xy) - .5) / 255., 1.);
 }`;

@@ -1,6 +1,8 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { type Scene, SCENES, type Shader } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
+import { between, type Light } from "./sky/light";
+import { awaitingWeather, useSky, watchWeather } from "./sky/useSky";
 import "./heroDay.css";
 
 const UPRIGHT = "(max-width:767px), (max-aspect-ratio:11/10)";
@@ -23,15 +25,24 @@ function compile(gl: WebGL2RenderingContext, shader: Shader) {
   return program;
 }
 
-/** With `whole`, the camera takes the length of its section to glide in. */
-export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
-  const { shader: source, still, start, focus, day, samples, dive } = SCENES[scene];
+/** The camera glides in as the page scrolls away from the picture. With
+    `whole` it takes the length of its section to do it. With `back` it comes
+    back out as the picture arrives. */
+export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolean; back?: boolean }) {
+  const { shader: source, still, start, focus, day, samples, dive, outdoors } = SCENES[scene];
   const paused = useMotionPaused();
+  const sky = useSky(outdoors);
   const canvas = useRef<HTMLCanvasElement>(null);
   // Kept between pauses, so the building carries on from where it stopped.
   const clock = useRef(start);
   const tooSlow = useRef(false);
+  const held = useRef(paused);
+  const light = useRef(sky?.light);
+  const wake = useRef<() => void>(undefined);
   const [restored, setRestored] = useState(0);
+  // A picture further down is only drawn once the reader gets near it.
+  const [near, setNear] = useState(!back);
+  const [close, setClose] = useState(!back);
   const [fetched, setFetched] = useState<Shader>();
   const shader = typeof source === "function" ? fetched : source;
   useEffect(() => {
@@ -44,6 +55,27 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       gone = true;
     };
   }, [source]);
+  useEffect(() => {
+    const el = canvas.current!;
+    const sight = new IntersectionObserver(
+      (entries) => {
+        const seen = entries[entries.length - 1].isIntersecting;
+        setClose(seen);
+        if (seen) setNear(true);
+      },
+      { rootMargin: "100% 0px" },
+    );
+    sight.observe(el);
+    return () => {
+      sight.disconnect();
+      // Browsers keep only a few drawings alive, so a page left behind gives its up.
+      setTimeout(() => {
+        if (!el.isConnected)
+          el.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+      });
+    };
+  }, []);
+  useEffect(() => (outdoors && close ? watchWeather() : undefined), [outdoors, close]);
 
   // Phones can drop a drawing while the page is in the background. The still
   // shows until the browser hands it back.
@@ -54,30 +86,24 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       event.preventDefault();
       delete el.dataset.live;
     };
-    const back = () => setRestored((count) => count + 1);
+    const found = () => setRestored((count) => count + 1);
     el.addEventListener("webglcontextlost", lost);
-    el.addEventListener("webglcontextrestored", back);
+    el.addEventListener("webglcontextrestored", found);
     return () => {
       el.removeEventListener("webglcontextlost", lost);
-      el.removeEventListener("webglcontextrestored", back);
+      el.removeEventListener("webglcontextrestored", found);
     };
   }, []);
 
   useEffect(() => {
+    held.current = paused;
+    light.current = sky?.light;
+    wake.current?.();
+  }, [paused, sky]);
+
+  useEffect(() => {
     const el = canvas.current;
-    if (!el || !shader || tooSlow.current) return;
-    if (paused) {
-      // The held picture fits the window it was drawn for. In any other, the
-      // still takes its place.
-      const width = el.clientWidth;
-      const height = el.clientHeight;
-      const size = new ResizeObserver(() => {
-        if (el.clientWidth !== width || el.clientHeight !== height)
-          delete el.dataset.live;
-      });
-      size.observe(el);
-      return () => size.disconnect();
-    }
+    if (!el || !shader || !near || tooSlow.current) return;
     // Without a graphics card the still picture stays.
     const gl = el.getContext("webgl2", {
       alpha: false,
@@ -99,7 +125,14 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     let deep = -1;
     let touch = 0;
     let touching = false;
-    const pointer = { x: 0.8, y: 0.5, toX: 0.8, toY: 0.5 };
+    // The still waits a moment for the weather, so rain or snow is there from
+    // the start and doesn't arrive over a clear sky.
+    const patience = performance.now() + 1200;
+    let shown: Light | undefined;
+    // The wind carries the clouds, so their path adds up over time.
+    let drift = clock.current * 1.6;
+    // The light trails the pointer in two steps, so it starts and stops softly.
+    const pointer = { x: 0.8, y: 0.5, midX: 0.8, midY: 0.5, toX: 0.8, toY: 0.5 };
     const at: Record<string, WebGLUniformLocation | null> = {};
     const upright = matchMedia(UPRIGHT);
     const glass = el.parentElement!.querySelector<HTMLElement>(".film-glass")!;
@@ -117,22 +150,40 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(at.uRes, el.width, el.height);
       gl.uniform1i(at.uUpright, upright.matches ? 1 : 0);
-      gl.uniform1f(at.uDay, day);
       gl.uniform1i(at.uSamples, samples[quality < 1 ? 2 : sharp >= 1.25 ? 1 : 0]);
     };
     // How far scrolling has taken the camera in, from 0 to 1.
     const scrolled = () => {
-      const box = dive && el.closest(".club-opening, .ab-scene")?.getBoundingClientRect();
+      if (!dive || held.current) return 0;
+      const part = (way: number, of: number) => Math.min(1, Math.max(0, way / Math.max(1, of)));
+      if (back) {
+        // The page can end before the whole picture is on the screen.
+        const { top } = el.getBoundingClientRect();
+        const end = el.closest("footer")!.getBoundingClientRect().bottom;
+        return 0.9 * (1 - part(innerHeight - top, Math.min(end - top, innerHeight) * 0.96));
+      }
+      const box = el.closest(".club-opening, .ab-scene")?.getBoundingClientRect();
       if (!box) return 0;
-      if (whole)
-        return Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - el.clientHeight)));
+      if (whole) return part(-box.top, box.height - el.clientHeight);
       // Upright, the glass has less of the picture left to close over.
-      const way = el.clientHeight * dive * (upright.matches ? 0.75 : 1);
-      return Math.min(1, Math.max(0, -box.top / way));
+      return part(-box.top, el.clientHeight * dive * (upright.matches ? 0.75 : 1));
+    };
+    // The sky changes slowly when the weather arrives or the hour moves on.
+    const settle = (step: number) => {
+      const next = light.current;
+      if (!next || shown === next) return;
+      shown = shown && !held.current ? between(shown, next, 1 - Math.exp(-step * 1.1)) : next;
+      for (const [key, value] of Object.entries(shown)) {
+        const name = "u" + key[0].toUpperCase() + key.slice(1);
+        const place = (at[name] ??= gl.getUniformLocation(program, name));
+        if (typeof value === "number") gl.uniform1f(place, value);
+        else gl.uniform3f(place, ...value);
+      }
     };
     const paint = () => {
       gl.uniform1f(at.uDive, deep);
       gl.uniform1f(at.uTime, clock.current);
+      gl.uniform1f(at.uDrift, drift);
       gl.uniform2f(at.uPointer, pointer.x, pointer.y);
       gl.uniform1f(at.uTouch, touch);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -155,17 +206,28 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         for (const name of [
           "uRes",
           "uTime",
+          "uDrift",
           "uPointer",
           "uTouch",
           "uSamples",
           "uUpright",
-          "uDay",
           "uDive",
         ])
           at[name] = gl.getUniformLocation(program, name);
+        gl.uniform1f(gl.getUniformLocation(program, "uDay"), day);
         ready = true;
         deep = scrolled();
         resize();
+      }
+      if (outdoors && !el.dataset.live && awaitingWeather() && performance.now() < patience) return;
+      if (held.current) {
+        // Paused, or motion is turned down: one picture of this sky.
+        cancelAnimationFrame(request);
+        deep = 0;
+        settle(0);
+        paint();
+        el.dataset.live = "true";
+        return;
       }
       const passed = now - last;
       // Thirty frames a second suit the slow light. The glide follows the
@@ -195,11 +257,15 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       const step = last ? Math.min(passed, 100) / 1000 : 0;
       last = now;
       clock.current += step;
-      const ease = 1 - Math.exp(-step * 2.4);
+      drift += step * (1 + 3 * (shown?.wind ?? 0.2));
+      const ease = 1 - Math.exp(-step * 5);
       deep += further * (1 - Math.exp(-step * 7));
-      touch += ((touching ? 1 : 0) - touch) * ease;
-      pointer.x += (pointer.toX - pointer.x) * ease;
-      pointer.y += (pointer.toY - pointer.y) * ease;
+      touch += ((touching ? 1 : 0) - touch) * (1 - Math.exp(-step * 2.4));
+      pointer.midX += (pointer.toX - pointer.midX) * ease;
+      pointer.midY += (pointer.toY - pointer.midY) * ease;
+      pointer.x += (pointer.midX - pointer.x) * ease;
+      pointer.y += (pointer.midY - pointer.y) * ease;
+      settle(step);
       paint();
       el.dataset.live = "true";
     };
@@ -222,7 +288,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const box = el.getBoundingClientRect();
-      touching = event.clientY < box.bottom;
+      touching = event.clientY < box.bottom && event.clientY > box.top;
       pointer.toX = (event.clientX - box.left) / box.width;
       pointer.toY = 1 - (event.clientY - box.top) / box.height;
     };
@@ -238,12 +304,14 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       visible = entries[entries.length - 1].isIntersecting;
       run();
     });
+    wake.current = run;
     size.observe(el);
     sight.observe(el);
     addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", run);
     return () => {
+      wake.current = undefined;
       cancelAnimationFrame(request);
       size.disconnect();
       sight.disconnect();
@@ -252,8 +320,9 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       document.removeEventListener("visibilitychange", run);
       gl.deleteProgram(program);
     };
-  }, [paused, restored, shader, day, samples, dive, whole]);
+  }, [restored, shader, near, day, samples, dive, whole, back, outdoors]);
 
+  const name = sky && sky.hour !== "night" ? `${still}-${sky.hour}` : still;
   return (
     <div
       className="club-film"
@@ -263,12 +332,16 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       <picture>
         <source
           media={UPRIGHT}
-          srcSet={`/film/${still}-portrait.avif`}
+          srcSet={`/film/${name}-portrait.avif`}
           type="image/avif"
         />
-        <source media={UPRIGHT} srcSet={`/film/${still}-portrait.jpg`} />
-        <source srcSet={`/film/${still}.avif`} type="image/avif" />
-        <img src={`/film/${still}.jpg`} alt="" fetchPriority="high" />
+        <source media={UPRIGHT} srcSet={`/film/${name}-portrait.jpg`} />
+        <source srcSet={`/film/${name}.avif`} type="image/avif" />
+        {back ? (
+          <img src={`/film/${name}.jpg`} alt="" loading="lazy" />
+        ) : (
+          <img src={`/film/${name}.jpg`} alt="" fetchPriority="high" />
+        )}
       </picture>
       <canvas ref={canvas} data-dive={dive ? "" : undefined} />
       <div className="film-glass" />

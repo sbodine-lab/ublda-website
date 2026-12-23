@@ -1,0 +1,108 @@
+/* The footer: the opening view of Ross again, under the same sky. The words
+   stand where the headline stood, and the columns meet where the glass ends.
+   Widths are in em, so larger text moves to the roomier layouts sooner. */
+.club-end {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  color: #fff;
+  background: #0a2f4f;
+}
+.club-end .club-film { position: absolute; inset: 0; height: auto; margin: 0; }
+.club-end .film-color { display: none; }
+.club-invite {
+  position: relative;
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 28px;
+  width: 50vw;
+  min-height: 300px;
+  margin: 0;
+  padding: 100px 24px 40px var(--align);
+}
+.eq-site .club-end .club-invite :is(h2, p) { margin: 0; font: 400 min(4rem, 5.6vw)/1 var(--serif); letter-spacing: -.03em; }
+.club-directory {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc((50vw - var(--align)) * .56) calc((50vw - var(--align)) * .44) 1fr max-content;
+  row-gap: 28px;
+  margin: 0 24px 24px;
+  padding: 36px 48px 24px calc(var(--align) - 24px);
+  border-radius: 32px;
+  color: var(--navy);
+  background: #fbfaf7;
+}
+.end-brand { display: grid; align-content: start; justify-items: start; gap: 16px; }
+.eq-site .end-brand .club-brand { min-height: 44px; font-size: 2.25rem; }
+.end-social { display: flex; margin-inline: -11px; }
+.end-social a { display: grid; place-items: center; width: 44px; height: 44px; }
+.end-social svg { width: 22px; height: 22px; }
+.club-directory nav { display: grid; align-content: start; justify-items: start; font-size: 1.125rem; }
+.club-directory .end-explore { grid-template: repeat(5, auto) / 1fr 1fr; grid-auto-flow: column; justify-self: stretch; }
+.eq-site .club-directory nav a { display: flex; align-items: center; min-width: 44px; min-height: 44px; overflow-wrap: normal; }
+.end-base {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid #0a365833;
+}
+.end-base small { font-size: .9375rem; line-height: 1.4; }
+.end-base small:first-child { grid-column: 1 / 3; padding-right: 48px; text-wrap: balance; }
+@media (max-width: 86em) {
+  .club-directory nav { font-size: 1rem; }
+}
+/* Laptops with little height keep the words clear of the menu. */
+@media (max-height: 740px) and (min-width: 768px) {
+  .club-invite { gap: 20px; min-height: 0; padding-block: 88px 24px; }
+  .eq-site .club-end .club-invite :is(h2, p) { font-size: min(3rem, 4.6vw); }
+  .club-directory { row-gap: 14px; margin-bottom: 16px; padding-top: 22px; padding-bottom: 14px; }
+  .end-base { padding-top: 12px; }
+}
+/* Less room: the name above the lists. */
+@media (max-width: 72em), (max-aspect-ratio: 11/10) {
+  .club-directory { grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: 24px; padding: 24px 32px 20px; row-gap: 16px; }
+  .club-directory .end-explore { grid-template-columns: max-content max-content; column-gap: clamp(28px, 4vw, 64px); }
+  .end-brand { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+  .end-base { grid-template-columns: 1fr auto auto; gap: 12px 40px; }
+  .end-base small:first-child { grid-column: auto; padding: 0; }
+}
+/* Upright, the words come first and the page ends on the building, seen as it
+   is at the top. */
+@media (max-width: 767px), (max-aspect-ratio: 11/10) {
+  .club-end { --ross: 36svh; min-height: 0; padding-bottom: var(--ross); }
+  .club-end .club-film { inset: auto 0 calc(var(--ross) - 96svh - 2px); height: 100svh; }
+  .eq-site .club-end .film-glass {
+    background: #0a2f4f;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: linear-gradient(#000 3%, #0000 14%);
+    mask-image: linear-gradient(#000 3%, #0000 14%);
+  }
+  .eq-site .club-end.is-day .film-glass { background: var(--solid); }
+  .eq-site .club-end .film-glass::before { display: none; }
+  .club-end .club-film::after { -webkit-mask-image: linear-gradient(#0000 4%, #000 14%); mask-image: linear-gradient(#0000 4%, #000 14%); }
+  .club-invite { flex: none; width: auto; min-height: 0; justify-items: center; gap: 24px; padding: 72px 24px 56px; text-align: center; }
+  .eq-site .club-end .club-invite :is(h2, p) { font-size: clamp(2.5rem, 5.4vw, 4rem); }
+  .club-directory { margin: 0 16px; }
+}
+@media (max-width: 47.99em) {
+  .club-directory { grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); justify-content: stretch; column-gap: 16px; padding: 20px 20px 22px; border-radius: 24px; }
+  .club-directory nav { grid-column: 1 / -1; grid-template: repeat(2, auto) / subgrid; grid-auto-flow: column; }
+  .club-directory .end-explore { grid-template: repeat(5, auto) / subgrid; column-gap: 16px; }
+  .end-base { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 767px) {
+  .club-end { --ross: 42svh; }
+  .club-directory { margin: 0 8px; }
+}
+@media (max-width: 21em) {
+  .club-directory :is(nav, .end-explore) { grid-template: none / 1fr; grid-auto-flow: row; }
+}
+@media (prefers-contrast: more) { .club-directory { border: 1px solid var(--navy); } }

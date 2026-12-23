@@ -1,15 +1,28 @@
-/* The home page opening by day: the same scene in sunlight, behind light glass
-   with navy words. */
-.eq-site .club-opening.is-day { color: var(--navy); background: #dce8f1; }
-.eq-site .is-day .club-film { background: #cfe0ee; }
+/* Ross in daylight, at the top of the home page and in the footer: light glass
+   with navy words. The glass is cool by day and warm while the sun is low. */
+.eq-site .is-day {
+  --pane: linear-gradient(120deg, #f7fafcd9, #f0f6fac7);
+  --pane-upright: #f1f6fae3;
+  --veil: #f3f7fa8c;
+  --solid: #e6eff6;
+  color: var(--navy);
+  background: var(--solid);
+}
+.eq-site :is(.at-sunrise, .at-sunset).is-day {
+  --pane: linear-gradient(120deg, #fff8f3d4, #fdf1ecbf);
+  --pane-upright: #fcf3eed9;
+  --veil: #fbf3ef94;
+  --solid: #f6ebe6;
+}
+.eq-site .is-day .club-film { background: var(--solid); }
 .eq-site .is-day .club-film .film-glass {
-  background: linear-gradient(120deg, #f7fafcd9, #f0f6fac7);
-  -webkit-backdrop-filter: blur(40px) saturate(1.5) brightness(1.1);
-  backdrop-filter: blur(40px) saturate(1.5) brightness(1.1);
+  background: var(--pane);
+  -webkit-backdrop-filter: blur(48px) saturate(1.5) brightness(1.1);
+  backdrop-filter: blur(48px) saturate(1.5) brightness(1.1);
 }
 .eq-site .is-day .club-film .film-glass::before { opacity: .14; }
 .eq-site .is-day .club-film::after { opacity: .1; }
-.eq-site .is-day .club-film .film-color { background: #f3f7fa66; }
+.eq-site .is-day .club-film .film-color { background: var(--veil); }
 .eq-site .is-day :is(h1, .club-story-copy) { text-shadow: none; }
 .eq-site .is-day .club-hero :is(.hero-what, .film-actions a.hero-second) { color: var(--navy); }
 .eq-site .is-day a.club-btn { background: var(--navy); color: #fff; }
@@ -17,16 +30,24 @@
 .eq-site .is-day .club-story-copy::before { background: linear-gradient(currentColor var(--read, 0%), #0a365833 0); }
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
   .eq-site .is-day .club-film .film-glass {
-    background: #f3f7fadb;
+    background: var(--pane-upright);
     -webkit-backdrop-filter: blur(22px) saturate(1.5) brightness(1.1);
     backdrop-filter: blur(22px) saturate(1.5) brightness(1.1);
   }
 }
-@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
-  .eq-site .is-day .club-film .film-glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Before the sun is up and after it sets, the bright sky needs deeper glass. */
+@media (min-width: 768px) and (min-aspect-ratio: 11/10) and (prefers-contrast: no-preference) {
+  .eq-site :is(.at-sunrise, .at-sunset):not(.is-day) .club-film .film-glass { background: linear-gradient(120deg, #0a2f4fcc, #0a2f4fbd); }
 }
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .eq-site .is-day, .eq-site :is(.at-sunrise, .at-sunset).is-day { --pane: #fff; --pane-upright: #fff; --veil: #fff; --solid: #fff; }
+  .eq-site .is-day .club-film .film-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .eq-site :is(.at-sunrise, .at-sunset):not(.is-day) .club-film .film-glass { background: #0a2f4f; }
+}
+/* The light glass fades into the pale page below it. */
+.eq-site .club-opening.is-day::after { content: ""; position: absolute; inset: auto 0 0; height: 110px; background: linear-gradient(#faf9f600, #faf9f6); pointer-events: none; }
 /* The story behind the opening keeps the light colours when it stands on its own. */
-.eq-site .is-day .club-why > div::before { background: linear-gradient(#0000, #f3f7fa8c 25% 80%, #0000); }
+.eq-site .is-day .club-why > div::before { background: linear-gradient(#0000, var(--veil) 25% 80%, #0000); }
 .eq-site[data-motion-paused="true"] .is-day .club-why,
-.eq-site .club-opening.is-day:has(.club-btn:focus-visible) .club-why { background: #e6eff6; }
-@media (max-height: 599px) { .eq-site .is-day .club-why { background: #e6eff6; } }
+.eq-site .club-opening.is-day:has(.club-btn:focus-visible) .club-why { background: var(--solid); }
+@media (max-height: 599px) { .eq-site .is-day .club-why { background: var(--solid); } }

@@ -22,11 +22,13 @@ export const SCENES: Record<
     samples: [number, number, number];
     /** How many screens of scrolling the camera has to glide into the picture. */
     dive?: number;
+    /** Follows the visitor's hour and weather, with a still for each part of the day. */
+    outdoors?: boolean;
   }
 > = {
   // The frosted glass corner of the Ross School of Business beside its
-  // terracotta, from the courtyard at night.
-  glass: { shader: glass, still: "glass", start: 20, focus: "75%", day: 0, samples: [5, 4, 2], dive: 0.64 },
+  // terracotta, from the courtyard, under the visitor's own sky.
+  glass: { shader: glass, still: "glass", start: 20, focus: "75%", day: 0, samples: [5, 4, 2], dive: 0.64, outdoors: true },
   // The terracotta wall, close up at night.
   wall: { shader: () => import("./wallShader"), still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.68 },
   // A corner of the same building seen whole, at night and by day.
@@ -36,7 +38,8 @@ export const SCENES: Record<
   offices: { shader: () => import("./facadeShader"), still: "facade", start: 19, focus: "72%", day: 0, samples: [6, 4, 3] },
 };
 
-// The one visitors see. Any of them can be seen at ublda.org/?hero=name.
+// The one visitors see, whose stills sky/opening.ts loads early. Any of them
+// can be seen at ublda.org/?hero=name.
 const OPENING: Scene = "glass";
 
 export function useScene(): Scene {

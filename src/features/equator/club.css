@@ -57,8 +57,7 @@
   font: 400 2.75rem/1 var(--serif);
   letter-spacing: -0.03em;
 }
-.eq-site .club-hero h1,
-.eq-site .club-invite h2 {
+.eq-site .club-hero h1 {
   font-size: 3rem;
 }
 .eq-site :is(.club-head, .club-end, .club-book, .club-team, .club-opening) a {
@@ -424,59 +423,6 @@
 .club-team {
   padding: clamp(80px, 9vw, 140px) 24px;
 }
-.club-invite {
-  text-align: center;
-  padding: 180px var(--edge);
-}
-.eq-site .club-invite p {
-  max-width: 420px;
-  line-height: 1.4;
-  margin: 28px auto 16px;
-}
-.club-end {
-  background: linear-gradient(130deg, #0a3658, #286562);
-  color: white;
-  position: relative;
-  isolation: isolate;
-  padding: 0 var(--edge) 80px;
-}
-.club-end .club-mesh {
-  position: absolute !important;
-  inset: 0;
-  z-index: -1;
-}
-.club-invite {
-  position: relative;
-  padding: 330px 0 180px;
-}
-.club-invite .club-thread {
-  left: calc(-1 * var(--edge));
-  right: calc(-1 * var(--edge));
-  top: 35%;
-}
-.club-directory {
-  display: grid;
-  grid-template-columns: 2fr repeat(4, 1fr);
-  background: white;
-  color: var(--navy);
-  padding: 48px;
-  border-radius: 40px;
-  gap: 24px;
-}
-.club-directory nav {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-}
-.eq-site .club-directory p {
-  max-width: 210px;
-  margin-top: 28px;
-}
-.club-directory small {
-  grid-column: 1/-1;
-  padding-top: 36px;
-  border-top: 1px solid #ddd;
-}
 .eq-site[data-motion-paused="true"] *,
 .eq-site[data-motion-paused="true"] *:after {
   animation: none !important;
@@ -505,9 +451,6 @@
   }
   .club-step {
     grid-template-columns: 43% auto 34%;
-  }
-  .club-directory {
-    grid-template-columns: repeat(3, 1fr);
   }
 }
 @media (max-width: 767px) {
@@ -626,25 +569,6 @@
   }
   .club-step > div:last-child {
     padding-left: 24px;
-  }
-  .club-invite {
-    padding: 235px 0 150px;
-  }
-  .club-invite .club-thread {
-    top: 26%;
-  }
-  .club-directory {
-    grid-template-columns: 1fr 1fr;
-    padding: 24px;
-    font-size: 0.875rem;
-    gap: 36px 16px;
-    border-radius: 24px;
-  }
-  .club-directory > div {
-    grid-column: 1/-1;
-  }
-  .club-end {
-    padding-bottom: 125px;
   }
 }
 @media (max-width: 365px) {
@@ -1013,42 +937,6 @@ body:has(.club-player[open]) {
   .eq-site .club-why .story-ask ~ p { font-size: 1.375rem; }
 }
 
-/* Footer, after Traced: a blurred film behind the invitation, an inset white
-   card with a big wordmark, link columns, social icons and a ruled base row,
-   then the legal line on the film. */
-.club-end { background: #0a3658; padding: 0 24px 24px; overflow: hidden; }
-.club-end .end-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.club-end::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#06213c66, #06213c33 40%, #06213c99); }
-.club-invite { padding: 332px 0 188px; }
-.eq-site .club-invite h2 { font-size: 3rem; line-height: 1; }
-.eq-site .club-invite p { max-width: 432px; margin: 24px auto 32px; }
-.club-directory {
-  grid-template-columns: 1.6fr 1fr 1fr 1fr auto; padding: 48px 48px 40px; border-radius: 32px;
-  background: #faf9f6; gap: 24px 40px;
-}
-.club-directory .end-brand .club-brand { font-size: 2.75rem; }
-.eq-site .club-directory .end-brand p { margin-top: 36px; font-size: 1rem; line-height: 1.2; max-width: none; }
-.end-social { display: flex; gap: 20px; align-items: start; }
-.eq-site .end-social a { color: var(--navy); transition: opacity .2s, transform .2s; }
-.eq-site .end-social a:hover { opacity: .7; transform: translateY(-1px); }
-.end-base {
-  grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 24px;
-  margin-top: 56px; padding-top: 40px; border-top: 1px solid #0a365822; font-size: 0.875rem;
-}
-.end-base small { font-size: 0.875rem; }
-.end-base span { display: flex; gap: 20px; }
-.eq-site .club-end .end-legal {
-  max-width: 1040px; margin: 28px 20px 8px; font-size: 0.875rem; line-height: 1.35; color: #fff;
-}
-@media (max-width: 767px) {
-  .club-invite { padding: 200px 0 120px; }
-  .club-directory { grid-template-columns: 1fr 1fr; padding: 28px; border-radius: 24px; }
-  .club-directory .end-brand { grid-column: 1 / -1; }
-  .end-social { grid-column: 1 / -1; }
-  .end-base { flex-direction: column; align-items: start; margin-top: 24px; padding-top: 24px; }
-}
-.club-directory .end-base small { grid-column: auto; padding-top: 0; border-top: 0; }
-
 /* The year in review, in Traced's how-it-works layout: a photo that stays put
    while the dated steps pass beside it. On phones each step has its own photo. */
 .eq-site .club-year .club-row h2 { font-size: clamp(3rem, 7vw, 6.5rem); line-height: .96; letter-spacing: -.03em; }
@@ -1090,15 +978,6 @@ body:has(.club-player[open]) {
   .eq-site .year-steps dl { margin-top: 24px; }
   .year-steps dl div { grid-template-columns: 1fr; }
 }
-
-/* Consulting footer: the header photograph again, sky behind the invitation. */
-.club-end.is-photo { background: #1d5fa8; }
-.club-end.is-photo .end-film { object-position: 50% 0; }
-.club-end.is-photo::before { background: linear-gradient(#0a2f5a59, #0a2f5a1f 45%, #06213c8c); }
-.club-end.is-photo::after { opacity: 0; }
-.club-end.is-photo .club-invite { padding: 200px 0 320px; text-shadow: 0 1px 18px #0b2c5280; }
-.club-end.is-photo .club-invite .club-btn { text-shadow: none; }
-@media (max-width: 767px) { .club-end.is-photo .club-invite { padding: 140px 0 220px; } }
 
 /* One in six: a supporting fact, not a billboard. */
 .club-stat { padding: clamp(64px, 8vw, 120px) 0 clamp(24px, 4vw, 56px) 16vw; align-items: center; }
@@ -1182,11 +1061,4 @@ body:has(.club-player[open]) {
 
 @media (max-width: 767px) {
   .eq-site .club-hero h1 { margin-inline: auto; }
-}
-@media (min-width: 768px) and (max-width: 1100px) {
-  .club-directory { grid-template-columns: repeat(3, 1fr) auto; }
-  .club-directory .end-brand { grid-column: 1 / -1; }
-}
-@media (max-width: 359px) {
-  .club-directory { padding: 28px 18px; column-gap: 12px; }
 }

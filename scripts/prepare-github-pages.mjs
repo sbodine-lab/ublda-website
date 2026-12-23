@@ -11,12 +11,14 @@
 // 5. Gives each public route its own <title>, description, canonical URL and link-preview
 //    tags from src/lib/routeMeta.ts, marks private and retired routes noindex, and writes
 //    sitemap.xml plus Organization structured data on the home page.
-// 6. Checks that dist/CNAME (copied from public/CNAME) names the ublda.org custom domain.
+// 6. Builds dist/opening.js, which sets the home page's first color from the visitor's hour.
+// 7. Checks that dist/CNAME (copied from public/CNAME) names the ublda.org custom domain.
 //
 // Usage: node --experimental-strip-types scripts/prepare-github-pages.mjs  (run after `npm run build`)
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { build } from 'vite'
 import { AREAS, RESEARCH } from '../src/pages/consulting/research.ts'
 import { ROUTE_META, SITE_ORIGIN } from '../src/lib/routeMeta.ts'
 
@@ -191,9 +193,22 @@ const withMeta = (source, route) => {
   return source.replace('</title>', `</title>\n    ${extra.join('\n    ')}`)
 }
 
-// What each page opens on, so it doesn't flash pale first. The rest open on the site's own ground.
+// The home page opens on the sky of the visitor's own hour, so a small script sets its color
+// before anything is drawn. The content policy allows scripts only as files.
+await build({
+  root,
+  configFile: false,
+  publicDir: false,
+  logLevel: 'warn',
+  build: {
+    outDir: dist,
+    emptyOutDir: false,
+    lib: { entry: path.join(root, 'src/features/equator/sky/opening.ts'), formats: ['iife'], name: 'opening', fileName: () => 'opening.js' },
+  },
+})
+// What each other page opens on, so it doesn't flash pale first. The rest open on the site's own ground.
 const OPENINGS = {
-  '': '#22384f', about: '#3a130d', consulting: '#3581cd', join: '#12305a', events: '#ead69f', roadmap: '#0a3658',
+  about: '#3a130d', consulting: '#3581cd', join: '#12305a', events: '#ead69f', roadmap: '#0a3658',
 }
 const LIGHT_OPENINGS = ['events']
 const htmlFor = (route) => {
@@ -204,6 +219,7 @@ const htmlFor = (route) => {
     if (!page.includes(plain)) throw new Error(`index.html is missing ${plain} needed for the opening color.`)
     page = page.replace(plain, `<div id="root" style="--opening: ${OPENINGS[route]}; --opening-ink: ${ink}"></div>`)
   }
+  if (!route) page = page.replace('</title>', '</title>\n    <script src="/opening.js"></script>')
   const source = pageFile(route)
   return source ? page.replace('</head>', `  ${preloadsFor(source)}\n  </head>`) : page
 }
