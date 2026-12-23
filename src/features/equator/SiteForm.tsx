@@ -118,7 +118,7 @@ function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: stri
         <div className="sform-choices">
           {f.options!.map((o) => (
             <label key={o}>
-              <input type="radio" name={f.name} value={o} required={f.required} defaultChecked={o === preset} onChange={() => { clear(); onPick?.(o); }} aria-invalid={Boolean(error)} />
+              <input type="radio" name={f.name} value={o} required={f.required} defaultChecked={o === preset} onChange={() => { clear(); onPick?.(o); }} aria-invalid={error ? true : undefined} />
               <span>{o}</span>
             </label>
           ))}

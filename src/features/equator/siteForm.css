@@ -16,17 +16,17 @@
 }
 .eq-site .sform textarea { field-sizing: content; max-height: 40svh; resize: none; }
 .eq-site .sform :is(input:not([type="radio"]), textarea):focus-visible { outline: none; border-color: var(--navy); box-shadow: 0 2px 0 var(--navy); }
-.eq-site .sform .sform-field [aria-invalid] { border-color: #a3261b; box-shadow: 0 1px 0 #a3261b; }
-.eq-site .sform .sform-field [aria-invalid]:focus-visible { box-shadow: 0 2px 0 #a3261b; }
+.eq-site .sform .sform-field [aria-invalid="true"] { border-color: #a3261b; box-shadow: 0 1px 0 #a3261b; }
+.eq-site .sform .sform-field [aria-invalid="true"]:focus-visible { box-shadow: 0 2px 0 #a3261b; }
 /* Saved details fill in without the browser's own box behind them. Chrome would
    draw the shadow's sides here, so the line gets thicker instead. */
 .eq-site .sform input:autofill { background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: var(--navy); caret-color: var(--navy); }
-.eq-site .sform .sform-field input:autofill:is(:focus-visible, [aria-invalid]) { border-bottom-width: 3px; padding-bottom: 10px; box-shadow: none; }
+.eq-site .sform .sform-field input:autofill:is(:focus-visible, [aria-invalid="true"]) { border-bottom-width: 3px; padding-bottom: 10px; box-shadow: none; }
 .eq-site .sform .sform-choices { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; border: 0; }
 .eq-site .sform .sform-choices label { position: relative; display: block; cursor: pointer; }
 .eq-site .sform .sform-choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .sform-choices span { display: grid; place-items: center; min-height: 48px; padding: 8px 20px; border: 1px solid #0a3658b8; border-radius: 24px; font-size: 1.0625rem; line-height: 1.25; transition: background .2s, color .2s; }
-.sform-choices input[aria-invalid] + span { border-color: #a3261b; }
+.sform-choices input[aria-invalid="true"] + span { border-color: #a3261b; }
 .sform-choices label:hover span { border-color: var(--navy); background: #e9f2f0; }
 .sform-choices input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
 .sform-choices input:focus-visible + span { outline: 3px solid #1a5651; outline-offset: 2px; }
