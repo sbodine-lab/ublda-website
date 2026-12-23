@@ -30,14 +30,16 @@ function Choices({ beat, pick, onPick, touched }: { beat: Beat; pick: number; on
         ))}
       </div>
       {/* All the answers share one space, so the page never jumps. */}
-      <div className="story-answer" aria-live={touched ? "polite" : "off"}>
-        {options.map((o, i) => (
-          <p key={o.label} data-on={i === pick} aria-hidden={i !== pick}>
-            {o.figure && <strong>{o.figure}</strong>}
-            <span>{o.text}{o.source && <> <a href={o.source.url}>{o.source.label}</a></>}</span>
-          </p>
-        ))}
-      </div>
+      {options.some((o) => o.text) && (
+        <div className="story-answer" aria-live={touched ? "polite" : "off"}>
+          {options.map((o, i) => (
+            <p key={o.label} data-on={i === pick} aria-hidden={i !== pick}>
+              {o.figure && <strong>{o.figure}</strong>}
+              <span>{o.text}{o.source && <> <a href={o.source.url}>{o.source.label}</a></>}</span>
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -223,7 +225,6 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
               {beat.link && (beat.link.url.startsWith("/")
                 ? <Link className="story-link" to={beat.link.url}>{beat.link.label} <ArrowUpRight aria-hidden="true" /></Link>
                 : <a className="story-link" href={beat.link.url}>{beat.link.label} <ArrowUpRight aria-hidden="true" /></a>)}
-              {beat.note && <p className="story-note">{beat.note}</p>}
               <p className="eq-sr-only">Picture: {beat.picture}</p>
             </div>
             {flow && (

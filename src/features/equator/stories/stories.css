@@ -25,8 +25,7 @@
 .eq-site .story.story .story-line { max-width:25em; margin:0; font-size:clamp(1.1875rem,1.45vw,1.4375rem); line-height:1.42; text-wrap:pretty; }
 .eq-site .story.story .story-link { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:20px; margin-right:24px; color:inherit; font-size:1.0625rem; text-decoration:underline; text-underline-offset:.2em; }
 .story-link svg { width:18px; }
-.eq-site .story.story :is(.story-more, .story-note) { max-width:36em; margin:12px 0 0; font-size:1.0625rem; line-height:1.5; text-wrap:pretty; }
-.eq-site .story.story .story-note { margin-top:18px; font-size:0.9375rem; }
+.eq-site .story.story .story-more { max-width:36em; margin:12px 0 0; font-size:1.0625rem; line-height:1.5; text-wrap:pretty; }
 
 /* Choices */
 .story-choices { margin-top:22px; }
@@ -51,7 +50,7 @@
 .story:not(.is-flow) section[data-seen="false"] .story-text > :not(.eq-sr-only) { opacity:0; transform:translateY(36px); }
 .story-text > h2 { --late:.08s; }
 .story-text > .story-line { --late:.18s; }
-.story-text > :is(.story-choices, .story-link, .story-more, .story-note) { --late:.3s; }
+.story-text > :is(.story-choices, .story-link, .story-more) { --late:.3s; }
 
 /* Timeline */
 .story-rail { position:absolute; right:clamp(24px,4.4vw,80px); bottom:14px; left:42%; }

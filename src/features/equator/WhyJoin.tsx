@@ -42,7 +42,7 @@ const Team = () => (
 const paths: { title: string; text: string; alt: string; art: ReactNode }[] = [
   {
     title: "Join a fun community",
-    text: "Get to know students who care about this as much as you do. There is room for you.",
+    text: "Get to know students who care about this as much as you do.",
     alt: "Six UBLDA board members with their arms around each other and an empty place beside them for you",
     art: <Group id="board" width={1500} height={1060} you />,
   },

@@ -338,7 +338,7 @@ export function Opportunities() {
           <h2>{shortlist && saved.length === 0 ? "Nothing saved yet" : "No matches"}</h2>
           <p>
             {shortlist && saved.length === 0
-              ? "Press the bookmark on any card to keep it here, on this device."
+              ? "Press the bookmark on any card to keep it here."
               : `Nothing${q ? ` for “${q}”` : ""}${shortlist ? " in your saved list" : ""}${field ? ` in ${field}` : ""}${type ? ` under ${type}` : ""}${michigan ? " at Michigan" : ""}${openOnly ? " is open now" : ""}${paidOnly ? " with listed pay or funding" : ""}${who === "everyone" ? " without a disability requirement" : who ? " for people with disabilities" : ""}.`}
           </p>
           <button type="button" className="opps-more" onClick={clear}>
@@ -348,7 +348,7 @@ export function Opportunities() {
       )}
       <p className="opps-suggest">
         <Link to="/contact?topic=opportunity#write">Suggest an opportunity</Link>
-        <span>Logos show who runs each program. They don’t mean a partnership with UBLDA.</span>
+        <span>Program logos don’t mean a partnership with UBLDA.</span>
         {browsing && <PhotoCredits />}
       </p>
       <Writeup o={open} saved={open ? saved.includes(open.id) : false} onSave={toggleSaved} onClose={() => show(null)} />

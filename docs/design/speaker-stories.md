@@ -15,6 +15,7 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 ## Rules
 
 - Every claim needs a source in `speakerProfiles.ts`. Counts in a model are real: 81, 177 and 329 pairs of seats, 40 stores, 900 homes, 214 figures for 214,000 students.
+- No small-type notes, caveats or instructions such as “pick one to see more”. Word the claim so it is true and put the source in the sentence: “By Arc’s count”.
 - Attribute company figures. Say Bernstein sued Northwest Airlines, which Delta later bought.
 - The stadium case settled. The 2008 agreement's numbers are minimums.
 - Never lay two colors in the same place. They flicker in 3D, so cut shapes to fit side by side as `models/mark.ts` does.

@@ -22,9 +22,9 @@ export const roadmap: Beat[] = [
     line: "Consulting came first. Fall 2026 was our first analyst class. We want partners who help make Ross more accessible and offer hands-on work in other fields.",
     picture: "On the third floor, students work around a board and a desk that change with the field you pick.",
     choices: { label: "Pick a field", options: [
-      { label: "Consulting", text: "Running now. Our first analyst class took on a question for Arc Thrift Stores." },
-      { label: "Finance", text: "A goal. Students would work on a partner’s real financial question." },
-      { label: "Project management", text: "A goal. Students would help run a partner’s project." },
+      { label: "Consulting", text: "Our first analyst class took on a question for Arc Thrift Stores." },
+      { label: "Finance", text: "We want students to work on a partner’s real financial question." },
+      { label: "Project management", text: "We want students to help run a partner’s project." },
     ] },
     link: { label: "Partner with us", url: "/partnerships" },
   },
@@ -47,7 +47,7 @@ export const roadmap: Beat[] = [
     picture: "The sixth floor shows 67 coins worth $10 billion each, 24 people with 7 in gold, or two bars where one is 2.6 times as tall.",
     choices: { label: "See the case", options: [
       { label: "Customers", figure: "$674 billion", text: "The after-tax income of working-age Americans with disabilities in 2024.", source: { label: "American Institutes for Research, 2026", url: "https://air.org/sites/default/files/2026-06/The-Purchasing-Power-of-Working-Age-Adults-With-Disabilities-Final-Report-April-2026.pdf" } },
-      { label: "Teams", figure: "1 in 4", text: "More than a quarter of U.S. adults reported a disability in 2022. Many already work with you.", source: { label: "CDC, 2024", url: "https://www.cdc.gov/media/releases/2024/s0716-Adult-disability.html" } },
+      { label: "Teams", figure: "1 in 4", text: "More than a quarter of U.S. adults reported a disability in 2022.", source: { label: "CDC, 2024", url: "https://www.cdc.gov/media/releases/2024/s0716-Adult-disability.html" } },
       { label: "Results", figure: "2.6×", text: "The net income of companies that lead on disability inclusion, compared with others in the same index.", source: { label: "Accenture, 2023", url: "https://newsroom.accenture.com/news/2023/companies-that-lead-in-disability-inclusion-outperform-peers-financially-reveals-new-research-from-accenture" } },
     ] },
   },

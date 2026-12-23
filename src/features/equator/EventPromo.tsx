@@ -229,7 +229,7 @@ function RsvpPopup({ event, mode, onOpenForm, onConfirm }: {
   const openFromPopup = () => { setOpenedHere(true); onOpenForm(); };
 
   return (
-    <div className="eq-promo-popup" ref={card} role="dialog" aria-modal="false" aria-labelledby="eq-promo-title" aria-describedby="eq-promo-body">
+    <div className="eq-promo-popup" ref={card} role="dialog" aria-modal="false" aria-labelledby="eq-promo-title" aria-describedby={mode === "invite" ? "eq-promo-body" : undefined}>
       <button type="button" className="eq-promo-icon eq-promo-close" onClick={dismiss} aria-label={mode === "confirm" ? "Not yet, close" : "Close invitation"}>
         <X size={18} aria-hidden="true" />
       </button>
@@ -251,7 +251,6 @@ function RsvpPopup({ event, mode, onOpenForm, onConfirm }: {
         <>
           <p className="eq-promo-kicker">{event.shortTitle || event.title}</p>
           <h2 id="eq-promo-title" className="eq-promo-title">Did you finish your RSVP?</h2>
-          <p id="eq-promo-body" className="eq-promo-body">The form opened in a new tab. Let us know and we’ll stop asking.</p>
           <div className="eq-promo-actions">
             <button type="button" className="eq-promo-rsvp" onClick={onConfirm}>Yes, I’m going</button>
             <button type="button" className="eq-promo-text" onClick={dismiss}>Not yet</button>
@@ -276,7 +275,6 @@ function ThanksCard({ event, onClose }: { event: ClubEvent; onClose: () => void 
       </button>
       <p className="eq-promo-kicker"><Check size={16} aria-hidden="true" /> RSVP noted</p>
       <h2 className="eq-promo-title">See you {day.replace(/^\w+, /, "")}.</h2>
-      <p className="eq-promo-body">We won’t ask again on this device.</p>
       <div className="eq-promo-actions">
         <a className="eq-promo-rsvp" href={calendarUrl(event)} target="_blank" rel="noreferrer">
           Add to calendar<ArrowUpRight size={16} aria-hidden="true" /><span className="eq-sr-only"> (opens in a new tab)</span>

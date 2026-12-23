@@ -49,7 +49,7 @@ export const recaps: Record<string, Recap> = {
       {
         key: "topics", stop: "Panel", when: "The panel", ground: "honey",
         title: "Five topics on the table",
-        line: "The conversation ran from the first job application to daily life at work. Pick a topic to see what came up.",
+        line: "The conversation ran from the first job application to daily life at work.",
         picture: "Four people sit around a table. The object on it changes with each topic.",
         choices: { label: "Topics from the panel", options: [
           { label: "Getting hired", text: "The panel discussed the barriers people with disabilities face when looking for internships and jobs." },
@@ -98,9 +98,8 @@ export const recaps: Record<string, Recap> = {
       {
         key: "hiring", stop: "Hiring", when: "2005 to 2026", ground: "honey",
         title: "A growing team",
-        line: "Lewis described how Arc employs people with intellectual and developmental disabilities. Watch the team grow after he arrived.",
+        line: "Lewis described how Arc employs people with intellectual and developmental disabilities. By Arc’s count, that team has grown from about 10 to about 600 since he arrived.",
         picture: "A crowd of small figures grows from 10 to 300 to 600.",
-        more: ["These are Arc’s own figures."],
         choices: { label: "Employees with intellectual and developmental disabilities", play: true, options: [
           { label: "2005", figure: "About 10", text: "Lewis joined Arc and became CEO within months." },
           { label: "2019", figure: "About 300", text: "The team had grown to about thirty times its earlier size." },
@@ -112,11 +111,11 @@ export const recaps: Record<string, Recap> = {
         title: "Class meets at work",
         line: "The conversation turned to Arc University, the monthly classes employees take on the job.",
         picture: "A classroom table changes with each subject.",
-        choices: { label: "Look in on a class", options: [
-          { label: "Finance", text: "Finance is one of the subjects employees can study." },
-          { label: "Transportation", text: "Another class covers transportation." },
-          { label: "Photography", text: "Employees can also pick up a camera." },
-          { label: "Sign language", text: "Sign language is on the list too." },
+        choices: { label: "Classes at Arc University", options: [
+          { label: "Finance" },
+          { label: "Transportation" },
+          { label: "Photography" },
+          { label: "Sign language" },
         ] },
       },
       {
@@ -153,7 +152,7 @@ export const recaps: Record<string, Recap> = {
       {
         key: "street", stop: "Problem", when: "The problem", ground: "honey",
         title: "An empty spot on the street",
-        line: "Housing for people with disabilities was often poor or did not exist. Fill the empty lot to see how Nestidd responds.",
+        line: "Housing for people with disabilities was often poor or did not exist.",
         picture: "A street of houses has one empty lot, which fills with a home, then a ramp, then the people who live there.",
         choices: { label: "Fill the empty lot", options: [
           { label: "Problem", text: "Someone needs a home and can’t find one." },

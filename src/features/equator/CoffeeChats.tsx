@@ -85,7 +85,7 @@ export function CoffeeChats() {
         ))}
       </ul>
       <p className="chat-any">
-        Not sure who to ask? <Link to="/contact#write">Write to the club</Link>
+        <Link to="/contact#write">Write to the club</Link>
       </p>
     </section>
   );

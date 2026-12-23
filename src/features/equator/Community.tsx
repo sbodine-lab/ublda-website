@@ -9,9 +9,7 @@ import "./community.css";
 export function Community() {
   return (
     <div className="commons">
-      <PageHeading aside="Meet speakers and other students at our events, then find more disability groups at U-M.">
-        Community and clubs
-      </PageHeading>
+      <PageHeading>Community and clubs</PageHeading>
 
       <section className="commons-blda" id="networking" aria-labelledby="networking-h">
         <h2 id="networking-h">Meet Ross MBA students</h2>

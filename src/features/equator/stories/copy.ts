@@ -1,12 +1,12 @@
-export type Option = { label: string; figure?: string; text: string; source?: { label: string; url: string } };
+export type Option = { label: string; figure?: string; text?: string; source?: { label: string; url: string } };
 export type Beat = {
   key: string;
   /** Short label on the timeline, and the date line above the heading. */
   stop: string; when?: string;
   title: string;
-  /** Opens the part in larger type. `more` follows it and `note` comes last, in smaller type. */
+  /** Opens the part in larger type. `more` follows it. */
   line: string;
-  more?: string[]; note?: string;
+  more?: string[];
   ground: "navy" | "mint" | "sea" | "honey" | "sand" | "pine" | "paper";
   /** What the model shows, for people who can't see it. */
   picture: string;
@@ -45,12 +45,11 @@ export const stories: Record<string, Beat[]> = {
         "He sued for the Michigan Paralyzed Veterans of America during a $226 million expansion. U-M said the stadium was exempt from the Americans with Disabilities Act because it was built before 1990, the Michigan Daily reported.",
         "The Justice Department joined. The case settled in 2008 and U-M denied breaking the law. After the first season U-M said nearly all the wheelchair-accessible seats had sold.",
       ],
-      note: "Counts are the Justice Department’s and the 2008 agreement’s minimums. Dots show each section, not exact seats.",
       picture: "Michigan Stadium from the air. Gold markers, one per pair of accessible seats, spread from the end zones to the sidelines.",
       choices: { label: "Accessible seats at Michigan Stadium", play: true, options: [
-        { label: "Before", figure: "81 pairs", text: "All 81 pairs of accessible seats were in the end zones." },
-        { label: "2008 season", figure: "177 pairs", text: "The first sideline places arrived, with about 96 pairs along the east side." },
-        { label: "2010 season", figure: "329 pairs", text: "Both sidelines and the student corner had seats, including 224 pairs on the sidelines." },
+        { label: "Before", figure: "81 pairs", text: "The Justice Department counted 81 pairs, all in the end zones." },
+        { label: "2008 season", figure: "177 pairs", text: "The settlement called for these, including about 96 along the east side." },
+        { label: "2010 season", figure: "329 pairs", text: "It called for at least this many, including about 224 on the sidelines." },
       ] },
     },
     {
@@ -81,7 +80,7 @@ export const stories: Record<string, Beat[]> = {
       line: "Elected in 2014, Bernstein became the first blind justice on the Michigan Supreme Court. He can’t look back at notes in conference.",
       more: [
         "Michigan Alum reports that an assistant reads documents aloud and he comes close to memorizing them. Voters returned him in 2022 with about 2.1 million votes.",
-        "In 2020 he wrote the lead opinion in Mays v. Governor, which let Flint residents’ case over the water crisis continue, an early stage ruling.",
+        "In 2020 he wrote the lead opinion in Mays v. Governor, which let Flint residents’ case over the water crisis continue.",
       ],
       picture: "Seven tall chairs stand behind a curved bench. Sound waves ring out from one gold chair.",
     },
@@ -105,9 +104,8 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "Page published the model in PNAS with the economist Lu Hong. Each solver has a different method for climbing toward the best answer on a ring of random values.",
         "The best individuals got stuck in the same places.",
-        "The gap was small. With ten solvers the random team averaged 94.5 and the best team 92.6. With twenty on each team it nearly closed. Try a smaller version here.",
+        "The gap was small. With ten solvers the random team averaged 94.5 and the best team 92.6. With twenty on each team it nearly closed.",
       ],
-      note: "Mathematician Abigail Thompson argued in 2014 that the model can’t be applied to real teams.",
       picture: "A ring of bars with one high peak. Ten gold balls and ten white cubes jump to the highest spots they can find.",
     },
     {
@@ -116,7 +114,6 @@ export const stories: Record<string, Beat[]> = {
       line: "A company’s model forecast sales of, say, 400,000 printers. A crowd said 200,000 because the printer was ugly.",
       more: [
         "Page told this story on The Knowledge Project podcast. Asked why, the crowd’s first answer was “butt-ugly.” The statistical model had no variable for that.",
-        "Ask each of them for a forecast and compare the answers.",
       ],
       picture: "A bulky green printer stands beside a stack of paper that shrinks by half when the crowd gives its forecast.",
       choices: { label: "Ask for a forecast", options: [
@@ -179,7 +176,6 @@ export const stories: Record<string, Beat[]> = {
         "They interviewed 30 autistic adults and surveyed 210 autistic workers. People diagnosed later reported more discrimination and lower self-esteem at work after disclosing than people diagnosed earlier.",
         "People diagnosed earlier felt somewhat more anxious after telling colleagues. They were also more comfortable in jobs with more autism support. People diagnosed later preferred less support.",
       ],
-      note: "These are survey answers, which show a link and can’t show the cause.",
       picture: "Five figures climb steps from childhood to adulthood. An envelope hangs over an early step or the last one and then crosses to a manager’s desk.",
       choices: { label: "When someone was diagnosed", options: [
         { label: "Earlier in life", text: "Felt somewhat more anxious after telling colleagues and were more comfortable in jobs with more autism support." },
@@ -191,9 +187,9 @@ export const stories: Record<string, Beat[]> = {
       title: "When a woman takes over",
       line: "Between 1989 and 2009 a woman took over as CEO at a large U.S. company 98 times. Three kinds of handover stood out.",
       more: [
-        "Joshi studied these handovers with Priyanka Dwivedi and Vilmos Misangyi, with full data on 84 of them.",
+        "Joshi studied 84 of them with Priyanka Dwivedi and Vilmos Misangyi.",
         "Their paper won the Academy of Management Journal’s 2025 Impact Award.",
-        "In the study, going well meant a three-year return on assets in the top quarter of the industry.",
+        "A handover counted as a success when the company’s return on assets over three years reached the top quarter of its industry.",
       ],
       picture: "An office with a CEO’s chair, two people and a bar chart, rearranged for each kind of handover.",
       choices: { label: "Handovers that worked", options: [
@@ -317,16 +313,16 @@ export const stories: Record<string, Beat[]> = {
     {
       key: "conference", ground: "navy", stop: "Conference", when: "February 2025",
       title: "A day built for access",
-      line: "BLDA held its first RossAbilities Conference on February 7, 2025. It was a full day at Ross that was also streamed online.",
+      line: "BLDA held its first RossAbilities Conference on February 7, 2025, before Wathore became VP. It was a full day at Ross that was also streamed online.",
       more: [
         "The event page also listed ramps, elevators and nursing rooms on request. It asked guests to skip strong fragrances.",
-        "Anyone for whom the $10 price was a barrier was invited to get in touch. This was before Wathore’s time as VP.",
+        "Anyone for whom the $10 price was a barrier was invited to get in touch.",
       ],
       picture: "A speaker on a stage with a ramp. Captions, an interpreter, a quiet corner and a laptop join the room one by one.",
       choices: { label: "Access at the conference", options: [
-        { label: "Captions", text: "The event page offered live captions." },
-        { label: "Interpreters", text: "It offered ASL interpreters and warned that they might be hard to see on Zoom." },
-        { label: "Quiet space", text: "It set aside a quiet space for anyone who needed a break." },
+        { label: "Captions", text: "BLDA offered live captions." },
+        { label: "Interpreters", text: "BLDA offered ASL interpreters." },
+        { label: "Quiet space", text: "BLDA set aside a quiet space for anyone who needed a break." },
         { label: "Online", text: "The day was also streamed." },
       ] },
     },
@@ -346,9 +342,6 @@ export const stories: Record<string, Beat[]> = {
       key: "shirt", ground: "sand", stop: "Donations", when: "One donated shirt",
       title: "Where a shirt goes",
       line: "One donated shirt can help pay for advocacy for people with intellectual and developmental disabilities.",
-      more: [
-        "Selling donated things pays for the work at Arc Thrift. Follow a shirt from the day someone gives it away, through its weeks on the store floor, to the money Arc gives to Arc chapters.",
-      ],
       picture: "A gold shirt goes from a donation bin to a shop rail and then turns into stacks of coins beside a group of people.",
       choices: { label: "Follow the shirt", options: [
         { label: "Donate", text: "Someone drops it at a store or donation station, or a truck picks it up." },
@@ -359,13 +352,11 @@ export const stories: Record<string, Beat[]> = {
     {
       key: "stores", ground: "navy", stop: "Stores", when: "1968 to 2026",
       title: "From one store to 40",
-      line: "When Lewis arrived, Arc had about 10 employees with intellectual and developmental disabilities. By February 2026 it had 600.",
+      line: "By Arc’s count, it had about 10 employees with intellectual and developmental disabilities when Lewis arrived and 600 by February 2026.",
       more: [
-        "The 600 is a company figure told to TV station KKCO.",
-        "Arc Thrift opened its first store on South Broadway in June 1968. It now has 40 locations in Colorado, New Mexico and Texas and $156 million in revenue.",
+        "Arc Thrift opened its first store on South Broadway in June 1968. It now reports 40 locations in Colorado, New Mexico and Texas and $156 million in revenue.",
         "On why Arc began hiring, Lewis told 303 Magazine “we needed to walk the talk and employ the people we serve.”",
       ],
-      note: "These figures are Arc’s own.",
       picture: "Small shops fill a street grid as the years go by.",
       choices: { label: "Arc Thrift stores", play: true, options: [
         { label: "1968", figure: "1 store", text: "The first store opens on South Broadway." },
@@ -373,7 +364,7 @@ export const stories: Record<string, Beat[]> = {
         { label: "2013", figure: "22 stores", text: "Lewis has been in charge for eight years." },
         { label: "2019", figure: "30 stores", text: "About 300 of 1,700 employees have intellectual and developmental disabilities." },
         { label: "2025", figure: "37 stores", text: "The 37th store is Arc’s first in New Mexico." },
-        { label: "2026", figure: "40 locations", text: "This is the count reported at the end of September." },
+        { label: "2026", figure: "40 locations", text: "Arc’s count at the end of September." },
       ] },
     },
     {
@@ -416,7 +407,6 @@ export const stories: Record<string, Beat[]> = {
       line: "A care agency says what its residents need and picks from houses that Nestidd finds. It signs a lease as Nestidd buys.",
       more: [
         "The agency gets a “home menu” of about 25 houses to choose from. Leases run five to ten years. Most homes look like the others on the street and some get a ramp or a roll-in shower.",
-        "Nestidd, the care agency and Medicaid each have a part.",
       ],
       picture: "A house cut open shows bedrooms, a roll-in shower, a kitchen and a ramp. The part each group handles is in full color.",
       choices: { label: "Who does what", options: [
@@ -443,13 +433,12 @@ export const stories: Record<string, Beat[]> = {
         "The company raised $100 million in equity in 2022. Its count of homes has climbed from four in 2017 to more than 900 now. In 2024 those homes were in about 30 states.",
         "Growing took a special kind of loan, because lenders were set up for owners whose houses are all in one area. Parker credits a Freddie Mac program.",
       ],
-      note: "These are company figures and each small house is one home.",
       picture: "Tiny houses, one for each home, spread outward from the first four.",
       choices: { label: "Homes owned by Nestidd", play: true, options: [
         { label: "2017", figure: "4 homes", text: "Nestidd buys its first homes for a care agency in Philadelphia." },
         { label: "2020", figure: "65 homes", text: "The homes are spread across seven states." },
         { label: "2024", figure: "about 750", text: "The homes are in about 30 states." },
-        { label: "Now", figure: "900+", text: "This is the company’s current count." },
+        { label: "Now", figure: "900+", text: "Nestidd’s current count." },
       ] },
     },
     {
