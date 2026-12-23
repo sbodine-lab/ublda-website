@@ -7,15 +7,15 @@ type Color = [number, number, number];
 export type Town = "bare" | "leafy" | "snow";
 
 /** Where the eye looks, in degrees round from north. */
-const AHEAD = 294;
+const AHEAD = 308;
 
 // How bright the sky, the daylight in the room and the lamps are at each height
 // of the sun. A camera inside opens up for the room, so the sky is paler than
 // outside by day and the lamps are strong at night.
 const LEVELS: [number, { sky: number; west: number; top: number; lamps: number }][] = [
-  [-12, { sky: 0.8, west: 0.02, top: 0.014, lamps: 1.3 }],
-  [-4, { sky: 0.7, west: 0.15, top: 0.1, lamps: 1.05 }],
-  [2, { sky: 0.9, west: 0.7, top: 0.4, lamps: 0.2 }],
+  [-12, { sky: 0.85, west: 0.05, top: 0.03, lamps: 0.72 }],
+  [-4, { sky: 0.75, west: 0.22, top: 0.12, lamps: 0.62 }],
+  [2, { sky: 0.98, west: 0.95, top: 0.4, lamps: 0.13 }],
   [10, { sky: 1.5, west: 1.5, top: 1.15, lamps: 0.09 }],
   [22, { sky: 1.75, west: 2, top: 1.7, lamps: 0.05 }],
   [55, { sky: 1.75, west: 2.1, top: 1.8, lamps: 0.03 }],
@@ -90,8 +90,8 @@ export function roomLight(light: Light, sun: Sun, moon: Moon) {
   const back = step(185, 222, bearing) * step(330, 310, bearing) * step(-1, 2, height);
   const warm = times(light.sunlight, level.sky);
   const ahead = step(-1.4, 0.2, height) * step(0.15, 0.4, way[2]);
-  // The moon crosses the west from high on the left and sets in the window. It
-  // is never seen while it is still in the east.
+  // The moon crosses the pane beside the words, from high on the left until it
+  // sets. It is never seen while it is still in the east.
   const across = Math.min(1, Math.max(0, (moon.bearing - 165) / 135));
   const climb = Math.min(1, Math.max(0, moon.height / 60)) ** 0.7;
   const night = height < -4;
@@ -100,24 +100,26 @@ export function roomLight(light: Light, sun: Sun, moon: Moon) {
     uZenith: zenith,
     uFrom: night ? towards({ height: Math.max(20, moon.height), bearing: moon.bearing }) : way,
     // The hero looks away from the sunset. Here its glow fills the window.
-    uGlow: times([light.glow[0] * 0.8, light.glow[1] * mix(0.68, 0.9, step(3, 12, height)), light.glow[2] * 0.75], 1 - 0.75 * deep),
+    uGlow: times([light.glow[0], light.glow[1] * mix(0.8, 0.9, step(3, 12, height)), light.glow[2] * 0.7], 1 - 0.75 * deep),
     uOpen: sky,
     uWest: hue(west, level.west * open * (1 + 0.6 * dim + 0.35 * dawn), keep),
     uTop: hue(top, level.top * open * (1 + 0.8 * dim + 0.5 * dawn), keep),
     uLow: times(hue(light.sunlight, luma(light.sunlight), 0.72), 1.9 * low),
-    uHigh: times(hue(light.sunlight, luma(light.sunlight), 0.7), 1.1 * high),
+    uHigh: times(hue(light.sunlight, luma(light.sunlight), 0.7), 0.85 * high),
     uLamp: level.lamps + (0.2 * light.day * (0.4 + wet) + 0.2 * dim) * grey,
     uAir: times(hue(light.shade, luma(light.shade), mix(1, 0.5, light.day)), sky * mix(1, 1.35, light.day)),
     uFront: times(warm, front * 0.62),
-    uBack: times(warm, back * 0.85),
+    uBack: times(warm, back * mix(1.6, 0.85, step(3, 14, height))),
     uNight: 1.7 * step(2, -5, height) + 0.3 * light.day * grey * wet,
     // How light the picture may be behind white words. A glowing dusk sky would
     // show a dark patch around them, so it may be a little lighter.
     uMost: mix(0.42, 0.46, step(-10, -5, height)),
-    uHaze: 0.42 + 1.1 * light.rain + 1.6 * light.snow + 5.5 * light.fog,
+    uHaze: 0.27 + 1.1 * light.rain + 1.6 * light.snow + 5.5 * light.fog,
     uGrey: Math.max(grey, light.fog),
+    // Clouds with gaps between them let the sun come and go.
+    uPassing: 0.55 * step(0.06, 0.25, light.cover) * step(0.92, 0.6, light.cover),
     uSunAt: [way[0] / Math.max(way[2], 0.01), way[1] / Math.max(way[2], 0.01), ahead * (1 - grey)] as Color,
-    uMoonAt: [mix(-0.12, 0.52, across), 0.03 + 0.55 * climb, 0.0165] as Color,
+    uMoonAt: [mix(0.045, 0.205, across), 0.03 + 0.27 * climb, 0.0165] as Color,
     uMoon: [across, climb, light.moon[2] * step(150, 175, moon.bearing)] as Color,
   };
 }

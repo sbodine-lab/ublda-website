@@ -8,12 +8,12 @@ from PIL import Image
 
 OUT = os.path.join(os.path.dirname(__file__), "../../public/film/end/")
 # As in src/features/equator/footer/endView.ts.
-ROOM, UPRIGHT = (-1.40, 1.35), (-0.32, 0.98)
+ROOM, UPRIGHT = (-1.01, 1.04), (-0.54, 0.66)
 SKIES = {"day": (22, 155), "sunrise": (1.5, 118), "sunset": (2, 237), "night": (-20, 265)}
 # Each still: its name, size, the most it may weigh, how small the JPG is and where the words stand.
 SHAPES = [
-    ("", (2060, 960), 110, 0.72, dict(left="16%", top="14%", width="30%", height="26%")),
-    ("-portrait", (1040, 2333), 70, 0.62, dict(left="8%", top="16%", width="84%", height="19%")),
+    ("", (1975, 1200), 110, 0.72, dict(left="9%", top="17%", width="33%", height="22%")),
+    ("-portrait", (1456, 1690), 80, 0.62, dict(left="29%", top="16%", width="50%", height="19%")),
 ]
 
 
