@@ -640,6 +640,31 @@ body:has(.club-player[open]) {
   flex: none;
   margin-block-start: -0.06em;
 }
+/* On the consulting pages the name stands on two lines beside a larger mark.
+   The bar is less clear there, so a blue sky doesn't dull the mark's colors. */
+.club-head:has(.is-consulting) {
+  --glass: #faf9f6ee;
+}
+.club-brand.is-consulting {
+  gap: 0.24em;
+}
+.club-brand.is-consulting .eq-mark {
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0;
+}
+.club-brand.is-consulting span {
+  display: grid;
+  font-size: 0.8em;
+  line-height: 0.86;
+  letter-spacing: -0.055em;
+}
+.club-brand.is-consulting small {
+  font-size: 0.68em;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
 
 /* The film, as a large rounded card that opens up as it scrolls in */
 .club-reel {
