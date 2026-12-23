@@ -57,7 +57,7 @@ export function Speakers() {
         <h2>Who should we hear from next?</h2>
         <div>
           <Link className="club-btn" to="/contact?topic=speaker#write">Suggest a speaker</Link>
-          <Link className="club-btn" to="/partnerships?way=speak#write">Speak at Ross</Link>
+          <Link className="club-btn" to="/partnerships?way=speak">Speak at Ross</Link>
         </div>
       </section>
     </>
