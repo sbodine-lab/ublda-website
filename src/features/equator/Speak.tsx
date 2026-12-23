@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Mic } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Mic, Square } from "lucide-react";
 import { tidy } from "./heard";
 
 const RATE = 16_000;
@@ -23,8 +23,9 @@ const silent = (sound: Float32Array) => sound.length < RATE * 0.3 || !sound.some
 
 /** Say it instead of typing it. The words are worked out on this device by
     hearing.worker.ts, and the sound is dropped as soon as they are. It never
-    stops on a pause, because some people need long ones. */
-export function Speak({ onText }: { onText: (text: string) => void }) {
+    stops on a pause, because some people need long ones. The microphone goes
+    wherever `children` puts it and what is happening shows underneath. */
+export function Speak({ onText, children }: { onText: (text: string) => void; children: (mic: ReactNode) => ReactNode }) {
   const can = useSyncExternalStore(never, works, () => false);
   const [state, setState] = useState<State>("idle");
   const [loaded, setLoaded] = useState(0);
@@ -134,29 +135,42 @@ export function Speak({ onText }: { onText: (text: string) => void }) {
     requestAnimationFrame(() => button.current?.focus());
   };
 
-  if (!can) return null;
   const listening = state === "listening";
   const busy = state === "asking" || state === "writing";
-  const percent = `${Math.round(loaded * 100)}%`;
+  const name = listening ? "Done speaking" : "Speak";
+  const mic = can && (
+    <button
+      type="button"
+      ref={button}
+      className="res-mic"
+      onClick={() => (listening ? done() : !busy && void listen())}
+      aria-disabled={busy || undefined}
+      aria-label={name}
+      title={name}
+    >
+      {listening ? <Square aria-hidden="true" /> : <Mic aria-hidden="true" />}
+    </button>
+  );
   return (
     <div
       className="res-speak"
       data-state={state}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && state !== "idle") cancel();
+      onKeyDownCapture={(e) => {
+        if (e.key !== "Escape" || state === "idle") return;
+        e.stopPropagation();
+        cancel();
       }}
     >
-      <button type="button" ref={button} onClick={() => (listening ? done() : !busy && void listen())} aria-disabled={busy || undefined}>
-        {listening ? <Check aria-hidden="true" /> : <Mic aria-hidden="true" />}
-        {listening ? "Done speaking" : "Speak"}
-      </button>
-      {state !== "idle" && <button type="button" onClick={cancel}>Cancel</button>}
-      <p>
-        <span role="status">
-          {note || (listening ? "Listening" : state === "writing" ? (loaded < 1 ? "Getting speech ready" : "Writing it down") : "")}
-        </span>
-        {state === "writing" && loaded < 1 && <span aria-hidden="true"> {percent}</span>}
-      </p>
+      {children(mic)}
+      <div className="res-heard">
+        <p>
+          <span role="status">
+            {note || (listening ? "Listening" : state === "writing" ? (loaded < 1 ? "Getting speech ready" : "Writing it down") : "")}
+          </span>
+          {state === "writing" && loaded < 1 && <span aria-hidden="true"> {Math.round(loaded * 100)}%</span>}
+        </p>
+        {state !== "idle" && <button type="button" onClick={cancel}>Cancel</button>}
+      </div>
     </div>
   );
 }

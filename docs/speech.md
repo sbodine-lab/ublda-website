@@ -4,7 +4,7 @@ What someone says into the search can be about their health, so nothing here use
 
 ## Speaking
 
-`Speak.tsx` records, `hearing.worker.ts` turns the sound into words on the visitor's device and `heard.ts` tidies them. The files are about 33 MB and are fetched only when someone presses Speak. The browser's own speech recognition isn't used because most browsers send the sound to their maker.
+`Speak.tsx` records, `hearing.worker.ts` turns the sound into words on the visitor's device and `heard.ts` tidies them. The files are about 33 MB and are fetched only when someone presses the microphone. The browser's own speech recognition isn't used because most browsers send the sound to their maker.
 
 The files in `public/speech` are gzipped, because GitHub Pages doesn't compress `.bin`:
 

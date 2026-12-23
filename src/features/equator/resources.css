@@ -55,19 +55,25 @@
 .res-field .res-go svg { width: 20px; height: 20px; }
 
 /* Speaking instead of typing */
-.res-speak { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-top: 16px; }
-.eq-site :is(.res-speak button, .res-read, .res-plan-head button) {
+.eq-site .res-field .res-mic { width: 48px; height: 48px; margin-right: 4px; }
+.eq-site .res-field .res-mic:hover { background: #0a365814; }
+.res-field .res-mic svg { width: 22px; height: 22px; }
+.eq-site .res-speak[data-state="listening"] .res-mic { background: #b3261e; color: #fff; }
+.eq-site .res-speak[data-state="listening"] .res-mic:hover { background: #8c1d18; }
+.res-speak[data-state="listening"] .res-mic svg { width: 18px; height: 18px; fill: currentColor; }
+.eq-site .res-field .res-mic[aria-disabled="true"] { background: #e4ebde; cursor: progress; }
+@media (forced-colors: active) { .res-speak[data-state="listening"] .res-mic { outline: 3px solid Highlight; } }
+.res-heard { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; }
+.res-heard:has(button), .res-heard:has([role="status"]:not(:empty)) { margin-top: 16px; }
+.eq-site .res-heard p { margin: 0; font-size: 1.0625rem; line-height: 1.4; text-align: center; }
+.eq-site :is(.res-heard button, .res-read, .res-plan-head button) {
   display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 22px; border: 1px solid #0a3658; border-radius: 99px;
   background: none; color: #0a3658; font: 400 1rem/1.2 ClubSans, system-ui, sans-serif; cursor: pointer; transition: background-color .2s, color .2s;
 }
-.eq-site .res-speak button { background: #faf9f6; }
-.eq-site :is(.res-speak button, .res-read, .res-plan-head button):hover { background: #0a3658; color: #faf9f6; }
-.eq-site .res-speak[data-state="listening"] button:first-child { background: #0a3658; color: #faf9f6; }
-.eq-site .res-speak[data-state="listening"] button:first-child:hover { background: #1a5651; }
-.eq-site .res-speak button[aria-disabled="true"] { background: #e4ebde; color: #0a3658; cursor: progress; }
-.eq-site .res-speak p { flex-basis: 100%; margin: 0; text-align: center; font-size: 1.0625rem; line-height: 1.4; }
-.res-speak p:not(:has(span:not(:empty))) { position: absolute; }
-.res-speak[data-state="listening"] p::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: #b3261e; }
+.eq-site .res-heard button { background: #faf9f6; }
+.eq-site :is(.res-heard button, .res-read, .res-plan-head button):hover { background: #0a3658; color: #faf9f6; }
+/* The narrowest phones need the room for words. Clearing them brings it back. */
+@media (max-width: 379px) { .res-speak[data-state="idle"] .res-clear + .res-mic { display: none !important; } }
 
 /* Reading aloud */
 .res-card .res-read { margin-top: 12px; }

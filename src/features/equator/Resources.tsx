@@ -146,39 +146,45 @@ export function Resources() {
           }}
         >
           <label htmlFor={fieldId}>What’s going on?</label>
-          <div className="res-field">
-            <textarea
-              id={fieldId}
-              ref={input}
-              rows={1}
-              maxLength={400}
-              enterKeyHint="search"
-              value={query}
-              onChange={(e) => search(e.target.value.replace(/\n/g, " "))}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return;
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  e.currentTarget.form?.requestSubmit();
-                } else if (e.key === "Escape" && query) clear();
-              }}
-              autoComplete="off"
-              spellCheck
-            />
-            {query && (
-              <button type="button" className="res-clear" onClick={clear} aria-label="Clear search">
-                <X aria-hidden="true" />
-              </button>
+          <Speak
+            onText={(said) => {
+              search(said.slice(0, 400), "");
+              showAnswer();
+            }}
+          >
+            {(mic) => (
+              <div className="res-field">
+                <textarea
+                  id={fieldId}
+                  ref={input}
+                  rows={1}
+                  maxLength={400}
+                  enterKeyHint="search"
+                  value={query}
+                  onChange={(e) => search(e.target.value.replace(/\n/g, " "))}
+                  onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing) return;
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    } else if (e.key === "Escape" && query) clear();
+                  }}
+                  autoComplete="off"
+                  spellCheck
+                />
+                {query && (
+                  <button type="button" className="res-clear" onClick={clear} aria-label="Clear search">
+                    <X aria-hidden="true" />
+                  </button>
+                )}
+                {mic}
+                <button type="submit" className="res-go" aria-label="Search">
+                  <Search aria-hidden="true" />
+                </button>
+              </div>
             )}
-            <button type="submit" className="res-go" aria-label="Search">
-              <Search aria-hidden="true" />
-            </button>
-          </div>
+          </Speak>
           <p role="status" className="sr-only">{status}</p>
-          <Speak onText={(said) => {
-            search(said.slice(0, 400), "");
-            showAnswer();
-          }} />
         </form>
       </div>
 
