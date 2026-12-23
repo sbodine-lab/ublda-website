@@ -88,7 +88,7 @@ function fireside() {
   return scene([[-1, 2.6, 13.4], [-4.6, 4, 16.5], [-1.5, 5.4, 21], [3.6, 5.6, 21.6]], [[0, 2, 0], [0, 3.1, 0], [0, 3.3, 0]], root, ({ p, time, light }) => {
     const flare = ease(p, 0.5, 0.78), night = ease(p, 0, 0.5), joy = ease(p, 0.72, 0.84), hail = 1 - night + joy, beat = 1 + flare * 0.2 + 0.05 * sin(time * 7) + 0.04 * sin(time * 11.3), rub = sin(time * 2) * 0.05;
     light.sun = mix(0.4, 0.1, night); light.sky = mix(0.5, 0.32, night); light.warm = light.cool = "#a8c3ff"; shine(light, [0, 1.4, 0.9], 24 * beat, "#ff9a42");
-    for (let i = 0; i < tips.count; i++) { const y = rest[i * 3 + 1], k = rest[i * 3 + 2] * 60; tips.setXY(i, rest[i * 3] + y ** 1.5 * 0.13 * sin(time * 3.4 - y * 2 + k), y * (0.95 + flare * 0.2 + 0.12 * sin(time * 5 + k))); }
+    for (let i = 0; i < tips.count; i++) { const y = rest[i * 3 + 1], k = rest[i * 3 + 2] * 60; tips.setXY(i, rest[i * 3] + max(0, y) ** 1.5 * 0.13 * sin(time * 3.4 - y * 2 + k), y * (0.95 + flare * 0.2 + 0.12 * sin(time * 5 + k))); }
     tips.needsUpdate = true; sparks.set(16, 0, 1.6, 1.2, 0.3 * beat, 1.6);
     range(16).forEach((i) => { const t = (time * (0.14 + noise(i) * 0.06) + noise(i, 2)) % 1; sparks.set(i, (noise(i, 3) - 0.5) * 0.9 + sin(t * 7 + i) * 0.3 * t, 1.4 + t * (1.8 + flare), 1.4, sin(t * PI), 0.1); });
     bulbs.forEach(({ x, y, z }, i) => { const k = pop(p, 0.4 + i * 0.02, 0.47 + i * 0.02); lights.set(i, x, y - 0.12, z + 0.12, k, k * 0.4); });

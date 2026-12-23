@@ -16,3 +16,5 @@
 - The CEO count is from January 25, 2024. Rankings differ by method, so keep the date and the source.
 - The building follows the terracotta, frosted glass and oak of the real one. Don't add a Ross or U-M logo or sign.
 - The elevator reaches every floor. Don't add a floor it can't reach.
+- A crane lifts each new floor into place. The last floor ends in a golden evening, and paper planes fly to the towers.
+- People come from `crowdShapes` in the kit and share one drawing for each shape, so a full building takes about 70 drawings. Keep it under 100, and the file under 20 KB compressed.
