@@ -17,7 +17,7 @@
 .shot-selfie img { object-position: 50% 30%; }
 .eq-site .board-shots button:focus-visible { outline: 3px solid #1a5651; outline-offset: 4px; }
 
-.board-photos.playing { height: 300svh; margin-block: 0 clamp(48px, 7vw, 112px); }
+.board-photos.playing { height: 220svh; margin-block: 0 clamp(48px, 7vw, 112px); }
 .playing .board-stage { position: sticky; top: 0; height: 100svh; overflow-x: clip; --u: min(1vw, 1.6svh); }
 .playing .board-title { position: absolute; inset: 0; padding-top: 6svh; gap: 12px; z-index: 2; place-content: center; pointer-events: none; }
 .eq-site .board-photos.playing .board-title h2 { font-size: calc(5.4 * var(--u)); }
@@ -58,7 +58,7 @@ html:has(.board-viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 /* Phones and upright tablets: photos above and below the title. */
 @media (max-width: 767px), (max-aspect-ratio: 4 / 5) {
-  .board-photos.playing { height: 260svh; }
+  .board-photos.playing { height: 195svh; }
   .playing .board-title { padding: 0 0 3svh; gap: 6px; }
   .eq-site .board-photos.playing .board-title h2 { font-size: calc(10.4 * var(--u)); }
   .playing .board-stage { --u: min(1vw, .48svh); }
