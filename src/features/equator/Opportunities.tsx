@@ -241,9 +241,7 @@ export function Opportunities() {
 
   return (
     <div className="opps">
-      <PageHeading aside={`${opportunities.filter(forEveryone).length} of these ${opportunities.length} opportunities don’t require a disability.`}>
-        Every field has an accessibility side.
-      </PageHeading>
+      <PageHeading>Every field has an accessibility side.</PageHeading>
       <div className="opps-tools" ref={tools}>
         <label className="opps-search">
           <Search aria-hidden="true" />
