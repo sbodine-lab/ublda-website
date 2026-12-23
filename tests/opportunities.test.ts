@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { atMichigan, figure, hands, mosaic, pick, picks, programs, sums, weekDates } from '../src/features/equator/opportunityPicks.ts'
 import { daysUntil, today } from '../src/features/equator/calendarDay.ts'
 import {
   allOpportunities, applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, current, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
-  nextDate, notOpen, oldTypes, opportunities, readSaved, types, whenLabel, whoLabel, writeSaved, type Opportunity,
+  nextDate, notOpen, oldTypes, opportunities, photoFiles, readSaved, types, whenLabel, whoLabel, writeSaved, type Opportunity,
 } from '../src/features/equator/opportunityList.ts'
 
 /** A time in Ann Arbor, whatever clock this machine keeps. */
@@ -38,12 +38,30 @@ test('every field and type has enough behind it to be worth a button', () => {
   for (const t of Object.values(oldTypes)) assert.ok(types.includes(t), t)
 })
 
-test('every photo keeps its credit, licence and source and exists on disk', () => {
+/** Width and height read from the file itself. */
+function webpSize(file: string) {
+  const b = readFileSync(file), kind = b.toString('latin1', 12, 16)
+  if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]
+  if (kind === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]
+  const bits = b.readUInt32LE(21) // VP8L
+  return [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1]
+}
+
+test('every photo is large enough for a sharp screen and keeps its credit, licence and source', () => {
+  const folder = path.join(process.cwd(), 'public/opportunities/photos')
   for (const o of allOpportunities) {
     if (!o.photo) continue
-    const { src, alt, credit, license, licenseUrl, url } = o.photo
+    const { src, width, height, alt, credit, license, licenseUrl, url } = o.photo
     for (const v of [alt, credit, license, licenseUrl, url]) assert.ok(v, o.id)
-    assert.ok(existsSync(path.join(process.cwd(), 'public', src)), src)
+    assert.ok(src.startsWith(`/opportunities/photos/${o.id}-`) && src.endsWith(`-${width}.webp`), `${o.id}: make the photo with scripts/opportunities/photo.py`)
+    // The featured tile is about 1,000 px wide on a laptop and a sharp screen draws two pixels for each one.
+    assert.ok(width >= 2400 && height >= 1300, `${o.id}: the photo is ${width} by ${height}. It needs 2400 by 1300, or remove it`)
+    for (const [file, w] of photoFiles(o.photo)) {
+      const name = path.basename(file)
+      assert.ok(existsSync(path.join(folder, name)), file)
+      const [across, down] = webpSize(path.join(folder, name))
+      assert.ok(across === w && Math.abs(down - (w * height) / width) <= 1, `${file} is ${across} by ${down}`)
+    }
   }
 })
 

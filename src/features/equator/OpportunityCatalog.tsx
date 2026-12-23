@@ -16,6 +16,7 @@ import {
   type Opportunity,
 } from "./opportunityList";
 import { Logo } from "./OpportunityLogo";
+import { OpportunityPhoto } from "./OpportunityPhoto";
 import { atMichigan, mosaic, programs, sums, weekDates } from "./opportunityPicks";
 import { useCatalogMotion } from "./catalogMotion";
 
@@ -55,7 +56,7 @@ export function Mosaic({ show, turn, onTurn }: { show: Show; turn: number; onTur
             <li key={look} className={`is-${look}`}>
               <button type="button" key={o.id} onClick={() => show(o)}>
                 {look === "photo" && o.photo && (
-                  <span className="cat-frame"><img src={o.photo.src} alt="" width={o.photo.width} height={o.photo.height} style={{ objectPosition: o.photo.focus }} /></span>
+                  <span className="cat-frame"><OpportunityPhoto photo={o.photo} sizes="(max-width: 900px) 135vw, 62vw" /></span>
                 )}
                 {(look === "logo" || look === "wide" || look === "tint") && <Logo o={o} box={0} />}
                 {big && <span className="cat-big">{big[0]}</span>}
@@ -198,7 +199,7 @@ export function Agenda({ show, turn, all }: { show: Show; turn: number; all: () 
       <h2 id="cat-agenda-h">Go in person</h2>
       {lead?.photo && (
         <button type="button" className="cat-lead" onClick={() => show(lead)}>
-          <span className="cat-frame"><img src={lead.photo.src} alt="" width={lead.photo.width} height={lead.photo.height} loading="lazy" decoding="async" style={{ objectPosition: lead.photo.focus }} /></span>
+          <span className="cat-frame"><OpportunityPhoto photo={lead.photo} sizes="(max-width: 900px) 135vw, 72vw" lazy /></span>
           <span className="cat-hook">{lead.hook}</span>
           <span className="cat-name">{lead.name}</span>
           <span className="cat-due">{eventDates(lead)}, {lead.place}</span>

@@ -73,9 +73,15 @@ Set `open` from the program's own rules, never from who it seems aimed at.
 
 ## Writing
 
-Fields are explained in `scripts/opportunities/README.md`. New listings need `id`, `name`, `org`, `type`, `fields`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences), `who`, `get`, `when`, `open`, `mark` (short text for the tile), `url` and `checked`. Logos and photos are added by a person because they need permission.
+Fields are explained in `scripts/opportunities/README.md`. New listings need `id`, `name`, `org`, `type`, `fields`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences), `who`, `get`, `when`, `open`, `mark` (short text for the tile), `url` and `checked`. Logos are added by a person because they need permission.
 
 Write plainly in your own words. Use "people with disabilities" unless the group prefers another term. No em dashes, no Oxford commas and no hype. Say “Amount not posted” when that is all we know. Never describe the research, as in “the page does not state an amount” or “when this was checked”. Never name UBLDA’s current consulting client.
+
+## Photos
+
+A person adds photos. The weekly run never adds, swaps or enlarges one. New listings show a logo or `mark`.
+
+Only sharp, high-quality photos may appear. A photo must show the program or its event, come from an original at least 2400 px wide and 1300 px high, be in focus and well lit, and have a license that lets us publish it. If a photo is weak, use none. The full standard and the script that makes the files are under "Photos" in `scripts/opportunities/README.md`. `npm test` fails when a photo is too small.
 
 ## If something breaks
 

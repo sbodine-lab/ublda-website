@@ -572,7 +572,19 @@
       }
     ],
     "note": "Registration details are not posted yet.",
-    "logoRatio": 5.53
+    "logoRatio": 5.53,
+    "photo": {
+      "src": "/opportunities/photos/zero-project-conference-3200.webp",
+      "width": 3200,
+      "height": 2133,
+      "focus": "0% 30%",
+      "alt": "A person in a dark blazer holds a phone up high for a selfie with about fifteen people gathered at a booth in a bright hall.",
+      "credit": "IAEA Imagebank",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "caption": "The UN Disability and Inclusion Network booth at the Zero Project Conference in Vienna in March 2025.",
+      "url": "https://commons.wikimedia.org/wiki/File:Rafael_Mariano_Grossi_visits_the_UN_DIN_Booth_(00212054).jpg"
+    }
   },
   {
     "id": "m-enabling-summit",
@@ -712,18 +724,6 @@
     ],
     "tags": "film media",
     "open": "Everyone",
-    "photo": {
-      "src": "/opportunities/photos/reelabilities-film-festival-new-york.webp",
-      "width": 1024,
-      "height": 575,
-      "focus": "38% 40%",
-      "alt": "A person stands and speaks into a microphone beside a table where four people sit with laptops.",
-      "credit": "Michael L. Dorn",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
-      "caption": "Question and answer session after Wretches & Jabberers at ReelAbilities in February 2011.",
-      "url": "https://www.flickr.com/photos/55968903@N00/5434484451/"
-    },
     "logoRatio": 2.84
   },
   {
@@ -758,18 +758,6 @@
       }
     ],
     "open": "Everyone",
-    "photo": {
-      "src": "/opportunities/photos/global-accessibility-awareness-day-gaad.webp",
-      "width": 1024,
-      "height": 732,
-      "focus": "22% 20%",
-      "alt": "A person in a blue shirt and patterned tie speaks in front of a whiteboard and gestures with both hands.",
-      "credit": "Mike Gifford",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
-      "caption": "David Best speaks at a Global Accessibility Awareness Day event in Ottawa in May 2016.",
-      "url": "https://www.flickr.com/photos/43661283@N00/26516037934/"
-    },
     "logoRatio": 0.97
   },
   {
@@ -837,19 +825,19 @@
     "note": "No closing date has been set. LA28 has said it will announce one at least seven days before applications close.",
     "verify": true,
     "open": "Everyone",
+    "logoRatio": 1.57,
     "photo": {
-      "src": "/opportunities/photos/la28-games-time-volunteer-program.webp",
-      "width": 1024,
-      "height": 690,
-      "focus": "45% 60%",
-      "alt": "A dark stadium full of small blue lights. A group stands on a lit stage with a flag below screens showing the U.S. flag and the LA28 logo.",
-      "credit": "Eric Salard",
-      "license": "CC BY-SA 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
-      "caption": "The Paralympic flag passes to Los Angeles at the Paris 2024 closing ceremony.",
-      "url": "https://www.flickr.com/photos/16103393@N05/53982609756/"
-    },
-    "logoRatio": 1.57
+      "src": "/opportunities/photos/la28-games-time-volunteer-program-3200.webp",
+      "width": 3200,
+      "height": 1800,
+      "focus": "0% 50%",
+      "alt": "Team USA wheelchair basketball players in navy uniforms line the court and raise their arms to a full arena. A screen reads Paris 2024.",
+      "credit": "Gail Leenstra",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "caption": "The U.S. women’s wheelchair basketball team at the Paris 2024 Paralympics.",
+      "url": "https://commons.wikimedia.org/wiki/File:2024_Summer_Paralympics_women%27s_wheelchair_basketball,_United_States_vs_China_11.jpg"
+    }
   },
   {
     "id": "disability-in-dobe-certification",
@@ -1052,19 +1040,19 @@
     "note": "Online registration closes March 12.",
     "tags": "government policy law federal",
     "open": "Everyone",
+    "logoRatio": 1.49,
     "photo": {
-      "src": "/opportunities/photos/disability-policy-seminar-2027.webp",
-      "width": 1024,
-      "height": 682,
-      "focus": "52% 30%",
+      "src": "/opportunities/photos/disability-policy-seminar-2027-3200.webp",
+      "width": 3200,
+      "height": 2132,
+      "focus": "52% 14%",
       "alt": "Nine people stand in a row in a wood-paneled office with bookshelves and a red carpet. Some wear conference badges.",
       "credit": "Office of U.S. Senator Debbie Stabenow",
       "license": "CC BY 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
       "caption": "Disability Policy Seminar participants meet Senator Debbie Stabenow in March 2017.",
-      "url": "https://www.flickr.com/photos/55196193@N02/33572357185/"
-    },
-    "logoRatio": 1.49
+      "url": "https://commons.wikimedia.org/wiki/File:Senator_Stabenow_meets_with_representatives_of_the_Disability_Policy_Seminar_(33572357185).jpg"
+    }
   },
   {
     "id": "axe-con-2027",
@@ -1419,17 +1407,6 @@
     "tags": "blind low vision",
     "pay": "$10,000 award",
     "open": "Specific disability",
-    "photo": {
-      "src": "/opportunities/photos/nfb-scholarship-program.webp",
-      "width": 1024,
-      "height": 661,
-      "alt": "Four close-up pictures of hands feeling raised textures on red, white and blue 3D printed panels.",
-      "credit": "Hubble Space Telescope / ESA",
-      "license": "CC BY 2.0",
-      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-      "caption": "People try tactile prints of Hubble images at the NFB national convention in July 2013.",
-      "url": "https://www.flickr.com/photos/51268976@N08/11938604593/"
-    },
     "logo": "/opportunities/logos/nfb.svg",
     "logoRatio": 2.75,
     "only": "legally blind students"
@@ -2508,20 +2485,20 @@
     "tags": "startup founder entrepreneur",
     "pay": "$25,000 student prize",
     "open": "Everyone",
+    "logoRatio": 4.68,
+    "general": true,
     "photo": {
-      "src": "/opportunities/photos/microsoft-imagine-cup.webp",
-      "width": 1024,
-      "height": 683,
-      "focus": "45% 60%",
-      "alt": "Four people in black jackets and teal shirts jump in the air in a city square under a blue sky.",
+      "src": "/opportunities/photos/microsoft-imagine-cup-3200.webp",
+      "width": 3200,
+      "height": 2119,
+      "focus": "50% 50%",
+      "alt": "Students in red shirts and dark suits laugh and hold up American flags in a theater lit pink and purple.",
       "credit": "ImagineCup",
       "license": "CC BY 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-      "caption": "Team Omni-Hearing Solution from Taiwan at the Imagine Cup 2013 finals in St. Petersburg, Russia.",
-      "url": "https://www.flickr.com/photos/51065206@N08/9247224964/"
-    },
-    "logoRatio": 4.68,
-    "general": true
+      "caption": "U.S. students at the Imagine Cup 2011 finals in New York.",
+      "url": "https://commons.wikimedia.org/wiki/File:Imagine_Cup_2011_(5940769476).jpg"
+    }
   },
   {
     "id": "nfb-washington-seminar",
@@ -2546,21 +2523,21 @@
     "mark": "NFB",
     "note": "Book the group hotel rate by January 8, 2027.",
     "tags": "blind low vision policy",
+    "logo": "/opportunities/logos/nfb.svg",
+    "logoRatio": 2.75,
+    "open": "Everyone",
     "photo": {
-      "src": "/opportunities/photos/nfb-washington-seminar.webp",
-      "width": 1024,
-      "height": 683,
-      "focus": "62% 30%",
-      "alt": "Five people in business clothes stand together in an office with framed photographs on the wall. Some hold white canes.",
+      "src": "/opportunities/photos/nfb-washington-seminar-3200.webp",
+      "width": 3200,
+      "height": 2128,
+      "focus": "50% 30%",
+      "alt": "Ten people stand together in an office with a red wall and bookshelves. Some hold white canes.",
       "credit": "Office of U.S. Senator Debbie Stabenow",
       "license": "CC BY 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
-      "caption": "National Federation of the Blind members from Michigan visit Senator Debbie Stabenow in January 2014.",
-      "url": "https://www.flickr.com/photos/55196193@N02/12196135226/"
-    },
-    "logo": "/opportunities/logos/nfb.svg",
-    "logoRatio": 2.75,
-    "open": "Everyone"
+      "caption": "National Federation of the Blind members meet Senator Debbie Stabenow in January 2017.",
+      "url": "https://commons.wikimedia.org/wiki/File:Senator_Stabenow_meets_with_representatives_of_the_National_Federation_of_the_Blind._(31908041044).jpg"
+    }
   },
   {
     "id": "acb-dc-leadership-conference",

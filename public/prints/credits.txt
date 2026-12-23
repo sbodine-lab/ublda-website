@@ -59,18 +59,13 @@ Files come from the organizations' websites or Wikimedia Commons.
 
 Opportunities photos
 Used on the opportunities page, resized and converted to WebP, not cropped:
-- National Federation of the Blind members from Michigan visit Senator Debbie Stabenow in January 2014. Photo: Office of U.S. Senator Debbie Stabenow, CC BY 2.0.
-  https://www.flickr.com/photos/55196193@N02/12196135226/
+- The U.S. women’s wheelchair basketball team at the Paris 2024 Paralympics. Photo: Gail Leenstra, CC BY-SA 4.0.
+  https://commons.wikimedia.org/wiki/File:2024_Summer_Paralympics_women%27s_wheelchair_basketball,_United_States_vs_China_11.jpg
+- The UN Disability and Inclusion Network booth at the Zero Project Conference in Vienna in March 2025. Photo: IAEA Imagebank, CC BY 2.0.
+  https://commons.wikimedia.org/wiki/File:Rafael_Mariano_Grossi_visits_the_UN_DIN_Booth_(00212054).jpg
+- U.S. students at the Imagine Cup 2011 finals in New York. Photo: ImagineCup, CC BY 2.0.
+  https://commons.wikimedia.org/wiki/File:Imagine_Cup_2011_(5940769476).jpg
+- National Federation of the Blind members meet Senator Debbie Stabenow in January 2017. Photo: Office of U.S. Senator Debbie Stabenow, CC BY 2.0.
+  https://commons.wikimedia.org/wiki/File:Senator_Stabenow_meets_with_representatives_of_the_National_Federation_of_the_Blind._(31908041044).jpg
 - Disability Policy Seminar participants meet Senator Debbie Stabenow in March 2017. Photo: Office of U.S. Senator Debbie Stabenow, CC BY 2.0.
-  https://www.flickr.com/photos/55196193@N02/33572357185/
-- The Paralympic flag passes to Los Angeles at the Paris 2024 closing ceremony. Photo: Eric Salard, CC BY-SA 2.0.
-  https://www.flickr.com/photos/16103393@N05/53982609756/
-- People try tactile prints of Hubble images at the NFB national convention in July 2013. Photo: Hubble Space Telescope / ESA, CC BY 2.0.
-  https://www.flickr.com/photos/51268976@N08/11938604593/
-- Team Omni-Hearing Solution from Taiwan at the Imagine Cup 2013 finals in St. Petersburg, Russia. Photo: ImagineCup, CC BY 2.0.
-  https://www.flickr.com/photos/51065206@N08/9247224964/
-- Question and answer session after Wretches & Jabberers at ReelAbilities in February 2011. Photo: Michael L. Dorn, CC BY-SA 2.0.
-  https://www.flickr.com/photos/55968903@N00/5434484451/
-  https://www.flickr.com/photos/162991176@N03/55528729255/
-- David Best speaks at a Global Accessibility Awareness Day event in Ottawa in May 2016. Photo: Mike Gifford, CC BY-SA 2.0.
-  https://www.flickr.com/photos/43661283@N00/26516037934/
+  https://commons.wikimedia.org/wiki/File:Senator_Stabenow_meets_with_representatives_of_the_Disability_Policy_Seminar_(33572357185).jpg

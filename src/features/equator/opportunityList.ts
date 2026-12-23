@@ -50,7 +50,9 @@ export type Opportunity = {
   only?: string;
   /** A business program without a disability or accessibility focus. */
   general?: boolean;
-  /** A freely licensed photo of the program or its event. */
+  /** A sharp, freely licensed photo of the program or its event. The files are
+      made by scripts/opportunities/photo.py, one for each width in
+      `photoWidths`. `src` is the largest and ends in its width. */
   photo?: {
     src: string;
     width: number;
@@ -67,6 +69,11 @@ export type Opportunity = {
   };
   checked: string;
 };
+
+/** The featured photo is up to 1,000 px wide on a laptop and twice that in screen pixels. */
+export const photoWidths = [1200, 2400, 3200];
+export const photoFiles = ({ src, width }: Pick<NonNullable<Opportunity["photo"]>, "src" | "width">) =>
+  photoWidths.filter((w) => w <= width).map((w) => [src.replace(`-${width}.webp`, `-${w}.webp`), w] as const);
 
 /** Every entry on file, including ones that have passed. The page uses `opportunities`. */
 export const allOpportunities = data.map((entry) =>

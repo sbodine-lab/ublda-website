@@ -23,7 +23,7 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 
 `src/features/equator/opportunityPicks.json` holds the lists for the opening view, as ids. Past entries drop out by themselves. Every Monday each mosaic tile gets a new hand of up to three open picks and every visit shows another one, so a longer list of `ids` means more variety. The other sections move through everything that fits them, visit by visit. An id can be in one tile only. Picks that are removed from the listings are skipped, and a section that runs short refills by rule (`opportunityPicks.ts`). `npm test` checks that every pick fits its tile and the eligibility of its section. In `sums`, text before a `|` is a small label above the figure.
 
-- `mosaic`: open to students without a disability and about disability or accessibility. `photo` needs a `photo`, `logo`, `tint` and `wide` need a logo or `mark` that works on white and `sum` needs an entry in `big` or a single amount in `pay`.
+- `mosaic`: open to students without a disability and about disability or accessibility. `photo` needs a `photo` (see Photos), `logo`, `tint` and `wide` need a logo or `mark` that works on white and `sum` needs an entry in `big` or a single amount in `pay`.
 - `atMichigan`, `programs` (only for people with disabilities) and `sums`.
 
 Closing soon, Go in person, the counts and the full index build themselves from the listings.
@@ -38,12 +38,21 @@ Plain and factual. No italics, no em dashes, no Oxford commas. Never state an am
 
 ## Photos
 
-Cards use the organization's logo or a text mark. Add a `photo` only when it shows that program or its actual event and one of these is true:
+Only sharp, high-quality photos go on the page. No photo is better than a weak one: the listing then shows its logo, and the featured tiles close up without a gap.
 
-- It is under CC BY, CC BY-SA or CC0. Check the license on the photo's own page. NC and ND licenses are not allowed.
-- It is a U.S. government image in the public domain.
-- The organization gave permission or published it for press use.
+A `photo` has to pass all of these:
 
-Never use stock photos, AI images, photos copied from a program's website or photos where an identifiable minor is the subject. Save it uncropped to `public/opportunities/photos/<id>.webp`, at most 1400 px wide and under 200 KB. The `photo` object has `src`, `width`, `height`, `alt`, `credit`, `license`, `licenseUrl`, `url` (the page it came from) and `caption` (event and year). In `alt`, describe what is visible without guessing at anyone's identity or disability. Add the credit to "Opportunities photos" in `public/prints/credits.txt`.
+- **Subject.** It shows that program or its actual event.
+- **Size.** The original is at least 2400 px wide and 1300 px high. Never enlarge a smaller one.
+- **Look.** Open it at full size. Faces are in focus and well lit, the main subject is clear at once, and nothing is blurry, dark, yellow, cluttered or cut off. Backs of heads, slides, empty rooms and collages do not pass.
+- **Rights.** It is under CC BY, CC BY-SA or CC0 on its own page, a U.S. government image in the public domain, or given by the organization for this use or for the press. NC and ND licenses are not allowed.
+
+Never use stock photos, AI images, photos copied from a program's website or photos where an identifiable minor is the subject.
+
+To add one, download the largest original and run `python3 scripts/opportunities/photo.py original.jpg <id>`. It refuses a photo that is too small or too soft, saves it uncropped in up to three widths and prints `src`, `width` and `height`. Then look at it on the page at laptop and phone size and set `focus` so faces stay in frame.
+
+The `photo` object also has `alt`, `credit`, `license`, `licenseUrl`, `url` (the page it came from) and `caption` (event and year). In `alt`, describe what is visible without guessing at anyone's identity or disability. Add the credit to "Opportunities photos" in `public/prints/credits.txt`. When you remove a photo, delete its files and its credit.
+
+`npm test` fails when a photo is too small or a file is missing.
 
 Do not use the Block M or any U-M or Ross logo. Michigan listings use a text mark.
