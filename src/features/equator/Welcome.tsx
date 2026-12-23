@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Download } from "lucide-react";
 import { nameWords, type Values } from "../../lib/siteForms";
 import type { CardGradient } from "./cardGradient";
-import { isLong, memberColors } from "./cardLooks";
+import { isLong, memberLook, studies } from "./cardLooks";
 import { MemberCard } from "./MemberCard";
 import "./welcome.css";
 
@@ -30,6 +30,7 @@ const Part = ({ n }: { n: number }) => <use href={`/logo-mark.svg#p${n}`} />;
 
 export function Welcome({ values, note, children }: { values: Values; note: string; children?: ReactNode }) {
   const name = (values.name ?? "").trim();
+  const about = studies(values).join(", ");
   const [since] = useState(() => `Member since ${month.format(new Date())}`);
   const gradient = useRef<CardGradient>(null);
   const saving = useRef(false);
@@ -50,7 +51,7 @@ export function Welcome({ values, note, children }: { values: Values; note: stri
     setProblem("");
     try {
       const { cardPicture, keep } = await picture();
-      await keep(await cardPicture({ name, since, long: isLong(name), colors: memberColors(name), gradient: gradient.current?.picture() ?? null }));
+      await keep(await cardPicture({ name, since, long: isLong(name), studies: about, look: memberLook(values), gradient: gradient.current }));
     } catch {
       setProblem("That didn’t save. Please try again.");
     } finally {
@@ -71,7 +72,7 @@ export function Welcome({ values, note, children }: { values: Values; note: stri
         <p role="status">{problem}</p>
         {children}
       </div>
-      <div className="welcome-card" role="img" aria-label={`Your membership card. ${name}. ${since}.`}>
+      <div className="welcome-card" role="img" aria-label={`Your membership card. ${name}. ${about}. ${since}.`}>
         <MemberCard id="membership" values={values} since={since} gradient={gradient} />
       </div>
       <div className="welcome-scene" aria-hidden="true">

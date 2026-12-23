@@ -1,71 +1,124 @@
 import { getShaderColorFromString, getShaderNoiseTexture, grainGradientFragmentShader, GrainGradientShapes, ShaderFitOptions, ShaderMount } from "@paper-design/shaders";
+import type { Look, Shape } from "./cardLooks";
 
 /* The grain gradient on the join cards, from Paper Shaders (Apache 2.0,
-   https://shaders.paper.design). Two things differ from the original. The shapes
+   https://shaders.paper.design). Three things differ from the original. The shapes
    sway around one good arrangement instead of drifting off the card, and the
-   colour dissolves into grain before it reaches the words and the club's name. */
+   colour dissolves into grain before it reaches the words and the club's name.
+   The arches always meet, where the original turns each one at random. */
 const TIME = "float t = .1 * (u_time + firstFrameOffset);";
+const TILE = "randomR(floor(shape_uv))";
 const NOISE = "float baseNoise = snoise(grain_uv * .5);";
 export const shader = grainGradientFragmentShader
-  .replace(TIME, "float t = .1 * firstFrameOffset + .22 * sin(.45 * u_time);")
-  .replace("void main() {", "uniform mediump vec3 u_calm;\nvoid main() {")
+  .replace(TIME, "float t = .1 * firstFrameOffset + u_phase + u_sway * sin(.45 * u_time);")
+  .replace("void main() {", "uniform mediump vec3 u_calm;\nuniform mediump float u_phase;\nuniform mediump float u_sway;\nvoid main() {")
+  .replace(TILE, ".6 + .2 * mod(floor(shape_uv.x) + floor(shape_uv.y), 2.)")
   .replace(NOISE, `vec2 at = gl_FragCoord.xy / u_resolution;\n  shape *= smoothstep(u_calm.x, u_calm.y, u_calm.z > .5 ? at.x : at.y);\n  if (u_calm.z < .5) shape *= smoothstep(.7, 1.35, length(vec2(at.x / .56, (1. - at.y) / .26)));\n  ${NOISE}`);
 
-/** Where the colour sits. Words are at the foot of the tall card and on the
-    left of the wide one that phones show. */
-const tall = { u_rotation: 0, u_scale: 1, u_offsetX: 0, u_offsetY: -0.04, u_calm: [0.3, 0.62, 0] };
-const wide = (width: number) => ({ u_rotation: 0, u_scale: 0.8, u_offsetX: -0.06, u_offsetY: -0.04, u_calm: [170 / width, 170 / width + 0.34, 1] });
+type Place = { u_rotation: number; u_scale: number; u_offsetX: number; u_offsetY: number; u_phase: number };
+const place = (u_scale: number, u_offsetX: number, u_offsetY: number, u_rotation = 0, u_phase = 0): Place => ({ u_scale, u_offsetX, u_offsetY, u_rotation, u_phase });
+/** Where each shape sits on the tall card and on the wide one phones show, and
+    how far it moves. */
+const places: Record<Shape, { id: number; sway: number; tall: Place; wide: Place }> = {
+  corners: { id: GrainGradientShapes.corners, sway: 0.22, tall: place(1, 0, -0.04), wide: place(0.8, -0.06, -0.04) },
+  wave: { id: GrainGradientShapes.wave, sway: 0.14, tall: place(1, 0, 0, 180, 0.45), wide: place(0.5, 0, 0, 180, 0.45) },
+  arch: { id: GrainGradientShapes.truchet, sway: 0.05, tall: place(0.8, 0, 0), wide: place(0.8, 0, 0) },
+  circle: { id: GrainGradientShapes.sphere, sway: 0.22, tall: place(0.6, 0.2, -0.15), wide: place(0.2, 0.33, 0) },
+};
+/** How far the colour takes to thin out, as a share of the card. */
+const FADE = 0.3;
 
-export type CardGradient = { picture: () => HTMLCanvasElement; recolor: (colors: string[]) => void; setStill: (still: boolean) => void; dispose: () => void };
+export type CardGradient = { picture: (clear: number) => HTMLCanvasElement; change: (look: Look) => void; setStill: (still: boolean) => void; dispose: () => void };
 
-export async function drawCard(root: HTMLElement, ground: string, first: string[], still: boolean): Promise<CardGradient> {
+const ease = (k: number) => 1 - (1 - k) ** 3;
+const mix = (from: number, to: number, k: number) => from + (to - from) * k;
+
+/** Draws in `root`. The colour keeps clear of `words`, however many lines they take. */
+export async function drawCard(root: HTMLElement, words: HTMLElement, first: Look, still: boolean): Promise<CardGradient> {
   const grain = getShaderNoiseTexture()!;
   await grain.decode();
-  const place = () => (root.offsetWidth > root.offsetHeight ? wide(root.offsetWidth) : tall);
-  let shown = first.map(getShaderColorFromString);
+  let { shape, grown } = first;
+  let colors = first.colors.map(getShaderColorFromString);
   let frame = 0;
+  /** Where things are at this moment, part of the way through a change too. */
+  const now = (burst = 0, room?: number) => {
+    const { offsetWidth: width, offsetHeight: height } = root;
+    const wide = width > height;
+    const clear = room ?? (wide ? (words.offsetLeft + words.offsetWidth - 40) / width : 1 - words.offsetTop / height);
+    const start = mix(1.02, clear, grown);
+    const { id, sway } = places[shape];
+    const at = places[shape][wide ? "wide" : "tall"];
+    // Waves and arches are measured in pixels, the other shapes in cards.
+    const size = !wide && id < GrainGradientShapes.corners ? width / 312 : 1;
+    return {
+      u_shape: id,
+      u_sway: sway,
+      ...at,
+      u_scale: at.u_scale * size,
+      u_calm: [start, start + FADE, wide ? 1 : 0],
+      u_colors: colors,
+      u_intensity: 0.35 + 0.3 * burst,
+    };
+  };
   const mount = new ShaderMount(root, shader, {
-    u_colorBack: getShaderColorFromString(ground),
-    u_colors: shown,
-    u_colorsCount: shown.length,
+    u_colorBack: getShaderColorFromString(first.ground),
+    u_colorsCount: colors.length,
     u_softness: 0.5,
-    u_intensity: 0.35,
     u_noise: 0.12,
-    u_shape: GrainGradientShapes.corners,
     u_noiseTexture: grain,
     u_fit: ShaderFitOptions.cover,
     u_originX: 0.5,
     u_originY: 0.5,
     u_worldWidth: 0,
     u_worldHeight: 0,
-    ...place(),
+    ...now(),
   }, undefined, still ? 0 : 1, 0, 3);
-  const turned = new ResizeObserver(() => mount.setUniforms(place()));
-  turned.observe(root);
+  const resized = new ResizeObserver(() => mount.setUniforms(now()));
+  resized.observe(root);
+  resized.observe(words);
 
   return {
-    /** The gradient as it looks at this moment. Copy it before the page draws
-        again, because WebGL then clears it. */
-    picture() {
-      // It only draws on request while it stands still.
+    /** The gradient at rest, clear of words that take up this share of the card.
+        The same answers save the same card on every screen. */
+    picture(clear) {
+      const copy = document.createElement("canvas");
+      const { canvasElement } = mount;
+      copy.width = canvasElement.width;
+      copy.height = canvasElement.height;
+      const at = mount.getCurrentFrame();
+      // It only draws on request while it stands still, and WebGL clears the
+      // drawing soon after.
       mount.setSpeed(0);
-      mount.setFrame(mount.getCurrentFrame());
+      mount.setUniforms(now(0, clear));
+      mount.setFrame(0);
+      copy.getContext("2d")!.drawImage(canvasElement, 0, 0);
+      mount.setUniforms(now());
+      mount.setFrame(at);
       mount.setSpeed(still ? 0 : 1);
-      return mount.canvasElement;
+      return copy;
     },
-    /** Blends into another set of colours of the same length. */
-    recolor(colors) {
-      const from = shown;
-      const to = colors.map(getShaderColorFromString);
-      const start = performance.now();
+    /** A new shape draws the colour back and lets it grow again. New colours
+        come up through the grain. */
+    change(look) {
+      const from = { grown, colors };
+      const to = look.colors.map(getShaderColorFromString);
+      const away = look.shape === shape ? 0 : 260;
+      const long = away ? 1000 : 700;
+      const began = performance.now();
       cancelAnimationFrame(frame);
-      const blend = (now: number) => {
-        const k = still ? 1 : Math.min(1, Math.max(0, (now - start) / 600));
-        shown = to.map((color, i) => color.map((v, n) => from[i][n] + (v - from[i][n]) * k) as typeof color);
-        mount.setUniforms({ u_colors: shown });
-        if (k < 1) frame = requestAnimationFrame(blend);
+      const step = (time: number) => {
+        const past = still ? away + long : Math.max(0, time - began);
+        const k = Math.min(1, Math.max(0, (past - away) / long));
+        if (past < away) grown = mix(from.grown, 0, past / away);
+        else {
+          shape = look.shape;
+          grown = mix(away ? 0 : from.grown, look.grown, ease(k));
+          colors = to.map((color, i) => color.map((v, n) => mix(from.colors[i][n], v, k)) as typeof color);
+        }
+        mount.setUniforms(now(away ? 0 : Math.sin(Math.PI * k) * look.grown));
+        if (k < 1) frame = requestAnimationFrame(step);
       };
-      blend(start);
+      step(began);
     },
     setStill(next) {
       still = next;
@@ -73,7 +126,7 @@ export async function drawCard(root: HTMLElement, ground: string, first: string[
     },
     dispose() {
       cancelAnimationFrame(frame);
-      turned.disconnect();
+      resized.disconnect();
       mount.dispose();
     },
   };
