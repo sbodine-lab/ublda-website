@@ -46,8 +46,6 @@ await Promise.all([...Object.entries(stories), ...events, ["roadmap", roadmap]].
     await save("start", "world", 0, 0);
     return;
   }
-  // The one behind a portrait is on the first screen, so it stays small.
-  if (stories[id]) await save("backdrop", "backdrop", 1, 0, 720, 992, 60_000);
   for (const beat of beats) {
     if (beat.choices) for (let i = 0; i < beat.choices.options.length; i++) await save(`${beat.key}-${i}`, beat.key, beat.at ?? 0.8, i);
     else await save(beat.key, beat.key, beat.key === "fair" ? 0.6 : 0.85, 0);

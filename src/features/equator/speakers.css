@@ -17,6 +17,7 @@
 .speaker { background:#fafafa; color:var(--navy); }
 .speaker-head { display:grid; grid-template-columns:minmax(0,1fr) minmax(300px,38%); gap:clamp(32px,5vw,96px); min-height:min(100svh,960px); padding:112px 24px 24px; align-items:stretch; }
 .speaker-head > div { display:flex; flex-direction:column; }
+.eq-site .edition .speaker-portrait { display:block; justify-self:end; align-self:start; width:100%; max-width:calc((max(556px,min(100svh,960px)) - 136px) * .8); height:auto; aspect-ratio:4/5; object-fit:cover; border-radius:32px; }
 .eq-site .speaker-back { display:inline-flex; align-items:center; gap:8px; width:fit-content; min-height:44px; color:inherit; font-size:0.9375rem; }
 .speaker-back svg { width:17px; transition:translate .3s; }
 .speaker-back:hover svg { translate:-4px 0; }
@@ -32,17 +33,6 @@
 .eq-site .speaker .speaker-night p { max-width:32em; font:400 clamp(1.25rem,1.75vw,1.75rem)/1.36 var(--serif); letter-spacing:-.008em; text-wrap:pretty; }
 .eq-site .speaker-night a { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:20px; color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.25em; }
 .speaker-night a svg { width:17px; }
-/* What they teach, one cut paper picture each. */
-.speaker-classes { padding:clamp(72px,9vw,144px) clamp(24px,4.4vw,80px) 0; }
-.classes { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:40px 24px; list-style:none; margin:clamp(28px,3vw,48px) 0 0; padding:0; }
-.classes li { position:relative; }
-.classes svg { display:block; width:100%; height:auto; border-radius:18px; }
-.eq-site .edition .classes h3 { margin:18px 0 6px; font:400 1.375rem/1.16 var(--serif); letter-spacing:-.012em; text-wrap:balance; }
-.eq-site .classes a { color:inherit; }
-.classes a::after { content:""; position:absolute; inset:0; border-radius:18px; }
-.classes li:hover a { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; }
-.classes small { font-size:0.9375rem; opacity:.82; }
-.eq-site .speaker .classes p { margin-top:10px; max-width:34em; font-size:1rem; line-height:1.5; text-wrap:pretty; }
 .speaker-work > div:last-child { grid-column:2; max-width:760px; }
 .eq-site .speaker .speaker-start { max-width:36em; font-size:1.0625rem; }
 .eq-site .speaker-start a { display:block; width:fit-content; margin-bottom:8px; color:inherit; font:400 clamp(1.5rem,2.2vw,2.125rem)/1.15 var(--serif); letter-spacing:-.015em; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; }
@@ -107,13 +97,13 @@
 
 @supports (width:1cqw) { .shelf { --h:min(350px,(100cqw - var(--count) * 44px) / var(--all)); } }
 
-@media (max-width:1180px) { .classes { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:900px) {
+  .eq-site .edition .speaker-portrait { max-width:520px; justify-self:start; }
   .speaker-head { grid-template-columns:minmax(0,1fr); min-height:0; padding:92px var(--edge,24px) 0; }
   .eq-site .speaker .speaker-lead { margin-top:0; padding-top:28px; }
   .speaker-night, .speaker-work { grid-template-columns:minmax(0,1fr); padding-inline:var(--edge,24px); }
   .speaker-work > div:last-child { grid-column:1; }
-  .speaker-classes, .speaker-next { padding-inline:var(--edge,24px); }
+  .speaker-next { padding-inline:var(--edge,24px); }
   .nights { grid-template-columns:minmax(0,1fr); padding-inline:var(--edge,24px); }
   .profile-invite { padding-inline:var(--edge,24px); }
 }
@@ -128,10 +118,6 @@
 @container (max-width:18rem) { .eq-site .shelf-name strong, .shelf-name small { font-size:.875rem; } }
 @container (max-width:12rem) { .shelf-name { margin-right:0; padding-right:4px; overflow-wrap:anywhere; } }
 @media (max-width:600px) {
-  .classes { grid-template-columns:minmax(0,1fr); gap:28px; }
-  .classes li { display:grid; grid-template-columns:104px minmax(0,1fr); gap:18px; }
-  .classes svg { border-radius:12px; }
-  .eq-site .edition .classes h3 { margin-top:0; font-size:1.25rem; }
   .speaker-next { flex-direction:column; }
   .eq-site .speaker-next a + a { flex-direction:row; text-align:left; }
 }

@@ -42,9 +42,11 @@ export function EventSwirl() {
     let gone = false, frame = 0;
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder, wide = w > 899;
-      // On small screens the canvas goes on behind the title, for the birds, and
-      // under the buttons, for the shadows.
-      const left = wide ? w * 0.36 : 0, over = wide ? 0 : 40, tall = wide ? h : h - over - 36, size = wide ? Math.min((w - left) * 0.92, h * 0.9) : Math.min(w * 0.92, tall * 1.06);
+      // On small screens the canvas goes on behind the title and under the
+      // buttons, for the shadows. On wide ones the header and the buttons need room.
+      const left = wide ? w * 0.36 : 0, over = wide ? 0 : 40, tall = wide ? h : h - over - 36, size = wide ? Math.min((w - left) * 0.92, (h - 150) * 1.03) : Math.min(w * 0.92, tall * 1.06);
+      // The islands spread out as far as the page lets them.
+      if (ring.current) ring.current.room = Math.max(0.95, Math.min(1.25, ((w - left) / size) * 1.27 - 0.42));
       stage.current?.resize(w, h, { left: left + (w - left - size) / 2, top: over + (tall - size) / 2 - 6, size });
     };
     const sizes = new ResizeObserver(fit);
@@ -70,7 +72,7 @@ export function EventSwirl() {
       addEventListener("pointermove", lean, { passive: true });
       fit();
       setDrawn(true);
-      // They spin out once. After a pause they are already out. The clock starts
+      // They come up once. After a pause they are already there. The clock starts
       // on the second frame, because the first one can be slow to draw.
       const from = far.current;
       let begin = 0, frames = 0;

@@ -75,7 +75,6 @@ vTint=vec4(tint.rgb*tint.rgb,tint.a);vKind=vec2(info.y,info.z/255.);
 #ifdef USE_INSTANCING
   int role=int(info.z+.5);
   if(role<4)vTint.rgb*=dye(role==0?wear.x:role==1?wear.y:role==2?wear.z:wear.w);
-  vTint.rgb=mix(vTint.rgb,vec3(.93,.92,.88),life.z);
   if(life.y>90.)vTint.a=.3+.7*pow(.5+.5*sin(time*.7-life.x*6.28),5.);
   vAt=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
 #else
@@ -83,11 +82,11 @@ vTint=vec4(tint.rgb*tint.rgb,tint.a);vKind=vec2(info.y,info.z/255.);
 #endif
 `;
 /* Kinds of paint: 1 warms up in the evening, 2 keeps its own color, 3 is for
-   the string lights. On clear paper, 1 is lamplight, 2 is the evening sky and
-   3 the threads to the towers. */
+   the string lights. On clear paper, 1 is lamplight and 2 is the evening
+   sky. */
 const LIGHT = /* glsl */ `
 varying vec4 vTint;varying vec3 vAt;varying vec2 vKind;
-uniform float time,dusk,wire,thread,lamps[8];
+uniform float time,dusk,wire,lamps[8];
 `;
 const COLOR = /* glsl */ `
 int kind=int(vKind.x+.5);
@@ -96,7 +95,7 @@ diffuseColor.rgb*=vTint.rgb;
 #ifdef LAMBERT
   on=kind==1?smoothstep(vKind.y,vKind.y+.25,dusk):kind==3?smoothstep(vKind.y,vKind.y+.04,wire)*(.86+.14*sin(time*1.7+vKind.y*90.)):0.;
 #else
-  diffuseColor.a=own*(kind==1?lamps[int(clamp(storey,0.,7.))]:kind==2?dusk:kind==3?step(vKind.y+.01,thread)*(.55+.45*pow(.5+.5*sin(vKind.y*40.-time*1.6),6.)):1.);
+  diffuseColor.a=own*(kind==1?lamps[int(clamp(storey,0.,7.))]:kind==2?dusk:1.);
 #endif
 `;
 const FINISH = /* glsl */ `
@@ -193,8 +192,6 @@ function pack() {
       });
       for (let i = 0; i < near.length; i += 3) { const [a, b, c] = near.slice(i, i + 3); if (a !== b && b !== c && c !== a) solid.push(a, b, c); }
     },
-    /** How far along something each corner is, for paint that comes on bit by bit. */
-    along(from: number, t: (i: number) => number) { for (let i = from; i < n; i++) info[i * 4 + 2] = t(i - from) * 255; },
     shapeOf() {
       const g = new THREE.BufferGeometry(), order = new Uint16Array([...solid, ...thin]);
       const own = (name: string, a: Float32Array | Uint8Array, size: number, round = false) => g.setAttribute(name, new THREE.BufferAttribute(a.slice(0, n * size), size, round));
@@ -211,7 +208,7 @@ type Pack = ReturnType<typeof pack>;
 const ALL = new THREE.Box3(new THREE.Vector3(-9, 0, -4), new THREE.Vector3(9, 16, 7));
 /** The paint of one model, with its own time of day. */
 function workshop() {
-  const air = { time: { value: 0 }, dusk: { value: 0 }, wire: { value: 0 }, thread: { value: 0 }, lamps: { value: new Float32Array(8) } };
+  const air = { time: { value: 0 }, dusk: { value: 0 }, wire: { value: 0 }, lamps: { value: new Float32Array(8) } };
   const dress = <T extends THREE.Material>(m: T, poses?: Float32Array) => {
     const paper = m.onBeforeCompile;
     m.onBeforeCompile = (s, r) => {
@@ -364,7 +361,6 @@ function crowd({ copies }: Shop, who: Who[], seed: number) {
       life.needsUpdate = lean.needsUpdate = true;
     },
     /** 1 cut from plain white paper, 0 in full color. */
-    blank(i: number, v: number) { const [{ life }, , j] = slots[i]; life.setZ(j, v); },
     /** From far away a simpler shape will do. */
     far(on: boolean) { detail.forEach((d) => d(on)); },
   };
@@ -589,7 +585,7 @@ function careers(shop: Shop): Floor {
   piece(-2.75, 1.1); plant(p, 0.9, C.gold);
 
   /* One show for each field: notes that get connected, a chart that draws
-     itself while coins stack up, and a plan that fills in. Pieces run out from
+     itself beside stacks of files, and a plan that fills in. Pieces run out from
      their left end, rise from their foot or drop into place, each in its turn. */
   const q = pack(), RUN = 0, RISE = 1, DROP = 2, cues: number[][] = [];
   const cue = (show: number, start: number, how: number, x: number, y: number, z = 0.01, tilt = 0) => cues.push([show, start, how, q.part(MID + bx + x, 0.35 + y, bz + 0.055 + z + show * 0.012), tilt]);
@@ -603,7 +599,7 @@ function careers(shop: Shop): Floor {
   times(6, (k) => { cue(1, 0.05 + k * 0.08, RISE, -0.93 + k * 0.37, 0.09); q.box(0.22, 0.2 + k * 0.09, 0.02, k % 2 ? C.teal : C.mint); });
   const points = [[-1.05, 0.3], [-0.62, 0.42], [-0.28, 0.36], [0.16, 0.66], [0.5, 0.6], [1.02, 0.95]];
   points.slice(1).forEach((to, k) => strip(1, 0.3 + k * 0.1, points[k], to, 0.05, C.gold, 0.03));
-  [3, 6, 4].forEach((n, k) => { cue(1, 0.2 + k * 0.15, RISE, 1.99 + k * 0.36, 0.14, 1.32 + (k % 2) * 0.12); times(n, (j) => q.rod(0.13, 0.13, 0.045, j % 2 ? C.gold : C.honey, 0, j * 0.05, 0, 14)); });
+  [3, 6, 4].forEach((n, k) => { cue(1, 0.2 + k * 0.15, RISE, 1.99 + k * 0.36, 0.14, 1.32 + (k % 2) * 0.12); times(n, (j) => q.box(0.26, 0.05, 0.32, COATS[(j * 2 + k) % 5], (noise(j, k) - 0.5) * 0.05, j * 0.055, 0)); });
   cue(2, 0, RISE, 0, 0.04, 0.004); times(6, (k) => q.box(0.014, 1, 0.01, "#a9c4c1", -1.05 + k * 0.42));
   [[-1.12, 0.85], [-0.72, 0.8], [-0.3, 0.72], [0.02, 0.62], [0.42, 0.62]].forEach(([x, w], k) => strip(2, 0.05 + k * 0.12, [x, 0.97 - k * 0.19], [x + w, 0.97 - k * 0.19], 0.13, COATS[k]));
   cue(2, 0.7, DROP, 1.14, 0.07, 0.03, PI / 4); q.box(0.14, 0.14, 0.03, C.gold);
@@ -674,7 +670,7 @@ function wider(): Floor {
     half(0.95, c("#3f8a6f", "#efe9da"), x - 0.45, 0.12, 0.15 + k); half(0.75, c(C.navy, STONE), x + 0.6, 0.12, 0.17 + k); half(0.55, c(CORAL, "#efe9da"), x - 0.05, 0.12, 0.18 + k); half(0.3, c(C.gold, STONE), x + 0.95, 0.12, 0.2 + k);
   }
   piece(-1.5, 0.35); rod(1.15, 1.15, 0.012, C.teal, 0, 0, 0, 30); rod(0.8, 0.8, 0.01, C.gold, 0, 0.012, 0, 28); rod(0.45, 0.45, 0.01, CORAL, 0, 0.022, 0, 24);
-  piece(-2.75, -1.25); plant(p, 1.15, TERRA); piece(2.75, -1.25); plant(p, 1.15, "#efe9da", "#efe9da");
+  piece(-2.75, -1.25); plant(p, 1.15, TERRA); piece(2.75, -1.25); plant(p, 1.15, C.gold);
   // The gold arch, built from blocks.
   piece(DOOR, 0.42);
   const turnBy = 1.02, arch = (along: number, y: number, w: number, h: number, tip: number, k: number) => box(w, h, 0.3, k % 2 ? C.gold : C.honey, cos(turnBy) * along, y, -sin(turnBy) * along, { ry: turnBy, rz: tip, r: 0.015 });
@@ -689,13 +685,13 @@ function wider(): Floor {
   const y = level(4) + 0.03, far = 6.23;
   return { room: p, who, own: n, act: ({ v, time }, people) => times(n, (i) => {
     // Out of the elevator, through the arch, across the rug and out by the door in the wall.
-    const t = (i / n + 0.05 + time * 0.022) % 1, x = mix(2.98, -3.25, t), shown = ease(v, 0.02 + t * 0.4, 0.1 + t * 0.4), past = DOOR - x, bend = sin(clamp(x / 3.3, 0, 1) * PI) * -0.1;
+    const t = (i / n + 0.05 + time * 0.022) % 1, x = mix(2.98, -3.25, t), shown = ease(v, 0.02 + t * 0.4, 0.1 + t * 0.4), bend = sin(clamp(x / 3.3, 0, 1) * PI) * -0.1;
     people.put(i, MID + x, y, 0.4 + bend, -PI / 2, shown * ease(t, 0, 0.03));
-    people.step(i, t * far / STRIDE / (who[i].kind ? 1.5 : 1), 1); people.blank(i, 1 - ease(past, -0.05, 0.22));
+    people.step(i, t * far / STRIDE / (who[i].kind ? 1.5 : 1), 1);
   }) };
 }
 
-/* Counts here are real. 67 coins of $10 billion each, 7 of 24 people, and two
+/* Counts here are real. 67 shopping bags of $10 billion each, 7 of 24 people, and two
    bars where one is 2.6 times the other. */
 function numbers(shop: Shop): Floor {
   const p = shell(5, C.pine, OAK), { box, piece } = p;
@@ -704,9 +700,12 @@ function numbers(shop: Shop): Floor {
   box(WIDE - 0.04, 0.04, 0.06, OAK, 0, 0.54, 0.12);
   for (const x of [-2.05, 0, 2.05]) pane(p, 1.5, 0.85, x, 0.76, 0.12, 4, 2, GLASS, OAK, x + 5, 0.15);
   piece(-2.8, 0.95); plant(p, 0.95, C.gold, "#3f8a6f"); piece(2.85, -1.25); plant(p, 1.1, C.gold, "#3f8a6f");
-  const coin = pack(); coin.rod(0.27, 0.27, 0.08, WHITE, 0, 0, 0, 18);
-  const money = shop.flock(coin, 67, (i) => (i % 2 ? C.gold : C.honey));
-  money.castShadow = money.receiveShadow = true;
+  // Bags with handles, on four steps of a shop display.
+  const bag = pack(); bag.box(0.27, 0.25, 0.15, WHITE); for (const x of [-0.06, 0.06]) bag.box(0.016, 0.09, 0.016, WHITE, x, 0.25); bag.box(0.136, 0.016, 0.016, WHITE, 0, 0.34);
+  const bags = shop.flock(bag, 67, (i) => [C.gold, C.teal, CORAL, C.mint, C.navy, C.honey][(i * 5 + (i >> 4)) % 6]), ROW = 17, tier = (i: number) => [floor(i / ROW), i % ROW];
+  bags.castShadow = bags.receiveShadow = true;
+  const display = p.part(MID, 0.03, 0);
+  times(3, (k) => box(6.3, 0.26 * (k + 1), 0.28, OAK, 0, 0, -0.56 - k * 0.28));
   const unit = 0.56, bar = [[-0.95, 1, C.teal], [0.85, 2.6, C.gold]].map(([x, tall, color]) => {
     const n = p.part(MID + (x as number), 0.03, -0.35);
     box(1.1, unit * (tall as number), 0.9, color as string, 0, 0, 0, { r: 0.03 });
@@ -721,12 +720,13 @@ function numbers(shop: Shop): Floor {
     ...range(24).map((i): Who => { const row = i < 12 ? 0 : 1, on = front.indexOf(i); return { x: -2.7 + (i % 12) * 0.47 + row * 0.23, z: row * 0.62 - 1.32, ...(on < 0 ? { coat: "#103f63", legs: C.navy } : { coat: "#eeb63c", legs: C.gold, cane: on === 5, kind: on === 2 ? ROLL : STAND, act: on % 3 ? "calm" : "wave" }) }; }),
     one(-2.3, 0.75, 1.9, C.mint, "talk"), one(-1.6, 1.15, 2.7, C.gold, "busy", ROLL), one(1.75, 1.05, -2.6, TERRA, "talk"), one(2.45, 0.7, -1.9, C.paper),
   ]);
-  return { room: p, who, own: who.length, more: [money], act: ({ v, picks }, people) => {
-    const ready = clamp((v - 0.04) / 0.4), [coins, team, result] = [3, 4, 5].map((k) => min(picks[k], ready));
+  return { room: p, who, own: who.length, more: [bags], act: ({ v, picks }, people) => {
+    const ready = clamp((v - 0.04) / 0.4), [shopping, team, result] = [3, 4, 5].map((k) => min(picks[k], ready));
     bar.forEach((n, k) => { const t = ease(result, 0.12 + k * 0.28, 0.6 + k * 0.38); p.pose(n, 0, 0, 0, result > 0 ? 1 : 0, t, result > 0 ? 1 : 0); });
+    const shelf = ease(shopping, 0, 0.2); p.pose(display, 0, 0, 0, shelf && 1, shelf, shelf && 1);
     times(67, (i) => {
-      const k = min(6, floor(i / 10)), j = i - k * 10, t = clamp((coins - i / 67 * 0.8) / 0.2), fall = (1 - t) ** 2;
-      money.put(i, MID - 2.1 + k * 0.7, y + j * 0.09 + fall * 0.9, k % 2 ? -0.3 : -0.7, ease(t, 0, 0.35), undefined, undefined, i, fall * 0.5);
+      const [k, j] = tier(i), t = clamp((shopping - 0.12 - i / 67 * 0.6) / 0.24);
+      bags.put(i, MID + (j - 8) * 0.365, y + k * 0.26 + (1 - ease(t)) * 0.12, -0.28 - k * 0.28, spring(t, 0, 1), undefined, undefined, (noise(i, 8) - 0.5) * 0.3);
     });
     const lit = ease(team, 0.7, 0.9);
     p.pose(spots, 0, lit ? 0 : -0.1, 0, lit, 1, lit);
@@ -867,12 +867,6 @@ function towers() {
   });
   return p;
 }
-/** The way from the roof garden to the top of a tower. */
-const START: V3 = [MID - 0.3, TOP + 1.9, -0.9];
-const flight = (i: number, t: number): V3 => {
-  const { x, z, h } = CITY[i];
-  return [mix(START[0], x, t), mix(START[1], h + 0.9, t) + sin(PI * t) * (2.2 + noise(i, 14) * 1.8), mix(START[2], z, t)];
-};
 const SUN: V3 = [-6, 12.7, -26];
 /** Everything we can see through: the glass, the light under the lamps and the evening sun. */
 function clear(home: boolean) {
@@ -886,17 +880,6 @@ function clear(home: boolean) {
     return n;
   });
   return { p, sky, panes };
-}
-/** The way of each leader, as a thread. */
-function threads() {
-  const p = pack();
-  CITY.forEach(({ wait }, i) => {
-    const N = 16, ps: number[] = [], order: number[] = [];
-    for (let k = 0; k <= N; k++) { const [x, y, z] = flight(i, k / N); ps.push(x, y - 0.03, z, x, y + 0.03, z); if (k < N) order.push(k * 2, k * 2 + 2, k * 2 + 3, k * 2, k * 2 + 3, k * 2 + 1, k * 2, k * 2 + 3, k * 2 + 2, k * 2, k * 2 + 1, k * 2 + 3); }
-    const from = p.put(ps, ps, order, C.gold, 0, 0, 0, { kind: 3 });
-    p.fade(from, () => 0.75); p.along(from, (k) => wait * 0.35 + (k >> 1) / N * 0.6);
-  });
-  return p;
 }
 function lift() {
   const p = pack(), { box } = p, w = 1.1, d = 1.16, h = 1.52;
@@ -941,8 +924,8 @@ type Sheet = ReturnType<Shop["sheet"]>;
 type Storey = Floor & { people: Crowd; show: THREE.Object3D[]; order: number[]; a: number; met: number; here: boolean };
 
 /** `home` is the building on the home page. It is seen from one spot and goes
-    up at an even pace as `p` runs from 0 to 1. It is kept calm: no crane, no
-    planes and nothing that drops from high up. */
+    up at an even pace as `p` runs from 0 to 1. It is kept calm: no crane
+    and nothing that drops from high up. */
 function ross(home = false): Model {
   const shop = workshop(), { air, sheet, flock } = shop, site = enter(group([0, 0, 0]), "whole");
   const add = <T extends THREE.Object3D>(o: T) => { site.add(o); return o; };
@@ -958,13 +941,9 @@ function ross(home = false): Model {
   const plan = outline(shop), cab = lift(), hoist = crane(), tower = add(sheet(hoist.p));
   add(plan.mesh); add(sheet(cab.p));
   const glass = clear(home); glass.panes.forEach((k) => glass.p.pose(k, 0, 0, 0, 0)); add(sheet(glass.p, true));
-  // Leaders set off in these. They are here from the start so that no kind of paint is new later on.
-  const dart = pack();
-  for (const [x, y] of [[0.2, 0.05], [-0.2, 0.05], [0, -0.09]]) dart.put([0, 0, 0.3, 0, 0, -0.2, x, y, -0.22], range(9).map((k) => (k % 3 === (x ? 1 : 0) ? 1 : 0)), [0, 1, 2, 0, 2, 1], WHITE, 0, 0, 0, { glow: 0.13 });
-  const planes = add(flock(dart, CITY.length, (i) => (i % 3 ? WHITE : C.gold))); planes.castShadow = true;
   const floors: Storey[] = [], bulbs: V3[] = LAMPS.map(([x, z]) => [x, BASE + 1.88, z]);
   let pair: Crowd | undefined, yard: Crowd | undefined, up: Crowd | undefined, heads: Crowd | undefined;
-  let garden: Sheet | undefined, sign: Sheet | undefined, city: Sheet | undefined, halo: ReturnType<typeof glows> | undefined, lines: Sheet | undefined;
+  let garden: Sheet | undefined, sign: Sheet | undefined, city: Sheet | undefined, halo: ReturnType<typeof glows> | undefined;
   let puff: ReturnType<typeof flock> | undefined;
   /** Brings in some people, unseen until their time comes. */
   const people = (who: Who[], seed: number, far = true, high = false) => { const c = crowd(shop, who, seed); c.show.forEach((m) => { add(m).visible = false; m.castShadow = !high; }); c.far(far); return c; };
@@ -989,7 +968,7 @@ function ross(home = false): Model {
   [5, () => { garden = hidden(rooftop(bulbs)); halo = add(glows(bulbs.length)); bulbs.forEach((b, i) => halo!.set(i, ...b, i < 4 ? 0.75 : 0.5, i < 4 ? 0.75 : 0.26)); halo.power(0); }],
   [5, () => { up = people([...ring(-2.4, 0.55, 4, 0.44), ...ring(2.35, 0.3, 4, 0.44, (i) => (i === 1 ? { kind: ROLL } : {})), ...row(6, -4.7, 1.7, 1.35)], 400, true, true); }],
   [5, () => { sign = hidden(brand()); const p = pack(); p.box(0.11, 0.012, 0.07, WHITE, 0, 0, 0, { glow: 0.12 }); puff = add(flock(p, 70, (i) => COATS[i % 5])); }]);
-  if (!home) steps.push([5, () => { city = hidden(towers()); lines = add(sheet(threads(), true)); }], [5, () => { heads = people(CITY.map(({ x, z }, i): Who => ({ x, z, face: -atan2(x, 30), size: 2, act: i % 3 ? "cheer" : "wave", kind: i % 7 === 3 ? ROLL : STAND, cane: i === 12 })), 500, true, true); }]);
+  if (!home) steps.push([5, () => { city = hidden(towers()); }], [5, () => { heads = people(CITY.map(({ x, z }, i): Who => ({ x, z, face: -atan2(x, 30), size: 2, act: i % 3 ? "cheer" : "wave", kind: i % 7 === 3 ? ROLL : STAND, cane: i === 12 })), 500, true, true); }]);
   later();
 
   const root = group([0, 0, 0], site), gold = new THREE.Color(C.gold), blue = new THREE.Color(BLUE), picks = [1, 0, 0, 1, 0, 0];
@@ -1101,7 +1080,6 @@ function ross(home = false): Model {
           CITY.forEach(({ h, wait }, k) => { const w = heads!.who[k]; city!.p.pose(k + 1, 0, 0, 0, 1, ease(u, 5.75 + wait * 0.35, 6.3 + wait * 0.35), 1); heads!.put(k, w.x, h + 0.1, w.z, w.face, spring(u, 6.62 + wait * 0.16, 6.74 + wait * 0.16)); });
         }
         glass.p.pose(glass.sky, 0, 7 - ease(u, 5.8, 6.7) * 7, 0, 0.6 + dusk * 0.4);
-        air.thread.value = ease(u, 6.42, 6.86);
       }
       const full = clamp(home ? (u - 2.2) / 4 : (u - 5.75) / 0.7);
       if (yard && fresh(4, full)) { show(yard, full > 0); yard.who.forEach((w, k) => yard!.put(k, w.x, BASE, w.z, w.face, spring(full, noise(k, 12) * 0.8, noise(k, 12) * 0.8 + 0.2))); }
@@ -1125,13 +1103,6 @@ function ross(home = false): Model {
       const both = ease(u, 0.56, 0.64) * (still && u > 5 ? 1 - ease(picks[4], 0, 0.3) * ease(u, 5, 5.05) : 1);
       if (pair) { show(pair, both > 0); if (both) pair.who.forEach((w, k) => pair!.put(k, CAB.x + w.x, y + 0.06, CAB.z + w.z, w.face, both)); }
 
-      // Planes set off for the towers.
-      planes.visible = u > 6.42 && !home; planes.castShadow = false;
-      if (lines) lines.visible = planes.visible;
-      if (planes.visible) CITY.forEach(({ wait }, k) => {
-        const t = (wait + time * 0.05) % 1, [x, h, z] = flight(k, t), [a, b, c] = flight(k, t + 0.02), s = sin(PI * t) ** 0.4 * 1.9 * ease(u, 6.42, 6.7);
-        planes.put(k, x, h, z, s, s, s, atan2(a - x, c - z), -atan2(b - h, hypot(a - x, c - z)));
-      });
       return stirs || own > 0;
     },
   };

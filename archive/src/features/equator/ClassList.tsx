@@ -1,5 +1,17 @@
 import type { ReactNode } from "react";
-import type { Taught } from "./speakerProfiles";
+
+/** A class someone teaches. Check it each term: `where` gives the course number
+    and `art` picks a picture below. */
+export type Taught = { title: string; where: string; text: string; url: string; art: "table" | "cells" | "models" | "network" | "peaks" };
+
+/* Scott Page's, from speakerProfiles.ts, as listed in December 2026. */
+export const pageClasses: Taught[] = [
+  { title: "Seminar in Organizational Studies", where: "Ross, MO 840", text: "Visiting scholars share new research. Ross lists Page for Fall 2026 and Winter 2027. Seniors can take it for one credit.", url: "https://michiganross.umich.edu/courses/seminar-organizational-studies-9442", art: "table" },
+  { title: "Computational Methods in Management", where: "Ross, MO 899", text: "A short doctoral course, taught in rotation since 2023.", url: "https://michiganross.umich.edu/phd/areas-of-study/management-organizations/course-structure", art: "cells" },
+  { title: "Model Thinking", where: "Coursera", text: "One problem seen through many models, in about 24 hours. It’s free for U\u2060-\u2060M students.", url: "https://online.umich.edu/courses/model-thinking/", art: "models" },
+  { title: "Understanding Complexity", where: "The Great Courses", text: "Twelve lectures on how markets, companies and ecosystems behave.", url: "https://shop.thegreatcourses.com/understanding-complexity", art: "network" },
+  { title: "The Hidden Factor", where: "The Great Courses", text: "Twenty-four lectures on why groups gain from people who think differently.", url: "https://shop.thegreatcourses.com/the-hidden-factor-why-thinking-differently-is-your-greatest-asset", art: "peaks" },
+];
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
