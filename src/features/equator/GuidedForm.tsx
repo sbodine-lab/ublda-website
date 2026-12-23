@@ -25,8 +25,9 @@ type GuidedFormProps = {
 /** Both forms ask who someone is, so they share one set of unsent answers. */
 const DRAFT = "join";
 
-/** The join and consulting forms. A card for the person appears once they
-    start typing, in space that is already set aside for it. */
+/** The join and consulting forms. A card for a new member appears once they
+    start typing, in space that is already set aside for it. The consulting
+    form only shows interest, so it has none. */
 export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: GuidedFormProps) {
   const spec = siteForms[id];
   const steps = spec.steps!;
@@ -126,9 +127,9 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
           <p>{note}</p>
         </div>
       )}
-      {begun && (
+      {begun && id === "membership" && (
         <div className="guided-stage" aria-hidden="true">
-          <MemberCard id={id} values={values} done={state === "done"} />
+          <MemberCard id="membership" values={values} />
         </div>
       )}
       {state === "done" ? (
