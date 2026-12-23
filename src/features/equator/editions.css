@@ -540,7 +540,9 @@
 }
 
 /* Where to go from an address that has no page. */
-.lost-links { max-width: 720px; margin: 24px var(--edge) 120px; padding: 0; list-style: none; border-top: 1px solid #0a365833; }
+.edition-title:has(+ .lost-links) { display: block; }
+.eq-site .edition-title:has(+ .lost-links) p { margin-top: 20px; font-size: 1.125rem; text-wrap: balance; }
+.lost-links { max-width: 720px; margin: 24px var(--edge) 0; padding: 0 0 120px; list-style: none; border-top: 1px solid #0a365833; }
 .lost-links li { border-bottom: 1px solid #0a365833; }
 .eq-site .lost-links a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; color: inherit; font: var(--t-item)/1.2 var(--serif); text-decoration: none; }
 .lost-links svg { width: 20px; height: 20px; flex: none; transition: translate .25s; }

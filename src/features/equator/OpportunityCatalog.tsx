@@ -215,7 +215,7 @@ export function Agenda({ show, all }: { show: Show; all: () => void }) {
 export function Employers({ show, all }: { show: Show; all: () => void }) {
   return (
     <section className="cat-logos" aria-labelledby="cat-logos-h">
-      <h2 id="cat-logos-h">For students with disabilities</h2>
+      <h2 id="cat-logos-h">For people with disabilities</h2>
       <ul>
         {programs().map((o) => (
           <li key={o.id}>

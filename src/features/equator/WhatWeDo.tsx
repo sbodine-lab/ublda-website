@@ -22,7 +22,7 @@ const work: { title: string; text: string; link: string; to: string; image?: str
   },
   {
     title: "Networking",
-    text: "Meet Ross MBA students through BLDA, the MBA club. We can introduce you.",
+    text: "Meet Ross MBA students through BLDA, the Ross MBA club. We can introduce you.",
     link: "Meet MBA students",
     to: "/community",
     art: <NetworkTiles />,

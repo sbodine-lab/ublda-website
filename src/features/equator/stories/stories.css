@@ -96,7 +96,9 @@
   .eq-site .edition .story-wait { width:100%; }
   .story-rail { left:16px; right:16px; bottom:0; }
   .story:not(.is-flow) .story-rail a > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  .story:not(.is-flow) .story-rail a { min-height:44px; }
+  /* The dots sit in the middle of what a finger can press. */
+  .story:not(.is-flow) .story-rail a { min-height:44px; padding-top:15px; }
+  .story:not(.is-flow) .story-rail ol:is(::before, ::after) { top:21px; }
   .is-flow .story-words > section { grid-template-columns:minmax(0,1fr); padding-inline:20px; }
   .is-flow .story-rail ol { grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); row-gap:8px; }
   .is-flow .story-rail ol::before { display:none; }

@@ -7,6 +7,11 @@
 .chats:last-child { padding-bottom: clamp(80px, 10vw, 160px); }
 .chats-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 48px; padding: 0 var(--side); }
 .chats-top p { margin-left: auto !important; }
+@media (min-width: 768px) and (max-width: 1200px) {
+  .eq-site .chats h2 { flex-basis: 100%; }
+  .chats-top p { margin-left: 0 !important; }
+  .chat-arrows { margin-left: auto; }
+}
 .chat-arrows { display: flex; gap: 8px; flex: none; }
 .eq-site .chat-arrows button { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1.5px solid #0a365866; border-radius: 50%; background: #fff; color: #0a3658; cursor: pointer; }
 @media (hover: hover) { .eq-site .chat-arrows button:hover { background: #dcefeb; } }

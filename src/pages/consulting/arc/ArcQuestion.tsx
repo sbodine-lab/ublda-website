@@ -99,7 +99,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
     <section className="program-arc" aria-labelledby="arc-title" data-still={still}>
       <div className="arc-scene">
         <div className="arc-stage">
-          <h2 id="arc-title">Could Arc University reach a national audience?</h2>
+          <h2 id="arc-title">Could Arc University reach a national&nbsp;audience?</h2>
           {still ? (
             <picture>
               <source media="(max-width:767px)" type="image/avif" srcSet="/consulting/arc-seats-mobile.avif" width={988} height={663} />

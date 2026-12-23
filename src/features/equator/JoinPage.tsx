@@ -175,7 +175,7 @@ const questions: [question: string, answer: ReactNode][] = [
     "Do I need consulting experience?",
     <>
       No. We do expect motivation to learn and effort throughout recruiting. To
-      practice case interviews, we most recommend{" "}
+      practice case interviews, we recommend{" "}
       <a href="https://www.youtube.com/@HackingtheCaseInterview">
         Hacking the Case Interview on YouTube
       </a>

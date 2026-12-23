@@ -1,27 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { HalftoneCmyk } from '@paper-design/shaders-react'
 import { QR_CONSULTING, QR_INSTAGRAM, QR_JOIN, type QrSvg } from './tableQr'
 import { useTabEasterEgg } from '../hooks/useTabEasterEgg'
 import './Table.css'
-
-const FONTS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300..700&display=swap'
-
-/** Pause the shader for reduced-motion users and whenever the tab is hidden. */
-function useShaderPaused() {
-  const [paused, setPaused] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setPaused(mq.matches || document.hidden)
-    update()
-    mq.addEventListener('change', update)
-    document.addEventListener('visibilitychange', update)
-    return () => {
-      mq.removeEventListener('change', update)
-      document.removeEventListener('visibilitychange', update)
-    }
-  }, [])
-  return paused
-}
 
 /** Browser full-screen needs a user gesture, so it is a button, hidden once active. */
 function useFullscreen() {
@@ -47,57 +27,25 @@ function Qr({ qr, label }: { qr: QrSvg; label: string }) {
 
 /** Self-serve screen for the laptop at recruiting tables. Standalone: no nav, no footer. */
 export default function Table() {
-  const paused = useShaderPaused()
   const fullscreen = useFullscreen()
 
   useTabEasterEgg()
   useEffect(() => {
-    document.title = 'UBLDA · Scan'
-    const fonts = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: FONTS })
-    document.head.append(fonts)
-    return () => fonts.remove()
+    document.title = 'Scan to join | UBLDA'
   }, [])
 
   return (
     <div className="tb">
-      {/* Same Ross-exterior halftone as the consulting hero, with the shader's
-          grain animating and a slow drift so the backdrop visibly moves. */}
-      <div className={`tb-bg ${paused ? 'tb-bg--still' : ''}`} aria-hidden="true">
-        <div className="tb-bg__drift">
-          <HalftoneCmyk
-            image="/ross-modern-exterior.jpg"
-            colorBack="#FAF9F6"
-            colorC="#67B8B3"
-            colorM="#0A3658"
-            colorY="#D2A54B"
-            colorK="#0A3658"
-            size={0.3}
-            type="ink"
-            softness={0.5}
-            contrast={1.05}
-            gridNoise={0.08}
-            floodC={0}
-            gainC={0.12}
-            gainM={-0.25}
-            gainY={-0.4}
-            gainK={-0.12}
-            grainMixer={0.08}
-            grainOverlay={0.03}
-            grainSize={0.25}
-            speed={paused ? 0 : 0.6}
-            frame={4000}
-            fit="cover"
-            minPixelRatio={1}
-            maxPixelCount={1400000}
-            style={{ width: '100%', height: '100%' }}
-          />
-        </div>
-      </div>
+      {/* The view of Ross at the top of the home page. */}
+      <picture className="tb-bg">
+        <source srcSet="/film/glass-day.avif" type="image/avif" />
+        <img src="/film/glass-day.jpg" alt="" />
+      </picture>
 
       <main className="tb-sheet" id="main-content">
         <header className="tb-head">
           <div className="tb-brand">
-            <img src="/logo-1000.png" alt="" width={44} height={44} />
+            <img src="/logo-symbol.svg" alt="" width={44} height={44} />
             <h1 className="tb-brand__name">UBLDA</h1>
           </div>
           {fullscreen.supported && !fullscreen.active && (

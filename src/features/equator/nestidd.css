@@ -13,7 +13,7 @@
 .eq-site .speaker .nestidd p { max-width:32em; font-size:1.125rem; line-height:1.5; color:#fff; }
 .eq-site .speaker .nestidd .nestidd-line { margin-bottom:20px; font:400 var(--t-title)/1.02 var(--serif); letter-spacing:-.025em; text-wrap:balance; }
 .eq-site .speaker .nestidd .nestidd-links { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin-top:28px; }
-.eq-site .nestidd-links a.club-btn { margin:0; background:#fff; color:#003155; }
+.eq-site .nestidd-links a.club-btn { gap:8px; margin:0; background:#fff; color:#003155; }
 .eq-site .nestidd-links a:not(.club-btn) { display:inline-flex; align-items:center; min-height:44px; color:#fff; font-size:1rem; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.22em; }
 .nestidd-links svg { width:18px; }
 /* The founders' own photo, still, when motion is off or the window is short. */

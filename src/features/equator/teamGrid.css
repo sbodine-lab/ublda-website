@@ -4,6 +4,9 @@
 .team-photo { display:grid; place-items:center; width:100%; aspect-ratio:1; overflow:hidden; border-radius:20px; background:#dfe9e1; margin-bottom:14px; }
 .team-photo img { width:100%; height:100%; object-fit:cover; display:block; transition:scale .8s cubic-bezier(.2,.7,.2,1); }
 .team-photo > span { font:400 clamp(2rem,4vw,3.75rem)/1 var(--serif); color:#0a3658; }
+/* Three people across from tablets up, with a word like "Consulting" beside them. */
+.roster .ledger { grid-template-columns:25.3% minmax(0,1fr); }
+@media (min-width:768px) and (max-width:1000px) { .roster .ledger { grid-template-columns:minmax(0,1fr) minmax(0,3fr); column-gap:24px; } }
 .team-grid strong { font:400 clamp(1.1875rem,1.5vw,1.5rem)/1.2 var(--serif); }
 .team-grid strong { display:block; }
 .eq-site .team-grid strong svg { display:inline-block; width:15px; height:15px; margin-left:6px; vertical-align:-1px; transition:rotate .25s,translate .25s; }

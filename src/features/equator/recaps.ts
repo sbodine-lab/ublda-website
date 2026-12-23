@@ -41,13 +41,13 @@ export const recaps: Record<string, Recap> = {
         picture: "Lamps light up the rows of a lecture hall one by one and students take their seats. Four people sit down at the front.",
       },
       {
-        key: "opening", stop: "Opening", when: "Opening remarks", ground: "sea",
+        key: "opening", stop: "Opening", ground: "sea",
         title: "Many paths up one hill",
         line: "Professor Scott E. Page opened the evening. He explained why a team gains from people who approach a problem in different ways.",
         picture: "Four people climb the same mountain, each by a different path. They raise a flag together at the top.",
       },
       {
-        key: "topics", stop: "Panel", when: "The panel", ground: "honey",
+        key: "topics", stop: "Panel", ground: "honey",
         title: "Five topics on the table",
         line: "The conversation ran from the first job application to daily life at work.",
         picture: "Four people sit around a table. The object on it changes with each topic.",
@@ -60,7 +60,7 @@ export const recaps: Record<string, Recap> = {
         ] },
       },
       {
-        key: "cases", stop: "Cases", when: "Two court cases", ground: "mint",
+        key: "cases", stop: "Cases", ground: "mint",
         title: "A stadium and an airline",
         line: "Justice Bernstein talked about two cases from his years as a lawyer and what it takes to turn legal protections into real access.",
         more: ["One was over accessible seating at Michigan Stadium, the Big House. The other was against Northwest Airlines, which Delta later bought."],
@@ -150,7 +150,7 @@ export const recaps: Record<string, Recap> = {
         picture: "Someone walks a road past a school, a courthouse and an apartment building to a house, where a friend is waiting.",
       },
       {
-        key: "street", stop: "Problem", when: "The problem", ground: "honey",
+        key: "street", stop: "Problem", ground: "honey",
         title: "An empty spot on the street",
         line: "Housing for people with disabilities was often poor or did not exist.",
         picture: "A street of houses has one empty lot, which fills with a home, then a ramp, then the people who live there.",
@@ -162,13 +162,13 @@ export const recaps: Record<string, Recap> = {
         ] },
       },
       {
-        key: "rules", stop: "Rules", when: "The hard part", ground: "sand",
+        key: "rules", stop: "Rules", ground: "sand",
         title: "Paperwork before the front door",
         line: "Disability housing comes with complicated regulations. Parker talked about working through them.",
         picture: "Stacks of paper make a maze. Someone in a wheelchair finds the way through to a house and gets a stamp of approval.",
       },
       {
-        key: "advice", stop: "Advice", when: "For students", ground: "sea",
+        key: "advice", stop: "Advice", ground: "sea",
         title: "Advice for students",
         line: "Parker gave advice on using your time in college to prepare for a career in social impact.",
         picture: "A student in a wheelchair goes up a ramp laid over a row of books toward an open door.",

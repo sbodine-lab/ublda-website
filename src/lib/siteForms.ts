@@ -81,7 +81,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
     steps: [{ fields: ['name', 'uniqname'] }],
     sends: { year: 'Not asked', school: 'Not asked' },
     submit: 'Join UBLDA',
-    doneTitle: 'You’re on the member list.',
+    doneTitle: 'You’re a member.',
     next: [['Browse opportunities', '/opportunities'], ['See our events', '/events']],
   },
   consulting: {

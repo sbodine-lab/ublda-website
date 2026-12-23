@@ -12,7 +12,6 @@
     "opportunities:check": "node --experimental-strip-types scripts/opportunities/check.mjs"
   },
   "dependencies": {
-    "@paper-design/shaders-react": "^0.0.80",
     "gsap": "^3.15.0",
     "lucide-react": "^1.31.0",
     "react": "^19.2.3",

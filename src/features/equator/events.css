@@ -81,7 +81,7 @@
 }
 .eq-event-recap summary::-webkit-details-marker { display: none; }
 .eq-event-recap summary > time { font-size: 1.25rem; padding-top: 6px; }
-.eq-event-recap-heading h3 { font-size: clamp(1.75rem, 2.8vw, 2.625rem); max-width: 30ch; }
+.eq-event-recap-heading h3 { font-size: clamp(1.75rem, 2.8vw, 2.625rem); text-wrap: balance; }
 .eq-event-recap-heading > span { display: block; margin-top: 14px; font-size: 1.125rem; }
 .eq-event-expand {
   display: grid;

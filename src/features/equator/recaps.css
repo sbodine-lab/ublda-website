@@ -53,6 +53,7 @@
 .eq-site .recap-next a + a { background:#ead69f; }
 .eq-site .recap-next a + a + a { background:#0a3658; color:#fff; }
 .eq-site .recap-next a:hover { border-radius:28px 110px 28px 28px; }
+@media (min-width:375px) { .recap-next time { white-space:nowrap; } }
 .recap-next strong, .recap-go { font:400 clamp(1.75rem,3vw,3rem)/1.04 var(--serif); letter-spacing:-.025em; }
 .eq-site .recap-next .recap-go { flex-direction:row; align-items:flex-end; font:400 clamp(1.875rem,3.6vw,3.625rem)/1.02 var(--serif); letter-spacing:-.03em; }
 .recap-go svg { flex:none; width:36px; height:36px; stroke-width:1.4; transition:rotate .3s; }

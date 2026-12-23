@@ -58,8 +58,10 @@
 .res-results { max-width: 1120px; margin: 0 auto 72px; scroll-margin-top: 96px; }
 .res-card {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 72px;
-  padding: 48px; border-radius: 28px; background: #e4ebde; scroll-margin-top: 104px;
+  padding: 48px; border-radius: 28px; background: #e4ebde;
 }
+/* Leaves the way back in view above it. */
+.res-results :is([id], .res-card) { scroll-margin-top: 160px; }
 .res-card.is-office { grid-template-columns: minmax(0, 1fr); }
 .eq-site .resources .res-card h2 { margin: 0 0 18px; font: 400 var(--t-section)/1.08 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
 .eq-site .res-card p { margin: 0 0 16px; font-size: 1.0625rem; line-height: 1.5; max-width: 62ch; text-wrap: pretty; }

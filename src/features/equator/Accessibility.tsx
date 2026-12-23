@@ -55,7 +55,7 @@ export function Accessibility() {
         <h2>Testing</h2>
         <div>
           <p>
-            We last tested every page on <time dateTime="2026-12-22">December 22, 2026</time> with
+            We last tested every page on <time dateTime="2026-12-23">December 23, 2026</time> with
             automated tools and a keyboard, at phone and computer sizes.
           </p>
           <p>
