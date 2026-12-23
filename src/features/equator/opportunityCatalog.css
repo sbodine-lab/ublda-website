@@ -12,7 +12,6 @@
 .opps button:hover > .cat-name, .opps button:hover > .cat-text .cat-name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
 .eq-site .opps div.edition-title { display: block; }
-.eq-site .opps .edition-title h1 + p { margin: 18px 0 0; max-width: none; font-size: 1.125rem; line-height: 1.4; }
 
 /* Mosaic */
 .cat-mosaic { padding: 44px 0 clamp(88px, 10vw, 144px); }
