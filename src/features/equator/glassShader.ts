@@ -300,7 +300,7 @@ vec3 frosted(vec3 p, vec3 d, float pixel) {
   day *= .955 + .07 * each + .07 * (noise(vec2(p.x * .55, p.y * .11)) - .5) + .03 * smoothstep(.009, .003, pixel) * sin(p.y * 251.);
   // Straight on you see further in between the printed lines.
   float open = smoothstep(.55, 1., face);
-  c = c * (1. + uDay * open * 1.6) + day * uDay * fall * (1. - .30 * open) * (1. - mix(.45, .72, open) * inside.a);
+  c = c * (1. + uDay * open * 1.6) + day * uDay * fall * (1. - .42 * open) * (1. - mix(.45, .72, open) * inside.a);
   // No two panes stand quite in one plane, and each is a little bowed, so what they mirror steps from one to the next.
   vec2 lean = (vec2(hash(cell + 3.1), hash(cell + 7.7)) - .5) * vec2(.016, .014) + (uv - .5) * vec2(.0022, -.0044) + run * vec2(.05, .02);
   vec3 r = reflect(v, normalize(vec3(lean, -1.))), soft, sharp = across(p, r, pixel, soft);

@@ -273,10 +273,11 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
       // Behind closed glass nobody can tell that it has stopped.
       if (last && !gliding && glass.style.getPropertyValue("--wipe") === "100%") return;
       // A device that cannot keep up gets fewer pixels, then the still picture.
-      slow =
-        last && passed > 45 * pace && passed < 1000 ? slow + 1 : Math.max(0, slow - 1);
+      // One without a graphics card shows it in a few frames.
+      const crawling = passed > 180;
+      slow = last && passed > 45 * pace ? slow + (crawling ? 4 : 1) : Math.max(0, slow - 1);
       if (slow > 12) {
-        quality *= 0.8;
+        quality *= crawling ? 0.5 : 0.8;
         slow = 0;
         if (quality < 0.6) {
           // Close up, the still would be a jump back, so that waits for the top.
