@@ -24,7 +24,7 @@ export const stories: Record<string, Beat[]> = {
         "He argued that the test was visually biased because it relies so heavily on drawing diagrams. Northwestern was one of a handful of schools that considered him.",
         "In his third year he wrote a paper on the test and blind applicants.",
       ],
-      picture: "A law school with tall columns. Its door opens and light spills down the steps, past a giant exam sheet left outside.",
+      picture: "A student with a white cane walks up the path to a law school, where the door opens and light spills down the steps. Behind them the drawings lift off a giant exam sheet and drift away.",
     },
     {
       key: "buses", ground: "sea", stop: "2005", when: "2005",
@@ -35,7 +35,7 @@ export const stories: Record<string, Beat[]> = {
         "The 2005 settlement required a daily check of every lift. If no bus with a working lift came within 30 minutes, riders got another ride.",
         "On the podcast All About Change, Bernstein says it began at a meeting for people with disabilities where almost nobody came. The buses had no working lifts, so people couldn’t get there.",
       ],
-      picture: "A city bus on a downtown street. Its lift raises a rider in a wheelchair to the door.",
+      picture: "A city bus pulls up downtown and its lift raises a rider in a wheelchair to the lit door. Windows come on all along the street.",
     },
     {
       key: "stadium", ground: "mint", stop: "2007", when: "2007 and 2008",
@@ -45,7 +45,7 @@ export const stories: Record<string, Beat[]> = {
         "He sued for the Michigan Paralyzed Veterans of America during a $226 million expansion. U-M said the stadium was exempt from the Americans with Disabilities Act because it was built before 1990, the Michigan Daily reported.",
         "The Justice Department joined. The case settled in 2008 and U-M denied breaking the law. After the first season U-M said nearly all the wheelchair-accessible seats had sold.",
       ],
-      picture: "Michigan Stadium from the air. Gold markers, one per pair of accessible seats, spread from the end zones to the sidelines.",
+      picture: "Michigan Stadium from the air, with a full crowd and a marching band. Gold markers, one per pair of accessible seats, spread from the end zones to the sidelines while the scoreboard counts them.",
       choices: { label: "Accessible seats at Michigan Stadium", play: true, options: [
         { label: "Before", figure: "81 pairs", text: "The Justice Department counted 81 pairs, all in the end zones." },
         { label: "2008 season", figure: "177 pairs", text: "The settlement called for these, including about 96 along the east side." },
@@ -61,7 +61,7 @@ export const stories: Record<string, Beat[]> = {
         "Bernstein told CBS Detroit that “through litigation you really do have social change.”",
         "One traveler in the case, Deborah Thomas, had found no signs showing where the airport’s wheelchairs were. Under the settlement Delta agreed to train staff in disability etiquette.",
       ],
-      picture: "A gold route links a parking garage, a shuttle bus and a terminal while a plane takes off behind them.",
+      picture: "A traveler in a wheelchair goes from a parking garage onto a shuttle bus, through the terminal and to the gate. A gold line follows the whole way and up behind the plane as it takes off.",
     },
     {
       key: "park", ground: "mint", stop: "2012", when: "2012",
@@ -72,7 +72,7 @@ export const stories: Record<string, Beat[]> = {
         "When he took up running with the Achilles club, its leader never mentioned a marathon and only told him, “let’s do it one mile at a time.”",
         "By 2025 State Court Report counted more than 25 marathons, along with a full Ironman.",
       ],
-      picture: "A runner circles a park loop. A gold light comes on at each of 25 posts, one for each marathon.",
+      picture: "A runner and a guide, joined by a tether, circle a lake in a city park. A gold light comes on at each of 25 posts, one for each marathon.",
     },
     {
       key: "court", ground: "navy", stop: "2014", when: "2014",
@@ -82,7 +82,7 @@ export const stories: Record<string, Beat[]> = {
         "Michigan Alum reports that an assistant reads documents aloud and he comes close to memorizing them. Voters returned him in 2022 with about 2.1 million votes.",
         "In 2020 he wrote the lead opinion in Mays v. Governor, which let Flint residents’ case over the water crisis continue.",
       ],
-      picture: "Seven tall chairs stand behind a curved bench. Sound waves ring out from one gold chair.",
+      picture: "Seven justices sit in tall chairs behind a curved bench while someone speaks from a lectern. Beside the one gold chair a reader reads aloud, and rings of sound and light spread through the hall.",
     },
   ],
   page: [
