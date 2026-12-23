@@ -60,7 +60,8 @@
 }
 
 /* A form with a short list of contacts beside it. */
-.write { scroll-margin-top: 96px; }
+/* The page's title is just above, so a link to the form shows both. */
+.eq-site .write { scroll-margin-top: 100svh; }
 .eq-site .edition .report-grid.contact { grid-template-columns: minmax(0, 7fr) minmax(220px, 3fr); gap: 48px 9vw; padding-top: 40px; padding-bottom: 128px; }
 .report-grid.contact > div:first-child { position: static; max-width: none; }
 .eq-site .edition .report-grid.contact > div:first-child > h2 { margin: 0 0 32px; }

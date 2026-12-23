@@ -89,16 +89,19 @@ export function about(root: HTMLElement, scenes: Scenes) {
       .fromTo(".ab-dot", { yPercent: 0 }, { yPercent: -96, duration: (end - line) * 0.16 }, line + (end - line) * 0.42)
       .to(".ab-screen", { y: () => innerHeight * -0.12, duration: 1 }, end);
     show(-1);
-    // A link reached by keyboard brings its panel into view.
-    const reveal = (event: FocusEvent) => {
+    // A link reached by keyboard brings its panel into view, and so does
+    // starting motion again while reading one.
+    const reveal = (event: Event) => {
       const at = panels.findIndex((panel) => panel.contains(event.target as Node));
       const { start, end: last } = play.scrollTrigger!;
-      if (at > 0 && (event.target as Element).matches(":focus-visible"))
+      if (at > 0 && (event.type === "find" || (event.target as Element).matches(":focus-visible")))
         scrollTo({ top: start + ((stops[at - 1] + slide + 0.2) / play.duration()) * (last - start), behavior: "instant" });
     };
     story.addEventListener("focusin", reveal);
+    story.addEventListener("find", reveal);
     return () => {
       story.removeEventListener("focusin", reveal);
+      story.removeEventListener("find", reveal);
       words.revert();
       story.classList.remove("playing");
       panels.forEach((panel) => panel.classList.remove("now"));

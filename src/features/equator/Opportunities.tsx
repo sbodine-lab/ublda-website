@@ -9,6 +9,7 @@ import { Writeup } from "./OpportunitySheet";
 import { everything, inHash, inSaved, readView, whoOptions, type View } from "./opportunityView";
 import { useMotionPaused } from "./motionPreference";
 import { writeParams } from "./search";
+import { useDay } from "./useDay";
 import "./opportunities.css";
 import "./opportunityCatalog.css";
 
@@ -17,6 +18,7 @@ import "./opportunityCatalog.css";
 // with buttons out to the program.
 export function Opportunities() {
   const paused = useMotionPaused();
+  const day = useDay();
   const { key } = useLocation();
   const [view, setView] = useState(readView);
   const { q: query, field, type, who, michigan } = view;
@@ -161,7 +163,8 @@ export function Opportunities() {
           </>
         )}
       </div>
-      <Found {...view} q={q} browsing={browsing} shortlist={shortlist} saved={saved} results={results} show={show} go={go} clear={clear} onToggle={toggleSaved} />
+      {/* A new day starts the lists over, so nothing is a day behind. */}
+      <Found key={day} {...view} q={q} browsing={browsing} shortlist={shortlist} saved={saved} results={results} show={show} go={go} clear={clear} onToggle={toggleSaved} />
       <p className="opps-suggest">
         <Link to="/contact?topic=opportunity#write">Suggest an opportunity</Link>
         <span>Program logos don’t mean a partnership with UBLDA.</span>

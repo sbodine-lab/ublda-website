@@ -58,6 +58,7 @@ export const CONTACT_TOPICS = ['Joining UBLDA', 'Access needs for an event', 'Su
 export const CONTACT_PROMPTS: Record<string, { title: string; label: string; hint?: string; submit: string }> = {
   'Joining UBLDA': { title: 'Ask about joining', label: 'What would you like to know?', submit: 'Send question' },
   'Access needs for an event': { title: 'Ask for access support', label: 'What do you need?', hint: 'Tell us which event if you know.', submit: 'Send request' },
+  'Report a barrier': { title: 'Report a barrier', label: 'Which page and what happened?', submit: 'Send report' },
   'Privacy request': { title: 'Ask about your information', label: 'What would you like us to do?', hint: 'See, correct or delete what you sent, or take down a photo.', submit: 'Send request' },
   'Suggest a speaker': { title: 'Suggest a speaker', label: 'Who should we invite?', submit: 'Suggest them' },
   'Suggest an opportunity': { title: 'Suggest an opportunity', label: 'What should we add?', submit: 'Suggest it' },

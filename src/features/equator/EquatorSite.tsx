@@ -19,6 +19,7 @@ import { fetchOnIntent, fetchRest } from "./pageLoading";
 import { ConsultingFooter, EventPromo, pageAt } from "./pages";
 import { scrollScenes } from "./scrollScenes";
 import { useArrive } from "./useArrive";
+import { useTurn } from "./useTurn";
 import { alreadySeen } from "../../lib/firstLook";
 import { EVENT_BOUNDARIES, featuredEvent } from "../../lib/events";
 import { titleFor } from "../../lib/pageTitles";
@@ -102,6 +103,7 @@ export default function EquatorSite() {
     };
   }, []);
   useArrive(root, motionPaused);
+  useTurn(root);
   useEffect(() => fetchRest(), []);
   useEffect(() => fetchOnIntent((path) => void pageAt(path).load()), []);
   return (
@@ -113,7 +115,16 @@ export default function EquatorSite() {
         data-nav-visible={!home}
         data-motion-paused={motionPaused}
       >
-        <a className="eq-skip" href="#main-content">
+        <a
+          className="eq-skip"
+          href="#main-content"
+          onClick={(e) => {
+            // Without an entry in the history that Back would have to pass.
+            e.preventDefault();
+            scrollTo({ top: 0, behavior: "instant" });
+            document.getElementById("main-content")!.focus({ preventScroll: true });
+          }}
+        >
           Skip to content
         </a>
         <Header

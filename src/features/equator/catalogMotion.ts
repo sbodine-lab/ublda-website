@@ -51,9 +51,11 @@ export function useCatalogMotion(root: RefObject<HTMLElement | null>, on: boolea
       );
     });
     // Photos drift inside their frames.
-    all(".is-photo .cat-frame img, .cat-lead .cat-frame img").forEach((img) =>
-      gsap.fromTo(img, { yPercent: -2.5 }, { yPercent: 2.5, ease: "none", scrollTrigger: { trigger: img.parentElement!, start: "top bottom", end: "bottom top", scrub: true } }),
-    );
+    media.add("all", () => {
+      all(".is-photo .cat-frame img, .cat-lead .cat-frame img").forEach((img) =>
+        gsap.fromTo(img, { yPercent: -2.5 }, { yPercent: 2.5, ease: "none", scrollTrigger: { trigger: img.parentElement!, start: "top bottom", end: "bottom top", scrub: true } }),
+      );
+    });
     return () => media.revert();
   }, [root, on, paused]);
 }

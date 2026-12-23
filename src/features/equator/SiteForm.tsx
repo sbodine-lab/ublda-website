@@ -60,7 +60,7 @@ export function SiteForm({ id, preset: given, fixed, onDone }: { id: SiteFormId;
 
   if (state === "done")
     return (
-      <div className="sform-done" ref={done} tabIndex={-1} role="status">
+      <div className="sform-done" ref={done} tabIndex={-1}>
         <Check aria-hidden="true" />
         <h2>{spec.doneTitle}</h2>
         <p>
@@ -118,7 +118,7 @@ function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: stri
         <div className="sform-choices">
           {f.options!.map((o) => (
             <label key={o}>
-              <input type="radio" name={f.name} value={o} required={f.required} defaultChecked={o === preset} onChange={() => { clear(); onPick?.(o); }} aria-invalid={error ? true : undefined} />
+              <input type="radio" name={f.name} value={o} required={f.required} defaultChecked={o === preset} onChange={() => { clear(); onPick?.(o); }} aria-invalid={Boolean(error)} />
               <span>{o}</span>
             </label>
           ))}
