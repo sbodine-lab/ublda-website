@@ -5,6 +5,8 @@ import { SCENES } from '../src/features/equator/heroScenes.ts'
 import { FAIR, between, lightOf, seasonOf } from '../src/features/equator/sky/light.ts'
 import { moonAt } from '../src/features/equator/sky/moon.ts'
 import { ANN_ARBOR, hourOf } from '../src/features/equator/sky/overhead.ts'
+import { photoFor, PHOTOS } from '../src/features/equator/sky/photos.ts'
+import { plates } from '../src/features/equator/sky/plates.ts'
 import { shootingStars } from '../src/features/equator/sky/stillness.ts'
 import { sunAt } from '../src/features/equator/sky/sun.ts'
 import { weatherFrom } from '../src/features/equator/sky/weather.ts'
@@ -45,6 +47,39 @@ test('every scene under the sky has its stills, with and without snow', () => {
         for (const snow of ['', '-snow'])
           for (const end of ['.avif', '.jpg', '-portrait.avif', '-portrait.jpg'])
             assert.ok(existsSync(`public/film/${still}${hour}${snow}${end}`), `${still}${hour}${snow}${end}`)
+})
+
+test('every photograph of clouds is there in both shapes', () => {
+  for (const { file } of PHOTOS)
+    for (const end of ['.avif', '-portrait.avif']) assert.ok(existsSync(`public/film/${file}${end}`), `${file}${end}`)
+})
+
+test('only the clouds in the sky are loaded, and they fade into the next', () => {
+  Object.assign(globalThis, { matchMedia: () => ({ matches: false }) })
+  const asked = new Set<string>(), shown: Record<string, string> = {}, missing = new Set<string>()
+  const clouds = plates({
+    state: ({ file }: { file: string }) => (asked.add(file), missing.has(file) ? 'missing' : 'here'),
+    show: ({ name, file }: { name: string; file: string }) => (shown[name] = file),
+  } as unknown as Parameters<typeof plates>[0])
+  const file = (...sky: Parameters<typeof photoFor>) => PHOTOS[photoFor(...sky)].file
+
+  assert.equal(clouds.open('day', 0.3), 'here')
+  assert.equal(clouds.turn('day', 0.3, 0.03)?.uForming, 1)
+  assert.equal(clouds.turn('day', 0.4, 0.03), undefined)
+  assert.deepEqual([...asked], [file('day', 0.3)])
+
+  const start = clouds.turn('sunset', 0.3, 0.03)!
+  assert.ok(Number(start.uForming) < 0.01)
+  assert.deepEqual(shown, { uClouds: file('sunset', 0.3), uCloudsWas: file('day', 0.3) })
+  let last = 0
+  for (let step; (step = clouds.turn('sunset', 0.3, 0.1)); last = Number(step.uForming)) assert.ok(Number(step.uForming) >= last)
+  assert.equal(last, 1)
+
+  // Clouds that can't be had leave the ones before them in the sky, and the cover they can show.
+  missing.add(file('sunset', 1))
+  assert.equal(clouds.turn('sunset', 1, 0.1), undefined)
+  assert.equal(shown.uClouds, file('sunset', 0.3))
+  assert.ok(clouds.settled('sunset', 1) && clouds.within(1) < 0.5)
 })
 
 test('the sun lights the walls it lights at Ross', () => {

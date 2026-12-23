@@ -23,7 +23,8 @@ All pages share it. Only the words change. The consulting pages have their own
   `object-position` in `footer.css` must agree, or the still jumps when the
   drawing takes over.
 - The sky, the weather and the clouds come from `../sky` and are shared with the
-  hero.
+  hero. The clouds are photographs. `sky/photos.ts` says which one each hour and
+  weather gets, and `scripts/sky-photos/make.py` makes them.
 
 ## The pictures in `public/film/end`
 

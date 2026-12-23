@@ -111,11 +111,11 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   // ------------------------------------------------------------- pictures
 
   // The clouds are shared with the opening of the home page. Their helper works
-  // in unit 0 and hangs them in unit 1. Ours follow, then those being packed.
+  // in unit 0 and hangs them in units 1 and 2. Ours follow, then those being packed.
   const art = gallery(gl, program);
   const clouds = plates(art);
   const UNITS = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uTrail", "uLedge"];
-  const [WORK, OURS, PACKING] = [0, 2, 2 + UNITS.length];
+  const [WORK, OURS, PACKING] = [0, 3, 3 + UNITS.length];
   const [CITIES, TRAIL, SNOW] = [3, 6, 7]; // Where in UNITS these start.
   const at = (unit: number) => gl.activeTexture(gl.TEXTURE0 + unit);
   const hung: (WebGLTexture | undefined)[] = [];
@@ -275,8 +275,11 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   };
   const settle = (step: number) => {
     const { sky, held } = state();
-    const change = clouds.turn(sky.light.cover, held ? undefined : step);
-    if (change) set("uForming", change.forming);
+    const change = clouds.turn(sky.hour, sky.light.cover, held ? undefined : step);
+    for (const [name, value] of Object.entries(change ?? {})) {
+      if (typeof value === "number") set(name, value);
+      else gl.uniform3fv(gl.getUniformLocation(program, name), value);
+    }
     if (light === sky.light && lit === sky && !change) return;
     // After hours in the background the sky has moved on, so it is simply there.
     const near = lit && Math.abs(lit.sun.height - sky.sun.height) < 4;
@@ -333,7 +336,6 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       gl.useProgram(program);
       UNITS.forEach((name, i) => gl.uniform1i(gl.getUniformLocation(program, name), OURS + i));
       set("uAge", -1);
-      set("uForming", 1);
       ready = true;
       resize();
     }
@@ -341,7 +343,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     const busy = art.receive();
     if (!live) {
       if (awaitingWeather() && performance.now() < patience) return false;
-      const first = clouds.open(state().sky.light.cover);
+      const first = clouds.open(state().sky.hour, state().sky.light.cover);
       if (first === "missing") giveUp();
       if (first !== "here") return false;
     }
@@ -363,7 +365,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       paint(0);
       show();
       // Clouds of another kind may still be on their way.
-      if (clouds.settled(sky.light.cover)) cancelAnimationFrame(request);
+      if (clouds.settled(sky.hour, sky.light.cover)) cancelAnimationFrame(request);
       return;
     }
     const passed = now - last;

@@ -43,6 +43,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   const tooSlow = useRef(0);
   const held = useRef(paused);
   const light = useRef(sky?.light);
+  const hour = useRef(sky?.hour ?? "night");
   const wake = useRef<() => void>(undefined);
   const [restored, setRestored] = useState(0);
   const [close, setClose] = useState(true);
@@ -94,6 +95,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   useEffect(() => {
     held.current = paused;
     light.current = sky?.light;
+    hour.current = sky?.hour ?? "night";
     wake.current?.();
   }, [paused, sky]);
 
@@ -171,8 +173,12 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const settle = (step: number) => {
       const next = light.current;
       if (!next) return;
-      const change = clouds?.turn(next.cover, held.current ? undefined : step);
-      if (change) gl.uniform1f(at.uForming, change.forming);
+      const change = clouds?.turn(hour.current, next.cover, held.current ? undefined : step);
+      for (const [name, value] of Object.entries(change ?? {})) {
+        const place = (at[name] ??= gl.getUniformLocation(program, name));
+        if (typeof value === "number") gl.uniform1f(place, value);
+        else gl.uniform3fv(place, value);
+      }
       if (shown === next && !change) return;
       // After hours in the background the moon has moved on, so it is simply there.
       const leapt = !!shown && Math.hypot(next.moon[0] - shown.moon[0], next.moon[1] - shown.moon[1]) > 0.04;
@@ -219,12 +225,10 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
           "uDive",
           "uAge",
           "uPath",
-          "uForming",
         ])
           at[name] = gl.getUniformLocation(program, name);
         gl.uniform1f(gl.getUniformLocation(program, "uDay"), day);
         gl.uniform1f(at.uAge, -1);
-        gl.uniform1f(at.uForming, 1);
         ready = true;
         deep = scrolled();
         resize();
@@ -235,7 +239,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       const busy = art.receive();
       if (outdoors && !el.dataset.live && awaitingWeather() && performance.now() < patience) return;
       if (clouds && !el.dataset.live) {
-        const first = clouds.open(light.current!.cover);
+        const first = clouds.open(hour.current, light.current!.cover);
         if (first === "missing") return cancelAnimationFrame(request);
         if (first !== "here") return;
       }
@@ -248,8 +252,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         gl.uniform1f(at.uAge, -1);
         paint();
         el.dataset.live = "true";
-        // Clouds of another kind may still be on their way.
-        if (clouds && !clouds.settled(light.current!.cover)) request = requestAnimationFrame(draw);
+        // Other clouds may still be on their way.
+        if (clouds && !clouds.settled(hour.current, light.current!.cover)) request = requestAnimationFrame(draw);
         return;
       }
       const passed = now - last;

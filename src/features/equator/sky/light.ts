@@ -31,39 +31,39 @@ type Tones = {
 };
 const TONES: [number, Tones][] = [
   [-10, {
-    zenith: [0.006, 0.015, 0.05], horizon: [0.038, 0.078, 0.15], glow: [0, 0, 0],
+    zenith: [0.007, 0.0155, 0.043], horizon: [0.038, 0.078, 0.15], glow: [0, 0, 0],
     sunlight: [0.085, 0.15, 0.26], shade: [0.03, 0.062, 0.115],
-    bright: [0.062, 0.086, 0.13], dim: [0.012, 0.021, 0.044], lamps: 1,
+    bright: [0.062, 0.086, 0.13], dim: [0.021, 0.033, 0.06], lamps: 1,
   }],
   [-5, {
-    zenith: [0.012, 0.032, 0.112], horizon: [0.19, 0.165, 0.29], glow: [0.42, 0.17, 0.07],
+    zenith: [0.014, 0.033, 0.1], horizon: [0.17, 0.155, 0.225], glow: [0.46, 0.19, 0.08],
     sunlight: [0.04, 0.05, 0.1], shade: [0.085, 0.12, 0.21],
-    bright: [0.33, 0.18, 0.205], dim: [0.045, 0.055, 0.125], lamps: 1,
+    bright: [0.33, 0.2, 0.2], dim: [0.05, 0.06, 0.105], lamps: 1,
   }],
   [-1, {
-    zenith: [0.03, 0.06, 0.19], horizon: [0.78, 0.33, 0.25], glow: [1.4, 0.5, 0.16],
+    zenith: [0.038, 0.074, 0.18], horizon: [0.56, 0.36, 0.3], glow: [1.6, 0.6, 0.2],
     sunlight: [0.82, 0.38, 0.21], shade: [0.2, 0.2, 0.32],
-    bright: [1.22, 0.51, 0.235], dim: [0.15, 0.11, 0.215], lamps: 0.92,
+    bright: [1.12, 0.58, 0.36], dim: [0.16, 0.14, 0.19], lamps: 0.92,
   }],
   [3, {
-    zenith: [0.038, 0.09, 0.25], horizon: [0.92, 0.48, 0.29], glow: [1.6, 0.68, 0.2],
+    zenith: [0.045, 0.098, 0.23], horizon: [0.7, 0.52, 0.42], glow: [1.8, 0.86, 0.3],
     sunlight: [1.65, 0.78, 0.33], shade: [0.2, 0.21, 0.3],
-    bright: [1.4, 0.72, 0.34], dim: [0.22, 0.17, 0.26], lamps: 0.72,
+    bright: [1.3, 0.83, 0.53], dim: [0.24, 0.215, 0.27], lamps: 0.72,
   }],
   [10, {
-    zenith: [0.04, 0.106, 0.275], horizon: [0.64, 0.56, 0.66], glow: [0.75, 0.5, 0.26],
+    zenith: [0.045, 0.106, 0.25], horizon: [0.62, 0.61, 0.66], glow: [0.85, 0.58, 0.3],
     sunlight: [1.4, 0.95, 0.56], shade: [0.3, 0.36, 0.48],
-    bright: [1.38, 1, 0.64], dim: [0.29, 0.3, 0.4], lamps: 0.42,
+    bright: [1.34, 1.06, 0.8], dim: [0.31, 0.325, 0.39], lamps: 0.42,
   }],
   [24, {
-    zenith: [0.036, 0.098, 0.26], horizon: [0.42, 0.53, 0.88], glow: [0.28, 0.27, 0.22],
+    zenith: [0.044, 0.103, 0.24], horizon: [0.56, 0.67, 0.86], glow: [0.2, 0.2, 0.17],
     sunlight: [1.16, 0.96, 0.74], shade: [0.3, 0.38, 0.5],
-    bright: [1.2, 1.16, 1.09], dim: [0.3, 0.35, 0.445], lamps: 0.3,
+    bright: [1.08, 1.1, 1.07], dim: [0.285, 0.335, 0.375], lamps: 0.3,
   }],
   [55, {
-    zenith: [0.032, 0.092, 0.25], horizon: [0.38, 0.52, 0.9], glow: [0.14, 0.18, 0.2],
+    zenith: [0.04, 0.097, 0.23], horizon: [0.52, 0.65, 0.88], glow: [0.1, 0.13, 0.15],
     sunlight: [1.18, 1.02, 0.82], shade: [0.31, 0.4, 0.53],
-    bright: [1.2, 1.2, 1.18], dim: [0.31, 0.365, 0.47], lamps: 0.26,
+    bright: [1.1, 1.13, 1.12], dim: [0.295, 0.345, 0.39], lamps: 0.26,
   }],
 ];
 
@@ -188,8 +188,8 @@ export function lightOf(sun: Sun, weather: Weather, moon?: Moon, season = 2): Li
   ];
   tones.zenith = blend(tones.zenith, tint(flat, [0.72, 0.76, 0.84]), grey * 0.94);
   tones.horizon = blend(tones.horizon, tint(flat, [1.3, 1.26, 1.2]), grey * 0.88);
-  tones.bright = blend(tones.bright, tint(flat, [1.5, 1.48, 1.44]), grey * 0.92);
-  tones.dim = blend(tones.dim, tint(flat, [0.74, 0.77, 0.83]), grey * 0.92);
+  tones.bright = blend(tones.bright, tint(flat, [1.62, 1.59, 1.54]), grey * 0.92);
+  tones.dim = blend(tones.dim, tint(flat, [0.52, 0.545, 0.6]), grey * 0.92);
   // Rain hangs in ragged grey sheets. Snow makes the sky nearly even.
   tones.bright = blend(tones.bright, tones.dim, 0.35 * weather.rain);
   tones.dim = blend(tones.dim, tones.bright, 0.45 * weather.snow);

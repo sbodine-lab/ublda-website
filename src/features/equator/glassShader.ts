@@ -78,6 +78,9 @@ const float GROUND = -1.6, WING = LONG + 1., CREST = 27.;                  // th
 const float MODULE = .89, TILE = MODULE / 3., PLEAT = TILE / 4.;           // terracotta: two smooth tiles, then a pleated one
 const float COURSE = .8, RIB = .045;                                       // height of a tile, and how far each module stands out
 const vec3 CLAY = vec3(.288, .079, .030);
+// The middle of the photographed clouds is the middle of the view.
+#define SKY_AHEAD vec2(0.951, 0.309)
+#define SKY_HAND -1.
 ${NOISE}${SKY}${MOON}${STAR}${FALLING}${WEATHER}${TREES}${PEOPLE}${ROOMS}${TONE}
 // ---------------------------------------------------------------- light and lines
 

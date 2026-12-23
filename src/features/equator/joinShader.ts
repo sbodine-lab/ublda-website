@@ -86,6 +86,9 @@ uniform sampler2D uLampsWide, uLampsTall, uSkyWide, uSkyTall, uMask;
 flat in vec3 frame, near;
 flat in vec2 finger;
 out vec4 color;
+// The middle of the photographed clouds stands a little left of the building.
+#define SKY_AHEAD vec2(0.342, -0.940)
+#define SKY_HAND -1.
 ${PLANE}${NOISE}${SKY}${MOON}${STAR}${FALLING}${PEOPLE}${TONE}
 const float START = 24.;                                        // the second the still shows
 // The glass box: where it begins, how wide its panes are, and the floors of its two storeys.

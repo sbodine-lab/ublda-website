@@ -1,45 +1,60 @@
 import type { Art, gallery } from "../art";
+import type { Hour } from "./overhead";
+import { keyOf, KINDS, kindFor, photoFor, PHOTOS } from "./photos.ts";
+import { UPRIGHT } from "./upright.ts";
 
-/* The three pictures of clouds. Only the one that the weather calls for is
-   loaded. glsl/sky.ts changes how it reads them at the same two places. */
-const KINDS = [
-  { file: "clouds-fair", from: 0, to: 0.499 },
-  { file: "clouds-broken", from: 0.5, to: 0.82 },
-  { file: "clouds-low", from: 0.821, to: 1 },
-];
-const CHANGE = 2.5; // Seconds for one kind to clear, and for the next to form.
+/** Numbers for the drawing, by the name of their uniform. A list is made of threes. */
+export type Uniforms = Record<string, number | number[]>;
 
-const kindFor = (cover: number) => KINDS.find((kind) => cover <= kind.to) ?? KINDS[2];
-const art = (kind: (typeof KINDS)[number]): Art => ({ name: "uClouds", file: kind.file, repeats: true });
+const CHANGE = 6; // Seconds for one photograph of clouds to give way to the next.
 
-/** Looks after the clouds in one drawing. */
+/** Looks after the clouds in one drawing. Only the photograph that the hour
+    and the weather call for is loaded. glsl/sky.ts reads it, and the one
+    before it while that fades. */
 export function plates(on: ReturnType<typeof gallery>) {
-  let now: (typeof KINDS)[number] | undefined;
+  const upright = matchMedia(UPRIGHT);
+  // Its place in PHOTOS, its kind of sky and its file.
+  type Plate = { photo: number; kind: number; file: string };
+  let now: Plate | undefined;
+  let was: Plate | undefined;
   let forming = 1;
-  const swap = (kind: (typeof KINDS)[number]) => {
-    now = kind;
-    on.show(art(kind));
+  const pick = (hour: Hour, cover: number): Plate => {
+    const photo = photoFor(hour, cover);
+    return { photo, kind: kindFor(cover), file: PHOTOS[photo].file + (upright.matches ? "-portrait" : "") };
   };
+  const art = ({ file }: Plate): Art => ({ name: "uClouds", file });
   return {
-    /** Sends for the first picture and says where it has got to. */
-    open(cover: number) {
-      const state = on.state(art(kindFor(cover)));
-      if (state === "here") swap(kindFor(cover));
-      return state;
+    /** Sends for the first photograph and says where it has got to. */
+    open: (hour: Hour, cover: number) => on.state(art(pick(hour, cover))),
+    /** Moves the change to other clouds on by a step. Without step it is done
+        at once. Answers with the uniforms that have to be set. */
+    turn(hour: Hour, cover: number, step?: number): Uniforms | undefined {
+      const next = pick(hour, cover);
+      if (next.file !== now?.file) {
+        // A change under way ends before the next one starts. Until the
+        // photograph is here, and if it never comes, the one before it stays.
+        if ((forming === 1 || step === undefined) && on.state(art(next)) === "here") {
+          // The same clouds in another shape, after a screen has turned, are simply there.
+          was = step === undefined || now?.photo === next.photo ? undefined : now;
+          now = next;
+          forming = was ? 0 : 1;
+          if (was) on.show({ ...art(was), name: "uCloudsWas" });
+          on.show(art(now));
+        } else if (forming === 1) return;
+      } else if (forming === 1) return;
+      forming = step === undefined ? 1 : Math.min(1, forming + step / CHANGE);
+      return {
+        uForming: forming * forming * (3 - 2 * forming),
+        uKey: keyOf(PHOTOS[now!.photo]),
+        uKeyWas: keyOf(PHOTOS[(was ?? now)!.photo]),
+        uAcross: now!.file.endsWith("-portrait") ? 72 : 120,
+      };
     },
-    /** When the weather asks for other clouds, those in the sky clear, the
-        pictures change places and the new ones form. Without step, at once. */
-    turn(cover: number, step?: number) {
-      const next = kindFor(cover), before = forming, was = now;
-      if (next !== now && on.state(art(next)) === "here") {
-        forming = step === undefined ? 0 : Math.max(0, forming - step / CHANGE);
-        if (!forming) swap(next);
-      }
-      if (next === now) forming = step === undefined ? 1 : Math.min(1, forming + step / CHANGE);
-      return forming !== before || now !== was ? { forming } : undefined;
+    /** Keeps the cloud cover to what the photograph in the sky can show. */
+    within: (cover: number) => (now ? Math.min(KINDS[now.kind].to, Math.max(KINDS[now.kind].from, cover)) : cover),
+    settled(hour: Hour, cover: number) {
+      const next = pick(hour, cover);
+      return next.file === now?.file || on.state(art(next)) === "missing";
     },
-    /** Keeps the cloud cover to what the picture in the sky can show. */
-    within: (cover: number) => (now ? Math.min(now.to, Math.max(now.from, cover)) : cover),
-    settled: (cover: number) => kindFor(cover) === now || on.state(art(kindFor(cover))) === "missing",
   };
 }
