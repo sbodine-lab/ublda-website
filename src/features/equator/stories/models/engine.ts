@@ -61,6 +61,8 @@ function specks() {
 /** Draws one model at a time on a clear canvas, so it stands on the page's own
     colour. Nothing is drawn while nothing moves. */
 export function createStage(canvas: HTMLCanvasElement, models: Models, { still = false } = {}) {
+  // Asking for it here first keeps three.js from filling the console on a computer without 3D.
+  if (!canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still })) throw new Error("No 3D on this computer");
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still });
   renderer.setClearColor(0, 0);
   // Asking for errors makes the page wait for the graphics card.
@@ -223,6 +225,8 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     };
     time += dt;
     const current = key ? hold(key) : undefined;
+    // Someone who scrolls fast reads the heading soon, so the model has to stand by then.
+    const due = clamp(goal * 5), hurry = current ? 1 + 4 * clamp(due - current.shown) : 1;
     lean.x = near(lean.x, lean.tx, 3); lean.y = near(lean.y, lean.ty, 3);
     pulled.at = near(pulled.at, pulled.to, pulled.held ? 14 : 4);
     held.forEach((h) => {
@@ -233,7 +237,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
         // an empty stage, or the old one would stand inside it.
         const room = h.parts.some((part) => part.kind === "whole") ? 0.12 : 0.4;
         const taken = on && [...held.values()].some((o) => o !== h && o.shown > room);
-        if (!taken) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.6 : -dt / 0.45));
+        if (!taken) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.6 : -dt / 0.45) * hurry);
         moving = true;
       }
       if (on) {
@@ -307,7 +311,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   function loop(now: number) {
     frame = 0;
     if (last) relax(now - last);
-    const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
+    const dt = last ? Math.min((now - last) / 1000, 0.1) : 0.016;
     last = now;
     const moving = step(dt);
     renderer.render(scene, camera);
