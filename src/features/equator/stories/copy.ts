@@ -1,4 +1,10 @@
-export type Option = { label: string; figure?: string; text?: string; source?: { label: string; url: string } };
+export type Option = {
+  label: string; figure?: string; text?: string; source?: { label: string; url: string };
+  /** What the model shows for this option, when it has no text of its own. */
+  picture?: string;
+  /** Stands for anything that isn't listed, so its button has a dashed edge. */
+  open?: boolean;
+};
 export type Beat = {
   key: string;
   /** Short label on the timeline, and the date line above the heading. */

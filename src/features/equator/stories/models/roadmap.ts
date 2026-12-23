@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PICKS } from "../picks";
 import { C, clamp, crowdShapes, ease, enter, glows, group, mix, noise, paint, poses, pushing, range, wood, type Model, type Models, type Pose, type V3, type View } from "./kit";
 import { mark } from "./mark";
 
@@ -377,7 +378,7 @@ const ring = (x: number, z: number, n: number, r: number, more: (i: number) => P
 const BOARDS = 1, WALL = 2, BRICK = 3, BAY = 4, TUBE = 5, LID = 6;
 const TALLS = F - 0.14;
 /** Where lamps hang, on each floor. */
-const SPOTS = [[-1.9, 0, 1.9], [], [-1.35, 0.65, 2.5], [], [], [-2.2, -0.7, 0.8, 2.3]];
+const SPOTS = [[-1.9, 0, 1.9], [], [], [], [], [-2.2, -0.7, 0.8, 2.3]];
 /** A window with bars, in a wall that faces us. */
 function pane(p: Pack, w: number, h: number, x: number, y: number, z: number, cols: number, rows: number, color: string, frame: string, seed: number, glow = 0.12) {
   p.box(w + 0.1, h + 0.1, 0.05, frame, x, y - 0.05, z);
@@ -503,7 +504,7 @@ const wire = (p: Pack, n: number, x0: number, step: number, per: number, top: nu
 
 /* ---- What happens on each floor. x runs from -3 to 3, z from -1.7 to 1.7.
    `v` counts from 0 when the elevator arrives, and `picks` are the choices. ---- */
-type Now = { u: number; v: number; time: number; picks: number[]; here: boolean };
+type Now = { u: number; v: number; time: number; dt: number; field: number; picks: number[]; here: boolean };
 /** `who` is everyone on a floor. The first `own` of them move as `act` says, and the others come out of the elevator. */
 type Floor = { room: Pack; who: Who[]; own?: number; more?: THREE.Object3D[]; act?: (now: Now, people: Crowd) => void };
 const inside = (list: Who[]): Who[] => list.map((w) => ({ ...w, x: w.x + MID }));
@@ -571,50 +572,108 @@ function together(shop: Shop): Floor {
   return { room: p, who, more: [say.mesh], act: say.act };
 }
 
+/** Where each kind of work stands on the third floor, in the order of its
+    buttons. Four are on the back wall, and the last of those is still open. */
+const STANDS = [[-2.2, -1.6], [-0.74, -1.6], [0.74, -1.6], [-2.5, 0.85], [-1.25, 0.8], [0.12, 0.85], [1.42, 0.8], [2.45, 0.85], [2.2, -1.6]];
 function careers(shop: Shop): Floor {
-  const p = shell(2, "#efe0ba", "#d3a66f"), { box, piece } = p;
-  p.now = WALL;
-  pane(p, 1.1, 1, 2.2, 0.62, 0.13, 3, 2, GLASS, C.navy, 9, 0.2);
-  // Shelves of binders.
-  for (const y of [0.55, 0.95, 1.35]) { box(1.15, 0.04, 0.22, WALNUT, -2.35, y, 0.2); times(9, (k) => { if (noise(k, y * 9) > 0.2) box(0.07, 0.2 + noise(k, y) * 0.08, 0.15, COATS[floor(noise(k, y * 5) * 12)], -2.82 + k * 0.12, y + 0.04, 0.2); }); }
-  const W = 2.6, bx = -0.35, bz = -0.95;
-  piece(bx, bz); box(W + 0.12, 1.2, 0.05, C.navy, 0, 0.26); box(W, 1.08, 0.02, WHITE, 0, 0.32, 0.035, { glow: 0.08 });
-  for (const s of [-1, 1]) { box(0.06, 1.5, 0.06, C.navy, s * 1.18, 0, -0.06); box(0.08, 0.05, 0.6, C.navy, s * 1.18, 0); }
-  piece(2, 0.3); box(1.6, 0.05, 0.8, C.paper, 0, 0.41); for (const x of [-0.7, 0.7]) box(0.08, 0.41, 0.66, C.navy, x, 0);
-  for (const x of [-0.42, 0.42]) { box(0.3, 0.015, 0.2, STEEL, x, 0.46, -0.2); box(0.3, 0.2, 0.015, STEEL, x, 0.47, -0.09, { rx: 0.25 }); chair(p, x, -0.78, 0, C.teal); }
-  piece(-2.75, 1.1); plant(p, 0.9, C.gold);
-
-  /* One show for each field: notes that get connected, a chart that draws
-     itself beside stacks of files, and a plan that fills in. Pieces run out from
-     their left end, rise from their foot or drop into place, each in its turn. */
-  const q = pack(), RUN = 0, RISE = 1, DROP = 2, cues: number[][] = [];
-  const cue = (show: number, start: number, how: number, x: number, y: number, z = 0.01, tilt = 0) => cues.push([show, start, how, q.part(MID + bx + x, 0.35 + y, bz + 0.055 + z + show * 0.012), tilt]);
-  const strip = (show: number, start: number, [x, y]: number[], [to, top]: number[], h: number, color: string, z?: number) => { const long = hypot(to - x, top - y); cue(show, start, RUN, x, y, z, atan2(top - y, to - x)); q.box(long, h, 0.02, color, long / 2, -h / 2); };
-  cue(0, 0, DROP, 0, 0.38, 0.03); q.box(0.4, 0.26, 0.03, C.navy);
-  [[-0.92, 0.76], [-0.98, 0.14], [0.02, 0.86], [0.95, 0.72], [0.9, 0.1], [-0.35, 0.02]].forEach(([x, y], k) => {
-    strip(0, 0.14 + k * 0.1, [0, 0.51], [x, y + 0.12], 0.022, TERRA);
-    cue(0, 0.08 + k * 0.1, DROP, x, y, 0.03, (noise(k, 4) - 0.5) * 0.16); q.box(0.34, 0.24, 0.03, [C.gold, C.teal, CORAL, C.olive, C.mint, C.honey][k]);
-  });
-  cue(1, 0, RISE, -1.15, 0.06); q.box(2.3, 0.025, 0.012, C.navy, 1.15); q.box(0.025, 0.95, 0.012, C.navy);
-  times(6, (k) => { cue(1, 0.05 + k * 0.08, RISE, -0.93 + k * 0.37, 0.09); q.box(0.22, 0.2 + k * 0.09, 0.02, k % 2 ? C.teal : C.mint); });
-  const points = [[-1.05, 0.3], [-0.62, 0.42], [-0.28, 0.36], [0.16, 0.66], [0.5, 0.6], [1.02, 0.95]];
-  points.slice(1).forEach((to, k) => strip(1, 0.3 + k * 0.1, points[k], to, 0.05, C.gold, 0.03));
-  [3, 6, 4].forEach((n, k) => { cue(1, 0.2 + k * 0.15, RISE, 1.99 + k * 0.36, 0.14, 1.32 + (k % 2) * 0.12); times(n, (j) => q.box(0.26, 0.05, 0.32, COATS[(j * 2 + k) % 5], (noise(j, k) - 0.5) * 0.05, j * 0.055, 0)); });
-  cue(2, 0, RISE, 0, 0.04, 0.004); times(6, (k) => q.box(0.014, 1, 0.01, "#a9c4c1", -1.05 + k * 0.42));
-  [[-1.12, 0.85], [-0.72, 0.8], [-0.3, 0.72], [0.02, 0.62], [0.42, 0.62]].forEach(([x, w], k) => strip(2, 0.05 + k * 0.12, [x, 0.97 - k * 0.19], [x + w, 0.97 - k * 0.19], 0.13, COATS[k]));
-  cue(2, 0.7, DROP, 1.14, 0.07, 0.03, PI / 4); q.box(0.14, 0.14, 0.03, C.gold);
-  times(4, (k) => { cue(2, 0.15 + k * 0.14, DROP, k > 2 ? 2.21 : 2.07 + k * 0.28, k > 2 ? 0.39 : 0.14, 1.34); q.box(0.24, 0.24, 0.24, COATS[k]); });
-  const mesh = shop.sheet(q);
+  const p = shell(2, "#efe0ba", "#d3a66f"), { box, rod, piece } = p, q = pack();
+  const W = 1.32, H = 1.06, FOOT = 0.46, GOLD = "#eeb63c", CARD = "#d9a566";
+  /* Each kind of work has a small show: it plays when the floor arrives and
+     again when it is picked. Pieces run out from their left end, rise from
+     their foot or drop into place, each in its turn. */
+  const RUN = 0, RISE = 1, DROP = 2, cues: number[][] = [];
+  const cue = (k: number, start: number, how: number, x: number, y: number, z = 0.07, tilt = 0) => cues.push([k, start, how, q.part(MID + STANDS[k][0] + x, y, STANDS[k][1] + z), tilt]);
+  const strip = (k: number, start: number, [x, y]: number[], [to, top]: number[], h: number, color: string, z?: number) => { const long = hypot(to - x, top - y); cue(k, start, RUN, x, y, z, atan2(top - y, to - x)); q.box(long, h, 0.02, color, long / 2, -h / 2); };
+  const board = (frame: string, face: string) => { box(W, H, 0.05, frame, 0, FOOT); box(W - 0.1, H - 0.1, 0.02, face, 0, FOOT + 0.05, 0.035, { glow: 0.06 }); };
+  const table = (w: number, d: number, top: string) => { box(w, 0.045, d, top, 0, 0.38); for (const x of [-1, 1]) box(0.06, 0.38, d - 0.12, C.navy, x * (w / 2 - 0.08), 0); };
+  // What is picked gets a gold frame, or a gold rug on the floor.
+  const glow = STANDS.map(([x, z]) => { const wall = z < -1, n = piece(x, z, wall ? FOOT + H / 2 + 0.03 : 0.03); if (wall) box(W + 0.17, H + 0.17, 0.02, GOLD, 0, H / -2 - 0.085, -0.03, { glow: 0.2 }); else rod(0.64, 0.64, 0.014, GOLD, 0, 0, 0, 28, { glow: 0.2 }); return n; });
+  const work = [
+    // Consulting: notes that get connected.
+    () => {
+      board(C.navy, WHITE);
+      cue(0, 0, DROP, 0, 0.9, 0.09); q.box(0.26, 0.19, 0.03, C.navy);
+      [[-0.42, 1.22, C.gold], [0.4, 1.25, CORAL], [-0.4, 0.62, C.teal], [0.42, 0.64, C.olive]].forEach(([x, y, color], i) => {
+        strip(0, 0.14 + i * 0.12, [0, 1], [x as number, (y as number) + 0.09], 0.024, TERRA);
+        cue(0, 0.1 + i * 0.12, DROP, x as number, y as number, 0.09, (noise(i, 4) - 0.5) * 0.2); q.box(0.25, 0.19, 0.03, color as string);
+      });
+    },
+    // Finance: a chart that climbs.
+    () => {
+      board(C.paper, C.navy);
+      times(5, (i) => { cue(1, i * 0.08, RISE, -0.46 + i * 0.23, FOOT + 0.1); q.box(0.15, 0.16 + i * 0.09, 0.02, i % 2 ? C.teal : C.mint); });
+      const points = [[-0.52, 0.84], [-0.24, 1], [0.02, 0.93], [0.26, 1.2], [0.52, 1.38]];
+      points.slice(1).forEach((to, i) => strip(1, 0.34 + i * 0.12, points[i], to, 0.05, C.gold, 0.09));
+    },
+    // Project management: a plan that fills in.
+    () => {
+      board(C.navy, WHITE);
+      times(5, (i) => box(0.012, H - 0.16, 0.01, "#a9c4c1", -0.46 + i * 0.23, FOOT + 0.08, 0.045));
+      [[-0.54, 0.44], [-0.32, 0.4], [-0.12, 0.42], [0.1, 0.38]].forEach(([x, w], i) => strip(2, i * 0.14, [x, 1.36 - i * 0.2], [x + w, 1.36 - i * 0.2], 0.13, [C.teal, C.gold, CORAL, C.navy][i]));
+      cue(2, 0.62, DROP, 0.5, 0.58, 0.08, PI / 4); q.box(0.13, 0.13, 0.03, C.gold);
+    },
+    // Marketing: a megaphone.
+    () => {
+      const lean = { rz: -1.2 }, on = (t: number): [number, number] => [-0.3 + sin(1.2) * t, 0.56 + cos(1.2) * t];
+      rod(0.2, 0.22, 0.05, C.navy, 0, 0, 0, 16); rod(0.03, 0.03, 0.56, C.navy, -0.06, 0, 0, 8);
+      rod(0.09, 0.09, 0.12, C.navy, ...on(-0.1), 0, 14, lean); rod(0.25, 0.08, 0.42, CORAL, ...on(0), 0, 18, lean); rod(0.28, 0.27, 0.05, C.paper, ...on(0.4), 0, 18, lean);
+      const [x, y] = on(0.34);
+      times(3, (i) => { cue(3, i * 0.24, DROP, x, y, 0); q.shape(new THREE.TorusGeometry(0.3 + i * 0.13, 0.022, 5, 14, 1), C.navy, 0, 0, 0, { rz: 0.37 - 0.5 }); });
+    },
+    // Technology: a big laptop with code on it.
+    () => {
+      table(0.98, 0.56, C.paper);
+      box(0.76, 0.03, 0.36, STEEL, 0, 0.425, 0.06); box(0.76, 0.5, 0.03, C.navy, 0, 0.45, -0.12, { rx: -0.12 }); box(0.64, 0.004, 0.2, SHOES, 0, 0.456, 0.08);
+      [[-0.3, 0.36, C.mint], [-0.18, 0.4, C.gold], [-0.18, 0.26, CORAL], [-0.3, 0.22, C.mint]].forEach(([x, w, color], i) => { const y = 0.86 - i * 0.1; strip(4, i * 0.18, [x as number, y], [(x as number) + (w as number), y], 0.045, color as string, -0.1 - (y - 0.45) * 0.12); });
+    },
+    // Supply chain: boxes on a belt.
+    () => {
+      box(1.12, 0.07, 0.36, SHOES, 0, 0.36); for (const z of [-0.2, 0.2]) box(1.16, 0.1, 0.03, C.teal, 0, 0.34, z);
+      for (const x of [-0.45, 0.45]) for (const z of [-0.18, 0.18]) box(0.05, 0.34, 0.05, STEEL, x, 0, z);
+      times(3, () => { cue(5, 0, RUN, 0, 0.43, 0); q.box(0.24, 0.2, 0.24, CARD); q.box(0.05, 0.203, 0.243, C.paper); });
+    },
+    // Film: a camera with two reels.
+    () => {
+      for (const [x, z] of [[-0.2, 0.12], [0.2, 0.12], [0, -0.22]]) rod(0.018, 0.018, 0.54, BARK, x, 0, z, 6, { rz: x * 1.8, rx: -z * 1.8 });
+      box(0.38, 0.24, 0.2, C.navy, 0, 0.5); rod(0.09, 0.06, 0.16, STEEL, -0.17, 0.62, 0, 14, { rz: PI / 2 }); box(0.06, 0.08, 0.04, C.gold, 0.12, 0.58, 0.11);
+      for (const x of [-0.12, 0.13]) { cue(6, 0, RUN, x, 0.86, 0); q.rod(0.13, 0.13, 0.05, TERRA, 0, 0, -0.025, 18, { rx: PI / 2 }); times(3, (i) => q.rod(0.035, 0.035, 0.06, C.paper, sin(i * 2.1) * 0.075, cos(i * 2.1) * 0.075, -0.025, 8, { rx: PI / 2 })); }
+    },
+    // Real estate: a model of a street.
+    () => {
+      table(1, 0.6, WALNUT); box(0.94, 0.02, 0.54, GRASS, 0, 0.425);
+      [[-0.32, 0.16, TERRA], [-0.04, 0.14, C.navy], [0.3, 0.17, C.teal]].forEach(([x, h, roof], i) => { cue(7, i * 0.2, RISE, x as number, 0.445, i % 2 * -0.1); q.box(0.22, h as number, 0.2, i % 2 ? C.gold : C.paper); q.rod(0, 0.18, 0.13, roof as string, 0, h as number, 0, 4, { ry: PI / 4 }); q.box(0.05, 0.09, 0.01, BARK, 0, 0, 0.105); });
+      cue(7, 0.6, RISE, 0.13, 0.445, 0.14); q.rod(0.01, 0.012, 0.1, BARK); q.ball(0.06, "#3f8a6f", 0, 0.14);
+    },
+    // Anything else: a place that is kept open.
+    () => {
+      times(7, (i) => { for (const y of [0, H]) box(0.12, 0.035, 0.03, BLUE, (i - 3) * (W - 0.12) / 6, FOOT + y - 0.018); });
+      times(5, (i) => { for (const x of [-1, 1]) box(0.035, 0.12, 0.03, BLUE, x * W / 2, FOOT + 0.06 + (i + 0.5) * (H - 0.12) / 5 - 0.06); });
+      box(0.4, 0.075, 0.03, BLUE, 0, FOOT + H / 2 - 0.037, 0.05); box(0.075, 0.4, 0.03, BLUE, 0, FOOT + H / 2 - 0.2, 0.05);
+    },
+  ];
+  const stands = work.map((make, k) => { const n = piece(STANDS[k][0], STANDS[k][1]); make(); return n; });
+  const mesh = shop.sheet(q), lit = STANDS.map(() => 0);
   mesh.position.y = level(2) + 0.03;
+  // Nobody stands in front of the open place.
   const who = inside([
-    one(1.58, -0.48, 0, C.navy, "busy", SIT), one(-1.35, 0.75, 2.7, C.navy, undefined, ROLL), one(2.42, -0.48, 0, C.gold, "busy", SIT),
-    one(-1.95, -0.55, 0.9, C.gold, "talk"), one(-2.45, 0.35, 1.9, C.teal),
-    one(-0.35, 1, 3, C.olive, "talk"), one(0.6, 0.7, -2.6, C.pine), one(1.15, -0.8, -1.1, TERRA, undefined, undefined, true), one(1.35, 1.2, 1.9, C.gold, "talk"),
+    one(-1.47, -0.95, 2.6, C.gold, "talk"), one(0, -0.95, 2.4, C.pine, "talk"), one(0.35, -0.5, 3.4, TERRA, undefined, undefined, true), one(1.45, -0.95, 2.2, C.gold, "wave"),
+    one(-2.98, 0.85, 1.2, C.navy, "talk"), one(-1.75, 0.2, 0.9, C.mint, "busy"), one(-0.62, 0.95, -0.9, C.teal, "busy"),
+    one(0.8, 1.05, -1.1, C.gold, "busy", ROLL), one(1.86, 0.3, 0.9, C.teal, "talk"), one(2.95, 1.2, -1.9, CORAL, "busy"),
   ]);
-  return { room: p, who, more: [mesh], act: ({ v, picks }) => cues.forEach(([show, start, how, n, tilt]) => {
-    const t = min(picks[show], clamp((v - 0.26) / 0.22)), on = t > 0 ? 1 : 0, s = (how === DROP ? spring : ease)(t, start, start + 0.28), up = how === DROP ? (1 - s) * 0.3 : 0;
-    q.pose(n, 0, up, up, how === RISE ? on : s, how === RUN ? on : s, how === DROP ? s : on, 0, 0, tilt + up * 2);
-  }) };
+  return { room: p, who, more: [mesh], act: ({ v, time, dt, field, picks }) => {
+    const came = clamp((v - 0.2) / 0.3);
+    STANDS.forEach((_, k) => {
+      const on = lit[k] += (+(k === field) - lit[k]) * min(1, dt * 5), t = came < 1 ? came : picks[k], hop = came < 1 ? 0 : sin(PI * clamp(picks[k] / 0.25)) * 0.12;
+      p.pose(glow[k], 0, 0, 0, on * came);
+      if (v > 0.42) p.pose(stands[k], 0, 0, 0, 1 + hop);
+      cues.filter((c) => c[0] === k).forEach(([, start, how, n, tilt], i) => {
+        const s0 = clamp(1 - t / 0.08), s = max(came < 1 ? 0 : s0, (how === DROP ? spring : ease)(t, 0.06 + start, 0.36 + start)), shown = s > 0 ? 1 : 0;
+        if (k === 5) { const go = (time * 0.09 + i / 3) % 1, size = s * ease(go, 0, 0.12) * (1 - ease(go, 0.88, 1)); q.pose(n, mix(-0.46, 0.46, go), 0, 0, size); }
+        else if (k === 6) q.pose(n, 0, 0, 0, s, s, s, 0, 0, -time * 1.2);
+        else q.pose(n, 0, 0, 0, how === RISE ? shown : s, how === RUN ? shown : s, how === DROP ? s : shown, 0, 0, tilt);
+      });
+    });
+  } };
 }
 
 /** Places at the long table. */
@@ -691,6 +750,9 @@ function wider(): Floor {
   }) };
 }
 
+/** The three business cases among the picks, after the kinds of work. */
+const CASE = [0, 1, 2].map((k) => STANDS.length + k);
+
 /* Counts here are real. 67 shopping bags of $10 billion each, 7 of 24 people, and two
    bars where one is 2.6 times the other. */
 function numbers(shop: Shop): Floor {
@@ -721,7 +783,7 @@ function numbers(shop: Shop): Floor {
     one(-2.3, 0.75, 1.9, C.mint, "talk"), one(-1.6, 1.15, 2.7, C.gold, "busy", ROLL), one(1.75, 1.05, -2.6, TERRA, "talk"), one(2.45, 0.7, -1.9, C.paper),
   ]);
   return { room: p, who, own: who.length, more: [bags], act: ({ v, picks }, people) => {
-    const ready = clamp((v - 0.04) / 0.4), [shopping, team, result] = [3, 4, 5].map((k) => min(picks[k], ready));
+    const ready = clamp((v - 0.04) / 0.4), [shopping, team, result] = CASE.map((k) => min(picks[k], ready));
     bar.forEach((n, k) => { const t = ease(result, 0.12 + k * 0.28, 0.6 + k * 0.38); p.pose(n, 0, 0, 0, result > 0 ? 1 : 0, t, result > 0 ? 1 : 0); });
     const shelf = ease(shopping, 0, 0.2); p.pose(display, 0, 0, 0, shelf && 1, shelf, shelf && 1);
     times(67, (i) => {
@@ -971,7 +1033,8 @@ function ross(home = false): Model {
   if (!home) steps.push([5, () => { city = hidden(towers()); }], [5, () => { heads = people(CITY.map(({ x, z }, i): Who => ({ x, z, face: -atan2(x, 30), size: 2, act: i % 3 ? "cheer" : "wave", kind: i % 7 === 3 ? ROLL : STAND, cane: i === 12 })), 500, true, true); }]);
   later();
 
-  const root = group([0, 0, 0], site), gold = new THREE.Color(C.gold), blue = new THREE.Color(BLUE), picks = [1, 0, 0, 1, 0, 0];
+  const root = group([0, 0, 0], site), gold = new THREE.Color(C.gold), blue = new THREE.Color(BLUE), picks = range(STANDS.length + 3).map((i) => +(i <= STANDS.length));
+  let chosen = 0;
   /** From inside the elevator to someone's place, turning the corner at the door. */
   const walk = ({ people: crew, who }: Storey, id: number, y: number, t: number, seat: number) => {
     const w = who[id], out = RIGHT - 0.12, a = clamp(t / 0.22), b = ease((t - 0.22) / 0.78), c = 1 - b, bend = mix(out, w.x, 0.8), side = CAB.z + 0.1;
@@ -1011,8 +1074,10 @@ function ross(home = false): Model {
       while (cut(steps.findIndex(([from]) => u >= from)) && (!passed || performance.now() - now < 7));
       const moved = fresh(0, u);
       let stirs = moved;
-      // The old choice packs up quickly while the new one starts.
-      picks.forEach((v, i) => { picks[i] = clamp(v + ([pick % 3, floor(pick / 3) % 3][floor(i / 3)] === i % 3 ? dt / 1.9 : dt / -0.3)); stirs ||= v !== picks[i]; });
+      // A kind of work plays from its start when it is picked. In the business case the old choice packs up quickly while the new one starts.
+      const field = pick % PICKS;
+      if (field !== chosen) picks[chosen = field] = 0;
+      picks.forEach((v, i) => { picks[i] = clamp(v + (i < STANDS.length || i === CASE[floor(pick / PICKS)] ? dt / 1.9 : dt / -0.3)); stirs ||= v !== picks[i]; });
 
       const slow = home ? 1.5 : 1, start = home ? 0.62 : 0.42;
       const arrival = (i: number) => (i < 1 ? 1 : i === FLOORS ? clamp((u - 5.5) / 0.6) : clamp((u - i + start) / (home ? 1.12 : 0.84)));
@@ -1041,7 +1106,7 @@ function ross(home = false): Model {
           else crew.put(id);
         });
         f.met = met;
-        if (here || f.here) f.act?.({ u, v: here ? v / slow : -1, time, picks, here }, crew);
+        if (here || f.here) f.act?.({ u, v: here ? v / slow : -1, time, dt, field, picks, here }, crew);
         f.here = here;
         // People on the move have moving shadows.
         if (here && (i === 3 || i === 4) && v > 0) stirs = true;
@@ -1100,7 +1165,7 @@ function ross(home = false): Model {
       for (let i = 1; i < FLOORS; i++) { ride += ease(u - i, -0.34, 0); open += ease(u - i, 0, 0.06) * (1 - ease(u - i, home ? 0.5 : 0.58, home ? 0.6 : 0.66)); }
       const own = ease(u, 6.2, 6.8), m = time / 3.4, t = m % 1, stop = (k: number) => abs(5 - floor(k) % 10), y = level(mix(ride, mix(stop(m), stop(m + 1), ease(t, 0.62, 1)), own));
       cab.put(y, own === 1 ? ease(t, 0.02, 0.12) * (1 - ease(t, 0.46, 0.58)) : open * (1 - own), level(clamp(floor(u + start + 0.6), 1, FLOORS)) - 0.2);
-      const both = ease(u, 0.56, 0.64) * (still && u > 5 ? 1 - ease(picks[4], 0, 0.3) * ease(u, 5, 5.05) : 1);
+      const both = ease(u, 0.56, 0.64) * (still && u > 5 ? 1 - ease(picks[CASE[1]], 0, 0.3) * ease(u, 5, 5.05) : 1);
       if (pair) { show(pair, both > 0); if (both) pair.who.forEach((w, k) => pair!.put(k, CAB.x + w.x, y + 0.06, CAB.z + w.z, w.face, both)); }
 
       return stirs || own > 0;
