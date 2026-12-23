@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { type Scene, SCENES, type Shader } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
 import { between, type Light } from "./sky/light";
+import { shootingStars, stillness } from "./sky/stillness";
 import { awaitingWeather, useSky, watchWeather } from "./sky/useSky";
 import "./heroDay.css";
 
@@ -131,6 +132,8 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
     let shown: Light | undefined;
     // The wind carries the clouds, so their path adds up over time.
     let drift = clock.current * 1.6;
+    const idle = stillness();
+    const falling = outdoors ? shootingStars() : undefined;
     // The light trails the pointer in two steps, so it starts and stops softly.
     const pointer = { x: 0.8, y: 0.5, midX: 0.8, midY: 0.5, toX: 0.8, toY: 0.5 };
     const at: Record<string, WebGLUniformLocation | null> = {};
@@ -212,9 +215,12 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
           "uSamples",
           "uUpright",
           "uDive",
+          "uAge",
+          "uPath",
         ])
           at[name] = gl.getUniformLocation(program, name);
         gl.uniform1f(gl.getUniformLocation(program, "uDay"), day);
+        gl.uniform1f(at.uAge, -1);
         ready = true;
         deep = scrolled();
         resize();
@@ -233,13 +239,19 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
       // Thirty frames a second suit the slow light. The glide follows the
       // scroll, so it gets every frame while it moves.
       const further = scrolled() - deep;
-      const gliding = Math.abs(further) > 0.0005 && quality === 1;
-      if (last && !gliding && passed < FRAME - 4) return;
+      const still = idle.seconds(now);
+      const clear = !!shown && deep < 0.05 && shown.day < 0.01 &&
+        shown.cover < 0.5 && !(shown.rain + shown.snow + shown.fog);
+      const star = falling?.(now, still, clear, !!shown && shown.moon[2] > 0);
+      const gliding = (!!star || Math.abs(further) > 0.0005) && quality === 1;
+      // A page left open for minutes draws half as often.
+      const pace = still > 300 ? 2 : 1;
+      if (last && !gliding && passed < FRAME * pace - 4) return;
       // Behind closed glass nobody can tell that it has stopped.
       if (last && !gliding && glass.style.getPropertyValue("--wipe") === "100%") return;
       // A device that cannot keep up gets fewer pixels, then the still picture.
       slow =
-        last && passed > 45 && passed < 1000 ? slow + 1 : Math.max(0, slow - 1);
+        last && passed > 45 * pace && passed < 1000 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 12) {
         quality *= 0.8;
         slow = 0;
@@ -266,6 +278,8 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
       pointer.x += (pointer.midX - pointer.x) * ease;
       pointer.y += (pointer.midY - pointer.y) * ease;
       settle(step);
+      gl.uniform1f(at.uAge, star ? star.age : -1);
+      if (star) gl.uniform4f(at.uPath, ...star.path);
       paint();
       el.dataset.live = "true";
     };
@@ -312,6 +326,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
     document.addEventListener("visibilitychange", run);
     return () => {
       wake.current = undefined;
+      idle.stop();
       cancelAnimationFrame(request);
       size.disconnect();
       sight.disconnect();

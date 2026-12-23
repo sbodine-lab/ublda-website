@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { FAIR, between, lightOf } from '../src/features/equator/sky/light.ts'
+import { moonAt } from '../src/features/equator/sky/moon.ts'
 import { hourOf } from '../src/features/equator/sky/overhead.ts'
 import { placeOf } from '../src/features/equator/sky/places.ts'
+import { shootingStars } from '../src/features/equator/sky/stillness.ts'
 import { sunAt } from '../src/features/equator/sky/sun.ts'
 import { weatherFrom } from '../src/features/equator/sky/weather.ts'
 
@@ -51,4 +53,49 @@ test('one sky turns into the next and then rests', () => {
   let shown = night
   for (let i = 0; i < 400 && shown !== day; i++) shown = between(shown, day, 0.05)
   assert.equal(shown, day)
+})
+
+const city = (zone: string) => placeOf(zone, 0)
+const moonOver = (time: string, zone: string) => {
+  const { latitude, longitude } = city(zone)
+  return moonAt(Date.parse(time), latitude, longitude)
+}
+
+test('the moon is new, half and full on the right dates', () => {
+  // December 2026, as worked out by PyEphem.
+  for (const [time, phase] of [
+    ['2026-12-09T00:52Z', 0], ['2026-12-17T05:43Z', 0.25], ['2026-12-24T01:28Z', 0.5], ['2026-12-30T18:59Z', 0.75],
+  ] as const) {
+    const off = Math.abs(((moonOver(time, 'Europe/London').phase - phase + 1.5) % 1) - 0.5)
+    assert.ok(off < 0.002, `${time}: ${off}`)
+  }
+})
+
+test('the moon leans the way it does over the visitor', () => {
+  // A waxing moon is lit from the right in the north and from the left in the south.
+  assert.ok(moonOver('2026-12-17T18:30:00-05:00', 'America/Detroit').lit[0] > 0.5)
+  assert.ok(moonOver('2026-12-17T21:00:00+11:00', 'Australia/Sydney').lit[0] < -0.5)
+})
+
+test('the moon only shows at night while it is up', () => {
+  const shown = (time: string) => {
+    const { latitude, longitude } = annArbor
+    return lightOf(over(time), FAIR, false, moonAt(Date.parse(time), latitude, longitude)).moon
+  }
+  // The full moon of December 23 is high at midnight. The new moon of December 8 sets with the sun.
+  assert.ok(shown('2026-12-23T23:59:00-05:00')[2] === 1 && shown('2026-12-23T23:59:00-05:00')[1] > 0.9)
+  assert.equal(shown('2026-12-08T21:00:00-05:00')[2], 0)
+  assert.equal(shown('2026-12-23T12:00:00-05:00')[2], 0)
+})
+
+test('a shooting star falls only for someone who sits still under a clear sky', () => {
+  const stars = shootingStars(30, false)
+  assert.equal(stars(10_000, 10, true, false), undefined)
+  assert.equal(stars(31_000, 31, false, false), undefined)
+  assert.ok(stars(32_000, 32, true, false))
+  assert.ok(stars(33_000, 0, true, false), 'it finishes when the visitor moves')
+  assert.equal(stars(34_000, 1, true, false), undefined)
+  let seen = 0
+  for (let still = 1; still < 600; still += 1.5) if (stars(40_000 + still * 1000, still, true, true)) seen++
+  assert.ok(seen >= 3 && seen <= 8, `${seen} in ten minutes`)
 })
