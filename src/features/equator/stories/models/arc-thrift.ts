@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, WOODS, between, box, chair, clamp, cut, ease, enter, fuse, glow, group, hoop, many, mix, noise, paint, polygon, poses, range, roller, rider, seated, size, solid, turn, walker, type Light, type Model, type Models, type Pose, type V3, type View } from "./kit";
+import { C, WOODS, between, box, chair, clamp, cut, each, ease, enter, fuse, glow, group, hoop, many, mix, noise, paint, polygon, poses, range, roller, rider, seated, size, solid, turn, walker, type Light, type Making, type Models, type Pose, type V3, type View } from "./kit";
 
 type Paint = string | THREE.Material;
 type Dot = [number, number];
@@ -47,12 +47,9 @@ const folk = (i: number, on: number, h: number, pose?: Pose, cuts = 5) => {
   const coat = TOPS[(i * 3) % 8], skin = WOODS[(i * 3) % 5], look = { seed: i, pose, hair: HAIR[on === WHEELS ? 0 : Math.floor(i * 1.35) % cuts] };
   return on === WHEELS ? turn(roller(coat, skin, NAVY, h * 0.9, look), -PI / 2) : walker(coat, skin, h, look);
 };
-// Working out each kind of figure takes a phone a while. One at a time, before
-// the first scene needs them, nobody notices.
-range(8).forEach((i) => setTimeout(() => folk(i, +(i > 6), 1), i * 30));
 /** Puts people of height `h` in their places, and gives those who sit a chair. */
-function company(cast: Cast[], h: number, y: number, first: number, cuts?: number) {
-  const who = cast.map(([, , , on, pose], i) => folk(i + first, on, h, pose, cuts));
+function* company(cast: Cast[], h: number, y: number, first: number, cuts?: number) {
+  const who = yield* each(cast, ([, , , on, pose], i) => folk(i + first, on, h, pose, cuts));
   const shown: string[] = [];
   return {
     who, all: cast.map(([x, z, a, on], i) => enter(group([x, y, z], turn(bunch(who[i], ...(on === CHAIR ? [chair(HONEY, h)] : [])), a)), "stands", 0.25 + i * 0.02)),
@@ -68,7 +65,7 @@ function company(cast: Cast[], h: number, y: number, first: number, cuts?: numbe
 
 /* The screen is a deep paper theatre with Colorado inside. What people gave
    leaves its sill, turns to coins on the way and ends as a voice. */
-function call(): Model {
+function* call(): Making {
   const rock = paint(WHITE, { vertexColors: true }), air = rock.clone(), c = ink("");
   /* Folded paper, three corners a piece and darker at its foot. A fourth number marks snow. */
   const folds = (corners: number[][], low: string, high: string, color: Paint, from = -0.4, to = 1.5) => {
@@ -88,17 +85,21 @@ function call(): Model {
     });
     return group([0, 1.6, k * 0.6 - 4.35], folds(faces, "#e6eedd", color, rock));
   });
+  yield;
   const sky = folds([[-4.6, 0], [4.6, 0], [4.6, 5], [-4.6, 0], [4.6, 5], [-4.6, 5]].map(([x, y]) => [x, y, 0]), CREAM, "#4fabc0", air, 0, 5);
   sky.position.set(0, 1.6, -4.75);
   const sun = bunch(flat(turn(one(...range(4).map((i) => turn(peg(0.95, 0.95, 0.05, paint(GOLD, { emissive: AMBER, emissiveIntensity: 0.6 }), 0, 0, 0, 3), (i * PI) / 6))), 0, PI / 2)));
 
+  yield;
   const pines = flat(flock(22, peg(0, 0.25, 0.5, PINE, 0, 0.1, 0, 7), peg(0, 0.2, 0.4, "#2a7363", 0, 0.4, 0, 7)));
   pines.place((o, i) => { const t = noise(i, 2); set(o, noise(i, 4) * 8.6 - 4.3, 1.6 + t * 0.82, -2.6 - t * 1.4, 1 - t * 0.4, i); });
   const clouds = flat(flock(4, ...[-0.35, 0, 0.35].map((x) => orb(0.3 - Math.abs(x) / 4, PAPER, x)), bit(0.02, 1.3, 0.02, PAPER)));
   const balloon = still(orb(0.4, CLAY, 0, 0, 0, 16), squash(orb(0.41, PAPER, 0, 0, 0, 16), 0.6, 1, 1), bit(0.15, 0.2, 0.15, GOLD, 0, -0.6));
+  yield;
   // The frame has the buttons of a call.
   const frame = still(turn(bit(9, 1.8, 0.04, GREEN, 0, 1.6, -2.4), 0, -1.05), ...[1.3, 6.5].map((y) => box(9.7, 0.3, 3, NAVY, [0, y, -3.4])), ...[-1, 1].flatMap((x) => [box(0.35, 5.2, 2.7, NAVY, [x * 4.7, 1.45, -3.55]), bit(0.4, 1.3, 1, NAVY, x * 3.4, 0.1, -3.6)]), bit(9.4, 5.2, 0.05, DEEP, 0, 1.5, -4.85), ...[CLAY, PAPER, TEAL].map((color, i) => disc(0.1, 0.05, color, i * 0.35 - 0.35, 1.45, -1.9)));
 
+  yield;
   // In the order they leave: books, a shirt, a bear and a lamp
   const goods = [
     [NAVY, GOLD, BLUE].flatMap((color, i) => [turn(bit(0.7 - i * 0.1, 0.15, 0.5, color, 0, i * 0.15), i * 0.3), turn(bit(0.7 - i * 0.1, 0.1, 0.5, PAPER, 0.03, 0.03 + i * 0.15, 0.01), i * 0.3)]),
@@ -106,16 +107,20 @@ function call(): Model {
     [orb(0.25, CLAY, 0, 0.2), orb(0.2, CLAY, 0, 0.6), orb(0.08, HONEY, 0, 0.55, 0.15), ...[-1, 1].flatMap((k) => [orb(0.07, CLAY, k * 0.15, 0.75), orb(0.08, CLAY, k * 0.25, 0.3, 0.08), orb(0.1, HONEY, k * 0.15, 0.1, 0.2)])],
     [peg(0.2, 0.25, 0.07, NAVY), peg(0.04, 0.04, 0.5, NAVY), peg(0.15, 0.3, 0.35, HONEY, 0, 0.45)]].map((parts) => still(...parts));
   const spots = [2, -2.5, 3.4, -3.7];
+  yield;
   // In the aisle, a pile of coins turns into a voice.
   const HERE = 1.3, money = many(new THREE.CylinderGeometry(0.6, 0.6, 0.2, 26), 8, (i) => (i % 2 ? GOLD : HONEY));
   const waves = flat(many(new THREE.TorusGeometry(1, 0.05, 6, 16, 1.3).rotateZ(-0.15), 3, PAPER));
   const voice = bunch(turn(one(peg(0.75, 0.15, 1.6, "#c4552d", 0, 0, 0, 24), peg(0.6, 0.6, 0.02, "#7d2f1d", 0, 1.6, 0, 24), turn(hoop(0.7, 0.08, CREAM, [0, 1.6, 0]), 0, PI / 2), peg(0.25, 0.2, 0.25, NAVY, 0, -0.1)), -0.5, 0, -1.05), waves);
 
+  yield;
   // The class, seen from behind. The seventh has a question.
   const cast = range(8).map((i): Cast => [[-4.05, -2.15, 2.15, 4.05][i % 4], i < 4 ? 1.1 : 3.7, PI, i === 5 ? WHEELS : CHAIR, [{ armR: [0.75, 0.1, 1.9, 0.5] }, poses.crossed, poses.read][i % 3]]);
-  const pupils = company(cast, 1.6, 0.15, 7);
+  const pupils = yield* company(cast, 1.6, 0.15, 7);
+  yield;
   const desks = one(peg(0.85, 1, 0.3, NAVY, 0, 0.15, HERE, 32), ...cast.flatMap(([x, z], i) => [bit(1.6, 0.08, 0.75, PAPER, x, 0.85, z - 0.85), ...[-0.7, 0.7].map((k) => bit(0.07, 0.7, 0.55, NAVY, x + k, 0.15, z - 0.85)),
     ...(i % 2 ? [bit(0.55, 0.03, 0.35, NAVY, x + 0.3, 0.95, z - 0.85), turn(bit(0.55, 0.35, 0.02, NAVY, x + 0.3, 0.95, z - 1.05), 0, -0.2), turn(bit(0.5, 0.3, 0.02, CREAM, x + 0.3, 1, z - 1.05), 0, -0.2)] : [bit(0.4, 0.05, 0.5, TOPS[i], x + 0.3, 0.95, z - 0.95)])]));
+  yield;
   const floor = still(box(11, 0.15, 10.4, "#7fc4be"), bit(1.7, 0.02, 5.1, "#a6dad0", 0, 0.15, 2.6));
   floor.userData.first = true;
 
@@ -162,10 +167,10 @@ function call(): Model {
 const totals = [10, 300, 600];
 /** Cloth around a body: all of it, or only the front. */
 const sheath = (points: Dot[], color: Paint, sides = 6, wide = PI) => solid(new THREE.LatheGeometry(points.map((p) => new THREE.Vector2(...p)), sides, -wide, wide * 2).scale(1, 1, 0.8), color);
-function hiring(): Model {
+function* hiring(): Making {
   const floors = [1.62, 5.3, 7.2], stick: Pose = { armL: [0.2, 0.2, 0.9], armR: [0.5, 0.12, 0.3] };
   const team = [{}, poses.hips, poses.relaxed, {}, poses.talk, poses.crossed, poses.wave, poses.point, stick, poses.relaxed].map((pose, i): Cast => { const [x, z] = i < 4 ? [i * 0.6 - 0.9, 0.7] : i < 9 ? [i * 0.5 - 3, 0] : [0.25, -0.6]; return [x, z - x * x * 0.15, 0, i % 3 || i > 3 ? FOOT : WHEELS, pose]; });
-  const { who, all, act } = company(team, 0.55, 0.12, 0);
+  const { who, all, act } = yield* company(team, 0.55, 0.12, 0);
   who[8].hands.R.add(turn(peg(0.014, 0.014, 0.8, PAPER, 0, -0.8), 0, 0.1));
   team.forEach(([, , , on], i) => {
     const low = on ? 0.55 : 0.35, apron = still(sheath([[0.2, low], [0.18, 0.75], [0.18, 0.95]], NAVY, 5, 0.8), bit(0.15, 0.08, 0.012, GOLD, 0, low + 0.1, 0.15));
@@ -173,6 +178,7 @@ function hiring(): Model {
     all[i].children[0].add(size(apron, on ? 0.5 : 0.55));
   });
 
+  yield;
   // Twelve kinds of people stand in a spiral. The eleventh rolls, and the few of the last kind have a cane.
   const kind = (n: number) => Math.min(11, Math.floor(noise(n, 3) * 11.2)), seen = range(12).map(() => 0), crowd = range(590).map((i) => {
     const n = i + 10, born = n < 300 ? 1 : 2, first = totals[born - 1], late = ((n - first) / (totals[born] - first)) * 0.55 + 0.2, k = kind(i), slot = seen[k]++, rides = k === 10;
@@ -197,9 +203,11 @@ function hiring(): Model {
       ...(on ? [bit(0.3, 0.15, 0.4, cloth, 0, 0.4, 0.2), bit(0.25, 0.35, 0.15, cloth, 0, 0.1, 0.35), bit(0.4, 0.45, 0.05, NAVY, 0, 0.4, -0.2), ...[-0.25, 0.25].map((x) => turn(solid(new THREE.TorusGeometry(0.35, 0.04, 3, 10), DEEP, [x, 0.35, 0]), PI / 2))]
         : [-0.08, 0.08].map((x) => bit(0.1, 0.55, 0.15, cloth, x))), ...(k > 10 ? [turn(bit(0.04, 0.95, 0.04, PAPER, -0.2, 0, 0.3), 0, -0.3)] : []));
   });
+  yield;
   // Arms turn at the shoulder.
   const arms = flat(many(form(one(...[-0.17, 0.17].map((x) => turn(bit(0.08, 0.46, 0.08, WHITE, x), 0, 0, PI + x)))), 590, (n) => WOODS[kind(n) % 5]));
 
+  yield;
   // The shop floor grows with the team, and a ring stays where each one ended.
   const tops = [AMBER, CREAM, LIGHT].map((color, i) => still(peg(1, 1, 0.12, color, 0, -i * 0.02, 0, 72), peg(1.02, 1.02, 0.11, GOLD, 0, -i * 0.02, 0, 72)));
   // Clothes on a rail, with pots on the shelf above
@@ -260,24 +268,30 @@ const draw = (o: THREE.Mesh, t: number) => { o.visible = t > 0; o.geometry.setDr
 
 /* A class at work. Each subject has an object on the table that performs, a
    drawing on the board and a class that takes to it in its own way. */
-function classes(): Model {
+function* classes(): Making {
   // Finance: a coin goes from pile to pile.
   const tall = [2, 4, 6, 8], piles = range(8).flatMap((k) => range(4).filter((s) => k < tall[s]).map((s) => [s, k]));
   const cash = many(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 20), 21, (i) => (i % 2 ? GOLD : HONEY));
   const finance = bunch(cash, turn(group([1.4, 0.2, 0.6], one(box(1.25, 0.15, 1.55, NAVY), bit(1.05, 0.05, 0.35, MINT, 0, 0.15, -0.5), ...range(12).map((i) => bit(0.2, 0.08, 0.15, i % 4 > 2 ? TEAL : PAPER, (i % 4) * 0.25 - 0.4, 0.15, (i >> 2) * 0.25 - 0.05)))), -0.3, 0.35));
 
+  yield;
   // Transportation: the bus stops and lets its ramp down.
   const LOOP = 1.25, ramp = group([0.4, 0.15, 0.3], bit(0.3, 0.02, 0.4, TEAL, 0, 0, 0.2));
   const bus = bunch(one(box(1.4, 0.6, 0.5, GOLD, [0, 0.1, 0], 0.08), ...range(3).map((i) => bit(0.25, 0.2, 0.55, NAVY, i * 0.3 - 0.5, 0.4)), bit(0.3, 0.45, 0.55, DEEP, 0.4, 0.15), bit(0.04, 0.25, 0.4, NAVY, 0.7, 0.4), ...[-0.4, 0.15].map((x) => disc(0.15, 0.55, DEEP, x, 0.15, -0.3))), ramp);
+  yield;
   const rolling = bunch(turn(rider(TEAL, WOODS[3], NAVY, 1, { hair: "short" }), -PI / 2));
+  yield;
   const town = one(peg(1.75, 1.75, 0.03, SLATE, 0, 0, 0, 48), peg(0.8, 0.8, 0.05, GREEN, 0, 0, 0, 32), bit(1.7, 0.07, 0.6, PAPER, 0.3, 0, 2.05), bit(0.05, 0.85, 0.05, NAVY, 1, 0.07, 2.05), bit(0.3, 0.25, 0.05, TEAL, 1, 0.85, 2.05), bit(0.5, 0.4, 0.4, PAPER, 0, 0.05), turn(peg(0.35, 0.35, 0.55, CLAY, 0, 0.55, 0.3, 3), 0, -PI / 2), ...[-0.5, 0.45].map((x) => peg(0, 0.2, 0.6, PINE, x, 0.05, 0, 7)));
 
+  yield;
   // Photography: a flash, then the picture slides out and goes up on the line.
   const burst = glow(1.6, [0, 0, 0], CREAM, 1);
   const camera = one(peg(0.08, 0.4, 1.2, GOLD), box(1.8, 1.1, 0.6, PAPER, [0, 1.2, 0], 0.1), box(1.8, 0.35, 0.65, TEAL, [0, 1.55, 0]), box(0.7, 0.3, 0.45, NAVY, [0, 2.25, 0]), bit(0.5, 0.15, 0.05, CREAM, 0, 2.3, 0.2), peg(0.1, 0.1, 0.1, CLAY, 0.6, 2.25),
     ...[DEEP, GOLD, BLUE, DEEP].map((color, i) => disc(0.45 - i * 0.08, 0.3 + i * 0.02, color, 0, 1.8, 0.25)), ...[-1.6, 1.6].map((x) => peg(0.04, 0.05, 1, HONEY, x, 0, 1.05)), bit(3.25, 0.02, 0.02, NAVY, 0, 0.95, 1.05));
+  yield;
   const prints = [MINT, HONEY, BLUE, CLAY].map((sky, i) => one(bit(0.6, 0.7, 0.02, PAPER, 0, -0.7), bit(0.5, 0.45, 0.02, sky, 0, -0.5, 0.01), disc(0.1, 0.02, CREAM, i * 0.1 - 0.1, -0.2, 0.02)));
 
+  yield;
   // "I love you" in ASL, palm to the viewer: thumb, index and little finger out.
   const skin = WOODS[2], finger = (r: number, ...at: V3[]) => [solid(tube(at, r, 10), skin), orb(r, skin, ...at[at.length - 1])];
   const curl = (x: number, y: number, r: number) => finger(r, [x, y - 0.1, -0.02], [x, y + 0.08, 0.1], [x, y + 0.04, 0.3], [x * 0.94, y - 0.2, 0.34], [x * 0.86, y - 0.36, 0.22]);
@@ -285,11 +299,13 @@ function classes(): Model {
     ...finger(0.13, [0.35, 0.9, 0], [0.37, 1.55, 0.02], [0.4, 2.02, 0]), ...finger(0.115, [-0.38, 0.85, 0], [-0.43, 1.38, 0.02], [-0.49, 1.72, 0]), ...finger(0.15, [0.22, 0.42, 0.06], [0.52, 0.66, 0.1], [0.8, 0.92, 0.08], [1.04, 1.12, 0.03]), squash(peg(0.38, 0.36, 0.5, skin, 0, 0, 0, 24), 1, 1, 0.62)));
   const hand = bunch(size(bunch(solid(palm, skin), squash(peg(0.4, 0.45, 0.5, TEAL, 0, -0.35, 0, 24), 1, 1, 0.75)), 1.25));
 
+  yield;
   // Four people around a table. What stands on it changes with the subject.
   const TOP = 1.3, holders = [finance, bunch(town, bus, rolling), bunch(camera, burst, ...prints), hand].map((o) => group([0, TOP, 0.15], o));
-  const cast: Cast[] = [[-3.3, 1, 1.5, WHEELS], [-2.3, -2.3, 0.7, CHAIR], [2.3, -2.3, -0.7, CHAIR], [3.3, 0.9, -1.5, CHAIR]], people = company(cast, 2.35, 0, 5);
+  const cast: Cast[] = [[-3.3, 1, 1.5, WHEELS], [-2.3, -2.3, 0.7, CHAIR], [2.3, -2.3, -0.7, CHAIR], [3.3, 0.9, -1.5, CHAIR]], people = yield* company(cast, 2.35, 0, 5);
   // Everyone signs with their own right hand, palm to the people they face.
   const signs = people.who.map((o, i) => { const s = flat(turn(solid(palm, WOODS[((i + 5) * 3) % 5]), 0, PI)); o.hands.R.add(s); return s; });
+  yield;
   const desk = one(peg(2.75, 2.75, 0.08, HONEY, 0, TOP - 0.08, 0, 56), peg(2.7, 2.6, 0.1, PAPER, 0, TOP - 0.2, 0, 56), peg(0.25, 0.3, 1.1, TEAL), peg(1.2, 1.35, 0.1, TEAL, 0, 0, 0, 40),
     ...cast.map(([x, z], i) => turn(bunch(bit(0.5, 0.05, 0.5, TOPS[i * 2 + 1], 0.3, TOP, 2.2)), Math.atan2(x, z))));
   // How each of them takes to finance, transportation, photography and sign language
@@ -304,8 +320,10 @@ function classes(): Model {
     ["9G{OOk#OO3 GcRUYORI =[UOOSIOOK CmLT OnOU [mRT ~O_VLRHLHHLHRLVRVVR ~OX$", "9E{OOu#OO) =LsOOj+OO4 =PY]UGW[[> ~Ee$"],
     // The same handshape, and a heart
     ["~<AMZLYL]QTSMQCQRSOQLPSSOQLP_RSRLO=QIWUUOPKGGFFLJ ~>ZOHRMQQPV ~EZOHRMQQPV ~LQILMF", "~OE>aP\\XRVG ~O_VWXLPB>="]].map((d) => chalk(PAPER, ...d)), star = chalk(GOLD, "}tMJJOSLNJSRSLNTSRJOMT");
+  yield;
   const wall = still(bit(10.6, 6.5, 0.15, "#165279", 0, 0, -0.2), bit(10.6, 0.15, 0.3, HONEY, 0, 6.5, -0.15), bit(8.4, 3.6, 0.1, HONEY, 0, 1.95, -0.05), bit(8.1, 3.3, 0.05, PINE, 0, 2.1, 0.03), bit(8.4, 0.08, 0.35, HONEY, 0, 1.9, 0.15),
     ...[-2.3, 2.3].flatMap((x) => [bit(0.05, 0.05, 0.9, GOLD, x, 6.15, 0.35), peg(0.05, 0.3, 0.25, GOLD, x, 5.9, 0.8, 18)]));
+  yield;
   const floor = still(box(10.4, 0.15, 9.4, "#0f4468", [0, -0.15, 0.1]), peg(3.6, 3.6, 0.04, "#165279", 0, 0, 0.1, 56));
   floor.userData.first = true;
   let before = -1;
@@ -357,25 +375,32 @@ function classes(): Model {
 const LOWER48 = "OOTLQSuFzKYOXLQFUOTRRQML[PQNNLFINLRTMCPITRNVQVQSTMPJNLRQQJMI[R[YSW[RQUQWTOQHSLFGNISJKMGKUPHKMGMQQJMHLWQFTGGFCDOGX>OGKNF[HYJM=PPIEP?LEHPGFRE`GLISHZHPOLBQAXEQKWGTM[L^RaSW", ALASKA = "OOR:TMSOUKOMLNEWGQIKQSHFILIMURTUIONYSRJPNRUOLTXUTM";
 
 /* One laptop on a map of the country, reaching people a line at a time. */
-function question(): Model {
+function* question(): Making {
   const H = 1.15, NOD = -0.28, lie = (o: THREE.Mesh, y: number) => { o.position.y = y; return flat(turn(o, 0, -PI / 2)); };
   const lands = [dots(LOWER48, -5.02, 3.5, 0.054), dots(ALASKA, -4.1, -2.75, 0.054)].map(polygon), islands = [[-2.05, 4.05, 0.4], [-2.5, 3.72, 0.2], [-2.8, 3.55, 0.13]];
+  yield;
   const peaks = flock(12, peg(0, 0.3, 0.6, GREEN, 0, 0, 0, 5), peg(0, 0.15, 0.25, CREAM, 0, 0.35, 0, 5));
+  yield;
   const map = bunch(one(...lands.map((l) => lie(cut(l, 0.05, TEAL, [0, 0, 0], 0.1), 0.1)), ...islands.map(([x, z, r]) => peg(r + 0.1, r + 0.1, 0.25, TEAL, x, 0, z, 9))), ...lands.map((l) => lie(cut(l, 0.15, LIGHT, [0, 0, 0], 0), 0.2)), ...islands.map(([x, z, r]) => flat(peg(r, r, 0.07, LIGHT, x, 0.25, z, 9))), peaks);
   map.userData.first = true;
+  yield;
   const screen = group([0, 0.3, 0.1], one(box(2.7, 0.15, 1.7, NAVY, [0, 0, 0.45]), ...range(36).map((k) => bit(0.2, 0.03, 0.15, TEAL, (k % 9) * 0.25 - 1.05, 0.15, Math.floor(k / 9) * 0.2 - 0.15))),
     turn(group([0, 0.1, -0.4], one(box(2.7, 1.8, 0.1, NAVY), card("O^aU=V=H", 0.04, NAVY, [0, 0, 0.1]), card("F\\XLXROTFLFR", 0.03, SLATE, [0, 0, 0.09]), bit(0.04, 0.4, 0.03, GOLD, 0.75, 0.6, 0.15)), flat(bit(2.5, 1.6, 0.03, paint(CREAM, { emissive: LIGHT, emissiveIntensity: 0.4 }), 0, 0.1, 0.05))), 0, -0.2));
 
+  yield;
   // Everyone, nearest first: on their feet with a tablet, or with a laptop on their lap.
   const spots = dots("\\cV@YXYBRBWA4_EE:IEP9REd]YFkgR_@xR", 0, 0, 0.1).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)), n = spots.length;
-  const cast = spots.map(([x, z], i): Cast => [x, z, Math.atan2(-x, 7), i % 3, i % 3 ? REST : poses.carry]), { all, act } = company(cast, H, 0.4, 0, 3);
+  const cast = spots.map(([x, z], i): Cast => [x, z, Math.atan2(-x, 7), i % 3, i % 3 ? REST : poses.carry]), { all, act } = yield* company(cast, H, 0.4, 0, 3);
+  yield;
   // How high and how far ahead of its owner each screen is
   const held = cast.map(([, , , on]) => [[0.88, 0.36], [0.65, 0.45], [0.58, 0.5]][on].map((v) => v * H)), glass = cast.map(() => paint(WHITE, { vertexColors: true }));
   cast.forEach(([, , , on], i) => {
     const [y, z] = held[i], pane = bit(0.4, 0.3, 0.01, CREAM, 0, -0.15, -0.02), back = bit(0.5, 0.35, 0.03, NAVY, 0, -0.15);
     all[i].children[0].add(turn(group([0, y, z], flat(solid(form(one(pane, back, ...(on ? [turn(bit(0.5, 0.03, 0.3, NAVY, 0, -0.2, -0.15), 0, 0.3)] : []))), glass[i]))), 0, on ? 0.3 : 1.25));
   });
+  yield;
   const seats = flock(n, peg(0.45, 0.5, 0.1, WHITE, 0, 0, 0, 28)), beads = flat(flock(n, orb(0.1, AMBER))), dashes = flat(many(cube, n * 15, "#b57f22"));
+  yield;
   const caps = flock(n, turn(bit(0.4, 0.025, 0.4, NAVY, 0, 0.1), PI / 4), peg(0.15, 0.2, 0.1, NAVY), bit(0.02, 0.15, 0.02, GOLD, 0.25, -0.02, 0.05), bit(0.25, 0.02, 0.02, GOLD, 0.1, 0.15, 0.03));
   /* A place on the line from the laptop to someone's screen. */
   const along = (i: number, t: number) => {

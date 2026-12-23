@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { clamp, ease, mix, dye, many, paint, type Frame, type Light, type Model, type Models, type View } from "./base";
+import { clamp, ease, mix, dye, many, paint, quickShadows, type Frame, type Light, type Making, type Model, type Models, type View } from "./base";
 import { beam, glows } from "./props";
 
 export type Place = { left: number; top: number; size: number };
@@ -61,6 +61,8 @@ function specks() {
 /** Draws one model at a time on a clear canvas, so it stands on the page's own
     colour. Nothing is drawn while nothing moves. */
 export function createStage(canvas: HTMLCanvasElement, models: Models, { still = false } = {}) {
+  // Asking for it here first keeps three.js from filling the console on a computer without 3D.
+  if (!canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still })) throw new Error("No 3D on this computer");
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still });
   renderer.setClearColor(0, 0);
   // Asking for errors makes the page wait for the graphics card.
@@ -82,6 +84,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShadowMaterial({ color: "#04182a", opacity: 0.2 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
+  floor.material.onBeforeCompile = quickShadows;
   scene.add(floor);
 
   const kinds = specks();
@@ -89,11 +92,25 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   kinds.visible = false;
   scene.add(kinds);
 
-  const held = new Map<string, Held>();
-  function hold(key: string) {
+  const held = new Map<string, Held>(), making = new Map<string, Making>();
+  /** Builds a model, or as much of one as fits in `ms`. The rest waits for the next call. */
+  function build(key: string, ms = Infinity) {
+    let steps = making.get(key);
+    if (!steps) {
+      const made = models[key]();
+      if (!("next" in made)) return made;
+      making.set(key, steps = made);
+    }
+    for (const from = performance.now(); ;) {
+      const { done, value } = steps.next();
+      if (done) { making.delete(key); return value; }
+      if (performance.now() - from >= ms) return undefined;
+    }
+  }
+  function hold(key: string, model = held.get(key)?.model ?? build(key)!) {
     let h = held.get(key);
     if (h) return h;
-    const model = models[key](), pieces = [...model.root.children], bounds = new THREE.Box3(), at = new THREE.Vector3();
+    const pieces = [...model.root.children], bounds = new THREE.Box3(), at = new THREE.Vector3();
     const xs = pieces.map((o) => o.position.x + o.position.z * 0.4);
     const [low, high] = [Math.min(...xs), Math.max(...xs)];
     const picks: THREE.Object3D[] = [];
@@ -118,6 +135,12 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     // Off the stage, a model costs nothing at all.
     held.set(key, h);
     return h;
+  }
+
+  /** A model that someone reached before it was ready, built between frames. */
+  function reach(key: string) {
+    const model = held.has(key) ? undefined : build(key, still ? Infinity : 5);
+    return model ? hold(key, model) : held.get(key);
   }
 
   const seat = (h: Held, on: boolean) => { if (on !== (h.model.root.parent === scene)) { if (on) scene.add(h.model.root); else scene.remove(h.model.root); } };
@@ -195,7 +218,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     return folding || (h.model.update !== undefined && cast !== false);
   }
 
-  let odd = false;
+  let odd = false, playing: Held | undefined;
   function step(dt: number) {
     let moving = false, cast = false, alive = false;
     const near = (v: number, to: number, k: number) => {
@@ -208,7 +231,14 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       if (still) { g.at = to; g.speed = 0; } else if (chase(g, to, dt, k)) moving = true;
     };
     time += dt;
-    const current = key ? hold(key) : undefined;
+    const current = key ? reach(key) : undefined;
+    if (current !== playing) {
+      playing = current;
+      if (current && !current.shown) { current.p = settle(goal); current.step = settle(pick); current.options = []; }
+    }
+    if (key && !current) moving = true;
+    // Someone who scrolls fast reads the heading soon, so the model has to stand by then.
+    const due = clamp(goal * 5), hurry = current ? 1 + 4 * clamp(due - current.shown) : 1;
     lean.x = near(lean.x, lean.tx, 3); lean.y = near(lean.y, lean.ty, 3);
     pulled.at = near(pulled.at, pulled.to, pulled.held ? 14 : 4);
     held.forEach((h) => {
@@ -219,7 +249,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
         // an empty stage, or the old one would stand inside it.
         const room = h.parts.some((part) => part.kind === "whole") ? 0.12 : 0.4;
         const taken = on && [...held.values()].some((o) => o !== h && o.shown > room);
-        if (!taken) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.6 : -dt / 0.45));
+        if (!taken) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.6 : -dt / 0.45) * hurry);
         moving = true;
       }
       if (on) {
@@ -293,7 +323,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   function loop(now: number) {
     frame = 0;
     if (last) relax(now - last);
-    const dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
+    const dt = last ? Math.min((now - last) / 1000, 0.1) : 0.016;
     last = now;
     const moving = step(dt);
     renderer.render(scene, camera);
@@ -313,10 +343,16 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   }
   const moment = () => new Promise((r) => setTimeout(r, 16));
   async function warm(k: string) {
+    // A little at a time, with a moment for the page in between.
+    while (!held.has(k)) {
+      const model = build(k, 4);
+      if (model) hold(k, model);
+      await moment();
+      if (gone) return;
+    }
     const h = hold(k);
     if (h.warm) return;
     h.warm = true;
-    // Building it was one job. Leave the page a moment before the next.
     await moment();
     if (gone) return;
     renderer.compile(h.model.root, camera, scene);
@@ -358,7 +394,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       if (gone || !queue.length) return;
       // Not while a model is arriving. Someone who never stops scrolling still
       // gets the next one before they reach it.
-      const now = performance.now(), arriving = seen && key && held.get(key)!.shown < 1;
+      const now = performance.now(), arriving = seen && key && (held.get(key)?.shown ?? 1) < 1;
       if (arriving || (now - touched < 250 && now - since < 700)) return prepare();
       since = 0;
       void warm(queue[0]).then(prepare);
@@ -381,11 +417,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     show(next: string, progress: number, option: number) {
       if (next === key && progress === goal && option === pick) return;
       touched = performance.now();
-      if (next !== key) {
-        const h = hold(next);
-        if (h.shown === 0) { h.p = settle(progress); h.step = settle(option); h.options = []; }
-        if (key && view.ready) { left.eye.copy(view.eye); left.at.copy(view.at); glide = 0; }
-      }
+      if (next !== key && key && view.ready) { left.eye.copy(view.eye); left.at.copy(view.at); glide = 0; }
       key = next; goal = progress; pick = option;
       wake();
     },
@@ -400,7 +432,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     hit(x: number, y: number) {
       if (!key) return undefined;
       ray.setFromCamera(new THREE.Vector2((x / area.width) * 2 - 1, 1 - (y / area.height) * 2), camera);
-      for (let o: THREE.Object3D | null = ray.intersectObjects(hold(key).picks)[0]?.object ?? null; o; o = o.parent)
+      for (let o: THREE.Object3D | null = ray.intersectObjects(held.get(key)?.picks ?? [])[0]?.object ?? null; o; o = o.parent)
         if (o.userData.pick !== undefined) return o.userData.pick as number;
       return undefined;
     },

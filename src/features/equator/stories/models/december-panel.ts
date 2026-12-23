@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { models as bernstein } from "./bernstein";
+import { stadium } from "./stadium";
 import { BLUE, CREAM, DEEP, FERN, LIT, OAK, RUST, SKIN, TAU, TOMATO, WOOD, actor, ball, bubble, card, cloud, copies, crowd, disc, dots, flat, grow, lamp, lathe, own, palm, played, pop, press, shines, sit, stage, swing, table } from "./table";
-import { C, armchair, beam, between, birds, box, boxShape, chair, clamp, ease, enter, flag, glow, glows, group, join, many, mix, noise, paint, pushing, range, roller, sitter, size, solid, turn, walker, walking, type Frame, type Model, type Models, type Pose, type V3 } from "./kit";
+import { C, armchair, beam, between, birds, box, boxShape, chair, clamp, each, ease, enter, flag, glow, glows, group, join, many, mix, noise, paint, pushing, range, roller, sitter, size, solid, turn, walker, walking, type Frame, type Making, type Models, type Pose, type V3 } from "./kit";
 
 const { PI, sin, cos, abs, hypot, atan2, sign, max, min } = Math;
 const O: V3 = [0, 0, 0];
@@ -9,7 +9,7 @@ const O: V3 = [0, 0, 0];
 const HOORAY = { armL: [2.8, -0.42, 0.25], armR: [2.8, -0.42, 0.25], head: [-0.2] };
 
 /* The room fills row by row, then the four panelists take their seats. */
-function room(): Model {
+function* room(): Making {
   const HUB = -5.5, H = 1.38, BIG = 2, STEP = 1.36, dusk = new THREE.Color("#5f7ba6"), day = new THREE.Color("#fffaf0");
   const four = ["#4aa39e", C.gold, "#3f83b5", RUST], rows = range(4), width = (k: number) => [0.86, 0.72, 0.62, 0.54][k];
   const seats = rows.flatMap((k) => range(5 + k).map((i) => {
@@ -23,7 +23,7 @@ function room(): Model {
   const pack = press().color(RUST).box(0.34, 0.4, 0.17).color(C.navy).box(0.26, 0.17, 0.05, 0, 0.04, 0.1).mesh();
   const tote = press().color(C.gold).box(0.32, 0.3, 0.13).bar([-0.1, 0.3, 0], [0, 0.46, 0], 0.012).bar([0, 0.46, 0], [0.1, 0.3, 0], 0.012).mesh();
   const perch = size(press().color("#5fb0a8").box(0.42, 0.05, 0.4, 0, 0.23, 0.02).box(0.42, 0.24, 0.045, 0, 0.5, -0.2).color(DEEP).box(0.36, 0.02, 0.3, 0, 0.02).box(0.05, 0.22, 0.05, 0, 0.02).box(0.05, 0.3, 0.03, 0, 0.24, -0.22).mesh(), H);
-  const stands = rows.map((k) => {
+  const stands = yield* each(rows, (k) => {
     const y = k * 0.4, a = width(k), r = 5.6 + k * STEP, m = press(), own = seats.filter((s) => s.k === k);
     if (k) m.color(BLUE).arc(r - 0.98, r + 0.36, a + 0.03, y, 0, HUB);
     if (k > 2) range(25).forEach((i) => { const q = (i - 12) * 0.0472; m.color(i % 2 ? WOOD : C.honey).box(0.26, y + 0.08, 0.06, sin(q) * (r + 0.4), 0, HUB + cos(q) * (r + 0.4), q); });
@@ -34,14 +34,16 @@ function room(): Model {
     return row;
   });
   // Seven kinds of student, some writing, some typing and some deep in thought
-  const kinds = (["write", "type", "think", "write", "type", "talk", "lap"] as const).map((pose, i) => {
+  const kinds = yield* each(["write", "type", "think", "write", "type", "talk", "lap"] as const, (pose, i) => {
     const list = people.filter((_, j) => (j * 3) % 7 === i);
     return { list, mesh: crowd(list.length, sitter([C.teal, C.gold, C.paper, RUST, C.mint, TOMATO, C.honey][i], SKIN[(i * 2) % 5], 1, { pose: sit(pose), seed: [36, 12, 5, 26, 2, 8, 29][i] })) };
   });
+  yield;
   const wheeler = roller(C.gold, SKIN[1], C.paper, 1.2, { seed: 71 });
   // Two have a question for the panel.
-  const askers = asking.map((_, i) => actor(walker([RUST, C.mint][i], SKIN[i + 1], 1, { seed: [11, 53][i] }), sit("write"), i ? sit("hand") : "raise"));
+  const askers = yield* each(asking, (_, i) => actor(walker([RUST, C.mint][i], SKIN[i + 1], 1, { seed: [11, 53][i] }), sit("write"), i ? sit("hand") : "raise"));
   // Laptops open once their owners sit. The others have a notebook and a pen.
+  yield;
   const typing = kinds.flatMap((k, i) => (i % 3 === 1 ? k.list : [])), noting = kinds.flatMap((k, i) => (i % 3 === 1 ? [] : k.list));
   const laptop = copies(typing.length, press().color(C.navy).box(0.44, 0.025, 0.28).mesh(), turn(group([0, 0.02, -0.14], press().color(C.navy).box(0.44, 0.29, 0.02).color("#dff3ee").box(0.39, 0.25, 0.01, 0, 0.025, 0.013).mesh()), 0, -0.3));
   const book = press().color(TOMATO).box(0.42, 0.02, 0.3).color(CREAM).box(0.19, 0.03, 0.27, -0.1).box(0.19, 0.03, 0.27, 0.1).color(BLUE); range(4).forEach((i) => book.box(0.13, 0.008, 0.012, -0.1, 0.03, i * 0.05 - 0.08));
@@ -56,6 +58,7 @@ function room(): Model {
   });
 
   // Where the panel sits
+  yield;
   const spots = rows.map((i): V3 => { const x = i * 1.72 - 2.86; return [x, 0.27, abs(x + 0.28) * 0.24 - 4.5]; });
   const seat = (i: number, o: THREE.Object3D) => turn(group(spots[i], o), -spots[i][0] * 0.13);
   const wall = press().color(DEEP).box(11, 5.4, 0.24, 0, 0, -6.7);
@@ -68,9 +71,11 @@ function room(): Model {
   wall.color(WOOD).box(7.7, 0.24, 3.3, -0.28, 0, -4.4).color("#2f8f8c").box(7.4, 0.03, 3, -0.28, 0.24, -4.4).color(OAK).box(0.08, 0.4, 0.4, -1.75, 0.27, -3.15).box(0.08, 0.4, 0.4, 1.2, 0.27, -3.15).color(C.paper).box(3.5, 0.06, 0.56, -0.28, 0.67, -3.15);
   range(4).forEach((i) => wall.color(C.mint).plate(0.06, 0.2, i * 0.86 - 1.4, 0.73, -3.25, 10).color(four[i]).box(0.3, 0.03, 0.22, i * 0.86 - 1.7, 0.73, -3.1, 0.2));
   [-5, 5.05].forEach((x) => { wall.color(C.gold).plate(0.24, 0.5, x, 0, -5.6, 16, 1.25).color("#4f9a62"); range(3).forEach((k) => wall.plate((a) => (0.62 - k * 0.12) * (1 + 0.14 * sin(a * 6 + k)), 0.75, x, 0.45 + k * 0.42, -5.6, 24, 0)); });
+  yield;
   const front = wall.color(C.honey).box(0.95, 1.3, 0.55, 4.3, 0, -3.9, -0.5).color(C.paper).box(1.1, 0.07, 0.75, 4.3, 1.3, -3.9, -0.5).color(C.navy).bar([4.5, 1.3, -3.8], [4.4, 1.85, -3.7], 0.02).color(C.navy).box(5.1, 2.7, 0.08, 0, 1.95, -6.4)
     .mesh(disc(0.16, C.sand, 4.8, 4, -6.46), ball(0.06, C.navy, [4.39, 1.88, -3.7]), card("M-1.3 0L0 0L0 .24", WOOD, -4.4, 1.5, -4.13, 0), ...rows.map((i) => seat(i, armchair(C.paper, 1.8))));
   front.material = paint("#ffffff", { vertexColors: true });
+  yield;
   const screen = lamp(C.paper, 0, box(4.8, 2.4, 0.04, C.paper, [0, 2.1, -6.36], 0)); screen.receiveShadow = false;
   // A sign for each of the four jobs: a gavel, a book, a film camera and a graduation cap
   const ink = CREAM, signs = [
@@ -139,7 +144,7 @@ function room(): Model {
 }
 
 /* One mountain of stacked card, four ways up. The layers make room for each. */
-function opening(): Model {
+function* opening(): Making {
   const TOP = 5.3, HILL = 2.35, W = 0.42, ROAD = 0.66, SIDES = 132, sx = 3.55, sz = 2.55;
   /** How far a contour bulges, and how wide each hill still is at a height. */
   const bulge = (a: number) => 1 + 0.09 * sin(2 * a + 1) + 0.06 * sin(3 * a + 2);
@@ -193,7 +198,9 @@ function opening(): Model {
     });
     return (u: number, v: number) => { const far = hypot(u - x, v - z), k = slot(atan2(u - x, v - z)); for (let i = n - 1; i >= 0; i--) if (far < rings[i][k]) return (i + 1) * h; return 0; };
   };
+  yield;
   const high = pile(11, TOP, big, 0, 0, "#f3ecd8", [[road, ROAD], [gold, W], [woods, W], [over, W]]), low = pile(5, HILL, small, sx, sz, "#9dbf90", [[up, W]]), ground = (x: number, z: number) => max(0.06, high(x, z), low(x, z));
+  yield;
   const banks = range(13).map((i) => new THREE.Color("#3d6b4f").lerp(new THREE.Color("#cbbf9c"), (i / 12) ** 1.6)), bank = (y: number) => banks[Math.round((y / TOP) * 12)];
   land.strip(road, ROAD, DEEP, bank, 0.5).strip(road, 0.06, C.sand, "", 0, 0.014, (i) => i % 4 < 2);
   [[woods, "#e2d3b0"], [gold, "#c99a52"], [up, "#b96f4b"], [over, "#b96f4b"]].forEach(([list, color]) => land.strip(list as Dots, (i) => W * (0.88 + noise(i, 7) * 0.24), color as string, bank, 0.5));
@@ -209,6 +216,7 @@ function opening(): Model {
   [-0.24, 0.24].forEach((s) => { land.color(OAK); [0, span].forEach((i) => { const [x, y, z] = hang(i, s, -0.6); land.box(0.08, 1.14, 0.08, x, y, z, dir); }); land.color(C.sand); range(span).forEach((i) => { const drop = (k: number) => 0.46 - sin((k / span) * PI) * 0.16; land.bar(hang(i, s, drop(i)), hang(i + 1, s, drop(i + 1)), 0.016); if (i % 2) land.bar(hang(i, s, 0), hang(i, s, drop(i)), 0.01); }); });
 
   // Firs stand clear of every path and close in on both sides of the second one.
+  yield;
   const thin = routes.flatMap((q) => q.dots.filter((_, i) => i % 2)), clear = (x: number, z: number, r: number) => !thin.some((d) => hypot(d.x - x, d.z - z) < r);
   const fir = (x: number, z: number, h: number, i: number) => {
     const y = ground(x, z) - 0.03;
@@ -217,17 +225,22 @@ function opening(): Model {
     range(3).forEach((k) => land.plate((a) => (0.3 - k * 0.065) * h * (1 + 0.16 * sin(a * 5 + i)), 0.44 * h, x, y + (0.14 + k * 0.24) * h, z, 10, 0));
   };
   woods.forEach((_, i) => [1, -1].forEach((s) => { if (i % 2 === (s > 0 ? 0 : 1)) { const [x, z] = beside(woods, i, s * (0.38 + noise(i, 3) * 0.3)); if (clear(x, z, 0.32)) fir(x, z, 0.6 + noise(i, 4) * 0.4, i); } }));
+  yield;
   range(300).forEach((i) => {
     const a = i * 2.4, q = 5.2 * (0.35 + 0.68 * noise(i, 2) ** 0.7) * bulge(a), x = sin(a) * q, z = cos(a) * q;
     if (clear(x, z, 0.44)) fir(x, z, 0.75 + noise(i, 3) * 0.55, i);
   });
+  yield;
   const clouds = [cloud(1.2, 0), cloud(0.9, 2), cloud(0.75, 4)], flock = birds(6, C.navy, 0.42);
   const sun = group(O, lamp("#f0b64f", 0.45, disc(1.75, C.gold)), lamp("#f6d489", 0.35, disc(2.25, C.gold, 0, 0, -0.08))), dawn = turn(group([-4.4, 0, -6.4], sun), 0.62);
+  yield;
   const climbers = [walker(C.paper, SKIN[1], 1, { seed: 5 }), walker(C.gold, SKIN[3], 1.05, { seed: 30 }), walker(RUST, SKIN[2], 0.98, { seed: 36 }), roller(C.teal, SKIN[0], C.navy, 1.05, { seed: 71 })];
   const banner = flag(1.7, 1, TOMATO);
-  const last = [-1, -1, -1, -1];
+  yield;
+  const hill = land.mesh(), last = [-1, -1, -1, -1];
+  yield;
   return {
-    root: stage(land.mesh(), group([-0.15, TOP, -0.5], press().color(C.navy).plate(0.045, 2.75, 0, 0, 0, 10).mesh(ball(0.08, C.gold, [0, 2.78, 0])), banner), ...climbers.map((c) => group(O, c)), ...clouds.map((c) => group(O, c)), group(O, flock), group(O, dawn)),
+    root: stage(hill, group([-0.15, TOP, -0.5], press().color(C.navy).plate(0.045, 2.75, 0, 0, 0, 10).mesh(ball(0.08, C.gold, [0, 2.78, 0])), banner), ...climbers.map((c) => group(O, c)), ...clouds.map((c) => group(O, c)), group(O, flock), group(O, dawn)),
     ...swing([-0.8, 0.26, 22.4, 0.2, 2.5, 0], [-0.1, 0.56, 24.4, 0.2, 2.2, 0], [0.5, 0.3, 23.4, 0.2, 3, 0]).model,
     update({ p, time, light }) {
       const day = ease(p, 0.5, 0.95);
@@ -269,7 +282,7 @@ function opening(): Model {
 }
 
 /* The panel's table. Each topic is a small scene of its own. */
-function topics(): Model {
+function* topics(): Making {
   // A résumé writes itself under a pen, then gets a ribbon.
   let sum = 0;
   const lines = range(11).map((i) => {
@@ -288,12 +301,14 @@ function topics(): Model {
   const niche = turn(press().color(DEEP).arc(1.42, 1.5, 1.45, 2.05, 0.1, 0).color(C.gold).arc(1.4, 1.52, 1.45, 0.06, 2.15, 0).mesh(), PI);
   const set = press().color(C.gold).plate(1.6, 0.05, 0, 0, 0, 56).color(C.navy).plate(1.54, 0.06, 0, 0.05, 0, 56).color(DEEP).plate(0.42, 0.26, 0, 0.11, -0.55, 28).color(C.gold).plate(0.44, 0.04, 0, 0.37, -0.55, 28).mesh(niche);
   const spots = [[-1.02, 0.12], [-0.42, 0.52], [0.42, 0.52], [1.02, 0.12]], SLUMP = { armL: [0.2, 0.04, 0.12], armR: [0.2, 0.04, 0.12], back: [0.34], head: [0.5] };
-  const mates = spots.map(([x, z], i) => {
+  yield;
+  const mates = yield* each(spots, ([x, z], i) => {
     const look = { seed: [13, 17, 56, 9][i], legs: ["#6e8a93", "#a08a5a", "#6e8a93", "#8a7a5c"][i] }, coat = [C.teal, C.paper, C.honey, RUST][i], skin = SKIN[[2, 1, 4, 3][i]];
     const who = actor(i ? walker(coat, skin, 0.8, look) : roller(coat, skin, C.mint, 0.84, look), SLUMP, i ? (["raise", "relaxed", "hips"] as const)[i - 1] : { ...pushing(0, 0), armL: [2.9, -0.2, 0.2], head: [-0.1] });
     who.position.set(x, 0.11, z); who.rotation.y = [-1.05, 0.12, -0.12, -0.4][i]; return who;
   });
   const lead = actor(walker(C.gold, SKIN[1], 0.95, { legs: C.paper, seed: 20 }), "stand", { armL: [0.7, 0.75, 0.5, -0.5], armR: [0.7, 0.75, 0.5, -0.5], head: [0.05] }); lead.position.set(0, 0.41, -0.55);
+  yield;
   const arcs = spots.map(([x, z], i) => {
     const wide = abs(x) > 0.5, from: V3 = [sign(x) * (wide ? 0.42 : 0.1), wide ? 1.05 : 0.98, wide ? -0.32 : -0.4], to: V3 = [x, i ? 0.92 : 0.86, z + 0.03], up = wide ? 0.62 : 0.36;
     const way = (t: number): V3 => [mix(from[0], to[0], t), mix(from[1], to[1], t) + sin(t * PI) * up, mix(from[2], to[2], t)];
@@ -303,6 +318,7 @@ function topics(): Model {
   const grown = [-1, -1, -1, -1, -1];
 
   // A pop-up book: pages turn, then two people and their small talk stand up.
+  yield;
   const pages = [0, 1].map(() => group(O, card("M0 0Q.6 .16 1.5 .02L1.5 .045Q.6 .2 0 .03", C.paper, 0, 1.9)));
   const cover = press().color(C.navy).box(3.2, 0.06, 2.1); range(8).forEach((i) => cover.color(i % 4 ? C.navy : C.gold).box(0.9 - (i % 4) * 0.1, 0.012, 0.05, i < 4 ? -0.75 : 0.75, 0.26, 0.35 + (i % 4) * 0.16));
   const talker = (color: string, head: string) => own({}, card("M-.35 0Q-.35 .7 0 .7Q.34 .7 .35 0", color, 0, 0.04), disc(0.22, head, 0, 0.95, -0.02, 0.045));
@@ -310,6 +326,7 @@ function topics(): Model {
   const book = turn(group([0, 0.02, 0.1], cover.mesh(...[-1, 1].map((k) => card(`M0 0.16Q${k * 0.6} 0.35 ${k * 1.5} 0.2L${k * 1.5} .06L0 .06`, C.paper, 0, 1.9))), ...pages, ...stands), 0, 0.12);
 
   // An envelope that opens and closes. The letter comes halfway out.
+  yield;
   const flap = group([0, 1.5, 0], own({}, card("M-1.2 0L1.15 0L.12 -.85L-.12 -.85", C.teal, 0.16), disc(0.18, RUST, 0, -0.7, 0.18)));
   const paper = press().color(C.sand).box(2, 1.4, 0.03); range(4).forEach((i) => paper.color(i ? C.navy : C.gold).box(i ? 1.6 - i * 0.2 : 0.9, 0.06, 0.02, i ? 0.1 - i * 0.1 : -0.35, 1.1 - i * 0.2, 0.016));
   const note = paper.mesh(), letter = turn(group([0, 0.02, 0.1], press().color(C.teal).box(2.3, 1.5, 0.04, 0, 0, -0.08).mesh(card("M-1.2 0L1.15 0L1.15 1.5L0 .6L-1.2 1.5", C.mint, 0.07), card("M-1.2 0L1.15 0L0 .85", C.sea, 0.12)), note, flap), 0, -0.08);
@@ -323,6 +340,7 @@ function topics(): Model {
   const pans = [group(O, pan, ...money), group(O, pan.clone(), equal)], bar = group([0, 2, 0], press().color(C.navy).box(2.7, 0.09, 0.1, 0, -0.045).mesh(ball(0.075, C.gold, [-1.3, 0, 0]), ball(0.075, C.gold, [1.3, 0, 0]), card("M-.05 .02L.05 .02L0 .35", C.gold)));
   const scale = group(O, press().color(C.navy).plate(0.7, 0.12, 0, 0, 0, 36, 0.9).plate(0.08, 2, 0, 0, 0, 12, 0.7).color(C.gold).plate(0.5, 0.12, 0, 0.12, 0, 28, 0.6).mesh(ball(0.12, C.paper, [0, 2, 0.05])), bar, ...pans);
 
+  yield;
   const crew = group([0, 0, -0.1], set, lead, ...mates, ...arcs.map((l) => l.m), pads, sparks);
   const all = table([page, crew, book, letter, scale].map((o, i) => size(group(O, o), [1.4, 1.36, 1.2, 1.4, 1.4][i])), { top: C.paper, foot: C.navy, people: [C.teal, C.navy, C.pine, RUST] });
   return {
@@ -374,10 +392,11 @@ function topics(): Model {
 }
 
 /* The two cases together. An airliner crosses the stadium and seats light up in its wake. */
-function cases(): Model {
-  // The stadium from the justice's own page. Whatever stands still in it is drawn in one go.
-  const ground = bernstein.stadium(), kept = group(O), treads: THREE.Vector3[] = [], at = new THREE.Vector3(), turned = new THREE.Matrix4();
+function* cases(): Making {
+  // Whatever stands still in the stadium is drawn in one go.
+  const ground = yield* stadium(), kept = group(O), treads: THREE.Vector3[] = [], at = new THREE.Vector3(), turned = new THREE.Matrix4();
   let seats: THREE.InstancedMesh | undefined;
+  yield;
   ground.update!({ step: 2 } as Frame);
   // Its trees stand far to the side there. Here they gather at the corners.
   ground.root.children.filter((o) => o.position.x > 6).forEach((o, i) => { const k = i % 4; o.position.set((k % 2 ? 1 : -1) * (5.1 + noise(i, 5) * 0.4), 0, (k > 1 ? -1 : 1) * (5.5 + (i >> 2) * 0.75 - noise(i, 6) * 0.3)); });
@@ -391,12 +410,14 @@ function cases(): Model {
     const row = (o as THREE.Mesh).geometry?.attributes.position;
     if (row?.count === 2400) for (let i = treads.length % 5; i < 200; i += 3) treads.push(new THREE.Vector3().fromBufferAttribute(row, i * 12 + 6).add(at.fromBufferAttribute(row, i * 12 + 8)).multiplyScalar(0.5));
   }
+  yield;
   const spots = range(seats?.count ?? 0).map((i) => { seats!.getMatrixAt(i, turned); return new THREE.Vector3().setFromMatrixPosition(turned); });
   // Fans fill the other rows, clear of the accessible seats.
   const fans = treads.filter((v, i) => noise(i, 3) > 0.12 && spots.every((q) => abs(q.x - v.x) > 0.15 || abs(q.z - v.z) > 0.15)), stand = many(join([boxShape(0.1, 0.12, 0.08), boxShape(0.055, 0.055, 0.055).translate(0, 0.125, 0)]), max(1, fans.length), (i) => ["#4d8fbd", "#2f6f9f", "#5fa9a8", "#3a6288", "#6d9fc0", "#2f6f9f", "#dfe6df"][Math.floor(noise(i, 9) * 6.4)]);
   stand.castShadow = false; stand.place((o, i) => { if (fans[i]) o.position.copy(fans[i]); o.rotation.y = i; });
   const halos = glows(max(1, spots.length), "#ffb83a", 0.3);
   // The body is turned on a lathe. Everything painted on it follows the same outline.
+  yield;
   const shape = [[0, -2.5], [0.07, -2.4], [0.2, -2], [0.35, -1.4], [0.45, -0.8], [0.45, 0], [0.45, 1.2], [0.4, 1.7], [0.3, 2], [0.18, 2.2], [0, 2.3]];
   const girth = (x: number) => { const k = clamp(shape.findIndex((q) => q[1] >= x), 1, 10), [a, b] = [shape[k - 1], shape[k]]; return mix(a[0], b[0], clamp((x - a[1]) / (b[1] - a[1]))); };
   const tube = lathe(shape, C.paper, O, 28); tube.geometry.rotateZ(-PI / 2);
@@ -409,12 +430,15 @@ function cases(): Model {
   patch(C.mint, -2.1, 2.2, -1.5, -0.5, 12, 0.006); patch(C.gold, -2.3, 2.1, -0.35, -0.22, 14); patch(C.navy, 1.8, 2, 0.35, 0.85, 2, 0.014); patch(C.navy, 1.8, 2, 0.9, 1.5, 2, 0.014);
   range(15).forEach((i) => patch(C.navy, i * 0.2 - 1.4, i * 0.2 - 1.3, 0.1, 0.35));
   const fin = (d: string, color: string, h: number, x: number, y: number, s: number, up = 0.12) => turn(card(d, color, 0, h, x, y), 0, s * (PI / 2 - up));
+  yield;
   const body = skin.mesh(tube, fin("M.62 0L-.4 0L-.85 1.3L-.4 1.3", C.navy, 0.07, -1.6, 0.4, 0), fin("M.1 .7L-.65 .7L-.7 .9L-.05 .9", C.gold, 0.09, -1.6, 0.4, 0),
     ...[1, -1].flatMap((s) => [fin("M.62 .2L-.4 .2L-1.3 2.8L-1 2.8", C.paper, 0.06, 0.16, -0.14, s), fin("M-1 2.8L-1.3 2.8L-1.5 3.1L-1.2 3.1", C.gold, 0.06, 0.16, -0.14, s), fin("M.22 0L-.26 0L-.65 1.1L-.4 1.1", C.gold, 0.05, -1.9, 0.22, s, 0.2),
       turn(lathe([[0.14, -0.45], [0.2, -0.2], [0.22, 0.24], [0.18, 0.26], [0.18, 0.12], [0, 0.12]], C.navy, [0.3, -0.4, s * 1.1]), 0, 0, -PI / 2), box(0.5, 0.4, 0.05, C.paper, [0.2, -0.28, s * 1.1], 0)]));
+  yield;
   const blades = press().color(C.mint); range(9).forEach((i) => blades.bar(O, [0.02, sin(i * TAU / 9) * 0.18, cos(i * TAU / 9) * 0.18], 0.018));
   const props = flat(copies(2, blades.color(C.gold).bar(O, [0.08, 0, 0], 0.035).mesh())), strobe = lamp(CREAM, 1, ...[-1, 1].map((s) => ball(0.06, C.paper, [-1.2, 0.35, s * 2.9])));
   const plane = group(O, body, props, lamp(LIT, 1.2, ball(0.075, C.paper, [1.2, -0.45, 0])), strobe, glow(0.55, [1.3, -0.45, 0.2])), clouds = [cloud(1.5, 0), cloud(1.2, 2), cloud(0.95, 4)];
+  yield;
   const beat = {} as Frame, room = enter(group(O, press().mesh(ground.root), kept, stand, halos), "whole");
   let shown = -1, waved = false;
   return {
@@ -450,13 +474,13 @@ function cases(): Model {
 }
 
 /* Dinner. It gets dark, the lights come on and talk rises from around the table. */
-function dinner(): Model {
+function* dinner(): Making {
   const TOP = 1.2, H = 2.15, leaf = "#5f9a5a", crust = "#c98a48", bend = PI / 2;
   // Where they sit and which way they face. The first uses a wheelchair.
   const seats = [[-4.55, 0, bend], [-2.8, -1.8, 0], [-0.9, -1.8, 0], [0.95, -1.8, 0], [2.8, -1.8, 0], [4.5, 0, -bend], [2.4, 1.8, -PI], [-2.4, 1.8, -PI]];
   // Eating, talking, laughing, pouring, reaching for a glass and lifting it
   const ways: Pose[] = [sit("eat"), sit("talk"), sit("laugh"), { ...sit("eat"), armR: [1.72, -0.12, 0.3, 0.2] }, { ...sit("eat"), armR: [1.2, 0.24, 0.3] }, { ...sit("lap"), armR: [2.05, 0.02, 0.4, 0.1], head: [-0.16], back: [0.03] }];
-  const guests = seats.map(([x, z, yaw], i) => {
+  const guests = yield* each(seats, ([x, z, yaw], i) => {
     const look = { seed: [16, 0, 26, 33, 8, 11, 2, 71][i] }, coat = [C.teal, RUST, C.paper, C.gold, "#3f83b5", C.olive, C.mint, TOMATO][i], skin = SKIN[[2, 0, 1, 4, 0, 3, 0, 1][i]];
     const who = actor(i ? walker(coat, skin, H, look) : roller(coat, skin, C.navy, 1.86, look), ...ways);
     who.position.set(x, 0, z); who.rotation.y = i ? yaw : 0; return Object.assign(who, { hand: palm(who) });
@@ -466,6 +490,7 @@ function dinner(): Model {
   const spots = seats.map(([x, z, a], i) => { const far = i ? 1.02 : 0.98; return [x + sin(a) * far, z + cos(a) * far, a + PI]; });
   /** Bite number i of a pile, `far` from its middle. */
   const bite = (it: ReturnType<typeof press>, i: number, r: number, color: string, far: number, y: number, x = 0) => it.color(color).plate(r, r * 1.5, x + sin(i * 2.4) * far, y, cos(i * 2.4) * far, 5 + i % 2, 0.4);
+  yield;
   const plates = range(3).map((k) => {
     const it = press().color(RUST).box(0.18, 0.014, 0.4, -0.5).color(C.navy).box(0.028, 0.02, 0.35, -0.5, 0.014).color(C.paper).plate(0.25, 0.045, 0, 0, 0, 28, 1.4).color(C.mint).plate(0.25, 0.012, 0, 0.041);
     if (!k) it.color(C.honey).plate(0.27, 0.05, 0, 0.05, 0, 3).color(crust).box(0.45, 0.07, 0.07, 0, 0.05, -0.14);
@@ -479,6 +504,7 @@ function dinner(): Model {
   const glasses = glass(0.1, 0.3, C.mint), water = glass(0.085, 0.22, C.teal); Object.assign(glasses.material, { transparent: true, opacity: 0.45 }); glasses.castShadow = water.castShadow = false;
 
   // On the table: a pizza, a loaf, a bowl of salad and candles
+  yield;
   const wicks = [-2.5, -0.7, 0.7, 2.5], board = press().color(WOOD).box(8.4, 0.14, 2.5, 0, TOP - 0.14).color(OAK).box(7.6, 0.12, 1.5, 0, TOP - 0.25).color(C.paper).box(8.5, 0.014, 0.75, 0, TOP);
   [-1, 1].forEach((s) => board.color(OAK).box(0.16, 1, 0.16, s * 3.5, 0, 0.75).box(0.16, 1, 0.16, s * 3.5, 0, -0.75).color(RUST).box(8.5, 0.02, 0.05, 0, TOP, s * 0.3).color(C.paper).box(0.02, 0.4, 0.75, s * 4.24, TOP - 0.4));
   board.color(OAK).box(0.95, 0.05, 0.5, 0, TOP + 0.01).plate(0.7, 0.03, -1.6, TOP + 0.02, 0, 32).color(crust).plate(0.6, 0.07, -1.6, TOP + 0.05, 0, 32).color(C.honey).plate(0.55, 0.02, -1.6, TOP + 0.12, 0, 28).color(TOMATO);
@@ -486,7 +512,9 @@ function dinner(): Model {
   board.color(OAK); range(3).forEach((i) => board.box(1.1, 0.006, 0.018, -1.6, TOP + 0.14, 0, i * 1 + 0.2));
   wicks.forEach((x) => board.color(C.gold).plate(0.14, 0.05, x, TOP + 0.014, 0.04, 16).color(C.paper).plate(0.05, 0.4, x, TOP + 0.06, 0.04, 12));
   board.color(C.teal).plate(0.32, 0.3, 1.6, TOP, 0, 30, 1.9); range(16).forEach((i) => bite(board, i, 0.17, i % 5 === 3 ? TOMATO : leaf, 0.12 * i ** 0.5, TOP + 0.4 - i * 0.012, 1.6));
+  yield;
   const feast = board.mesh(...seats.slice(1).map(([x, z, a]) => turn(group([x, 0, z], chair(C.honey, H)), a)), ...range(5).map((i) => { const m = solid(new THREE.SphereGeometry(0.16, 10, 8), i % 2 ? C.gold : crust, [i * 0.16 - 0.3, TOP + 0.18, 0]); m.scale.set(0.7, 0.85, 1.3); return m; }));
+  yield;
   const flames = many(new THREE.SphereGeometry(0.055, 10, 8).scale(1, 1.9, 1).translate(0, 0.09, 0), 4, CREAM); shines(flames, "#ff9a2e", 0.7);
   // A guide dog lies on the rug with its harness on.
   const lump = (r: number, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, color: string = C.honey) => { const m = ball(r, color, [x, y, z]); m.scale.set(sx, sy, sz); return m; };
@@ -496,6 +524,7 @@ function dinner(): Model {
     ...[1, -1].flatMap((k) => [lump(0.08, 0.47, 0.6, k * 0.16, 0.8, 1.6, 0.4, "#c79a56"), lump(0.07, 0.62, 0.07, k * 0.12, 3.2, 0.9, 1), lump(0.14, -0.42, 0.14, k * 0.2, 1.5, 0.95, 0.8)])), tail), -0.35);
 
   // A paneled wall, a rug and a string of lights
+  yield;
   const hall = press().color(C.pine).box(10.8, 5.6, 0.2, 0, 0, -3.3).color(C.deep).box(10.9, 1.5, 0.24, 0, 0, -3.3).color(C.gold).box(10.9, 0.07, 0.3, 0, 1.5, -3.3).box(11, 0.12, 0.3, 0, 5.6, -3.3).color(C.pine); range(7).forEach((i) => hall.box(1.2, 0.95, 0.03, i * 1.5 - 4.4, 0.3, -3.1));
   range(3).forEach((i) => hall.color(i % 2 ? C.gold : DEEP).box(10.9 - i * 0.35, 0.02, 6.4 - i * 0.35, 0, 0.02 + i * 0.012, 0.1));
   const wire = (t: number): V3 => [mix(-5.3, 5.3, t), 5.4 - abs(sin(t * PI * 3)) * 0.6, -3], back = hall.color(C.navy).line(wire, 0.018, 48).mesh();

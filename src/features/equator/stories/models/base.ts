@@ -32,7 +32,20 @@ export type Model = {
   alive?: boolean;
 };
 export type Backdrop = { key: string; p: number; pick: number; view: View };
-export type Models = Record<string, () => Model>;
+/** A model being built in steps. The page gets a moment at each `yield`, so put
+    one wherever a few thousandths of a second of work have gone by. */
+export type Making = Generator<void, Model>;
+export type Models = Record<string, () => Model | Making>;
+/** Makes one thing for each item of a list, with a moment for the page in between. Use it as `yield* each(...)`. */
+export function* each<T, U>(list: readonly T[], make: (item: T, i: number) => U): Generator<void, U[]> {
+  const all: U[] = [];
+  for (const item of list) { if (all.length) yield; all.push(make(item, all.length)); }
+  return all;
+}
+/** Builds a model in one go, to stand inside another. */
+export function whole(steps: Making): Model {
+  for (;;) { const { done, value } = steps.next(); if (done) return value; }
+}
 
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -48,9 +61,22 @@ export const noise = (i: number, k = 1) => {
   return v - Math.floor(v);
 };
 
+/** Soft shadows take 16 looks at the shadow map for every dot on screen. Most
+    dots are fully in the light or fully in the shade, and six looks show that.
+    A side that faces away from the sun needs none. */
+export function quickShadows(shader: THREE.WebGLProgramParametersWithUniforms) {
+  const look = (x: number, y: number) => `texture2DCompare( shadowMap, uv + vec2( ${x}.0, ${y}.0 ) * texelSize, shadowCoord.z )`;
+  shader.fragmentShader = shader.fragmentShader
+    .replace("#include <shadowmap_pars_fragment>", THREE.ShaderChunk.shadowmap_pars_fragment.replace(/(uv -= f \* texelSize;\s*)shadow = /, `$1
+      float lit = ${[[0, 0], [1, 1], [-1, -1], [2, -1], [-1, 2], [2, 2]].map(([x, y]) => look(x, y)).join(" + ")};
+      if ( lit == 0.0 || lit == 6.0 ) shadow = lit / 6.0;
+      else shadow = `))
+    .replace("#include <lights_fragment_begin>", THREE.ShaderChunk.lights_fragment_begin.replaceAll("directLight.visible && receiveShadow", "directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0"));
+}
 /* Matte paper. It deepens towards the ground and catches the sky along its
    edges, which costs less than the shine of a standard surface. */
 function paper(shader: THREE.WebGLProgramParametersWithUniforms) {
+  quickShadows(shader);
   shader.vertexShader = shader.vertexShader.replace("void main() {", "varying float vLow;\nvoid main() {").replace("#include <project_vertex>", `#include <project_vertex>
     vec4 spot = vec4( transformed, 1.0 );
     #ifdef USE_INSTANCING
@@ -125,6 +151,28 @@ export function rod(top: number, bottom: number, h: number, color: Color, at: V3
 export const ball = (r: number, color: Color, at: V3 = [0, 0, 0]) => solid(r < 0.12 ? new THREE.SphereGeometry(r, 12, 8) : r < 0.32 ? new THREE.SphereGeometry(r, 20, 14) : new THREE.SphereGeometry(r, 28, 20), color, at);
 export const hoop = (r: number, tube: number, color: Color, at: V3 = [0, 0, 0], arc = Math.PI * 2) =>
   solid(new THREE.TorusGeometry(r, tube, tube < 0.06 ? 8 : 12, r < 0.5 ? 40 : 64, arc), color, at);
+
+/* Leaves, clouds and stones start from one of these. Working one out is slow. */
+const gems = new Map<number, THREE.BufferGeometry>();
+/** A round lump made of triangles. More `detail` is rounder. */
+export function gem(r: number, detail = 2) {
+  let one = gems.get(detail);
+  if (!one) {
+    const raw = new THREE.IcosahedronGeometry(1, detail), from = raw.attributes.position, seen = new Map<string, number>(), points: number[] = [], index: number[] = [];
+    // With no detail its faces are flat, so they can't share corners.
+    if (!detail) one = raw;
+    else {
+      for (let i = 0; i < from.count; i++) {
+        const at = [from.getX(i), from.getY(i), from.getZ(i)], key = at.map((v) => Math.round(v * 1e4)).join();
+        if (!seen.has(key)) { seen.set(key, seen.size); points.push(...at); }
+        index.push(seen.get(key)!);
+      }
+      one = new THREE.BufferGeometry().setIndex(index).setAttribute("position", new THREE.Float32BufferAttribute(points, 3)).setAttribute("normal", new THREE.Float32BufferAttribute(points, 3));
+    }
+    gems.set(detail, one);
+  }
+  return one.clone().scale(r, r, r);
+}
 
 /** A flat shape with some thickness, facing the viewer. */
 export function cut(draw: (s: THREE.Shape) => void, depth: number, color: Color, at: V3 = [0, 0, 0], bevel = 0.02) {

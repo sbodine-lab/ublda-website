@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, armchair, beam, bench, between, box, boxShape, bush, car, clamp, cloud, confetti, cord, dye, ease, fuse, glows, group, house, lamppost, many, mix, noise, paint, person, poses, pushing, range, roller, seated, sign, sitter, size, solid, tree, turn, walker, WOODS, type Frame, type Light, type Model, type Models, type Pose, type V3, type View } from "./kit";
+import { C, armchair, beam, bench, between, box, boxShape, bush, car, clamp, cloud, confetti, cord, dye, each, ease, fuse, glows, group, house, lamppost, many, mix, noise, paint, person, poses, pushing, range, roller, seated, sign, sitter, size, solid, tree, turn, walker, WOODS, type Frame, type Light, type Model, type Models, type Pose, type V3, type View } from "./kit";
 
 const { PI, abs, sin, cos, max, min } = Math, UP = PI / 2, two = [-1, 1], RAISED = [0.1, 2.5, 0.4, -UP];
 const { navy, gold, paper, teal, mint, pine, sand, honey } = C, white = "#fff", card = "#e6dcc0", warm = "#ffd27a", clay = "#c9824f", brown = "#8a5a3c", lagoon = "#2a7a80", moss = "#3b8f7c", grass = "#5d8f6b";
@@ -55,13 +55,18 @@ function home(roof: string, front: string, panel: string, pane: THREE.Material) 
 }
 
 /* A cozy night. A fire, two hosts and a guest on the big screen. */
-function fireside() {
+function* fireside() {
   const bright = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   // Lights hang from a pole on either side and the top of the screen.
   const string = cord([[-5.7, 5, 1.4], [-5, 4.8, 0], [-4, 6.3, -2.8], [0, 5.5, -2.8], [4, 6.3, -2.8], [5, 4.8, 0], [5.7, 5, 1.4]], 0.02, sand), bulbs = range(21).map((i) => string.curve.getPointAt((i + 0.5) / 21)), lights = glows(21, warm);
   /** A place in the ring around the fire. */
   const seat = (a: number, face = PI) => [sin(a) * 3.1, 0.35, 0.7 + cos(a) * 3.1, a + face], log: Row = [ROD, 0.3, 0.35, 0.3, clay], keen = [0.85, 0.1, 0.95, 0.5];
-  const hosts = two.map((s) => walker(s < 0 ? gold : teal, s < 0 ? sand : WOODS[2], 1.6, { hair: "short" })), guest = walker(paper, brown, 1.4, { hair: "bun" }), camper = roller(honey, brown, teal, 1.4, { hair: "curls" });
+  yield;
+  const hosts = yield* each(two, (s) => walker(s < 0 ? gold : teal, s < 0 ? sand : WOODS[2], 1.6, { hair: "short" }));
+  yield;
+  const guest = walker(paper, brown, 1.4, { hair: "bun" });
+  yield;
+  const camper = roller(honey, brown, teal, 1.4, { hair: "curls" });
   camper.hands.L.add(press([[ROD, 0.012, 1, 0.012, gold, 0, -1], [ROD, 0.05, 0.15, 0.05, white, 0, -1.1]]));
 
   // The guest is cut from paper, in a paper room of their own.
@@ -75,12 +80,17 @@ function fireside() {
   const flames = press([3, 4, 3, 2].flatMap((n, k) => range(n).map((i) => { const x = ((i + 0.5) / n - 0.5) * (1.3 - k * 0.3); return [TONGUE, 0.46 - k * 0.1, (1.9 - k * 0.4) * (1 - abs(x) * 0.6), 1, ["#d2461c", "#f0801f", "#ffba3d", white][k], x, 0, k * 0.1 + i * 0.01, 0, 0, x * 0.3]; })), bright);
   const tips = flames.geometry.attributes.position, rest = tips.array.slice(), fire = flat(put([0, 0.6, 0.7], flames)), sparks = glows(17, "#ffab3d"); flames.frustumCulled = false;
 
+  yield;
+  const sitting = [still(seat(-0.95), log, sitter(clay, sand, 1.4, { hair: "short", pose: { back: [0.35], armL: keen, armR: keen, head: [-0.2] } }))];
+  yield;
+  sitting.push(still(seat(1), log, sitter(mint, sand, 1.4, { pose: "relaxed" })));
+  yield;
   const root = put([],
     still([0, 0, 0.7], ...["#174a70", clay, sand, lagoon, sand, clay, brown].map((color, i) => { const r = [6.3, 3.6, 3.4, 3.1, 1.9, 1.7, 1.2][i]; return [ROD, r, 0.3 + i * 0.012, r, color, 0, 0, i ? 0 : -0.4]; })),
     still([0, 0, 0.7], ...range(11).map((i) => [BEAD, 0.25, 0.2, 0.25, i % 3 ? "#4f626e" : card, sin(i * 0.55) * 1.1, 0.5, cos(i * 0.55) * 1.1]), ...range(6).map((i) => [ROD, 0.1, 0.8, 0.1, brown, 0, 0.6, 0, i, 0, 1.4])),
     still([0, 0.3, -3.3], [7.9, 4.7, 0.25, gold, 0, 1.1], ...two.map((s) => [0.3, 1.3, 0.2, gold, s * 3])), screen,
     ...two.map((s, i) => put([s * 1.9, 0.3, -1.5, -s * 0.5], hosts[i], still([], armchair(s < 0 ? lagoon : clay, 1.6)))),
-    still(seat(-0.95), log, sitter(clay, sand, 1.4, { hair: "short", pose: { back: [0.35], armL: keen, armR: keen, head: [-0.2] } })), still(seat(1), log, sitter(mint, sand, 1.4, { pose: "relaxed" })),
+    ...sitting,
     put(seat(-1.6), guest, still([], log)), put(seat(1.6, UP), camper), ...two.map((s) => still([s * 5, 0.3, -1.7], [ROD, 0.4, 0.5, 0.4, clay], ...range(11).map((i) => [CONE, 0.2, 2, 0.05, i % 2 ? pine : moss, 0, 0.4, 0, i * 2.4, 0, i && 0.3 + (i % 4) * 0.2]))),
     flat(put([], press([string, ...bulbs.map(({ x, y, z }) => [CONE, 0.1, 0.17, 0.1, brown, x, y - 0.17, z]), ...two.map((s) => [ROD, 0.07, 4.8, 0.07, sand, s * 5.7, 0.3, 1.4])]), lights)), fire, sparks,
     flat(put([], press([[ROD, 0.6, 0.05, 0.6, warm, -3, 8, -4, 0, UP], ...range(7).map((i) => [0.2, 0.2, 0.05, warm, i * 1.5 - 4, 7 + noise(i, 4) * 1.5, -4, 0, 0, 0.8])], bright))));
@@ -104,7 +114,7 @@ function fireside() {
 }
 
 /* School, law, housing, then a company of their own. The town stands in a half ring. */
-function path() {
+function* path() {
   // One light for the school, the court, their house and every floor of the apartments.
   const lights = range(8).map(() => lit(teal, 0.01)), step = [0.65, 0.03, 0.9, card];
   const panes = (rows: number[][], light: THREE.Material, w: number, h: number) => press(rows.map((at) => [w, h, 0.05, "", ...at]), light);
@@ -118,18 +128,27 @@ function path() {
   const court = put([-1.9, 0.2, -1.8, 0.4], still([], [2.9, 0.04, 2.1, paper, 0, 0, 0.05], [2.5, 2, 1.2, teal, 0, 0, -0.35], [1, 1.5, 0.05, paper, 0, 0, 0.25], ...two.flatMap((s) => [0.7, 1.2].flatMap((x) => [[ROD, 0.15, 1.8, 0.15, paper, s * x, 0.1, 0.8], ...[0.03, 1.9].map((y) => [0.4, 0.1, 0.4, paper, s * x, y, 0.8])])), [3, 0.25, 2.1, paper, 0, 2], [ROOF, 3.1, 0.8, 2.1, navy, 0, 2.25], [ROOF, 2.2, 0.55, 0.03, card, 0, 2.3, 1.1], [...step, 0, 0, 1.4]), panes([[0, 0.05, 0.3]], lights[1], 0.85, 1.4), ...doors);
   // An apartment block that lights up floor by floor.
   const floors = range(5).map((f) => [-0.65, 0.65, 0].slice(0, f ? 3 : 2).map((x) => [x, 0.6 + f * 0.7, 0.8]));
+  yield;
   const flats = put([1.9, 0.2, -2, -0.4], still([], [2.1, 4.1, 1.5, paper], ...range(5).map((f) => [2.2, 0.05, 1.6, card, 0, 0.5 + f * 0.7]), [2.3, 0.15, 1.7, navy, 0, 4.1], [ROD, 0.3, 0.7, 0.3, clay, -0.5, 4.2, -0.2], [CONE, 0.35, 0.25, 0.35, navy, -0.5, 4.9, -0.2], ...floors.flat().map(([x, y]) => [0.5, 0.5, 0.05, navy, x, y - 0.05, 0.75]),
     [0.7, 1, 0.05, navy, 0, 0, 0.75], [0.95, 0.07, 0.5, gold, 0, 1, 1], ...range(4).flatMap((i) => { const x = i % 2 ? 0.65 : -0.65, y = 1.21 + i * 0.7; return [[0.65, 0.05, 0.35, navy, x, y, 0.9], [0.65, 0.2, 0.03, i % 3 ? teal : gold, x, y + 0.05, 1.1]]; }), put([0.65, 1.96, 0.95], person(gold, brown, 0.4, { hair: "short", pose: "wave" })), [...step, 0, 0, 1.4]), ...floors.map((rows, f) => panes(rows, lights[f + 3], 0.4, 0.4)));
+  yield;
   const { g, door } = home(clay, navy, brown, lights[2]), own = put([4.3, 0.2, 0.5, -0.65], g, still([], [0.9, 0.04, 1.2, card, 0, 0, 1.8]));
 
   // The way ends in a circle at their own front walk. At every door they carry something new.
+  yield;
   const [edge, road] = [paper, navy].map((color, i) => { const o = cord([[-4.5, 0, 4.1], [-3.4, 0, 3.2], [-2.7, 0, 1.8], [-2, 0, 0.8], [-1.1, 0, 0.2], [0, 0, 0], [1, 0, 0.2], [1.8, 0, 0.8], [2.1, 0, 1.5], [2.4, 0, 2.2]], 0.5 - i * 0.08, color); o.scale.y = 0.03 + i * 0.01; o.position.y = 0.205 + i * 0.013; return o; }), way = edge.curve, long = way.getLength();
-  const lead = walker(gold, sand, 1, { hair: "short" }), friend = walker(teal, brown, 1, { hair: "short" }), walk = put([], lead, still([0, 0.6, -0.2], box(0.25, 0.35, 0.15, pine, [0, 0, 0], 0.06)));
+  yield;
+  const lead = walker(gold, sand, 1, { hair: "short" }), friend = walker(teal, brown, 1, { hair: "short" });
+  yield;
+  const walk = put([], lead, still([0, 0.6, -0.2], box(0.25, 0.35, 0.15, pine, [0, 0, 0], 0.06)));
+  yield;
   const things = [press([[0.1, 0.25, 0.35, brown, 0, -0.3], [0.1, 0.05, 0.1, gold, 0, -0.08]]), press(two.map((k) => [ROD, 0.045, 0.8, 0.045, k > 0 ? mint : paper, k * 0.045, -0.4, 0.06]))];
   lead.hands.R.add(things[0]); lead.hands.L.add(things[1]);
   friend.hands.L.add(press([[ROD, 0.09, 0.03, 0.09, gold, 0, -0.02, 0, 0, UP], [0.035, 0.3, 0.035, gold, 0, -0.4], [0.1, 0.1, 0.035, gold, 0.05, -0.4]]));
   // Someone leaves the courthouse for the pond.
+  yield;
   const lawyer = roller(clay, "#dcb27c", navy, 0.95, { hair: "bob" }), out = curve([[-1.7, 0, -1.2], [-1.3, 0, -0.3], [-1, 0, 0.5], [-0.9, 0, 1.4], [-0.6, 0, 2.1]]);
+  yield;
   const ducks = put([0, 0.25, 3.4], ...two.map((k) => still([k * 0.6, 0, k * 0.2, UP - k * UP], [BEAD, 0.1, 0.08, 0.2, paper], [BEAD, 0.075, 0.075, 0.075, paper, 0, 0.15, 0.15], [BEAD, 0.04, 0.02, 0.07, gold, 0, 0.1, 0.2])));
   const move = once((p) => {
     let t = 0.05, much = 0; [[0, 0.17, 0.18], [0.19, 0.36, 0.22], [0.39, 0.54, 0.17], [0.57, 0.8, 0.38]].forEach(([a, b, far]) => { t += far * ease(p, a, b); much += busy(p, a, b); });
@@ -145,9 +164,12 @@ function path() {
     doors.forEach((o, i) => { o.rotation.y = two[i] * 1.75 * pop(p, 0.24, 0.36); });
     door.rotation.y = -1.9 * ease(p, 0.79, 0.9);
   });
+  yield;
+  const green = yield* each([[[-3.2, -2.3], [0, -3.4], [3.5, -2.2], [-5.9, -0.6], [5.9, -0.7]], [[-2.4, 3.9], [1.9, 4.3], [-1.7, 2.3], [5.2, 2]], [[-5.2, 2.6], [0.1, -0.7], [4.7, 2.9]]], (spots, k) => still([0, 0.2], ...spots.map(([x, z], i) => put([x, 0, z], k > 1 ? lamppost(1.4) : (k ? bush : tree)(i % 2 ? moss : pine, 1.4 - k * 0.3)))));
+  yield;
   const root = put([], still([], [ROD, 6.4, 0.2, 5.1, grass, 0, 0, 0.35], [ROD, 1.4, 0.22, 1.1, card, 0, 0, 3.4], [ROD, 1.2, 0.24, 1, teal, 0, 0, 3.4]), ducks,
     flat(still([], edge, road, [ROD, 0.9, 0.228, 0.9, paper, 2.9, 0, 2.4], [ROD, 0.8, 0.25, 0.8, navy, 2.9, 0, 2.4], ...range(17).map((i) => { const o = solid(CARD, sand); o.scale.set(0.05, 0.02, 0.25); along(o, way, (i + 0.5) / 18, 0.25); return o; }))), school, court, flats, own, walk, friend, lawyer, clouds(),
-    ...[[[-3.2, -2.3], [0, -3.4], [3.5, -2.2], [-5.9, -0.6], [5.9, -0.7]], [[-2.4, 3.9], [1.9, 4.3], [-1.7, 2.3], [5.2, 2]], [[-5.2, 2.6], [0.1, -0.7], [4.7, 2.9]]].map((spots, k) => still([0, 0.2], ...spots.map(([x, z], i) => put([x, 0, z], k > 1 ? lamppost(1.4) : (k ? bush : tree)(i % 2 ? moss : pine, 1.4 - k * 0.3))))),
+    ...green,
     still([0, 0.2], put([-1.9, 0, 3.4, 0.9], bench(gold, 1.2), put([0.2], sitter(lagoon, sand, 1, { pose: "read" })), still([0.2, 0.6, 0.35], [0.25, 0.15, 0.03, gold, 0, 0, 0, 0, -0.5]))));
   return scene([[2.4, 3.5, 11.8], [1, 3.6, 13], [-1, 4, 13.6], [-3.6, 7, 17.6], [-3.4, 9.6, 21.6]], [[-3.8, 1.8, 1.6], [-2.4, 1.7, 0], [1.6, 1.7, 0], [1, 1.8, 0.4], [0, 2, 0.4]], root, ({ p, time, light }) => {
     // The sun goes over as the years pass.
@@ -158,7 +180,7 @@ function path() {
 }
 
 /* The empty lot fills in as the reader picks each step. */
-function street() {
+function* street() {
   // What the house wears at first and what it's repainted with: walls, roof, ramp, trim, door and lawn.
   const coats = [["#b4bab5", paper], ["#76838b", teal], [clay, clay], ["#98a1a2", white], ["#76838b", gold], ["#a98a4c", grass]], paints = coats.map(([c]) => paint(c)), [wall, top, , trim, front, soil] = paints, glass = lit(teal, 0);
   const hinge = put([-0.35, 0.02, 1.1], press([[0.7, 1.1, 0.06, "", 0.35]], front));
@@ -170,19 +192,26 @@ function street() {
   ];
   // 16 boards on the front, 60 tiles on the roof and 22 planks in the ramp, which drops one unit for every nine along.
   const drop = 0.109, rise = (x: number) => 0.3 * clamp(1.28 - x / 2.75), bits = many(new THREE.BoxGeometry(1, 1, 1), 98, () => navy);
+  yield;
   const base = still([-0.8, 0.2, 0.7], [1.6, 0.25, 1, brown, 0.8], [2.8, 0.1, 1, brown, 2.95, 0.02, 0, 0, 0, -drop]);
   const rails = still([0, 0.2, 1.2], ...range(9).map((i) => [0.06, 0.6 + rise(i * 0.55 - 0.8), 0.06, navy, i * 0.55 - 0.8]), ...[0.9, 0.6].flatMap((y) => [[1.6, 0.06, 0.08, navy, 0, y], [2.8, 0.06, 0.08, navy, 2.2, y - 0.15, 0, 0, 0, -drop]]));
 
   // The empty lot, the lots next door and a car.
   const spot = (i: number, k: number) => (noise(i, k) - 0.5) * 3, post = put([0, 0.2, -0.5], press([[ROD, 0.07, 1.2, 0.07, navy, 0, 0, -0.1]]), put([0, 0.95], sign("?", 1.3)));
+  yield;
   const lot = still([0, 0.2, -0.8], ...range(40).map((i) => [CONE, 0.05, 0.2 + noise(i) * 0.3, 0.05, i % 3 ? grass : gold, spot(i, 5), 0, spot(i, 6), i, 0.1]));
+  yield;
   const auto = car(teal), lawn = press([[3.5, 0.03, 3.3, "", 0, 0.2, -0.8]], soil);
 
   // Who moves in, who supports them and who brings a pie: where each comes from and stops, and how they stand there.
-  const resident = roller(teal, sand, navy, 1, { hair: "curls" }), crowd: [ReturnType<typeof walker>, number, number, number, number, number, Pose][] = [
-    [walker(clay, brown, 1.1, { hair: "bun" }), -4.6, 2, -1, 2, 0.5, {}],
-    [walker(pine, sand, 1.1, { hair: "short" }), 4.9, 2, 2, 2, -0.3, { armL: [0.5, 0.1, 1.9, 0.5], armR: poses.show.armL, head: [0, 0, -0.35] }],
-    [walker(gold, brown, 1.1, { hair: "bob" }), -4.4, 0.9, -2.7, 1.8, 0.75, poses.carry],
+  yield;
+  const resident = roller(teal, sand, navy, 1, { hair: "curls" });
+  yield;
+  const [a, b, c] = yield* each([[clay, brown, "bun"], [pine, sand, "short"], [gold, brown, "bob"]] as const, ([coat, skin, hair]) => walker(coat, skin, 1.1, { hair }));
+  const crowd: [ReturnType<typeof walker>, number, number, number, number, number, Pose][] = [
+    [a, -4.6, 2, -1, 2, 0.5, {}],
+    [b, 4.9, 2, 2, 2, -0.3, { armL: [0.5, 0.1, 1.9, 0.5], armR: poses.show.armL, head: [0, 0, -0.35] }],
+    [c, -4.4, 0.9, -2.7, 1.8, 0.75, poses.carry],
   ];
   crowd[0][0].hands.R.add(press([[ROD, 0.014, 0.9, 0.014, white, 0, -0.85, 0.08, 0, -0.1]])); crowd[1][0].hands.L.add(press([[0.3, 0.4, 0.03, brown, 0.04, -0.2, 0.08], [0.25, 0.3, 0.02, white, 0.04, -0.15, 0.06], [0.12, 0.06, 0.06, gold, 0.04, -0.21, 0.08]]));
   crowd[2][0].hands.L.add(press([[ROD, 0.2, 0.08, 0.2, paper, -0.15, -0.1, 0.06, 0, 1.7], [ROD, 0.2, 0.1, 0.2, clay, -0.15, -0.1, 0.06, 0, 1.7]]));
@@ -214,9 +243,14 @@ function street() {
       o.walk(far, busy(p, at, at + 0.6), i ? idle : { armR: [0.5, 0.1 + 0.16 * sin(far * 5), 0.42, 0.1] });
     });
   });
+  yield;
+  const houses = yield* each(two, (s) => still([s * 4.4, 0.2, -0.9], house(s < 0 ? { wall: mint } : { wall: sand, roof: pine, door: navy }, 1.7), [0.8, 0.03, 0.9, card, 0, 0, 1.7]));
+  yield;
+  const trees = yield* each([-2.6, 2.6, -6, 6], (x, i) => still([x, 0.2, -2.5], tree(i % 3 ? moss : pine, 1.65)));
+  yield;
   const root = put([], still([], [12.4, 0.2, 4.4, grass, 0, 0, -0.9], [12.4, 0.2, 1.4, card, 0, 0, 2], [12.4, 0.1, 1.6, navy, 0, 0, 3.5], ...range(9).map((i) => [0.02, 0.01, 1.4, sand, i * 1.4 - 5.6, 0.2, 2]), ...range(7).map((i) => [0.9, 0.01, 0.09, sand, i * 1.8 - 5.4, 0.1, 3.5])),
-    ...two.map((s) => still([s * 4.4, 0.2, -0.9], house(s < 0 ? { wall: mint } : { wall: sand, roof: pine, door: navy }, 1.7), [0.8, 0.03, 0.9, card, 0, 0, 1.7])), put([], lawn, lot, post), put([0, 0.5, -0.9], bits, ...pieces), put([], base, rails), put([], resident, ...crowd.map(([o]) => o)),
-    ...[-2.6, 2.6, -6, 6].map((x, i) => still([x, 0.2, -2.5], tree(i % 3 ? moss : pine, 1.65))), put([0, 0.1, 3], auto), clouds());
+    ...houses, put([], lawn, lot, post), put([0, 0.5, -0.9], bits, ...pieces), put([], base, rails), put([], resident, ...crowd.map(([o]) => o)),
+    ...trees, put([0, 0.1, 3], auto), clouds());
   return scene([[-4.4, 2.6, 11.6], [-3.8, 4.8, 15.4], [0.3, 5.4, 16], [3.8, 5, 15.6]], [[0, 1.5, 0], [0, 1.7, 0]], root, ({ step, time, light }) => {
     // The clock behind a step starts fast and trails off. This evens it out.
     const [b, a, c] = range(3).map((i) => { const s = clamp(step - i); return 0.35 * s + 0.65 * s ** 4; }), wave = ease(c, 0.8, 1), t = (time * 0.05 + 0.1) % 1;
@@ -228,26 +262,34 @@ function street() {
 }
 
 /* A maze of paperwork, with one way through to the door. */
-function rules() {
+function* rules() {
   // Stacks of paper: where, how high, and which way they lean.
   const G = 0.14, row = (n: number, x: number, z: number, low: number, k: number) => range(n).map((i) => ({ x: x + i * 1.16, z: z + noise(i, k) * 0.24, n: low + (noise(i, k + 1) * 8 | 0), a: noise(i, k + 2) * 6.3 }));
   const rows = [row(8, -5.4, 2, 3, 3), row(8, -2.7, -0.9, 2, 11), [...row(3, -5.6, -4.6, 17, 21), ...row(3, 3.4, -4.7, 16, 31)]];
   const lean = ({ x, z, n, a }: (typeof rows)[0][0], i = n) => [x + cos(a) * i * 0.015 + sin(i * 0.4 + a) * 0.03, G + i * 0.115, z + sin(a) * i * 0.015];
   const print = ([x, y, z]: number[]): Row[] => [[0.3, 0.012, 0.06, teal, x - 0.2, y, z - 0.4], ...range(5).map((l) => [0.65, 0.012, 0.035, navy, x, y, z - 0.25 + l * 0.15])];
-  const piles = rows.map((stacks) => still([], ...stacks.flatMap((s) => [...range(s.n).map((i) => { const k = noise(i, s.a); return [0.95, 0.103, 1.2, k > 0.85 ? [teal, navy, gold, clay][i % 4] : i % 3 ? white : card, ...lean(s, i), (noise(i, s.a + 1) - 0.5) * 0.2]; }), ...print(lean(s))])));
+  yield;
+  const piles = yield* each(rows, (stacks) => still([], ...stacks.flatMap((s) => [...range(s.n).map((i) => { const k = noise(i, s.a); return [0.95, 0.103, 1.2, k > 0.85 ? [teal, navy, gold, clay][i % 4] : i % 3 ? white : card, ...lean(s, i), (noise(i, s.a + 1) - 0.5) * 0.2]; }), ...print(lean(s))])));
+  yield;
   // Loose top sheets lift in the breeze.
   const loose = [rows[1][1], rows[1][6], rows[0][3], rows[2][1]].map((s) => { const [x, y, z] = lean(s); return still([x - 0.45, y + 0.014, z], [0.9, 0.014, 1.1, white, 0.45], ...print([0.45, 0.014, 0])); });
 
+  yield;
   // The way through, and the trail along it.
   const stops: V3[] = [[-5.9, 0, 4], [-3, 0, 3.8], [3, 0, 3.7], [4.8, 0, 3.3], [5.3, 0, 2.2], [4.6, 0, 1], [2.6, 0, 0.7], [-2.7, 0, 0.7], [-4.6, 0, 0.35], [-5.2, 0, -0.85], [-4.4, 0, -2], [-2.4, 0, -2.2], [-0.9, 0, -2], [0, 0, -2.1], [0.06, 0, -3.3]];
-  const [lane, trail] = [cord(stops, 0.6, card), cord(stops, 0.1, gold)].map((o, i) => { o.scale.y = 0.02 + i * 0.08; o.position.y = G + 0.01 + i * 0.03; return flat(o); }), way = lane.curve, long = way.getLength(), traveler = roller(clay, sand, navy, 1.2, { hair: "bun" });
+  const [lane, trail] = [cord(stops, 0.6, card), cord(stops, 0.1, gold)].map((o, i) => { o.scale.y = 0.02 + i * 0.08; o.position.y = G + 0.01 + i * 0.03; return flat(o); }), way = lane.curve, long = way.getLength();
+  yield;
+  const traveler = roller(clay, sand, navy, 1.2, { hair: "bun" });
 
+  yield;
   /* Rubber stamps come down as the traveler goes by. Each leaves a check. */
   const check = (r: number, color: string) => size(flat(still([], [ROD, 1.1, 0.03, 1.1, color, 0, 0, 0, 0, UP], [ROD, 0.9, 0.06, 0.9, white, 0, 0, 0, 0, UP], [0.2, 0.5, 0.04, color, -0.2, -0.3, 0.06, 0, 0, 0.8], [0.2, 1, 0.05, color, -0.25, -0.4, 0.06, 0, 0, -0.8])), r);
   const stamp = (s: number, color: string) => size(still([], [0.65, 0.1, 0.65, color], [0.7, 0.2, 0.7, brown, 0, 0.1], [CONE, 0.2, 1, 0.2, clay, 0, 0.3], [BEAD, 0.2, 0.2, 0.2, clay, 0, 0.95]), s);
   const stations = [[0, 2, 0.2], [0, 6, 0.34], [1, 4, 0.55], [1, 2, 0.64]].map(([r, i, at]) => { const mark = put([0, 0.03], turn(check(0.36, pine), 0, -UP)), press = put([], stamp(1, pine)); return { at, mark, press, g: put(lean(rows[r][i]), mark, press) }; });
+  yield;
   const seal = put([0, 1.4, 0.07], check(0.8, gold)), big = put([], turn(stamp(2.1, gold), 0, UP)), permit = put([2.6, G, -2.8], still([], [2.2, 2.6, 0.06, white], [2.4, 0.1, 0.35, navy], [0.75, 0.1, 0.02, teal, -0.5, 2.3, 0.035], ...[0.2, 0.35].map((y) => [1.6, 0.06, 0.02, navy, 0, y, 0.035])), seal, big);
 
+  yield;
   const glass = lit(teal, 0.01), { g, door } = home(navy, gold, navy, glass), bits = confetti(60, [gold, teal, clay, white]);
   const move = once((p) => {
     const t = ease(p, -0.1, 0.78) * 0.968 + ease(p, 0.89, 1) * 0.032, joy = ease(p, 0.785, 0.82) - ease(p, 0.86, 0.9), back = ease(p, 0.8, 0.88), hit = abs(p - 0.785), after = clamp((p - 0.785) * 5);
@@ -257,6 +299,7 @@ function rules() {
     show(big, clamp(3 - hit * 50)); big.position.set(0, 1.4 + hit * 25, 0.07 + hit * 25); seal.visible = p > 0.785; permit.rotation.x = -0.2 - 0.12 * sin(after * 20) * (1 - after) ** 3; bits.fall(after, [1, 1, -1], 2);
     door.rotation.y = -2 * back; wake(glass, back);
   });
+  yield;
   const root = put([], still([], [12.6, G, 10.4, lagoon, 0, 0, -0.75]), lane, trail, ...piles, put([], ...loose, ...stations.map(({ g }) => g)), permit, traveler, put([0, G, -5], put([], size(g, 1.4))), put([], size(bits, 2)), ...two.map((s) => still([s * 2.1, G, -5.7], tree(s < 0 ? pine : moss, 1.65))));
   return scene([[-8.6, 4.4, 12.6], [-5.4, 9.4, 17], [-1, 13.4, 17.6], [2.4, 12, 16.4]], [[-2.5, 1.2, 2.3], [1.4, 0.5, 0.9], [0.1, 0.5, -0.5], [0.4, 0.6, -1.4]], root, ({ p, time, light }) => {
     move(p); shine(light, [0, 1, -2.4], 4 * ease(p, 0.8, 0.88));
@@ -265,25 +308,33 @@ function rules() {
 }
 
 /* A folding ruler makes a gentle ramp over a row of books, up to a door with a small world behind it. */
-function advice() {
+function* advice() {
   // The ruler climbs from the desk to the top of two big books: one unit up for every seven and a half along.
   const HIGH = 1.2, SLOPE = 0.134, top = (x: number) => 0.93 + x * 0.135;
   const books = many(boxShape(0.38, 1, 1.38), 17, (i) => [navy, gold, paper, pine, clay, teal][(i * 5 + (i >> 2)) % 6]);
+  yield;
   const rule = range(8).map((i) => still([i - 6, top(i - 6)], [0.99, 0.07, 1.5, honey, 0.5], ...range(8).map((k) => { const l = k % 4 ? 0.2 : 0.4; return [0.03, 0.02, l, navy, 0.06 + k / 8, 0.065, 0.75 - l / 2]; }), [ROD, 0.07, 0.03, 0.07, clay, 0.07, 0.06, -0.5]));
+  yield;
   const posts = range(6).map((i) => still([i * 1.2 - 4.5, top(i * 1.2 - 4.5), -0.85], [ROD, 0.075, 1.1, 0.075, i % 2 ? teal : gold], [CONE, 0.075, 0.2, 0.075, sand, 0, 1.1], [CONE, 0.03, 0.08, 0.03, navy, 0, 1.23]));
 
 
+  yield;
   // The door stands on two big books. Behind it a small world pops up from the page.
   const at = [3.4, HIGH, -0.5, -0.6], door = leaf([-0.7], 1.4, 2.4, gold, brown), sunny = lit(warm);
+  const village = yield* each([[-1.4, -1.5, mint, navy], [-0.4, -2, paper, clay], [0.6, -1.8, honey, pine], [1.5, -1.4, paper, teal]] as const, ([x, z, wall, roof]) => put([x, 0, z], house({ wall, roof, door: roof, pane: sunny }, 0.5)));
+  yield;
   const pops = [put([0.1, 0.05, -2.8], press([[HALF, 1, 1, 1, ""], ...range(9).map((i) => { const a = i * 0.35 - 1.4; return [0.15, 0.5 + (i % 2) * 0.2, 0.05, "", -sin(a) * 1.2, cos(a) * 1.2, 0, 0, 0, a]; })], sunny)), still([0, 0, -2.4], [HALF, 0.95, 0.95, 1, moss, -1.1], [HALF, 1, 1, 1, grass, 1.2, 0, 0.05]),
-    ...([[-1.4, -1.5, mint, navy], [-0.4, -2, paper, clay], [0.6, -1.8, honey, pine], [1.5, -1.4, paper, teal]] as const).map(([x, z, wall, roof]) => put([x, 0, z], house({ wall, roof, door: roof, pane: sunny }, 0.5)))];
+    ...village];
 
+  yield;
   // Things on the desk. The lamp keeps an eye on the student.
   const SHADE: V3 = [-0.7, 4.8, -2], OUT: V3 = [3, HIGH + 1.4, -1], ray = beam([0, 0, 0.3], [0, 0, 6], 1.5, warm, 0.4, 0.5), shade = put(SHADE, solid(new THREE.CylinderGeometry(0.2, 0.6, 0.7, 24, 1, true).rotateX(-UP), teal, [0, 0, 0.1]), press([[BEAD, 0.2, 0.2, 0.2, teal, 0, 0, -0.25]]), press([[ROD, 0.6, 0.02, 0.6, "", 0, 0, 0.4, 0, UP]], lit(white, 0.7)), ray);
+  yield;
   const earth = still([-4.6, 1.5, -2.5], [BEAD, 0.9, 0.9, 0.9, teal], ...range(7).map((i) => { const y = (i % 3) * 0.4 - 0.4; return [BEAD, 0.4, 0.35, 0.4, grass, sin(i * 2.4) * 0.5, y, cos(i * 2.4) * 0.5]; }));
   const desk = still([0, 0.12], [ROD, 0.65, 0.1, 0.65, navy, -1.6, 0, -2.7], [ROD, 0.06, 2.8, 0.06, navy, -1.5, 0, -2.7, 0, 0, 0.35], [BEAD, 0.15, 0.15, 0.15, gold, -2.5, 2.7, -2.7], [ROD, 0.06, 2.6, 0.06, navy, -2.5, 2.7, -2.7, 0, 0.25, -0.75],
     [ROD, 0.55, 0.1, 0.55, gold, -4.6, 0, -2.5], [ROD, 0.06, 0.6, 0.06, gold, -4.6, 0, -2.5]);
   const planes = many(new THREE.ConeGeometry(0.35, 0.9, 3).rotateY(PI).rotateX(UP).scale(1, 0.4, 1), 6, white);
+  yield;
   const wheels = roller(paper, brown, navy, 1.2, { hair: "curls" }), student = put([], wheels, still([-0.4, 0.6, 0], box(0.2, 0.4, 0.35, clay, [0, 0, 0], 0.07))), way = curve([[-5.4, 0, 0], [-2, 0, 0], [1.4, 0, 0], [2.6, 0, 0.2], [3.3, 0, -0.4]]);
   const move = once((p) => {
     along(student, way, ease(p, -0.15, 0.84), 0, UP);
@@ -299,6 +350,7 @@ function advice() {
     pops.forEach((o, i) => { const a = 0.56 + i * 0.012; show(o, ease(p, a, a + 0.05)); o.rotation.x = (pop(p, a, a + 0.13) - 1) * 1.5; });
     v.copy(student.position); v.y += 0.9; shade.lookAt(v); ray.power(1 - open);
   });
+  yield;
   const root = put([], still([], [12.9, 0.12, 7.6, "#84c4ba", 0.1, 0, -0.5], ...range(12).map((i) => [0.02, 0.01, 7.3, teal, i - 5.6, 0.12, -0.5]), ...range(7).map((i) => [12.6, 0.01, 0.02, teal, 0.1, 0.12, i - 3.6])), put([], books), put([], ...rule, ...posts),
     still([4.2, 0.12, -1.1], ...[navy, clay].flatMap((color, i) => { const y = i * 0.55; return [[4.5, 0.07, 4.9, color, 0, y], [4.5, 0.07, 4.9, color, 0, y + 0.45], [4.3, 0.4, 4.7, paper, 0.04, y + 0.07], [0.07, 0.55, 4.9, color, -2.2, y]]; })),
     put(at, still([], ...two.map((s) => [0.2, 2.6, 0.3, navy, s * 0.85]), [2.1, 0.2, 0.35, navy, 0, 2.4], [1.5, 0.02, 0.3, sand]), door), put(at, ...pops), student, put([], shade, desk, earth), planes);
