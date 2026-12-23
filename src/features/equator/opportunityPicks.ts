@@ -79,7 +79,7 @@ const HAND = 5;
 
 /** This week's listings for each tile. None is in two tiles. */
 export function hands(now = new Date()) {
-  const chosen = picks.mosaic.map((tile) => from(ready(pick(tile.ids, now), now), Math.max(0, week(now))).slice(0, HAND));
+  const chosen = picks.mosaic.map((tile) => from(ready(pick(tile.ids, now).filter((o) => tile.look !== "photo" || o.photo), now), Math.max(0, week(now))).slice(0, HAND));
   // What another tile has picked by hand stays there, also in the weeks it rests.
   const used = new Set(picks.mosaic.flatMap((tile) => tile.ids));
   for (let round = 0; round < HAND; round++)

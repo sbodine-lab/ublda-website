@@ -28,6 +28,7 @@
 .cat-mosaic .is-wide .opps-mark, .cat-logos .opps-mark { color: #0a3658; }
 .cat-mosaic .is-photo { grid-column: span 7; grid-row: span 2; }
 .cat-mosaic ul:not(:has(.is-photo)) :is(.is-sum, .is-logo) { grid-column: span 6; }
+.cat-mosaic ul:not(:has(.is-photo)) .is-wide { grid-row: auto; }
 .eq-site .opps .cat-mosaic .is-photo button { padding: 0; }
 .cat-frame { display: block; position: relative; overflow: hidden; }
 .cat-frame img { position: absolute; left: 0; top: -7%; width: 100%; height: 114%; object-fit: cover; }
