@@ -423,22 +423,6 @@ export function scrollScenes(root: HTMLElement) {
         },
       ),
     );
-  const team = root.querySelector(".club-team");
-  if (team)
-    gsap.fromTo(
-      ".club-team > img",
-      { clipPath: "inset(0 30% round 400px)" },
-      {
-        clipPath: "inset(0 0% round 400px)",
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: team,
-          start: "top 60%",
-          end: "center 55%",
-          scrub: 1,
-        },
-      },
-    );
   // Traced-style arrivals: cards rise out of a blur in a short stagger, and
   // section headlines read in character by character as they cross the fold.
   scenes.add("(prefers-reduced-motion:no-preference)", () => {

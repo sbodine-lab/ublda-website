@@ -234,7 +234,6 @@
 }
 .club-thread span,
 .club-row > span,
-.club-team > span,
 .club-step > div:first-of-type span,
 .eq-site .club-why h2 {
   display: inline-flex;
@@ -324,12 +323,12 @@
   max-width: 395px;
   margin-top: 24px;
 }
-.eq-site :is(.club-row, .club-team, .club-step) a {
+.eq-site :is(.club-row, .club-step) a {
   border-bottom: 1px dotted;
   padding-bottom: 4px;
   display: inline-block;
 }
-.eq-site :is(.club-row, .club-team, .club-step) a:hover {
+.eq-site :is(.club-row, .club-step) a:hover {
   border-bottom-style: solid;
 }
 .club-deck {
@@ -422,23 +421,14 @@
   width: fit-content;
   margin-top: 20px;
 }
-.club-team,
+.club-team {
+  padding: clamp(80px, 9vw, 140px) 24px;
+}
 .club-invite {
   text-align: center;
   padding: 180px var(--edge);
 }
-.eq-site .club-team h2 {
-  max-width: 720px;
-  margin: 28px auto 60px;
-}
-.club-team > img {
-  width: min(720px, 100%);
-  aspect-ratio: 1.95;
-  object-fit: cover;
-  margin: auto;
-  border-radius: 400px;
-}
-.eq-site :is(.club-team, .club-invite) p {
+.eq-site .club-invite p {
   max-width: 420px;
   line-height: 1.4;
   margin: 28px auto 16px;
@@ -610,7 +600,7 @@
   .club-step {
     display: block;
   }
-  .eq-site :is(.club-book, .club-team, .club-end) h2 {
+  .eq-site :is(.club-book, .club-end) h2 {
     font-size: 1.875rem;
     margin-top: 24px;
   }
@@ -636,12 +626,6 @@
   }
   .club-step > div:last-child {
     padding-left: 24px;
-  }
-  .club-team {
-    padding: 125px 24px;
-  }
-  .club-team > img {
-    aspect-ratio: 1.35;
   }
   .club-invite {
     padding: 235px 0 150px;
@@ -999,30 +983,11 @@ body:has(.club-player[open]) {
   .eq-site .club-head nav > a, .eq-site .club-head nav > button, .eq-site .club-directory nav a { transition: none; }
 }
 
-/* "What members did this year": a dated list, type first, one real photo. */
-.club-year .year-list { list-style:none; margin:clamp(40px,5vw,80px) 0 0; padding:0; border-top:1px solid #00274c26; }
-.club-year .year-list li {
-  display:grid; grid-template-columns:minmax(120px,1fr) 3fr minmax(0,2fr); gap:clamp(16px,3vw,48px);
-  align-items:start; padding:clamp(24px,3vw,44px) 0; border-bottom:1px solid #00274c26; scroll-margin-top:96px;
-}
-.club-year time { font:clamp(1.75rem,3.2vw,3.25rem)/1 var(--serif); letter-spacing:-.03em; }
-.eq-site .club-year h3 { margin:0 0 .4em; font-size:clamp(1.375rem,2vw,2rem); letter-spacing:-.02em; }
-.eq-site .club-year p { margin:0; max-width:56ch; }
-.eq-site .club-year li a { display:inline-block; margin-top:1em; }
-.club-year li img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:20px; transition:scale .6s cubic-bezier(.2,.7,.2,1); }
-.club-year li strong { justify-self:end; font:clamp(6rem,12vw,12.5rem)/.8 var(--serif); letter-spacing:-.06em; color:#1a5651; }
-@media (hover:hover) { .club-year li:hover img { scale:1.03; } }
-@media (max-width:767px) {
-  .club-year .year-list li { grid-template-columns:1fr; gap:10px; }
-  .club-year li strong { justify-self:start; font-size:5.5rem; }
-}
-
 /* Less microcopy, more variety: no eyebrow pills, italic turns in headlines,
    one big question, one big number. */
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .club-row > div:first-child, .club-row > h2:first-child { grid-column: 2; }
-.eq-site :is(.club-row, .club-team, .club-year) h2 em,
-.eq-site .club-team h2 em { font-style: italic; color: #1a5651; }
+.eq-site :is(.club-row, .club-year) h2 em { font-style: italic; color: #1a5651; }
 .eq-site .club-why .story-ask {
   font: italic 400 clamp(3.375rem, 7vw, 7.5rem)/.95 var(--serif);
   letter-spacing: -.035em; max-width: 12ch; margin-bottom: .35em;
@@ -1084,36 +1049,40 @@ body:has(.club-player[open]) {
 }
 .club-directory .end-base small { grid-column: auto; padding-top: 0; border-top: 0; }
 
-/* "What members did this year" in Traced's how-it-works layout. */
-.year-steps { display: grid; grid-template-columns: 688fr 704fr; margin: 120px calc(-1 * var(--edge) + 24px) 0; }
-.year-media { position: sticky; top: 112px; height: 675px; max-height: calc(100svh - 160px); border-radius: 24px; overflow: hidden; }
+/* The year in review, in Traced's how-it-works layout: a photo that stays put
+   while the dated steps pass beside it. On phones each step has its own photo. */
+.eq-site .club-year .club-row h2 { font-size: clamp(3rem, 7vw, 6.5rem); line-height: .96; letter-spacing: -.03em; }
+.club-year .club-row { grid-template-columns: 1fr auto; align-items: end; margin-inline: calc(24px - var(--edge)); }
+.club-year .club-row > h2:first-child { grid-column: 1; }
+.eq-site .club-year .club-row > a { font-size: 1.25rem; }
+.year-steps { display: grid; align-items: start; grid-template-columns: 688fr 704fr; margin: clamp(48px, 5vw, 80px) calc(24px - var(--edge)) 0; }
+.year-media { position: sticky; top: 112px; aspect-ratio: 11 / 9; max-height: calc(100svh - 160px); border-radius: 24px; overflow: hidden; }
 .year-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.04; transition: opacity .7s ease, scale 1.2s cubic-bezier(.2,.7,.2,1); }
 .year-media img.on { opacity: 1; scale: 1; }
-.year-steps ol { list-style: none; margin: 0; padding: 0 0 0 134px; }
-.year-steps li {
-  display: grid; grid-template-columns: 203px 272px; min-height: 830px; align-content: start;
-  opacity: .82; transition: opacity .5s; scroll-margin-top: 112px;
-}
-.year-steps li:last-child { min-height: 675px; }
+.year-steps li img { display: none; }
+.year-steps ol { list-style: none; margin: 0; padding: 0 0 0 clamp(40px, 6vw, 104px); }
+.year-steps li { min-height: clamp(520px, 48vw, 830px); opacity: .82; transition: opacity .5s; scroll-margin-top: 112px; }
+.year-steps li:last-child { min-height: clamp(480px, 40vw, 675px); }
 .year-steps li.on { opacity: 1; }
-.year-pills { display: flex; gap: 8px; align-items: start; }
-.year-pills > * {
-  font: 0.875rem/1 ui-monospace, "SF Mono", monospace; letter-spacing: .1em;
-  border: 1px solid currentColor; border-radius: 99px; padding: 7px 12px 6px; white-space: nowrap;
-}
-.year-steps li > div:last-child { border-left: 1px solid #0a365833; padding-left: 20px; }
-.eq-site .year-steps h3 { font: 400 1.75rem/1.1 var(--serif); margin: 0 0 120px; letter-spacing: -.01em; }
+.eq-site .year-steps time { display: block; font: italic 400 clamp(1.5rem, 2vw, 2rem)/1.1 var(--serif); letter-spacing: -.01em; color: #1a5651; }
+.eq-site .year-steps h3 { max-width: 12em; margin: 20px 0 0; font: 400 clamp(2.125rem, 3.7vw, 3.75rem)/1.02 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
 .eq-site .year-steps h3 a { color: inherit; }
-.eq-site .year-steps p { font-size: 1rem; line-height: 1.4; color: #0a3658; margin: 0; }
-.eq-site .year-steps .club-btn { margin-top: 24px; display: inline-flex; }
-@media (max-width: 767px) {
-  .year-steps { grid-template-columns: 1fr; margin: 48px 0 0; }
-  .year-media { position: relative; top: 0; height: 60vw; margin-bottom: 32px; }
-  .year-steps ol { padding: 0; }
-  .year-steps li { grid-template-columns: 1fr; min-height: 0; gap: 16px; padding: 28px 0; opacity: 1; }
-  .eq-site .year-steps h3 { margin-bottom: 16px; }
+.eq-site .year-steps p { max-width: 30em; margin: 28px 0 0; font-size: clamp(1.1875rem, 1.45vw, 1.5rem); line-height: 1.45; color: #0a3658; text-wrap: pretty; }
+.eq-site .year-steps .club-btn { margin-top: 32px; display: inline-flex; }
+@media (min-width: 768px) and (max-width: 1240px) {
+  .year-steps { grid-template-columns: 1fr 1fr; }
 }
-.eq-site .club-year .year-pills time { font: 0.875rem/1 ui-monospace, "SF Mono", monospace; letter-spacing: .1em; }
+@media (max-width: 767px) {
+  .club-year .club-row { margin-inline: 0; }
+  .year-steps { grid-template-columns: 1fr; margin: 40px 0 0; }
+  .year-media { display: none; }
+  .eq-site .club-year .year-steps li img { display: block; width: 100%; height: auto; margin-bottom: 24px; aspect-ratio: 3 / 2; border-radius: 24px; object-fit: cover; filter: grayscale(1) contrast(1.06); }
+  .year-steps ol { padding: 0 0 56px; }
+  .year-steps li, .year-steps li:last-child { min-height: 0; padding: 0; opacity: 1; }
+  .year-steps li + li { margin-top: 56px; }
+  .eq-site .year-steps h3 { margin-top: 12px; }
+  .eq-site .year-steps p { margin-top: 16px; }
+}
 
 /* Consulting footer: the header photograph again, sky behind the invitation. */
 .club-end.is-photo { background: #1d5fa8; }
@@ -1131,15 +1100,13 @@ body:has(.club-player[open]) {
 /* Photographs come from many cameras and sources, so they rest in black and
    white with a little grain and return to colour under the pointer. */
 .eq-site .club-track .portrait-frame img,
-.eq-site .club-year .year-media img,
-.eq-site .club-team > img {
+.eq-site .club-year .year-media img {
   filter: grayscale(1) contrast(1.06) brightness(1.02);
   transition: filter .7s cubic-bezier(.4,0,.2,1), opacity .7s ease, scale 1.2s cubic-bezier(.2,.7,.2,1);
 }
 .eq-site .club-track article[aria-hidden="false"]:hover .portrait-frame img,
 .eq-site .club-track article[aria-hidden="false"]:focus-within .portrait-frame img,
-.eq-site .club-year .year-media:hover img,
-.eq-site .club-team > img:hover {
+.eq-site .club-year .year-media:hover img {
   filter: grayscale(0) contrast(1.02) brightness(1.02);
 }
 .year-media::after,
@@ -1151,10 +1118,8 @@ body:has(.club-player[open]) {
   .eq-site .club-track article[aria-hidden="false"] .portrait-frame img,
   .eq-site .club-year .year-media img.on { filter: grayscale(0) contrast(1.02) brightness(1.02); }
 }
-/* The collage keeps the color of its paper. */
-.eq-site .club-year .year-media img.year-art { filter: none; object-position: 53% 50%; }
 @media (prefers-reduced-motion: reduce) {
-  .eq-site .club-track .portrait-frame img, .eq-site .year-media img, .eq-site .club-team > img { transition: none; }
+  .eq-site .club-track .portrait-frame img, .eq-site .year-media img { transition: none; }
 }
 .club-stat { justify-content: start; }
 
@@ -1171,7 +1136,6 @@ body:has(.club-player[open]) {
   .eq-site .club-track article[aria-hidden="false"] .portrait-frame img,
   .eq-site .club-year .year-media img.on { filter: grayscale(1) contrast(1.06); }
 }
-.eq-site .club-team p a { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
 
 /* What UBLDA is, stated under the headline, and what it does, right after. */
 .eq-site .club-hero .hero-what { max-width: 27em; margin: 20px 0 0; font: 400 1.125rem/1.45 ClubSans, sans-serif; color: #fff; text-wrap: pretty; }
@@ -1209,24 +1173,12 @@ body:has(.club-player[open]) {
 .eq-site .club-why p a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
 .eq-site .club-why p a:hover { text-decoration-thickness: 2px; }
 
-/* Narrower than the full layout: the year keeps a real photo and the footer keeps whole words. */
-@media (min-width: 768px) and (max-width: 1240px) {
-  .year-steps { grid-template-columns: 1fr 1fr; margin-top: 72px; }
-  .year-steps ol { padding-left: 40px; }
-  .year-steps li { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .eq-site .year-steps h3 { margin-bottom: 32px; }
-}
 @media (max-width: 767px) {
-  .year-steps li:last-child { min-height: 0; }
   .eq-site .club-hero h1 { margin-inline: auto; }
 }
 @media (min-width: 768px) and (max-width: 1100px) {
   .club-directory { grid-template-columns: repeat(3, 1fr) auto; }
   .club-directory .end-brand { grid-column: 1 / -1; }
-}
-@media (max-width: 767px) {
-  .eq-site .club-team > img { width: 100%; height: auto; aspect-ratio: 16 / 10; }
-  .eq-site .club-team h2 { text-wrap: balance; }
 }
 @media (max-width: 359px) {
   .club-directory { padding: 28px 18px; column-gap: 12px; }

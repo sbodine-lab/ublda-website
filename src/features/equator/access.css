@@ -15,7 +15,7 @@
 .eq-site .end-social { gap: 0; margin: -4px -12px 0; }
 .eq-site .end-social a { display: grid; place-items: center; width: 44px; height: 44px; }
 .eq-site .end-base a,
-.eq-site :is(.club-row, .club-team p) > a { display: inline-flex; align-items: center; min-height: 44px; }
+.eq-site .club-row > a { display: inline-flex; align-items: center; min-height: 44px; }
 .eq-site :is(.program-nav, .scene-links, .journal nav) a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
 .eq-site .ledger > div > a, .eq-site .desk a, .eq-site .uc-next a, .eq-site .uc-overview > a, .eq-site .uc-prose > a,
 .eq-site .club-deck .card-link { display: inline-flex; align-items: center; min-height: 44px; }

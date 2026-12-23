@@ -122,7 +122,6 @@
 
 /* Photographs rest in black and white everywhere, and return to colour under
    the pointer. Phones have no pointer, so they stay black and white. */
-.eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]),
 .eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]),
 .eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]),
 .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]) {
@@ -130,17 +129,12 @@
   transition: filter .7s cubic-bezier(.4,0,.2,1), scale .7s;
 }
 @media (hover: hover) {
-  .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]):hover,
   .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]):hover { filter: contrast(1.02) brightness(1.02); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .eq-site .club-team > img:is([src^="/guests/"], [src^="/events/"]) { transition: none; }
-}
 
 /* Smaller corrections. */
-.eq-site .club-team p a { border-bottom: 0; }
 .eq-site .club-end .end-legal { color: #fff; }
 .eq-site .eq-event-expand { width: 44px; height: 44px; border-radius: 50%; justify-self: end; }
 .eq-site .eq-event-expand svg { width: 20px; height: 20px; }

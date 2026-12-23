@@ -166,8 +166,7 @@
   .club-head nav {
     gap: clamp(10px, 1.5vw, 23px);
   }
-  .eq-site .club-row h2,
-  .eq-site .club-team h2 {
+  .eq-site .club-row h2 {
     font-size: 2.5rem;
     line-height: 2.75rem;
     letter-spacing: -0.018em;
@@ -259,17 +258,6 @@
   .club-controls {
     margin-bottom: 0;
   }
-  .club-team {
-    padding: 220px 24px 124px;
-  }
-  .club-team:before {
-    display: block;
-    content: "";
-    width: 2px;
-    height: 128px;
-    background: linear-gradient(#0a365825, #0a36588a, #0a365825);
-    margin: 0 auto 24px;
-  }
 }
 .club-step > div:last-child {
   position: relative;
@@ -279,7 +267,7 @@
   gap: 16px;
   align-items: center;
   text-align: left;
-  margin: 76px auto 0;
+  margin: 0 auto;
   background: white;
   max-width: 924px;
   padding: 32px;
@@ -289,7 +277,8 @@
   width: 50px;
   height: 50px;
 }
-.club-board span {
+.eq-site .club-board h2 {
+  margin: 0;
   font: 400 1.75rem/1.1 var(--serif);
   letter-spacing: -0.015em;
 }
@@ -359,10 +348,6 @@
   }
   .eq-site .club-board a {
     margin: 0 auto 0 0;
-  }
-  .club-team > img {
-    width: min(272px, 100%);
-    aspect-ratio: 2/3;
   }
   .club-step > div:last-child {
     min-height: 268px;
