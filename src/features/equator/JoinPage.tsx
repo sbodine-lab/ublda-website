@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { BLDA_URL } from "./content";
 import { GuidedForm } from "./GuidedForm";
 import { HeroScene } from "./HeroScene";
@@ -13,6 +14,9 @@ import { useClock } from "../../lib/useClock";
 import "./join.css";
 
 type Program = "membership" | "consulting";
+
+/** Graduate students join the email list by email. The form is for members. */
+const EMAIL_LIST = "mailto:snaber@umich.edu?subject=Add%20me%20to%20the%20UBLDA%20email%20list";
 
 /** The two ways to join fill the opening view. Picking one opens its form
     where it stands and folds the other to a line. */
@@ -36,7 +40,7 @@ export function JoinPage() {
       title: "General membership",
       line: <>Open to all undergraduates. <br />No rush and no application.</>,
       act: "Join now",
-      form: { title: "General membership", note: <>For undergraduates. Graduate students can join <a href={BLDA_URL}>BLDA</a>.</> },
+      form: { title: "General membership", note: <>For undergraduates. Graduate students can come to every event and join our <a href={EMAIL_LIST}>email list</a>.</> },
     },
     {
       id: "consulting",
@@ -67,7 +71,10 @@ export function JoinPage() {
         );
       });
     const top = way.getBoundingClientRect().top;
-    if (top < 84 || top > innerHeight * 0.4) scrollBy({ top: top - 96, behavior: still ? "instant" : "smooth" });
+    // Phones lift the first field above the keyboard, with the title or the
+    // folded choice still clear of the menu.
+    const upright = innerHeight > innerWidth;
+    if (top < 84 || top > innerHeight * (upright ? 0.25 : 0.4)) scrollBy({ top: top - (upright ? 156 : 96), behavior: still ? "instant" : "smooth" });
   };
 
   return (
@@ -87,7 +94,9 @@ export function JoinPage() {
                     <h2>{title}</h2>
                     <p>{line}</p>
                   </div>
-                  <button type="button" onClick={() => pick(id)}>{act}</button>
+                  <button type="button" onClick={() => pick(id)}>
+                    <span>{act}</span> <ArrowRight aria-hidden="true" />
+                  </button>
                 </div>
               )}
             </section>
@@ -139,9 +148,11 @@ const questions: [question: string, answer: ReactNode][] = [
   [
     "Can graduate students join?",
     <>
-      UBLDA is for undergraduates. Graduate students can join{" "}
-      <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>, the MBA
-      club at Ross. Our events are open to every U-M student.
+      We love graduate students, and you’re welcome at all of our events. Email{" "}
+      <a href={EMAIL_LIST}>snaber@umich.edu</a> to join our email list.
+      Membership is for undergraduates, and{" "}
+      <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a> is the club
+      for Ross MBA students.
     </>,
   ],
   [
