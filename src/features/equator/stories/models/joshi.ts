@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, armchair, ball, beam, bench, between, boxShape, chair, clamp, cord, cut, dye, ease, fuse, glows, group, hoop, house, box, join, many, mix, noise, paint, person, polygon, poses, range, rod, seated, sign, size, solid, tree, turn, walker, walking, type Backdrop, type Model, type Models, type Mover, type Pose, type V3 } from "./kit";
+import { C, armchair, ball, beam, bench, between, boxShape, chair, clamp, cord, cut, dye, ease, fuse, glows, group, hoop, house, box, join, many, mix, noise, paint, person, polygon, poses, range, rod, seated, sign, size, solid, tree, turn, walker, walking, type Backdrop, type Making, type Models, type Mover, type Pose, type V3 } from "./kit";
 import { land } from "./land";
 
 const BRICK = "#b5674a", WOOD = "#8a5a34", OAK = "#a8763b", BARK = "#6b4426", PLANK = "#c79a62", BOARD = "#bf8f56", BRASS = "#c4963f", TAN = "#dcb27c", LEAF = "#5f8f63", LAWN = "#84b596", SAGE = "#5c9a94", BLUE = "#124a74", GREY = "#7b8f86", ASH = "#d9d4c8", SNOW = "#fffdf6", GLASS = "#dcefec", GLOW = "#ffd98a", LIT = "#fff0c4", COOL = "#e3ebee";
@@ -38,7 +38,7 @@ const boards = (x: number, y: number, z: number, wide: number, d: number, n: num
 const sash = (x: number, y: number, z: number, wide: number, h: number, ...seen: THREE.Object3D[]) => group([x, y, z], block(wide, h, 0.04, GLASS), ...seen, ...range(4).map((i) => block(0.08, h, 0.3, SNOW, (i / 3 - 0.5) * wide)), ...[0, 0.68, 1].map((k) => block(wide + 0.08, 0.08, 0.32, SNOW, 0, k * h - 0.04)), block(wide + 0.3, 0.08, 0.6, OAK, 0, -0.12));
 
 /* A brass globe turns under a paper plane, from Mumbai to Ann Arbor. Each stop springs out as a little souvenir. */
-function route(): Model {
+function* route(): Making {
   const R = 3.7, MID = 5.25, H = 0.4, RAD = Math.PI / 180;
   const roof = (wide: number, h: number, color: string, x: number, y: number) => cut(polygon([[-wide / 2, 0], [wide / 2, 0], [0, h]]), 0.5, color, [x, y, 0], 0);
   const arch = (x: number, h: number, a: number, color: string) => cut(polygon([[-x, 0], [-a, 0], [-a, h / 2], [0, h * 0.8], [a, h / 2], [a, 0], [x, 0], [x, h], [-x, h]]), 0.34, color, [0, 0, 0], 0);
@@ -78,8 +78,10 @@ function route(): Model {
   const guest = person(C.gold, AMBER, 1.75, { hair: "long", tint: HAIR, legs: C.navy, pose: { ...poses.wave, head: [-0.35] } }), plane = solid(new THREE.ConeGeometry(0.5, 1.2, 3).rotateX(Math.PI / 2).scale(1, 0.3, 1), SNOW);
   guest.position.set(-3.95, 0, 2.6); hush(dots, ticks, wire, clouds, ...night);
   const at = new THREE.Vector3(), ahead = new THREE.Vector3();
+  const root = group([0, 0, 0], first(stand), first(tilt), ...night.map(first), pins, ...cards, guest, plane);
+  yield;
   return {
-    root: group([0, 0, 0], first(stand), first(tilt), ...night.map(first), pins, ...cards, guest, plane),
+    root,
     views: [{ eye: [-3, 7.2, 25], at: [0, 4.9, 0] }, { eye: [2, 7.6, 22], at: [0, 4.75, 0] }],
     alive: true,
     update({ p, time, light }) {
@@ -106,7 +108,7 @@ function route(): Model {
 }
 
 /* One scientist, eight colleagues. In each of their lenses the same person is another size. */
-function raters(): Model {
+function* raters(): Making {
   const look = { hair: "bun", tint: HAIR, legs: KHAKI, cut: "coat" } as const, skin = UMBER, tints = [C.gold, C.teal, BRICK, C.pine];
   const flask = (liquid: string) => group([0, 0, 0], rod(0.13, 0.2, 0.2, liquid), rod(0.05, 0.13, 0.2, GLASS, [0, 0.2, 0]), rod(0.05, 0.05, 0.2, GLASS, [0, 0.35, 0]), rod(0.07, 0.07, 0.03, GLASS, [0, 0.55, 0]));
   // The bench goes round behind the scientist and leaves the front open.
@@ -122,8 +124,10 @@ function raters(): Model {
     twin.position.set(0, 0.86, 0.03); hush(twin.children[0], pane);
     return { s, a, who, twin, lens: group([0, 0, 0], set(hoop(0.75, 0.055, BRASS, [0, 1.5, 0]), rod(0.05, 0.06, 0.9, WOOD, [0, -0.15, 0]), block(1.06, 0.32, 0.05, SNOW, 0, 0.32, 0.09), ...range(5).map((k) => solid(new THREE.CircleGeometry(0.07, 12), k < s * 5 - 0.5 ? C.navy : ASH, [k * 0.19 - 0.38, 0.48, 0.13]))), pane, twin) };
   });
+  const root = group([0, 0, 0], first(lab), star, ...peers.flatMap(({ who, lens }) => [who, lens]));
+  yield;
   return {
-    root: group([0, 0, 0], first(lab), star, ...peers.flatMap(({ who, lens }) => [who, lens])),
+    root,
     views: [{ eye: [-6.6, 9, 20.4], at: [0, 1.6, 0] }, { eye: [4.2, 10, 21], at: [0, 1.75, 0] }],
     alive: true,
     update({ p, time }) {
@@ -139,7 +143,7 @@ function raters(): Model {
 }
 
 /* One life in five steps, from a garden to an office. The letter comes early or late, lights the years that follow and is carried to a manager's desk. */
-function disclose(): Model {
+function* disclose(): Making {
   const F = 1.1, Z = 1.9, xs = range(5).map((i) => i * 1.15 - 4.5), tops = range(5).map((i) => 0.3 + i * 0.2), tall = [0.9, 1.15, 1.4, 1.65, 1.8], skin = TAN, hair = { hair: "curls", tint: HAIR, legs: C.navy } as const;
   const me = (i: number, top: string, pose: Pose, ...held: THREE.Object3D[]) => turn(group([xs[i], tops[i], Z], person(top, skin, tall[i], { ...hair, pose, cut: i > 2 ? "coat" : undefined }), size(group([0, 0, 0], ...held), tall[i])), 0.2);
   const lawn = set(block(10.5, 0.1, 6.6, LAWN), ...xs.map((x, i) => block(1.1, tops[i] - 0.1, 1.7, i % 2 ? C.mint : C.paper, x, 0.1, Z)), group([-4.6, 0.1, -1.5], tree(LEAF, 1.75)), turn(group([-3.4, 0.1, -0.8], house({ roof: BRICK }, 0.95)), 0.2), ...[1.4, 4.2, 4.8].map((x) => group([x, 0.1, 2], ...[[0, 0.3], [0.3, 0.22], [-0.3, 0.2]].map(([a, r]) => ball(r, LEAF, [a, r * 0.6, 0])))), group([2.9, 0.1, 2], bench()), ...range(12).map((i) => ball(0.06, [C.gold, C.paper, BRICK][i % 3], [1.1 + i * 0.3, 0.2, 2.6 + noise(i) * 0.4])),
@@ -160,8 +164,10 @@ function disclose(): Model {
   const nook = set(...[-1, 0, 1].map((k) => turn(block(0.64, 1.75, 0.05, k ? C.teal : SAGE, k * 0.6, 0, -0.4), k * -0.3)), armchair(C.gold, 1.15), rod(0.02, 0.02, 1.4, C.deep, [0.9, 0, 0]), rod(0.12, 0.22, 0.24, LIT, [0.9, 1.3, 0])), own = set(desk(0, 0, 0, 1.5, 0.7, C.paper, laptop(0, 0, 0)), group([0, 0, -0.6], chair(C.navy, 1.35)));
   const out = { armR: [1, 0.1, 0.6, 0.1] };
   nook.position.set(1, F, -2); self.hands.R.add(group([0, 0, 0])); own.position.copy(nook.position);
+  const root = group([0, 0, 0], first(lawn), first(office), self, mate, boss, other, letter, copy, known, knot, nook, own, glow);
+  yield;
   return {
-    root: group([0, 0, 0], first(lawn), first(office), self, mate, boss, other, letter, copy, known, knot, nook, own, glow),
+    root,
     views: [{ eye: [-4.4, 7.9, 21.9], at: [0.15, 2.15, 0] }, { eye: [2.8, 8, 22.2], at: [-0.1, 2.2, 0] }],
     alive: true,
     update({ p, on, time, light }) {
@@ -188,7 +194,7 @@ function disclose(): Model {
 }
 
 /* A boardroom and three ways to take over. A key changes hands and one walks out, two build at one table or a leaking roof is mended before the numbers climb again. */
-function ceo(): Model {
+function* ceo(): Making {
   const G = 0.2, TOP = G + 0.94, LX = 2.8, LZ = -1.3;
   const face = (x: number, top: string, skin: string, tint: string) => group([x, G + 4, -2.9], block(0.68, 0.86, 0.06, OAK), block(0.56, 0.74, 0.02, GLASS, 0, 0.06, 0.04), block(0.44, 0.2, 0.04, top, 0, 0.06, 0.05), block(0.3, 0.27, 0.03, tint, 0, 0.36, 0.06), block(0.22, 0.24, 0.04, skin, 0, 0.29, 0.07));
   const room = set(block(10, 0.1, 6.9, WOOD), ...boards(0, G, 0, 10, 6.8, 16), block(5.5, 0.02, 2.9, C.pine, -1.3, G, 1.6), block(9.8, 5.1, 0.2, C.paper, 0, G, -3), sash(0.75, G + 0.9, -2.86, 3.3, 3, ...[2, 2.8, 1.4, 2.4, 1.8].flatMap((h, i) => [block(0.6, h, 0.1, i % 2 ? BLUE : SAGE, i * 0.6 - 1.25), ...range(12).map((k) => block(0.1, 0.2, 0.12, noise(i + k * 5) > 0.3 ? GLASS : GLOW, i * 0.6 - 1.42 + (k % 3) * 0.17, h - 0.3 - Math.floor(k / 3) * 0.35))])), block(10, 0.2, 0.3, OAK, 0, G + 5.1, -3), block(1.6, 3.3, 0.3, OAK, 3.75, G, -3), block(1.3, 3.1, 0.34, C.deep, 3.75, G, -3),
@@ -203,8 +209,10 @@ function ceo(): Model {
   const key = set(hoop(0.2, 0.06, C.gold), block(0.1, 0.6, 0.1, C.gold, 0, -0.8), ...[-0.8, -0.6].map((y) => block(0.2, 0.1, 0.1, C.gold, 0.1, y))), pic = set(face(0, C.gold, AMBER, HAIR));
   const ladder = set(...[-1, 1].map((k) => turn(group([k * 0.7, 0, 0], ...[-0.27, 0.27].map((z) => block(0.1, 2.5, 0.1, C.teal, 0, 0, z)), ...range(6).map((i) => block(0.1, 0.1, 0.5, C.paper, 0, 0.3 + i * 0.36))), 0, 0, k * 0.24)), block(0.4, 0.1, 0.7, C.paper, 0, 2.4), rod(0.5, 0.4, 0.4, GREY, [-0.2, 0, -0.9])), plank = solid(boxShape(1.36, 0.1, 0.42), C.gold), hammer = set(block(0.05, 0.5, 0.05, WOOD, 0, -0.1), block(0.3, 0.1, 0.1, C.deep, 0, 0.36));
   seat.position.set(1, G, 1.4); seat.rotation.y = -0.6; door.position.set(4.4, G, -2.76); ladder.position.set(LX, G, LZ); her.hands.R.add(hammer); hammer.rotation.x = -2.5; him.hands.R.add(group([0, 0, 0]));
+  const root = group([0, 0, 0], first(room), cubes, her, him, seat, door, key, pic, ladder, plank, tower, rain);
+  yield;
   return {
-    root: group([0, 0, 0], first(room), cubes, her, him, seat, door, key, pic, ladder, plank, tower, rain),
+    root,
     views: [{ eye: [-4.6, 7.1, 21.4], at: [0.3, 2.3, 0] }, { eye: [3.1, 6.9, 22], at: [-0.3, 2.35, 0] }],
     alive: true,
     update({ p, on, time, light }) {
@@ -235,7 +243,7 @@ function ceo(): Model {
 }
 
 /* The office after hours, desks pushed back for a dance. One floor and three ways across: a straight line alone, a partner's steps copied a beat behind or a calm lit circle of the dancer's own. */
-function dance(): Model {
+function* dance(): Making {
   const Y = 0.3, TILE = 1.1, TURN = Math.PI * 2, POST = 4.5;
   const tiles = many(boxShape(TILE - 0.02, 0.1, TILE - 0.02), 49, (i) => (i % 2 ? BLUE : "#2470a0")); tiles.place((o, i) => o.position.set(((i % 7) - 3) * TILE, Y - 0.1, (Math.floor(i / 7) - 3) * TILE));
   // Lights on wires, from post to post and in to the middle.
@@ -258,8 +266,10 @@ function dance(): Model {
   const here = new THREE.Vector3(), way = (t: number, to: THREE.Vector3) => { const a = (1 - t) * 6 - 0.5; return to.set((t * 4 - 2.8 + Math.sin(t * TURN) * 0.75) * W[1] + Math.sin(a) * 1.4 * W[2], 0, (t * 6 - 3) * W[0] + (t * 4.4 - 1.9) * W[1] + Math.cos(a) * 1.4 * W[2]); }, facing = (t: number, to: THREE.Vector3) => { way(t + 0.01, v).sub(way(t, to)); return Math.atan2(v.x, v.z); };
   // Each way has a move of its own, thrown in on the beat and held at the end.
   const high = [0.05, 2.75, 0.1], MOVES: Pose[] = [{ ...poses.hips, armL: high, legL: [0, 0.2] }, { ...poses.hips, armR: high, legR: [0, 0.2] }, { armL: [0.2, 1.5, 0.4], armR: [0.2, 1.5, 0.4], head: [-0.2, -0.1] }];
+  const root = group([0, 0, 0], first(hall), tiles, ring, prints, ...crowd, lamp, mirror, specks, self, pal, spot, shine);
+  yield;
   return {
-    root: group([0, 0, 0], first(hall), tiles, ring, prints, ...crowd, lamp, mirror, specks, self, pal, spot, shine),
+    root,
     views: [{ eye: [-4.6, 10.6, 20.4], at: [0.45, 1.9, 0] }, { eye: [3.6, 11, 20.8], at: [-0.4, 1.8, 0] }],
     alive: true,
     update({ p, on, time, light }) {

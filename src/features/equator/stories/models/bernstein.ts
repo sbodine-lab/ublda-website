@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, ball, beam, bench, box as soft, car, clamp, cord, crowdShapes, cut, ease, enter, fuse, glows, group, hoop, lamppost, many, mix, noise, paint, polygon, poses, range, rod, roller, sheet, sign, sitter, size, solid, tree, turn, walker, wood, type Backdrop, type Light, type Model, type Models, type Pose, type PoseName, type V3 } from "./kit";
+import { C, ball, beam, bench, box as soft, car, clamp, cord, crowdShapes, cut, ease, enter, fuse, glows, group, hoop, lamppost, many, mix, noise, paint, polygon, poses, range, rod, roller, sheet, sign, sitter, size, solid, tree, turn, walker, wood, type Backdrop, type Light, type Making, type Models, type Pose, type PoseName, type V3 } from "./kit";
 
 const { navy, teal, gold, mint, paper, deep, pine, sand, honey, olive } = C, { sin, cos, abs, floor, max, min, atan2, PI } = Math;
 const LAWN = "#76a06c", STONE = "#e6dcc0", BRICK = "#b5674a", WOOD = "#a8763b", DARK = "#5b4027", LIT = "#ffe3a0", AMBER = "#ffbd4a", PALE = "#cfe6e2";
@@ -40,7 +40,7 @@ function skyline(n: number, high: number, gap: number) {
 }
 
 /* A student with a white cane walks into a law school while the test's drawings drift off the page. */
-function law(): Model {
+function* law(): Making {
   const marks = plain(many(new THREE.TorusGeometry(0.36, 0.045, 6, 24), 28, navy));
   /** Where a drawing is on the page and its size. Three rings, then the answers. */
   const drawn = (i: number): V3 => (i < 3 ? [0.75 + i * 0.22, i % 2 ? 1.1 : 0.75, 1] : [0.75 + (i % 5) * 0.38, 1.8 + floor((i - 3) / 5) * 0.32, 0.33]);
@@ -67,11 +67,13 @@ function law(): Model {
   const light = beam([0.9, 2.2, -2.8], [0.9, 0.2, 5], 2.1, LIT, 0.7, 0.9), glow = glows(1, AMBER);
   const step = (z: number, at: number) => 0.24 * ease(-z, -at, 0.3 - at);
   let was = -1;
-  return {
-    root: all(lay(plate(10.4, 0.12, 9.2, LAWN, [0.2, 0, 0.6]), ...range(6).map((i) => box(1.9, 0.05, 0.62, i % 2 ? STONE : sand, [0.9, 0.1, 2.05 + i * 0.66]))), enter(all(hall, leaf), "stands", 0.08), enter(light, "ground", 0.5), glow, enter(exam, "stands", 0.2), enter(student, "whole", 0.45),
+  const root = all(lay(plate(10.4, 0.12, 9.2, LAWN, [0.2, 0, 0.6]), ...range(6).map((i) => box(1.9, 0.05, 0.62, i % 2 ? STONE : sand, [0.9, 0.1, 2.05 + i * 0.66]))), enter(all(hall, leaf), "stands", 0.08), enter(light, "ground", 0.5), glow, enter(exam, "stands", 0.2), enter(student, "whole", 0.45),
       enter(join(...range(4).map((i) => group([i % 2 ? 2.35 : -0.55, 0.1, i < 2 ? 2.5 : 5], lamppost(1.55))), ...[-0.5, 2.3].map((x) => soft(0.34, 0.32, 1.75, pine, [x, 0.1, 3.75], 0.09)), extra([3.1, 0.12, 4.4], 1.1, 2, "talk", 1.15), extra([4.05, 0.12, 4.55], -1.2, 3, "talk", 1.15), extra([1.5, 0.74, -2.35], -0.45, 6, "talk", 1.15),
         turn(group([-1.9, 0.24, 4.6], rod(0.12, 0.12, 2, gold, [0, 0, 0], 6), rod(0.02, 0.12, 0.4, sand, [0, 2, 0], 6), rod(0.12, 0.12, 0.25, BRICK, [0, -0.25, 0])), 0, PI / 2, -1.2)), "whole", 0.35),
-      ...[[-4.7, -1.5, 1.9], [-3.8, -2.9, 1.5], [5.2, -1.4, 1.8], [5.2, 1.3, 1.2]].map(([x, z, h], i) => group([x, 0.1, z], tree(i % 3 ? pine : teal, h)))),
+      ...[[-4.7, -1.5, 1.9], [-3.8, -2.9, 1.5], [5.2, -1.4, 1.8], [5.2, 1.3, 1.2]].map(([x, z, h], i) => group([x, 0.1, z], tree(i % 3 ? pine : teal, h))));
+  yield;
+  return {
+    root,
     views: [{ eye: [-11, 7.5, 22.5], at: [0, 2.75, 0.4] }, { eye: [3.4, 5.4, 22.4], at: [0, 2.9, 0.4] }],
     alive: true,
     update({ p, time, light: day }) {
@@ -96,7 +98,7 @@ function law(): Model {
 }
 
 /* A bus pulls in, its lift raises a rider to the lit door and the windows of the street come on. */
-function buses(): Model {
+function* buses(): Making {
   const DOOR = 1.95, PANES = [-2.75, -1.75, -0.75, 0.25];
   // The side facing us is open at its windows and its door.
   const shell = join(...[[-1.05, 0.5, 4.7, 1.2], [3, 0.5, 0.8, 1.1], [DOOR, 0.5, 1.3, 0.3], [0, 2.6, 6.8, 0.4], [1, 1.7, 0.6, 0.9], [-3.3, 1.7, 0.2, 0.9], [-2.25, 1.7, 0.2, 0.9], [-1.25, 1.7, 0.2, 0.9], [-0.25, 1.7, 0.2, 0.9], [2.7, 1.6, 0.2, 1], [3.3, 1.6, 0.2, 1]].map(([x, y, w, h]) => box(w, h, 0.06, paper, [x, y, 1.03])),
@@ -111,12 +113,14 @@ function buses(): Model {
   const { city, light } = skyline(6, 6.7, 0.5), LAMPS: V3[] = [[-4.95, 0.14, 3.7], [5.2, 0.14, 2]];
   const taxi = turn(car(teal, 0.86), PI), shine = glows(3, AMBER), way = new THREE.CatmullRomCurve3([[4.1, 3.1], [2.8, 3.05], [2.45, 2.5], [2.45, 1.75]].map(([x, z]) => new THREE.Vector3(x, 0, z))), v = new THREE.Vector3(), d = new THREE.Vector3();
   let was = -1;
-  return {
-    root: all(lay(soft(10.7, 0.1, 9.4, navy, [0.1, -0.04, -0.4]), ...[2.96, -3.75].map((z) => box(10.5, 0.12, 2.4, STONE, [0.1, 0.04, z])), ...range(7).map((i) => box(0.8, 0.02, 0.08, sand, [i * 1.57 - 4.6, 0.055, -1.1]))), city, enter(bus, "whole"), enter(taxi, "whole"), enter(rider, "whole", 0.3), shine,
+  const root = all(lay(soft(10.7, 0.1, 9.4, navy, [0.1, -0.04, -0.4]), ...[2.96, -3.75].map((z) => box(10.5, 0.12, 2.4, STONE, [0.1, 0.04, z])), ...range(7).map((i) => box(0.8, 0.02, 0.08, sand, [i * 1.57 - 4.6, 0.055, -1.1]))), city, enter(bus, "whole"), enter(taxi, "whole"), enter(rider, "whole", 0.3), shine,
       ...LAMPS.map((at) => group(at, lamppost(2.3))), ...[-4.2, 5.1].map((x) => group([x, 0.14, -2.75], tree(pine, 1.1))), turn(group([-3.6, 0.16, 3.4], bench(WOOD, 1.6)), 0.35),
       join(extra([-3.95, 0.16, 3.55], 0.35, 7, "sit", 1.05, "sit"), extra([-3.3, 0.16, 3.3], 0.35, 3, "phone", 1.05, "sit"), extra([5, 0.16, 3.1], -1, 1, "hips", 1.12)),
       // The stop, with a bus for a sign
-      lay(rod(0.03, 0.03, 2, deep, [-2.3, 0.16, 2.5]), box(0.6, 0.6, 0.06, gold, [-2.3, 1.7, 2.5]), box(0.4, 0.24, 0.1, navy, [-2.3, 1.9, 2.5]))),
+      lay(rod(0.03, 0.03, 2, deep, [-2.3, 0.16, 2.5]), box(0.6, 0.6, 0.06, gold, [-2.3, 1.7, 2.5]), box(0.4, 0.24, 0.1, navy, [-2.3, 1.9, 2.5])));
+  yield;
+  return {
+    root,
     views: [{ eye: [10.6, 6.8, 21.6], at: [-0.4, 2.6, -0.4] }, { eye: [4.6, 5.3, 22.4], at: [-0.3, 2.85, -0.4] }],
     alive: true,
     update({ p, time, light: day }) {
@@ -142,7 +146,7 @@ function buses(): Model {
 }
 
 /* Michigan Stadium. Rows climb outwards from a field below. */
-function stadium(): Model {
+function* stadium(): Making {
   const N = 96, BLUE = "#134a73", FIELD = "#6f7d3a", rounds: Record<number, THREE.CatmullRomCurve3> = {};
   const height = (r: number) => 0.2 + r * 0.088, top = height(16), pow = (v: number) => Math.sign(v) * abs(v) ** 0.645;
   /** The line all the way round, a number of rows out. It starts at the north. */
@@ -177,8 +181,10 @@ function stadium(): Model {
     // Suites on the two long sides, with floodlights along their roofs
     ...[-5.5, 5.5].flatMap((x) => [box(0.75, 3.5, 6.4, navy, [x, 0, 0]), ...range(3).map((i) => box(0.8, 0.3, 6, LIT, [x, 1.95 + i * 0.48, 0])), ...range(12).map((i) => box(0.83, 1.4, 0.05, navy, [x, 1.9, i * 0.55 - 3])), box(0.95, 0.14, 6.7, paper, [x, 3.5, 0]), ...[-2.2, 0, 2.2].flatMap((z) => { shine.set(seats.length + (x > 0 ? 1 : 4) + z / 2.2, x, 4.4, z, 0.5, 0.85, LIT); return [rod(0.04, 0.04, 0.7, deep, [x, 3.6, z]), box(0.12, 0.3, 0.9, LIT, [x, 4.2, z])]; })])));
   let last = -1;
+  const root = all(enter(whole, "whole"), ...[[4.9, 6], [5.4, 5.2], [-3.7, 6.4]].map(([x, z], i) => group([x, 0, z], tree(i % 3 ? pine : teal, i % 2 ? 0.7 : 1))));
+  yield;
   return {
-    root: all(enter(whole, "whole"), ...[[4.9, 6], [5.4, 5.2], [-3.7, 6.4]].map(([x, z], i) => group([x, 0, z], tree(i % 3 ? pine : teal, i % 2 ? 0.7 : 1)))),
+    root,
     views: [{ eye: [7, 9.6, 23.4], at: [0, 1.2, 0] }, { eye: [-3, 23, 15.4], at: [0.1, 0.75, -0.1] }],
     alive: true,
     update({ step, p, time, light: day }) {
@@ -203,7 +209,7 @@ function stadium(): Model {
 }
 
 /* One gold line runs from the garage to the gate, then the plane pulls it up into the air. */
-function airport(): Model {
+function* airport(): Making {
   const ROAD = 2.95, BACK = -4.15, ON = 0.21, OFF = 0.45;
   const way = cord([[-4.6, 0.16, 1.5], [-4.3, 0.16, 2.6], [-3.3, 0.16, ROAD], [-1.9, 0.16, ROAD], [0.3, 0.16, ROAD], [0.8, 0.16, 1.9], [1, 0.16, 0.6], [2.3, 0.16, -0.2], [2.5, 0.16, -1], [0.9, 0.16, -1], [-0.4, 0.16, -1.3], [-0.4, 0.16, -3.4]], 0.06, gold);
   const sky = cord([[-3.9, 0.2, BACK], [-2.4, 0.2, BACK], [-1.4, 0.7, BACK], [-0.6, 1.8, BACK], [0.2, 3.1, BACK]], 0.06, gold), long = way.curve.getLength(), v = new THREE.Vector3(), d = new THREE.Vector3();
@@ -224,12 +230,14 @@ function airport(): Model {
   const traveler = roller(BRICK, wood(2), deep, 0.96, { hair: "curls", legs: DARK });
   const beacon = glows(1, AMBER);
   let was = -1;
-  return {
-    root: all(lay(plate(10.8, 0.1, 9.7, STONE, [0, 0, -0.35]), box(10.2, 0.05, 1.8, navy, [0, 0.07, 3.1]), box(9.8, 0.05, 2, pine, [0, 0.07, -4.02]), ...range(16).map((i) => box(0.6, 0.014, 0.08, paper, [(i % 8) * 1.35 - 4.7, 0.12, i < 8 ? BACK : 3.75]))),
+  const root = all(lay(plate(10.8, 0.1, 9.7, STONE, [0, 0, -0.35]), box(10.2, 0.05, 1.8, navy, [0, 0.07, 3.1]), box(9.8, 0.05, 2, pine, [0, 0.07, -4.02]), ...range(16).map((i) => box(0.6, 0.014, 0.08, paper, [(i % 8) * 1.35 - 4.7, 0.12, i < 8 ? BACK : 3.75]))),
       enter(garage, "stands", 0.2), beacon, enter(terminal, "stands", 0.2), bridge, way, sky, enter(jet, "whole", 0.15), enter(shuttle, "whole", 0.3), enter(traveler, "whole", 0.3),
       join(extra([-2.9, 0.1, 1.75], 0.3, 2, "wave", 0.8), extra([1.9, 0.1, 1.5], -0.5, 3, "show", 0.86),
         // Wheelchairs under a sign that can be found
-        ...[0.95, 1.6].map((z) => size(group([-1.55, 0.1, z], solid(crowdShapes("ride").chair!, navy)), 0.82)), rod(0.03, 0.03, 1.4, deep, [-0.75, 0.1, 0.95])), sheet(0.74, 0.74, (c) => { c.strokeStyle = paper; c.lineWidth = 0.06; c.arc(0.33, 0.14, 0.03, 0, 7); c.moveTo(0.34, 0.2); c.lineTo(0.35, 0.42); c.lineTo(0.5, 0.42); c.lineTo(0.58, 0.62); c.stroke(); c.beginPath(); c.arc(0.34, 0.45, 0.17, 0.4, 4.2); c.stroke(); }, [-0.75, 1.2, 0.95], navy)),
+        ...[0.95, 1.6].map((z) => size(group([-1.55, 0.1, z], solid(crowdShapes("ride").chair!, navy)), 0.82)), rod(0.03, 0.03, 1.4, deep, [-0.75, 0.1, 0.95])), sheet(0.74, 0.74, (c) => { c.strokeStyle = paper; c.lineWidth = 0.06; c.arc(0.33, 0.14, 0.03, 0, 7); c.moveTo(0.34, 0.2); c.lineTo(0.35, 0.42); c.lineTo(0.5, 0.42); c.lineTo(0.58, 0.62); c.stroke(); c.beginPath(); c.arc(0.34, 0.45, 0.17, 0.4, 4.2); c.stroke(); }, [-0.75, 1.2, 0.95], navy));
+  yield;
+  return {
+    root,
     views: [{ eye: [-12, 8.8, 20.4], at: [0, 1.9, -0.3] }, { eye: [-4.6, 8.2, 22.4], at: [0, 2.6, -0.3] }],
     alive: true,
     update({ p, time, light: day }) {
@@ -253,7 +261,7 @@ function airport(): Model {
 }
 
 /* Two runners on a tether circle the lake and a lamp comes on at each of 25 posts. */
-function park(): Model {
+function* park(): Making {
   const road = cord([[-3.6, 0, 3], [-4.4, 0, 0.8], [-3.5, 0, -1.4], [-1.4, 0, -2.4], [0.8, 0, -1.9], [2.8, 0, -2.6], [4.4, 0, -1.3], [4.2, 0, 0.8], [2.6, 0, 1.8], [1.8, 0, 3.2], [-0.8, 0, 3.7]], 0.52, sand, true), long = road.curve.getLength();
   road.scale.y = 0.1; road.position.y = 0.16; plain(road);
   const TALL = 1.42, at = (t: number) => road.curve.getPointAt((0.9 + t) % 1), way = (t: number) => road.curve.getTangentAt((0.9 + t) % 1);
@@ -274,10 +282,12 @@ function park(): Model {
   // A stone bridge over the waist of the lake
   const bridge = turn(group([0.55, 0.12, 0.45], ...range(13).map((i) => { const u = i / 6 - 1; return turn(group([u * 1.4, 0.6 * (1 - u * u), 0], box(0.27, 0.12, 0.8, STONE), ...[0.36, -0.36].flatMap((z) => [box(0.04, 0.3, 0.04, paper, [0, 0.1, z]), box(0.27, 0.06, 0.06, paper, [0, 0.38, z])])), 0, 0, u * -0.7); }), extra([0, 0.72, 0], 0.4, 3, "relaxed", 0.8)), 1.25);
   let was = -1;
-  return {
-    root: all(lay(plate(10.8, 0.16, 9.7, LAWN, [0, -0.02, -0.3]), lake(1.06, 0.14, STONE), lake(1, 0.157, teal)), road, city, bulbs, shine, ...boats, enter(pair, "whole", 0.3),
+  const root = all(lay(plate(10.8, 0.16, 9.7, LAWN, [0, -0.02, -0.3]), lake(1.06, 0.14, STONE), lake(1, 0.157, teal)), road, city, bulbs, shine, ...boats, enter(pair, "whole", 0.3),
       ...[[-4.9, 3.1], [-4.9, -0.7], [-4.9, -2.9], [-2.9, -3.3], [-0.3, -3.2], [1.5, -3.3], [4.9, -3], [-3.3, 0.3], [4.9, 3.4]].map(([x, z], i) => group([x, 0.14, z], tree([pine, BRICK, teal, olive][i % 4], 0.8 + noise(i) * 0.4))),
-      enter(join(bridge, ...spots.flatMap(([x, z]) => [rod(0.024, 0.05, 0.7, deep, [x, 0.14, z], 6), ball(0.115, paper, [x, 0.86, z])]), extra([-0.3, 0.14, 4.4], 2.75, 1, "cheer", 0.84), extra([0.3, 0.14, 4.4], 3.3, 7, "clap", 0.86)), "whole", 0.3)),
+      enter(join(bridge, ...spots.flatMap(([x, z]) => [rod(0.024, 0.05, 0.7, deep, [x, 0.14, z], 6), ball(0.115, paper, [x, 0.86, z])]), extra([-0.3, 0.14, 4.4], 2.75, 1, "cheer", 0.84), extra([0.3, 0.14, 4.4], 3.3, 7, "clap", 0.86)), "whole", 0.3));
+  yield;
+  return {
+    root,
     views: [{ eye: [7, 10, 21.5], at: [0, 1, -0.3] }, { eye: [-6, 10.4, 21.5], at: [0, 1.35, -0.3] }],
     alive: true,
     update({ p, time, light: day }) {
@@ -296,7 +306,7 @@ function park(): Model {
 }
 
 /* Sound rings out from the gold chair and wakes the lamps of a dark hall. */
-function court(): Model {
+function* court(): Making {
   const arc = (i: number) => { const a = (i - 3) * 0.2; return { x: sin(a) * 7.4, z: 3.6 - cos(a) * 7.4, a }; }, { x: hx, z: hz } = arc(4), near = arc(4.5);
   const bench = range(7).flatMap((i) => {
     const { x, z, a } = arc(i), his = i === 4, color = his ? gold : mint;
@@ -312,13 +322,15 @@ function court(): Model {
     ...BAYS.flatMap((x) => [box(0.04, 1.5, 0.06, pine, [x, 3.85, -4.48]), box(0.72, 0.04, 0.06, pine, [x, 4.6, -4.48]), box(0.92, 0.09, 0.18, paper, [x, 3.75, -4.5])]));
   const lamps = glows(10, AMBER, 0.7), drop = beam([hx, 6.6, hz + 0.5], [hx, 1.6, hz + 0.45], 1.25, LIT, 0.5, 0.12);
   const shafts = [0, 2, 4].map((i) => beam([BAYS[i], 5.1, -4.4], [BAYS[i] + 2.6, 0.2, 2.6], 0.85, PALE, 0.6, 0.3));
-  return {
-    root: all(enter(lay(plate(10.5, 0.16, 9.7, "#7d5a30", [0, 0, -0.2]), box(1.6, 0.02, 5.6, gold, [0, 0.155, 1.9]), box(1.45, 0.02, 5.5, "#8f3f35", [0, 0.17, 1.9]), box(10.6, 0.3, 3.5, pine, [0, 0.16, -2.75])), "ground"),
+  const root = all(enter(lay(plate(10.5, 0.16, 9.7, "#7d5a30", [0, 0, -0.2]), box(1.6, 0.02, 5.6, gold, [0, 0.155, 1.9]), box(1.45, 0.02, 5.5, "#8f3f35", [0, 0.17, 1.9]), box(10.6, 0.3, 3.5, pine, [0, 0.16, -2.75])), "ground"),
       enter(all(hall, ...BAYS.map((x) => plain(cut(arch(0.36, 1.15), 0.03, glass, [x, 3.85, -4.54], 0)))), "stands", 0.1), enter(lay(...bench), "stands", 0.2),
       // Someone reads to the justice in the gold chair, and someone speaks to them all.
       enter(join(turn(group([near.x, 0.78, near.z], extra([0, 0, 0], 0, 2, "read", 1.42), turn(box(0.34, 0.03, 0.46, paper, [0, 1.17, 0.43]), 0, 0.7)), -0.5), extra([-1.15, 0.16, 2.35], PI - 0.42, 2, "talk", 1.45), group([-1.15, 0.16, 1.65], box(1.1, 1.25, 0.6, WOOD), turn(box(1.2, 0.08, 0.76, paper, [0, 1.28, 0]), 0, 0.16)),
         ...[-3.5, 3.5].flatMap((x) => [3.1, 4].flatMap((z) => [box(2.4, 0.4, 0.4, WOOD, [x, 0.16, z]), box(2.4, 0.9, 0.07, WOOD, [x, 0.16, z + 0.24])])), ...range(10).map((i) => { const x = (i < 5 ? -4.4 : 2.6) + (i % 5) * 0.45; return extra([x, 0.24, 3 + (i % 2) * 0.9], PI + (hx - x) * 0.05, i + 1, "sit", 1.12, "sit"); })), "whole", 0.3),
-      enter(all(...waves, drop, ...shafts), "whole", 0.5), lamps),
+      enter(all(...waves, drop, ...shafts), "whole", 0.5), lamps);
+  yield;
+  return {
+    root,
     views: [{ eye: [-6.5, 7.6, 23.4], at: [0.1, 3, -0.3] }, { eye: [2.4, 5.7, 21.8], at: [-0.25, 3.05, -0.3] }],
     alive: true,
     update({ time, p, light: day }) {

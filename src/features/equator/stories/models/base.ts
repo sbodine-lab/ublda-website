@@ -32,7 +32,10 @@ export type Model = {
   alive?: boolean;
 };
 export type Backdrop = { key: string; p: number; pick: number; view: View };
-export type Models = Record<string, () => Model>;
+/** A model being built in steps. The page gets a moment at each `yield`, so put
+    one wherever a few thousandths of a second of work have gone by. */
+export type Making = Generator<void, Model>;
+export type Models = Record<string, () => Model | Making>;
 
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));

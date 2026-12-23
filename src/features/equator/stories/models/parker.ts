@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, WOODS, armchair, beam, box, car, clamp, crowdShapes, cut, ease, enter, fuse, glows, group, house, lamppost, many, mix, noise, paint, polygon, range, rod, roller, size, solid, tree, turn, walker, type Backdrop, type Hair, type Light, type Model, type Models, type PoseName, type V3 } from "./kit";
+import { C, WOODS, armchair, beam, box, car, clamp, crowdShapes, cut, ease, enter, fuse, glows, group, house, lamppost, many, mix, noise, paint, polygon, range, rod, roller, size, solid, tree, turn, walker, type Backdrop, type Hair, type Light, type Making, type Model, type Models, type PoseName, type V3 } from "./kit";
 
 type P2 = [number, number];
 type Thing = THREE.Object3D;
@@ -58,7 +58,7 @@ function home(w: number, h: number, peak: number, side: boolean, wall: string, t
 
 /* Four different houses on a crescent. Dusk falls, everyone gets home and the
    lights come on one house at a time. */
-function four(): Model {
+function* four(): Making {
   const on = (a: number, r: number, y = 0.2): V3 => [r * Math.sin(a), y, 15 - r * Math.cos(a)], lot = (a: number, r: number, ...parts: Thing[]) => turn(group(on(a, r), ...parts), -a), A = [-0.285, -0.097, 0.088, 0.275];
   const ring = (from: number, to: number, h: number, ink: string, y = 0.2) => turn(put(plate([from, to].flatMap((r, k) => range(17).map((i): P2 => { const t = (k ? 0.377 : -0.377) * (1 - i / 8); return [r * Math.sin(t), r * Math.cos(t) - 15]; })), h, ink), 0, y + h / 2, 0), 0, -Math.PI / 2);
   const homes = [
@@ -73,8 +73,10 @@ function four(): Model {
   const lamps = [-0.19, 0.222].map((a) => on(a, 12.94, 2.62)), moon = size(disc(), 0.6), cones = lamps.map((b) => beam(b, [b[0], 0.28, b[2]], 1.05)), shine = glows(16);
   const ground = floor("", ring(10.2, 17.7, 0.2, "p", 0), ring(12.95, 13.75, 0.05, "a"), ring(10.95, 12.95, 0.012, "n"), ...range(8).map((i) => lot(-0.33 + i * 0.094, 11.95, cuts("bs 55 1 7 0 1 0"))), ...range(26).map((i) => lot(-0.365 + i * 0.029, 10.5, cuts(`d${i % 3 ? "p" : "e"} ${i % 9 > 5 ? 8 : 13 + noise(i) * 10} 0 4 0`))));
   const auto = size(car(C.gold), 0.82), leaf = put(still("bg 60 128 5 30 0 0|dn 3 52 62 5"), 0.41, 0.31, 0.05), guest = roller(C.teal, C.sand, C.paper, 0.9, { hair: "bun" }), way = new THREE.CatmullRomCurve3([[-3.1, 0.03, 2.32], [-2.2, 0.03, 2.08], [-1.35, 0, 1.33], [-0.4, 0.15, 1.31], [0.45, 0.3, 1.31], [0.86, 0.3, 1.1], [0.76, 0.3, 0.45]].map((p) => new THREE.Vector3(...p))), at = new THREE.Vector3();
+  const root = group([0, 0, 0], ground, ...[-0.193, -0.006, 0.182, 0.37].map((a, i) => lot(a, 16.8, tree(i % 2 ? INK.b : C.pine, 1.9 - i * 0.12))), moon, ...cones, ...lamps.map(([x, , z]) => put(lamppost(2.5), x, 0.2, z)), shine, auto, ...homes.map(({ shell, room }, i) => lot(A[i], 15, shell, room, ...(i === 1 ? [leaf, guest] : []))));
+  yield;
   return {
-    root: group([0, 0, 0], ground, ...[-0.193, -0.006, 0.182, 0.37].map((a, i) => lot(a, 16.8, tree(i % 2 ? INK.b : C.pine, 1.9 - i * 0.12))), moon, ...cones, ...lamps.map(([x, , z]) => put(lamppost(2.5), x, 0.2, z)), shine, auto, ...homes.map(({ shell, room }, i) => lot(A[i], 15, shell, room, ...(i === 1 ? [leaf, guest] : [])))),
+    root,
     views: views([-7, 7, 23], [3, 6, 24], 2.7),
     alive: true,
     update({ p, time, light }) {
@@ -106,7 +108,7 @@ function tones(...shapes: Thing[]) {
 }
 /* A doll's house. Its front folds away like a paper screen, and each choice
    sends the color through the parts that one group looks after. */
-function lease(): Model {
+function* lease(): Making {
   const bed = (x: number, ink: string, top: string) => `b${ink} 95 26 170 ${x} 251 -50|b${ink} 97 75 8 ${x} 245 -136|bw 88 12 162 ${x} 276 -50|bw 60 14 34 ${x} 286 -108|b${top} 97 14 98 ${x} 276 -14|`;
   const shell = still("bn 810 20 350 0 0 0|bc 780 450 10 0 20 -160|bcm 12 450 320 384 20 0|bf 780 13 320 0 232 0|bn 780 18 320 0 456 0|bf 750 2 310 0 20 0|bc 10 210 130 -95 245 -90|bc 10 210 130 150 245 -90|bc 10 210 100 -15 20 -105|bh 274 214 4 -239 245 -150|be 219 214 4 267 245 -150|bs 355 210 4 -198 20 -150|bb 385 210 4 184 20 -150|ds 3.5 10 78 -148 10 38|ds 3.5 10 154 -148 10 38"
     // The roll-in shower, then the roof and the ramp
@@ -123,8 +125,10 @@ function lease(): Model {
   const money = still("bn 115 95 95 -505 0 320|bg 126 12 107 -505 95 320|bn 72 3 10 -505 106 320|cg 20 3 -505 48 367.5"), coins = many(shapeOf("cg 21 5 0 0 0"), 11, "#ffffff");
   coins.castShadow = false;
   const A = tones(shell, roofer, ...panels), B = tones(life, bather), M = tones(money, coins);
+  const root = group([-0.2, 0, 0], still("oj 580 580 2 0 -3 0|dl 19 430 8 -10 7 26"), put(tree(C.pine, 1.9), 5.3, 0, -1.9), ...[shell, ...panels].map((o) => enter(o, "stands", 0.1)), life, roofer, bather, money, coins);
+  yield;
   return {
-    root: group([-0.2, 0, 0], still("oj 580 580 2 0 -3 0|dl 19 430 8 -10 7 26"), put(tree(C.pine, 1.9), 5.3, 0, -1.9), ...[shell, ...panels].map((o) => enter(o, "stands", 0.1)), life, roofer, bather, money, coins),
+    root,
     views: views([-7, 7, 23], [3, 6, 24], 3.4),
     alive: true,
     update({ p, on, time, light }) {
@@ -142,7 +146,7 @@ function lease(): Model {
 
 /* The stairs come apart. Every step sheds its boards, which fly over the three
    women and lie down as a level path to a home without stairs. */
-function stairs(): Model {
+function* stairs(): Making {
   const old = still("bn 480 6 310 -355 0 -35|bc 460 510 12 -355 6 -180|bc 12 510 300 -579 6 -35|bc 12 260 300 -131 260 -35|bc 12 254 90 -131 6 -140|bf 440 2 290 -355 6 -35|bf 440 14 190 -355 256 -84|bf 100 14 100 -523 256 61|bj 440 250 3 -355 6 -173.5|bb 46 110 46 -235 560 -90|bo 100 26 150 -500 270 -90 3 140|bw 60 26 30 -500 290 -136 3 140|bt 96 20 100 -500 290 -60 3 140|bo 100 70 8 -500 270 -164 3 140|sn -433 270 6 -433 330 6 12 25|sn -435 330 6 -141 330 6|sn -185 27 108 -185 91 108 6 -45 44|sn -170 78 108 -435 336 108",
     ...range(12).map((i) => box(0.23, i * 0.22 + 0.175, 1, INK[i % 2 ? "r" : "b"], [-1.86 - i * 0.225, 0.06, 0.62], 0)), roof([[-6.25, 4.98], [-3.55, 6.75], [-0.85, 4.98]], 3.4, "n", -0.35), plate([[-5.8, 5.13], [-1.3, 5.13], [-3.55, 6.6]], 0.12, "c", -1.8));
   const { shell, room } = home(1.75, 2, 3, true, "w", "t", [[5, 3, 98, 158], [-112, 62, 80, 86], [116, 62, 72, 86]], "bw 8 168 8 -84 0 58 2 178|bb 42 95 42 -100 250 -190|bt 14 86 4 -166 62 2 2 107|bt 14 86 4 67 62 2 2 99|bo 90 16 18 -112 40 13 2 228|dr 8 -148 60 15 7 12|dg 8 84 60 15 6 11",
@@ -153,8 +157,10 @@ function stairs(): Model {
   const three = [roller(C.teal, WOODS[3], C.navy, 1.02, { hair: "bun", tint: INK.a }), walker(C.navy, C.sand, 1.02, { hair: "bob", tint: INK.a, cut: "coat" }), walker(C.pine, WOODS[2], 1.02, { hair: "curls", cut: "dress" })], greeter = put(walker(C.gold, WOODS[4], 1.08, { pose: "wave" }), 5.1, 0.05, 1, -0.75);
   three[1].add(put(still("snm 17 0 17 17 62 10|snm 17 0 -17 17 62 -10|snm 17 62 13 17 62 -14"), 0, 0, 0.34));
   const leaf = put(still("bg 98 155 5 49 0 0|dn 3.5 86 75 5"), 3.36, 0.08, -0.11), sun = disc(), brick = new THREE.Color(INK.b), pale = new THREE.Color(C.paper), tint = new THREE.Color();
+  const root = group([-0.1, 0, 0], floor("bf 1170 24 620 -5 -19 25|dl 20 -555 10 170 5 26"), put(tree(C.pine, 1.45), 5.3, 0.05, -2.3), put(armchair(C.teal), -2.5, 0.08, -1.3), old, boards, boxes, van, ...[shell, room].map((o) => put(o, 3.8, 0.05, -0.15)), leaf, ...three, greeter, sun);
+  yield;
   return {
-    root: group([-0.1, 0, 0], floor("bf 1170 24 620 -5 -19 25|dl 20 -555 10 170 5 26"), put(tree(C.pine, 1.45), 5.3, 0.05, -2.3), put(armchair(C.teal), -2.5, 0.08, -1.3), old, boards, boxes, van, ...[shell, room].map((o) => put(o, 3.8, 0.05, -0.15)), leaf, ...three, greeter, sun),
+    root,
     views: views([-7, 7, 23], [3, 6, 24], 2.8),
     alive: true,
     update({ p, time, light }) {
@@ -186,7 +192,7 @@ function stairs(): Model {
 
 /* 900 homes, each one drawn, on the pieces of a map at night. The first four
    stay gold and the rest spread out from them in a wave. */
-function homes(): Model {
+function* homes(): Making {
   const totals = [4, 65, 750, 900], R = 1.22, H = 0.12, far = [4.3, 12, 25, 25.6], warm = new THREE.Color();
   const tiles = range(49).map((i): P2 => { const r = Math.floor(i / 7) - 3; return [((i % 7) - 3 + r / 2) * R * 1.732, r * R * 1.5]; }).filter(([x, z]) => Math.hypot(x, z) < R * 4.9).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
   // Two rows stand back to back, then comes a street. The middle belongs to the first four.
@@ -224,7 +230,7 @@ function homes(): Model {
 
 /* A season goes by in raised beds behind a house. Everything grows from a seed
    while three people water it, pick it and carry the harvest to a table. */
-function garden(): Model {
+function* garden(): Making {
   const Y = 0.2, leaves = (n: number, r: number, y: number, up: number, inks = "lx", step = 2.3) => range(n).map((i) => { const l = solid(new THREE.IcosahedronGeometry(r, 0), INK[inks[i % 2]], [0, 0, r]); l.scale.set(0.9, 0.22, 1.2); return turn(group([0, y + i * up, 0], l), i * step, up ? 0 : (i % 3) * -0.2); });
   // What grows: its size, its height and its places, then its shape and its colors
   const row = (n: number, x: number, z: number, w: number) => range(n).map((i): P2 => [x + (i + 0.5 - n / 2) * w / n, z]);
@@ -244,8 +250,10 @@ function garden(): Model {
   const feast = put(still("og 8 10 24 -30 0 -25|bf 40 13 17 13 0 20|ot 20 13 13 45 0 -20|dr 7 38 14 -20 3 9"), 4.05, 0.82, 2.75);
   const picker = put(roller(C.gold, WOODS[3], C.navy, 1.08, { hair: "bob" }), -0.5, Y, 0.7), waterer = put(walker(C.teal, WOODS[1], 1.12, { hair: "wrap", tint: INK.b }), -0.5, Y, 2.95, -Math.PI / 2), carrier = walker(C.navy, WOODS[4], 1.12, { hair: "curls" });
   picker.add(put(cuts("ob 20 15 10 0 0 0|dr 7 -8 12 0 3 8"), 0.36, 0.56, 0)); waterer.add(put(still("oj 12 13 22 0 0 0|sj 0 6 10 0 24 36|dg 5 0 24 36"), 0, 0.68, 0.55)); carrier.add(put(still("bo 50 16 28 0 0 0|dq 7 -16 17 -6 2 22"), 0, 0.76, 0.38));
+  const root = group([0, 0, 0], yard, put(house({ wall: C.paper, roof: C.navy }, 1.95), 2.85, Y, -2.6), put(tree(C.pine, 1.5), 5.1, Y, -3), ...crops.map((c) => c.m), drops, feast, picker, waterer, carrier);
+  yield;
   return {
-    root: group([0, 0, 0], yard, put(house({ wall: C.paper, roof: C.navy }, 1.95), 2.85, Y, -2.6), put(tree(C.pine, 1.5), 5.1, Y, -3), ...crops.map((c) => c.m), drops, feast, picker, waterer, carrier),
+    root,
     views: views([-8, 9, 22], [5, 8, 23], 1.3),
     alive: true,
     update({ p, time, light }) {

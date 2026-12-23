@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, again, ball, between, box, boxShape, bush, chair, clamp, confetti, crowdShapes, cut, ease, enter, fuse, glows, group, join, lamppost, many, mix, noise, paint, polygon, poses, range, rider, rod, sign, size, slab, solid, tree, turn, walker, walking, wood, type Backdrop, type Model, type Models, type Hair, type Pose, type V3 } from "./kit";
+import { C, again, ball, between, box, boxShape, bush, chair, clamp, confetti, crowdShapes, cut, ease, enter, fuse, glows, group, join, lamppost, many, mix, noise, paint, polygon, poses, range, rider, rod, sign, size, slab, solid, tree, turn, walker, walking, wood, type Backdrop, type Making, type Model, type Models, type Hair, type Pose, type V3 } from "./kit";
 
 const BRICK = "#b5674a", OAK = "#a8763b", TAN = "#b98a52", CREAM = "#f3e9d0", LAKE = "#2d7a86", SKY = "#cfe6e2", LEAF = "#5f8f63", INK = "#174a73", STONE = "#a9b5ab", TAU = Math.PI * 2;
 const bright = [C.teal, C.gold, BRICK, C.paper, C.pine, C.honey, C.navy, C.mint, C.olive, LAKE];
@@ -75,7 +75,7 @@ const navySuit = () => all(cloth([[0, 0.3, 0.14], [-0.2, 0.74, 0.22], [-0.45, 0.
     shape([[s * 0.2, 0], [s * 0.5, -0.5], [s * 0.34, -0.58], [s * 0.4, -0.74], [0, -1.5], [s * 0.05, -1.15]], INK, 0, 0, 0.3), shape([[0, -0.14], [s * 0.2, -0.32], [s * 0.26, 0.06], [s * 0.14, 0.08]], C.paper, 0, 0, 0.325), B(0.4, 0.13, 0.03, INK, s * 0.46, -2, 0.26))));
 
 /* A finance suit joins a rail of secondhand clothes and pushes them aside. */
-function suit(): Model {
+function* suit(): Making {
   const H = 2.4, RAIL = 3.8, Z = 0.75;
   // From the middle of the rail to its ends, left and right in turn.
   const clothes = range(8).map((i) => ({ i, side: i % 2 ? 1 : -1, far: (i >> 1) * 0.54, g: group([0, RAIL, Z], garment(i)) }));
@@ -97,8 +97,10 @@ function suit(): Model {
   const reach: Pose = { armL: [2.5, 0.05, 0.12], armR: [0.3, 0.25, 0.5, 0.3], head: [-0.15] }, folding: Pose = { armL: [0.75, 0.1, 0.75, 0.35], armR: [0.75, 0.1, 0.75, 0.35], head: [0.3] };
   const clerk = put(walker(BRICK, wood(2), H, { hair: "bun", seed: 5 }), -3.85, 0.18, 1.72, 0.45);
   const at = new THREE.Vector3();
+  const root = all(boards, ...shop, ...clothes.map(({ g }) => g), one, clerk, enter(man, "stands", 0.45), enter(still(tags), "whole", 0.5));
+  yield;
   return {
-    root: all(boards, ...shop, ...clothes.map(({ g }) => g), one, clerk, enter(man, "stands", 0.45), enter(still(tags), "whole", 0.5)),
+    root,
     views: [{ eye: [-6.5, 5.8, 23.6], at: [0, 3.05, 0.2] }, { eye: [3.4, 5.6, 23.6], at: [0, 3.05, 0.2] }],
     alive: true,
     update({ p, time, light }) {
@@ -126,7 +128,7 @@ function suit(): Model {
 }
 
 /* One gold shirt on a turning stage: into the bin, onto the rail and up over the people it pays for. */
-function shirt(): Model {
+function* shirt(): Making {
   const THIRD = TAU / 3, H = 2.4;
   const star = all(hung(all(buttoned(C.gold, C.honey, C.paper, 0.6, 2), B(0.3, 0.42, 0.03, C.paper, -0.5, -1.6, 0.24)), 1.06));
   // Each third of the stage has a floor and two painted walls that meet in the middle.
@@ -152,8 +154,10 @@ function shirt(): Model {
   const thirds = sets.map((set, k) => enter(turn(all(fuse(all(...set)), ...crews[k]), k * THIRD), "stands", 0.05 + k * 0.1));
   const money = many(new THREE.CylinderGeometry(0.29, 0.29, 0.095, 20), 41, (i) => (i % 2 ? C.gold : C.honey));
   const at = new THREE.Vector3(), from = new THREE.Vector3(), to = new THREE.Vector3(), HIGH = new THREE.Vector3(0, 6.4, 3.6), SHOP = new THREE.Vector3(0, 4.2, 2.2), POLE = new THREE.Vector3(0, 6.42, 1.5);
+  const root = all(enter(rod(5.1, 5.2, 0.12, C.navy, [0, 0, 0], 72), "ground"), enter(floor, "ground"), ...thirds, enter(star, "drop", 0.4), enter(money, "whole"));
+  yield;
   return {
-    root: all(enter(rod(5.1, 5.2, 0.12, C.navy, [0, 0, 0], 72), "ground"), enter(floor, "ground"), ...thirds, enter(star, "drop", 0.4), enter(money, "whole")),
+    root,
     views: [{ eye: [-5.5, 6.6, 22], at: [0, 3.25, 0.6] }, { eye: [4.2, 6, 22], at: [0, 3.25, 0.6] }],
     alive: true,
     update({ p, step, time }) {
@@ -189,7 +193,7 @@ const counts = [1, 17, 22, 30, 37, 40];
 /** Shapes on the roofs instead of names: a hanger, a shirt, a lamp and a heart. */
 const signs = [[], TEE, mirror([[0.1, 0], [0.1, 0.05], [0.03, 0.05], [0.03, 0.16], [0.21, 0.16], [0.11, 0.4]]), HEART.map(([x, y]) => [x * 0.45, y * 0.45 + 0.2])] as Points[];
 const gables = [[[0.5, 0], [0.5, 0.14]], [[0.5, 0], [0.5, 0.1], [0.28, 0.1], [0.28, 0.22]], [[0.5, 0], [0.5, 0.08], [0, 0.26]], [[0.5, 0], [0.5, 0.1], [0.3, 0.1], [0.24, 0.26], [0.1, 0.36]]] as Points[];
-function stores(): Model {
+function* stores(): Making {
   const shop = (k: number, wall: string, trim: string, stripe: string, sign: string, ...more: Thing[]) => shapeOf(fuse(all(
     B(1.06, 0.05, 0.92, STONE, 0, 0, 0.03), B(1, 0.72, 0.76, wall, 0, 0.05), shape(mirror(gables[k]), wall, 0, 0.77, 0.34, 0.08), B(0.98, 0.03, 0.66, trim, 0, 0.77, -0.04), B(1.06, 0.045, 0.12, trim, 0, 0.75, 0.35), both((s) => B(0.05, 0.2, 0.7, trim, s * 0.48, 0.77)), B(0.2, 0.13, 0.2, STONE, 0.24, 0.8, -0.2),
     B(0.56, 0.5, 0.03, trim, -0.18, 0.13, 0.385), B(0.6, 0.05, 0.1, C.paper, -0.18, 0.1, 0.42), B(0.28, 0.54, 0.03, trim, 0.3, 0.05, 0.385), B(0.2, 0.2, 0.02, stripe, 0.3, 0.08, 0.402),
@@ -263,7 +267,7 @@ function plate(text: string, h: number, back: string, x: number, y: number, z: n
   return group([x, y, z], B(w + 0.08, h + 0.08, 0.08, back, 0, -0.04, 0, 0.02), new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0.045), s.material[4]));
 }
 /* A closed shop, three jars of pay and everyone at home on a call. */
-function pay(): Model {
+function* pay(): Making {
   const LAYER = 0.1, FOOT = 0.42, JAR = 1.55, H = 1.55, STOP = 1e-4, X = [0.1, 2.02, 3.98];
   const jars = ["Lewis", "Salaried", "Ambassadors"].map((name, i) => ({ n: 112 + i * 56, name: plate(name, 0.4, C.paper, X[i], 0.2, JAR + 1.02), level: plate(`${50 + i * 25}%`, 0.58, i > 1 ? C.gold : C.teal, X[i], 1.2 + i * 0.7, JAR + 0.86) }));
   const glass = still(solid(join(X.map((x) => lathe([[0.7, 0], [0.82, 0.1], [0.82, 2.96], [0.66, 3.2], [0.66, 3.36]], 36).translate(x, 0.3, JAR))), paint("#ffffff", { transparent: true, opacity: 0.26, depthWrite: false })));
@@ -297,8 +301,10 @@ function pay(): Model {
   // Someone at a window has no need of legs, and the floor below has no room for them.
   const tucked: Pose = { legL: [2.9, 0, 2.9], legR: [2.9, 0, 2.9] };
   let last = -1;
+  const root = all(street, ...pieces, ...seats, ...[...callers, rooms, shutter, closed, money, leaves, glass, shine].map((o) => enter(o, "whole", 0.4)), ...jars.map(({ level }) => enter(level, "grow", 0.3)));
+  yield;
   return {
-    root: all(street, ...pieces, ...seats, ...[...callers, rooms, shutter, closed, money, leaves, glass, shine].map((o) => enter(o, "whole", 0.4)), ...jars.map(({ level }) => enter(level, "grow", 0.3))),
+    root,
     views: [{ eye: [-6.2, 5.2, 23.8], at: [0, 3.3, 0.2] }, { eye: [4.2, 5, 23.8], at: [0, 3.35, 0.2] }],
     alive: true,
     update({ p, time, light }) {
@@ -325,7 +331,7 @@ function pay(): Model {
 }
 
 /* Graduates throw 23 caps, each for about a hundred degrees. */
-function caps(): Model {
+function* caps(): Making {
   const H = 1.5, N = 23, FRONT = 3, inks = ["#2a1a12", "#3b2416", "#6b4426", "#1c1714", "#8f6234"];
   const orb = (r: number, x: number, y: number, z: number, color = "#ffffff", h = 5) => solid(new THREE.SphereGeometry(r, h * 1.5, h), color, [x, y, z]);
   // Seven in front, one of whom steps forward, and two rows of eight behind.
@@ -355,8 +361,10 @@ function caps(): Model {
   const rain = confetti(150, bright), whole = new THREE.Matrix4(), part = new THREE.Matrix4(), bit = new THREE.Matrix4(), o = new THREE.Object3D(), spin = new THREE.Euler();
   /** Moves on from `part` by a step and a turn. */
   const joint = (x: number, y: number, a: number, b: number, c: number, order: THREE.EulerOrder = "XYZ") => part.multiply(bit.makeRotationFromEuler(spin.set(a, b, c, order)).setPosition(x, y, 0));
+  const root = all(fuse(all(slab(10.3, 7.2, C.navy, [0, 0, 0.75], 0.12), B(10.1, 0.06, 7, "#79b5a0", 0, 0.11, 0.75))), ...pieces, enter(boss, "stands", 0.3), ...[...crowd, rain].map((m) => enter(m, "whole", 0.25)));
+  yield;
   return {
-    root: all(fuse(all(slab(10.3, 7.2, C.navy, [0, 0, 0.75], 0.12), B(10.1, 0.06, 7, "#79b5a0", 0, 0.11, 0.75))), ...pieces, enter(boss, "stands", 0.3), ...[...crowd, rain].map((m) => enter(m, "whole", 0.25))),
+    root,
     views: [{ eye: [-6, 3.6, 24.4], at: [0, 3.55, 0.4] }, { eye: [4.2, 3.2, 24.4], at: [0, 3.75, 0.4] }],
     alive: true,
     update({ p, time, light }) {

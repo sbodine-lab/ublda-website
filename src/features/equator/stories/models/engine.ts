@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { clamp, ease, mix, dye, many, paint, type Frame, type Light, type Model, type Models, type View } from "./base";
+import { clamp, ease, mix, dye, many, paint, type Frame, type Light, type Making, type Model, type Models, type View } from "./base";
 import { beam, glows } from "./props";
 
 export type Place = { left: number; top: number; size: number };
@@ -89,11 +89,25 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   kinds.visible = false;
   scene.add(kinds);
 
-  const held = new Map<string, Held>();
-  function hold(key: string) {
+  const held = new Map<string, Held>(), making = new Map<string, Making>();
+  /** Builds a model, or as much of one as fits in `ms`. The rest waits for the next call. */
+  function build(key: string, ms = Infinity) {
+    let steps = making.get(key);
+    if (!steps) {
+      const made = models[key]();
+      if (!("next" in made)) return made;
+      making.set(key, steps = made);
+    }
+    for (const from = performance.now(); ;) {
+      const { done, value } = steps.next();
+      if (done) { making.delete(key); return value; }
+      if (performance.now() - from >= ms) return undefined;
+    }
+  }
+  function hold(key: string, model = held.get(key)?.model ?? build(key)!) {
     let h = held.get(key);
     if (h) return h;
-    const model = models[key](), pieces = [...model.root.children], bounds = new THREE.Box3(), at = new THREE.Vector3();
+    const pieces = [...model.root.children], bounds = new THREE.Box3(), at = new THREE.Vector3();
     const xs = pieces.map((o) => o.position.x + o.position.z * 0.4);
     const [low, high] = [Math.min(...xs), Math.max(...xs)];
     const picks: THREE.Object3D[] = [];
@@ -313,10 +327,16 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   }
   const moment = () => new Promise((r) => setTimeout(r, 16));
   async function warm(k: string) {
+    // A little at a time, with a moment for the page in between.
+    while (!held.has(k)) {
+      const model = build(k, 4);
+      if (model) hold(k, model);
+      await moment();
+      if (gone) return;
+    }
     const h = hold(k);
     if (h.warm) return;
     h.warm = true;
-    // Building it was one job. Leave the page a moment before the next.
     await moment();
     if (gone) return;
     renderer.compile(h.model.root, camera, scene);

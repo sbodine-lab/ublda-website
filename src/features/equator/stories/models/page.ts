@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, ball, beam, between, birds, box, boxShape, clamp, cut, dye, ease, enter, glows, grass, group, hoop, join, many, mix, noise, paint, person, polygon, poses, puffs, range, rod, size, solid, turn, walker, wood, type Backdrop, type Color, type Model, type Models, type Pose, type V3 } from "./kit";
+import { C, ball, beam, between, birds, box, boxShape, clamp, cut, dye, ease, enter, glows, grass, group, hoop, join, many, mix, noise, paint, person, polygon, poses, puffs, range, rod, size, solid, turn, walker, wood, type Backdrop, type Color, type Making, type Models, type Pose, type V3 } from "./kit";
 
 /** Boxes and rods that share one shape and are stretched to size, which makes
     them quick to build. They are only for pieces that go into `still`. */
@@ -64,7 +64,7 @@ const calm = (o: THREE.Object3D) => { o.traverse((m) => { m.castShadow = false; 
    come down one at a time like petals, the tally goes up and the camp comes
    into view. */
 const FELL = [0.12, 0.295, 0.47, 0.63, 0.555, 0.38, 0.205]; // when each tree goes, from left to right
-function camp(): Model {
+function* camp(): Making {
   // Each skirt of needles hangs in points.
   const skirts = range(6).map((k) => { const g = new THREE.ConeGeometry(0.62 - k * 0.09, 0.86 - k * 0.05, 14, 1, true).translate(0, 0.42, 0), p = g.attributes.position; for (let n = 15; n < p.count; n += 2) p.setXYZ(n, p.getX(n) * 0.8, p.getY(n) + 0.12, p.getZ(n) * 0.8); g.computeVertexNormals(); return g; }), under = new THREE.CircleGeometry(1, 12).rotateX(Math.PI / 2);
   const pine = still(rod(0.075, 0.15, 1.5, "#6f4a2a"), bar(0.16, 0.03, C.sand), ...skirts.map((g, k) => group([0, 1.08 + k * 0.45, 0], turn(solid(g, "#2f7d72"), k * 0.7), size(solid(under, "#2f7d72", [0, 0.13, 0]), 0.5 - k * 0.075))), ...[0.5, 0.75, 0.95].map((y, k) => turn(bar(0.015, 0.22, "#6f4a2a", [0, y, 0]), k * 2, 0, 1.1)));
@@ -130,8 +130,10 @@ function camp(): Model {
   const hits = range(2).map(() => ({ x: 0, z: 0, s: 0, on: false, side: 1 }));
   const spot = (c: number, k: number) => { const { own, side } = crews[c]; if (k < 3) return stand(own[k], side, 0.78); const t = trees[own[1]]; return [t.x + Math.sin(t.a) * 1.95 - Math.cos(t.a) * side * 0.86, t.z + Math.cos(t.a) * 1.95 + Math.sin(t.a) * side * 0.86]; };
   let counted = -1;
+  const root = group([0, 0, 0], enter(ground, "ground"), enter(far, "stands", 0.05), enter(woods, "stands", 0.12), enter(still(cabin), "stands", 0.2), enter(still(wagon), "stands", 0.42), enter(still(board), "stands", 0.4), enter(marks, "whole", 0.55), ...trees.map((t) => t.all), enter(mist, "whole", 0.3), red, gold, blue, green, teller, saw, chips, dust, enter(smoke, "whole", 0.5), flock, enter(lights, "whole", 0.5), tufts);
+  yield;
   return {
-    root: group([0, 0, 0], enter(ground, "ground"), enter(far, "stands", 0.05), enter(woods, "stands", 0.12), enter(still(cabin), "stands", 0.2), enter(still(wagon), "stands", 0.42), enter(still(board), "stands", 0.4), enter(marks, "whole", 0.55), ...trees.map((t) => t.all), enter(mist, "whole", 0.3), red, gold, blue, green, teller, saw, chips, dust, enter(smoke, "whole", 0.5), flock, enter(lights, "whole", 0.5), tufts),
+    root,
     views: [{ eye: [-7.7, 6.3, 21.8], at: [-0.1, 2, 0.1] }, { eye: [3.4, 7.5, 22], at: [-0.1, 1.75, 0.2] }],
     alive: true,
     update({ p, time, light }) {
@@ -206,7 +208,7 @@ type Stop = { bar: number; r: number; y: number };
 /* Ten of the best solvers and ten picked at random look for the highest bar.
    The best stop together on the same two hills. The others spread out, and one
    finds the top. After a new puzzle, the team that did better stands there. */
-function team(): Model {
+function* team(): Making {
   const huddle = (j: number, row: number, wide: number): [number, number] => [(j - 2) * wide + (row ? wide / 2 : 0), row ? R + 0.25 : R - 0.24];
   const goals = [range(10).map((i) => (i > 1 && i < 7 ? 37 : 6)), [13, 27, 19, 46, PEAK, 31, 54, 80, 93, 86]], place = [3, 4, 0, 1, 2, 3, 4, 0, 1, 2];
   const seat = (bar: number, r: number): Stop => ({ bar, r, y: Math.max(height(Math.floor(bar + 0.2)), height(Math.ceil(bar - 0.2))) });
@@ -252,8 +254,10 @@ function team(): Model {
     ...range(20).map((i) => { const [x, z] = around(i * 4.8, 3.3); return rod(0.27, 0.27, 0.02, i % 2 ? "#cfd9cc" : C.gold, [x, 0.2, z], 20); }), rod(0.62, 0.7, 0.1, "#245f6b", [0, 0.24, 0]), rod(0.46, 0.52, 0.1, "#2f7380", [0, 0.34, 0]), ...tower, rod(0.34, 0.3, 0.05, C.deep, [0, 1.5, 0]), bar(0.14, 0.24, paint("#fff0c4"), [0, 1.55, 0]), rod(0.02, 0.24, 0.17, C.deep, [0, 1.79, 0]), ball(0.035, C.gold, [0, 1.98, 0]), brick(0.13, 0.22, 0.05, C.deep, [0, 0.42, 0.33])));
   const ray = beam([0.12, 0, 0], [4.7, height(PEAK) + 0.25 - LAMP, 0], 0.62, "#ffe9ae", 0.55, 0.07), light0 = group([0, LAMP, 0], ray), lamps = glows(3), [px, pz] = around(PEAK);
   let key = "";
+  const root = group([0, 0, 0], floor, enter(bars, "stands", 0.1), enter(best, "drop", 0.42), enter(mixed, "drop", 0.5), enter(trails, "whole", 0.5), enter(light0, "whole", 0.4), enter(lamps, "whole", 0.4));
+  yield;
   return {
-    root: group([0, 0, 0], floor, enter(bars, "stands", 0.1), enter(best, "drop", 0.42), enter(mixed, "drop", 0.5), enter(trails, "whole", 0.5), enter(light0, "whole", 0.4), enter(lamps, "whole", 0.4)),
+    root,
     views: [{ eye: [-8.4, 10.6, 17.4], at: [0, 0.75, 0] }, { eye: [6.4, 9.2, 18.4], at: [0, 0.95, 0] }],
     alive: true,
     update({ p, on, time, light }) {
@@ -300,7 +304,7 @@ function team(): Model {
 }
 /* The printer nobody liked. It has a face, a paper tongue and feelings. Each
    slab in the pile is 20,000 sales, and the crowd blows half of them away. */
-function printer(): Model {
+function* printer(): Making {
   const green = "#8d8839", pale = "#a5a04f", moss = "#6f6c2c";
   const bolt = (x: number, y: number, z: number) => disc(0.05, 0.05, 0.04, "#d8cfa6", [x, y, z], 8);
   const knob = (x: number, y: number, r: number, color: string) => disc(r, r * 1.1, 0.12, color, [x, y, 1.75], 20);
@@ -371,8 +375,10 @@ function printer(): Model {
   const crowd = ([[-4.55, 1.5, 1.05, C.gold, 3, poses.relaxed, horror, "bob"], [-4.8, 2.6, 1.2, "#b5674a", 9, poses.crossed, stop, "short"], [-3.95, 3.35, 1.5, C.teal, 4, poses.talk, laugh, "curls"], [0.55, 1.95, -1.0, C.paper, 12, poses.stand, nose, "bun"], [0.75, 3.1, -1.25, "#3d7f8c", 5, poses.hips, hide, "wrap"], [1.95, 2.75, -1.1, C.gold, 7, poses.relaxed, laugh, "short"], [2.2, 3.7, -1.5, C.mint, 2, poses.crossed, sigh, "bob"]] as [number, number, number, string, number, Pose, Pose, "bob"][])
     .map(([x, z, yaw, top, tone, calmly, rudely, hair], i) => { const m = walker(top, wood(tone), 1.24 + noise(i, 3) * 0.1, { seed: i * 3 + 1, hair, pose: calmly }); m.position.set(x, 0.18, z); m.rotation.y = yaw; return { m, calmly, rudely, yaw, i }; });
   const analyst = walker(C.navy, wood(14), 1.26, { seed: 11, hair: "short", legs: "#8a7a5c" }); analyst.position.set(3.3, 0.18, 1.85); analyst.rotation.y = 0.35;
+  const root = group([0, 0, 0], enter(floor, "ground"), enter(wall, "stands", 0.05), enter(shade, "drop", 0.3), enter(machine, "whole", 0.15), enter(pile, "stands", 0.4), enter(corner, "stands", 0.5), ...crowd.map(({ m }) => m), analyst, enter(sheets, "whole", 0.4), enter(lights, "whole", 0.6), enter(lamp, "whole", 0.6));
+  yield;
   return {
-    root: group([0, 0, 0], enter(floor, "ground"), enter(wall, "stands", 0.05), enter(shade, "drop", 0.3), enter(machine, "whole", 0.15), enter(pile, "stands", 0.4), enter(corner, "stands", 0.5), ...crowd.map(({ m }) => m), analyst, enter(sheets, "whole", 0.4), enter(lights, "whole", 0.6), enter(lamp, "whole", 0.6)),
+    root,
     views: [{ eye: [-7.4, 6.6, 22.2], at: [0, 2.0, 0.2] }, { eye: [5, 7, 22.4], at: [0, 1.95, 0.2] }],
     alive: true,
     update({ p, step, on, time, mouse, light }) {
@@ -420,7 +426,7 @@ function printer(): Model {
 /* Three towers of film cans against the 10 percent line, in a dark cinema.
    Heights are to scale. Fifty cans fly onto the second tower. Two more teams
    walk over for the third and the line lights up when it gets there. */
-function netflix(): Model {
+function* netflix(): Making {
   const SCALE = 0.5, STAGE = 0.5, xs = [-3.2, 0, 3.2], Z = -0.7;
   const can = new THREE.LatheGeometry([[1.09, 0], [1.125, 0.014], [1.15, 0.082], [1.12, 0.1], [0, 0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 25);
   const stacks = [{ n: 50, total: 8.43, colors: [C.teal, C.mint] }, { n: 51, total: 10.06, colors: [C.gold, C.teal, C.paper] }].flatMap(({ n, total, colors }, k) => range(n).map((i) => ({ k, i, n, h: (total * SCALE) / n, color: colors[i % colors.length] })));
@@ -460,8 +466,10 @@ function netflix(): Model {
     .map(([top, tone, hair, spots], i) => ({ m: walker(top, wood(tone), 1.16 + noise(i) * 0.1, { seed: i * 4 + 2, hair, legs: ["#23425a", C.deep, "#8a7a5c", C.navy, C.deep, "#3f3a2c"][i] }), spots, i }));
   const doing: [Pose, Pose, Pose][] = [[poses.hips, poses.raise, hurrah], [{ ...poses.show, armR: [2.2, 0.2, 0.3] }, hurrah, poses.raise], [poses.crossed, poses.crossed, hurrah], [poses.relaxed, poses.talk, poses.wave], [poses.relaxed, poses.hips, hurrah], [poses.crossed, poses.relaxed, poses.clap]];
   let shown = -1;
+  const root = group([0, 0, 0], enter(set, "stands", 0), enter(canvas, "stands", 0.1), enter(line, "drop", 0.3), enter(flag, "drop", 0.36), enter(cans, "whole", 0.2), enter(reels, "whole", 0.3), ...crew.map(({ m }, i) => enter(m, "stands", 0.3 + i * 0.03)), enter(ray, "whole", 0.45), enter(lights, "whole", 0.45), enter(paper, "whole", 0.4));
+  yield;
   return {
-    root: group([0, 0, 0], enter(set, "stands", 0), enter(canvas, "stands", 0.1), enter(line, "drop", 0.3), enter(flag, "drop", 0.36), enter(cans, "whole", 0.2), enter(reels, "whole", 0.3), ...crew.map(({ m }, i) => enter(m, "stands", 0.3 + i * 0.03)), enter(ray, "whole", 0.45), enter(lights, "whole", 0.45), enter(paper, "whole", 0.4)),
+    root,
     views: [{ eye: [-6.2, 6.2, 23.8], at: [0, 3.1, 0] }, { eye: [3.6, 5.4, 24.2], at: [0, 3.15, 0] }],
     alive: true,
     update({ p, step, time, light }) {
@@ -504,7 +512,7 @@ function netflix(): Model {
 /* 214 students, one for every thousand, and one scatter of chalk dots. Three
    lines are drawn through it. Each one finds some of the dots and misses the
    rest, and between them they find all. */
-function students(): Model {
+function* students(): Making {
   const ROWS = [11, 13, 14, 16, 18, 20, 21, 23, 25, 26, 27], D0 = 2.75, DEEP = 0.475, RISE = 0.07, WIDE = 0.86, CZ = -3.3;
   const seats = ROWS.flatMap((n, r) => range(n).map((i) => ({ r, i, n, a: WIDE * (-1 + (2 * i) / (n - 1)) })));
   const spot = ({ r, a }: { r: number; a: number }, back = 0): V3 => { const d = D0 + r * DEEP + back; return [Math.sin(a) * d, 0.16 + r * RISE, Math.cos(a) * d + CZ]; };
@@ -563,8 +571,10 @@ function students(): Model {
   teacher.hands.L.add(hold); stick.rotation.x = Math.PI - 0.25; teacher.position.set(0, 0.14, BZ + 1.0);
   const WHEN = [[0.1, 0.29], [0.32, 0.51], [0.54, 0.73]] as const;
   let last = -1;
+  const root = group([0, 0, 0], enter(hall, "stands", 0.02), enter(spots, "stands", 0.3), enter(drawn, "whole"), enter(bodies, "whole", 0.25), enter(heads, "whole", 0.25), ...hair.map(({ m }) => enter(m, "whole", 0.25)), enter(arms, "whole", 0.25), enter(cards, "whole", 0.25), teacher, enter(lights, "whole", 0.4));
+  yield;
   return {
-    root: group([0, 0, 0], enter(hall, "stands", 0.02), enter(spots, "stands", 0.3), enter(drawn, "whole"), enter(bodies, "whole", 0.25), enter(heads, "whole", 0.25), ...hair.map(({ m }) => enter(m, "whole", 0.25)), enter(arms, "whole", 0.25), enter(cards, "whole", 0.25), teacher, enter(lights, "whole", 0.4)),
+    root,
     views: [{ eye: [-6, 13.4, 20.8], at: [0, 1.7, -0.3] }, { eye: [2.6, 11.6, 22], at: [0, 1.95, -0.4] }],
     alive: true,
     update({ p, time, light }) {

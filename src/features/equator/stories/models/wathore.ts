@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, armchair, beam, bench, between, box, boxShape, clamp, coins, confetti, cord, cut, ease, enter, fuse, glows, group, hoop, many, mix, noise, paint, person, polygon, poses, range, rider, rod, roller, seated, sheet, sign, sitter, size, solid, turn, walker, WOODS, wood, type Backdrop, type Color, type Look, type Model, type Models, type Mover, type Pose, type V3 } from "./kit";
+import { C, armchair, beam, bench, between, box, boxShape, clamp, coins, confetti, cord, cut, ease, enter, fuse, glows, group, hoop, many, mix, noise, paint, person, polygon, poses, range, rider, rod, roller, seated, sheet, sign, sitter, size, solid, turn, walker, WOODS, wood, type Backdrop, type Color, type Look, type Making, type Models, type Mover, type Pose, type V3 } from "./kit";
 
 const PI = Math.PI, BRICK = "#b5674a", OAK = "#a8763b", BARK = "#5b4027", TYRE = "#12283a", LEAF = "#4d8a62", GLOW = "#ffe6b0";
 const cube = (w: number, h: number, d: number, color: Color, at?: V3) => box(w, h, d, color, at, 0);
@@ -45,7 +45,7 @@ const leap: Pose = { legL: [1.3, 0.05, 1.15], legR: [-0.65, 0.05, 0.45], armL: [
 const jump = (t: number, from: Pose, to: Pose) => (t < 0.2 ? between(from, crouch, ease(t, 0, 0.17)) : t < 0.5 ? between(crouch, leap, ease(t, 0.2, 0.38)) : t < 0.8 ? between(leap, crouch, ease(t, 0.62, 0.79)) : between(crouch, to, ease(t, 0.82, 1)));
 
 /* Three small worlds that wake as someone lands on them. Behind them a ledger is checked off. */
-function path(): Model {
+function* path(): Making {
   const spots: V3[] = [[-3.5, 0.8, 0.7], [0, 1.5, 0.5], [3.5, 2.2, 0.3]], R = 1.64;
   const world = (i: number, side: string, top: string, ...more: THREE.Object3D[]) => { const y = spots[i][1]; return still(spots[i], rod(R - 0.03, R, y - 0.07, side, [0, -y, 0], 56), rod(R + 0.03, R + 0.03, 0.08, top, [0, -0.08, 0], 56), ...more); };
   /** Things all round the front of a step. */
@@ -99,8 +99,10 @@ function path(): Model {
   const lines = [0, 1].map((h) => cord(range(6).map((i): V3 => { hop(h, i / 5, hero); const { x, y, z } = hero.position; return [x, y, z]; }), 0.03, C.gold));
   const jumps = [0.2, 0.5], ends: Pose[] = [poses.stand, poses.hips, poses.wave];
   let last = -1;
+  const root = group([0, 0, 0], enter(street, "ground"), van, group([0, 0, 0], campus, office, hall, group(spots[0], turn(group([-0.95, 0, 0.35], bench(OAK, 0.9)), 0.85), plants), group(spots[1], files), group(spots[2], glass, ...pals, ...beams)), group([0, 0, 0], ...signs), book, enter(hero, "drop", 0.3), ...lines);
+  yield;
   return {
-    root: group([0, 0, 0], enter(street, "ground"), van, group([0, 0, 0], campus, office, hall, group(spots[0], turn(group([-0.95, 0, 0.35], bench(OAK, 0.9)), 0.85), plants), group(spots[1], files), group(spots[2], glass, ...pals, ...beams)), group([0, 0, 0], ...signs), book, enter(hero, "drop", 0.3), ...lines),
+    root,
     views: [{ eye: [-8, 7, 21], at: [-0.15, 2.7, 0] }, { eye: [4, 7, 22], at: [0.05, 2.9, 0] }],
     alive: true,
     update({ p, time, light }) {
@@ -131,7 +133,7 @@ function path(): Model {
 }
 
 /* A design studio. Twelve loose notes sort themselves into three ideas and a string ties each to something on the table. */
-function ross(): Model {
+function* ross(): Making {
   const S = 1.2, F = -2.02, T = 1.06, Z = 2.05;
   // Four about technology, four about questions and four about ventures
   const icons = ["M4 2v8h4V2H4", "M4 4 2 6l2 2M8 4l2 2-2 2M7 3 5 9", "M2 5q4-4 8 0M4 7q2-2 4 0M6 9v.1", "M3 3v.1M9 3v.1M3 3l3 6 3-6", "M2 3h8v5H5l-2 2V8H2z", "M4 6v3h4V6M6 3l4 2-4 2-4-2z", "M2 4h8M2 6h6M2 8h4", "M2 3h5v3H4L2 8zM6 7h4v3H6z", "M4 6 3 9M8 6l1 3M6 2q3 3 1 7H5q-2-4 1-7z", "M3 9V7M6 9V5M9 9V3", "M6 3a2 2 0 1 0 .1 0M5 9h2", "M3 8l6-4M6 4h3v3"];
@@ -155,8 +157,10 @@ function ross(): Model {
   const crew = [who(2, C.teal, 1.62), lead(1.6), who(9, C.pine, 1.68), roller(C.gold, wood(5), C.navy, 1.5, look(7)), who(10, BRICK, 1.5)];
   [[-4.3, 0.1, 2.5], [-2.75, 1.1, 0.75], [4.55, 0.1, -2.35], [-1.75, Z, 0], [2.45, 0.8, -0.1]].forEach(([x, z, y], i) => { crew[i].position.set(x, i === 4 ? 0.36 : 0.2, z); crew[i].rotation.y = y; });
   let last = -1;
+  const root = group([0, 0, 0], enter(board, "ground"), group([0, 0, 0], ...notes), group([0, 0, 0], top, app, ...talk), group([0, 0, 0], rocket, trail, ...strings), group([0, 0, 0], ...crew));
+  yield;
   return {
-    root: group([0, 0, 0], enter(board, "ground"), group([0, 0, 0], ...notes), group([0, 0, 0], top, app, ...talk), group([0, 0, 0], rocket, trail, ...strings), group([0, 0, 0], ...crew)),
+    root,
     views: [{ eye: [-8, 7, 21], at: [0, 2.9, 0] }, { eye: [4, 6, 22], at: [0.1, 3, 0] }],
     alive: true,
     update({ p, time, light }) {
@@ -184,7 +188,7 @@ function ross(): Model {
 }
 
 /* Two halves click into one circle. A ring rolls in for each year with something from it on board, and more people join. */
-function blda(): Model {
+function* blda(): Making {
   const Y = 4.72, R = 1.82;
   // The halves share one wavy edge, so they fit like a puzzle.
   const halves = [-1, 1].map((s, i) => group([0, Y, 0], cut((o) => { o.moveTo(0, -R); o.absarc(0, -1.12, 0.24, -PI / 2, PI / 2); o.absarc(0, 1.12, 0.24, -PI / 2, PI / 2, true); o.absarc(0, 0, R, PI / 2, PI * (i ? -0.5 : 1.5), !!i); }, 0.5, i ? C.gold : C.navy), flat(sign(i ? "UBLDA" : "BLDA", 0.76, i ? C.navy : C.paper, i ? C.gold : C.navy), [s * 0.92, -0.38, 0.25])));
@@ -211,8 +215,10 @@ function blda(): Model {
     // The treasurer's table with a cash box and coins
     group([-4.2, 0.2, 3.2], box(1.5, 0.1, 0.8, OAK, [0, 0.6, 0]), box(1.2, 0.6, 0.6, BARK), box(0.5, 0.26, 0.35, BRICK, [-0.35, 0.7, -0.05]), turn(cube(0.5, 0.05, 0.35, BRICK, [-0.35, 1.1, -0.26]), 0, -1.1), ...range(3).map((i) => size(coins(3 + i).translateX(0.12 + i * 0.21).translateY(0.7), 0.3))));
   let last = -1;
+  const root = group([0, 0, 0], enter(floor, "ground"), enter(group([0, 0, 0], ...halves), "drop", 0.2), ...rings, group([0, 0, 0], chief, ...crowd.map(({ h }) => h)), paper);
+  yield;
   return {
-    root: group([0, 0, 0], enter(floor, "ground"), enter(group([0, 0, 0], ...halves), "drop", 0.2), ...rings, group([0, 0, 0], chief, ...crowd.map(({ h }) => h)), paper),
+    root,
     views: [{ eye: [-8, 7, 23], at: [0, 4.2, 0] }, { eye: [4, 6, 24], at: [0, 4.25, 0] }],
     alive: true,
     update({ p, step, time, on, light }) {
@@ -246,7 +252,7 @@ function blda(): Model {
 }
 
 /* The first conference with the house lights low. Someone rolls up the ramp and each choice lights one more way to take part. */
-function conference(): Model {
+function* conference(): Making {
   const F = 0.2, S = 0.7, X = -2.8, DARK = "#0a2c47", wall = (w: number, h: number, x: number, y: number) => cube(w, h, 0.16, "#0e3a5c", [x, y, -3.1]);
   const stage = still([0, 0, 0], box(6.4, S - F, 2.8, OAK, [-0.95, F, -2.1]), cube(6.5, 0.09, 0.05, C.gold, [-0.95, S - 0.13, -0.7]), ...range(6).map((i) => cube(6.3, 0.01, 0.02, BARK, [-0.95, S, -3.1 + i * 0.4])),
     // Ramp and rails
@@ -284,8 +290,10 @@ function conference(): Model {
   const laptop = size(group([-4, F, 2.3], still([0, 0, 0], box(3, 0.08, 1.8, OAK, [0, 0.45, 0.22]), ...[-1.4, 1.4].map((x) => cube(0.09, 0.45, 1.5, BARK, [x, 0, 0.22])), box(2.8, 0.08, 1.15, C.paper, [0, 0.55, 0.24]), ...range(44).map((k) => cube(0.18, 0.018, 0.12, C.navy, [-1.05 + (k % 11) * 0.21, 0.63, -0.16 + Math.floor(k / 11) * 0.15]))), lid), 0.9);
   const spots = [X, -0.4].map((x) => beam([x, 4.68, -1.9], [x, S, -1.5], 0.82, GLOW, 0.45, 0.13)), shine = glows(1, "#ffcf70", 1);
   let last = -1;
+  const root = group([0, 0, 0], enter(floor, "ground"), enter(stage, "stands", 0.03), group([0, 0, 0], words, speaker, guest), enter(group([0, 0, 0], ...signer, blind), "stands", 0.03), group([0, 0, 0], ...seats.map((s) => s.one)), corner, laptop, ...spots, shine);
+  yield;
   return {
-    root: group([0, 0, 0], enter(floor, "ground"), enter(stage, "stands", 0.03), group([0, 0, 0], words, speaker, guest), enter(group([0, 0, 0], ...signer, blind), "stands", 0.03), group([0, 0, 0], ...seats.map((s) => s.one)), corner, laptop, ...spots, shine),
+    root,
     views: [{ eye: [-8, 7, 21], at: [0, 1.95, 0] }, { eye: [4, 7, 22], at: [0, 2, 0] }],
     alive: true,
     update({ p, step, on, time, light }) {

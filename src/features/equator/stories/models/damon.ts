@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, armchair, ball, beam, between, birds, box, car, clamp, confetti, cord, crowdShapes, cut, ease, enter, fuse, glows, group, hoop, lamppost, many, mix, noise, paint, polygon, person, poses, puffs, range, rider, rod, roller, seated, sheet, size, slab, solid, tree, turn, walker, wood, type Backdrop, type Color, type Hair, type Model, type Models, type Pose, type V3 } from "./kit";
+import { C, armchair, ball, beam, between, birds, box, car, clamp, confetti, cord, crowdShapes, cut, ease, enter, fuse, glows, group, hoop, lamppost, many, mix, noise, paint, polygon, person, poses, puffs, range, rider, rod, roller, seated, sheet, size, slab, solid, tree, turn, walker, wood, type Backdrop, type Color, type Hair, type Making, type Models, type Pose, type V3 } from "./kit";
 
 const BRICK = "#b5674a", WOOD = "#a8763b", WALNUT = "#5b4027", SLATE = "#23425a", cloth = [C.teal, C.gold, C.navy, BRICK, C.mint, C.paper, C.pine], { sin, cos, PI } = Math;
 /** Arms thrown up in a V. */
@@ -36,7 +36,7 @@ const filming = (h: number) => still(...range(3).map((i) => stick([0, h, 0], [si
 const holding: Pose = { armL: [1.25, 0.05, 0.7, 0.3], armR: [1.25, 0.05, 0.7, 0.3], back: [0.1], head: [0.08], legL: [0.25, 0.1, 0.15], legR: [-0.2, 0.1, 0.1] };
 
 /* The Art Fair. The camera flashes and its photo flutters down to an easel. */
-function fair(): Model {
+function* fair(): Making {
   const urns = [[0, 0, 0.1, 0, 0.18, 0.12, 0.16, 0.25, 0.07, 0.34, 0.1, 0.42, 0, 0.4], [0, 0, 0.12, 0, 0.16, 0.2, 0.1, 0.34, 0, 0.32]].map((l) => new THREE.LatheGeometry(range(l.length / 2).map((i) => new THREE.Vector2(l[i * 2], l[i * 2 + 1])), 16));
   const art = (i: number, w: number, h: number, at: V3) => group(at, ...boxes([w + 0.12, h + 0.12, 0.05, WALNUT, 0, -0.06], [w, h, 0.05, cloth[(i * 3 + 5) % 7], 0, 0, 0.015], [w, h * 0.35, 0.05, cloth[(i * 2 + 2) % 7], 0, 0, 0.03]), disc(w * 0.23, 0.05, cloth[(i + 1) % 7], [w * (noise(i) - 0.5) * 0.5, h * 0.65, 0.03]));
   const tent = (x: number, z: number, a: string, b: string, ...goods: THREE.Object3D[]) => still(group([x, 0.2, z],
@@ -68,8 +68,7 @@ function fair(): Model {
 
   const clay = solid(urns[0], BRICK, [-1.2, 0.78, 0.3]), potter = put(walker(C.pine, "#94613a", 1.35, { hair: "bun", seed: 11 }), -1.5, 0.2, -0.3, 0.5), ann = walker(C.teal, "#6a4227", 1.35, { hair: "long", cut: "dress", seed: 21 });
   const flock = birds(7, C.navy, 0.42), shine = glows(2, "#fff3cf"), ray = beam([-2.7, 4.95, 0.6], [4, 1.3, 2], 1.8, "#fff8e2", 0.55, 0.12), fresh = news();
-  return {
-    root: group([0, 0, 0], quiet(still(slab(11.1, 7.5, C.sand, [0, 0, -0.35], 0.2), ...range(40).map((i) => box(0.5, 0.014, 0.26, i % 3 ? BRICK : "#c98a63", [-5.2 + (i >> 1) * 0.54 + (i % 2) * 0.1, 0.2, 2.8 + (i % 2) * 0.29], 0)))),
+  const root = group([0, 0, 0], quiet(still(slab(11.1, 7.5, C.sand, [0, 0, -0.35], 0.2), ...range(40).map((i) => box(0.5, 0.014, 0.26, i % 3 ? BRICK : "#c98a63", [-5.2 + (i >> 1) * 0.54 + (i % 2) * 0.1, 0.2, 2.8 + (i % 2) * 0.29], 0)))),
       tent(-4.12, -2.1, C.teal, C.navy, ...range(12).map((i) => box(0.6, 0.3, 0.05, cloth[(i * 5 + 1) % 7], [-0.72 + (i % 3) * 0.72, 0.9 + Math.floor(i / 3) * 0.3, -0.84], 0)), ...range(4).map((i) => box(0.42, 0.12 + (i % 2) * 0.1, 0.4, cloth[i], [-0.75 + i * 0.5, 0.86, 0.42]))),
       tent(-1.38, -2.75, C.gold, C.pine, box(2.2, 0.05, 0.34, WOOD, [0, 1.35, -0.7], 0), ...range(10).map((i) => size(solid(urns[i % 2], cloth[(i * 3) % 7], [-0.85 + (i % 5) * 0.42, i > 4 ? 1.4 : 0.86, i > 4 ? -0.7 : 0.42]), 1.3)), put(person(C.gold, "#c08a55", 1.3, { hair: "bun", pose: "show", seed: 1 }), 0.4, 0, -0.35)),
       tent(1.38, -2.75, C.navy, C.gold, ...range(6).map((i) => art(i + 1, 0.55, i > 2 ? 0.42 : 0.7, [-0.7 + (i % 3) * 0.7, i > 2 ? 0.93 : 1.1, i > 2 ? 0.5 : -0.84])), put(person(C.teal, C.sand, 1.3, { hair: "cap", pose: "relaxed", seed: 7 }), -0.25, 0, -0.3)),
@@ -80,7 +79,10 @@ function fair(): Model {
         // Set low, for someone small.
         rod(0.24, 0.27, 0.05, C.deep, [-0.55, 0.48, 0.42]), rod(0.026, 0.026, 1, C.deep, [-0.55, 0.5, 0.42]), stick([-0.55, 1.4, 0.42], [-0.45, 1.65, 0.47], 0.045, C.deep), ball(0.13, C.paper, [-0.43, 1.7, 0.48])),
         easel(0.6, 2.75), group([-1.2, 0.2, 0.3], rod(0.26, 0.3, 0.5, WALNUT), rod(0.4, 0.4, 0.06, C.paper, [0, 0.52, 0]))),
-      put(rider(C.gold, "#94613a", C.navy, 1.3, { hair: "bun", pose: "clap" }), 2.1, 0.2, 0.45, 0.1), potter, ann, clay, balloons, photo, flock, ray, shine),
+      put(rider(C.gold, "#94613a", C.navy, 1.3, { hair: "bun", pose: "clap" }), 2.1, 0.2, 0.45, 0.1), potter, ann, clay, balloons, photo, flock, ray, shine);
+  yield;
+  return {
+    root,
     views: [{ eye: [-7.4, 6.2, 20.9], at: [-0.1, 2.35, 0] }, { eye: [4.95, 5.5, 21.3], at: [0, 2.35, 0] }],
     alive: true,
     update({ p, time, light }) {
@@ -106,7 +108,7 @@ function fair(): Model {
 }
 
 /* The Ann Arbor Tonight pilot. A guest jumps on the desk and it gives way. */
-function show(): Model {
+function* show(): Making {
   const F = 0.6, X = -1.75, Z = 0.45, TOP = F + 1.02, red = bulb("#d9573a"), spots = [[-3.6, -2.2], [-1.2, -1.3], [2.2, 1], [4, 3.5]], OCHRE = "#bf8f38";
   // The city, two streets deep, with a light in half the windows.
   const towers = range(18).map((i) => ({ x: -4.9 + (i % 9) * 1.18 + (i > 8 ? 0.55 : 0), h: (i > 8 ? 1.1 : 1.7) + noise(i, 2) * (i > 8 ? 1 : 1.7), z: i > 8 ? -3.35 : -3.75 }));
@@ -134,9 +136,11 @@ function show(): Model {
   const operator = put(quiet(walker(C.pine, C.sand, 1.4, { hair: "cap", legs: C.deep, seed: 77 })), -5.1, 0, 3.2, 2.35), rig = put(quiet(filming(1.45)), -4.5, 0, 2.6, 2.35);
   const shine = glows(5, "#ffd98c"), beams = spots.map(([x, to]) => beam([x, 5.4, 1.75], [to, F, x > 3 ? -1 : 0.3], 1.3, "#ffeebc", 0.4)), fresh = news(), at = new THREE.Vector3(), [sofa, desk] = [new THREE.Vector3(0.95, F + 0.05, 0.3), new THREE.Vector3(X, TOP + 0.12, Z - 0.05)];
   const sitting = seated({}), laugh = seated({ ...UP, armL: [0.5, 0.2, 1.7, 0.9], back: [-0.28], head: [-0.4] }), leap: Pose = { ...UP, legL: [0.9, 0.12, 1.3], legR: [0.5, 0.12, 1.3] }, tada: Pose = { ...UP, legL: [0.1, 0.2], legR: [0.1, 0.2] }, down: Pose = { ...UP, legL: [1.95, 0.22, 0.5], legR: [2.1, 0.22, 0.7], back: [-0.18], drop: 0.42 };
+  const root = group([0, 0, 0], enter(still(floor, ...boxes([4.7, 0.02, 2.5, BRICK, -1.1, F, 0.25], [4.4, 0.02, 2.2, "#c98a63", -1.1, F + 0.013, 0.25])), "ground", 0), enter(group([0, 0, 0], set, lit), "stands", 0.08), turn(group([0.95, F, 0.15], armchair(C.gold, 1.75)), -0.35), enter(group([0, 0, 0], put(band, 3.05, F, -1.2), drummer), "whole", 0.3),
+      enter(group([0, 0, 0], still(...boxes(...[-1.5, 1.5].map((x): [number, number, number, string, number, number, number] => [0.12, 0.9, 1, "#4f9f9a", X + x, F, Z]))), ...tops, front, mug, papers), "whole", 0.2), host, guest, bass, enter(group([0, 0, 0], arch, quiet(box(1.28, 0.4, 0.1, red, [0, 6.54, 2.2])), folds), "whole", 0.15), enter(group([0, 0, 0], ...rows, chairs), "whole", 0.42), rig, operator, dust, ...beams, shine);
+  yield;
   return {
-    root: group([0, 0, 0], enter(still(floor, ...boxes([4.7, 0.02, 2.5, BRICK, -1.1, F, 0.25], [4.4, 0.02, 2.2, "#c98a63", -1.1, F + 0.013, 0.25])), "ground", 0), enter(group([0, 0, 0], set, lit), "stands", 0.08), turn(group([0.95, F, 0.15], armchair(C.gold, 1.75)), -0.35), enter(group([0, 0, 0], put(band, 3.05, F, -1.2), drummer), "whole", 0.3),
-      enter(group([0, 0, 0], still(...boxes(...[-1.5, 1.5].map((x): [number, number, number, string, number, number, number] => [0.12, 0.9, 1, "#4f9f9a", X + x, F, Z]))), ...tops, front, mug, papers), "whole", 0.2), host, guest, bass, enter(group([0, 0, 0], arch, quiet(box(1.28, 0.4, 0.1, red, [0, 6.54, 2.2])), folds), "whole", 0.15), enter(group([0, 0, 0], ...rows, chairs), "whole", 0.42), rig, operator, dust, ...beams, shine),
+    root,
     views: [{ eye: [-7, 6.6, 21.8], at: [0, 2.9, 0.6] }, { eye: [3.6, 5.8, 20.8], at: [0, 2.9, 0.5] }],
     alive: true,
     update({ p, time, light }) {
@@ -171,7 +175,7 @@ function show(): Model {
 }
 
 /* Gravity lets go. The crutches drift off and the sun comes up behind the Earth. */
-function space(): Model {
+function* space(): Making {
   const Y = 4.35, D = 1.25, S = 2.65;
   /** Things in a ring round the middle of the cabin, with their feet to the wall. */
   const around = (n: number, r: number, make: (i: number) => THREE.Object3D[]) => range(n).map((i) => { const a = (i / n) * PI * 2; return turn(group([cos(a) * r, Y + sin(a) * r, 0], ...make(i)), 0, 0, a + PI / 2); });
@@ -196,8 +200,10 @@ function space(): Model {
   const loose = [still(...boxes([0.5, 0.64, 0.07, BRICK], [0.44, 0.6, 0.05, C.paper, 0.02, 0.02, 0.025])), still(rod(0.13, 0.13, 0.4, C.teal, [0, -0.2, 0]), rod(0.08, 0.08, 0.08, C.paper, [0, 0.2, 0])), still(rod(0.04, 0.04, 0.6, C.gold), rod(0.04, 0.01, 0.12, C.navy, [0, -0.12, 0]))], straps = quiet(many(new THREE.BoxGeometry(0.1, 0.7, 0.03).translate(0, 0.35, 0), 6, (i) => (i % 2 ? C.gold : BRICK))), drops = quiet(many(new THREE.IcosahedronGeometry(0.13, 3), 12, "#c4eeee"));
   const sky = glows(64, "#fff3d0"), dawn = glows(2, "#ffd27a"), ray = beam([1.9, Y + 0.1, -2.3], [-1.7, D, 1.6], 1.7, "#ffd99a", 0.4, 0.2), star = quiet(ball(0.27, bulb("#fff1cf", 1))), fresh = news();
   range(64).forEach((i) => { const r = Math.sqrt(noise(i)) * 3.7; sky.set(i, cos(i * 2.4) * r, Y + sin(i * 2.4) * r, -3.96, 0.9, 0.05 + noise(i, 2) ** 3 * 0.14); });
+  const root = group([0, 0, 0], base, enter(group([0, 0, 0], hull, night, globe, star, sky, quiet(still(...around(14, 3.75, (i) => (i === 3 || i === 4 ? [box(0.34, 0.08, 3, "#fffbe8", [0, 0.1, -0.9], 0)] : []))))), "whole"), ...flyers, ...crutches, ...loose, straps, drops, ray, dawn);
+  yield;
   return {
-    root: group([0, 0, 0], base, enter(group([0, 0, 0], hull, night, globe, star, sky, quiet(still(...around(14, 3.75, (i) => (i === 3 || i === 4 ? [box(0.34, 0.08, 3, "#fffbe8", [0, 0.1, -0.9], 0)] : []))))), "whole"), ...flyers, ...crutches, ...loose, straps, drops, ray, dawn),
+    root,
     views: [{ eye: [-8.1, 5.7, 21.1], at: [0, 4.3, 0] }, { eye: [4.9, 5.1, 21.2], at: [0, 4.3, 0] }],
     alive: true,
     update({ p, time, light }) {
@@ -229,7 +235,7 @@ const FORMS = [
   wings([-0.6, 0, -0.8, 0.4, -0.85, 1.1, -0.65, 1.6, -0.3, 1.8, -0.1, 1.9, -0.2, 2.15, -0.33, 2.6, -0.6, 2.5, -0.95, 2.4, -0.7, 2.75, -0.36, 2.95, -0.56, 3.4, -1, 3.45, -1.25, 3, -1.15, 3.65, -0.6, 3.8, -0.14, 3.2, 0, 3.1]),
   [-0.75, 0, -0.8, 0.6, -0.8, 1.3, -0.56, 1.95, -0.3, 2.4, -0.4, 2.55, -0.7, 2.35, -1, 2.05, -1.2, 2, -1.3, 2.1, -1.3, 2.35, -1, 2.8, -0.65, 3.4, -0.56, 3.6, -0.5, 4, -0.3, 3.65, -0.2, 3.7, -0.06, 4.05, 0, 3.6, 0.35, 3.6, 0.3, 3.35, 0.6, 3.3, 0.5, 3, 0.8, 2.9, 0.7, 2.6, 0.95, 2.45, 0.8, 2.15, 1, 2, 0.9, 1.7, 1.05, 1.5, 1, 1.2, 1.05, 0.9, 1, 0.6, 1, 0.4, 1, 0.3, 1, 0.2, 1, 0],
 ];
-function thriller(): Model {
+function* thriller(): Making {
   const LOW = "#143f4b", TRIM = "#2f6d72", Z = -2, F = 0.2, N = FORMS[0].length / 2, FINE = 4;
   const floor = still(...boxes([10.9, 0.18, 8.1, "#2a1d18", 0, 0, -0.65], ...range(17).map((i): [number, number, number, string, number, number, number] => [0.61, 0.02, 7.9, i % 3 ? "#5d4030" : "#523829", -5.04 + i * 0.63, 0.18, -0.65]), [2.5, 0.014, 4.7, BRICK, 0, F, 0.62], [0.12, 0.028, 4.7, C.gold, -1.05, F, 0.62], [0.12, 0.028, 4.7, C.gold, 1.05, F, 0.62]));
   const frame = (x: number, y: number, w: number) => group([x, y, Z + 0.16], ...boxes([w, w * 1.3, 0.09, C.gold], [w - 0.16, w * 1.3 - 0.16, 0.05, C.deep, 0, 0.08, 0.035], [w * 0.55, w * 0.3, 0.05, "#3d6a6c", 0, 0.08, 0.05]), disc(w * 0.18, 0.05, "#4f7f7c", [0, w * 0.68, 0.05]));
@@ -263,9 +269,11 @@ function thriller(): Model {
   const arm = group([-1, 1.12, 0.03], still(box(2.05, 0.3, 0.12, C.paper, [1, 0, 0], 0), ...range(4).map((i) => turn(box(0.23, 0.3, 0.15, C.navy, [0.32 + i * 0.5, 0, 0], 0), 0, 0, -0.35)))), clap = size(put(group([0, 0, 0], still(...boxes([2.05, 1.12, 0.12, "#164a6e"], ...range(3).map((i): [number, number, number, string, number, number] => [1.6 - i * 0.34, 0.06, 0.14, C.paper, -0.1 - i * 0.17, 0.22 + i * 0.28]))), arm), 4.25, F, 2.75, -0.3), 0.74);
   const lit = quiet(many(new THREE.SphereGeometry(0.21, 20, 14), 5, "#ffe2a4")), LX = (i: number) => -4.95 + i * 1.55; Object.assign(lit.material, { emissive: new THREE.Color("#ffb84a"), emissiveIntensity: 0.75 });
   const mist = glows(14, "#cfe3d6"), halo = glows(9, "#ffcb6b", 0.7), key = beam([4.42, 3.12, -0.88], [1, 1.6, Z + 0.2], 0.95, "#ffeebc", 0.3, 0.2), knocks = [0.045, 0.095, 0.145], shield: Pose = { armL: [0.2, 0.35, 0.7], armR: [1.6, -0.05, 1.5, 0.7], back: [-0.16], legL: [0.35, 0.1, 0.1], legR: [-0.3, 0.1, 0.25] }, fresh = news();
+  const root = group([0, 0, 0], floor, enter(group([0, 0, 0], quiet(box(8, 6.1, 0.1, bulb("#d99b3c", 0.6), [0, F - 0.5, -4.8], 0)), quiet(disc(1.75, 0.06, bulb("#fbe2a4", 0.75), [0.2, 2.75, -4.7], 48)), shade, eyes), "stands", 0.3), enter(hall, "stands", 0.05), leaf, one, two, shooter, put(filming(1.4), 3.35, F, 0.9, -2.25), holder, still(stick([4.75, F, -0.95], [4.75, 3.1, -0.95], 0.04, C.paper), stick([4.85, 3.2, -0.95], [4.4, 3.08, -0.88], 0.24, C.navy)), clap,
+      enter(group([0, 0, 0], quiet(still(...range(5).flatMap((i) => [rod(0.17, 0.22, 0.1, C.gold, [LX(i), F, 2.95]), rod(0.04, 0.04, 0.5, C.gold, [LX(i), F, 2.95]), ball(0.2, "#4d7f8c", [LX(i), F + 0.74, 2.95])]))), lit), "stands", 0.45), enter(pendant, "drop", 0.15), mist, halo, key);
+  yield;
   return {
-    root: group([0, 0, 0], floor, enter(group([0, 0, 0], quiet(box(8, 6.1, 0.1, bulb("#d99b3c", 0.6), [0, F - 0.5, -4.8], 0)), quiet(disc(1.75, 0.06, bulb("#fbe2a4", 0.75), [0.2, 2.75, -4.7], 48)), shade, eyes), "stands", 0.3), enter(hall, "stands", 0.05), leaf, one, two, shooter, put(filming(1.4), 3.35, F, 0.9, -2.25), holder, still(stick([4.75, F, -0.95], [4.75, 3.1, -0.95], 0.04, C.paper), stick([4.85, 3.2, -0.95], [4.4, 3.08, -0.88], 0.24, C.navy)), clap,
-      enter(group([0, 0, 0], quiet(still(...range(5).flatMap((i) => [rod(0.17, 0.22, 0.1, C.gold, [LX(i), F, 2.95]), rod(0.04, 0.04, 0.5, C.gold, [LX(i), F, 2.95]), ball(0.2, "#4d7f8c", [LX(i), F + 0.74, 2.95])]))), lit), "stands", 0.45), enter(pendant, "drop", 0.15), mist, halo, key),
+    root,
     views: [{ eye: [-6.4, 5.2, 21.5], at: [-0.1, 2.8, 0] }, { eye: [3.7, 4.7, 21.7], at: [0, 2.8, 0] }],
     alive: true,
     update({ p, time, light }) {
@@ -292,7 +300,7 @@ function thriller(): Model {
 }
 
 /* Six moments from the film, each a small stage on the reel, with the film running over them. */
-function reel(): Model {
+function* reel(): Making {
   type Act = { set: THREE.Group; moves: THREE.Object3D[]; go: (on: number, time: number, p: number) => void };
   const STONE = "#e9e2cf", T = 0.1, K = T + 0.14;
   const stage = (color: string, ...inner: THREE.Object3D[]) => still(rod(1.56, 1.56, T - 0.03, C.mint, [0, 0, 0], 44), rod(1.46, 1.46, 0.05, color, [0, T - 0.05, 0], 44), ...inner);
@@ -356,8 +364,10 @@ function reel(): Model {
   range(242).forEach((i) => arc.attributes.uv.setXY(i, (((0.5 - (i % 121) / 120) * PI * M) / W + 0.5) / 6, i > 120 ? 1 : 0));
   const spools = [-1, 1].map((s) => put(quiet(still(disc(0.72, 0.05, C.gold), disc(0.7, 0.05, C.navy, [0, 0, 0.012]), ...range(5).map((i) => disc(0.15, 0.05, C.mint, [sin(i * 1.257) * 0.43, cos(i * 1.257) * 0.43, 0.025])))), s * (M + 0.3), 0.86, -4.24));
   const gate = still(...[-1, 1].flatMap((s) => boxes([W + 0.1, 0.09, 0.12, C.gold, 0, s * 0.66 - 0.045], [0.09, 1.4, 0.12, C.gold, s * 0.9, -0.7]))), fresh = news(); gate.position.set(0, 0.5 + M, -4.33);
+  const root = group([0, 0, 0], table, enter(group([0, 0, 0], film, ...spools, gate), "stands", 0.3));
+  yield;
   return {
-    root: group([0, 0, 0], table, enter(group([0, 0, 0], film, ...spools, gate), "stands", 0.3)),
+    root,
     views: [{ eye: [0, 8.6, 21], at: [0, 2, 0.2] }, { eye: [0, 7.4, 20], at: [0, 2, 0.4] }],
     alive: true,
     update({ p, step, on, time }) {
