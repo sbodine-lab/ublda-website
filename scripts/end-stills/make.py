@@ -1,7 +1,8 @@
 """Makes the pictures in public/film/end that don't come from Blender: the part of
 the room that phones load, and a still of every hour drawn by the page's own shader.
 Start the site with `npx vite --port 5199`, then run
-`python3 scripts/end-stills/make.py [crop] [day sunrise sunset night]`.
+`python3 scripts/end-stills/make.py [crop] [snow] [day sunrise sunset night]`.
+With snow it makes the ones for winter break.
 It needs Pillow and Playwright for Python. Set CHROME to use another browser."""
 import io, os, sys
 from PIL import Image
@@ -44,7 +45,7 @@ def fit(image, path, most, start, **how):
     print(os.path.basename(path), image.size, f"q{quality}", file.tell() // 1024, "KB")
 
 
-def stills(hours):
+def stills(hours, snow):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME"), args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
@@ -59,10 +60,10 @@ def stills(hours):
             page.wait_for_function("!!window.shoot")
             for hour in hours:
                 height, bearing = SKIES[hour]
-                page.evaluate("(job) => shoot(job)", {"height": height, "bearing": bearing, "words": words})
+                page.evaluate("(job) => shoot(job)", {"height": height, "bearing": bearing, "words": words, "winter": snow})
                 image = Image.open(io.BytesIO(page.screenshot())).convert("RGB")
-                fit(image, f"{OUT}still-{hour}{name}.avif", most, 62, speed=3)
-                fit(image.resize((round(w * small), round(h * small)), Image.LANCZOS), f"{OUT}still-{hour}{name}.jpg", most, 82, progressive=True, optimize=True)
+                fit(image, f"{OUT}still-{hour}{'-snow' * snow}{name}.avif", most, 62, speed=3)
+                fit(image.resize((round(w * small), round(h * small)), Image.LANCZOS), f"{OUT}still-{hour}{'-snow' * snow}{name}.jpg", most, 82, progressive=True, optimize=True)
         browser.close()
 
 
@@ -71,4 +72,4 @@ if "crop" in asked:
     crop()
 hours = [hour for hour in SKIES if hour in asked]
 if hours:
-    stills(hours)
+    stills(hours, "snow" in asked)

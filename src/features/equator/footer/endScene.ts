@@ -353,7 +353,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     }
     const passed = now - last;
     const still = idle.seconds(now);
-    const clear = !!light && light.day < 0.01 && light.cover < 0.5 && !(light.rain + light.snow + light.fog);
+    const clear = !!light && light.day < 0.01 && light.cover < 0.5 && !(light.rain + light.fog) && light.snow < 0.25;
     const star = falling(now, still, clear, !!light && light.moon[2] > 0);
     // Thirty frames a second suit the slow light. The view follows the scroll,
     // so it gets every frame while it moves.

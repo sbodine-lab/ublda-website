@@ -71,7 +71,7 @@ export function EndScene() {
     };
   }, [near, restored]);
 
-  const still = near && sky ? `${FOLDER}still-${sky.hour}` : undefined;
+  const still = near && sky ? `${FOLDER}still-${sky.hour}${sky.winter ? "-snow" : ""}` : undefined;
   return (
     <div className="end-scene" data-still={plain || paused ? "" : undefined} aria-hidden="true">
       {still && (

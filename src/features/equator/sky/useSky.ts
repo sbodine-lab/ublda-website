@@ -1,21 +1,22 @@
 import { useSyncExternalStore } from "react";
-import { FAIR, type Light, lightOf, seasonOf, type Weather } from "./light";
+import { FAIR, type Light, lightOf, seasonOf, SNOW_AND_SUN } from "./light";
 import { type Moon, moonAt, nextMoon } from "./moon";
-import { ANN_ARBOR, type Hour, overhead, wanted } from "./overhead";
+import { ANN_ARBOR, type Hour, overhead, wanted, WEATHERS } from "./overhead";
 import type { Sun } from "./sun";
 import { fetchWeather } from "./weather";
+import { inWinter } from "./winterBreak";
 
-export type Sky = { hour: Hour; bright: boolean; light: Light; sun: Sun; moon: Moon };
-
-const MINUTE = 60_000;
-const WEATHERS: Record<string, Partial<Weather>> = {
-  clear: { cover: 0.02 },
-  cloud: { cover: 1 },
-  rain: { cover: 1, rain: 0.7, wind: 0.35 },
-  snow: { cover: 1, snow: 0.7, wind: 0.2, settled: 1 },
-  fog: { cover: 0.95, fog: 0.8 },
+export type Sky = {
+  hour: Hour;
+  bright: boolean;
+  light: Light;
+  sun: Sun;
+  moon: Moon;
+  /** The snow and sunshine of winter break, not the weather outside. */
+  winter: boolean;
 };
 
+const MINUTE = 60_000;
 const PHASES: Record<string, number> = { crescent: 0.12, quarter: 0.25, gibbous: 0.38, full: 0.5 };
 
 /** The moon over Ann Arbor now, or the one picked in the address. */
@@ -37,19 +38,24 @@ const watchers = new Set<() => void>();
 function look(): Sky {
   const { sun, hour, bright, chosen } = overhead();
   const made = wanted().find((word) => Object.hasOwn(WEATHERS, word));
-  if (chosen || made) weather = { ...FAIR, ...(made && WEATHERS[made]) };
-  else if (seen && Date.now() - asked > 30 * MINUTE) {
-    asked = Date.now();
-    waiting = true;
-    void fetchWeather().then((now) => {
-      waiting = false;
-      if (!now) return;
-      weather = now;
-      update();
-    });
+  const winter = inWinter();
+  if (winter) weather = SNOW_AND_SUN;
+  else if (chosen || made) weather = { ...FAIR, ...(made && WEATHERS[made]) };
+  else {
+    if (weather === SNOW_AND_SUN) weather = FAIR; // The break has just ended.
+    if (seen && Date.now() - asked > 30 * MINUTE) {
+      asked = Date.now();
+      waiting = true;
+      void fetchWeather().then((now) => {
+        waiting = false;
+        if (!now) return;
+        weather = now;
+        update();
+      });
+    }
   }
   const moon = moonOver();
-  return { hour, bright, light: lightOf(sun, weather, moon, seasonOf(Date.now())), sun, moon };
+  return { hour, bright, light: lightOf(sun, weather, moon, seasonOf(Date.now())), sun, moon, winter };
 }
 
 function update() {

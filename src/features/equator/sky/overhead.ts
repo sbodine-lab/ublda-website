@@ -1,3 +1,4 @@
+import { SNOW_AND_SUN, type Weather } from "./light.ts";
 import { type Sun, sunAt } from "./sun.ts";
 
 /** Everyone sees the sky over Ross. */
@@ -30,6 +31,15 @@ const HOURS: Record<string, Sun> = {
   sunset: { height: 2, bearing: 237 },
   dusk: { height: -3.5, bearing: 243 },
   night: { height: -20, bearing: 265 },
+};
+export const WEATHERS: Record<string, Partial<Weather>> = {
+  fair: {},
+  winter: SNOW_AND_SUN,
+  clear: { cover: 0.02 },
+  cloud: { cover: 1 },
+  rain: { cover: 1, rain: 0.7, wind: 0.35 },
+  snow: { cover: 1, snow: 0.7, wind: 0.2, settled: 1 },
+  fog: { cover: 0.95, fog: 0.8 },
 };
 export const wanted = () => (new URLSearchParams(location.search).get("sky") ?? "").split("-");
 
