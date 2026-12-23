@@ -26,6 +26,11 @@ Figures on the home page:
 Arc ambassadors, 2017 group photo on the home page: Arc Thrift Stores.
 https://arcthrift.com/web/images/arc-2017-ambassador-group-15426.jpg
 
+The drawing of the Ross School of Business was made by UBLDA. Its weather is
+from Open-Meteo.com, CC BY 4.0, turned into light, cloud, rain and snow.
+https://open-meteo.com/
+https://creativecommons.org/licenses/by/4.0/
+
 Photographs on the consulting pages are credited at
 https://ublda.org/consulting/photos.txt
 

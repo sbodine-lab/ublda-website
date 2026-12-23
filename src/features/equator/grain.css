@@ -14,14 +14,12 @@
   backdrop-filter: blur(40px) saturate(1.4);
 }
 .eq-site .club-film .film-glass::before,
-.eq-site .club-end::after,
 .eq-site .scene-cover::after,
 .eq-site .speaker-window .window-color::before {
   background-image: var(--grain);
   background-size: 200px 200px;
   opacity: .24;
 }
-.eq-site .club-end.is-photo::after,
 .eq-site .scene-program .scene-cover::after { opacity: .14; }
 @media (max-width: 767px) {
   .eq-site .club-film .film-glass {
@@ -135,7 +133,6 @@
 }
 
 /* Smaller corrections. */
-.eq-site .club-end .end-legal { color: #fff; }
 .eq-site .eq-event-expand { width: 44px; height: 44px; border-radius: 50%; justify-self: end; }
 .eq-site .eq-event-expand svg { width: 20px; height: 20px; }
 .eq-site .opps .opps-more { display: inline-block; white-space: nowrap; width: max-content; }
@@ -171,7 +168,7 @@
 .club-film img { object-position: var(--focus) 50%; }
 .club-film::after { opacity: .1; }
 .eq-site .club-film .film-glass {
-  background: linear-gradient(120deg, #0a2f4fb8, #0a2f4fa8);
+  background: linear-gradient(120deg, #0a2f4fbf, #0a2f4fb3);
   -webkit-backdrop-filter: blur(40px) saturate(1.7) brightness(.8);
   backdrop-filter: blur(40px) saturate(1.7) brightness(.8);
 }

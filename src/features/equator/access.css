@@ -10,11 +10,6 @@
 .eq-site .club-head .club-brand { min-height: 44px; margin-right: 8px; }
 .eq-site .club-head .club-pause { width: 44px; min-width: 44px; margin-inline: 0 -8px; }
 .eq-site #club-menu a { min-height: 44px; }
-.eq-site .club-directory nav { gap: 0; }
-.eq-site .club-directory nav a { display: flex; align-items: center; min-height: 44px; width: fit-content; min-width: 44px; }
-.eq-site .end-social { gap: 0; margin: -4px -12px 0; }
-.eq-site .end-social a { display: grid; place-items: center; width: 44px; height: 44px; }
-.eq-site .end-base a,
 .eq-site .club-row > a { display: inline-flex; align-items: center; min-height: 44px; }
 .eq-site :is(.program-nav, .scene-links, .journal nav) a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
 .eq-site .ledger > div > a, .eq-site .desk a, .eq-site .uc-next a, .eq-site .uc-overview > a, .eq-site .uc-prose > a,
@@ -52,7 +47,6 @@
 .eq-site .opps-mark { overflow-wrap: anywhere; }
 
 /* White words over photos and film */
-.eq-site .club-end.is-photo::before { background: linear-gradient(#06213c99, #06213c80 40%, #06213c99); }
 .eq-site .club-evidence { background: linear-gradient(#0a2a44b3, #06192bb3), #0a3658 url("/film/wash.jpg") center / cover; }
 
 /* The accessibility page */
@@ -71,10 +65,9 @@
   .eq-site .club-film .film-glass { background: #04203a; backdrop-filter: none; }
   .eq-site :is(.scene-panel, .playing .scene-panel) { background: #04203a !important; color: #fff !important; backdrop-filter: none; }
   .eq-site .club-evidence { background: #04203a; }
-  .eq-site .club-end::before { background: #04203acc; }
   .eq-site .scene-program .scene-opening { background: linear-gradient(#04203a, #04203acc 40%, transparent 70%); }
   .eq-site :is(.edition-title, .journal, .club-talks)::before,
-  .eq-site :is(.edition-title, .journal, .club-talks, .club-end, .scene-cover)::after,
+  .eq-site :is(.edition-title, .journal, .club-talks, .scene-cover)::after,
   .eq-site :is(.club-evidence, .scene-panel, .guest-gallery)::before { display: none; }
   .eq-site :is(p, li, dd) a:not([class*="btn"], [class*="button"]) { text-decoration: underline; }
   .eq-site :is(.sform, .resources, .opps) :is(input, select, textarea, button) { border-color: #04203a; }
@@ -100,7 +93,7 @@
 
 /* Paper copies: words and photos only. */
 @media print {
-  .eq-site :is(.club-head, .eq-skip, .club-film, .end-film, .club-controls, .club-pause) { display: none !important; }
+  .eq-site :is(.club-head, .eq-skip, .club-film, .club-controls, .club-pause) { display: none !important; }
   .eq-site, .eq-site * { color: #000 !important; background: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
   .eq-site :is(.scene, .scene-screen, .club-opening, .club-why, .scene-opening) { height: auto !important; min-height: 0 !important; position: static !important; }
   .eq-site .scene-panel { position: static !important; }

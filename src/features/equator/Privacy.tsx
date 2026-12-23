@@ -58,10 +58,19 @@ export function Privacy() {
             isn’t counted.
           </p>
           <p>
-            GitHub hosts the site and Google runs our forms and visit counts. Both receive your IP
-            address, as any website does. Their own policies cover what they
-            keep: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy</a> and{" "}
-            <a href="https://policies.google.com/privacy">Google privacy</a>.
+            The picture of Ross follows your hour and your weather. Your device
+            works out the hour from its clock and time zone. For the weather, your
+            browser asks Open-Meteo about one large city in that time zone. In
+            Michigan that is Ann Arbor. We never ask for your location. If your browser sends Do Not Track or
+            Global Privacy Control, it doesn’t ask for the weather.
+          </p>
+          <p>
+            GitHub hosts the site, Google runs our forms and visit counts and
+            Open-Meteo provides the weather. Each receives your IP address, as any
+            website does. Their own policies cover what they
+            keep: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy</a>,{" "}
+            <a href="https://policies.google.com/privacy">Google privacy</a> and{" "}
+            <a href="https://open-meteo.com/en/terms">Open-Meteo privacy</a>.
           </p>
         </div>
       </div>

@@ -33,6 +33,7 @@ export function scrollScenes(root: HTMLElement) {
         const duration = () =>
           opening.querySelector<HTMLElement>(".club-film")!.offsetHeight;
         const phone = () => matchMedia("(max-width:767px)").matches;
+        const film = (part: string) => opening.querySelector(".club-film " + part);
         const exit = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -56,9 +57,9 @@ export function scrollScenes(root: HTMLElement) {
           )
           // The view moves in first, then the glass closes over it. The still,
           // and a scene that cannot move its own camera, are enlarged instead.
-          .to(".club-film picture", { scale: 1.5, duration: 1, ease: "sine.inOut" }, 0)
-          .to(".film-glass", { "--wipe": "100%", duration: 0.62 }, 0.98)
-          .to(".film-color", { opacity: 1, duration: 1.1 }, 1.1)
+          .to(film("picture"), { scale: 1.5, duration: 1, ease: "sine.inOut" }, 0)
+          .to(film(".film-glass"), { "--wipe": "100%", duration: 0.62 }, 0.98)
+          .to(film(".film-color"), { opacity: 1, duration: 1.1 }, 1.1)
           .to({}, { duration: 0.5 }, 2.2);
         const fixed = opening.querySelector(".club-film canvas:not([data-dive])");
         if (fixed) exit.to(fixed, { scale: 1.3, duration: 1.6, ease: "sine.inOut" }, 0);
@@ -108,6 +109,21 @@ export function scrollScenes(root: HTMLElement) {
         };
       },
     );
+  // The glass over the footer opens on Ross as the page ends, the way it closed
+  // over the opening.
+  const pane = root.querySelector(".club-end .film-glass");
+  if (pane)
+    scenes.add("(prefers-reduced-motion:no-preference)", () => {
+      gsap.fromTo(
+        pane,
+        { "--wipe": "100%" },
+        {
+          "--wipe": "0%",
+          ease: "sine.inOut",
+          scrollTrigger: { trigger: ".club-end", start: "top 60%", end: "top 8%", scrub: 1 },
+        },
+      );
+    });
   const scene = root.querySelector<HTMLElement>(".scene");
   if (scene)
     scenes.add("(min-height:680px) and (min-width:350px)", () => {

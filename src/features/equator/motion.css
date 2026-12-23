@@ -1,6 +1,5 @@
 /* Opening sequence. One sticky film layer behind two independent tracks. */
 .club-film:after,
-.club-end:after,
 .scene-cover:after,
 .club-stage figure:after,
 .club-talks:before {
@@ -10,9 +9,6 @@
   pointer-events: none;
   opacity: 0.19;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23grain)' opacity='1' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
-}
-.club-end:after {
-  z-index: -1;
 }
 .club-first {
   position: relative;
@@ -586,7 +582,6 @@
    fifth opacity sits on the frosted pane and on the other dark photo and
    video surfaces, so they read as film and not as flat gradients. */
 .club-film .film-glass::before,
-.club-end::after,
 .scene-cover::after,
 .club-stage figure::after,
 .club-talks::before,
@@ -602,7 +597,6 @@
   animation: none;
   transform: none;
 }
-.club-end::after { opacity: 0.18; }
 .eq-site .opps-feature::after { opacity: 0.14; border-radius: inherit; }
 .eq-site .opps-feature { position: relative; overflow: hidden; }
 /* The moving plate over the clear half of the film stays, a little stronger. */
