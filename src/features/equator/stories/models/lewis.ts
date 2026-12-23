@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, box, clamp, coins, cut, ease, group, mix, noise, person, polygon, range, rod, sheet, sign, size, slab, solid, turn, type Backdrop, type Model, type Models } from "./kit";
+import { C, box, clamp, coins, cut, ease, group, mix, noise, paint, person, polygon, range, rod, sheet, sign, size, slab, solid, turn, type Backdrop, type Model, type Models } from "./kit";
 
 const hanger = () => { const wire = cut((s) => { s.moveTo(-0.72, -0.34); s.lineTo(0, 0); s.lineTo(0.72, -0.34); s.lineTo(0.72, -0.27); s.lineTo(0, 0.08); s.lineTo(-0.72, -0.27); s.closePath(); }, 0.05, C.navy); const hook = turn(solid(new THREE.TorusGeometry(0.15, 0.025, 8, 24, 4.4), C.navy, [0, 0.27, 0]), 0, 0, -1.3); return group([0, 0, 0], wire, hook); };
 const tee = (color: string) => cut((s) => { s.moveTo(-0.28, -0.1); s.quadraticCurveTo(0, -0.38, 0.28, -0.1); s.lineTo(0.68, -0.26); s.lineTo(1.16, -0.92); s.lineTo(0.76, -1.22); s.lineTo(0.55, -0.98); s.lineTo(0.55, -2.4); s.lineTo(-0.55, -2.4); s.lineTo(-0.55, -0.98); s.lineTo(-0.76, -1.22); s.lineTo(-1.16, -0.92); s.lineTo(-0.68, -0.26); s.closePath(); }, 0.18, color, [0, 0, 0], 0.05);
@@ -69,7 +69,7 @@ function pay(): Model {
   const bars = ([["Lewis", 0.5, C.teal], ["Salaried", 0.75, C.teal], ["Ambassadors", 1, C.gold]] as const).map(([name, share, color], i) => {
     const s = sign(name, 0.46, C.navy, C.paper), n = sign(`${share * 100}%`, 0.66, C.navy, color);
     s.position.set(0, 0.02, 1); n.position.set(0, 4.4 * share - 0.86, 0.56);
-    const glass = solid(new THREE.BoxGeometry(1.24, 4.4, 1.04).translate(0, 2.2, 0), new THREE.MeshStandardMaterial({ color: C.paper, transparent: true, opacity: 0.3, depthWrite: false })); glass.castShadow = false;
+    const glass = solid(new THREE.BoxGeometry(1.24, 4.4, 1.04).translate(0, 2.2, 0), paint(C.paper, { transparent: true, opacity: 0.3, depthWrite: false })); glass.castShadow = false;
     return { share, n, bar: box(1.2, 4.4 * share, 1, color, [0, 0, 0], 0.03), g: group([-0.1 + i * 1.95, 0.16, 0.3], glass, s, n) };
   });
   bars.forEach((b) => b.g.add(b.bar));

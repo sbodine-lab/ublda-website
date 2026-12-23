@@ -1,8 +1,14 @@
 import * as THREE from "three";
-import { clamp, ease, mix, paint, type Frame, type Model, type Models, type View } from "./kit";
+import { clamp, ease, mix, dye, many, paint, type Frame, type Light, type Model, type Models, type View } from "./base";
+import { beam, glows } from "./props";
 
 export type Place = { left: number; top: number; size: number };
-type Held = { model: Model; warm: boolean; picks: THREE.Object3D[]; parts: { o: THREE.Object3D; scale: THREE.Vector3; wait: number }[]; shown: number; p: number; options: number[]; step: number };
+/** One piece of a model on its hinge. `foot` is where it stands, measured from
+    the piece itself, so it can fold up from wherever it has moved to. */
+type Part = { o: THREE.Object3D; hinge: THREE.Group; foot: THREE.Vector3; wait: number; kind: "whole" | "ground" | "stands" | "drop" | "grow"; still: boolean };
+/** A number on its way somewhere, and how fast it is going. */
+type Going = { at: number; speed: number };
+type Held = { model: Model; warm: boolean; picks: THREE.Object3D[]; parts: Part[]; shown: number; p: Going; options: Going[]; step: Going; light: Light };
 
 /** Missing from the types. */
 type Compiled = THREE.WebGLProgram & { isReady: () => boolean };
@@ -11,22 +17,44 @@ const FOV = 26;
 /** Seconds the camera takes from one model to the next. */
 const GLIDE = 1;
 const smooth = (t: number) => 1 - (1 - t) ** 3;
+/** Arrives with a small overshoot, like stiff paper. */
+const spring = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2;
+/** Moves without jerks: it speeds up and slows down, and never overshoots. */
+function chase(g: Going, to: number, dt: number, k: number) {
+  if (g.at === to && !g.speed) return false;
+  const off = g.at - to, pull = (g.speed + k * off) * dt, fade = Math.exp(-k * dt);
+  const next = to + (off + pull) * fade;
+  g.speed = (g.speed - k * pull) * fade;
+  if ((next - to) * off <= 0 || (Math.abs(next - to) < 0.0005 && Math.abs(g.speed) < 0.004)) { g.at = to; g.speed = 0; } else g.at = next;
+  return true;
+}
+const settle = (at: number): Going => ({ at, speed: 0 });
+const DAY = { sun: 1, sky: 1, warm: "#fff1da", cool: "#f4f8ff" };
+const daylight = (): Light => ({ ...DAY, from: [-9, 17, 11], lamp: { at: [0, 0, 0], power: 0, color: "#ffc46b" } });
 const UP = new THREE.Vector3(0, 1, 0);
-const SUN = new THREE.Vector3(-9, 17, 11);
+const SUN = 2.55, SKY = 1.7;
+/** Units the shadows reach from the middle. */
+const REACH = 13;
 /** Runs a job once the browser has a moment. Safari has no idle callback. */
 const whenIdle = (job: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(job, { timeout: 1500 }) : setTimeout(job, 60));
 
 /** One speck of each kind of surface the models use. Drawing these first means
     that no later model has to stop and compile its own. */
 function specks() {
-  const shape = new THREE.BoxGeometry(0.01, 0.01, 0.01);
+  const shape = new THREE.BoxGeometry(0.01, 0.01, 0.01), dyed = shape.clone();
+  dyed.setAttribute("color", new THREE.BufferAttribute(new Float32Array(72).fill(1), 3));
   const map = new THREE.CanvasTexture(document.createElement("canvas"));
   map.colorSpace = THREE.SRGBColorSpace;
-  const all: THREE.Mesh[] = [{}, { map }, { side: THREE.DoubleSide }, { transparent: true }].map((kind) => new THREE.Mesh(shape, paint("#ffffff", kind)));
-  const [same, tinted] = [0, 1].map(() => new THREE.InstancedMesh(shape, paint("#ffffff"), 1));
-  tinted.setColorAt(0, new THREE.Color());
-  all.push(same, tinted);
-  all.forEach((o) => { o.castShadow = true; o.frustumCulled = false; });
+  const all: THREE.Object3D[] = [{}, { map }, { side: THREE.DoubleSide }, { transparent: true }].map((kind) => new THREE.Mesh(shape, paint("#ffffff", kind)));
+  all.push(new THREE.Mesh(dyed, dye));
+  for (const [g, tinted] of [[shape, false], [shape, true], [dyed, true], [dyed, false]] as const) {
+    const copies = many(g, 1, tinted ? () => "#ffffff" : "#ffffff");
+    copies.place(() => {});
+    all.push(copies);
+  }
+  all.forEach((o) => { o.castShadow = true; });
+  all.push(glows(1, "#ffffff", 0.01), beam([0, 0, 0], [0, -0.01, 0], 0.01));
+  all.forEach((o) => { o.frustumCulled = false; });
   return new THREE.Group().add(...all);
 }
 
@@ -42,14 +70,14 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 160);
-  scene.add(new THREE.HemisphereLight("#ffffff", "#c9b98d", 1.75));
-  const sun = new THREE.DirectionalLight("#fff4de", 2.5);
-  sun.position.copy(SUN);
+  const sky = new THREE.HemisphereLight(DAY.cool, "#c4ad78", SKY), lamp = new THREE.PointLight("#ffc46b", 0, 0, 1.6);
+  scene.add(sky, lamp);
+  const sun = new THREE.DirectionalLight(DAY.warm, SUN);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.radius = 5;
   sun.shadow.normalBias = 0.03;
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 });
+  Object.assign(sun.shadow.camera, { left: -REACH, right: REACH, top: REACH, bottom: -REACH, near: 1, far: 50 });
   scene.add(sun);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShadowMaterial({ color: "#04182a", opacity: 0.2 }));
   floor.rotation.x = -Math.PI / 2;
@@ -65,20 +93,34 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   function hold(key: string) {
     let h = held.get(key);
     if (h) return h;
-    const model = models[key]();
-    const xs = model.root.children.map((o) => o.position.x + o.position.z * 0.4);
+    const model = models[key](), pieces = [...model.root.children], bounds = new THREE.Box3(), at = new THREE.Vector3();
+    const xs = pieces.map((o) => o.position.x + o.position.z * 0.4);
     const [low, high] = [Math.min(...xs), Math.max(...xs)];
     const picks: THREE.Object3D[] = [];
     model.root.traverse((o) => { if (o.userData.pick !== undefined) picks.push(o); });
-    h = {
-      model, picks, warm: false, shown: 0, p: 0, options: [], step: 0,
-      parts: model.root.children.map((o, i) => ({ o, scale: o.scale.clone(), wait: o.userData.first ? 0 : 0.1 + 0.4 * ((xs[i] - low) / (high - low || 1)) })),
-    };
-    model.root.visible = false;
-    scene.add(model.root);
+    const parts = pieces.map((o, i): Part => {
+      bounds.setFromObject(o);
+      if (bounds.isEmpty()) bounds.set(o.position, o.position);
+      const wide = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z), flat = bounds.max.y - bounds.min.y < 0.45 && wide > 4;
+      const kind: Part["kind"] = o.userData.first ? "whole" : o.userData.enter ?? (flat ? "ground" : "stands"), hinge = new THREE.Group();
+      hinge.matrixAutoUpdate = false;
+      hinge.add(o);
+      model.root.add(hinge);
+      bounds.getCenter(at);
+      if (kind === "whole") at.copy(o.position); else if (kind !== "grow") at.y = bounds.min.y;
+      if (kind === "stands") at.z = bounds.min.z;
+      return {
+        o, hinge, kind, still: false, foot: at.clone().sub(o.position),
+        wait: o.userData.wait ?? (kind === "whole" || kind === "ground" ? 0 : 0.12 + 0.38 * ((xs[i] - low) / (high - low || 1))),
+      };
+    });
+    h = { model, picks, parts, warm: false, shown: 0, p: settle(0), options: [], step: settle(0), light: daylight() };
+    // Off the stage, a model costs nothing at all.
     held.set(key, h);
     return h;
   }
+
+  const seat = (h: Held, on: boolean) => { if (on !== (h.model.root.parent === scene)) { if (on) scene.add(h.model.root); else scene.remove(h.model.root); } };
 
   let key = "", goal = 0, pick = 0, frame = 0, last = 0, seen = true, time = 0;
   const ray = new THREE.Raycaster();
@@ -88,95 +130,145 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   /* From one model to the next, the camera glides from wherever it was. */
   const left = { eye: new THREE.Vector3(), at: new THREE.Vector3() };
   let glide = 1, gone = false;
+  const pulled = { at: 0, to: 0, held: false };
+  /** Turns c towards `to` by t, and brings it as near or as far. */
+  function swing(from: THREE.Vector3, to: THREE.Vector3, t: number) {
+    const length = mix(from.length(), to.length(), t);
+    return from.normalize().lerp(to.normalize(), t).setLength(length);
+  }
 
   /* The light follows the camera. It moves by whole dots of its shadow map, or
      the edges of every shadow would shimmer. */
-  const across = new THREE.Vector3().crossVectors(UP, SUN).normalize(), along = new THREE.Vector3().crossVectors(SUN, across).normalize();
-  function light(at: THREE.Vector3) {
-    const dot = 26 / sun.shadow.mapSize.x;
+  const across = new THREE.Vector3(), along = new THREE.Vector3(), beamed = new THREE.Vector3(), cast = new THREE.Vector3(), tint = new THREE.Color();
+  const now = daylight();
+  /** Moves the light towards what the model asks for. True when the shadows have to follow. */
+  function light(at: THREE.Vector3, want: Light, k: number) {
+    now.sun = mix(now.sun, want.sun, k); now.sky = mix(now.sky, want.sky, k); now.lamp.power = mix(now.lamp.power, want.lamp.power, k);
+    sun.intensity = now.sun * SUN; sky.intensity = now.sky * SKY; lamp.intensity = now.lamp.power;
+    sun.color.lerp(tint.set(want.warm), k); sky.color.lerp(tint.set(want.cool), k); lamp.color.lerp(tint.set(want.lamp.color), k);
+    lamp.position.set(...want.lamp.at);
+    want.from.forEach((v, i) => { now.from[i] = mix(now.from[i], v, k); });
+    beamed.fromArray(now.from);
+    across.crossVectors(UP, beamed).normalize(); along.crossVectors(beamed, across).normalize();
+    const dot = REACH * 2 / sun.shadow.mapSize.x;
     c.set(at.x, 0, at.z);
     const x = c.dot(across), y = c.dot(along);
     c.addScaledVector(across, Math.round(x / dot) * dot - x).addScaledVector(along, Math.round(y / dot) * dot - y);
+    sun.position.copy(c).add(beamed);
     sun.target.position.copy(c);
-    sun.position.copy(c).add(SUN);
     sun.target.updateMatrixWorld();
+    const moved = cast.distanceToSquared(sun.position) > 1e-8;
+    cast.copy(sun.position);
+    return moved;
   }
 
-  function pose(h: Held) {
+  const turned = new THREE.Matrix4(), foot = new THREE.Vector3();
+  /** Puts a model where it should be. False when its shadows can stay as they are. */
+  function pose(h: Held, dt = 0) {
     const s = clamp(h.shown);
-    h.model.root.visible = s > 0.002;
-    if (!h.model.root.visible) return;
+    seat(h, s > 0.002);
+    if (s <= 0.002) return false;
+    let folding = false;
     for (const part of h.parts) {
-      const t = smooth(clamp((s - part.wait) / 0.5));
-      // Pieces fold up out of the ground, as in a pop-up book.
-      part.o.scale.set(part.scale.x * mix(0.7, 1, t), part.scale.y * Math.max(t, 0.0001), part.scale.z * mix(0.7, 1, t));
-      part.o.visible = t > 0.001;
+      const { hinge, o, kind } = part, t = clamp((s - part.wait) / 0.5);
+      if (t === 1 && part.still) continue;
+      folding = true;
+      part.still = t === 1;
+      hinge.visible = t > 0.001;
+      if (t === 1) hinge.matrix.identity();
+      else {
+        // Ground unrolls, and pieces fold up along their back edge as in a pop-up book.
+        const soft = smooth(t), up = kind === "stands" || kind === "grow" ? spring(t) : soft;
+        const wide = kind === "ground" || kind === "grow" ? up : mix(kind === "whole" ? 0.7 : 0.55, 1, soft);
+        const tall = kind === "ground" ? smooth(clamp(t * 3)) : kind === "drop" ? wide : up;
+        foot.copy(part.foot).add(o.position);
+        hinge.matrix.makeTranslation(foot);
+        if (kind === "stands") hinge.matrix.multiply(turned.makeRotationX(-1.15 * (1 - up)));
+        if (kind === "drop") hinge.matrix.multiply(turned.makeTranslation(0, (1 - t) ** 2 * 5, 0));
+        hinge.matrix.multiply(turned.makeScale(Math.max(wide, 0.0001), Math.max(tall, 0.0001), Math.max(wide, 0.0001))).multiply(turned.makeTranslation(-foot.x, -foot.y, -foot.z));
+      }
+      hinge.matrixWorldNeedsUpdate = true;
     }
-    const f: Frame = { p: h.p, time, pick, step: h.step, on: (i) => h.options[i] ?? 0 };
-    h.model.update?.(f);
+    Object.assign(h.light, DAY); h.light.from = [-9, 17, 11]; h.light.lamp.power = 0;
+    const f: Frame = { p: h.p.at, time, dt, pick, step: h.step.at, on: (i) => h.options[i]?.at ?? 0, light: h.light, mouse: { x: lean.x, y: lean.y } };
+    const cast = h.model.update?.(f);
+    return folding || (h.model.update !== undefined && cast !== false);
   }
 
+  let odd = false;
   function step(dt: number) {
-    let moving = false, recast = still || !view.ready;
+    let moving = false, cast = false, alive = false;
     const near = (v: number, to: number, k: number) => {
       if (v === to) return to;
-      const next = still ? to : v + (to - v) * (1 - Math.exp(-dt * k));
       moving = true;
+      const next = still ? to : v + (to - v) * (1 - Math.exp(-dt * k));
       return Math.abs(to - next) < 0.0006 ? to : next;
+    };
+    const go = (g: Going, to: number, k: number) => {
+      if (still) { g.at = to; g.speed = 0; } else if (chase(g, to, dt, k)) moving = true;
     };
     time += dt;
     const current = key ? hold(key) : undefined;
+    lean.x = near(lean.x, lean.tx, 3); lean.y = near(lean.y, lean.ty, 3);
+    pulled.at = near(pulled.at, pulled.to, pulled.held ? 14 : 4);
     held.forEach((h) => {
       const on = h === current;
       const to = on ? 1 : 0;
       if (h.shown !== to) {
         // Leave quickly, then arrive. A model that rises in one piece waits for
         // an empty stage, or the old one would stand inside it.
-        const room = h.parts.some((part) => !part.wait) ? 0.12 : 0.4;
+        const room = h.parts.some((part) => part.kind === "whole") ? 0.12 : 0.4;
         const taken = on && [...held.values()].some((o) => o !== h && o.shown > room);
-        if (!taken) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.5 : -dt / 0.45));
+        if (!taken) h.shown = still ? to : clamp(h.shown + (on ? dt / 1.6 : -dt / 0.45));
         moving = true;
       }
       if (on) {
-        h.p = near(h.p, goal, 5);
-        h.step = near(h.step, pick, 3.2);
-        for (let i = 0; i < 8; i++) h.options[i] = near(h.options[i] ?? (i === pick ? 1 : 0), i === pick ? 1 : 0, 3.6);
-        if (h.model.alive) moving = true;
+        go(h.p, goal, 10);
+        go(h.step, pick, 6.5);
+        for (let i = 0; i < 8; i++) go(h.options[i] ??= settle(i === pick ? 1 : 0), i === pick ? 1 : 0, 7.5);
+        if (h.model.alive) alive = true;
       }
-      pose(h);
+      if (h.shown > 0 || h.model.root.parent) cast = pose(h, dt) || cast;
     });
-    // Leaning only turns the camera, so the shadows stay as they are.
-    recast ||= moving || glide < 1;
-    lean.x = near(lean.x, lean.tx, 3); lean.y = near(lean.y, lean.ty, 3);
     if (current) {
-      const way = current.model.look?.(current.p);
+      const { at: p } = current.p, way = current.model.look?.(p);
       const [from, to] = way ? [way, way] : current.model.views;
-      const t = current.p * current.p * (3 - 2 * current.p);
-      a.fromArray(from.eye).lerp(b.fromArray(to.eye), t);
+      const t = p * p * (3 - 2 * p);
       const arrive = 1 + (1 - smooth(clamp(current.shown))) * 0.14;
-      b.fromArray(from.at).lerp(c.fromArray(to.at), t);
-      a.sub(b).multiplyScalar(arrive * 1.1);
+      a.fromArray(from.at).lerp(b.fromArray(to.at), t);
+      // Around the model, not through it: distance and direction on their own.
+      swing(c.fromArray(from.eye).sub(b.fromArray(from.at)), b.fromArray(to.eye).sub(foot.fromArray(to.at)), t);
+      c.multiplyScalar(arrive * 1.1);
       if (glide < 1) {
         glide = still ? 1 : Math.min(1, glide + dt / GLIDE);
         moving = true;
-        // Around the model, not through it: distance and direction on their own.
-        const k = ease(glide), far = mix(left.eye.distanceTo(left.at), a.length(), k);
-        c.copy(left.eye).sub(left.at).normalize();
-        a.normalize().lerpVectors(c, a, k).setLength(far);
-        b.lerpVectors(left.at, b, k);
+        const k = ease(glide);
+        b.copy(c);
+        swing(c.copy(left.eye).sub(left.at), b, k);
+        a.lerpVectors(left.at, a, k);
       }
-      view.eye.copy(a).add(b); view.at.copy(b); view.ready = true;
-      camera.position.copy(a).applyAxisAngle(UP, lean.x * 0.07).add(b);
-      camera.position.y += lean.y * 0.5;
+      view.eye.copy(c).add(a); view.at.copy(a);
+      camera.position.copy(c).applyAxisAngle(UP, lean.x * 0.09 + pulled.at).add(a);
+      camera.position.y += lean.y * 0.6;
       camera.lookAt(view.at);
-      light(view.at);
+      const turning = light(view.at, current.light, still || !view.ready ? 1 : 1 - Math.exp(-dt * 5));
+      // A model that only stirs keeps each shadow for two frames.
+      odd = !odd;
+      if (still || !view.ready || turning || (cast && (moving || odd))) renderer.shadowMap.needsUpdate = true;
+      view.ready = true;
     }
-    if (recast) renderer.shadowMap.needsUpdate = true;
-    return moving;
+    return moving || alive;
   }
 
   /* On a slow device, draw fewer pixels instead of fewer frames. */
   let slow = 0, pace = 16, before = Infinity, ceiling = Infinity, settled = false, area = { width: 0, height: 0 };
+  function coarse() {
+    if (sun.shadow.mapSize.x <= 1024) return;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+    renderer.shadowMap.needsUpdate = true;
+  }
   function sharpen(ratio: number) {
     ceiling = ratio;
     renderer.setPixelRatio(ratio);
@@ -194,12 +286,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     if (pace > before * 0.85) { settled = true; sharpen(sharp / 0.75); return; }
     if (sharp <= 0.75) { settled = true; return; }
     before = pace;
-    if (sun.shadow.mapSize.x > 1024) {
-      sun.shadow.mapSize.set(1024, 1024);
-      sun.shadow.map?.dispose();
-      sun.shadow.map = null;
-      renderer.shadowMap.needsUpdate = true;
-    }
+    coarse();
     sharpen(sharp * 0.75);
   }
 
@@ -229,6 +316,9 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     const h = hold(k);
     if (h.warm) return;
     h.warm = true;
+    // Building it was one job. Leave the page a moment before the next.
+    await moment();
+    if (gone) return;
     renderer.compile(h.model.root, camera, scene);
     if (!primed) renderer.compile(kinds, camera, scene);
     while (!gone && renderer.info.programs?.some((program) => !(program as Compiled).isReady())) await moment();
@@ -245,13 +335,13 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       }
     }
     if (gone || h.shown > 0) return;
-    held.forEach((o) => { o.model.root.visible = o === h; });
-    h.parts.forEach(({ o }) => { o.visible = true; });
+    held.forEach((o) => seat(o, o === h));
+    h.parts.forEach((part) => { part.hinge.visible = true; part.hinge.matrix.identity(); part.still = false; });
     const [start] = h.model.look ? [h.model.look(0)] : h.model.views;
     camera.position.fromArray(start.eye);
     camera.lookAt(c.fromArray(start.at));
     dot();
-    held.forEach(pose);
+    held.forEach((o) => pose(o));
     if (!view.ready) { renderer.clear(); return; }
     step(0);
     renderer.shadowMap.needsUpdate = true;
@@ -280,6 +370,8 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     resize(width: number, height: number, place: Place, ratio = Math.min(devicePixelRatio, 2)) {
       area = { width, height };
       renderer.setPixelRatio(Math.min(ratio, ceiling));
+      // A model this small can't show more shadow than this.
+      if (!still && place.size * ratio < 900) coarse();
       renderer.setSize(width, height, false);
       camera.aspect = 1;
       camera.setViewOffset(place.size, place.size, -place.left, -place.top, width, height);
@@ -291,7 +383,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       touched = performance.now();
       if (next !== key) {
         const h = hold(next);
-        if (h.shown === 0) { h.p = progress; h.step = option; h.options = []; }
+        if (h.shown === 0) { h.p = settle(progress); h.step = settle(option); h.options = []; }
         if (key && view.ready) { left.eye.copy(view.eye); left.at.copy(view.at); glide = 0; }
       }
       key = next; goal = progress; pick = option;
@@ -301,6 +393,8 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     /** Gets models ready one at a time while the reader is still, the first ones first. */
     prepare(keys: string[]) { queue = keys; prepare(); },
     lean(x: number, y: number) { lean.tx = x; lean.ty = y; wake(); },
+    /** Turns the model by hand. It swings back when let go. */
+    pull(by: number | null) { pulled.held = by !== null; pulled.to = by === null ? 0 : 0.7 * Math.tanh(by / 0.7); wake(); },
     watch(on: boolean) { seen = on; if (on) wake(); },
     /** Which piece is under a point on the canvas, by the `pick` in its userData. */
     hit(x: number, y: number) {

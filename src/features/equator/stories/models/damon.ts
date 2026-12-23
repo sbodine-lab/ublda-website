@@ -66,7 +66,7 @@ function space(): Model {
   const crutch = () => group([0, 0, 0], rod(0.055, 0.055, 2.6, C.paper, [0, -1.4, 0]), box(0.09, 0.09, 0.5, C.paper, [0, 0.32, 0.2], 0.04), rod(0.05, 0.05, 0.62, C.paper, [0, 1.15, 0]), turn(hoop(0.2, 0.05, C.teal, [0, 1.76, 0.1], 4.6), 0, Math.PI / 2), rod(0.09, 0.09, 0.12, C.navy, [0, -1.48, 0]));
   const [one, two] = [put(crutch(), 3, 4.4, 0.4), put(crutch(), -2.9, 2.7, 0.8)];
   const stars = many(new THREE.SphereGeometry(0.06, 10, 8), 70, C.sand);
-  (stars.material as THREE.MeshStandardMaterial).emissive.set("#ffe9b0"); (stars.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.7; stars.castShadow = false;
+  (stars.material as THREE.MeshLambertMaterial).emissive.set("#ffe9b0"); (stars.material as THREE.MeshLambertMaterial).emissiveIntensity = 0.7; stars.castShadow = false;
   stars.place((o, i) => { const a = i * 2.399, r = Math.sqrt(noise(i)) * 3.4; o.position.set(Math.cos(a) * r, 3.7 + Math.sin(a) * r, -2.36 + noise(i, 3) * 0.1); o.scale.setScalar(0.5 + noise(i, 2) * 0.9); });
   const disc = (r: number, d: number, color: string, z: number) => solid(new THREE.CylinderGeometry(r, r, d, 96).rotateX(Math.PI / 2), color, [0, 3.7, z]);
   const planet = solid(new THREE.SphereGeometry(2.6, 48, 32, 0, Math.PI * 2, 0, Math.PI / 2), C.teal); planet.scale.set(1, 0.62, 0.12); planet.position.set(0.6, 0.62, -2.4);

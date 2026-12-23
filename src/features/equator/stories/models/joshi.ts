@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, box, boxShape, cut, ease, group, hoop, many, mix, person, range, rod, sign, size, slab, solid, turn, type Backdrop, type Model, type Models, type V3 } from "./kit";
+import { C, box, boxShape, cut, ease, group, hoop, many, mix, paint, person, range, rod, sign, size, slab, solid, turn, type Backdrop, type Model, type Models, type V3 } from "./kit";
 import { land } from "./land";
 
 /* A globe that turns from Mumbai to Ann Arbor. */
@@ -53,7 +53,7 @@ function raters(): Model {
   const seen = sizes.map((s) => size(group([0, 0.3, 0], person(C.navy, C.navy)), s * 0.86));
   const peers = sizes.map((_, i) => {
     const a = (i / 8) * Math.PI * 2 + 0.39;
-    const lens = group([0, 0, 1.65], rod(0.045, 0.06, 0.34, C.gold, [0, -0.02, 0]), hoop(0.86, 0.06, C.gold, [0, 1.12, 0]), solid(new THREE.CylinderGeometry(0.84, 0.84, 0.03, 48).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: "#fff8e2", transparent: true, opacity: 0.42, roughness: 0.3 }), [0, 1.12, -0.1]), seen[i]);
+    const lens = group([0, 0, 1.65], rod(0.045, 0.06, 0.34, C.gold, [0, -0.02, 0]), hoop(0.86, 0.06, C.gold, [0, 1.12, 0]), solid(new THREE.CylinderGeometry(0.84, 0.84, 0.03, 48).rotateX(Math.PI / 2), paint("#ffffff", { color: "#fff8e2", transparent: true, opacity: 0.42 }), [0, 1.12, -0.1]), seen[i]);
     lens.children[2].castShadow = false;
     return turn(group([Math.sin(a) * 5, 0.2, Math.cos(a) * 5], person(colors[i], C.sand, 1.1), lens), a + Math.PI);
   });
