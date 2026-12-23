@@ -37,7 +37,7 @@ All pages share it. Only the words change. The consulting pages have their own
 - `still-*` are pictures of the finished scene. Make them again after any change
   to the scene: run `npx vite --port 5199`, then `python3
   scripts/end-stills/make.py` and again with `snow` and the four hours.
-  The ones with `-snow` are for winter break (`../sky/winterBreak.ts`).
+  The ones with `-snow` are for `?sky=day-winter` (`../sky/winterBreak.ts`).
 
 The Blender scenes are kept with the project's files, not here. No Ross or
 University of Michigan logo or sign may appear in them.

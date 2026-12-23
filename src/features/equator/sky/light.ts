@@ -16,7 +16,7 @@ export type Weather = {
 
 /** A dry sky with a little high cloud, for when the weather isn't known. */
 export const FAIR: Weather = { cover: 0.3, rain: 0, snow: 0, fog: 0, wind: 0.2, settled: 0 };
-/** Deep snow, thin high cloud and a few flakes, for winter break. The stills
+/** Deep snow, thin high cloud and a few flakes, for ?sky=day-winter. The stills
     whose names have -snow in them show it, so make them again after a change. */
 export const SNOW_AND_SUN: Weather = { cover: 0.35, rain: 0, snow: 0.2, fog: 0, wind: 0.15, settled: 1 };
 

@@ -2,7 +2,7 @@
 page's own shader: public/film/garden[-hour][-portrait].avif and .jpg.
 Start the site with `npx vite --port 5199`, then run
 `python3 scripts/garden-stills.py [snow] [day sunrise sunset night]`.
-With snow it makes the ones for winter break.
+With snow it makes the ones for ?sky=day-winter.
 It needs Pillow and Playwright for Python. Set CHROME to use another browser."""
 import io, os, sys
 from PIL import Image

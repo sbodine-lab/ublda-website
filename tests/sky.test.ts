@@ -8,7 +8,6 @@ import { ANN_ARBOR, hourOf } from '../src/features/equator/sky/overhead.ts'
 import { shootingStars } from '../src/features/equator/sky/stillness.ts'
 import { sunAt } from '../src/features/equator/sky/sun.ts'
 import { weatherFrom } from '../src/features/equator/sky/weather.ts'
-import { onBreak } from '../src/features/equator/sky/winterBreak.ts'
 
 const { latitude, longitude } = ANN_ARBOR
 const over = (time: string) => sunAt(Date.parse(time), latitude, longitude)
@@ -37,11 +36,6 @@ test('the forecast becomes rain, snow, fog or a fair sky', () => {
   assert.ok(now(1).cover < 0.5)
   assert.equal(weatherFrom(undefined), null)
   assert.equal(weatherFrom({ weather_code: null }), null)
-})
-
-test('the snow of winter break ends when classes begin', () => {
-  const on = (time: string) => onBreak(Date.parse(time))
-  assert.deepEqual(['2026-12-23T12:00-05:00', '2027-01-12T23:59-05:00', '2027-01-13T00:00-05:00'].map(on), [true, true, false])
 })
 
 test('every scene under the sky has its stills, with and without snow', () => {
