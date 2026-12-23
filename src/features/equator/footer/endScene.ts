@@ -245,7 +245,6 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   let told = false; // The browser says when a new frame is there.
   let fresh = false; // A frame has come that isn't in the texture yet.
   let refused = false;
-  let filmed = 0;
   const roll = () => {
     const it = (film = document.createElement("video"));
     it.muted = it.loop = it.playsInline = true;
@@ -264,13 +263,13 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (!on) film.pause();
     else if (film.paused && !refused) film.play().catch(() => (refused = true));
   };
-  const expose = (step: number) => {
+  const expose = () => {
     if (film && film.readyState >= 2 && (fresh || (!told && !film.paused))) {
       fresh = false;
       refill(REEL, film);
     }
-    filmed = hung[REEL] ? Math.min(1, filmed + step / 0.8) : 0;
-    set("uFilmOn", filmed);
+    // It opens on the picture that is already there. A fade would show everyone twice.
+    set("uFilmOn", hung[REEL] ? 1 : 0);
   };
 
   // ------------------------------------------------------------- drawing
@@ -376,7 +375,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       playing(false);
       settle(0);
       set("uAge", -1);
-      set("uFilmOn", filmed);
+      set("uFilmOn", hung[REEL] ? 1 : 0);
       paint(0);
       show();
       // Clouds of another kind may still be on their way.
@@ -421,7 +420,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     settle(step);
     if (!film) roll();
     playing(true);
-    expose(step);
+    expose();
     trace();
     set("uAge", star ? star.age : -1);
     // Its path is laid out for the hero, so it moves to the high panes here.
