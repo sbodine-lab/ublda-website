@@ -305,7 +305,7 @@ export const guides: Guide[] = [
       },
       { text: "In a crisis, use CAPS or call or text 988.", links: [{ label: "988", phone: "988" }, { label: "988", text: "988" }] },
     ],
-    find: "anxious, anxiety, stress, stressed, overwhelmed, depressed, depression, sad, lonely, struggling, burnout, burned out, therapy, therapist, counseling, counselor, mental health, mental, caps, uwill, talk to someone, cant cope, ptsd, trauma, ocd, bipolar, eating disorder, grief, anorexia, bulimia, alone, isolated, homesick, scared, afraid, breakdown, burnt out, insomnia, alcohol, drinking, drugs, addiction, addicted, died, death, passed away",
+    find: "anxious, anxiety, test anxiety, exam anxiety, exam stress, finals stress, anxiety before finals, anxious about exams, anxiety before exam, stress, stressed, overwhelmed, depressed, depression, sad, lonely, struggling, burnout, burned out, therapy, therapist, counseling, counselor, mental health, mental, caps, uwill, talk to someone, cant cope, ptsd, trauma, ocd, bipolar, eating disorder, grief, anorexia, bulimia, alone, isolated, homesick, scared, afraid, breakdown, burnt out, insomnia, alcohol, drinking, drugs, addiction, addicted, died, death, passed away",
     next: ["newly-diagnosed", "withdraw-for-health", "animal-in-housing"],
     also: ["Counseling and Psychological Services (CAPS)"],
     sources: [

@@ -23,6 +23,7 @@
 .dyk-more { padding: 0 48px 24px 0; }
 .dyk .res-back { margin-top: 28px; }
 
+.dyk .res-group { padding-inline: 0; }
 .dyk-week { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
 .eq-site .resources .dyk-week h2 { margin: 0; font: 400 var(--t-item)/1.15 var(--serif); letter-spacing: -.01em; }
 /* The colours move round each week, so a new week looks new. */
