@@ -8,8 +8,14 @@ export const ROOM: Rect = [-1.01, 1.04, -0.78, 0.87];
 /** The part of the room that phones load. */
 export const ROOM_UPRIGHT: Rect = [-0.54, 0.66, -0.78, 0.87];
 export const CITY: Rect = [-1.04, 0.8, -0.4, 0.2];
+/** The part of the town that phones load. */
+export const CITY_UPRIGHT: Rect = [-0.6, 0.72, -0.4, 0.2];
 /** Pixels in a unit of the city pictures. */
-export const CITY_SCALE = 1200;
+export const CITY_SCALE = 1800;
+export const CITY_SCALE_UPRIGHT = 1300;
+/** The snow on the sill outside and on the glass. */
+export const LEDGE: Rect = [-1.01, 1.04, -0.46, 0.25];
+export const LEDGE_UPRIGHT: Rect = [-0.54, 0.66, -0.46, 0.25];
 
 export const FOLDER = "/film/end/";
 

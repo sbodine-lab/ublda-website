@@ -9,11 +9,12 @@ import { awaitingWeather, type Sky } from "../sky/useSky";
 import { inStrips } from "../strips";
 import { roomLight, townOf } from "./endLight";
 import { FRAGMENT, PACK, VERTEX } from "./endShader";
-import { CITY, CITY_SCALE, FOLDER, type Rect, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
+import { CITY, CITY_SCALE, CITY_SCALE_UPRIGHT, CITY_UPRIGHT, FOLDER, LEDGE, LEDGE_UPRIGHT, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
 import { mist } from "./mist";
 
 const FRAME = 1000 / 30;
-const MOST_PIXELS = 2_600_000;
+// Every pixel of a large sharp screen where there is a strong processor.
+const MOST_PIXELS = navigator.hardwareConcurrency >= 8 ? 5_200_000 : 2_600_000;
 /** How far the room moves in front of the town, in flat units. */
 const SWAY = 0.03;
 
@@ -113,15 +114,14 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   // in unit 0 and hangs them in unit 1. Ours follow, then those being packed.
   const art = gallery(gl, program);
   const clouds = plates(art);
-  const UNITS = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uTrail"];
+  const UNITS = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uTrail", "uLedge"];
   const [WORK, OURS, PACKING] = [0, 2, 2 + UNITS.length];
-  const [CITIES, TRAIL] = [3, 6]; // Where in UNITS these start.
+  const [CITIES, TRAIL, SNOW] = [3, 6, 7]; // Where in UNITS these start.
   const at = (unit: number) => gl.activeTexture(gl.TEXTURE0 + unit);
   const hung: (WebGLTexture | undefined)[] = [];
   const all = new Set<WebGLTexture>();
-  let room: Rect = ROOM;
-  let part = ""; // Which picture of the room is loaded.
-  let town = ""; // Which town is loaded.
+  // Which pictures of the room, the town and the snow on the sill are loaded.
+  const loaded = { room: "", town: "", ledge: "" };
   const texture = (mips: boolean) => {
     const made = gl.createTexture();
     all.add(made);
@@ -216,7 +216,14 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     await loadMasks(`${name}-masks`),
   ];
   const outside = () => townOf(state().sky.light, wanted());
-  const short = () => part !== "room" && part !== (upright.matches ? "room-upright" : "room");
+  /** Upright windows get by with the middle of a picture, but the whole one does too. */
+  const fits = (has: string, name: string) => has === name || (upright.matches && has === `${name}-upright`);
+  const lacking = () => ({
+    room: !fits(loaded.room, "room"),
+    town: !fits(loaded.town, `city-${outside().town}`),
+    ledge: state().sky.light.settled > 0 && !fits(loaded.ledge, "ledge"),
+  });
+  const short = () => Object.values(lacking()).some(Boolean);
   // The pictures for this window and this season. Asks again only when a
   // different one is needed.
   let loading = false;
@@ -225,16 +232,20 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (loading || missing) return;
     loading = true;
     try {
-      if (short()) {
-        const wantedPart = upright.matches ? "room-upright" : "room";
-        hang(0, await load(wantedPart, "lamps"));
-        part = wantedPart;
-        room = part === "room" ? ROOM : ROOM_UPRIGHT;
+      const need = lacking();
+      const part = upright.matches ? "-upright" : "";
+      const town = `city-${outside().town}${part}`;
+      if (need.room) {
+        hang(0, await load(`room${part}`, "lamps"));
+        loaded.room = `room${part}`;
       }
-      const now = outside().town;
-      if (town !== now) {
-        hang(CITIES, await load(`city-${now}`, "night"));
-        town = now;
+      if (need.town) {
+        hang(CITIES, await load(town, "night"));
+        loaded.town = town;
+      }
+      if (need.ledge) {
+        hang(SNOW, [await loadMasks(`ledge${part}-masks`)]);
+        loaded.ledge = `ledge${part}`;
       }
       loading = false;
       run();
@@ -290,11 +301,14 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     const lean = [0.0035 * Math.sin(s), 0.002 * Math.sin(s * 1.37)];
     set("uView", view.x + lean[0], view.y + lean[1], view.w, view.h);
     set("uShift", SWAY * pointer.x - lean[0] * 0.6, SWAY * 0.4 * pointer.y - lean[1] * 0.6);
-    set("uRoom", ...room);
+    const cut = (name: string) => name.endsWith("-upright");
+    set("uRoom", ...(cut(loaded.room) ? ROOM_UPRIGHT : ROOM));
     set("uWhole", ...ROOM);
-    set("uCity", ...CITY);
+    set("uCity", ...(cut(loaded.town) ? CITY_UPRIGHT : CITY));
+    set("uLedgeAt", ...(cut(loaded.ledge) ? LEDGE_UPRIGHT : LEDGE));
+    set("uPiled", loaded.ledge ? 1 : 0);
     set("uPixel", (2 * view.h) / el.height);
-    set("uSharp", Math.max(0, Math.log2((CITY_SCALE * 2 * view.h) / el.height) - 0.4));
+    set("uSharp", Math.max(0, Math.log2(((cut(loaded.town) ? CITY_SCALE_UPRIGHT : CITY_SCALE) * 2 * view.h) / el.height) - 0.5));
     set("uTime", clock);
     set("uDrift", drift);
     set("uCard", (over.left - box.left + 1) * sharp, (over.right - box.left - 1) * sharp, (box.bottom - over.bottom + round) * sharp, (box.bottom - over.top - round) * sharp);
@@ -331,7 +345,8 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       if (first === "missing") giveUp();
       if (first !== "here") return false;
     }
-    return !busy && !!town && !short();
+    // A change of season or weather finds its new pictures while the old ones stay.
+    return !busy && !!loaded.town && (live ? !lacking().room : !short());
   };
   const show = () => {
     if (!live) el.dataset.live = "true";
@@ -400,7 +415,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     last = 0;
     if (gone || gl.isContextLost() || !visible || document.hidden) return;
     pinned = getComputedStyle(el.parentElement!).position === "sticky";
-    if (short() || outside().town !== town) void gather();
+    if (short()) void gather();
     request = requestAnimationFrame(draw);
   };
   const move = (event: PointerEvent) => {

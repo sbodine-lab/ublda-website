@@ -2,7 +2,8 @@
 
 The home page starts outside Ross looking in. Every page ends inside, on the
 6th floor, close to the tall windows, looking out over Ann Arbor at the hour and
-in the weather there now. Nobody is in the picture: it is about the windows.
+in the weather there now. Nobody is in the room: it is about the windows. A few
+tiny pedestrians walk the campus paths far below.
 All pages share it. Only the words change. The consulting pages have their own
 (see `../consulting/flight.md`) and share the card with the links,
 `footerLinks.css`.
@@ -17,7 +18,7 @@ All pages share it. Only the words change. The consulting pages have their own
   the sun and the moon. Its `pane()` turns a point of the picture into metres on
   the glass, so it has the place of the camera in it.
 - `endLight.ts` turns the hero's light into light for a room that looks west. It
-  also picks bare trees, leaves or snow.
+  also picks bare trees, May blossoms, full leaves or snow.
 - `endView.ts` holds where every picture sits. Its `REST` and the
   `object-position` in `footer.css` must agree, or the still jumps when the
   drawing takes over.
@@ -30,14 +31,23 @@ All pages share it. Only the words change. The consulting pages have their own
   photographs and the published plan. The camera stands 1.3 m from the glass and
   0.76 m above the floor, just over the window seat, and looks 52 degrees west of
   north. Daylight, lamps and sun are kept apart, so any hour can be
-  mixed from them. `room-upright-*` is the part that phones load.
+  mixed from them.
+- `ledge-*` is the snow on the sill outside and what stuck to the glass. It loads
+  only when there is snow on the ground.
 - `city-*` is the town from that window, modelled from U.S. Geological Survey
-  laser points and OpenStreetMap outlines. Keep the credit in
+  laser points and OpenStreetMap outlines. The sun comes from the side, so walls
+  have a bright and a dark face. Keep the credit in
   `public/prints/credits.txt`.
+- Names with `-upright` are the middle of the same pictures, smaller, for phones.
 - `still-*` are pictures of the finished scene. Make them again after any change
   to the scene: run `npx vite --port 5199`, then `python3
   scripts/end-stills/make.py` and again with `snow` and the four hours.
-  The ones with `-snow` are for `?sky=day-winter` (`../sky/winterBreak.ts`).
+  The ones with `-snow` are for snow on the ground.
+
+What makes it look like a photograph is mostly small: wood grain with satin
+varnish, dust and old drops on the glass, light that spills from bright panes over
+the dark frames, a little fall-off in the corners and fine grain. A large screen
+with a strong processor gets every pixel (`MOST_PIXELS` in `endScene.ts`).
 
 The Blender scenes are kept with the project's files, not here. No Ross or
 University of Michigan logo or sign may appear in them.
@@ -45,4 +55,4 @@ University of Michigan logo or sign may appear in them.
 ## Look at one version
 
 Add `?sky=` to any page's address, for example `?sky=sunset`, `?sky=night-snow`
-or `?sky=day-rain`. `leafy` and `autumn` change the trees.
+or `?sky=day-rain`. `bare`, `spring`, `leafy` and `autumn` change the trees.
