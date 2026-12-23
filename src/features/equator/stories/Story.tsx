@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { savingData } from "../../../lib/network";
 import { reloadIfOutdated } from "../../../lib/outdated";
 import { useMotionPaused } from "../motionPreference";
 import { useWebGL } from "../webgl";
@@ -19,7 +20,7 @@ const subscribeShort = (callback: () => void) => {
 const useShort = () => useSyncExternalStore(subscribeShort, () => matchMedia(shortQuery).matches, () => false);
 // Someone saving data gets the pictures, which are a tenth of the size.
 const never = () => () => {};
-const useSaver = () => useSyncExternalStore(never, () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData, () => false);
+const useSaver = () => useSyncExternalStore(never, savingData, () => false);
 const isPhone = () => matchMedia("(max-width:767px)").matches;
 /** Keeps U-M on one line. */
 const unbroken = (text: string) => text.split(/(U-M)/).map((part, i) => (i % 2 ? <span className="story-name" key={i}>{part}</span> : part));

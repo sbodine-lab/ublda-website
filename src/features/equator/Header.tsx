@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Brand } from "./Brand";
+import { menuPages } from "./menuPages";
+import { useMotionPaused } from "./motionPreference";
+
+export function Header({
+  home,
+  systemMotion,
+  onToggleMotion,
+}: {
+  home: boolean;
+  systemMotion: boolean;
+  onToggleMotion: () => void;
+}) {
+  const paused = useMotionPaused();
+  const { pathname } = useLocation();
+  const here = (url: string) => (pathname === url ? ("page" as const) : undefined);
+  const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState(false);
+  const expanded = open || hover;
+  const [moved, setMoved] = useState(false);
+  const menu = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const scroll = () => setMoved(window.scrollY > 50);
+    const escape = (e: KeyboardEvent) => {
+      // Escape also puts away a menu that opened under the pointer.
+      if (e.key === "Escape") setHover(false);
+    };
+    const close = (e: PointerEvent) => {
+      if (!menu.current?.contains(e.target as Node)) {
+        setOpen(false);
+        setHover(false);
+      }
+    };
+    scroll();
+    window.addEventListener("scroll", scroll, { passive: true });
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+  return (
+    <header
+      className={
+        "club-head" + (!moved ? " at-top" : "") + (home ? " on-home" : "")
+      }
+    >
+      <nav aria-label="Main">
+        <Brand />
+        <Link className="club-wide" to="/about" aria-current={here("/about")}>
+          About
+        </Link>
+        <Link to="/events" aria-current={here("/events")}>Events</Link>
+        <div
+          className="club-explore"
+          ref={menu}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") setHover(true);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === "mouse") setHover(false);
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && expanded) {
+              setOpen(false);
+              setHover(false);
+              trigger.current?.focus();
+            }
+          }}
+        >
+          <button
+            ref={trigger}
+            aria-expanded={expanded}
+            aria-controls="club-menu"
+            onClick={() => {
+              setHover(false);
+              setOpen(!open);
+            }}
+          >
+            Explore
+          </button>
+          <div hidden={!expanded} id="club-menu">
+            {menuPages.map(([label, url]) => (
+              <Link
+                key={url}
+                to={url}
+                aria-current={here(url)}
+                className={url === "/about" || url === "/consulting" ? "club-narrow" : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  setHover(false);
+                }}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <Link className="club-wide" to="/consulting" aria-current={here("/consulting")}>
+          Consulting
+        </Link>
+        <Link to="/join" aria-current={here("/join")}>Join</Link>
+        {!systemMotion && (
+          <button
+            className="club-pause"
+            onClick={onToggleMotion}
+            aria-label={paused ? "Resume animations" : "Pause animations"}
+          >
+            {paused ? <Play size={14} /> : <Pause size={14} />}
+          </button>
+        )}
+      </nav>
+    </header>
+  );
+}

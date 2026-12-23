@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { sparing } from "../art";
+import { sparing } from "../../../lib/network";
 import { useMotionPaused } from "../motionPreference";
 import { useSky, watchWeather } from "../sky/useSky";
 import type { State } from "./endScene";

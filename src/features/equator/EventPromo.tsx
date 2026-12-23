@@ -2,8 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { buildGCalUrl } from "../../lib/calendarLinks";
-import { useClock } from "../../lib/useClock";
-import { EVENT_BOUNDARIES, featuredEvent, type ClubEvent } from "../../lib/events";
+import type { ClubEvent } from "../../lib/events";
 import {
   bannerVisible,
   markFormOpened,
@@ -72,14 +71,7 @@ function calendarUrl(event: ClubEvent) {
 
 /* ---- Site-wide promo ---------------------------------------------------- */
 
-export function EventPromo() {
-  const now = useClock(...EVENT_BOUNDARIES);
-  const event = featuredEvent(now);
-  if (!event) return null;
-  return <Promo key={event.id} event={event} />;
-}
-
-function Promo({ event }: { event: ClubEvent }) {
+export function EventPromo({ event }: { event: ClubEvent }) {
   const record = useRsvpRecord(event.id);
   const startsAt = Date.parse(event.startsAt!);
   const endsAt = Date.parse(event.endsAt!);
@@ -217,7 +209,7 @@ function RsvpPopup({ event, mode, onOpenForm, onConfirm }: {
       if (e.key !== "Escape") return;
       // Leave Escape to the menu or a profile dialog when one of those is open.
       const focusInside = card.current?.contains(document.activeElement);
-      if (!focusInside && document.querySelector("dialog[open], .eq-header--open")) return;
+      if (!focusInside && document.querySelector("dialog[open], .club-head [aria-expanded='true']")) return;
       dismiss();
     };
     window.addEventListener("keydown", onKey);

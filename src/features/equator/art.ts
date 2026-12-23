@@ -2,6 +2,8 @@
    clouds. They are sent for once the still is up, and only by drawings that
    will really run. */
 
+import { inStrips } from "./strips";
+
 export type Art = {
   /** The uniform that reads it. */
   name: string;
@@ -34,34 +36,35 @@ async function open(file: string) {
   });
 }
 
-/** Whether the visitor would rather not download what they can do without. */
-export function sparing() {
-  const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  return !!line && (!!line.saveData || /2g/.test(line.effectiveType ?? ""));
-}
+type Arrival = { art: Art; picture: ImageBitmap | HTMLImageElement; texture?: WebGLTexture; strips?: ReturnType<typeof inStrips> };
 
 /** Fetches pictures for one drawing and hands them to the graphics card one at
     a time, so no frame waits long. */
 export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
   const units: string[] = [];
-  const arrived: [Art, ImageBitmap | HTMLImageElement][] = [];
+  const arrived: Arrival[] = [];
   const asked = new Map<string, "coming" | "here" | "missing">();
   const hung = new Map<string, WebGLTexture>();
   let closed = false;
 
-  const hang = ([{ name, file, shrinks, repeats }, picture]: (typeof arrived)[number]) => {
+  /** Makes the texture. An older browser's picture goes in whole. */
+  const start = ({ art: { shrinks, repeats }, picture }: Arrival) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, picture instanceof HTMLImageElement);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
-    if (shrinks) gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, shrinks ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeats ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (picture instanceof ImageBitmap) return { texture, strips: inStrips(gl, texture, picture, { mips: shrinks }) };
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    if (shrinks) gl.generateMipmap(gl.TEXTURE_2D);
+    return { texture };
+  };
+  const hang = ({ art: { name, file }, picture, texture }: Arrival) => {
     if (picture instanceof ImageBitmap) picture.close();
-    hung.set(file, texture);
+    hung.set(file, texture!);
     asked.set(file, "here");
     if (!units.includes(name)) show({ name, file });
   };
@@ -82,23 +85,37 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
         open(art.file).then(
           (picture) => {
             if (closed) (picture as ImageBitmap).close?.();
-            else arrived.push([art, picture]);
+            else arrived.push({ art, picture });
           },
           () => asked.set(art.file, "missing"),
         );
       }
       return asked.get(art.file)!;
     },
-    /** Hands over one picture that has arrived. Call it once a frame. */
+    /** Hands over a strip of a picture that has arrived. Call it once a frame.
+        Answers whether that took up this frame. */
     receive() {
-      const next = arrived.shift();
-      if (next) hang(next);
-      return !!next;
+      const next = arrived[0];
+      if (!next) return false;
+      try {
+        if (!next.texture) Object.assign(next, start(next));
+        const got = next.strips?.fill() ?? "full";
+        if (got !== "full") return got === "more";
+        hang(next);
+      } catch {
+        gl.deleteTexture(next.texture ?? null);
+        asked.set(next.art.file, "missing");
+      }
+      arrived.shift();
+      return true;
     },
     show,
     close() {
       closed = true;
-      for (const [, picture] of arrived) (picture as ImageBitmap).close?.();
+      for (const { picture, texture } of arrived) {
+        (picture as ImageBitmap).close?.();
+        gl.deleteTexture(texture ?? null);
+      }
       hung.forEach((texture) => gl.deleteTexture(texture));
     },
   };

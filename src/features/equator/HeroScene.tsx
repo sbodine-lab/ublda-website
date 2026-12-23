@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { gallery, sparing } from "./art";
+import { sparing } from "../../lib/network";
+import { gallery } from "./art";
 import { type Scene, SCENES, type Shader } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
 import { between, type Light } from "./sky/light";
@@ -119,6 +120,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     let last = 0;
     let quality = 1;
     let slow = 0;
+    let fine = 1; // Samples in each pixel.
     let deep = -1;
     let touch = 0;
     let touching = false;
@@ -149,7 +151,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(at.uRes, el.width, el.height);
       gl.uniform1i(at.uUpright, upright.matches ? 1 : 0);
-      gl.uniform1i(at.uSamples, samples[quality < 1 ? 2 : sharp >= 1.25 ? 1 : 0]);
+      fine = samples[quality < 1 ? 2 : sharp >= 1.25 ? 1 : 0];
+      gl.uniform1i(at.uSamples, fine);
     };
     // How far scrolling has taken the camera in, from 0 to 1.
     const scrolled = () => {
@@ -223,7 +226,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         deep = scrolled();
         resize();
       }
-      // Pictures are handed over one a frame. If one can't be had, the still stays.
+      // Pictures are handed over a strip a frame. If one can't be had, the still stays.
       const states = shader.ART?.map(art.state) ?? [];
       if (states.includes("missing")) return cancelAnimationFrame(request);
       const busy = art.receive();
@@ -290,6 +293,9 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       pointer.x += (pointer.midX - pointer.x) * ease;
       pointer.y += (pointer.midY - pointer.y) * ease;
       settle(step);
+      // Close up the glass takes twice as long to draw, and frames went missing
+      // on the way in. Nobody sees fewer samples while it moves.
+      gl.uniform1i(at.uSamples, gliding ? samples[2] : fine);
       gl.uniform1f(at.uAge, star ? star.age : -1);
       if (star) gl.uniform4f(at.uPath, ...star.path);
       paint();

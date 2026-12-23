@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { useMotionPaused } from "../../../features/equator/motionPreference";
+import { savingData } from "../../../lib/network";
 import { spring } from "../flight/follow";
 import type { Seats } from "./renderer";
 
@@ -17,7 +18,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
     const el = canvas.current!;
     const stage = el.parentElement!, scene = stage.parentElement!, title = stage.querySelector("h2")!;
     const narrow = matchMedia("(max-width:767px)");
-    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData || matchMedia("(forced-colors:active), (max-height:539px)").matches) {
+    if (savingData() || matchMedia("(forced-colors:active), (max-height:539px)").matches) {
       setFailed(true);
       return;
     }
@@ -101,8 +102,8 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
           <h2 id="arc-title">Could Arc University reach a national audience?</h2>
           {still ? (
             <picture>
-              <source media="(max-width:767px)" type="image/avif" srcSet="/consulting/arc-seats-mobile.avif" />
-              <source media="(max-width:767px)" srcSet="/consulting/arc-seats-mobile.webp" />
+              <source media="(max-width:767px)" type="image/avif" srcSet="/consulting/arc-seats-mobile.avif" width={988} height={663} />
+              <source media="(max-width:767px)" srcSet="/consulting/arc-seats-mobile.webp" width={988} height={663} />
               <source type="image/avif" srcSet="/consulting/arc-seats.avif" />
               <img src="/consulting/arc-seats.webp" alt="" width={1600} height={940} loading="lazy" decoding="async" />
             </picture>

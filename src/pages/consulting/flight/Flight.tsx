@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { useMotionPaused } from "../../../features/equator/motionPreference";
+import { sparing } from "../../../lib/network";
 import { follow, placeOn, spring, type Page } from "./follow";
 import { isUpright, shot } from "./path";
 import type { Flight as Drawing, Frame, Ground } from "./renderer";
 import { setFlightStatus } from "./status";
 
 /** Settings that ask for the pictures instead. */
-const plain = () =>
-  (navigator as { connection?: { saveData?: boolean } }).connection?.saveData || matchMedia("(forced-colors: active)").matches;
+const plain = () => sparing() || matchMedia("(forced-colors: active)").matches;
 const isPhone = () => matchMedia("(max-width:767px)").matches;
 
 /** Where the opening's photograph sits, and the calm blue behind its words. */

@@ -8,7 +8,7 @@ Each file has the path it used to have. To bring one back, move `archive/src/pag
 | --- | --- |
 | `src/pages`, `src/components`, `src/hooks` | The pages, menu and footer from before the current design. |
 | `src/pages/consulting` | The earlier consulting pages and their drawings of Ross. |
-| `src/features/equator` | Moving particles and ribbons that no page shows anymore. |
+| `src/features/equator` | Moving particles and ribbons that no page shows anymore, and the first design's style sheets before unused rules were taken out. |
 | `src/lib` | Dates for the fall 2026 applications. |
 | `api`, `server` | An email route from when the site ran on Vercel. GitHub Pages can't run it. |
 | `scripts` | Checks written for the earlier designs. |

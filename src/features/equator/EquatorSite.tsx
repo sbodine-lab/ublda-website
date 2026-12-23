@@ -1,4 +1,5 @@
 import {
+  Suspense,
   createElement,
   useEffect,
   useLayoutEffect,
@@ -11,15 +12,17 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./styles";
 import { PageError } from "../../components/PageError";
-import { ClubHome, Header, Footer } from "./Club";
-import { EventPromo } from "./EventPromo";
+import { Footer } from "./Footer";
+import { Header } from "./Header";
 import { MotionPreference, holdPlace, useDeviceReducedMotion } from "./motionPreference";
 import { fetchOnIntent, fetchRest } from "./pageLoading";
-import { ConsultingFooter, pageAt } from "./pages";
+import { ConsultingFooter, EventPromo, pageAt } from "./pages";
 import { scrollScenes } from "./scrollScenes";
 import { useArrive } from "./useArrive";
 import { alreadySeen } from "../../lib/firstLook";
+import { EVENT_BOUNDARIES, featuredEvent } from "../../lib/events";
 import { titleFor } from "../../lib/pageTitles";
+import { useClock } from "../../lib/useClock";
 
 gsap.registerPlugin(ScrollTrigger);
 export default function EquatorSite() {
@@ -47,6 +50,7 @@ export default function EquatorSite() {
   };
   const home = pathname === "/";
   const consulting = pathname.startsWith("/consulting");
+  const upcoming = featuredEvent(useClock(...EVENT_BOUNDARIES));
   useLayoutEffect(() => {
     if (motionPaused) return;
     const context = gsap.context(() => {
@@ -99,8 +103,7 @@ export default function EquatorSite() {
   }, []);
   useArrive(root, motionPaused);
   useEffect(() => fetchRest(), []);
-  useEffect(() => fetchOnIntent((path) => void pageAt(path)?.load()), []);
-  const page = pageAt(pathname);
+  useEffect(() => fetchOnIntent((path) => void pageAt(path).load()), []);
   return (
     <MotionPreference value={motionPaused}>
       <div
@@ -121,10 +124,10 @@ export default function EquatorSite() {
         />
         <main className={home ? "" : "edition"} id="main-content" tabIndex={-1}>
           {/* Consulting keeps one page for all its addresses. */}
-          <PageError inside key={consulting ? "consulting" : pathname}>{page ? createElement(page, { path: pathname }) : <ClubHome />}</PageError>
+          <PageError inside key={consulting ? "consulting" : pathname}>{createElement(pageAt(pathname), { path: pathname })}</PageError>
         </main>
         {consulting ? <ConsultingFooter /> : <Footer />}
-        {!consulting && <EventPromo />}
+        {!consulting && upcoming && <Suspense><EventPromo key={upcoming.id} event={upcoming} /></Suspense>}
       </div>
     </MotionPreference>
   );

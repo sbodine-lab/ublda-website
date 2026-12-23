@@ -6,6 +6,7 @@ import { wanted } from "../sky/overhead";
 import { plates } from "../sky/plates";
 import { shootingStars, stillness } from "../sky/stillness";
 import { awaitingWeather, type Sky } from "../sky/useSky";
+import { inStrips } from "../strips";
 import { roomLight, townOf } from "./endLight";
 import { FRAGMENT, PACK, VERTEX } from "./endShader";
 import { CITY, CITY_SCALE, FILM, FOLDER, PEOPLE, type Rect, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
@@ -154,16 +155,20 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (!answer.ok) throw new Error(name);
     return createImageBitmap(await answer.blob(), PLAIN);
   };
-  /** Hands a picture over. One a frame keeps the page smooth. */
-  const upload = async (image: ImageBitmap, mips: boolean) => {
-    await nextFrame();
-    try {
+  const upload = async (image: ImageBitmap, mips: boolean, part?: number[]) => {
+    at(WORK);
+    const made = texture(mips);
+    const strips = inStrips(gl, made, image, { mips, part });
+    do {
+      await nextFrame();
       if (gone) throw new Error("The reader has left.");
-      at(WORK);
-      const made = texture(mips);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
-      if (mips) gl.generateMipmap(gl.TEXTURE_2D);
-      return made;
+    } while (strips.fill() !== "full");
+    return made;
+  };
+  const loadPhoto = async (name: string) => {
+    const image = await picture(name);
+    try {
+      return await upload(image, true);
     } finally {
       image.close();
     }
@@ -176,7 +181,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     const tiles: WebGLTexture[] = [];
     try {
       for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]])
-        tiles.push(await upload(await createImageBitmap(whole, x, y, w, h, PLAIN), false));
+        tiles.push(await upload(whole, false, [x, y, w, h]));
     } finally {
       whole.close();
     }
@@ -206,8 +211,8 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   };
   /** The day, the lamps or the night, and the masks of the room or the town. */
   const load = async (name: string, second: string) => [
-    await upload(await picture(`${name}-day`), true),
-    await upload(await picture(`${name}-${second}`), true),
+    await loadPhoto(`${name}-day`),
+    await loadPhoto(`${name}-${second}`),
     await loadMasks(`${name}-masks`),
   ];
   const outside = () => townOf(state().sky.light, wanted());
