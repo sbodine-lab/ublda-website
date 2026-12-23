@@ -9,7 +9,7 @@ from PIL import Image
 OUT = os.path.join(os.path.dirname(__file__), "../../public/film/end/")
 # As in src/features/equator/footer/endView.ts.
 ROOM, UPRIGHT = (-1.40, 1.35), (-0.32, 0.98)
-SKIES = {"day": (24, 185), "sunrise": (1.5, 118), "sunset": (2, 237), "night": (-20, 265)}
+SKIES = {"day": (22, 155), "sunrise": (1.5, 118), "sunset": (2, 237), "night": (-20, 265)}
 # Each still: its name, size, the most it may weigh, how small the JPG is and where the words stand.
 SHAPES = [
     ("", (2060, 960), 110, 0.72, dict(left="16%", top="14%", width="30%", height="26%")),

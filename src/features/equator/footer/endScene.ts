@@ -1,7 +1,9 @@
 // Draws the room at the end of every page. EndScene.tsx loads this once a reader
 // gets near, and shows a still until the first frame is ready.
+import { gallery } from "../art";
 import { between, type Light } from "../sky/light";
 import { wanted } from "../sky/overhead";
+import { plates } from "../sky/plates";
 import { shootingStars, stillness } from "../sky/stillness";
 import { awaitingWeather, type Sky } from "../sky/useSky";
 import { roomLight, seasonOf } from "./endLight";
@@ -37,16 +39,17 @@ function link(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
 }
 
 const PLAIN: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
-async function picture(name: string) {
-  const answer = await fetch(`${FOLDER}${name}.avif`);
-  if (!answer.ok) throw new Error(name);
-  return createImageBitmap(await answer.blob(), PLAIN);
-}
 const nextFrame = () => new Promise(requestAnimationFrame);
 
-/** Starts drawing in the canvas, `clock` seconds in. Returns undefined where the
-    still is better. */
-export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 0 } = {}) {
+type Options = {
+  /** Seconds that have already passed in the picture. */
+  clock?: number;
+  /** Called when the drawing has stopped for good and the still is back. */
+  gaveUp?: () => void;
+};
+
+/** Starts drawing in the canvas. Returns undefined where the still is better. */
+export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 0, gaveUp }: Options = {}) {
   // Without a graphics card the still stays.
   const gl = el.getContext("webgl2", {
     alpha: false,
@@ -57,16 +60,20 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   });
   if (!gl || gl.isContextLost()) return;
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
-  const program = link(gl, VERTEX, FRAGMENT);
   const packer = link(gl, VERTEX, PACK);
+  const program = link(gl, VERTEX, FRAGMENT);
+  // Compiling happens in the background where the browser allows it.
+  const compiled = (it: WebGLProgram) => !parallel || !!gl.getProgramParameter(it, parallel.COMPLETION_STATUS_KHR);
   const footer = el.closest("footer")!;
   const card = footer.querySelector<HTMLElement>(".club-directory")!;
   const words = footer.querySelector<HTMLElement>(".club-invite")!; // Its first line changes from page to page.
   const upright = matchMedia(UPRIGHT);
 
+  const leaving = new AbortController();
   let gone = false;
   let request = 0;
   let ready = false;
+  let live = false; // The drawing covers the still.
   let visible = true;
   let last = 0;
   let quality = 1;
@@ -83,7 +90,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   const patience = performance.now() + 1200;
   const idle = stillness();
   const falling = shootingStars();
-  const glass = mist();
+  let glass: ReturnType<typeof mist> | undefined;
   let view: View | undefined;
   const pointer = { x: 0, y: 0, midX: 0, midY: 0, toX: 0, toY: 0 };
 
@@ -101,82 +108,110 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
 
   // ------------------------------------------------------------- pictures
 
-  const units = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uFilm", "uTrail"];
-  const SPARE = gl.TEXTURE8;
-  const textures: (WebGLTexture | undefined)[] = [];
+  // The clouds are shared with the opening of the home page. Their helper works
+  // in unit 0 and hangs them in unit 1. Ours follow, then those being packed.
+  const art = gallery(gl, program);
+  const clouds = plates(art);
+  const UNITS = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uFilm", "uTrail"];
+  const [WORK, OURS, PACKING] = [0, 2, 2 + UNITS.length];
+  const [CITIES, REEL, TRAIL] = [3, 6, 7]; // Where in UNITS these start.
+  const at = (unit: number) => gl.activeTexture(gl.TEXTURE0 + unit);
+  const hung: (WebGLTexture | undefined)[] = [];
+  const all = new Set<WebGLTexture>();
   let room: Rect = ROOM;
-  let season = "";
   let part = ""; // Which picture of the room is loaded.
+  let season = "";
   const texture = (mips: boolean) => {
     const made = gl.createTexture();
+    all.add(made);
     gl.bindTexture(gl.TEXTURE_2D, made);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    // Under the card the view goes a little past the floor.
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return made;
   };
-  const upload = (image: ImageBitmap, mips: boolean) => {
-    gl.activeTexture(SPARE);
-    const made = texture(mips);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
-    if (mips) gl.generateMipmap(gl.TEXTURE_2D);
-    image.close();
-    return made;
+  const drop = (it: WebGLTexture) => {
+    all.delete(it);
+    gl.deleteTexture(it);
   };
-  /** Loads a color picture. One upload a frame keeps the page smooth. */
-  const load = async (name: string) => {
-    const image = await picture(name);
+  const hang = (from: number, made: WebGLTexture[]) =>
+    made.forEach((it, i) => {
+      if (hung[from + i]) drop(hung[from + i]!);
+      hung[from + i] = it;
+      at(OURS + from + i);
+      gl.bindTexture(gl.TEXTURE_2D, it);
+    });
+  /** Fills a texture that changes all the time: the film or the trail. */
+  const refill = (which: number, from: TexImageSource) => {
+    at(OURS + which);
+    hung[which] ??= texture(false);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
+  };
+  const picture = async (name: string) => {
+    const answer = await fetch(`${FOLDER}${name}.avif`, { signal: leaving.signal });
+    if (!answer.ok) throw new Error(name);
+    return createImageBitmap(await answer.blob(), PLAIN);
+  };
+  /** Hands a picture over. One a frame keeps the page smooth. */
+  const upload = async (image: ImageBitmap, mips: boolean) => {
     await nextFrame();
-    return gone ? undefined : upload(image, true);
+    try {
+      if (gone) throw new Error("The reader has left.");
+      at(WORK);
+      const made = texture(mips);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+      return made;
+    } finally {
+      image.close();
+    }
   };
-  /** Loads a picture of four tiles, whose whole can be larger than a phone's
-      graphics take, and joins them. */
+  /** Loads a picture of four gray tiles and joins them in one texture. The whole
+      can be larger than a phone's graphics take. */
   const loadMasks = async (name: string) => {
     const whole = await picture(name);
     const [w, h] = [whole.width / 2, whole.height / 2];
     const tiles: WebGLTexture[] = [];
-    for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]]) {
-      const tile = await createImageBitmap(whole, x, y, w, h, PLAIN);
-      await nextFrame();
-      if (gone) return;
-      tiles.push(upload(tile, false));
+    try {
+      for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]])
+        tiles.push(await upload(await createImageBitmap(whole, x, y, w, h, PLAIN), false));
+    } finally {
+      whole.close();
     }
-    whole.close();
-    await nextFrame();
-    if (gone) return;
-    gl.activeTexture(SPARE);
+    do await nextFrame();
+    while (!gone && !compiled(packer));
+    if (gone) throw new Error("The reader has left.");
+    at(WORK);
     const made = texture(true);
     gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.RGBA8, w, h);
     const frame = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, made, 0);
     gl.useProgram(packer);
+    gl.uniform1iv(gl.getUniformLocation(packer, "uTile"), tiles.map((_, i) => PACKING + i));
     tiles.forEach((tile, i) => {
-      gl.activeTexture(SPARE + 1 + i);
+      at(PACKING + i);
       gl.bindTexture(gl.TEXTURE_2D, tile);
     });
-    gl.uniform1iv(gl.getUniformLocation(packer, "uTile"), [9, 10, 11, 12]);
     gl.viewport(0, 0, w, h);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.deleteFramebuffer(frame);
-    tiles.forEach((tile) => gl.deleteTexture(tile));
-    gl.activeTexture(SPARE);
-    gl.bindTexture(gl.TEXTURE_2D, made);
+    tiles.forEach(drop);
+    at(WORK);
     gl.generateMipmap(gl.TEXTURE_2D);
     return made;
   };
-  const bind = (from: number, made: (WebGLTexture | undefined)[]) => {
-    made.forEach((it, i) => {
-      if (textures[from + i]) gl.deleteTexture(textures[from + i]!);
-      textures[from + i] = it;
-      gl.activeTexture(gl.TEXTURE0 + from + i);
-      gl.bindTexture(gl.TEXTURE_2D, it ?? null);
-    });
-  };
+  /** The day, the lamps or the night, and the masks of the room or the town. */
+  const load = async (name: string, second: string) => [
+    await upload(await picture(`${name}-day`), true),
+    await upload(await picture(`${name}-${second}`), true),
+    await loadMasks(`${name}-masks`),
+  ];
   const growing = () => seasonOf(new Date(), state().sky.light.settled, wanted());
+  const short = () => part !== "room" && part !== (upright.matches ? "room-upright" : "room");
   // The pictures for this window and this season. Asks again only when a
   // different one is needed.
   let loading = false;
@@ -185,64 +220,56 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (loading || missing) return;
     loading = true;
     try {
-      const wantedPart = upright.matches ? "room-upright" : "room";
-      if (part !== wantedPart && part !== "room") {
-        const made = [await load(`${wantedPart}-day`), await load(`${wantedPart}-lamps`), await loadMasks(`${wantedPart}-masks`)];
-        if (gone) return;
-        bind(0, made);
+      if (short()) {
+        const wantedPart = upright.matches ? "room-upright" : "room";
+        hang(0, await load(wantedPart, "lamps"));
         part = wantedPart;
         room = part === "room" ? ROOM : ROOM_UPRIGHT;
       }
       const now = growing().season;
       if (season !== now) {
-        const made = [await load(`city-${now}-day`), await load(`city-${now}-night`), await loadMasks(`city-${now}-masks`)];
-        if (gone) return;
-        bind(3, made);
+        hang(CITIES, await load(`city-${now}`, "night"));
         season = now;
       }
       loading = false;
       run();
     } catch {
       missing = true; // What is on the screen stays.
+      if (!gone && !live) giveUp();
     }
   };
-  const short = () => part !== (upright.matches ? "room-upright" : "room") && part !== "room";
 
   // ------------------------------------------------------------- the film
 
   let film: HTMLVideoElement | undefined;
+  let told = false; // The browser says when a new frame is there.
   let fresh = false; // A frame has come that isn't in the texture yet.
+  let refused = false;
   let filmed = 0;
   const roll = () => {
-    if (film || state().held) return;
-    film = document.createElement("video");
-    film.muted = film.loop = film.playsInline = true;
-    film.preload = "auto";
-    const it = film;
-    if ("requestVideoFrameCallback" in it) {
-      const tell = () => {
-        fresh = true;
-        it.requestVideoFrameCallback(tell);
-      };
+    const it = (film = document.createElement("video"));
+    it.muted = it.loop = it.playsInline = true;
+    it.preload = "auto";
+    told = "requestVideoFrameCallback" in it;
+    const tell = () => {
+      fresh = true;
       it.requestVideoFrameCallback(tell);
-    } else (it as HTMLVideoElement).addEventListener("timeupdate", () => (fresh = true));
+    };
+    if (told) it.requestVideoFrameCallback(tell);
     // Where it is missing or can't play, the people in the picture stay.
-    it.addEventListener("canplay", () => run(), { once: true });
     it.src = FILM;
   };
   const playing = (on: boolean) => {
     if (!film || film.readyState < 2) return;
     if (!on) film.pause();
-    else if (film.paused) film.play().catch(() => {});
+    else if (film.paused && !refused) film.play().catch(() => (refused = true));
   };
   const expose = (step: number) => {
-    if (film && fresh && film.readyState >= 2) {
+    if (film && film.readyState >= 2 && (fresh || (!told && !film.paused))) {
       fresh = false;
-      gl.activeTexture(gl.TEXTURE6);
-      textures[6] ??= texture(false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, film);
+      refill(REEL, film);
     }
-    filmed = textures[6] ? Math.min(1, filmed + step / 0.8) : 0;
+    filmed = hung[REEL] ? Math.min(1, filmed + step / 0.8) : 0;
     set("uFilmOn", filmed);
   };
 
@@ -266,7 +293,9 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   };
   const settle = (step: number) => {
     const { sky, held } = state();
-    if (light === sky.light && lit === sky) return;
+    const change = clouds.turn(sky.light.cover, held ? undefined : step);
+    if (change) set("uForming", change.forming);
+    if (light === sky.light && lit === sky && !change) return;
     // After hours in the background the sky has moved on, so it is simply there.
     const near = lit && Math.abs(lit.sun.height - sky.sun.height) < 4;
     light = light && !held && near ? between(light, sky.light, 1 - Math.exp(-step * 1.1)) : sky.light;
@@ -276,13 +305,13 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       if (typeof value === "number") set(name, value);
       else set(name, ...value);
     }
+    set("uCover", clouds.within(light.cover));
     set("uInk", sky.bright ? 1 : 0);
     set("uTurned", growing().turned);
   };
-  const paint = (step: number) => {
+  const paint = (step: number, { box, over, now, most } = covered()) => {
     gl.useProgram(program);
     gl.viewport(0, 0, el.width, el.height);
-    const { box, over, now, most } = covered();
     risen = risen < 0 || !step ? now : risen + (now - risen) * (1 - Math.exp(-step * 14));
     view = viewOf(el.width / el.height, upright.matches, risen, most);
     // The camera breathes a little and leans with the pointer.
@@ -301,45 +330,57 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     set("uCard", (over.left - box.left + 1) * sharp, (over.right - box.left - 1) * sharp, (box.bottom - over.bottom + round) * sharp, (box.bottom - over.top - round) * sharp);
     const copy = words.firstElementChild!.getBoundingClientRect();
     set("uWords", ((copy.left + copy.right) / 2 - box.left) * sharp, (box.bottom - (copy.top + copy.bottom) / 2) * sharp, (copy.width / 2) * sharp, (copy.height / 2) * sharp);
-    set("uSoft", (state().sky.bright ? 120 : 210) * sharp);
+    set("uSoft", Math.min(210, 0.22 * box.height) * sharp);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
   // The trail of the mouse in the mist. It is small, so it goes in anew each time.
   const trace = () => {
-    if (glass.draw(clock)) {
-      gl.activeTexture(gl.TEXTURE7);
-      textures[7] ??= texture(false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, glass.canvas);
+    if (glass?.draw(clock)) refill(TRAIL, glass.canvas);
+    set("uWiped", glass && !glass.blank ? 1 : 0);
+  };
+  /** Whether there is anything to draw with yet. */
+  const prepared = () => {
+    if (!ready) {
+      if (!compiled(program)) return false;
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        giveUp();
+        return false;
+      }
+      gl.useProgram(program);
+      UNITS.forEach((name, i) => gl.uniform1i(gl.getUniformLocation(program, name), OURS + i));
+      set("uAge", -1);
+      set("uForming", 1);
+      ready = true;
+      resize();
     }
-    set("uWiped", glass.blank ? 0 : 1);
+    gl.useProgram(program);
+    const busy = art.receive();
+    if (!live) {
+      if (awaitingWeather() && performance.now() < patience) return false;
+      const first = clouds.open(state().sky.light.cover);
+      if (first === "missing") giveUp();
+      if (first !== "here") return false;
+    }
+    return !busy && !!season && !short();
+  };
+  const show = () => {
+    if (!live) el.dataset.live = "true";
+    live = true;
   };
   const draw = (now: number) => {
     if (gl.isContextLost()) return;
     request = requestAnimationFrame(draw);
-    if (!ready) {
-      // Compiling happens in the background where the browser allows it.
-      if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return;
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        stop();
-        return;
-      }
-      gl.useProgram(program);
-      units.forEach((name, i) => gl.uniform1i(gl.getUniformLocation(program, name), i));
-      set("uAge", -1);
-      ready = true;
-      resize();
-    }
-    if (!part || !season || short()) return;
-    if (!el.dataset.live && awaitingWeather() && performance.now() < patience) return;
-    if (state().held) {
-      cancelAnimationFrame(request);
+    if (!prepared()) return;
+    const { held, sky } = state();
+    if (held) {
       playing(false);
-      gl.useProgram(program);
       settle(0);
       set("uAge", -1);
       set("uFilmOn", filmed);
       paint(0);
-      el.dataset.live = "true";
+      show();
+      // Clouds of another kind may still be on their way.
+      if (clouds.settled(sky.light.cover)) cancelAnimationFrame(request);
       return;
     }
     const passed = now - last;
@@ -348,15 +389,24 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     const star = falling(now, still, clear, !!light && light.moon[2] > 0);
     // Thirty frames a second suit the slow light. The view follows the scroll,
     // so it gets every frame while it moves.
-    const gliding = (!!star || Math.abs(covered().now - risen) > 0.0005) && quality === 1;
+    const card = covered();
+    const gliding = (!!star || Math.abs(card.now - risen) > 0.0005) && quality === 1;
     // A page left open for minutes draws half as often.
     const pace = still > 300 ? 2 : 1;
     if (last && !gliding && passed < FRAME * pace - 4) return;
-    // A device that can't keep up gets fewer pixels.
-    slow = last && passed > 45 * pace && passed < 1000 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 12 && quality > 0.45) {
-      quality *= 0.8;
+    // A device that can't keep up gets fewer pixels, then the still. One without
+    // a graphics card shows it in a few frames.
+    const crawling = passed > 180;
+    slow = last && passed > 45 * pace ? slow + (crawling ? 4 : 1) : Math.max(0, slow - 1);
+    if (slow > 12) {
       slow = 0;
+      quality *= crawling ? 0.5 : 0.8;
+      // Under the card the still would be a jump, so that waits for the card to leave.
+      if (quality < 0.5 && risen < 0.02) {
+        giveUp();
+        return;
+      }
+      quality = Math.max(quality, 0.5);
       resize();
     }
     const step = last ? Math.min(passed, 100) / 1000 : 0;
@@ -368,22 +418,22 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     pointer.midY += (pointer.toY - pointer.midY) * ease;
     pointer.x += (pointer.midX - pointer.x) * ease;
     pointer.y += (pointer.midY - pointer.y) * ease;
-    gl.useProgram(program);
     settle(step);
-    roll();
+    if (!film) roll();
     playing(true);
     expose(step);
     trace();
     set("uAge", star ? star.age : -1);
     // Its path is laid out for the hero, so it moves to the high panes here.
     if (star) set("uPath", ...star.path.map((v, i) => (i % 2 ? (v - 1) * 1.1 + 0.42 : (v + 0.85) * 1.2 + 0.1)));
-    paint(step);
-    el.dataset.live = "true";
+    paint(step, card);
+    show();
   };
 
   const run = () => {
     cancelAnimationFrame(request);
     last = 0;
+    refused = false;
     if (gone || gl.isContextLost() || !visible || document.hidden) {
       playing(false);
       return;
@@ -398,6 +448,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     pointer.toY = 1 - (event.clientY / innerHeight) * 2;
     if (!view || !light || state().held || !(light.rain + light.snow)) return;
     const box = el.getBoundingClientRect();
+    glass ??= mist();
     glass.wipe(
       view.x + (((event.clientX - box.left) / box.width) * 2 - 1) * view.w + SWAY * pointer.x,
       view.y + (1 - ((event.clientY - box.top) / box.height) * 2) * view.h + SWAY * 0.4 * pointer.y,
@@ -407,7 +458,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   const size = new ResizeObserver(() => {
     if (!ready || gl.isContextLost()) return;
     resize();
-    if (el.dataset.live) paint(0);
+    if (live) paint(0);
     run();
   });
   const sight = new IntersectionObserver((entries) => {
@@ -416,28 +467,37 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   });
   const stop = () => {
     gone = true;
-    cancelAnimationFrame(request);
+    live = false;
     delete el.dataset.live;
+    cancelAnimationFrame(request);
+    leaving.abort();
     idle.stop();
     size.disconnect();
     sight.disconnect();
-    removeEventListener("pointermove", move);
-    document.removeEventListener("visibilitychange", run);
     if (film) {
       film.pause();
       film.removeAttribute("src");
       film.load();
       film = undefined;
     }
-    textures.forEach((it) => it && gl.deleteTexture(it));
+    art.close();
+    all.forEach(drop);
     gl.deleteProgram(program);
     gl.deleteProgram(packer);
+    // Browsers keep only a few drawings alive, so a page left behind gives its up.
+    setTimeout(() => {
+      if (!el.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    });
+  };
+  const giveUp = () => {
+    stop();
+    gaveUp?.();
   };
   size.observe(el);
   size.observe(words);
   sight.observe(el);
-  addEventListener("pointermove", move, { passive: true });
-  document.addEventListener("visibilitychange", run);
+  addEventListener("pointermove", move, { passive: true, signal: leaving.signal });
+  document.addEventListener("visibilitychange", run, { signal: leaving.signal });
   void gather();
   return { wake: run, stop };
 }

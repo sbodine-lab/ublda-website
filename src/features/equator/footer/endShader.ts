@@ -69,6 +69,13 @@ vec3 pane(vec2 p) {
 // there (the rest is misted) and how dark the edge of a drop is. A drop is a
 // small lens with the whole view in it, upside down.
 float spark;                                                    // light of the room in a drop
+// Lays one drop over the rest: l is the place in it, 1 at the rim.
+void lens(inout vec4 all, vec2 l, vec2 whole, float seen, float shine) {
+  float d = length(l), on = smoothstep(1., .72, d) * seen;
+  all = mix(all, vec4(whole - l * .30, 1., smoothstep(.45, 1., d)), on);
+  // The lamps behind us show as a point high up and a thin rim low down.
+  spark = mix(spark, shine * max(smoothstep(.32, .08, length(l - vec2(.30, .38))), .55 * smoothstep(.55, .85, d) * smoothstep(-.35, -.9, l.y)), on);
+}
 vec4 wet(vec3 g, vec2 p) {
   spark = 0.;
   vec2 whole = vec2(0., .02 - p.y * .8);
@@ -82,30 +89,24 @@ vec4 wet(vec3 g, vec2 p) {
     float r = (.10 + .24 * b * b) * smoothstep(0., .5, age) * smoothstep(1., .97, age);
     vec2 l = (fract(q) - .5 - .5 * (vec2(hash(id + 3.1), hash(id + 9.7)) - .5)) / max(r, .01);
     l.y *= .86 - .12 * step(0., l.y);
-    float d = length(l), seen = smoothstep(.35, 1.1, r * size / g.z), on = smoothstep(1., .72, d) * seen;
-    all = mix(all, vec4(whole - l * .30, 1., smoothstep(.45, 1., d)), on);
-    spark = max(spark, on * smoothstep(.34, .10, length(l - vec2(.30, .38))));
+    lens(all, l, whole, smoothstep(.35, 1.1, r * size / g.z), .25 + .75 * b);
   }
   // Drops that run down in crooked tracks and wipe the mist off as they go.
   for (int i = 0; i < 2; i++) {
-    float size = i == 0 ? .17 : .105, f = float(i);
+    float size = i == 0 ? .19 : .12, f = float(i);
     float lane = floor(g.x / size + f * .37), a = hash(lane + f * 40.), b = hash(lane * 1.7 + 8.);
-    if (a > .30 + .70 * uRain) continue;
-    // It waits, then runs, then waits again.
-    float t = uTime * (.05 + .07 * b) + a * 9., fall = t + .13 * sin(t * 6.28) + .05 * sin(t * 18.8 + 2.), y = g.y / 2.6 + fall, cell = fract(y);
-    float bend = .30 * sin(g.y * 5. + a * 40.) * sin(g.y * 2.3 + a * 9.) + .10 * sin(g.y * 17. + a * 20.);
-    float x = fract(g.x / size + f * .37) - .5 - bend * .8, metres = x * size;
-    float head = cell * 2.6, wide = .015 + .008 * b;            // cell runs up from the drop
-    float seen = smoothstep(.35, 1.1, wide / g.z);
-    vec2 l = vec2(metres, (head - .03) * .7) / wide;
-    float d = length(l), on = smoothstep(1., .7, d) * seen;
-    // The track thins and breaks into beads as it dries.
-    float age = head / 2.6, w = wide * mix(.80, .25, age), track = smoothstep(w, w * .5, abs(metres)) * step(.03, head) * smoothstep(.75, .25, age) * seen;
-    float bead = fract(g.y * 13. + 2. * noise(vec2(g.y * 5., a * 90.)) + a * 7.) - .5;
-    track *= mix(1., smoothstep(.36, .20, length(vec2(metres / w * .4, bead))), smoothstep(.12, .3, age));
-    all = mix(all, vec4(-metres / w * .16, bead * .06, 1., .45 * abs(metres / w)), track);
-    all = mix(all, vec4(whole - l * .30, 1., smoothstep(.45, 1., d)), on);
-    spark = max(spark, max(on * smoothstep(.34, .10, length(l - vec2(.30, .38))), .10 * track * smoothstep(.5, .2, abs(metres / w - .4))));
+    if (a > .20 + .60 * uRain) continue;
+    // It waits, runs and waits again. It never climbs.
+    float t = uTime * (.05 + .07 * b) + a * 9., fall = t + .09 * sin(t * 6.28) + .02 * sin(t * 18.8 + 2.), y = g.y / 2.6 + fall;
+    float bend = .62 * (noise(vec2(g.y * 2.1, a * 90.)) - .5) + .22 * (noise(vec2(g.y * 8., a * 50.)) - .5);
+    float metres = (fract(g.x / size + f * .37) - .5 - bend) * size, up = fract(y) * 2.6;      // from the drop
+    float wide = .010 + .010 * b, seen = smoothstep(.35, 1.1, wide / g.z), age = up / 2.6;
+    // Behind it the glass is clear for a while, with a few small drops left over.
+    float w = wide * mix(.75, .35, age), track = smoothstep(w, w * .3, abs(metres)) * step(.02, up) * smoothstep(.55, .05, age) * seen;
+    all = mix(all, vec4(-metres / w * .05, 0., 1., .35 * metres * metres / (w * w)), track);
+    float each = floor(g.y / .055), c = hash(each + lane * 7.);
+    if (c > .45 && up > .06) lens(all, vec2(metres - (c - .7) * w, (fract(g.y / .055) - .5) * .055) / (wide * (.9 * c - .15)), whole, seen * smoothstep(.95, .6, age), .5 * c);
+    lens(all, vec2(metres, (up - .02) * .7) / wide, whole, seen, 1.);
   }
   return all;
 }
@@ -122,25 +123,24 @@ vec2 frozen(vec3 g) {
   float fern = .55 * noise(g.xy * 16. + each * 30.) + .30 * noise(g.yx * 41.) + .15 * noise(g.xy * 97.);
   float reach = max(edge.x - .06, 0.) * 2.1 + max(edge.y - .05, 0.) * 1.15 + edge.x * max(edge.y, 0.) * 6.;
   float frost = smoothstep(.62, .0, reach + (fern - .45) * 1.3 - .16 * each) * (.35 + .65 * max(uSettled, uSnow)) * step(.01, uSnow + uSettled);
-  return vec2(max(frost * smoothstep(.25, .75, fern + .3 * frost), snow), snow);
+  return vec2(max(frost * .75 * smoothstep(.15, .95, fern + .35 * frost), snow), snow);
 }
 
 // ---------------------------------------------------------------- outside
 
 vec3 outside(vec2 p, float blur) {
-  vec3 d = vec3(p, 1.), c = sky(d) * uOpen;
-  float shut = veil;
+  vec3 d = vec3(p, 1.), c = vec3(0.);
   // Low down everything is seen through more air.
   vec3 far = mix(uHorizon + uGlow * .35 * pow(max(dot(normalize(d), uFrom), 0.), 4.), mix(uDim, uBright, .62), uGrey) * uOpen;
-  if (uFog > 0.) c = mix(c, far, uFog * exp(-max(p.y, 0.) * 2.2));
+  float open = 1.;                                              // how much of the sky the town leaves
   vec2 uv = within(p, uCity);
   uv.y = min(uv.y, .995);
-  vec3 m = vec3(0.);
   if (uv.y > -.02) {
     float level = uSharp + blur;
     vec4 s = textureLod(uCityMasks, uv, level);
-    m.x = s.r * smoothstep(-.02, .0, uv.y);
-    if (m.x > .003) {
+    s.r *= smoothstep(-.02, .0, uv.y);
+    open = 1. - s.r;
+    if (s.r > .003) {
       vec3 day = square(textureLod(uCityDay, uv, level).rgb) * .6, night = square(textureLod(uCityNight, uv, level).rgb) * 2.;
       float l = max(luma(day), .002);
       if (uTurned > 0.) {
@@ -148,18 +148,21 @@ vec3 outside(vec2 p, float blur) {
         float green = smoothstep(.02, .30, (day.g - max(day.r, day.b)) / l), kind = noise(p * vec2(38., 24.) + 3.);
         day = mix(day, l * mix(vec3(2.1, .62, .16), vec3(1.75, .95, .16), smoothstep(.3, .6, kind)) * 1.15, green * uTurned * smoothstep(.12, .3, kind));
       }
-      vec3 lit = day * uAir + day / l * (s.g * s.g * uFront + s.b * s.b * uBack) * 3.;
+      c = day * uAir + day / l * (s.g * s.g * uFront + s.b * s.b * uBack) * 3.;
       float haze = 1. - pow(max(1. - s.a, .002), uHaze);
-      lit = mix(lit, far * m.x, haze) + night * vec3(1.15, .93, .70) * uNight * mix(1., .35, haze);
-      c = c * (1. - m.x) + lit;
+      c = mix(c, far * s.r, haze) + night * vec3(1.15, .93, .70) * uNight * mix(1., .35, haze);
     }
   }
-  float open = 1. - m.x;
-  if (uSunAt.z > 0.) c += uSunlight * uSunAt.z * 7. * smoothstep(.0175, .0135, length(p - uSunAt.xy)) * open * pow(1. - shut, 2.);
-  veil = shut;
-  if (uMoon.z > 0.) c += moonlight(p, uPixel) * open;
-  if (uAge >= 0.) c += shootingStar(p, uPixel) * (1. - shut) * open;
-  return c;
+  if (open < .004) return c;
+  vec3 above = sky(d) * uOpen;
+  if (uFog > 0.) above = mix(above, far, uFog * exp(-max(p.y, 0.) * 2.2));
+  if (uSunAt.z > 0.) {
+    float d = length(p - uSunAt.xy);
+    above += uSunlight * uSunAt.z * (9. * smoothstep(.0175, .0130, d) * pow(1. - veil, 1.5) + 1.3 * exp(-d * 24.) * (1. - .7 * veil));
+  }
+  if (uMoon.z > 0.) above += moonlight(p, uPixel);
+  if (uAge >= 0.) above += shootingStar(p, uPixel) * (1. - veil);
+  return c + above * open;
 }
 
 // ---------------------------------------------------------------- the room
@@ -173,14 +176,19 @@ vec3 inside(vec3 day, vec3 lamps, vec3 sun) {                   // sun: low sun,
 void main() {
   // Nothing is drawn where the card hides it.
   if (gl_FragCoord.x > uCard.x && gl_FragCoord.x < uCard.y && gl_FragCoord.y > uCard.z && gl_FragCoord.y < uCard.w) { color = vec4(.5, .5, .5, 1.); return; }
-  vec2 q = at + uShift, uv = within(q, uRoom);
-  vec4 m = texture(uRoomMasks, uv, -.5);
-  vec3 c = inside(texture(uRoomDay, uv, -.5).rgb, texture(uRoomLamps, uv, -.5).rgb, vec3(m.g, m.b, m.a));
+  vec2 q = at + uShift;
+  // Under the card the view goes past the floor, which folds back on itself.
+  if (q.y < uRoom.z) q.y = uRoom.z + .05 - abs(mod(uRoom.z - q.y, .1) - .05);
+  vec2 uv = within(q, uRoom);
+  vec4 m = texture(uRoomMasks, uv, -.3);
+  m.g *= mix(.6, 1., m.r);                                      // the sunlit wall behind us shows less in the glass
+  vec3 c = inside(texture(uRoomDay, uv, -.3).rgb, texture(uRoomLamps, uv, -.3).rgb, vec3(m.g, m.b, m.a));
   float cover = m.r;
   if (uFilmOn > 0.) {
-    // The people move in their own part of the picture.
-    vec2 f = within(q, uPeople), edge = min(f, 1. - f) * vec2(uPeople.y - uPeople.x, uPeople.w - uPeople.z);
-    float on = uFilmOn * smoothstep(.0, .014, min(edge.x, edge.y));
+    // The people move in their own part of the picture. Nobody comes nearer to its
+    // edges than this, so it fades out there.
+    vec2 f = within(q, uPeople);
+    float on = uFilmOn * smoothstep(.0, .036, min(q.x - uPeople.x, uPeople.y - q.x)) * smoothstep(.0, .07, q.y - uPeople.z) * smoothstep(.0, .014, uPeople.w - q.y);
     if (on > 0.) {
       f = vec2(clamp(f.x, .003, .997) * .5, f.y * .4);
       vec2 r = vec2(f.x + .5, f.y);
@@ -221,13 +229,13 @@ void main() {
     if (uRain > 0.) {
       // Drops have a dark edge and a bright spot.
       o *= 1. - .5 * drop.w * drop.w;
-      o += (vec3(1., .74, .46) * uLamp * .42 + uBright * uOpen * .12) * spark;
+      o += (vec3(1., .74, .46) * uLamp * .20 + uBright * uOpen * .12) * spark;
     }
-    if (ice.x > 0.) o = mix(o, mix(uAir, uBright * uOpen, .35 + .3 * ice.x) + vec3(.15, .145, .14) * uLamp * (1. - .8 * ice.y), ice.x * mix(.85, .96, ice.y));
+    if (ice.x > 0.) o = mix(o, mix(uAir, uBright * uOpen, .35 + .3 * ice.x) + vec3(.08, .077, .074) * uLamp * (1. - .8 * ice.y), ice.x * mix(.85, .96, ice.y));
     c += o * clear;
   }
   // Low sun spills over the frames around it.
-  if (uSunAt.z > 0.) { float d = length(at - uSunAt.xy); c += uSunlight * uSunAt.z * (.20 * exp(-d * 10.) + .05 * exp(-d * 2.5)); }
+  if (uSunAt.z > 0.) { float d = length(at - uSunAt.xy); c += uSunlight * uSunAt.z * (.14 * exp(-d * 10.) + .05 * exp(-d * 2.5)); }
   vec3 t = finish(c, uDay);
   // Behind the words, frames that are too dark or too light come closer to the
   // sky between them. The sky itself stays as it is.
@@ -235,7 +243,7 @@ void main() {
   float words = exp(-3. * dot(off, off));
   if (words > .004) {
     float l = dot(t, vec3(.25, .65, .10));
-    float want = uInk > .5 ? max(l, .71 + (l - .71) * .17) : min(l, uMost + (l - uMost) * .16);
+    float want = uInk > .5 ? max(l, .64 + (l - .64) * .17) : min(l, uMost + (l - uMost) * .16);
     t = uInk > .5 ? t + (want - l) * words : t * mix(1., want / max(l, .01), words);
   }
   color = vec4(t + (hash(gl_FragCoord.xy) - .5) / 255., 1.);

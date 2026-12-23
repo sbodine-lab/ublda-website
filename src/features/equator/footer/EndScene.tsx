@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { sparing } from "../art";
 import { useMotionPaused } from "../motionPreference";
 import { useSky, watchWeather } from "../sky/useSky";
 import type { State } from "./endScene";
 import { FOLDER, UPRIGHT } from "./endView";
-
-const saving = () => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
 
 /** The end of every page: the 6th floor gallery at Ross, looking out over Ann
     Arbor at the hour and in the weather there now. */
@@ -45,10 +44,6 @@ export function EndScene() {
       sight.disconnect();
       el.removeEventListener("webglcontextlost", lost);
       el.removeEventListener("webglcontextrestored", found);
-      // Browsers keep only a few drawings alive, so a page left behind gives its up.
-      setTimeout(() => {
-        if (!el.isConnected) el.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
-      });
     };
   }, []);
   useEffect(() => (close ? watchWeather() : undefined), [close]);
@@ -62,10 +57,10 @@ export function EndScene() {
     if (!near) return;
     let gone = false;
     let scene: ReturnType<typeof import("./endScene").startScene>;
-    const load = saving() ? Promise.reject() : import("./endScene");
+    const load = sparing() ? Promise.reject() : import("./endScene");
     load.then(({ startScene }) => {
       if (gone) return;
-      scene = startScene(canvas.current!, () => state.current!);
+      scene = startScene(canvas.current!, () => state.current!, { gaveUp: () => setPlain(true) });
       wake.current = scene?.wake;
       setPlain(!scene);
     }).catch(() => setPlain(true));

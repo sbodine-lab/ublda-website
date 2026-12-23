@@ -46,9 +46,9 @@ export function viewOf(aspect: number, upright: boolean, risen = 0, most = 0): V
   let y = top - h - down * (top - bottom - 2 * h);
   if (most > 0) {
     // As the card rises the camera leans in and down, until the people stand
-    // just above the card.
+    // just above the card. On a phone it leans back, so they fit under the menu.
     const k = Math.min(1, risen / most);
-    const close = upright ? h : h * 0.9;
+    const close = h * (upright ? 1.06 : 0.9);
     const feet = FEET - close + 2 * close * (1 - most - 0.012);
     y += (Math.min(y, Math.max(feet, HEADS - close + (upright ? 2 * close * MENU : 0))) - y) * k;
     w *= 1 + (close / h - 1) * k;

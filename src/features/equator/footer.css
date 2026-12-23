@@ -4,6 +4,7 @@
 .club-end {
   position: relative;
   isolation: isolate;
+  overflow: hidden; /* Safari 15 doesn't know clip. The room scrolls with the page there. */
   overflow: clip;
   display: flex;
   flex-direction: column;
@@ -27,6 +28,7 @@
   top: 0;
   z-index: -1;
   height: 100svh;
+  overflow: hidden;
   overflow: clip;
   background: var(--solid);
 }
@@ -64,6 +66,10 @@
 @media (max-aspect-ratio: 21/20) {
   .eq-site .end-scene img { object-position: 50% 46%; }
   .club-invite { position: relative; justify-items: center; padding: max(16svh, 88px) var(--edge) 32px; text-align: center; }
+  .end-room .club-directory { margin-bottom: 16px; }
+}
+@media (max-width: 767px) {
+  .end-room .club-directory { margin-bottom: 8px; }
 }
 @media (prefers-contrast: more) {
   .eq-site .end-room .club-invite :is(h2, p) { background: var(--solid); box-shadow: 0 0 0 16px var(--solid); }

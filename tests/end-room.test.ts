@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { roomLight, seasonOf } from '../src/features/equator/footer/endLight.ts'
-import { PEOPLE, ROOM, ROOM_UPRIGHT, viewOf } from '../src/features/equator/footer/endView.ts'
+import { ROOM, ROOM_UPRIGHT, viewOf } from '../src/features/equator/footer/endView.ts'
 import { FAIR, lightOf } from '../src/features/equator/sky/light.ts'
 import { moonAt } from '../src/features/equator/sky/moon.ts'
 
@@ -30,10 +30,11 @@ test('when the page ends the people stand above the card', () => {
     assert.ok(edge < -0.305, `${w} x ${h}: feet`)
     assert.ok(view.y + view.h > 0.11, `${w} x ${h}: heads`)
   }
-  // On a phone the card leaves little room, so it is their faces that show.
-  const view = viewOf(390 / 844, true, 690 / 844, 690 / 844)
-  assert.ok(view.y + view.h - 2 * view.h * (62 / 844) > 0.1)
-  assert.ok(PEOPLE[3] > 0.1)
+  // On a phone the menu covers the top, and everyone still fits between it and the card.
+  const card = 557 / 844
+  const view = viewOf(390 / 844, true, card, card)
+  assert.ok(view.y + view.h - 2 * view.h * (62 / 844) > 0.1, 'heads under the menu')
+  assert.ok(view.y + view.h - 2 * view.h * (1 - card) < -0.3, 'feet above the card')
 })
 
 test('the sun sets in this window and never rises in it', () => {
