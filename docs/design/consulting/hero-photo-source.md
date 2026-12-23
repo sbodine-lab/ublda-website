@@ -2,7 +2,8 @@
 
 **December 23, 2026:** the AI-generated overhead picture described below is no
 longer on the site. The view of Ross at the foot of the consulting pages is a
-3D model rendered by `studio-src/ross-above`, see `flight.md`.
+3D model rendered by `studio-src/ross-above`, see `flight.md`. The code files
+named below are in `archive/src/pages/consulting`.
 
 ## Current: CMYK halftone, September 21
 

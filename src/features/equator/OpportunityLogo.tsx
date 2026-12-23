@@ -16,3 +16,17 @@ export function Logo({ o, box, eager = false }: { o: Opportunity; box: number; e
     </span>
   );
 }
+
+/** The logo on a tile, or as a small chip on the write-up. */
+export function Mark({ o, chip = false }: { o: Opportunity; chip?: boolean }) {
+  const base = chip ? "opps-chip" : "opps-tile";
+  return (
+    <span className={o.logoDark ? `${base} is-dark` : base}>
+      {o.logo ? (
+        <Logo o={o} box={chip ? 0 : 4 / 3} eager={chip} />
+      ) : (
+        <span className="opps-mark">{o.mark ?? o.org ?? o.name}</span>
+      )}
+    </span>
+  );
+}

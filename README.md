@@ -52,9 +52,8 @@ To undo a bad change, open its pull request on GitHub, choose Revert and merge t
 | `tests/` | Tests for the data, forms, addresses and writing rules. |
 | `google-apps-script.js`, `visitor-counts/` | Copies of the two Google scripts. Changing them here changes nothing until they are pasted into the Sheet. |
 | `studio-src/` | Sources for the club film. The site doesn't use them. |
-| `api/`, `server/` | An email route from when the site ran on Vercel. It doesn't run on GitHub Pages. |
+| `archive/` | Pages, checks and an email route from earlier versions. The site doesn't use them. |
 
-Some files in `src/components`, `src/pages` and `src/pages/consulting` are left from earlier designs and nothing uses them. Check that a file is imported before you edit it.
 
 ## Change the content
 
@@ -125,7 +124,7 @@ The Ross picture at the top of the home page and the footer of every page follow
 - `scripts/unused-css/` finds styles that nothing uses (`find.mjs`), deletes them (`remove.mjs`) and checks that no page looks different after a change to the stylesheets (`compare.mjs`). Each file starts with how to run it.
 - Look at each change on a phone, with reduced motion turned on and with only the keyboard.
 
-`audit-consulting-accessibility.mjs` and `audit-scroll-performance.mjs` work too. The other `scripts/audit-*.mjs` files were written for earlier designs and look for parts that are gone.
+`audit-consulting-accessibility.mjs` and `audit-scroll-performance.mjs` work the same way.
 
 ## Rules to keep
 

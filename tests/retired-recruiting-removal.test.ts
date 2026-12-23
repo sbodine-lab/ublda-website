@@ -24,7 +24,7 @@ test('retired recruiting routes and implementation files stay removed', () => {
   }
 
   const app = readFileSync(resolve(root, 'src/App.tsx'), 'utf8')
-  const footer = readFileSync(resolve(root, 'src/components/Footer.tsx'), 'utf8')
+  const footer = readFileSync(resolve(root, 'src/features/equator/FooterLinks.tsx'), 'utf8')
   const vercel = readFileSync(resolve(root, 'vercel.json'), 'utf8')
 
   for (const route of ['/portal', '/interview-booking', '/interviewer-availability']) {

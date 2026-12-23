@@ -1,0 +1,15 @@
+# Files from earlier versions of the site
+
+The site doesn't use anything in this folder. Nobody checks that it still builds, and links inside it may be broken. It is kept for reference.
+
+Each file has the path it used to have. To bring one back, move `archive/src/pages/Home.tsx` to `src/pages/Home.tsx` and fix its imports.
+
+| Folder | What it holds |
+| --- | --- |
+| `src/pages`, `src/components`, `src/hooks` | The pages, menu and footer from before the current design. |
+| `src/pages/consulting` | The earlier consulting pages and their drawings of Ross. |
+| `src/features/equator` | Moving particles and ribbons that no page shows anymore. |
+| `src/lib` | Dates for the fall 2026 applications. |
+| `api`, `server` | An email route from when the site ran on Vercel. GitHub Pages can't run it. |
+| `scripts` | Checks written for the earlier designs. |
+| `tests` | Tests for the files above. |

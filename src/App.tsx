@@ -8,7 +8,6 @@ import { page } from './features/equator/pageLoading'
 
 /** The screen for the laptop at recruiting tables. */
 const Table = page(() => import('./pages/Table').then((m) => m.default))
-const ShaderStudy = import.meta.env.DEV ? page(() => import('./pages/consulting/ShaderStudy').then((m) => m.default)) : null
 
 const ELSEWHERE: Record<string, string> = { '/admin': VISITORS_URL, '/unsubscribe': REMOVAL_FORM_URL }
 
@@ -37,8 +36,6 @@ export default function App() {
   const address = movedTo(pathname) ?? pathname
   if (address !== location.pathname) return <Navigate to={{ ...location, pathname: address }} replace />
   if (ELSEWHERE[pathname]) return <ExternalRedirect to={ELSEWHERE[pathname]} />
-  const Page = ShaderStudy && pathname === '/consulting/shader-study' ? ShaderStudy
-    : pathname === '/table' ? Table
-    : EquatorSite
+  const Page = pathname === '/table' ? Table : EquatorSite
   return <Suspense fallback={<PageFallback />}><Page /></Suspense>
 }
