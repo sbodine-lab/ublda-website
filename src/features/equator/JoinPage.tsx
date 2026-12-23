@@ -1,9 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BLDA_URL } from "./content";
 import { GuidedForm } from "./GuidedForm";
+import { HeroScene } from "./HeroScene";
+import { PhotoLogo } from "./PhotoLogo";
 import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import { RUSH } from "../../lib/recruiting";
@@ -29,18 +30,18 @@ export function JoinPage() {
   const root = useRef<HTMLDivElement>(null);
 
   const rush = now < RUSH.over ? `Rush runs ${RUSH.starts} to ${RUSH.ends}.` : "Rush is over for this winter.";
-  const programs: { id: Program; title: string; line: string; act: string; form: { title: string; note: ReactNode } }[] = [
+  const programs: { id: Program; title: string; line: ReactNode; act: string; form: { title: string; note: ReactNode } }[] = [
     {
       id: "membership",
       title: "General membership",
-      line: "Open to all undergraduates. No rush and no application.",
+      line: <>Open to all undergraduates. <br />No rush and no application.</>,
       act: "Join now",
       form: { title: "General membership", note: <>For undergraduates. Graduate students can join <a href={BLDA_URL}>BLDA</a>.</> },
     },
     {
       id: "consulting",
       title: "Consulting",
-      line: `Work for a real client. ${rush}`,
+      line: <>Work for a real client. <br />{rush}</>,
       act: "I’m interested",
       form: { title: "Consulting interest form", note: `${rush} We take all majors.` },
     },
@@ -72,9 +73,8 @@ export function JoinPage() {
   return (
     <div className="joinup">
       <div className="joinup-open">
-        <div className="edition-title">
-          <h1>Join UBLDA</h1>
-        </div>
+        <HeroScene scene="night" />
+        <h1>Join UBLDA</h1>
         <div className="joinup-ways" id="sign-up" ref={root} data-open={open.program ?? ""}>
           {programs.map(({ id, title, line, act, form }) => (
             <section className="joinup-way" key={id} data-way={id} data-picked={open.program === id} aria-label={title}>
@@ -87,9 +87,7 @@ export function JoinPage() {
                     <h2>{title}</h2>
                     <p>{line}</p>
                   </div>
-                  <button type="button" onClick={() => pick(id)}>
-                    <span>{act}</span> <ArrowRight aria-hidden="true" />
-                  </button>
+                  <button type="button" onClick={() => pick(id)}>{act}</button>
                 </div>
               )}
             </section>
@@ -97,19 +95,19 @@ export function JoinPage() {
         </div>
       </div>
       {open.program === "consulting" ? <RecruitingTimeline /> : <MeetTheClubs />}
-      <figure className="joinup-us">
-        <img src="/team/moments/join-1940.webp" srcSet="/team/moments/join-1100.webp 1100w, /team/moments/join-1940.webp 1940w" sizes="(max-width: 767px) 850px, 100vw"
-          width={1940} height={526} alt="Fourteen UBLDA members with their arms around each other after a fireside chat" loading="lazy" />
-      </figure>
-      <ul className="joinup-after">
-        {next.map(([label, to]) => (
-          <li key={to}>
-            <Link to={to}>
-              {label} <ArrowUpRight aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <section className="joinup-us" aria-labelledby="joinup-us-h">
+        <div>
+          <h2 id="joinup-us-h">Meet the club</h2>
+          <ul>
+            {next.map(([label, to]) => (
+              <li key={to}>
+                <Link to={to}>{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <PhotoLogo />
+      </section>
       <section className="ledger">
         <div>
           <h2>Questions</h2>

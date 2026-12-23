@@ -8,6 +8,7 @@ import "./welcome.css";
 import "./guidedForm.css";
 import "./recruiting.css";
 import "./join.css";
+import "./photoLogo.css";
 import "./teamGrid.css";
 import "../../pages/consulting/Campus.css";
 import "./speakerCollage.css";

@@ -1,0 +1,39 @@
+/* Join: photos of the club cut to the pieces of the UBLDA logo. Each brings its
+   color along, so the colors run between them like the lead in stained glass. */
+.plogo { position: relative; width: var(--plogo, 100%); aspect-ratio: 1; }
+.eq-site .edition .plogo ul { margin: 0; padding: 0; list-style: none; }
+.eq-site .edition .plogo li { margin: 0; }
+.plogo-mark { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.eq-site .edition .plogo-mark img { position: absolute; left: -69.52%; top: -72.86%; width: 238.1%; max-width: none; height: 238.1%; border-radius: 0; }
+/* Only the photo takes clicks, or neighbors would cover each other's corners. */
+.eq-site .plogo-piece { position: absolute; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; outline: none; transition: scale .35s cubic-bezier(.2,.8,.2,1); }
+.plogo-piece span { position: absolute; inset: -12%; }
+.plogo-piece [data-color="teal"] { background: #67b8b3; }
+.plogo-piece [data-color="navy"] { background: #0a3658; }
+.plogo-piece [data-color="gold"] { background: #d2a54b; }
+.plogo-piece [data-color="olive"] { background: #8d8839; }
+.eq-site .edition .plogo-piece img { position: relative; display: block; width: 100%; height: 100%; border-radius: 0; pointer-events: auto; }
+.eq-site .edition .plogo .plogo-piece:focus-visible { z-index: 2; outline: none; filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(3px 0 #0a3658) drop-shadow(-3px 0 #0a3658) drop-shadow(0 3px #0a3658) drop-shadow(0 -3px #0a3658); }
+@media (hover: hover) { .plogo-piece:has(img:hover) { z-index: 1; scale: 1.07; } }
+.plogo ul, .plogo-mark { transition: opacity .5s; }
+.plogo[data-open="true"] ul { opacity: .5; }
+.plogo[data-open="true"] .plogo-mark { opacity: .5; }
+
+.eq-site .edition .plogo-photo { --wide: min(74cqw, 62cqw * var(--ratio)); position: absolute; z-index: 3; left: calc(50cqw - var(--wide) / 2); top: calc(44cqw - var(--wide) / var(--ratio) / 2); width: var(--wide); aspect-ratio: var(--ratio); margin: 0; transform-origin: 0 0; }
+.plogo { container-type: inline-size; }
+.plogo-shade { position: absolute; inset: 0; border-radius: 16px; box-shadow: 0 30px 70px -20px #06213c99, 0 4px 14px #06213c33; }
+.plogo-frame { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; background: #dfe7e6; }
+.eq-site .edition .plogo-frame img { position: absolute; display: block; max-width: none; border-radius: 0; }
+.eq-site .edition .plogo-frame img:last-child { left: 0; top: 0; width: 100%; height: 100%; }
+.plogo-controls { position: absolute; z-index: 4; left: 50%; bottom: 0; display: flex; gap: 8px; translate: -50% 0; }
+.eq-site .plogo-controls button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid #0a365833; border-radius: 50%; background: #fff; color: #0a3658; cursor: pointer; transition: background .2s, color .2s; }
+.eq-site .plogo-controls button:hover { background: #0a3658; color: #fff; }
+.eq-site .plogo-controls button:focus-visible { outline: 3px solid #0a3658; outline-offset: 3px; }
+.plogo-controls svg { width: 22px; height: 22px; }
+@media (max-width: 767px) {
+  .eq-site .edition .plogo-photo { --wide: min(96cqw, 84cqw * var(--ratio)); top: calc(42cqw - var(--wide) / var(--ratio) / 2); }
+  .plogo-shade, .plogo-frame { border-radius: 14px; }
+}
+.eq-site[data-motion-paused="true"] .plogo :is(.plogo-piece, ul, .plogo-mark) { transition: none; }
+@media (prefers-reduced-motion: reduce) { .plogo :is(.plogo-piece, ul, .plogo-mark) { transition: none; } }
+@media (forced-colors: active) { .plogo-controls button { border-color: ButtonText; } }
