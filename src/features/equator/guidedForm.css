@@ -8,34 +8,6 @@
 .eq-site .guided-head a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
 .guided-stage { grid-area: 1 / 2 / -1 / 3; display: grid; place-items: center; padding: 32px 24px; perspective: 1200px; }
 
-.mcard { --tone: #67b8b3; --on: #0a3658; position: relative; display: flex; flex-direction: column; width: min(296px, 100%); aspect-ratio: 296 / 430; padding: 20px; border-radius: 26px; background: #fff; box-shadow: 0 30px 60px -24px #06213c80, 0 2px 6px #06213c1f; rotate: -3deg; transition: rotate .7s cubic-bezier(.2,.8,.2,1); }
-.mcard[data-tone="0"] { --tone: #d2a54b; }
-.mcard[data-tone="1"] { --tone: #67b8b3; }
-.mcard[data-tone="2"] { --tone: #0a3658; --on: #fff; }
-.mcard[data-tone="3"] { --tone: #b0d9cf; }
-.mcard-top { display: flex; align-items: center; gap: 8px; font: 700 1rem/1 ClubSans, Arial, sans-serif; }
-.eq-site .mcard-top img { width: 38px; height: 38px; margin: -6px -4px -6px -6px; }
-.mcard-shape { flex: 1; min-height: 0; display: grid; place-items: center; align-self: center; aspect-ratio: 1 / 1.08; margin: 18px 0 16px; background: var(--tone); color: var(--on); border-radius: 50% 50% 0 0; transition: background .5s, border-radius .7s cubic-bezier(.3,1.4,.5,1); }
-.mcard[data-shape="circle"] .mcard-shape { border-radius: 50%; }
-.mcard[data-shape="leaf"] .mcard-shape { border-radius: 0 50% 0 50%; }
-.mcard[data-shape="drop"] .mcard-shape { border-radius: 50% 50% 50% 0; }
-.mcard-shape b { font: 400 4.75rem/1 var(--serif); letter-spacing: -.05em; }
-.eq-site .mcard-shape img { width: 96px; height: 96px; padding: 6px; border-radius: 50%; background: #fff; }
-.mcard-words { display: grid; gap: 3px; font-size: 0.9375rem; line-height: 1.3; }
-.mcard-words strong { font: 400 1.5rem/1.1 var(--serif); letter-spacing: -.02em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.mcard-words [data-empty="true"] { color: #55707f; }
-/* The consulting card is the black one. */
-.mcard[data-card="consulting"] { background: linear-gradient(118deg, #0000 38%, #ffffff17 50%, #0000 62%), #0c1014; color: #faf9f6; box-shadow: inset 0 0 0 1px #d2a54b8c, 0 30px 60px -24px #06213cb3, 0 2px 6px #06213c33; }
-.mcard[data-card="consulting"][data-tone="2"] { --tone: #faf9f6; --on: #0a3658; }
-.mcard[data-card="consulting"] .mcard-top { gap: 10px; }
-.eq-site .mcard[data-card="consulting"] .mcard-top img { width: 32px; height: 32px; margin: 0; padding: 2px; border-radius: 50%; background: #faf9f6; }
-.mcard[data-card="consulting"] .mcard-words [data-empty="true"] { color: #b3c0c9; }
-.mcard-check { position: absolute; right: -18px; top: -18px; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #1a5651; color: #fff; scale: 0; }
-.mcard-check svg { width: 30px; height: 30px; stroke-dasharray: 30; stroke-dashoffset: 30; }
-.mcard[data-done="true"] { rotate: 0deg; }
-.mcard[data-done="true"] .mcard-check { scale: 1; }
-.mcard[data-done="true"] .mcard-check svg { stroke-dashoffset: 0; }
-
 .guided-body { grid-area: 2 / 1; display: flex; flex-direction: column; min-width: 0; padding: 32px var(--in) var(--in); }
 .guided-top { display: flex; align-items: center; gap: 14px; min-height: 44px; margin-bottom: 12px; }
 .eq-site .edition .guided-top p { margin: 0; color: inherit; font-size: 1rem; }
@@ -85,18 +57,10 @@
 /* Motion runs unless the device or the Pause button says otherwise. */
 @media (prefers-reduced-motion: no-preference) {
   .eq-site:not([data-motion-paused="true"]) .guided :is(.guided-head, .guided-body) { animation: guided-in .5s .12s cubic-bezier(.2,.8,.2,1) backwards; }
-  .eq-site:not([data-motion-paused="true"]) .guided-stage .mcard { animation: guided-deal .7s cubic-bezier(.2,.9,.25,1); }
-  .eq-site:not([data-motion-paused="true"]) .mcard-shape b { animation: guided-pop .35s cubic-bezier(.3,1.5,.5,1); }
-  .eq-site:not([data-motion-paused="true"]) .guided .mcard[data-done="true"] { animation: guided-turn 1.1s cubic-bezier(.3,.9,.3,1); }
-  .eq-site:not([data-motion-paused="true"]) .mcard-check { transition: scale .5s .8s cubic-bezier(.3,1.7,.5,1); }
-  .eq-site:not([data-motion-paused="true"]) .mcard-check svg { transition: stroke-dashoffset .4s 1.15s ease-out; }
 }
-.eq-site[data-motion-paused="true"] .guided *, .eq-site[data-motion-paused="true"] .mcard { transition: none; }
-@media (prefers-reduced-motion: reduce) { .guided *, .mcard { transition: none !important; } }
+.eq-site[data-motion-paused="true"] .guided * { transition: none; }
+@media (prefers-reduced-motion: reduce) { .guided * { transition: none !important; } }
 @keyframes guided-in { from { opacity: 0; transform: translateY(18px); } }
-@keyframes guided-deal { from { opacity: 0; transform: translateY(70px) rotate(9deg) scale(.92); } }
-@keyframes guided-pop { from { scale: .7; } }
-@keyframes guided-turn { from { transform: rotateY(0) scale(1); } 45% { transform: rotateY(180deg) scale(1.06); } to { transform: rotateY(360deg) scale(1); } }
 
 @media (min-width: 1100px) {
   .guided[data-form="consulting"] .guided-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -107,16 +71,6 @@
   .guided-head { min-height: 128px; }
   .guided-stage { grid-area: 1 / 1; place-items: center stretch; padding: 12px 12px 0; }
   .guided[data-begun="true"] .guided-head { opacity: 0; }
-  .mcard { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 16px; align-items: center; width: 100%; aspect-ratio: auto; padding: 14px; border-radius: 16px; rotate: 0deg; }
-  .mcard-top { display: none; }
-  .mcard-shape { width: 74px; margin: 0; }
-  .mcard-shape b { font-size: 1.75rem; }
-  .eq-site .mcard-shape img { width: 50px; height: 50px; padding: 3px; }
-  .mcard:not([data-done="true"]) .mcard-words strong { display: block; white-space: nowrap; text-overflow: ellipsis; }
-  .mcard-words strong { font-size: 1.375rem; }
-  .mcard[data-done="true"] .mcard-words { padding-right: 56px; }
-  .mcard-check { width: 44px; height: 44px; right: 14px; top: calc(50% - 22px); }
-  .mcard-check svg { width: 22px; height: 22px; }
   .guided-body { padding-top: 20px; }
   .guided-fields { gap: 18px; }
   .eq-site .guided-options button { flex: 1 1 40%; padding: 8px 10px; overflow-wrap: normal; }
