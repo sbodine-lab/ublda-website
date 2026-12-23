@@ -1,11 +1,12 @@
-/* Join: Ross at night, with the two ways in as panes of glass in front of it.
-   One is light and one is dark, like the two cards. */
+/* Join: Ross at this hour, with the two ways in as panes of glass in front of
+   it. One is light and one is dark, like the two cards. --deep is what the
+   picture fades to behind the words: navy by night and pale by day. */
 .joinup { --in: clamp(24px, 3.2vw, 56px); --lead: calc(9.8vw - 24px); --cols: minmax(0, 1fr) minmax(0, 1fr); }
-.joinup-open { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; padding: 0 24px 24px; background: #0b2c49; overflow: hidden; overflow: clip; }
+.joinup-open { --deep: 6 37 63; --words: #fff; position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; padding: 0 24px 24px; background: #0b2c49; overflow: hidden; overflow: clip; }
 .eq-site .joinup-open .club-film { position: absolute; inset: 0; z-index: -1; height: auto; margin: 0; }
 .eq-site .joinup-open .club-film :is(.film-glass, .film-color) { display: none; }
-.eq-site .joinup-open .club-film::after { background: linear-gradient(90deg, #06253f8c, #06253f00 46%); opacity: 1; mix-blend-mode: normal; transform: none; animation: none; }
-.eq-site .edition .joinup h1 { flex: 1; display: grid; align-content: end; margin: 0; padding: 112px 8vw 40px var(--lead); color: #fff; font: 400 clamp(3rem, 4.4vw, 5rem)/1 var(--serif); letter-spacing: -.03em; overflow-wrap: normal; }
+.eq-site .joinup-open .club-film::after { background: linear-gradient(90deg, rgb(var(--deep) / .68), rgb(var(--deep) / 0) 50%); opacity: 1; mix-blend-mode: normal; transform: none; animation: none; }
+.eq-site .edition .joinup h1 { flex: 1; display: grid; align-content: end; margin: 0; padding: 112px 8vw 40px var(--lead); color: var(--words); font: 400 clamp(3rem, 4.4vw, 5rem)/1 var(--serif); letter-spacing: -.03em; overflow-wrap: normal; }
 .joinup-ways { flex: none; display: grid; grid-template-columns: var(--cols); gap: 16px; min-height: 48svh; scroll-margin-top: 88px; }
 .joinup-ways:not([data-open=""]) { grid-template: 1fr auto / minmax(0, 1fr); }
 .joinup-ways[data-open="consulting"] { grid-template-rows: auto 1fr; }
@@ -63,13 +64,22 @@
 .eq-site .edition .joinup .ledger h2 { margin-top: 18px; }
 .joinup .ledger > div:last-child { padding: 0; }
 
+/* In daylight the title is navy on a paler sky, as on the home page. */
+.eq-site .joinup-open.is-day { --deep: 241 246 250; --words: var(--navy); background: rgb(var(--deep)); }
+.eq-site .joinup-open.is-day:is(.at-sunrise, .at-sunset) { --deep: 252 243 238; }
+.eq-site .joinup-open.is-day .club-film::after { background: linear-gradient(90deg, rgb(var(--deep) / .72), rgb(var(--deep) / 0) 52%); opacity: 1; }
+
 /* Upright, the title lies on the building, so the picture darkens behind it. */
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
-  .eq-site .joinup-open .club-film::after { background: none; }
+  .eq-site .joinup-open .club-film::after, .eq-site .joinup-open.is-day .club-film::after { background: none; }
   .eq-site .edition .joinup h1 { margin: 0 -24px; padding-inline: 9.8vw;
-    background: radial-gradient(76% 66px at 40% calc(100% - 46px), #06253f9e 58%, #06253f00), linear-gradient(#06253f00 calc(100% - 40px), #06253fd1); }
+    background: radial-gradient(76% 66px at 40% calc(100% - 46px), rgb(var(--deep) / .62) 58%, rgb(var(--deep) / 0)), linear-gradient(rgb(var(--deep) / 0) calc(100% - 40px), rgb(var(--deep) / .82)); }
+  /* Pale mist over all of the building would wash it out, so by day it stops just above the title. */
+  .eq-site .edition .is-day h1 { background: linear-gradient(rgb(var(--deep) / 0) calc(100% - 8.5rem), rgb(var(--deep) / .8) calc(100% - 4.4rem), rgb(var(--deep) / .9)); }
+  .is-day .joinup-ways::before { background: rgb(var(--deep) / .9); }
+  .is-day [data-way="consulting"] { --glass: #04203ae0; }
   .joinup-ways { position: relative; }
-  .joinup-ways::before { content: ""; position: absolute; inset: 0 -24px -24px; z-index: -1; background: #06253fd1; }
+  .joinup-ways::before { content: ""; position: absolute; inset: 0 -24px -24px; z-index: -1; background: rgb(var(--deep) / .82); }
 }
 @media (max-width: 1000px) and (orientation: portrait) {
   .joinup-ways[data-open=""] { grid-template-columns: minmax(0, 1fr); }

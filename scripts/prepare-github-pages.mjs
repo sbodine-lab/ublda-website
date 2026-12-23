@@ -239,7 +239,7 @@ const wordsFor = async (route) => {
   const drawn = []
   for (const sky of SKIES) drawn.push(await draw(route, sky)) // One at a time, see src/prerender.tsx.
   let [words] = drawn
-  for (const part of ['club-end', 'club-opening']) {
+  for (const part of ['club-end', 'club-opening', 'joinup-open']) {
     const parts = drawn.map((it) => {
       const at = find(it, part)
       return at && it.slice(at.start, at.end)
