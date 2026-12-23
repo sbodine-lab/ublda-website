@@ -127,12 +127,15 @@ export function scrollScenes(root: HTMLElement) {
     });
   const scene = root.querySelector<HTMLElement>(".scene");
   if (scene)
-    scenes.add("(min-height:680px) and (min-width:350px)", () => {
+    scenes.add("(min-height:540px) and (min-width:350px)", () => {
       const panels = gsap.utils.toArray<HTMLElement>(".scene-panel", scene);
       const screen = scene.querySelector<HTMLElement>(".scene-screen")!;
       // Fall back to flowing panels for zoomed text or a short viewport.
-      if (panels.some((panel) => panel.scrollHeight > innerHeight - 40)) return;
       scene.classList.add("playing");
+      if (panels.some((panel) => (panel.firstElementChild as HTMLElement).offsetHeight > innerHeight * 0.76 - 84)) {
+        scene.classList.remove("playing");
+        return;
+      }
       const panelsIn = panels.map((panel) =>
         gsap.fromTo(
           panel,
@@ -177,6 +180,16 @@ export function scrollScenes(root: HTMLElement) {
         climb.progress = 0;
         scene.classList.remove("playing");
       };
+    });
+  // The Arc question: light spreads from Colorado to the rest of the map.
+  const map = root.querySelector<HTMLElement>(".arc-map");
+  if (map)
+    scenes.add("(prefers-reduced-motion:no-preference)", () => {
+      gsap.fromTo(
+        map.querySelector("i"),
+        { scale: 0.12 },
+        { scale: 1, ease: "power1.in", scrollTrigger: { trigger: map, start: "top 80%", end: "center 38%", scrub: 1 } },
+      );
     });
   // The board's photos slide out from behind the title and settle around it.
   const people = root.querySelector<HTMLElement>(".board-photos");

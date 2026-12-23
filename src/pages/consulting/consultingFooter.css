@@ -1,0 +1,43 @@
+/* The consulting footer: the page turns into cloud, the cloud parts and Ross is
+   below. The links are in footerLinks.css. */
+.eq-site .consulting-end {
+  --page: #f6f6f4;
+  justify-content: flex-end;
+  min-height: 138svh;
+  color: var(--navy);
+  background: var(--page);
+}
+.consulting-end .end-view { position: absolute; inset: 0; z-index: -1; overflow: clip; }
+.consulting-end .end-view :is(img, .clouds) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eq-site .consulting-end .end-view img { object-fit: cover; object-position: 100% 100%; border-radius: 0; filter: none; }
+.consulting-end .clouds { opacity: 0; transition: opacity .8s; }
+.consulting-end .clouds[data-live] { opacity: 1; }
+/* The page's own colour at the top and light behind the words, with or without
+   the drawn clouds. */
+.consulting-end .end-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--page) 2%, #f6f6f4b3 14%, #f6f6f400 34%),
+    radial-gradient(50vw 44svh at 21vw calc(100% - 390px - 21svh), #f8fafce6 30%, #f8fafc99 60%, #f8fafc00);
+}
+.consulting-end .end-words { display: grid; justify-items: start; gap: 28px; padding: 0 var(--edge) clamp(36px, 11svh, 120px) var(--align); }
+.eq-site .consulting-end .end-words h2 { margin: 0; font: 400 var(--t-display)/1 var(--serif); letter-spacing: -.03em; }
+@media (max-height: 740px) and (min-width: 768px) {
+  .consulting-end .end-words { gap: 16px; padding-bottom: 28px; }
+  .eq-site .consulting-end .end-words h2 { font-size: min(3.5rem, 5vw); }
+}
+@media (max-width: 767px), (max-aspect-ratio: 11/10) {
+  .eq-site .consulting-end { min-height: 0; padding-bottom: 8px; }
+  .consulting-end .end-view { inset: 0 0 auto; height: 112svh; }
+  /* The picture starts where the drawn one does. */
+  .eq-site .consulting-end .end-view img { inset: auto 0 0; height: auto; aspect-ratio: 840 / 941; -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
+  .consulting-end .end-view::after {
+    background:
+      linear-gradient(var(--page) 2%, #f6f6f4b3 12%, #f6f6f400 34%),
+      linear-gradient(#f6f6f400 90%, var(--page) 99.5%),
+      radial-gradient(90vw 22svh at 50% 27svh, #f8fafce6 30%, #f8fafc99 60%, #f8fafc00);
+  }
+  .consulting-end .end-words { justify-items: center; gap: 22px; padding: 17svh var(--edge) 0; text-align: center; min-height: 100svh; align-content: start; }
+}

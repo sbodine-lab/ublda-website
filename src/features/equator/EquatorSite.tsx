@@ -42,6 +42,7 @@ export default function EquatorSite() {
     }
   };
   const home = pathname === "/";
+  const consulting = pathname.startsWith("/consulting");
   useLayoutEffect(() => {
     if (motionPaused) return;
     const context = gsap.context(() => {
@@ -81,7 +82,7 @@ export default function EquatorSite() {
       "/opportunities": "Opportunities | UBLDA",
     };
     const guest = speakers.find((s) => pathname === "/speakers/" + s.id);
-    if (!pathname.startsWith("/consulting"))
+    if (!consulting)
       document.title =
         pageTitles[pathname] ||
         (recaps[pathname] ? recaps[pathname].title + " | UBLDA"
@@ -94,7 +95,7 @@ export default function EquatorSite() {
     return () => {
       disposed = true;
     };
-  }, [home, pathname]);
+  }, [consulting, home, pathname]);
   // Scroll animations are measured in page heights, so measure again after
   // something opens, closes or arrives late. `true` waits for scrolling to end.
   useEffect(() => {
@@ -120,7 +121,7 @@ export default function EquatorSite() {
   if (home) content = <ClubHome />;
   else if (pathname === "/about") content = <pages.About />;
   else if (pathname === "/team") content = <pages.Roster />;
-  else if (pathname.startsWith("/consulting")) content = <pages.Consulting />;
+  else if (consulting) content = <pages.Consulting />;
   else if (pathname === "/speakers") content = <pages.Speakers />;
   else if (pathname.startsWith("/speakers/")) content = <pages.SpeakerPage key={pathname} id={pathname.slice(10)} />;
   else if (pathname === "/partnerships") content = <pages.Partnerships />;
@@ -166,8 +167,8 @@ export default function EquatorSite() {
         <main className={home ? "" : "edition"} id="main-content" tabIndex={-1}>
           {content}
         </main>
-        <Footer />
-        {!pathname.startsWith("/consulting") && <EventPromo />}
+        {consulting ? <pages.ConsultingFooter /> : <Footer />}
+        {!consulting && <EventPromo />}
       </div>
     </MotionPreference>
   );

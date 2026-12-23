@@ -3,6 +3,17 @@
    question and the portrait. */
 .program { color: var(--navy); padding-bottom: clamp(56px, 6vw, 96px); }
 .program > .report, .program > .roster { margin-bottom: calc(-1 * clamp(56px, 6vw, 96px)); }
+/* Titles stand in the sky of the opening, where the club's pages have a swell of
+   colour. */
+.eq-site .program .edition-title::before {
+  background: url(/consulting/title-sky.webp) 100% 0 / cover;
+  background: image-set(url(/consulting/title-sky.avif) type("image/avif"), url(/consulting/title-sky.webp) type("image/webp")) 100% 0 / cover;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent 96%), linear-gradient(to right, #0000 4%, #000 62%);
+  mask-image: linear-gradient(#000 40%, transparent 96%), linear-gradient(to right, #0000 4%, #000 62%);
+}
+.eq-site .program .edition-title::after { opacity: .3; }
 .eq-site .edition .program-nav { justify-content: flex-start; gap: 8px; padding: 0 var(--edge) clamp(40px, 5vw, 72px); }
 .eq-site .edition .scene + .program-nav { justify-content: center; padding-top: 48px; }
 
@@ -12,12 +23,26 @@
 .eq-site .edition .program-doors p { margin: 0 0 32px; max-width: 44ch; font-size: 1.125rem; line-height: 1.5; }
 .eq-site .program-doors .club-btn { margin-top: auto; padding: 0 32px; }
 
-/* Lines up with the two columns of a text page. */
-.program-arc { display: grid; grid-template-columns: 42% 58%; padding: clamp(72px, 9vw, 136px) var(--edge) clamp(40px, 5vw, 72px); }
-.eq-site .program-arc > img { width: 120px; height: auto; border-radius: 0; }
-.eq-site .edition .program-arc h2 { margin: 0; max-width: 13em; font-size: var(--t-title); line-height: 1.02; letter-spacing: -.03em; }
-.eq-site .edition .program-arc p { margin: 24px 0 0; max-width: 34em; font-size: 1.125rem; line-height: 1.55; }
+/* The question runs across, then the words and the map share the two columns of
+   a text page. */
+.program-arc { display: grid; grid-template-columns: 42% 58%; align-items: end; row-gap: clamp(24px, 3vw, 48px); padding: clamp(72px, 9vw, 136px) var(--edge) clamp(56px, 7vw, 104px); }
+.eq-site .edition .program-arc h2 { grid-column: 1 / -1; margin: 0; max-width: 11em; font-size: var(--t-display); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
+.arc-ask { grid-area: 2 / 1; padding-right: clamp(24px, 4vw, 72px); }
+.eq-site .arc-ask img { width: 96px; height: auto; border-radius: 0; }
+.eq-site .edition .arc-ask p { margin: 24px 0 0; max-width: 30em; font-size: 1.125rem; line-height: 1.55; }
+.eq-site .arc-ask .club-btn { margin-top: 32px; }
 .eq-site .program-nav + .program-arc { padding-top: 24px; }
+.arc-map { grid-area: 2 / 2; position: relative; aspect-ratio: 975 / 610; overflow: hidden; }
+.arc-map, .arc-map b { -webkit-mask: url(/consulting/us-dots.svg) 0 0 / 100% 100%; mask: url(/consulting/us-dots.svg) 0 0 / 100% 100%; }
+.arc-map { background: #0a365829; }
+/* Centered on Colorado and wide enough to reach every state. */
+.arc-map i { position: absolute; left: 34%; top: 47.6%; width: 164%; aspect-ratio: 1; margin: -82% 0 0 -82%; border-radius: 50%; background: radial-gradient(closest-side, #1d62ae 12%, #3f8fd6 62%, #3f8fd6 88%, #3f8fd600); }
+.arc-map b { position: absolute; inset: 0; background: #e0362c; -webkit-mask-image: url(/consulting/colorado-dots.svg); mask-image: url(/consulting/colorado-dots.svg); }
+@media (forced-colors: active) { .arc-map { display: none; } }
+
+.eq-site .edition .arc-study ul { margin: 0 0 40px; padding: 0; list-style: none; }
+.eq-site .edition .arc-study li { margin: 0; padding: 0 0 clamp(20px, 2.4vw, 36px); max-width: 17em; font: 400 var(--t-title)/1.06 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
+
 .program-guest { display: grid; grid-template-columns: 42% 58%; align-items: center; margin: 24px var(--edge) 48px; border-radius: 24px; background: #e4ebde; overflow: hidden; }
 .eq-site .edition .program-guest img { width: 100%; height: min(600px, 74svh); object-fit: cover; object-position: 50% 18%; border-radius: 0; filter: grayscale(1) contrast(1.06); transition: filter .5s; }
 .eq-site .edition .program-guest:hover img { filter: none; }
@@ -27,11 +52,19 @@
 .program-guest small { display: block; margin-top: 24px; font-size: 0.875rem; }
 
 @media (max-width: 767px) {
+  .eq-site .program .edition-title::before {
+    background-image: url(/consulting/title-sky-mobile.webp);
+    background-image: image-set(url(/consulting/title-sky-mobile.avif) type("image/avif"), url(/consulting/title-sky-mobile.webp) type("image/webp"));
+    -webkit-mask-image: linear-gradient(#000 46%, transparent 94%);
+    mask-image: linear-gradient(#000 46%, transparent 94%);
+  }
   .program-doors { grid-template-columns: minmax(0, 1fr); }
   .program-doors > div { min-height: 0; border-radius: 20px; }
   .eq-site .edition .program-nav { gap: 6px; }
   .program-arc, .program-guest { grid-template-columns: minmax(0, 1fr); }
-  .eq-site .program-arc > img { width: 88px; margin-bottom: 24px; }
+  .arc-map { grid-area: 2 / 1; }
+  .arc-ask { grid-area: 3 / 1; padding-right: 0; }
+  .eq-site .arc-ask img { width: 80px; }
   .program-guest { border-radius: 20px; }
   .eq-site .edition .program-guest img { height: 100vw; max-height: 60svh; }
 }

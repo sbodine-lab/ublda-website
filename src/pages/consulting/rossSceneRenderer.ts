@@ -1,4 +1,4 @@
-import { carPosition, sceneCrop, traffic, trees, walks } from './rossSceneMotion'
+import { carPosition, ROSS_IMAGE, sceneCrop, traffic, trees, walks } from './rossSceneMotion'
 
 const vertexSource = `
 attribute vec2 position;
@@ -10,9 +10,10 @@ precision highp float;
 varying vec2 screenUV;
 uniform sampler2D photo;
 uniform vec4 crop;
+uniform vec4 part; // the piece of the picture that was loaded
 uniform float time;
 uniform vec4 cars[${traffic.length}];
-const vec2 imageSize = vec2(1672., 941.);
+vec4 ross(vec2 p) { return texture2D(photo, (p - part.xy) / part.zw); }
 
 float canopy(vec2 p, vec4 tree) {
   return 1. - smoothstep(.35, 1., length((p - tree.xy) / tree.zw));
@@ -23,7 +24,7 @@ float foliage(vec3 color) {
     * smoothstep(.68, .87, color.g / max(color.r, .03));
 }
 vec3 windPhoto(vec2 p) {
-  vec3 original = texture2D(photo, p / imageSize).rgb;
+  vec3 original = ross(p).rgb;
   float mask = 0.;
   ${trees.map(t => `mask = max(mask, canopy(p, vec4(${t.map(n => n.toFixed(1)).join(',')})));`).join('\n  ')}
   // Large branches sway slowly; the smaller leaf movement has a different phase.
@@ -32,7 +33,7 @@ vec3 windPhoto(vec2 p) {
   vec2 wind = vec2(sin(phase) * 2.7 + sin(time * 2.1 + p.y * .065) * .45,
                    cos(phase * .87) * 1.5 + sin(time * 1.7 + p.x * .06) * .3);
   vec2 offset = wind * gust * mask * foliage(original);
-  vec3 moved = texture2D(photo, (p + offset) / imageSize).rgb;
+  vec3 moved = ross(p + offset).rgb;
   // Only foliage pixels move; roofs, curb lines and glass remain fixed.
   float safe = foliage(moved);
   return mix(original, moved, safe);
@@ -50,7 +51,7 @@ vec3 car(vec3 ground, vec2 p, vec4 pose, vec2 source) {
   ground *= 1. - shadow * .3;
   float body = 1. - smoothstep(-.45, .7, box(local, vec2(5.5, 13.), 2.7));
   // Use actual photographed vehicles, preserving windows, paint and reflections.
-  vec3 paint = texture2D(photo, (source + local * vec2(pose.w, pose.w)) / imageSize).rgb;
+  vec3 paint = ross(source + local * vec2(pose.w, pose.w)).rgb;
   return mix(ground, paint, body);
 }
 vec3 walker(vec3 ground, vec2 p, vec2 start, vec2 end, float speed, float offset, vec3 coat) {
@@ -88,57 +89,57 @@ void main() {
 }
 `
 
-export function createRossSceneRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
-  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
-  if (!gl) throw new Error('WebGL unavailable')
-  const shaders: WebGLShader[] = []
+type Part = readonly [x: number, y: number, width: number, height: number]
+type Crop = { x: number; y: number; width: number; height: number }
+
+/** Ross from above, with its traffic, people and trees moving. The image may
+    hold only part of the picture. It fills the canvas behind anything else. */
+export function rossGround(gl: WebGLRenderingContext | WebGL2RenderingContext, image: HTMLImageElement, unit = 0, part: Part = [0, 0, ROSS_IMAGE.width, ROSS_IMAGE.height]) {
   const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)!
-    shaders.push(shader)
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || 'Scene compilation failed')
     return shader
   }
+  const shaders = [compile(gl.VERTEX_SHADER, vertexSource), compile(gl.FRAGMENT_SHADER, fragmentSource)]
   const program = gl.createProgram()!
-  gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexSource))
-  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentSource))
+  shaders.forEach(shader => gl.attachShader(program, shader))
+  gl.bindAttribLocation(program, 0, 'position')
   gl.linkProgram(program)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Scene linking failed')
-  gl.useProgram(program)
   const buffer = gl.createBuffer()!
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW)
-  const position = gl.getAttribLocation(program, 'position')
-  gl.enableVertexAttribArray(position)
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
+  gl.enableVertexAttribArray(0)
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
   const texture = gl.createTexture()!
-  gl.bindTexture(gl.TEXTURE_2D, texture)
+  const upload = () => {
+    gl.activeTexture(gl.TEXTURE0 + unit)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+  }
+  upload()
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-  const upload = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
-  upload()
+  gl.useProgram(program)
+  gl.uniform1i(gl.getUniformLocation(program, 'photo'), unit)
+  gl.uniform4f(gl.getUniformLocation(program, 'part'), ...part)
   const timeUniform = gl.getUniformLocation(program, 'time')
   const cropUniform = gl.getUniformLocation(program, 'crop')
   const carUniform = gl.getUniformLocation(program, 'cars[0]')
   const poses = new Float32Array(traffic.length * 4)
   return {
     upload,
-    resize(width: number, height: number, mobile: boolean) {
-      const ratio = Math.min(devicePixelRatio, mobile ? 1.5 : 1.25, Math.sqrt(2_200_000 / (width * height)))
-      canvas.width = Math.max(1, Math.round(width * ratio))
-      canvas.height = Math.max(1, Math.round(height * ratio))
-      gl.viewport(0, 0, canvas.width, canvas.height)
-      const crop = sceneCrop(width, height, mobile)
-      gl.uniform4f(cropUniform, crop.x, crop.y, crop.width, crop.height)
-    },
-    paint(seconds: number) {
+    paint(seconds: number, crop: Crop) {
       traffic.forEach((c, i) => {
         const pose = carPosition(seconds, c)
         poses.set([pose.x, pose.y, pose.angle, c.direction], i * 4)
       })
+      gl.useProgram(program)
+      gl.uniform4f(cropUniform, crop.x, crop.y, crop.width, crop.height)
       gl.uniform1f(timeUniform, seconds)
       gl.uniform4fv(carUniform, poses)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
@@ -149,5 +150,24 @@ export function createRossSceneRenderer(canvas: HTMLCanvasElement, image: HTMLIm
       shaders.forEach(shader => gl.deleteShader(shader))
       gl.deleteProgram(program)
     },
+  }
+}
+
+export function createRossSceneRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
+  if (!gl) throw new Error('WebGL unavailable')
+  const ground = rossGround(gl, image)
+  let crop = sceneCrop(1, 1, false)
+  return {
+    upload: ground.upload,
+    resize(width: number, height: number, mobile: boolean) {
+      const ratio = Math.min(devicePixelRatio, mobile ? 1.5 : 1.25, Math.sqrt(2_200_000 / (width * height)))
+      canvas.width = Math.max(1, Math.round(width * ratio))
+      canvas.height = Math.max(1, Math.round(height * ratio))
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      crop = sceneCrop(width, height, mobile)
+    },
+    paint: (seconds: number) => ground.paint(seconds, crop),
+    dispose: ground.dispose,
   }
 }

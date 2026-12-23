@@ -1,3 +1,4 @@
+import { rossGround } from "../rossSceneRenderer";
 import { SHAPES, type Drawn } from "./layout";
 
 const VERTEX = `#version 300 es
@@ -69,12 +70,15 @@ void main() {
   n /= total;
   float a = smoothstep(1.02 - uDense * 1.25, 1.42 - uDense * 1.05, n + uDense * .34);
   a = max(a * smoothstep(0., .12, uDense), smoothstep(.72, 1., uDense) * .6);
-  vec3 lit = mix(vec3(.72, .81, .91), vec3(.965, .98, .995), smoothstep(.3, .66, n + (p.y - p.x * .25) * .12));
+  vec3 lit = mix(vec3(.72, .81, .91), vec3(.965, .98, .995), smoothstep(.14, .68, n + (p.y - p.x * .25) * .12));
   colour = vec4(lit * a, a);
   float page = smoothstep(uPaper.x, uPaper.y, vScreen.y);
   vec3 paper = vec3(246., 246., 244.) / 255.;
   colour = vec4(mix(colour.rgb, paper, page), mix(colour.a, 1., page));
 }`;
+
+/** The shadow a cloud leaves on the ground. */
+const SHADE = [0.05, 0.1, 0.16] as const;
 
 /** Soft noise that repeats without a seam, made once on arrival. */
 function noise(size = 256) {
@@ -127,11 +131,15 @@ async function picture(name: string) {
   throw problem;
 }
 
-type Frame = { clouds: Drawn[]; mist: number; flight: number; time: number; air: readonly [number, number, number]; light: readonly [number, number, number]; paper: readonly [number, number] };
+/** Ross seen from above, for the view back down. */
+export type Ground = { name: string; part: readonly [number, number, number, number] };
+type Frame = {
+  ground?: { x: number; y: number; width: number; height: number };
+  clouds: Drawn[]; mist: number; flight: number; time: number; air: readonly [number, number, number]; light: readonly [number, number, number]; paper: readonly [number, number] };
 
 /** Draws clouds over whatever is behind the canvas. Fails without a graphics
     card, and then the still picture stays. */
-export async function createClouds(canvas: HTMLCanvasElement, small: boolean) {
+export async function createClouds(canvas: HTMLCanvasElement, small: boolean, ground?: Ground) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     antialias: false,
@@ -140,7 +148,10 @@ export async function createClouds(canvas: HTMLCanvasElement, small: boolean) {
     failIfMajorPerformanceCaveat: true,
   });
   if (!gl) throw new Error("No graphics card");
-  const image = await picture(small ? "clouds-1024" : "clouds-2048");
+  const [image, view] = await Promise.all([
+    picture(small ? "clouds-1024" : "clouds-2048"),
+    ground && picture(ground.name),
+  ]);
   if (gl.isContextLost()) throw new Error("The drawing was dropped");
 
   const build = (fragment: string) => {
@@ -161,6 +172,7 @@ export async function createClouds(canvas: HTMLCanvasElement, small: boolean) {
   const veil = build(VEIL);
   const fog = build(MIST);
   gl.bindVertexArray(gl.createVertexArray());
+  const ross = view && rossGround(gl, view, 2, ground!.part);
 
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -197,13 +209,13 @@ export async function createClouds(canvas: HTMLCanvasElement, small: boolean) {
       canvas.height = h;
       gl.viewport(0, 0, w, h);
     },
-    draw({ clouds, mist, flight, time, air, light, paper }: Frame) {
+    draw({ ground: below, clouds, mist, flight, time, air, light, paper }: Frame) {
       const aspect = canvas.width / canvas.height;
       gl.clear(gl.COLOR_BUFFER_BIT);
+      if (ross && below) ross.paint(time, below);
       gl.useProgram(veil.program);
       gl.uniform3f(veil.at("uAir"), ...light);
       gl.useProgram(cloud.program);
-      gl.uniform3f(cloud.at("uAir"), ...air);
       gl.uniform1f(cloud.at("uTime"), time);
       let veiled = false;
       for (const item of clouds) {
@@ -215,17 +227,18 @@ export async function createClouds(canvas: HTMLCanvasElement, small: boolean) {
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
           continue;
         }
-        const { cloud: it, x, y, size, haze, alpha, soft } = item;
+        const { cloud: it, x, y, size, haze, alpha, soft, shade } = item;
         const [left, top, width, height] = SHAPES[it.shape];
         const wide = (size * width) / height / aspect;
         if (alpha < 0.004 || Math.abs(x / aspect) > 1 + wide || Math.abs(y) > 1 + size) continue;
         gl.uniform4f(cloud.at("uPlace"), x / aspect, y, wide, size);
         gl.uniform4f(cloud.at("uPart"), left / 2048, top / 1024, width / 2048, height / 1024);
         gl.uniform1f(cloud.at("uFlip"), it.flip ? -1 : 1);
+        gl.uniform3f(cloud.at("uAir"), ...(shade ? SHADE : air));
         gl.uniform4f(cloud.at("uLook"), haze, alpha, soft, it.phase);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
-      if (mist < 0.004 && paper[1] <= -1) return;
+      if (mist < 0.004 && paper[0] <= -1) return;
       gl.useProgram(fog.program);
       gl.uniform1f(fog.at("uDense"), mist);
       gl.uniform1f(fog.at("uFlight"), flight);
