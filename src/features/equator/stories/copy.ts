@@ -156,7 +156,7 @@ export const stories: Record<string, Beat[]> = {
         "Joshi studied political science in Mumbai and New Delhi, earned a doctorate at Rutgers in 2002 and taught at Illinois and Penn State.",
         "She came to Ross in 2024 and was named Raymond T. J. Perring Family Professor in September 2026.",
       ],
-      picture: "A globe turns from India to the United States as a gold line links Mumbai, New Delhi, New Jersey, Illinois, Pennsylvania and Ann Arbor.",
+      picture: "A paper plane draws a gold line round a brass globe, from Mumbai and New Delhi to New Jersey, Illinois, Pennsylvania and Ann Arbor. A small building springs up at each stop while a traveler with a suitcase waves.",
     },
     {
       key: "raters", ground: "honey", stop: "2014", when: "2014",
@@ -166,7 +166,7 @@ export const stories: Record<string, Beat[]> = {
         "The 2014 study covered more than 500 scientists and engineers in over 60 teams at a large public university. Team members rated each other’s expertise.",
         "Teams that mixed men and women did more when they had a higher share of highly educated women, more so in fields with more women on the faculty.",
       ],
-      picture: "One figure stands in the middle of eight others. Through each of their lenses, that person is a different size.",
+      picture: "A scientist with a flask stands inside a curved lab bench while eight colleagues each hold up a lens. In every lens the same person is a different size and has a score of one to five dots.",
     },
     {
       key: "disclose", ground: "sea", stop: "2016", when: "2016",
@@ -176,7 +176,7 @@ export const stories: Record<string, Beat[]> = {
         "They interviewed 30 autistic adults and surveyed 210 autistic workers. People diagnosed later reported more discrimination and lower self-esteem at work after disclosing than people diagnosed earlier.",
         "People diagnosed earlier felt somewhat more anxious after telling colleagues. They were also more comfortable in jobs with more autism support. People diagnosed later preferred less support.",
       ],
-      picture: "Five figures climb steps from childhood to adulthood. An envelope hangs over an early step or the last one and then crosses to a manager’s desk.",
+      picture: "The same person climbs five steps from childhood to adulthood, and an envelope opens over an early step or the last one. The adult lays it on a manager’s desk, and the office makes room or turns away.",
       choices: { label: "When someone was diagnosed", options: [
         { label: "Earlier in life", text: "Felt somewhat more anxious after telling colleagues and were more comfortable in jobs with more autism support." },
         { label: "Later in life", text: "Reported more discrimination and lower self-esteem at work after disclosing. Preferred less autism support." },
@@ -191,7 +191,7 @@ export const stories: Record<string, Beat[]> = {
         "Their paper won the Academy of Management Journal’s 2025 Impact Award.",
         "A handover counted as a success when the company’s return on assets over three years reached the top quarter of its industry.",
       ],
-      picture: "An office with a CEO’s chair, two people and a bar chart, rearranged for each kind of handover.",
+      picture: "In a boardroom with a chart made of blocks, the outgoing CEO hands over a gold key and leaves, builds a tower with the new CEO at one table or holds the ladder while she mends a leaking roof.",
       choices: { label: "Handovers that worked", options: [
         { label: "Hand over", figure: "12 cases", text: "A long-serving CEO prepares her inside a company doing well, then leaves." },
         { label: "Partner", figure: "7 cases", text: "The outgoing CEO stays on the board and works alongside her." },
@@ -206,7 +206,7 @@ export const stories: Record<string, Beat[]> = {
         "Joshi and three co-authors, with Tiffany Johnson James listed first, wrote “The Social Dance.”",
         "It draws on surveys of hundreds of autistic employees and interviews with several dozen autistic employees and coworkers. Asking for what helps went with the best work outcomes, but the researchers found no one best way for everyone.",
       ],
-      picture: "Footprints cross a checkered dance floor in three patterns, alone, beside a partner and inside a circle of the dancer’s own.",
+      picture: "Under a mirror ball in an office after hours, a dancer leaves footprints across a checkered floor. They run in a straight line alone, curve beside a partner’s or circle a calm, lit space of the dancer’s own.",
       choices: { label: "Three strategies in the study", options: [
         { label: "Lone ranger", text: "Relies on precise, independent work instead of adapting and may end up isolated." },
         { label: "Expatriate", text: "Learns the office like a foreign culture and copies its customs, with constant anxiety." },
