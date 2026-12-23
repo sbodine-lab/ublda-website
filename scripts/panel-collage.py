@@ -44,7 +44,7 @@ SHARED = [(66, "mint"), (96, "gold"), (106, "paper"), (148, "teal"), (192, "navy
 LAYOUTS = {
     "wide": (1600, 900, {"damon": (585, 60, 0.52), "page": (165, 40, 0.42), "wathore": (1090, 55, 0.46), "bernstein": (395, 330, 0.46), "joshi": (845, 325, 0.46)}),
     "tall": (800, 1060, {"damon": (375, 40, 0.42), "page": (60, 10, 0.36), "wathore": (400, 355, 0.4), "bernstein": (45, 365, 0.4), "joshi": (235, 635, 0.36)}),
-    "square": (1000, 1000, {"damon": (290, 95, 0.42), "page": (62, 112, 0.35), "wathore": (580, 130, 0.38), "bernstein": (170, 440, 0.4), "joshi": (505, 430, 0.4)}),
+    "square": (1000, 1000, {"damon": (290, 109, 0.42), "page": (62, 126, 0.35), "wathore": (580, 144, 0.38), "bernstein": (170, 446, 0.4), "joshi": (505, 440, 0.4)}),
 }
 # Width of each still. The live collage uses the first two layouts.
 STILLS = {"wide": 1400, "tall": 960, "square": 1400}

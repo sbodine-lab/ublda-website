@@ -1152,7 +1152,7 @@ body:has(.club-player[open]) {
   .eq-site .club-year .year-media img.on { filter: grayscale(0) contrast(1.02) brightness(1.02); }
 }
 /* The collage keeps the color of its paper. */
-.eq-site .club-year .year-media img.year-art { filter: none; }
+.eq-site .club-year .year-media img.year-art { filter: none; object-position: 53% 50%; }
 @media (prefers-reduced-motion: reduce) {
   .eq-site .club-track .portrait-frame img, .eq-site .year-media img, .eq-site .club-team > img { transition: none; }
 }
