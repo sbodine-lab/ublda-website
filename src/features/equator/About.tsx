@@ -56,24 +56,24 @@ const rows: Photo[][] = [
 export function About() {
   return (
     <div className="ab">
-      {/* One picture stays behind the whole story. scrollScenes.ts holds one
-          pane of glass in place and slides the panels through it. Without it
-          they scroll past as separate panes. */}
+      {/* The Winter Garden stays behind the story, and the camera walks into it
+          as the page scrolls. The story goes past in panes of light glass. */}
       <section className="ab-scene">
-        <HeroScene scene="wall" whole />
-        <div className="ab-screen">
+        <div className="ab-view">
+          <HeroScene scene="garden" whole />
+        </div>
+        <div className="ab-story">
           <div className="ab-open">
             <h1 className="eq-sr-only">About UBLDA</h1>
-            <p>
+            <p className="ab-glass">
               We are Undergraduate Business Leaders for Diverse Abilities, a
               student club at Michigan Ross building community and awareness
               around disability in&nbsp;business.
             </p>
           </div>
-          <div className="ab-pane" aria-hidden="true" />
-          <section className="ab-panel ab-start" aria-labelledby="ab-start-h">
+          <section className="ab-glass ab-start" aria-labelledby="ab-start-h">
             <h2 id="ab-start-h" className="eq-sr-only">How we started</h2>
-            <p className="ab-say">
+            <p>
               Ross undergraduates had no club for disability in business, so we
               started one in January 2026.
             </p>
@@ -83,8 +83,8 @@ export function About() {
               <Picture photo={club} sizes="96vw" />
             </picture>
           </section>
-          <section className="ab-panel">
-            <div className="ab-words">
+          <section className="ab-pair">
+            <div className="ab-glass ab-words">
               <h2>We bring in speakers</h2>
               <p>
                 Our first speakers came from business, law, film and research.
@@ -95,8 +95,8 @@ export function About() {
               <img src="/events/about-speakers-1312.webp" width="1312" height="905" loading="lazy" decoding="async" alt="Zach Damon smiles between Richard Bernstein and Aparna Joshi at our December panel" />
             </div>
           </section>
-          <section className="ab-panel">
-            <div className="ab-words">
+          <section className="ab-pair ab-turned">
+            <div className="ab-glass ab-words">
               <h2>We work with clients</h2>
               <p>
                 After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us in
@@ -110,26 +110,22 @@ export function About() {
               <img src="/consulting/arc-graduates.webp" width="1029" height="684" loading="lazy" decoding="async" alt="Three Arc Thrift Stores employees in red graduation caps with their arms around each other" />
             </div>
           </section>
-          <section className="ab-panel ab-mba">
-            <div className="ab-words">
-              <h2>We meet Ross MBAs</h2>
-              <p>
-                We are the undergraduate counterpart to{" "}
-                <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
-                the Ross MBA club.
-              </p>
-              <Link to="/community">See our community</Link>
-            </div>
+          <section className="ab-wide">
             <div className="ab-photo">
-              <Picture photo={panel} sizes="92vw" />
+              <Picture photo={panel} sizes="96vw" />
+            </div>
+            <div className="ab-glass ab-words">
+              <h2>We meet Ross MBAs</h2>
+              <div>
+                <p>
+                  We are the undergraduate counterpart to{" "}
+                  <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
+                  the Ross MBA club.
+                </p>
+                <Link to="/community">See our community</Link>
+              </div>
             </div>
           </section>
-          {/* A curb cut, drawn as the story moves along. */}
-          <div className="ab-line" aria-hidden="true">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 98H42L58 2H100" /></svg>
-            <div className="ab-drawn"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 98H42L58 2H100" /></svg></div>
-            <div className="ab-dot"><i /></div>
-          </div>
         </div>
       </section>
 

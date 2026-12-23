@@ -13,6 +13,7 @@ Each file has the path it used to have. To bring one back, move `archive/src/pag
 | `src/features/equator/stories` | A button that ran Page's team experiment on a new puzzle, and the older `models/table.ts` with a round table and speech bubbles. |
 | `public/stories` | The scenes that stood behind each speaker's headshot and an older picture of the December panel. |
 | `tests/team-model.test.ts` | The test for Page's team experiment. |
+| `src/features/equator/About.tsx`, `about.css`, `scenes/about.ts` | The About page over the terracotta wall, with one pane of glass that the story slid through. |
 | `src/lib` | Dates for the fall 2026 applications. |
 | `api`, `server` | An email route from when the site ran on Vercel. GitHub Pages can't run it. |
 | `scripts` | Checks written for the earlier designs. |

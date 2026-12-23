@@ -7,7 +7,7 @@ export type Shader = {
   /** Pictures it reads. With any, it reads clouds too if it is outdoors. */
   ART?: Art[];
 };
-export type Scene = "glass" | "wall" | "join" | "night" | "day" | "offices";
+export type Scene = "glass" | "wall" | "join" | "garden" | "night" | "day" | "offices";
 
 // The pictures the home page can open on. Visitors get the first. HeroScene.tsx
 // draws each one live over a still of itself, once the still has been shown.
@@ -41,6 +41,9 @@ export const SCENES: Record<
   // rendered in Blender, at the same hour and in the same weather as the home
   // page. With night: true it is always night there, as it was at first.
   join: { shader: () => import("./joinShader"), still: "ross-join", start: 24, focus: "78.5%", day: 0, samples: [1, 1, 1], outdoors: true },
+  // Behind the About page: the Winter Garden inside Ross, looking up through its
+  // glass roof. Modelled and rendered in Blender.
+  garden: { shader: () => import("./gardenShader"), still: "garden", start: 0, focus: "50%", day: 0, samples: [1, 1, 1], dive: 1, outdoors: true },
   // The first drawing of that corner, at night and by day. Kept to use again.
   night: { shader: () => import("./rossShader"), still: "ross-night", start: 24, focus: "78.5%", day: 0, samples: [5, 3, 2] },
   day: { shader: () => import("./rossShader"), still: "ross-day", start: 24, focus: "78.5%", day: 1, samples: [5, 3, 2] },
