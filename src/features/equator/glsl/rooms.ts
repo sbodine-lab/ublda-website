@@ -63,7 +63,7 @@ vec3 hallWall(vec2 xy, float soft) {
 // The lower room has the same tables the other way round. One read when sharp,
 // else two.
 float hallTables(vec2 xy, float soft) {
-  // Nobody sits quite still. The columns do.
+  // Nobody sits quite still. The columns do. A picture that has them already can define COLUMNS_SHOWN.
   float post = abs(fract((xy.x - HALL_START) / HALL_BAY + .5) - .5) * HALL_BAY;
   xy.x += .012 * sin(uTime * .5 + xy.x * 1.9) * smoothstep(.25, .55, post) * smoothstep(.75, 1.3, xy.y - (xy.y < 8.55 ? 3.85 : 8.65));
   float edge = max(.6 * soft, .012);
@@ -73,6 +73,9 @@ float hallTables(vec2 xy, float soft) {
   float a = low ? dots(TABLES, vec2((xy.y - 8.55) / 2.2, fract(along)), clamp(log2(soft * 45.), 0., 3.)).a
     : dots(POSTS, vec2((xy.y - 10.55) / 6.7, fract(along * 6. + .5)), clamp(log2(soft * 22.), 0., 3.)).a;
   if (wide > 0.) a = mix(a, dots(NEAR_SOFT, vec2((xy.y - 8.55) / 8.7, fract(along)), 0.).a, wide);
+#ifdef COLUMNS_SHOWN
+  if (low) return a;
+#endif
   return low ? max(a, .42 * smoothstep(.115 + edge, .115 - edge, post)) : .42 * a;
 }
 

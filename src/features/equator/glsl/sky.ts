@@ -105,12 +105,12 @@ const vec4 SEAS[11] = vec4[](
 // What the moon adds to the sky behind the building.
 vec3 moonlight(vec2 p, float pixel) {
   vec2 m = (p - moon.xy) / moon.z;
-  float far = length(m), open = pow(1. - veil, 1.4) * smoothstep(1., .9, uCover), full = uMoonFace.z;
+  float far = length(m), open = (1. - .85 * smoothstep(0., 1., veil)) * smoothstep(1., .9, uCover), full = uMoonFace.z;
   vec3 tint = mix(vec3(1., .66, .36), vec3(1., .95, .86), smoothstep(.15, .55, uMoon.y));
-  // The air glows round it. Thin cloud and the edges of thick cloud pass its light on and shine far more.
-  float thin = 4. * veil * (1. - veil);
+  // The air glows round it, and cloud close to it passes its light on.
+  float thin = veil * (1. - .6 * veil);
   vec3 c = mix(tint, vec3(.62, .80, 1.), .6) * full * (.10 * exp(-far * .55) + .035 * exp(-far * .13)) * (1. - .75 * veil);
-  c += mix(tint, vec3(.72, .86, 1.), .45) * full * thin * (.22 * exp(-far * .38) + .075 * exp(-far * .11));
+  c += mix(tint, vec3(.72, .86, 1.), .45) * full * thin * (.34 * exp(-far * .45) + .05 * exp(-far * .16));
   c *= smoothstep(1., .85, uCover);
   float soft = pixel / moon.z;
   if (far < 1. + soft) {

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { FAIR, type Light, lightOf, seasonOf } from "./light";
 import { type Moon, moonAt, nextMoon } from "./moon";
-import { ANN_ARBOR, type Hour, overhead, wanted, WEATHERS } from "./overhead";
+import { ANN_ARBOR, type Hour, overhead, TREES, wanted, WEATHERS } from "./overhead";
 import type { Sun } from "./sun";
 import { fetchWeather } from "./weather";
 import { inWinter } from "./winterBreak";
@@ -50,7 +50,9 @@ function look(): Sky {
     });
   }
   const moon = moonOver();
-  return { hour, bright, light: lightOf(sun, weather, moon, seasonOf(Date.now())), sun, moon, winter: inWinter() };
+  const trees = wanted().find((word) => Object.hasOwn(TREES, word));
+  const season = trees ? TREES[trees] : seasonOf(Date.now());
+  return { hour, bright, light: lightOf(sun, weather, moon, season), sun, moon, winter: inWinter() };
 }
 
 function update() {

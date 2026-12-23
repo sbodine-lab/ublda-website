@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import test from 'node:test'
+import { courtPictures } from '../src/features/equator/courtPictures.ts'
 import { SCENES } from '../src/features/equator/heroScenes.ts'
 import { FAIR, between, lightOf, seasonOf } from '../src/features/equator/sky/light.ts'
 import { moonAt } from '../src/features/equator/sky/moon.ts'
@@ -41,12 +42,23 @@ test('the forecast becomes rain, snow, fog or a fair sky', () => {
 })
 
 test('every scene under the sky has its stills, with and without snow', () => {
-  for (const { still, outdoors } of Object.values(SCENES))
+  for (const { still, outdoors, leaves } of Object.values(SCENES))
     if (outdoors)
       for (const hour of ['', '-sunrise', '-day', '-sunset'])
-        for (const snow of ['', '-snow'])
+        for (const ground of leaves ? ['', '-snow', '-spring'] : ['', '-snow'])
           for (const end of ['.avif', '.jpg', '-portrait.avif', '-portrait.jpg'])
-            assert.ok(existsSync(`public/film/${still}${hour}${snow}${end}`), `${still}${hour}${snow}${end}`)
+            assert.ok(existsSync(`public/film/${still}${hour}${ground}${end}`), `${still}${hour}${ground}${end}`)
+})
+
+test('the courtyard has its pictures for every light, season and shape', () => {
+  for (const upright of [false, true]) {
+    Object.assign(globalThis, { matchMedia: () => ({ matches: upright }) })
+    for (const season of [0, 1, 2, 4])
+      for (const settled of [0, 1])
+        for (const [height, bearing] of [[-20, 265], [2, 120], [22, 165], [30, 210], [2, 237]])
+          for (const { file } of courtPictures(lightOf({ height, bearing }, { ...FAIR, settled }, undefined, season)))
+            assert.ok(existsSync(`public/film/${file}.avif`), file)
+  }
 })
 
 test('every photograph of clouds is there in both shapes', () => {
@@ -56,10 +68,11 @@ test('every photograph of clouds is there in both shapes', () => {
 
 test('only the clouds in the sky are loaded, and they fade into the next', () => {
   Object.assign(globalThis, { matchMedia: () => ({ matches: false }) })
-  const asked = new Set<string>(), shown: Record<string, string> = {}, missing = new Set<string>()
+  const asked = new Set<string>(), shown: Record<string, string> = {}, missing = new Set<string>(), dropped: string[] = []
   const clouds = plates({
     state: ({ file }: { file: string }) => (asked.add(file), missing.has(file) ? 'missing' : 'here'),
     show: ({ name, file }: { name: string; file: string }) => (shown[name] = file),
+    forget: (file: string) => dropped.push(file),
   } as unknown as Parameters<typeof plates>[0])
   const file = (...sky: Parameters<typeof photoFor>) => PHOTOS[photoFor(...sky)].file
 
@@ -74,6 +87,7 @@ test('only the clouds in the sky are loaded, and they fade into the next', () =>
   let last = 0
   for (let step; (step = clouds.turn('sunset', 0.3, 0.1)); last = Number(step.uForming)) assert.ok(Number(step.uForming) >= last)
   assert.equal(last, 1)
+  assert.deepEqual(dropped, [file('day', 0.3)])
 
   // Clouds that can't be had leave the ones before them in the sky, and the cover they can show.
   missing.add(file('sunset', 1))

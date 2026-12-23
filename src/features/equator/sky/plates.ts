@@ -35,14 +35,21 @@ export function plates(on: ReturnType<typeof gallery>) {
         // photograph is here, and if it never comes, the one before it stays.
         if ((forming === 1 || step === undefined) && on.state(art(next)) === "here") {
           // The same clouds in another shape, after a screen has turned, are simply there.
+          const before = now;
           was = step === undefined || now?.photo === next.photo ? undefined : now;
           now = next;
           forming = was ? 0 : 1;
+          if (before && !was) on.forget(before.file);
           if (was) on.show({ ...art(was), name: "uCloudsWas" });
           on.show(art(now));
         } else if (forming === 1) return;
       } else if (forming === 1) return;
       forming = step === undefined ? 1 : Math.min(1, forming + step / CHANGE);
+      if (was && forming === 1) {
+        on.show({ ...art(now!), name: "uCloudsWas" });
+        on.forget(was.file);
+        was = undefined;
+      }
       return {
         uForming: forming * forming * (3 - 2 * forming),
         uKey: keyOf(PHOTOS[now!.photo]),

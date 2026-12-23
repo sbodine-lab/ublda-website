@@ -1,13 +1,13 @@
 const PIXELS = 1_000_000; // In one strip.
 
 /** Fills a texture with a picture, or with a part of it given as left, top,
-    width and height. A whole photo at once holds the page up, often while
+    width and height. A grey one takes a quarter of the room. A whole photo at once holds the page up, often while
     someone scrolls, so it goes in as strips. Call `fill` once a frame. */
 export function inStrips(
   gl: WebGL2RenderingContext,
   texture: WebGLTexture,
   picture: ImageBitmap,
-  { mips = false, part = [0, 0, picture.width, picture.height] }: { mips?: boolean; part?: number[] } = {},
+  { mips = false, grey = false, part = [0, 0, picture.width, picture.height] }: { mips?: boolean; grey?: boolean; part?: number[] } = {},
 ) {
   const [left, top, wide, tall] = part;
   const rows = Math.max(1, Math.floor(PIXELS / wide));
@@ -25,7 +25,7 @@ export function inStrips(
     }).then((it) => (strip = it), () => (failed = true));
   };
   bind();
-  gl.texStorage2D(gl.TEXTURE_2D, mips ? Math.floor(Math.log2(Math.max(wide, tall))) + 1 : 1, gl.RGBA8, wide, tall);
+  gl.texStorage2D(gl.TEXTURE_2D, mips ? Math.floor(Math.log2(Math.max(wide, tall))) + 1 : 1, grey ? gl.R8 : gl.RGBA8, wide, tall);
   cut();
   return {
     /** Hands over the next strip if it is ready. */
@@ -33,7 +33,7 @@ export function inStrips(
       if (failed) throw new Error("This picture can't be read.");
       if (!strip) return "waiting";
       bind();
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, done, gl.RGBA, gl.UNSIGNED_BYTE, strip);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, done, grey ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, strip);
       done += strip.height;
       strip.close();
       strip = undefined;
