@@ -19,7 +19,9 @@ export function hourOf({ height, bearing }: Sun): Hour {
   return bearing < 180 ? "sunrise" : "sunset";
 }
 
-// Any sky can be seen at ublda.org/?sky=sunset, ?sky=snow or ?sky=night-rain.
+// Any sky can be seen at ublda.org/?sky=sunset, ?sky=snow or ?sky=night-rain,
+// a moon at ?sky=night-moon or ?sky=night-crescent and a shooting star at
+// ?sky=night-star.
 const HOURS: Record<string, Sun> = {
   dawn: { height: -3.5, bearing: 117 },
   sunrise: { height: 1.5, bearing: 118 },

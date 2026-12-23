@@ -1,4 +1,5 @@
-import type { Sun } from "./sun";
+import type { Moon } from "./moon";
+import { rad, type Sun } from "./sun.ts";
 
 type Color = [number, number, number];
 
@@ -70,6 +71,13 @@ export type Light = Tones & Weather & {
   shadow: number;
   /** 0 at night, 1 by day. */
   day: number;
+  /** How far the moon is across its path and how high it has climbed, each
+      from 0 to 1, then how strongly it shows. */
+  moon: Color;
+  /** The way to the sun from its face: right, up and towards the viewer. */
+  moonSun: Color;
+  /** Where north is on its face: right and up. Then how much of it is lit. */
+  moonFace: Color;
 };
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -105,8 +113,25 @@ function turnOf({ height, bearing }: Sun) {
     : Math.max(-2.3, -1.05 - ((bearing - 180) / 60) * 0.75);
 }
 
+// The picture shows a small piece of the eastern sky, where the real moon
+// passes for an hour or two a night. So its whole path is drawn in that piece:
+// it comes up behind the roof when it really rises and goes down when it sets.
+function moonlight(moon: Moon | undefined, sun: Sun, south: boolean): Pick<Light, "moon" | "moonSun" | "moonFace"> {
+  if (!moon) return { moon: [0.5, 1, 0], moonSun: [0, 0, 1], moonFace: [0, 1, 1] };
+  const east = Math.cos(moon.height * rad) * Math.sin(moon.bearing * rad);
+  return {
+    moon: [
+      0.5 - 0.5 * (south ? -east : east),
+      Math.min(1, Math.max(0, moon.height / 60)) ** 0.7,
+      step(-2, 0, moon.height) * step(-1, -8, sun.height),
+    ],
+    moonSun: moon.lit,
+    moonFace: [...moon.north, (1 + moon.lit[2]) / 2],
+  };
+}
+
 /** Everything the drawing needs to know about the hour and the weather. */
-export function lightOf(sun: Sun, weather: Weather, south = false): Light {
+export function lightOf(sun: Sun, weather: Weather, south = false, moon?: Moon): Light {
   const { height } = sun;
   // South of the equator the midday sun stands in the north.
   const bearing = south ? (540 - sun.bearing) % 360 : sun.bearing;
@@ -124,7 +149,7 @@ export function lightOf(sun: Sun, weather: Weather, south = false): Light {
   const grey = Math.max(step(0.6, 1, weather.cover), weather.fog);
   const wet = Math.max(weather.rain, weather.snow * 0.4);
   const sum = tones.shade[0] * 0.3 + tones.shade[1] * 0.5 + tones.shade[2] * 0.2;
-  // Cloud shuts out the last of the light early, and hides the moon.
+  // Cloud shuts out the last of the light early.
   const dark = (1 - 0.6 * weather.rain) * mix(0.42, 1, step(-7, 6, height));
   // Grey by day and slate at night.
   const flat: Color = [
@@ -143,9 +168,9 @@ export function lightOf(sun: Sun, weather: Weather, south = false): Light {
   tones.shade = tint(blend(tones.shade, flat, grey * 0.35), [fill, fill, fill]);
   tones.lamps = mix(tones.lamps, 1, 0.55 * grey * (0.5 + 0.5 * wet) * day);
 
-  // At night the light on the walls is the moon's, from its own side.
+  // At night a little light from the town falls on the walls from behind the viewer.
   const turn = turnOf({ height, bearing });
-  const climb = Math.max(height, 0) * (Math.PI / 180);
+  const climb = Math.max(height, 0) * rad;
   const from: Color = height < -4
     ? [-0.608, 0.507, 0.61]
     : [Math.sin(turn) * Math.cos(climb), Math.sin(climb), Math.cos(turn) * Math.cos(climb)];
@@ -155,6 +180,7 @@ export function lightOf(sun: Sun, weather: Weather, south = false): Light {
     from,
     shadow: height < -4 ? -20 : 11.5 - 32 * Math.tan(climb),
     day,
+    ...moonlight(moon, sun, south),
   };
 }
 

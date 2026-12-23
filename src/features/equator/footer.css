@@ -84,12 +84,12 @@
     background: #0a2f4f;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    -webkit-mask-image: linear-gradient(#000 3%, #0000 14%);
-    mask-image: linear-gradient(#000 3%, #0000 14%);
+    -webkit-mask-image: linear-gradient(#000 3%, #0000 7.5%);
+    mask-image: linear-gradient(#000 3%, #0000 7.5%);
   }
   .eq-site .club-end.is-day .film-glass { background: var(--solid); }
   .eq-site .club-end .film-glass::before { display: none; }
-  .club-end .club-film::after { -webkit-mask-image: linear-gradient(#0000 4%, #000 14%); mask-image: linear-gradient(#0000 4%, #000 14%); }
+  .club-end .club-film::after { -webkit-mask-image: linear-gradient(#0000 4%, #000 7.5%); mask-image: linear-gradient(#0000 4%, #000 7.5%); }
   .club-invite { flex: none; width: auto; min-height: 0; justify-items: center; gap: 24px; padding: 72px 24px 56px; text-align: center; }
   .eq-site .club-end .club-invite :is(h2, p) { font-size: clamp(2.5rem, 5.4vw, 4rem); }
   .club-directory { margin: 0 16px; }

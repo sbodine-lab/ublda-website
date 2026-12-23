@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { FAIR, type Light, lightOf, type Weather } from "./light";
+import { moonAt, nextMoon } from "./moon";
 import { type Hour, overhead, wanted } from "./overhead";
+import type { Place } from "./places";
 import { fetchWeather } from "./weather";
 
 export type Sky = { hour: Hour; bright: boolean; light: Light };
@@ -13,6 +15,15 @@ const WEATHERS: Record<string, Partial<Weather>> = {
   snow: { cover: 1, snow: 0.7, wind: 0.2, settled: 1 },
   fog: { cover: 0.95, fog: 0.8 },
 };
+
+const PHASES: Record<string, number> = { crescent: 0.12, quarter: 0.25, gibbous: 0.38, full: 0.5 };
+
+/** The moon over the visitor now, or the one picked in the address. */
+function moonOver({ latitude, longitude }: Place) {
+  const now = moonAt(Date.now(), latitude, longitude);
+  const word = wanted().find((it) => it === "moon" || Object.hasOwn(PHASES, it));
+  return (word && nextMoon(PHASES[word] ?? now.phase, latitude, longitude)) || now;
+}
 
 let sky: Sky | undefined;
 let weather = FAIR;
@@ -35,7 +46,7 @@ function look(): Sky {
       update();
     });
   }
-  return { hour, bright, light: lightOf(sun, weather, !chosen && place.latitude < 0) };
+  return { hour, bright, light: lightOf(sun, weather, !chosen && place.latitude < 0, moonOver(place)) };
 }
 
 function update() {
