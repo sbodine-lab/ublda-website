@@ -31,6 +31,7 @@ function Portrait({ name }: { name: string }) {
           width="800"
           height="800"
           loading="lazy"
+          decoding="async"
           alt=""
           onError={() => setMissing(true)}
         />

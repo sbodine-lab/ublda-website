@@ -42,7 +42,7 @@ export function WhatWeDo() {
             <Link to={to}>
               {art ?? (
                 <span className="work-photo">
-                  <img src={image} alt={alt} loading="lazy" />
+                  <img src={image} alt={alt} loading="lazy" decoding="async" />
                 </span>
               )}
               <h3>{title}</h3>

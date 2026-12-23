@@ -55,6 +55,7 @@ export function Conversations() {
                   <div className="portrait-frame">
                     <img
                       loading="lazy"
+                      decoding="async"
                       src={"/guests/" + img + "-900.webp"}
                       alt=""
                     />

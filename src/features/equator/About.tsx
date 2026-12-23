@@ -21,6 +21,7 @@ function Picture({ photo, sizes }: { photo: Photo; sizes: string }) {
       height={photo.height}
       alt={photo.alt}
       loading="lazy"
+      decoding="async"
     />
   );
 }
@@ -91,7 +92,7 @@ export function About() {
               <Link to="/speakers">Meet our speakers</Link>
             </div>
             <div className="ab-photo">
-              <img src="/events/about-speakers-1312.webp" width="1312" height="905" loading="lazy" alt="Zach Damon smiles between Richard Bernstein and Aparna Joshi at our December panel" />
+              <img src="/events/about-speakers-1312.webp" width="1312" height="905" loading="lazy" decoding="async" alt="Zach Damon smiles between Richard Bernstein and Aparna Joshi at our December panel" />
             </div>
           </section>
           <section className="ab-panel">
@@ -106,7 +107,7 @@ export function About() {
               <Link to="/consulting/work">See our consulting work</Link>
             </div>
             <div className="ab-photo">
-              <img src="/consulting/arc-graduates.webp" width="1029" height="684" loading="lazy" alt="Three Arc Thrift Stores employees in red graduation caps with their arms around each other" />
+              <img src="/consulting/arc-graduates.webp" width="1029" height="684" loading="lazy" decoding="async" alt="Three Arc Thrift Stores employees in red graduation caps with their arms around each other" />
             </div>
           </section>
           <section className="ab-panel ab-mba">
