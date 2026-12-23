@@ -6,7 +6,10 @@ import type { CardGradient } from "./cardGradient";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import "./memberCard.css";
 
-/** A picture of the answers so far. Initials pick a member's colours and the
+/** The consulting card is not on the site. It is kept for people who make the
+    team, since the interest form only shows interest.
+
+    A picture of the answers so far. Initials pick a member's colours and the
     year picks a consultant's. A card with `since` belongs to a member, and
     `gradient` lets the page around it take a picture. */
 type MemberCardProps = { id: "membership" | "consulting"; values: Values; done?: boolean; since?: string; gradient?: RefObject<CardGradient | null> };
