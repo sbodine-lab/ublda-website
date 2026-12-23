@@ -44,4 +44,5 @@ import "./grain.css";
 import "./footerLinks.css";
 import "./footer.css";
 import "../../pages/consulting/consultingFooter.css";
+import "../../pages/consulting/flight/flight.css";
 import "./access.css";
