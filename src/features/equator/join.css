@@ -4,7 +4,7 @@
 .joinup-open { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; padding: 0 24px 24px; background: #0b2c49; overflow: hidden; overflow: clip; }
 .eq-site .joinup-open .club-film { position: absolute; inset: 0; z-index: -1; height: auto; margin: 0; }
 .eq-site .joinup-open .club-film :is(.film-glass, .film-color) { display: none; }
-.eq-site .joinup-open .club-film::after { background: linear-gradient(90deg, #06253f99, #06253f00 60%); opacity: 1; mix-blend-mode: normal; transform: none; animation: none; }
+.eq-site .joinup-open .club-film::after { background: linear-gradient(90deg, #06253f8c, #06253f00 46%); opacity: 1; mix-blend-mode: normal; transform: none; animation: none; }
 .eq-site .edition .joinup h1 { flex: 1; display: grid; align-content: end; margin: 0; padding: 112px 8vw 40px var(--lead); color: #fff; font: 400 clamp(3rem, 4.4vw, 5rem)/1 var(--serif); letter-spacing: -.03em; overflow-wrap: normal; }
 .joinup-ways { flex: none; display: grid; grid-template-columns: var(--cols); gap: 16px; min-height: 48svh; scroll-margin-top: 88px; }
 .joinup-ways:not([data-open=""]) { grid-template: 1fr auto / minmax(0, 1fr); }
@@ -63,10 +63,11 @@
 .eq-site .edition .joinup .ledger h2 { margin-top: 18px; }
 .joinup .ledger > div:last-child { padding: 0; }
 
-/* Upright, the title lies on the building, so the picture darkens toward it. */
+/* Upright, the title lies on the building, so the picture darkens behind it. */
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
   .eq-site .joinup-open .club-film::after { background: none; }
-  .eq-site .edition .joinup h1 { margin: 0 -24px; padding-inline: 9.8vw; background: linear-gradient(#06253f00 25%, #06253fd1 78%); }
+  .eq-site .edition .joinup h1 { margin: 0 -24px; padding-inline: 9.8vw; 
+    background: radial-gradient(76% 66px at 40% calc(100% - 46px), #06253f9e 58%, #06253f00), linear-gradient(#06253f00 calc(100% - 40px), #06253fd1); }
   .joinup-ways { position: relative; }
   .joinup-ways::before { content: ""; position: absolute; inset: 0 -24px -24px; z-index: -1; background: #06253fd1; }
 }
@@ -86,7 +87,7 @@
 @media (max-width: 767px) {
   .joinup, .joinup-form > .guided { --cols: minmax(0, 1fr); --in: 20px; --lead: 20px; }
   .joinup-open { padding: 0 12px 12px; }
-  .eq-site .edition .joinup h1 { margin: 0 -12px; padding: calc(40px + 3.5rem) var(--edge) 20px; font-size: min(3.25rem, 15vw); }
+  .eq-site .edition .joinup h1 { margin: 0 -12px; padding: calc(40px + 5.5rem) var(--edge) 20px; font-size: min(3.25rem, 15vw); }
   .joinup-ways { gap: 8px; }
   .joinup-way, .joinup-form > .guided, .eq-site .joinup-offer button::after { border-radius: 18px; }
   .joinup-ways[data-open=""] .joinup-offer { gap: 22px; padding: 26px 20px 20px; }

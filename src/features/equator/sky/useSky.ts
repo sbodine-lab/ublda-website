@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { FAIR, type Light, lightOf, type Weather } from "./light";
+import { FAIR, type Light, lightOf, seasonOf, type Weather } from "./light";
 import { type Moon, moonAt, nextMoon } from "./moon";
 import { ANN_ARBOR, type Hour, overhead, wanted } from "./overhead";
 import type { Sun } from "./sun";
@@ -27,6 +27,7 @@ function moonOver() {
 }
 
 let sky: Sky | undefined;
+let dark: { of: Sky; sky: Sky } | undefined;
 let weather = FAIR;
 let asked = 0;
 let waiting = false;
@@ -48,7 +49,7 @@ function look(): Sky {
     });
   }
   const moon = moonOver();
-  return { hour, bright, light: lightOf(sun, weather, moon), sun, moon };
+  return { hour, bright, light: lightOf(sun, weather, moon, seasonOf(Date.now())), sun, moon };
 }
 
 function update() {
@@ -87,11 +88,21 @@ export function watchWeather() {
   };
 }
 
-/** The sky over Ann Arbor: its hour, its weather and its moon. */
-export function useSky(on: boolean | undefined): Sky | undefined {
+const MIDNIGHT: Sun = { height: -20, bearing: 265 };
+/** The same weather and moon once the sun is well down. */
+function atNight(of: Sky): Sky {
+  if (dark?.of !== of)
+    dark = { of, sky: { ...of, hour: "night", bright: false, sun: MIDNIGHT, light: lightOf(MIDNIGHT, weather, of.moon) } };
+  return dark.sky;
+}
+
+/** The sky over Ann Arbor: its hour, its weather and its moon. With `night`
+    the sun stays down. */
+export function useSky(on: boolean | undefined, night?: boolean): Sky | undefined {
+  const under = (now: Sky) => (night ? atNight(now) : now);
   return useSyncExternalStore(
     on ? subscribe : none,
-    () => (on ? (sky ??= look()) : undefined),
-    () => (on ? look() : undefined), // For pages written at build.
+    () => (on ? under((sky ??= look())) : undefined),
+    () => (on ? under(look()) : undefined), // For pages written at build.
   );
 }

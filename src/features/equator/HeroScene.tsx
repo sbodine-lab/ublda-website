@@ -32,9 +32,9 @@ function compile(gl: WebGL2RenderingContext, shader: Shader) {
     `whole` it takes the length of its section to do it. With `back` it comes
     back out as the picture arrives. */
 export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolean; back?: boolean }) {
-  const { shader: source, still, start, focus, day, samples, dive, outdoors } = SCENES[scene];
+  const { shader: source, still, start, focus, day, samples, dive, outdoors, night } = SCENES[scene];
   const paused = useMotionPaused();
-  const sky = useSky(outdoors);
+  const sky = useSky(outdoors, night);
   const canvas = useRef<HTMLCanvasElement>(null);
   // Kept between pauses, so the building carries on from where it stopped.
   const clock = useRef(start);

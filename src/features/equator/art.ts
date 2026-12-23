@@ -75,7 +75,8 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
   };
   return {
     /** Where a picture has got to. The first call sends for it. */
-    state(art: Art) {
+    state(wanted: Art) {
+      const art = { ...wanted }; // A phone may turn, and then ask for another file.
       if (!asked.has(art.file)) {
         asked.set(art.file, "coming");
         open(art.file).then(

@@ -7,7 +7,7 @@ export type Shader = {
   /** Pictures it reads. With any, it reads clouds too if it is outdoors. */
   ART?: Art[];
 };
-export type Scene = "glass" | "wall" | "night" | "day" | "offices";
+export type Scene = "glass" | "wall" | "join" | "night" | "day" | "offices";
 
 // The pictures the home page can open on. Visitors get the first. HeroScene.tsx
 // draws each one live over a still of itself, once the still has been shown.
@@ -28,6 +28,8 @@ export const SCENES: Record<
     dive?: number;
     /** Follows the hour and weather in Ann Arbor, with a still for each part of the day. */
     outdoors?: boolean;
+    /** Outdoors, but with the sun always down. */
+    night?: boolean;
   }
 > = {
   // The frosted glass corner of the Ross School of Business beside its
@@ -35,7 +37,10 @@ export const SCENES: Record<
   glass: { shader: () => import("./glassShader"), still: "glass", start: 20, focus: "75%", day: 0, samples: [5, 4, 2], dive: 0.64, outdoors: true },
   // The terracotta wall, close up at night.
   wall: { shader: () => import("./wallShader"), still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.68 },
-  // A corner of the same building seen whole, at night and by day.
+  // Behind the Join page: the corner of Blau Hall seen whole, modelled and
+  // rendered in Blender, at night whatever the hour but in the real weather.
+  join: { shader: () => import("./joinShader"), still: "ross-join", start: 24, focus: "78.5%", day: 0, samples: [1, 1, 1], outdoors: true, night: true },
+  // The first drawing of that corner, at night and by day. Kept to use again.
   night: { shader: () => import("./rossShader"), still: "ross-night", start: 24, focus: "78.5%", day: 0, samples: [5, 3, 2] },
   day: { shader: () => import("./rossShader"), still: "ross-day", start: 24, focus: "78.5%", day: 1, samples: [5, 3, 2] },
   // An office building at dusk, the first of these. Kept to use again.
