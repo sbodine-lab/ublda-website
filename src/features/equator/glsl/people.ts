@@ -118,6 +118,12 @@ vec4 person(int who, float walked, vec2 p, float soft) {
     vec3 tunic = mix(vec3(dot(c.rgb, vec3(.3, .6, .1))), c.rgb, .45) * vec3(.62, .68, .66);
     c.rgb = mix(mix(c.rgb, tunic, smoothstep(1.40, 1.30, p.y)), vec3(.075, .088, .118) * (.4 + .8 * c.r), white);
   }
+  // The body of the grey-haired man came without hair and sunburnt.
+  if (who == 2) {
+    float head = smoothstep(1.50, 1.56, p.y), hair = head * smoothstep(-.03, .03, p.y - 1.633 - .55 * p.x);
+    c.rgb = mix(c.rgb, mix(vec3(dot(c.rgb, vec3(.3, .6, .1))), c.rgb, .78) * vec3(.74, .75, .74), head);
+    c.rgb = mix(c.rgb, vec3(.125, .120, .115) * (.6 + c.r), hair);
+  }
   return vec4(c.rgb, clamp((c.a - .256) / .74, 0., 1.) * smoothstep(0., .12, min(rim.x, rim.y)));
 }
 `;
