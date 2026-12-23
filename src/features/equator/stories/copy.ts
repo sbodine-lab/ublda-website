@@ -399,7 +399,7 @@ export const stories: Record<string, Beat[]> = {
         "The friends from U-M first pooled savings with family and friends to buy a small apartment building. A family friend needed a long-term home. “It wasn’t really a business idea on our part.”",
         "They spent almost a year learning disability housing. In 2024 Nestidd still owned all four homes.",
       ],
-      picture: "Four houses on a street at dusk. Their windows light up one house at a time.",
+      picture: "Four different houses on a street at dusk. Their windows light up one house at a time as someone in a wheelchair goes up a ramp to an open door.",
     },
     {
       key: "lease", ground: "mint", stop: "Leases", when: "How a house works",
@@ -408,7 +408,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "The agency gets a “home menu” of about 25 houses to choose from. Leases run five to ten years. Most homes look like the others on the street and some get a ramp or a roll-in shower.",
       ],
-      picture: "A house cut open shows bedrooms, a roll-in shower, a kitchen and a ramp. The part each group handles is in full color.",
+      picture: "The front of a house folds away and shows bedrooms, a roll-in shower, a kitchen and a ramp. The part each group handles is in full color.",
       choices: { label: "Who does what", options: [
         { label: "Nestidd", text: "Nestidd buys the house, adapts it and handles the big repairs." },
         { label: "Care agency", text: "The agency leases the house and supports the people who live there." },
@@ -423,7 +423,7 @@ export const stories: Record<string, Beat[]> = {
         "Patricia Menszak managed 26 group homes for the agency. Menszak turned to Nestidd instead of finding a house alone, the Philadelphia Inquirer reported in February 2020.",
         "The plan was for the agency to lease a new house from Nestidd and for Nestidd to buy the old one. Nestidd had already provided a house for three men in Prospect Park.",
       ],
-      picture: "A house cut open shows a steep staircase with three people at the bottom. A line runs from them to another house.",
+      picture: "Three women wait at the bottom of a steep staircase. Its steps fly off and lie down as a flat path to a house with an open door and no stairs.",
     },
     {
       key: "homes", ground: "navy", stop: "Today", when: "2017 to now",
@@ -433,7 +433,7 @@ export const stories: Record<string, Beat[]> = {
         "The company raised $100 million in equity in 2022. Its count of homes has climbed from four in 2017 to more than 900 now. In 2024 those homes were in about 30 states.",
         "Growing took a special kind of loan, because lenders were set up for owners whose houses are all in one area. Parker credits a Freddie Mac program.",
       ],
-      picture: "Tiny houses, one for each home, spread outward from the first four.",
+      picture: "Tiny lit houses, one for each home, spread outward from the first four over the pieces of a map at night.",
       choices: { label: "Homes owned by Nestidd", play: true, options: [
         { label: "2017", figure: "4 homes", text: "Nestidd buys its first homes for a care agency in Philadelphia." },
         { label: "2020", figure: "65 homes", text: "The homes are spread across seven states." },
@@ -449,7 +449,7 @@ export const stories: Record<string, Beat[]> = {
         "The nonprofit is called Plantidd and many of those homes are not owned by Nestidd.",
         "Parker told Freddie Mac that “long-term care is about more than just the care. It’s about the person who’s receiving it.”",
       ],
-      picture: "Vegetables and flowers grow in raised beds behind a house while three people look after them.",
+      picture: "Vegetables and flowers grow in raised beds behind a house. Three people water them, pick tomatoes and carry the harvest to a table.",
     },
   ],
 };
