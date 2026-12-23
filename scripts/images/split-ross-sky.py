@@ -84,17 +84,17 @@ up = E - ys
 tall = np.vstack([cv2.remap(rgba, xs - up * .618, up, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT), rgba])
 tall_sky = np.vstack([rgb[1:E + 1][::-1], rgb])
 
-def save(arr, name, box=None, size=None, q=84):
+def save(arr, name, box=None, size=None, q=48, webp=78):
     im = Image.fromarray(arr)
     if box: im = im.crop(box)
     if size: im = im.resize(size, Image.LANCZOS)
-    im.save(D + name, quality=q, method=5)
+    im.save(f'{D}{name}.avif', quality=q, speed=4)
+    im.save(f'{D}{name}.webp', quality=webp, method=5)
 
 PHONE = (224, 0, 224 + 1234, 2160)
 if __name__ == '__main__':
-    save(tall_sky, 'ross-split-sky-2478.webp')
-    save(tall_sky, 'ross-split-sky-1600.webp', size=(1600, 1556))
-    save(rgb, 'ross-split-sky-mobile.webp', PHONE, (1080, 1890))
-    save(tall, 'ross-split-building-2478.webp')
-    save(tall, 'ross-split-building-1600.webp', size=(1600, 1556))
-    save(rgba, 'ross-split-building-mobile.webp', PHONE, (1080, 1890))
+    save(tall_sky, 'ross-split-sky-1600', size=(1600, 1556))
+    save(rgb, 'ross-split-sky-mobile', PHONE, (810, 1418))
+    save(tall, 'ross-split-building-2200', size=(2200, 2140), q=50)
+    save(tall, 'ross-split-building-1600', size=(1600, 1556), q=52)
+    save(rgba, 'ross-split-building-mobile', PHONE, (960, 1680), webp=60)

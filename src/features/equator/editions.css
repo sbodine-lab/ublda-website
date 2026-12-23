@@ -721,8 +721,20 @@
   inset: 0;
   z-index: 1;
   opacity: 0;
-  background: linear-gradient(#e3eff9d9, #eef4f8eb 45%, #f6f6f4 88%);
+  background: linear-gradient(#8fbfeefa, #c4ddf4 34%, #e6f0f9 62%, #f6f6f4 90%);
 }
+/* Drawn clouds, between the sky and the building. They show once they are ready. */
+.scene-program .clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .5s;
+}
+.scene-program .clouds[data-live] { opacity: 1; }
+.scene-program .ross-building { z-index: 2; }
 .scene-program .scene-cover:after { opacity: 0; }
 .scene-program .scene-opening {
   align-items: start;
@@ -760,7 +772,9 @@
   font-size: 1.125rem;
 }
 .eq-site .scene-program .scene-panel .scene-next { max-width: 30em; text-wrap: balance; font: 1.5rem/1.3 var(--serif); }
-.scene-program.playing { height: 265svh; }
+.scene-program.playing { height: 330svh; }
+/* Room below the words for the sea of cloud. */
+.eq-site .scene-program.playing .scene-panel { padding-bottom: 24svh; }
 .playing .ross-layer img { will-change: transform; }
 @media (max-width: 767px) {
   .scene-program .scene-opening { padding-top: 104px; }

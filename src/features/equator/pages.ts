@@ -4,12 +4,14 @@ import { page } from "./pageLoading";
    page is not here because it comes with the shell. scripts/prepare-github-pages.mjs
    preloads the right file from each page's HTML. */
 const editions = () => import("./Editions");
+const consulting = () => import("../../pages/Consulting");
 const speakers = () => import("./Speakers");
 
 export const About = page(() => import("./About").then((m) => m.About));
 export const EventsPage = page(() => import("./EventsPage").then((m) => m.EventsPage));
 export const JoinPage = page(() => import("./JoinPage").then((m) => m.JoinPage));
-export const Consulting = page(() => import("../../pages/Consulting").then((m) => m.default));
+export const Consulting = page(() => consulting().then((m) => m.default));
+export const ConsultingFooter = page(() => consulting().then((m) => m.ConsultingFooter));
 export const Speakers = page(() => speakers().then((m) => m.Speakers));
 export const SpeakerPage = page(() => speakers().then((m) => m.SpeakerPage));
 export const Roster = page(() => editions().then((m) => m.Roster));

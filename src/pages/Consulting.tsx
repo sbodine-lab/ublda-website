@@ -8,6 +8,8 @@ import '../features/equator/consulting.css'
 import { Scene, Roster, PageHeading } from "../features/equator/Editions"
 import { LEADERS } from '../lib/consultingTeam'
 
+export { ConsultingFooter } from './consulting/ConsultingFooter'
+
 const home = '/consulting'
 const client = 'Our Winter 2027 client is a large consumer brands company.'
 const pages = {
@@ -24,13 +26,14 @@ const links = [
   ['Recruitment', '/consulting/apply'], ['Contact', '/consulting/contact'],
 ]
 
-/** The question Arc asked, with a link to the project on the overview. */
+/** The question Arc asked, over a map where light spreads out from Colorado. */
 function ArcQuestion({ link = false }: { link?: boolean }) {
   return <section className="program-arc" aria-labelledby="arc-title">
-    <img src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores" />
-    <div>
-      <h2 id="arc-title">Could Arc University reach a national audience?</h2>
-      <p>Arc Thrift Stores asked UBLDA to assess whether an online version of its employee education program could reach learners nationwide and cover its costs.</p>
+    <h2 id="arc-title">Could Arc University reach a national audience?</h2>
+    <div className="arc-map" aria-hidden="true"><i /><b /></div>
+    <div className="arc-ask">
+      <img src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores" />
+      <p>Arc Thrift Stores is based in Colorado. It asked UBLDA whether an online version of Arc University, its education program for employees, could reach learners nationwide and cover its costs.</p>
       {link && <Link className="club-btn is-navy" to="/consulting/work">Read about the project</Link>}
     </div>
   </section>
@@ -56,11 +59,15 @@ function Projects() {
           <p><a href="https://arcthrift.com/university">Explore Arc University</a></p>
         </div>
       </section>
-      <section className="report-grid">
+      <section className="report-grid arc-study">
         <h2>Fall 2026</h2>
         <div>
-          <p>Seven UBLDA analysts took on the question in fall 2026. The project looks at how enrollment and funding would change the financial case for expansion and how the cost of live classes compares with recorded ones.</p>
-          <p><Link to="/consulting/team">Meet the team</Link></p>
+          <ul>
+            <li data-reveal>How many learners would it take to cover the cost?</li>
+            <li data-reveal>How would funding change that?</li>
+            <li data-reveal>What do live classes cost next to recorded ones?</li>
+          </ul>
+          <p>UBLDA analysts worked on these questions through the fall. <Link to="/consulting/team">Meet the team</Link></p>
         </div>
       </section>
       <section className="report-grid">

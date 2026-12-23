@@ -31,3 +31,4 @@ dist-ssr
 !.env.example
 !.env.*.example
 .env*.local
+__pycache__/
