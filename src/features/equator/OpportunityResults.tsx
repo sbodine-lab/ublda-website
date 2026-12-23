@@ -39,12 +39,14 @@ function SaveButton({ o, saved, onToggle }: { o: Opportunity; saved: boolean; on
 /** What fits the search and filters, or the opening catalog. Kept apart from the
     search box so a letter never waits for a hundred cards. */
 export const Found = memo(function Found({
-  q, field, type, who, michigan, open, paid, browsing, shortlist, saved, results, show, go, clear, onToggle,
+  q, field, type, who, michigan, open, paid, browsing, shortlist, saved, results, turn, onTurn, show, go, clear, onToggle,
 }: View & {
   browsing: boolean;
   shortlist: string[] | null;
   saved: string[];
   results: React.RefObject<HTMLDivElement | null>;
+  turn: number;
+  onTurn: () => void;
   show: (o: Opportunity) => void;
   go: (part: Partial<View>) => void;
   clear: () => void;
@@ -113,13 +115,13 @@ export const Found = memo(function Found({
       </div>
       {browsing ? (
         <Catalog>
-          <Mosaic show={show} />
+          <Mosaic show={show} turn={turn} onTurn={onTurn} />
           <FieldIndex href={(f) => `/opportunities?field=${encodeURIComponent(f)}`} open={openField} />
           <Deadlines show={show} />
-          <AtMichigan show={show} all={() => go({ michigan: true })} />
-          <Sums show={show} all={(w) => go(w === "everyone" ? { paid: true, who: w } : { type: "Scholarships and grants", who: w })} />
-          <Agenda show={show} all={() => go({ type: "Events" })} />
-          <Employers show={show} all={() => go({ who: "disability" })} />
+          <AtMichigan show={show} turn={turn} all={() => go({ michigan: true })} />
+          <Sums show={show} turn={turn} all={(w) => go(w === "everyone" ? { paid: true, who: w } : { type: "Scholarships and grants", who: w })} />
+          <Agenda show={show} turn={turn} all={() => go({ type: "Events" })} />
+          <Employers show={show} turn={turn} all={() => go({ who: "disability" })} />
           <FullIndex order={byDate()} show={show} all={(t) => go({ type: t })} />
         </Catalog>
       ) : (

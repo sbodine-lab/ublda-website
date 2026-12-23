@@ -3,9 +3,12 @@ import { week } from "./calendarDay.ts";
 import { byDate, eventDates, forDisabled, forEveryone, nextDate, notOpen, opportunities, passed, type Opportunity } from "./opportunityList.ts";
 
 // Hand-picked lists for the opening view of /opportunities, kept as ids in
-// opportunityPicks.json. Anything past its date drops out by itself and each
-// mosaic tile moves to its next open pick every week. When a list runs out, or
-// its listings are removed, it refills from opportunities.json by rule.
+// opportunityPicks.json. Anything past its date drops out by itself. Every week
+// each mosaic tile gets a new hand of up to three listings, and every visit
+// shows another one of them. The other sections move on with each visit too.
+// Lists fill up from opportunities.json by rule.
+//
+// `turn` counts visits. The same turn always gives the same page.
 
 export type Tile = { look: string; ids: string[]; big?: Record<string, [sum: string, text: string]> };
 export const picks = data as unknown as {
@@ -29,21 +32,23 @@ export function weekDates(now = new Date()) {
 
 type Rule = (o: Opportunity) => boolean;
 
-/** This week's pick from a list: something open or about to open when there is one. */
-export function thisWeek(live: Opportunity[], now = new Date()) {
+/** Starts a list further along and brings what it passed over round to the end. */
+const from = <T>(list: T[], start: number) => list.map((_, i) => list[(i + start) % list.length]);
+
+/** What is open or about to open, when there is any. */
+function ready(live: Opportunity[], now: Date) {
   const open = live.filter((o) => !notOpen(o, now) || nextDate(o, now));
-  const pool = open.length ? open : live;
-  return pool.length ? pool[Math.max(0, week(now)) % pool.length] : undefined;
+  return open.length ? open : live;
 }
 
 /** Listings that fit a rule, open ones first. */
 const matching = (rule: Rule, now: Date, skip: Set<string>) =>
   opportunities.filter((o) => !o.general && !skip.has(o.id) && !passed(o, now) && rule(o)).sort(byDate(now));
 
-/** A list topped up to its full length with listings that fit the rule. */
-function topUp(ids: string[], rule: Rule, now: Date) {
-  const kept = pick(ids, now);
-  return [...kept, ...matching(rule, now, new Set(ids))].slice(0, ids.length);
+/** As many as the list has, followed by others that fit the rule on later turns. */
+function dealt(ids: string[], rule: Rule, now: Date, turn: number) {
+  const all = [...pick(ids, now), ...matching(rule, now, new Set(ids))];
+  return from(all, all.length > ids.length ? turn * ids.length : 0).slice(0, ids.length);
 }
 
 /** "$4,000 stipend" gives "$4,000". Ranges and pools give nothing. */
@@ -59,7 +64,7 @@ const tileRules: Record<string, Rule> = {
   photo: (o) => event(o) && Boolean(o.photo),
   sum: (o) => event(o) && Boolean(figure(o)),
   logo: (o) => event(o) && !o.logoDark,
-  words: (o) => event(o) && o.hook!.length <= 26,
+  words: (o) => event(o) && o.hook!.length <= 38,
   tint: (o) => event(o) && !o.logoDark,
   wide: (o) => event(o) && !o.logoDark,
   read: (o) => o.type === "Reading" && Boolean(o.hook),
@@ -69,25 +74,46 @@ const tileRules: Record<string, Rule> = {
 const afterSum = (hook: string, sum: string) =>
   hook.startsWith(`${sum} `) ? hook.charAt(sum.length + 1).toUpperCase() + hook.slice(sum.length + 2) : hook;
 
-export function mosaic(now = new Date()) {
-  const chosen = picks.mosaic.map((tile) => ({ tile, o: thisWeek(pick(tile.ids, now), now) }));
-  const used = new Set(chosen.flatMap(({ o }) => (o ? [o.id] : [])));
-  return chosen.flatMap(({ tile, o }) => {
-    const shown = o ?? thisWeek(matching((c) => forEveryone(c) && tileRules[tile.look](c), now, used), now);
+/** Listings a tile can show in one week. */
+const HAND = 3;
+
+/** This week's listings for each tile. None is in two tiles. */
+export function hands(now = new Date()) {
+  const chosen = picks.mosaic.map((tile) => from(ready(pick(tile.ids, now), now), Math.max(0, week(now))).slice(0, HAND));
+  // What another tile has picked by hand stays there, also in the weeks it rests.
+  const used = new Set(picks.mosaic.flatMap((tile) => tile.ids));
+  for (let round = 0; round < HAND; round++)
+    picks.mosaic.forEach((tile, i) => {
+      if (chosen[i].length > round) return;
+      const more = matching((o) => forEveryone(o) && tileRules[tile.look](o), now, used);
+      // A tile that would be empty takes anything. The rest only take what is open.
+      const fit = chosen[i].length ? more.filter((o) => !notOpen(o, now)) : ready(more, now);
+      const next = fit[Math.max(0, week(now)) % fit.length];
+      if (!next) return;
+      used.add(next.id);
+      chosen[i].push(next);
+    });
+  return chosen;
+}
+
+export function mosaic(now = new Date(), turn = 0) {
+  const week = hands(now);
+  return picks.mosaic.flatMap((tile, i) => {
+    const shown = week[i][turn % week[i].length];
     if (!shown) return [];
-    used.add(shown.id);
     const sum = tile.look === "sum" ? figure(shown)?.split("|").pop() : undefined;
     return [{ look: tile.look, o: shown, big: tile.big?.[shown.id] ?? (sum ? ([sum, afterSum(shown.hook!, sum)] as [string, string]) : undefined) }];
   });
 }
 
-export const atMichigan = (now = new Date()) => topUp(picks.atMichigan, (o) => Boolean(o.michigan), now);
+export const atMichigan = (now = new Date(), turn = 0) => dealt(picks.atMichigan, (o) => Boolean(o.michigan), now, turn);
 
-export const programs = (now = new Date()) =>
-  topUp(picks.programs, (o) => forDisabled(o) && Boolean(o.hook) && ["Internships and jobs", "Fellowships and mentoring"].includes(o.type), now);
+/** Those with a logo, since the section is a wall of them. The ones at Michigan have their own section. */
+export const programs = (now = new Date(), turn = 0) =>
+  dealt(picks.programs, (o) => forDisabled(o) && !o.michigan && Boolean(o.hook && o.logo) && ["Internships and jobs", "Fellowships and mentoring"].includes(o.type), now, turn);
 
-export function sums(who: "everyone" | "disability", now = new Date()) {
+export function sums(who: "everyone" | "disability", now = new Date(), turn = 0) {
   const listed = new Map(picks.sums[who]);
   const fits = who === "everyone" ? forEveryone : forDisabled;
-  return topUp([...listed.keys()], (o) => fits(o) && Boolean(figure(o)), now).map((o) => ({ o, sum: listed.get(o.id) ?? figure(o)! }));
+  return dealt([...listed.keys()], (o) => fits(o) && Boolean(figure(o)), now, turn).map((o) => ({ o, sum: listed.get(o.id) ?? figure(o)! }));
 }

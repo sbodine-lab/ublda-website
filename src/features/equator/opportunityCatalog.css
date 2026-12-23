@@ -2,7 +2,7 @@
    share these text styles, the square-to-round corners and the page edge. */
 .eq-site .opps [class^="cat-"] button, .eq-site .opps .cat-lead { border: 0; color: inherit; text-align: left; }
 .eq-site .opps [class^="cat-"] .opps-more { border: 1px solid currentColor; text-align: center; margin-top: 28px; }
-.eq-site .opps :is(.cat-mosaic, .cat-fields, .cat-soon, .cat-um, .cat-sums, .cat-agenda, .cat-logos, .cat-index) > h2,
+.eq-site .opps .cat-top h2, .eq-site .opps :is(.cat-fields, .cat-soon, .cat-um, .cat-sums, .cat-agenda, .cat-logos, .cat-index) > h2,
 .eq-site .opps :is(.cat-um, .cat-agenda) h2 { font: 400 var(--t-section)/1.06 var(--serif) !important; letter-spacing: -.02em; margin: 0 0 28px; }
 [class^="cat-"] :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 [class^="cat-"] li { min-width: 0; }
@@ -15,10 +15,12 @@
 
 /* Mosaic */
 .cat-mosaic { padding: 44px 0 clamp(88px, 10vw, 144px); }
-.eq-site .opps .cat-mosaic > h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 32px; max-width: none; }
-.cat-mosaic > h2 span { color: #1a5651; font-size: .72em; white-space: nowrap; }
+.cat-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; margin-bottom: 28px; }
+.eq-site .opps .cat-top h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; margin: 0; max-width: none; }
+.cat-top h2 span { color: #1a5651; font-size: .72em; white-space: nowrap; }
+.eq-site .opps .cat-mosaic .cat-top .opps-more { display: inline-flex; align-items: center; width: auto; height: auto; min-height: 44px; margin: 0; padding: 0 20px; border-radius: 99px; background: none; }
 .cat-mosaic ul { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
-.eq-site .opps .cat-mosaic button { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 300px; padding: 26px; border-radius: 24px; background: var(--tile, #fff); overflow: hidden; }
+.eq-site .opps .cat-mosaic li button { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 300px; padding: 26px; border-radius: 24px; background: var(--tile, #fff); overflow: hidden; }
 .cat-text { display: grid; gap: 6px; margin-top: auto; }
 .cat-text .cat-name { margin-top: 6px; }
 .cat-mosaic .opps-logo { width: auto; height: auto; justify-items: start; justify-self: start; margin-bottom: 36px; }
@@ -164,7 +166,7 @@
 @media (max-width: 599px) {
   .cat-mosaic ul { gap: 12px; }
   .cat-mosaic li:is(.is-sum, .is-logo, .is-words, .is-tint) { grid-column: 1 / -1; }
-  .eq-site .opps .cat-mosaic button { min-height: 0; padding: 22px 20px; border-radius: 20px; }
+  .eq-site .opps .cat-mosaic li button { min-height: 0; padding: 22px 20px; border-radius: 20px; }
   .eq-site .opps .cat-mosaic .is-words button { min-height: 280px; }
   .cat-mosaic .is-photo .cat-text { padding: 18px 20px 22px; }
   .eq-site .opps .cat-mosaic .is-wide button { flex-direction: column; align-items: flex-start; gap: 22px; padding: 20px; }
@@ -184,25 +186,31 @@
 .opps { --lift: cubic-bezier(.2,.8,.2,1); }
 .cat-mosaic li, .cat-logos li, .opps-item { position: relative; }
 .cat-mosaic li:is(:hover, :focus-within) { z-index: 2; }
-.eq-site .opps .cat-mosaic button { transition: translate .5s var(--lift), scale .5s var(--lift), box-shadow .5s var(--lift); }
+.eq-site .opps .cat-mosaic li button { transition: translate .5s var(--lift), scale .5s var(--lift), box-shadow .5s var(--lift); }
 :is(.cat-logos .opps-logo, .opps-tile, .cat-lead .cat-frame) { transition: translate .45s var(--lift), box-shadow .45s var(--lift), border-color .2s; }
 .cat-frame img { transition: scale .9s var(--lift); }
 .cat-big, .cat-sum, .cat-date time, .cat-agenda time { transition: translate .45s var(--lift); }
-.eq-site .opps .cat-mosaic button:focus-visible, .cat-lead:focus-visible .cat-frame { box-shadow: 0 26px 60px #0a36583d; }
+.eq-site .opps .cat-mosaic li button:focus-visible, .cat-lead:focus-visible .cat-frame { box-shadow: 0 26px 60px #0a36583d; }
 @media (hover: hover) {
-  .eq-site .opps .cat-mosaic button:hover { box-shadow: 0 26px 60px #0a36583d; }
+  .eq-site .opps .cat-mosaic li button:hover { box-shadow: 0 26px 60px #0a36583d; }
   .cat-lead:hover .cat-frame { box-shadow: 0 22px 50px #0a365833; }
   .cat-logos button:hover .opps-logo { box-shadow: 0 18px 40px #04203a66; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .eq-site:not([data-motion-paused="true"]) .opps .cat-mosaic button:focus-visible { translate: 0 -8px; }
+  .eq-site:not([data-motion-paused="true"]) .opps .cat-mosaic li button:focus-visible { translate: 0 -8px; }
   .eq-site:not([data-motion-paused="true"]) .opps button:focus-visible :is(.opps-logo:not(.opps-tile *, .cat-mosaic *), .opps-tile) { translate: 0 -6px; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .eq-site:not([data-motion-paused="true"]) .opps .cat-mosaic button:hover { translate: 0 -10px; scale: 1.015; }
-  .eq-site:not([data-motion-paused="true"]) .opps .cat-mosaic button:active { translate: 0 -4px; scale: 1; }
+  .eq-site:not([data-motion-paused="true"]) .opps .cat-mosaic li button:hover { translate: 0 -10px; scale: 1.015; }
+  .eq-site:not([data-motion-paused="true"]) .opps .cat-mosaic li button:active { translate: 0 -4px; scale: 1; }
   .eq-site:not([data-motion-paused="true"]) .opps button:hover .cat-frame img { scale: 1.06; }
   .eq-site:not([data-motion-paused="true"]) .opps button:hover :is(.opps-logo:not(.opps-tile *, .cat-mosaic *), .opps-tile) { translate: 0 -8px; }
   .eq-site:not([data-motion-paused="true"]) .opps button:hover :is(.cat-sum, .cat-big, .cat-date time) { translate: 6px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .eq-site .opps .cat-fields a, .opps [class^="cat-"] button, .opps [class^="cat-"] button * { transition: none; } }
+
+/* New picks fade in where the last ones were. */
+@media (prefers-reduced-motion: no-preference) {
+  .eq-site:not([data-motion-paused="true"]) .is-turned > li > button { animation: cat-turn .5s both; }
+  @keyframes cat-turn { from { opacity: 0; } }
+}

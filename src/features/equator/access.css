@@ -17,7 +17,6 @@
 .eq-site .club-deck .card-link { display: inline-flex; align-items: center; min-height: 44px; }
 .eq-site .eq-skip { min-height: 44px; display: inline-flex; align-items: center; }
 .eq-site .club-hero .film-actions a { min-height: 44px; }
-.eq-site .club-controls button[aria-disabled="true"] { opacity: .45; cursor: default; }
 
 /* Where you are */
 .eq-site .club-head nav > a[aria-current] { background-size: 100% 1px; background-position-x: 0; }

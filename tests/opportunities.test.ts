@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { atMichigan, figure, mosaic, pick, picks, programs, sums, thisWeek, weekDates } from '../src/features/equator/opportunityPicks.ts'
+import { atMichigan, figure, hands, mosaic, pick, picks, programs, sums, weekDates } from '../src/features/equator/opportunityPicks.ts'
 import { daysUntil, today } from '../src/features/equator/calendarDay.ts'
 import {
   allOpportunities, applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, current, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
@@ -87,9 +87,31 @@ test('featured picks fit their section and never sit in two tiles', () => {
   for (const o of live([...picks.programs, ...picks.sums.disability.map(r => r[0])])) assert.ok(forDisabled(o), o.id)
 })
 
-test('the opening view turns over weekly and refills when picks run out', () => {
-  const three = ['a', 'b', 'c'].map(id => entry({ id, when: 'Rolling' }))
-  assert.deepEqual(['2026-12-21', '2026-12-28', '2027-01-04'].map(d => thisWeek(three, at(d))!.id), ['a', 'b', 'c'])
+test('each visit shows other picks from the same week, and each section keeps its rules', () => {
+  const week = hands(now), inWeek = week.flat().map(o => o.id)
+  assert.equal(new Set(inWeek).size, inWeek.length)
+  assert.notDeepEqual(hands(at('2026-12-28')).flat().map(o => o.id), inWeek)
+  assert.deepEqual(hands(at('2026-12-27')).flat().map(o => o.id), inWeek)
+  const shown = new Set<string>()
+  for (let turn = 0; turn < 6; turn++) {
+    const tiles = mosaic(now, turn)
+    assert.equal(new Set(tiles.map(t => t.o.id)).size, tiles.length)
+    tiles.forEach(({ look, o }) => {
+      shown.add(o.id)
+      assert.ok(inWeek.includes(o.id) && forEveryone(o) && !o.general, o.id)
+      if (look === 'photo') assert.ok(o.photo, o.id)
+      if (['logo', 'tint', 'wide'].includes(look)) assert.ok(!o.logoDark, o.id)
+    })
+    assert.notDeepEqual(mosaic(now, turn + 1).map(t => t.o.id), tiles.map(t => t.o.id))
+    assert.ok(atMichigan(now, turn).every(o => o.michigan))
+    assert.ok(programs(now, turn).every(forDisabled))
+    assert.ok(sums('everyone', now, turn).every(r => forEveryone(r.o)) && sums('disability', now, turn).every(r => forDisabled(r.o)))
+    for (const list of [atMichigan(now, turn), programs(now, turn), sums('disability', now, turn).map(r => r.o)]) assert.equal(new Set(list).size, list.length)
+  }
+  assert.equal(shown.size, inWeek.length)
+})
+
+test('the opening view refills when picks run out', () => {
   assert.deepEqual(pick(['no-such-listing'], now), [])
   const saved = structuredClone(picks)
   try {

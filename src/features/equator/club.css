@@ -354,11 +354,8 @@
 .club-controls button {
   margin: 0;
 }
-.club-controls button:disabled {
-  opacity: 0.48;
-}
 @media (hover: hover) {
-  .club-controls button:hover:not([aria-disabled="true"]) {
+  .club-controls button:hover {
     background: var(--navy);
     color: white;
   }

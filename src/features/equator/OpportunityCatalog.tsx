@@ -36,14 +36,24 @@ export function Catalog({ children }: { children: ReactNode }) {
 
 const due = (o: Opportunity) => nextDate(o) || (o.starts ? [eventDates(o), o.place].filter(Boolean).join(", ") : "");
 
-export function Mosaic({ show }: { show: Show }) {
+export function Mosaic({ show, turn, onTurn }: { show: Show; turn: number; onTurn: () => void }) {
+  const [asked, setAsked] = useState(false);
+  const tiles = mosaic(undefined, turn);
+  const another = () => {
+    setAsked(true);
+    onTurn();
+  };
   return (
     <section className="cat-mosaic" aria-labelledby="cat-mosaic-h">
-      <h2 id="cat-mosaic-h">Featured this week <span>{weekDates()}</span></h2>
-      <ul>
-        {mosaic().map(({ look, o, big }) => (
+      <div className="cat-top">
+        <h2 id="cat-mosaic-h">Featured this week <span>{weekDates()}</span></h2>
+        <button type="button" className="opps-more" onClick={another}>Show different picks</button>
+      </div>
+      <p className="sr-only" role="status">{asked && `Now showing ${tiles.map(({ o }) => o.name).join(", ")}`}</p>
+      <ul className={asked ? "is-turned" : undefined}>
+        {tiles.map(({ look, o, big }) => (
             <li key={look} className={`is-${look}`}>
-              <button type="button" onClick={() => show(o)}>
+              <button type="button" key={o.id} onClick={() => show(o)}>
                 {look === "photo" && o.photo && (
                   <span className="cat-frame"><img src={o.photo.src} alt="" width={o.photo.width} height={o.photo.height} style={{ objectPosition: o.photo.focus }} /></span>
                 )}
@@ -118,7 +128,7 @@ export function Deadlines({ show }: { show: Show }) {
   );
 }
 
-export function AtMichigan({ show, all }: { show: Show; all: () => void }) {
+export function AtMichigan({ show, turn, all }: { show: Show; turn: number; all: () => void }) {
   return (
     <section className="cat-um" aria-labelledby="cat-um-h">
       <div>
@@ -128,7 +138,7 @@ export function AtMichigan({ show, all }: { show: Show; all: () => void }) {
         </button>
       </div>
       <ul>
-        {atMichigan().map((o) => (
+        {atMichigan(undefined, turn).map((o) => (
           <li key={o.id}>
             <button type="button" onClick={() => show(o)}>
               <span className="cat-name">{o.name}</span>
@@ -142,7 +152,7 @@ export function AtMichigan({ show, all }: { show: Show; all: () => void }) {
   );
 }
 
-export function Sums({ show, all }: { show: Show; all: (who: "everyone" | "disability") => void }) {
+export function Sums({ show, turn, all }: { show: Show; turn: number; all: (who: "everyone" | "disability") => void }) {
   return (
     <section className="cat-sums" aria-labelledby="cat-sums-h">
       <h2 id="cat-sums-h">Pay, prizes and scholarships</h2>
@@ -151,7 +161,7 @@ export function Sums({ show, all }: { show: Show; all: (who: "everyone" | "disab
           <div key={who}>
             <h3>{sumTitles[who]}</h3>
             <ul>
-              {sums(who).map(({ o, sum }) => (
+              {sums(who, undefined, turn).map(({ o, sum }) => (
                   <li key={o.id}>
                     <button type="button" onClick={() => show(o)}>
                       <span className="cat-sum">{sum.includes("|") && <small>{sum.split("|")[0]} </small>}{sum.split("|").pop()}</span>
@@ -172,15 +182,15 @@ export function Sums({ show, all }: { show: Show; all: (who: "everyone" | "disab
 }
 
 /** The photo beside Go in person, never the one already in the mosaic. */
-function leadEvent(events: Opportunity[]) {
-  const above = mosaic().find((t) => t.look === "photo")?.o.id;
+function leadEvent(events: Opportunity[], turn: number) {
+  const above = mosaic(undefined, turn).find((t) => t.look === "photo")?.o.id;
   const withPhoto = events.filter((o) => o.photo && o.id !== above);
-  return withPhoto.find((o) => o.id.startsWith("disability-policy-seminar")) ?? withPhoto[0];
+  return withPhoto[turn % withPhoto.length];
 }
 
-export function Agenda({ show, all }: { show: Show; all: () => void }) {
+export function Agenda({ show, turn, all }: { show: Show; turn: number; all: () => void }) {
   const events = useMemo(() => inPerson(), []);
-  const lead = leadEvent(events);
+  const lead = leadEvent(events, turn);
   const rest = events.filter((o) => o !== lead).slice(0, 7);
   if (!events.length) return null;
   return (
@@ -212,12 +222,12 @@ export function Agenda({ show, all }: { show: Show; all: () => void }) {
   );
 }
 
-export function Employers({ show, all }: { show: Show; all: () => void }) {
+export function Employers({ show, turn, all }: { show: Show; turn: number; all: () => void }) {
   return (
     <section className="cat-logos" aria-labelledby="cat-logos-h">
       <h2 id="cat-logos-h">For people with disabilities</h2>
       <ul>
-        {programs().map((o) => (
+        {programs(undefined, turn).map((o) => (
           <li key={o.id}>
             <button type="button" onClick={() => show(o)}>
               <Logo o={o} box={2.1} />
@@ -268,8 +278,8 @@ export function FullIndex({ order, show, all }: { order: (a: Opportunity, b: Opp
 }
 
 /** Photos on the opening view carry their credit here and in the write-up. */
-export function PhotoCredits() {
-  const used = [mosaic().find((t) => t.look === "photo")?.o, leadEvent(inPerson())].filter((o) => o !== undefined);
+export function PhotoCredits({ turn }: { turn: number }) {
+  const used = [mosaic(undefined, turn).find((t) => t.look === "photo")?.o, leadEvent(inPerson(), turn)].filter((o) => o !== undefined);
   if (!used.length) return null;
   return (
     <span>

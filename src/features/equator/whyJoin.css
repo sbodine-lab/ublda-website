@@ -8,8 +8,9 @@
 .eq-site .why-join .why-head p { margin:0; max-width:26ch; color:inherit; font:400 clamp(1.5rem,2.3vw,2.375rem)/1.16 var(--serif); letter-spacing:-.02em; }
 
 .why-stage { --compact:0; --people:clamp(300px,28vw,720px); position:relative; display:grid; grid-template-columns:minmax(0,60fr) minmax(0,40fr); margin-top:clamp(24px,3vw,48px); padding-bottom:100px; }
-.why-people { height:var(--people); padding-left:var(--edge,24px); padding-right:10.5vw; align-self:end; overflow:hidden; }
-.why-crowd { display:flex; align-items:flex-end; height:100%; }
+.why-people { display:grid; grid-template:100% / minmax(0,1fr); height:var(--people); padding-left:var(--edge,24px); padding-right:10.5vw; align-self:end; overflow:hidden; }
+.why-crowd { grid-area:1/1; display:flex; align-items:flex-end; height:100%; opacity:0; visibility:hidden; }
+.is-seen .why-crowd.is-on { z-index:1; opacity:1; visibility:visible; }
 /* As wide as the heads leave room for above. */
 .why-group { position:relative; display:block; width:100%; max-width:calc(var(--people) * 1.74); height:100%; }
 .why-arch { position:absolute; bottom:0; left:calc(var(--i) * 33.34%); width:33.4%; height:78%; border-radius:999px 999px 0 0; }
@@ -27,9 +28,9 @@
 .why-ribbon path { fill:none; stroke-width:14.5; }
 .why-ribbon .why-maybe { stroke-width:5; stroke-linecap:round; stroke-dasharray:.1 13; opacity:.85; }
 .why-ribbon .why-trunk { stroke-dasharray:1 1; stroke-dashoffset:1; }
-.why-ribbon .why-chosen { stroke-dasharray:1 1; stroke-dashoffset:1; visibility:hidden; }
+.why-ribbon .why-chosen { opacity:0; }
 .is-seen .why-trunk { stroke-dashoffset:0; }
-.is-seen .is-picked .why-chosen { stroke-dashoffset:0; visibility:visible; }
+.is-seen .is-picked .why-chosen { opacity:1; }
 .why-marker { position:absolute; left:0; top:0; width:76px; height:76px; border-radius:50%; display:grid; place-items:center; color:#04213a; font:500 1.125rem/1 ClubSans,sans-serif; offset-rotate:0deg; offset-distance:100%; opacity:0; }
 .is-seen .why-marker { opacity:1; }
 .eq-site .why-join .why-dates { position:absolute; left:var(--edge,24px); width:calc(50% - var(--edge,24px)); bottom:0; margin:0; display:flex; justify-content:space-between; font:400 1.125rem/1 ClubSans,sans-serif; color:inherit; }
@@ -41,23 +42,24 @@
 .eq-site .why-join .why-paths button { display:block; width:100%; min-height:52px; padding:6px 0; border:0; background:none; color:inherit; text-align:left; font:400 min(clamp(1.75rem,2.7vw,3rem),10vw)/1.05 var(--serif); letter-spacing:-.025em; cursor:pointer; }
 @media (hover: hover) { .eq-site .why-join .why-paths button:hover { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.14em; } }
 .eq-site .why-join .why-paths button:focus-visible { outline:3px solid #f0dcb1; outline-offset:4px; border-radius:6px; }
-.why-text { display:grid; grid-template-rows:0fr; visibility:hidden; }
-.is-picked > .why-text { grid-template-rows:1fr; visibility:visible; }
-.eq-site .why-join .why-text p { min-height:0; overflow:hidden; margin:0; max-width:38ch; color:inherit; font:400 1.125rem/1.45 ClubSans,sans-serif; text-wrap:pretty; }
+.eq-site .why-join .why-paths li p { margin:0; max-width:38ch; color:inherit; font:400 1.125rem/1.45 ClubSans,sans-serif; text-wrap:pretty; }
 
 .why-act { display:flex; margin-top:clamp(72px,7vw,120px); padding:0 var(--edge,24px); }
 .eq-site .why-join a.club-btn { margin:0; background:#d2a54b; color:#04213a; }
 .eq-site .why-join a.club-btn:hover { background:#f0dcb1; }
 .eq-site .why-join a.club-btn:focus-visible { outline:3px solid #faf9f6; outline-offset:4px; }
 
+/* Whoever is next fades in over the last group and rises a little. */
 @media (prefers-reduced-motion:no-preference) {
-  .eq-site:not([data-motion-paused="true"]) .why-trunk { transition:stroke-dashoffset .8s cubic-bezier(.3,0,.3,1); }
-  .eq-site:not([data-motion-paused="true"]) .is-picked .why-chosen { transition:stroke-dashoffset .9s cubic-bezier(.5,0,.15,1); }
-  .eq-site:not([data-motion-paused="true"]) .why-text { transition:grid-template-rows .45s cubic-bezier(.3,0,.1,1); }
-  .eq-site:not([data-motion-paused="true"]) .is-seen .why-crowd :is(.why-arch,img,.why-you,.why-pair) { animation:why-stand .8s calc(var(--i,0) * 80ms) cubic-bezier(.2,.9,.25,1) backwards; }
-  .eq-site:not([data-motion-paused="true"]) .why-join:not(.is-seen) .why-crowd :is(.why-arch,img,.why-you,.why-pair) { translate:0 105%; }
+  .eq-site:not([data-motion-paused="true"]) .why-trunk { transition:stroke-dashoffset 1.4s cubic-bezier(.3,0,.3,1); }
+  .eq-site:not([data-motion-paused="true"]) .why-chosen { transition:opacity .7s; }
+  .eq-site:not([data-motion-paused="true"]) .is-seen .why-marker { animation:why-here .7s backwards; }
+  .eq-site:not([data-motion-paused="true"]) .why-crowd { transition:opacity .6s .15s, visibility 0s .75s; }
+  .eq-site:not([data-motion-paused="true"]) .is-seen .why-crowd.is-on { transition:opacity .6s, visibility 0s; }
+  .eq-site:not([data-motion-paused="true"]) .why-crowd :is(img,.why-you,.why-pair svg) { translate:0 18px; transition:translate 0s .75s; }
+  .eq-site:not([data-motion-paused="true"]) .is-seen .why-crowd.is-on :is(img,.why-you,.why-pair svg) { translate:none; transition:translate 1s cubic-bezier(.2,.7,.2,1); }
 }
-@keyframes why-stand { from { translate:0 105%; } }
+@keyframes why-here { from { opacity:0; } }
 
 @media (max-width:900px) {
   .why-head { grid-template-columns:minmax(0,1fr); }

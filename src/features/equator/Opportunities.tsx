@@ -1,6 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
 import { Bookmark, Search } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { PageHeading } from "./Editions";
 import { PhotoCredits } from "./OpportunityCatalog";
 import { fields, readSaved, types, writeSaved, type Opportunity } from "./opportunityList";
@@ -13,6 +13,10 @@ import { useDay } from "./useDay";
 import "./opportunities.css";
 import "./opportunityCatalog.css";
 
+/** Counts visits, for the picks. The first starts anywhere, so a reload changes
+    them too. Readers who come Back get what they left. */
+let lastTurn: number | undefined;
+
 // The opening view is a catalog (OpportunityCatalog.tsx). Searching or picking a
 // filter swaps it for a grid of cards. Every item opens our own short write-up
 // with buttons out to the program.
@@ -20,6 +24,10 @@ export function Opportunities() {
   const paused = useMotionPaused();
   const day = useDay();
   const { key } = useLocation();
+  const back = useNavigationType() === "POP";
+  const [turn, setTurn] = useState(() => (lastTurn === undefined ? Math.floor(Math.random() * 12) : lastTurn + (back ? 0 : 1)));
+  const another = useCallback(() => setTurn((was) => was + 1), []);
+  useEffect(() => { lastTurn = turn; }, [turn]);
   const [view, setView] = useState(readView);
   const { q: query, field, type, who, michigan } = view;
   const change = useCallback((part: Partial<View>) => setView((was) => ({ ...was, ...part })), []);
@@ -38,6 +46,7 @@ export function Opportunities() {
     setView(readView());
     setShortlist((was) => (inSaved() ? (was ?? readSaved()) : null));
     setOpen(inHash());
+    if (!back) setTurn(turn + 1);
   }
 
   // Letters show up at once; the results follow when a slow phone catches up.
@@ -164,11 +173,11 @@ export function Opportunities() {
         )}
       </div>
       {/* A new day starts the lists over, so nothing is a day behind. */}
-      <Found key={day} {...view} q={q} browsing={browsing} shortlist={shortlist} saved={saved} results={results} show={show} go={go} clear={clear} onToggle={toggleSaved} />
+      <Found key={day} {...view} q={q} browsing={browsing} shortlist={shortlist} saved={saved} results={results} turn={turn} onTurn={another} show={show} go={go} clear={clear} onToggle={toggleSaved} />
       <p className="opps-suggest">
         <Link to="/contact?topic=opportunity#write">Suggest an opportunity</Link>
         <span>Program logos don’t mean a partnership with UBLDA.</span>
-        {browsing && <PhotoCredits />}
+        {browsing && <PhotoCredits turn={turn} />}
       </p>
       <Writeup o={open} saved={open ? saved.includes(open.id) : false} onSave={toggleSaved} onClose={close} />
     </div>

@@ -464,19 +464,20 @@ function shell(i: number, wall: string, wood: string) {
   p.air = false;
   return p;
 }
-/** Sets each piece of a storey as it goes up. `a` runs from 0 to 1. */
-function erect(p: Pack, a: number, i: number) {
-  const { pose } = p, still = i ? a : 1, slide = ease(still, 0.04, 0.4) - 1;
+/** Sets each piece of a storey as it goes up. `a` runs from 0 to 1. When it is
+    `calm`, pieces come from close by. */
+function erect(p: Pack, a: number, i: number, calm: boolean) {
+  const { pose } = p, far = calm ? 1.1 : 5.5, tilt = calm ? 0 : 1, fall = calm ? 0.45 : 1.9, still = i ? a : 1, slide = ease(still, 0.04, 0.4) - 1;
   pose(BOARDS, 0, 0, 0, ease(still, 0, 0.32), 1, 1);
   pose(WALL, 0, 0, 0, 1, 1, 1, 0, (1 - spring(still, 0.06, 0.42)) * 1.57);
   // The wing comes from the side, a little tilted, like a box pushed onto a shelf.
   const s = ease(still, 0, 0.12);
-  pose(BRICK, slide * 5.5, -slide * 0.7, 0, s, s, s, 0, 0, slide * -0.12);
-  pose(BAY, slide * 5.5, -slide * 0.7, (ease(still, 0.4, 0.62) - 1) * 1.36, s, s, s, 0, 0, slide * -0.12);
+  pose(BRICK, slide * far, -slide * 0.7 * tilt, 0, s, s, s, 0, 0, slide * -0.12 * tilt);
+  pose(BAY, slide * far, -slide * 0.7 * tilt, (ease(still, 0.4, 0.62) - 1) * 1.36, s, s, s, 0, 0, slide * -0.12 * tilt);
   pose(TUBE, 0, 0, 0, 1, ease(still, 0.1, 0.4), 1);
   // The crane unfolds the ceiling in the air and sets it down.
   const air = 1 - ease(still, 0.38, 0.64), open = ease(still, 0.2, 0.36), land = clamp((still - 0.64) / 0.16);
-  pose(LID, 0, air * 1.9 + sin(land * PI) * (1 - land) * 0.05, 0, open, open ? 1 : 0, open && mix(0.3, 1, open), 0, 0, sin(still * 40) * 0.012 * air);
+  pose(LID, 0, air * fall + sin(land * PI) * (1 - land) * 0.05 * tilt, 0, open, open ? 1 : 0, open && mix(0.3, 1, open), 0, 0, sin(still * 40) * 0.012 * air * tilt);
   for (let k = LID + 1; k < p.homes.length; k++) {
     const wait = clamp((RIGHT - p.homes[k][0]) / WIDE) * 0.22, t = spring(still, 0.56 + wait, 0.76 + wait);
     pose(k, 0, 0, 0, clamp(t, 0.001, 2) * mix(0.7, 1, clamp(t)), clamp(t, 0.001, 2));
@@ -940,7 +941,8 @@ type Sheet = ReturnType<Shop["sheet"]>;
 type Storey = Floor & { people: Crowd; show: THREE.Object3D[]; order: number[]; a: number; met: number; here: boolean };
 
 /** `home` is the building on the home page. It is seen from one spot and goes
-    up at an even pace as `p` runs from 0 to 1. */
+    up at an even pace as `p` runs from 0 to 1. It is kept calm: no crane, no
+    planes and nothing that drops from high up. */
 function ross(home = false): Model {
   const shop = workshop(), { air, sheet, flock } = shop, site = enter(group([0, 0, 0]), "whole");
   const add = <T extends THREE.Object3D>(o: T) => { site.add(o); return o; };
@@ -1051,7 +1053,7 @@ function ross(home = false): Model {
         // On the way out the floors get small one by one.
         if (moved) crew.far(home || u > 5.5 + i * 0.12);
         glass.p.pose(glass.panes[i], 0, 0, 0, on, on * ease(a, 0.2, 0.7), on);
-        if (here && a !== f.a) erect(f.room, f.a = a, i);
+        if (here && a !== f.a) erect(f.room, f.a = a, i, home);
         air.lamps.value[i] = (i ? ease(a, 0.68, 0.84) : 1) * (0.2 + 0.7 * dusk + (i === 3 ? party * 0.4 : 0));
         if (met !== f.met && min(met, f.met) < 1.2 * slow) f.order.forEach((id, j) => {
           const rides = i > 0 && j < 2, t = i ? clamp((v - 0.05 - (j / n) * 0.2 * slow) / (0.24 * slow)) : 1;
@@ -1070,7 +1072,7 @@ function ross(home = false): Model {
       });
 
       // The roof, its garden and the mark, which comes last.
-      const a = arrival(FLOORS), set = ease(u, 6.12, 6.52), w = ease(a, 0, 0.12) * (1 - ease(a, 0.7, 0.9)), drop = 1.9 - 1.9 * ease(a, 0.25, 0.7);
+      const a = arrival(FLOORS), set = ease(u, 6.12, 6.52), w = ease(a, 0, 0.12) * (1 - ease(a, 0.7, 0.9)), drop = (home ? 0.45 : 1.9) * (1 - ease(a, 0.25, 0.7));
       hookUp += w; hookAt += w * (TOP + 1 + drop); load += ease(a, 0.05, 0.25) * (1 - ease(a, 0.7, 0.76));
       const show = ({ show }: Crowd, on: boolean) => show.forEach((o) => { o.visible = on; });
       if (fresh(1, max(u, 5.45))) {
@@ -1082,12 +1084,12 @@ function ross(home = false): Model {
         }
         halo?.power(ease(u, 6.1, 6.5) * 0.9);
         if (sign && puff) {
-          // Down on two threads, then a soft bounce and a puff of paper.
-          const rung = clamp((u - 6.5) / 0.28), bounce = sin(rung * 13) * (1 - rung) ** 2 * 0.05, high = 7 - set * 7, off = ease(u, 6.56, 6.76), q = clamp((u - 6.5) / 0.4), { p } = sign;
-          sign.visible = set > 0.002; puff.visible = q > 0;
+          // Down on two threads, then a soft bounce and a puff of paper. On the home page it only settles in.
+          const rung = clamp((u - 6.5) / 0.28), bounce = home ? 0 : sin(rung * 13) * (1 - rung) ** 2 * 0.05, high = (1 - set) * (home ? 0.7 : 7), grow = home ? ease(u, 6.12, 6.45) : 1, off = ease(u, 6.56, 6.76), q = clamp((u - 6.5) / 0.4), { p } = sign;
+          sign.visible = set > 0.002; puff.visible = q > 0 && !home;
           p.pose(PLINTH, 0, 0, 0, ease(u, 6.05, 6.2));
-          p.pose(EMBLEM, 0, high, 0, 1 + bounce, 1 - bounce * 1.4, 1 + bounce, 0.18 + high * 0.07);
-          p.pose(THREADS, 0, high + off * 12, 0, off < 1 ? 1 : 0, undefined, undefined, 0.18 + high * 0.07);
+          p.pose(EMBLEM, 0, high, 0, grow + bounce, grow - bounce * 1.4, grow + bounce, 0.18 + high * 0.07);
+          p.pose(THREADS, 0, high + off * 12, 0, off < 1 && !home ? 1 : 0, undefined, undefined, 0.18 + high * 0.07);
           times(70, (k) => {
             const t = noise(k, 2) * 6.28, r = (0.5 + noise(k, 3)) * 2.6 * (1 - (1 - q) ** 2.4), s = q && 1 + noise(k, 7) * 0.9;
             puff!.put(k, MID - 0.3 + cos(t) * r * 1.2, TOP + 0.13 + (3.2 + noise(k, 5) * 10) * q * (1 - q) * (1 - q * 0.3), clamp(sin(t) * r - 0.1, -1.6, 1.62), s, s, s, k + q * 6, (1 - q) * 9 * noise(k, 8));
@@ -1102,7 +1104,7 @@ function ross(home = false): Model {
         air.thread.value = ease(u, 6.42, 6.86);
       }
       const full = clamp(home ? (u - 2.2) / 4 : (u - 5.75) / 0.7);
-      if (yard && fresh(4, full)) { show(yard, full > 0); yard.who.forEach((w, k) => yard!.put(k, w.x, BASE, w.z, w.face, spring(full, noise(k, 12) * 0.8, noise(k, 12) * 0.8 + (home ? 0.09 : 0.2)))); }
+      if (yard && fresh(4, full)) { show(yard, full > 0); yard.who.forEach((w, k) => yard!.put(k, w.x, BASE, w.z, w.face, spring(full, noise(k, 12) * 0.8, noise(k, 12) * 0.8 + 0.2))); }
       // Dashes go as the pieces arrive.
       if (fresh(5, clamp(u, 1.5, 2))) plan.paint.color.lerpColors(gold, blue, home ? 1 : ease(u, 1.5, 2));
       const stay = range(FLOORS + 1).map((i) => { const t = clamp(1.25 - arrival(i) * 3.4); return fresh(6 + i, t) ? t : -1; });
@@ -1113,7 +1115,7 @@ function ross(home = false): Model {
       // It climbs once, while it's out of sight.
       const high = home ? CRANE.h : mix(CRANE.h, 19.5, ease(u, 2, 3));
       hoist.put(high, idle * (home ? 0.3 : mix(0.3, 2.6, ease(u, 0.2, 0.55))) + gone * 1.2 - 0.29, 8.3 - idle * 1.6, mix(high - hookAt / (hookUp || 1), 1, idle), load, 1 - gone);
-      tower.visible = gone < 1;
+      tower.visible = gone < 1 && !home;
 
       // The elevator: up with each new floor, then on its own round, up and down with a stop at every floor.
       let ride = 0, open = 0;
@@ -1124,7 +1126,7 @@ function ross(home = false): Model {
       if (pair) { show(pair, both > 0); if (both) pair.who.forEach((w, k) => pair!.put(k, CAB.x + w.x, y + 0.06, CAB.z + w.z, w.face, both)); }
 
       // Planes set off for the towers.
-      planes.visible = u > 6.42; planes.castShadow = false;
+      planes.visible = u > 6.42 && !home; planes.castShadow = false;
       if (lines) lines.visible = planes.visible;
       if (planes.visible) CITY.forEach(({ wait }, k) => {
         const t = (wait + time * 0.05) % 1, [x, h, z] = flight(k, t), [a, b, c] = flight(k, t + 0.02), s = sin(PI * t) ** 0.4 * 1.9 * ease(u, 6.42, 6.7);
