@@ -407,6 +407,7 @@
 
 @media (max-height: 599px) {
   .club-hero {
+    height: auto;
     min-height: 100svh;
     padding-top: 72px;
   }

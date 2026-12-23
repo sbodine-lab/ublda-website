@@ -5,10 +5,10 @@ import { useMotionPaused } from "./motionPreference";
 import { between, type Light } from "./sky/light";
 import { plates } from "./sky/plates";
 import { shootingStars, stillness } from "./sky/stillness";
+import { UPRIGHT } from "./sky/upright";
 import { awaitingWeather, useSky, watchWeather } from "./sky/useSky";
 import "./heroDay.css";
 
-const UPRIGHT = "(max-width:767px), (max-aspect-ratio:11/10)";
 const FRAME = 1000 / 30;
 const MOST_PIXELS = 2_600_000;
 
@@ -36,6 +36,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
   const paused = useMotionPaused();
   const sky = useSky(outdoors, night);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const drawing = useRef<WebGL2RenderingContext>(null);
   // Kept between pauses, so the building carries on from where it stopped.
   const clock = useRef(start);
   const tooSlow = useRef(false);
@@ -71,8 +72,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
       sight.disconnect();
       // Browsers keep only a few drawings alive, so a page left behind gives its up.
       setTimeout(() => {
-        if (!el.isConnected)
-          el.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+        if (!el.isConnected) drawing.current?.getExtension("WEBGL_lose_context")?.loseContext();
       });
     };
   }, []);
@@ -113,6 +113,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
       powerPreference: "low-power",
       failIfMajorPerformanceCaveat: true,
     });
+    drawing.current = gl;
     if (!gl || gl.isContextLost()) return;
     const program = compile(gl, shader);
     const parallel = gl.getExtension("KHR_parallel_shader_compile");

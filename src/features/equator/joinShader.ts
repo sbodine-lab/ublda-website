@@ -15,10 +15,11 @@ import { NOISE } from "./glsl/noise";
 import { PEOPLE } from "./glsl/people";
 import { MOON, SKY, STAR } from "./glsl/sky";
 import { TONE } from "./glsl/tone";
+import { UPRIGHT } from "./sky/upright";
 
 // Upright screens have their own still. These two are looked up every time, so
 // the drawing sends for the other one when a phone is turned.
-const upright = () => matchMedia("(max-width:767px), (max-aspect-ratio:11/10)").matches;
+const upright = () => matchMedia(UPRIGHT).matches;
 
 export const ART: Art[] = [
   {
