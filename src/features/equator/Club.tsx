@@ -294,7 +294,7 @@ const yearImages = [
   ["/guests/parker-wide.webp", "Andrew Parker, co-founder and CEO of Nestidd"],
   ["/events/after-lewis-close.webp", "Students together after the April fireside chat with Lloyd Lewis"],
   ["/consulting/arc-ambassadors-1400.webp", "Dozens of Arc Thrift Stores ambassadors gathered outdoors for a group photo"],
-  ["/events/panel-four.webp", "Rashi Wathore, Richard Bernstein, Zach Damon and Aparna Joshi at the December panel"],
+  ["/events/panel-collage-square.webp", "A paper collage of Scott Page, Richard Bernstein, Zach Damon, Aparna Joshi and Rashi Wathore, who spoke at the December panel"],
   ["/events/board-2026.webp", "Six UBLDA board members in a Ross classroom"],
 ];
 // Traced's "how it works": a sticky photo on the left that changes as each
@@ -319,16 +319,18 @@ function YearSteps() {
   return (
     <div className="year-steps">
       <div className="year-media">
-        {yearImages.slice(0, steps.length).map(([src, alt], i) => (
-          <img
-            key={src}
-            src={src}
-            alt={alt}
-            loading="lazy"
-            decoding="async"
-            className={i === active ? "on" : ""}
-          />
-        ))}
+        {yearImages.slice(0, steps.length).map(([src, alt], i) => {
+          const on = i === active ? "on" : "";
+          if (!src.includes("collage")) return <img key={src} src={src} alt={alt} loading="lazy" decoding="async" className={on} />;
+          // The frame is wide, tall or square depending on the window.
+          return (
+            <picture key={src}>
+              <source media="(max-width:767px), (min-width:1700px)" srcSet={src.replace("square", "wide")} />
+              <source media="(max-width:999px)" srcSet={src.replace("square", "tall")} />
+              <img src={src} alt={alt} loading="lazy" decoding="async" className={"year-art " + on} />
+            </picture>
+          );
+        })}
       </div>
       <ol ref={list}>
         {steps.map(([date, title, body, id, url, label], i) => (
