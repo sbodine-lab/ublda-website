@@ -61,11 +61,12 @@ vec3 throughFall(vec3 c, vec3 o, vec3 d, vec2 at, vec2 from, float px, float far
   vec3 wet = mix(uHorizon, uBright, .55) * mix(1.15, .95, uDay) + .012, flake = mix(uShade, vec3(white), .55) * mix(1.7, 1.75, uDay) + vec3(.030, .030, .034) * (1. - uDay);
   if (uRain > 0.) {
     // Far off the drops run together into a fine grey veil, which the gusts sweep past in curtains.
+    // There is little of it before the walls, where it would look like cloth.
     vec2 q = from + at * 40.;
     q.x += q.y * (.03 + .30 * uWind);
     float blown = uDrift * 2.4 - uTime * 1.2, curtain = .5 + .5 * sin((q.x - blown) * .31) * sin((q.x - blown) * .13 + q.y * .06 + 1.);
     float fine = noise(vec2(q.x * 13., q.y * .42 + uTime * 3.8)) * .6 + noise(vec2(q.x * 7.3 + 7., q.y * .30 + uTime * 2.7)) * .4;
-    c = mix(c, wet * mix(vec3(1.25, 1.35, 1.5), vec3(1.15), uDay) + WARM * lampsAt(o + d * min(far, 30.)) * mix(.13, .08, uDay), uRain * smoothstep(.34, 1., fine) * (.20 + .34 * curtain * curtain) * min(far * .03, 1.) * mix(.32, .20, uDay));
+    c = mix(c, wet * mix(vec3(1.25, 1.35, 1.5), vec3(1.15), uDay) + WARM * lampsAt(o + d * min(far, 30.)) * mix(.13, .08, uDay), uRain * smoothstep(.34, 1., fine) * (.20 + .34 * curtain * curtain) * mix(.25, 1., smoothstep(30., 90., far)) * mix(.32, .20, uDay));
     if (!blurred) for (int i = 0; i < RAINS; i++) {
       float t = RAIN_AT[i];
       if (t > far) continue;

@@ -180,7 +180,7 @@ vec3 terracotta(vec3 o, vec3 d, float px, float set, float roof) {
   if (uRain > 0.) {
     float run = threads(p.zy, wide), wet = min(uRain * 2.4, 1.) * mix(smoothstep(.1, 1.3, under + 1.2 * streak - .5), 1., smoothstep(.3, .8, uRain)) * (.75 + .25 * run);
     clay *= mix(vec3(1.), vec3(.60, .48, .43), wet);
-    shine = wet * run;
+    shine = wet * run * mix(.7, .4, uDay);
   }
   // Light bounces between the pleats and comes back redder, so their shadows stay warm.
   vec3 fa = clay * (la + (pleated ? clay * lb * (.3 + .6 * depth.x) : vec3(0.))), fb = clay * (lb + (pleated ? clay * la * (.3 + .6 * depth.y) : vec3(0.)));

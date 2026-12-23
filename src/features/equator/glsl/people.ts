@@ -12,9 +12,10 @@
  *  PERSON[who] is (metres walked in one full cycle, natural speed in metres a
  *  second, half width in metres). `person(who, walked, p, soft)` is how much of
  *  the view they cover, for drawing them as shadows. The sheet holds their
- *  colours too, which nothing reads now. At most four texture reads. The texture needs mipmaps, linear filters
- *  and v running up. Coverage is in its alpha, so load it from an Image, or
- *  from createImageBitmap with premultiplyAlpha 'none'. */
+ *  colours too, which nothing reads now. At most four texture reads. The
+ *  texture needs mipmaps, linear filters and v running up. Coverage is in its
+ *  alpha, so load it from an Image, or from createImageBitmap with
+ *  premultiplyAlpha 'none'. */
 export const PEOPLE = `
 uniform sampler2D uPeople;
 const int PERSONS = 8;
@@ -111,6 +112,9 @@ float person(int who, float walked, vec2 p, float soft) {
     c = mix(c, m, fog);
   }
   // Coverage is stored from .25 up.
-  return clamp((c - .256) / .74, 0., 1.) * smoothstep(0., .12, min(rim.x, rim.y));
+  c = clamp((c - .256) / .74, 0., 1.);
+  // Wheels, canes and crutches are thin and would melt away behind the glass.
+  if (who > 3) c = mix(1. - pow(1. - c, 2.2), c, smoothstep(.6, 1., p.y));
+  return c * smoothstep(0., .12, min(rim.x, rim.y));
 }
 `;
