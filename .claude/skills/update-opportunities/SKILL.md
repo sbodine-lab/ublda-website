@@ -75,7 +75,7 @@ Set `open` from the program's own rules, never from who it seems aimed at.
 
 Fields are explained in `scripts/opportunities/README.md`. New listings need `id`, `name`, `org`, `type`, `fields`, `hook` (3 to 6 words), `summary` (one sentence), `writeup` (2 to 3 sentences), `who`, `get`, `when`, `open`, `mark` (short text for the tile), `url` and `checked`. Logos and photos are added by a person because they need permission.
 
-Write plainly in your own words. Use "people with disabilities" unless the group prefers another term. No em dashes, no Oxford commas and no hype. Never name UBLDA’s current consulting client.
+Write plainly in your own words. Use "people with disabilities" unless the group prefers another term. No em dashes, no Oxford commas and no hype. Say “Amount not posted” when that is all we know. Never describe the research, as in “the page does not state an amount” or “when this was checked”. Never name UBLDA’s current consulting client.
 
 ## If something breaks
 

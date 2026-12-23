@@ -25,6 +25,9 @@ const bannedPhrases = [
   'in the realm of', 'at the end of the day', 'in a nutshell', 'moving forward',
   'touch base', 'circle back', 'rest assured', "please don't hesitate",
   'unlock the power', 'take it to the next level',
+  // Subtext that explains the site or hedges a claim. Reword the claim instead.
+  "can't show the cause", 'company figures', 'the page we read', 'when this was checked', 'to see what came up',
+  'pick one to look', "we'll stop asking", "we won't ask again", 'there is room for you',
 ]
 
 const sourceFiles = async (root: string): Promise<string[]> => {
@@ -41,7 +44,7 @@ test('platform copy avoids the installed anti-slop vocabulary', async () => {
   const files = [...(await Promise.all(copyRoots.map(sourceFiles))).flat(), ...copyStores]
   const violations: string[] = []
   for (const file of files) {
-    const text = (await readFile(file, 'utf8')).toLowerCase()
+    const text = (await readFile(file, 'utf8')).toLowerCase().replaceAll('’', "'")
       // The addresses of pages other people wrote.
       .replace(/https?:\/\/[^"'\s]+/g, '')
       // A program's own name, used as its listing id.

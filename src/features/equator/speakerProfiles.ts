@@ -87,7 +87,7 @@ export const speakers: Profile[] = [
     short: "Joshi studies how differences between people become inequalities at work. She asked students to notice the unwritten social rules behind a manager’s idea of talent.",
     lead: "Joshi studies the unwritten rules that decide who gets ahead at work, from autistic professionals to women in the CEO’s office.",
     atUblda: "Joshi talked with students about the unwritten rules managers use when they decide who has potential. She also discussed what interviews really measure and what is at stake in disclosing a disability.",
-    start: { label: "Read what workers with autism need", why: "A short article on her research and the closest to what we talk about.", url: "https://www.aom.org/news/charter-works-what-workers-with-autism-need-from-workplaces/" },
+    start: { label: "Read what workers with autism need", why: "A short article on her research.", url: "https://www.aom.org/news/charter-works-what-workers-with-autism-need-from-workplaces/" },
     work: [
       { kind: "Paper", title: "Dark Clouds or Silver Linings?", url: "https://pure.psu.edu/en/publications/dark-clouds-or-silver-linings-a-stigma-threat-perspective-on-the-/", show: { form: "paper", from: "Journal of Applied Psychology, 2016", by: "Tiffany Johnson and Aparna Joshi", tall: 0.92, thick: 0.03, side: "#e9e2d0" } },
       { kind: "Paper", title: "Gender-Inclusive Gatekeeping", url: "https://sites.psu.edu/vilmos/files/2018/01/amj.2015.1238.1.full-xyoxip.pdf", show: { form: "paper", from: "Academy of Management Journal, 2018", by: "Priyanka Dwivedi, Aparna Joshi and Vilmos Misangyi", tall: 0.92, thick: 0.03, side: "#e9e2d0" } },
@@ -156,7 +156,7 @@ export const speakers: Profile[] = [
     short: "Parker joined our first fireside chat by video to talk about turning a housing shortage into a real estate company.",
     lead: "Parker co-founded Nestidd, which buys houses, adapts them and leases them to agencies that support people with intellectual and developmental disabilities.",
     atUblda: "Parker told students how he saw that the housing on offer to people with disabilities was often poor or did not exist. The talk was about turning that problem into a company.",
-    start: { label: "Read the Freddie Mac conversation", why: "Parker tells the whole story, from four homes to hundreds. It reads like a case study.", url: "https://mf.freddiemac.com/docs/MFPodcast_Nestidd_Transcript.pdf" },
+    start: { label: "Read the Freddie Mac conversation", why: "Parker tells the whole story, from four homes to hundreds.", url: "https://mf.freddiemac.com/docs/MFPodcast_Nestidd_Transcript.pdf" },
     work: [
       { kind: "Podcast", title: "Navigating Life As We Know It", url: "https://nlawki.buzzsprout.com/1278224/9237619", show: { form: "audio", image: "navigating-life", width: 700, height: 700, tall: 0.74, thick: 0.035, side: "#cfcfc9" } },
       { kind: "Read", title: "How this real estate startup with Philly roots helps those serving the intellectually disabled", url: "https://www.inquirer.com/business/health/nestidd-andrew-parker-group-home-intellectually-disabled-20200217.html", show: { form: "paper", from: "Philadelphia Inquirer, 2020", by: "Harold Brubaker", tall: 0.92, thick: 0.03, side: "#e9e2d0" } },

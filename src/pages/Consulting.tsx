@@ -111,7 +111,7 @@ function Content({ page }: { page: Page }) {
   if (page === 'practice') return <section className="uc-overview">
     <h2>Our work</h2>
     <p>A disability-forward organization might ask us what it would cost to expand a program. Another company might ask whether its hiring works for people with disabilities.</p>
-    <p>Our work is research and advice from students. It is not legal advice or an accessibility certification.</p>
+    <p>You get research and advice from students, not legal advice or an accessibility certification.</p>
     <Link to="/consulting/work">Read about the Arc Thrift project</Link>
   </section>
   if (page === 'work') return <Projects />
@@ -131,7 +131,7 @@ function Content({ page }: { page: Page }) {
   </>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>Businesses and nonprofits are welcome. Tell us the decision, who it affects and when you need an answer.</p>
+    <p>Tell us the decision, who it affects and when you need an answer.</p>
     <div className="sform-card"><SiteForm id="partner" fixed={{ way: 'Propose a consulting project' }} /></div>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
