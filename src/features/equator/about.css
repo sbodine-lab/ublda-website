@@ -8,13 +8,13 @@
 .eq-site .edition .ab a:hover { text-decoration-thickness: 2px; }
 .eq-site .edition .ab a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 
-/* The story: panes of light glass in the Winter Garden, like those on Join. */
+/* The story: panes of light glass over a photograph of Ross. */
 .ab-scene { position: relative; overflow: clip; background: #dfe9e6; }
 .ab-view { position: absolute; inset: 0; }
-.eq-site .ab-scene .club-film { margin: 0; background: #dfe9e6; }
-/* The same part of the picture as gardenShader.ts shows. */
-.eq-site .ab-scene .club-film img { object-position: 50% 37.5%; }
-.eq-site .ab-scene .club-film :is(.film-glass, .film-color), .eq-site .ab-scene .club-film::after { display: none; }
+.ab-view picture { position: sticky; top: 0; display: block; height: 100vh; height: 100lvh; overflow: hidden; container-type: size; }
+/* The strip starts with the corner of the building in the middle, or as near as
+   its right edge allows. scenes/about.ts slides it to its left edge. */
+.eq-site .edition .ab-view img { --w: max(100cqw, 269.6cqh); position: absolute; top: 0; left: clamp(100cqw - var(--w), 50cqw - .74 * var(--w), 0px); width: var(--w); max-width: none; height: auto; border-radius: 0; }
 .ab-story { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 38svh; padding: 0 var(--edge) calc(var(--drop) + 34svh); }
 .ab-glass { position: relative; border-radius: 20px; background: #eef6f4d6; -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4); box-shadow: inset 0 0 0 1px #ffffff4d; }
 .ab-glass::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--grain) 0 0 / 200px 200px; opacity: .2; mix-blend-mode: overlay; pointer-events: none; }
