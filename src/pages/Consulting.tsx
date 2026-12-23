@@ -86,7 +86,7 @@ function Overview() {
     <section className="program-doors" aria-label="Who we work with">
       <div>
         <h2>For organizations</h2>
-        <p>Disability-forward organizations can bring us any business question. Other companies can ask us how to make their workplace or products more accessible. A team of undergraduates under student project managers studies it and recommends what to do.</p>
+        <p>Disability-forward organizations can bring us any business question. Other companies can ask us how to make their workplace or products more accessible. A team of undergraduates under student project managers works through it with the organization and recommends what to do.</p>
         <Link className="club-btn is-navy" to="/consulting/contact">Propose a project</Link>
       </div>
       <div>
@@ -112,6 +112,7 @@ function Practice() {
       <h2>What we do</h2>
       <div>
         <p>A disability-forward organization might ask us what it would cost to expand a program. Another company might ask whether its hiring works for people with disabilities.</p>
+        <p>When a question is about access, we want people with disabilities in the work from the first conversation to the final recommendation.</p>
         <p>You get research and advice from students, not legal advice or an accessibility certification.</p>
         <p><Link to="/consulting/work">Read about the Arc Thrift project</Link></p>
       </div>

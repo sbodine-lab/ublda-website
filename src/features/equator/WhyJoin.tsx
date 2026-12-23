@@ -32,8 +32,8 @@ const reasons = [
     alt: "A student with a backpack walking across the Diag under red and orange trees",
   },
   {
-    title: "Improve people’s\u00a0lives",
-    text: "Our first client employs hundreds of people with disabilities. Help more companies do the same.",
+    title: "Make work better for all of\u00a0us",
+    text: "At our first client, people with and without disabilities work side by side. Work with us to make that normal.",
     photo: "store",
     alt: "An Arc Thrift Stores employee smiling on the sales floor",
   },

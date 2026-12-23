@@ -25,7 +25,7 @@ const CONSULTING_IMAGE_ALT = 'UBLDA Consulting logo beside the words Student con
 /** Keys are paths without the leading slash; '' is the home page. Titles are in pageTitles.ts. */
 const DESCRIPTIONS: Record<string, string> = {
   '':
-    'A Michigan Ross student club building disability awareness in business. Speakers, consulting and networking. Events are open to all U-M students.',
+    'A Michigan Ross club where students with and without disabilities build awareness of disability in business through speakers, consulting and networking.',
   about:
     'Meet the Michigan Ross students building community and awareness around disability in business through speakers, consulting and networking.',
   roadmap:

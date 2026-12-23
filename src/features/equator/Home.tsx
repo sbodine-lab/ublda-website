@@ -90,9 +90,9 @@ export function Home() {
             <div className="club-story-copy">
               <p className="story-ask">Disability is a business question.</p>
               <p>
-                People with disabilities bring their own perspectives and ways of
-                solving problems. Future business leaders should hear them before
-                they hire, sell or build.
+                People with disabilities start companies, lead teams and buy what
+                businesses sell. UBLDA is for students with and without
+                disabilities, and we build it as equals.
               </p>
               <p className="story-blda">
                 We are the undergraduate counterpart to{" "}
