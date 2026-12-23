@@ -133,7 +133,7 @@ export function WhyJoin() {
         if (i === picked) you.current!.style.offsetPath = `path("${branch}")`;
       });
     };
-    draw();
+    // Watching draws it once before it shows.
     const watch = new ResizeObserver(draw);
     [root, ...root.querySelectorAll(".why-paths li")].forEach((el) => watch.observe(el));
     return () => watch.disconnect();

@@ -11,7 +11,10 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 export function scrollScenes(root: HTMLElement) {
   const opening = root.querySelector<HTMLElement>(".club-opening");
   const scenes = gsap.matchMedia();
-  if (opening)
+  let played = false;
+  const playOpening = () => {
+    if (!opening || played) return;
+    played = true;
     scenes.add(
       "(min-height:600px) and (prefers-reduced-motion:no-preference)",
       () => {
@@ -111,6 +114,12 @@ export function scrollScenes(root: HTMLElement) {
         };
       },
     );
+  };
+  // Splitting its words keeps a phone busy for a moment, and at the top of the
+  // page they look the same either way. So it waits until the page is at rest or
+  // someone starts to scroll.
+  if (scrollY > 0) playOpening();
+  else addEventListener("scroll", playOpening, { once: true, passive: true });
   // The glass over the footer opens on Ross as the page ends, the way it closed
   // over the opening.
   const pane = root.querySelector(".club-end .film-glass");
@@ -484,8 +493,13 @@ export function scrollScenes(root: HTMLElement) {
         });
     });
   const idle = "requestIdleCallback" in window;
-  const later = idle ? requestIdleCallback(split, { timeout: 2000 }) : setTimeout(split, 300);
+  const rest = () => {
+    playOpening();
+    split();
+  };
+  const later = idle ? requestIdleCallback(rest, { timeout: 2000 }) : setTimeout(rest, 300);
   return () => {
+    removeEventListener("scroll", playOpening);
     if (idle) cancelIdleCallback(later as number);
     else clearTimeout(later);
     scenes.revert();
