@@ -46,7 +46,7 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
   const fields = step.fields.map((name) => spec.fields.find((f) => f.name === name)!);
   const last = at === steps.length - 1;
 
-  const answer = (name: string) => root.current?.querySelector<HTMLElement>(`[name="${name}"], [data-options="${name}"] button`);
+  const answer = (name: string) => root.current?.querySelector<HTMLElement>(`[name="${name}"]`) ?? root.current?.querySelector<HTMLElement>(`[data-options="${name}"] button`);
 
   // After a move the cursor goes to the question.
   useEffect(() => {
@@ -154,10 +154,10 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
               </p>
             </div>
           )}
-          {step.title && <h3>{step.title}{!fields[0].required && " (optional)"}</h3>}
+          {step.title && <h3 id={`${uid}-q`}>{step.title}{!fields[0].required && " (optional)"}</h3>}
           <div className="guided-fields" key={at}>
             {fields.map((f) => (
-              <Answer key={f.name} f={f} id={`${uid}-${f.name}`} titled={!!step.title} value={values[f.name] ?? ""} error={errors[f.name]} set={(value) => set(f.name, value)} />
+              <Answer key={f.name} f={f} id={`${uid}-${f.name}`} title={step.title && `${uid}-q`} value={values[f.name] ?? ""} error={errors[f.name]} set={(value) => set(f.name, value)} />
             ))}
           </div>
           <FormTrap />
@@ -172,26 +172,44 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
   );
 }
 
-function Answer({ f, id, titled, value, error, set }: { f: Field; id: string; titled: boolean; value: string; error?: string; set: (value: string) => void }) {
+function Answer({ f, id, title, value, error, set }: { f: Field; id: string; title?: string; value: string; error?: string; set: (value: string) => void }) {
   const about = [f.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   const shared = { id, name: f.name, value, required: f.required, autoComplete: f.autoComplete, "aria-invalid": error ? true : undefined, "aria-describedby": about };
   const uniqname = f.name === "uniqname";
+  /** Whether the box beside the choices is open. */
+  const [typing, setTyping] = useState(() => !!f.other && !!value && !f.options!.includes(value));
+  const typed = useRef<HTMLInputElement>(null);
+  const type = () => {
+    if (!typing) set("");
+    // Focus inside the tap itself, or phones keep the keyboard closed.
+    flushSync(() => setTyping(true));
+    typed.current?.focus();
+  };
   return (
     <div className="guided-answer" data-field={f.name}>
       {f.kind === "choice" ? (
         <>
-          <span className="guided-label" id={`${id}-label`}>{f.label}</span>
-          <div className="guided-options" role="group" aria-labelledby={`${id}-label`} data-options={f.name}>
+          {!title && <span className="guided-label" id={`${id}-label`}>{f.label}</span>}
+          <div className="guided-options" role="group" aria-labelledby={title ?? `${id}-label`} data-options={f.name}>
             {f.options!.map((o) => (
-              <button key={o} type="button" aria-pressed={value === o} aria-describedby={about} onClick={() => set(o)}>
+              <button key={o} type="button" aria-pressed={!typing && value === o} aria-describedby={about} onClick={() => { setTyping(false); set(o); }}>
                 {o}
               </button>
             ))}
+            {f.other && <button type="button" aria-pressed={typing} aria-describedby={about} onClick={type}>Other</button>}
           </div>
+          {typing && (
+            <div className="guided-other">
+              <label htmlFor={id} className="guided-label">{f.other}</label>
+              <span className="guided-box">
+                <input {...shared} ref={typed} type="text" maxLength={200} onChange={(e) => set(e.target.value)} />
+              </span>
+            </div>
+          )}
         </>
       ) : (
         <>
-          <label htmlFor={id} className={titled ? "sr-only" : "guided-label"}>
+          <label htmlFor={id} className={title ? "sr-only" : "guided-label"}>
             {f.label}
             {!f.required && " (optional)"}
           </label>
@@ -208,7 +226,7 @@ function Answer({ f, id, titled, value, error, set }: { f: Field; id: string; ti
       )}
       {f.words && <span className="sform-hint">{countWords(value)} of {f.words} words</span>}
       {f.hint && <span className="sform-hint" id={`${id}-hint`}>{f.hint}</span>}
-      {error && <span className="sform-error" id={`${id}-error`}>{error}</span>}
+      {error && <span className="sform-error" id={`${id}-error`}>{typing ? `Enter your ${f.label.toLowerCase()}.` : error}</span>}
     </div>
   );
 }

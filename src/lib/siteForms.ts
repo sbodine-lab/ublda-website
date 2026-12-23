@@ -11,6 +11,10 @@ export type Field = {
   kind?: FieldKind
   required?: boolean
   options?: string[]
+  /** A choice that also takes an answer typed in, and the label of its box. */
+  other?: string
+  /** The Sheet column it goes in, when that has another name. */
+  column?: string
   hint?: string
   autoComplete?: string
   /** Shares a row with its neighbour on wide screens. */
@@ -25,8 +29,6 @@ export type SiteFormId = 'membership' | 'consulting' | 'partner' | 'contact'
 export type SiteFormSpec = {
   fields: Field[]
   steps?: Step[]
-  /** Columns the Sheet needs that the form no longer asks for. */
-  sends?: Values
   submit: string
   /** The one line shown after sending. */
   doneTitle: string
@@ -34,6 +36,8 @@ export type SiteFormSpec = {
 }
 
 const years = ['First-year', 'Sophomore', 'Junior', 'Senior']
+const year: Field = { name: 'year', label: 'Year', kind: 'choice', required: true, options: years }
+const majors = ['Business', 'Computer Science', 'Economics', 'Psychology', 'Engineering', 'Information', 'Data Science', 'Neuroscience', 'Biology', 'Political Science', 'Undecided']
 const name: Field = { name: 'name', label: 'Full name', required: true, autoComplete: 'name', half: true }
 const uniqname: Field = { name: 'uniqname', label: 'Uniqname', required: true, half: true, autoComplete: 'username' }
 const email: Field = { name: 'email', label: 'Email', kind: 'email', required: true, autoComplete: 'email', half: true }
@@ -77,9 +81,15 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
     fields: [
       name,
       uniqname,
+      year,
+      // The Sheet's script has no major column for members and still requires a school.
+      { name: 'major', label: 'Major', kind: 'choice', required: true, options: majors, other: 'Your major', column: 'school' },
     ],
-    steps: [{ fields: ['name', 'uniqname'] }],
-    sends: { year: 'Not asked', school: 'Not asked' },
+    steps: [
+      { fields: ['name', 'uniqname'] },
+      { title: 'What year are you?', fields: ['year'] },
+      { title: 'What’s your major?', fields: ['major'] },
+    ],
     submit: 'Join UBLDA',
     doneTitle: 'You’re a member.',
     next: [['Browse opportunities', '/opportunities'], ['See our events', '/events']],
@@ -88,7 +98,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
     fields: [
       name,
       uniqname,
-      { name: 'year', label: 'Year', kind: 'choice', required: true, options: years },
+      year,
       { name: 'major', label: 'Major or intended major', required: true },
       ...consultingQuestions,
     ],
@@ -175,6 +185,10 @@ export function checkForm(spec: SiteFormSpec, values: Values): Record<string, st
   return errors
 }
 
+/** Puts each answer under the name of its column in the Sheet. */
+export const toColumns = (id: SiteFormId, values: Values): Values =>
+  Object.fromEntries(Object.entries(values).map(([key, value]) => [siteForms[id].fields.find((f) => f.name === key)?.column ?? key, value]))
+
 /** A slow Sheet can take half a minute. After this the reply isn't coming. */
 const WAIT_MS = 60_000
 
@@ -189,7 +203,7 @@ export async function sendForm(id: SiteFormId, values: Values, seconds: number):
     const response = await fetch(FORM_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...siteForms[id].sends, ...values, form: id, seconds }),
+      body: JSON.stringify({ ...toColumns(id, values), form: id, seconds }),
       credentials: 'omit',
       // Finishes even if the visitor closes the page straight after pressing the button.
       keepalive: true,
@@ -200,8 +214,8 @@ export async function sendForm(id: SiteFormId, values: Values, seconds: number):
     // The script answers a visit with its name and ok. That means a redirect lost the entry.
     if (reply.service) throw new Error('Not saved')
     // Only fields the visitor can see. The rest is a fault of ours, shown as one line.
-    const asked = siteForms[id].fields.map((f) => f.name)
-    return { ...reply, fields: reply.fields?.filter((f) => asked.includes(f)) }
+    const fields = siteForms[id].fields.filter((f) => reply.fields?.includes(f.column ?? f.name)).map((f) => f.name)
+    return { ...reply, fields: reply.fields && fields }
   } catch (error) {
     if (giveUp.signal.aborted) return { ok: false, error: 'We didn’t hear back. Your answers are still here.' }
     throw error

@@ -18,7 +18,7 @@ export function Privacy() {
             only learn who you are if you tell us through a form or an email.
           </p>
           <ul>
-            <li>The membership form asks for your name and uniqname. The consulting form also asks for your year and major.</li>
+            <li>The membership and consulting forms ask for your name, uniqname, year and major.</li>
             <li>Partner and contact forms ask for your name, email and message. Partners also give an organization.</li>
             <li>The unsubscribe form asks which address to take off our email list.</li>
             <li>Anonymous feedback saves your message and nothing about you.</li>
