@@ -53,9 +53,11 @@ export function opening(root: HTMLElement, scenes: Scenes) {
           )
           .to(
             ".club-hero .hero-what,.club-hero .film-actions",
-            { autoAlpha: 0, filter: "blur(16px)", duration: 0.4 },
+            { opacity: 0, filter: "blur(16px)", duration: 0.4 },
             0.51,
           )
+          // Out of the pointer's way once they can't be seen.
+          .set(".club-hero .film-actions", { pointerEvents: "none" }, 0.8)
           // The view moves in first, then the glass closes over it. The still,
           // and a scene that cannot move its own camera, are enlarged instead.
           .to(film("picture"), { scale: 1.5, duration: 1, ease: "sine.inOut" }, 0)
@@ -103,7 +105,14 @@ export function opening(root: HTMLElement, scenes: Scenes) {
             { "--opacity": 1, "--read": "100%", duration: 2 },
             2.2,
           );
+        // Going back with the keyboard, the links come into view again.
+        const actions = opening.querySelector<HTMLElement>(".film-actions");
+        const reveal = (event: FocusEvent) => {
+          if ((event.target as Element).matches(":focus-visible") && exit.time() > 0.5) scrollTo({ top: 0, behavior: "instant" });
+        };
+        actions?.addEventListener("focusin", reveal);
         return () => {
+          actions?.removeEventListener("focusin", reveal);
           title.revert();
           story.revert();
           spoken.forEach((copy) => copy.remove());

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useLocation } from "react-router-dom";
 import gsap from "gsap";
-import { useMotionPaused } from "../../../features/equator/motionPreference";
+import { holdPlace, useMotionPaused } from "../../../features/equator/motionPreference";
 import { sparing } from "../../../lib/network";
 import { follow, placeOn, spring, type Page } from "./follow";
 import { isUpright, shot } from "./path";
@@ -95,7 +96,7 @@ export function Flight() {
       if (landing || !drawing) return;
       landing = true;
       const ground = await loadGround(isPhone());
-      if (ground && !gone) drawing.ground(ground);
+      if (ground && !gone) drawing?.ground(ground);
       shown = "";
     };
     const size = () => {
@@ -127,7 +128,10 @@ export function Flight() {
       drawing = undefined;
       ready = false;
       delete el.dataset.live;
-      setFlightStatus("still");
+      // The footer is shorter without it.
+      const putBack = holdPlace(document.body);
+      flushSync(() => setFlightStatus("still"));
+      putBack();
     };
     const start = async () => {
       if (asked || gone) return;

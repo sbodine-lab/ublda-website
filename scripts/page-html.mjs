@@ -20,7 +20,7 @@ export function standAlone(html) {
     .replace(/<link rel="preload"[^>]*>/g, '')
     // A form sent now would put the answers in the address. This keeps it from
     // going anywhere, and without names there would be nothing to send.
-    .replace(/<form /g, '<form method="dialog" ')
+    .replace(/<form\b/g, '<form method="dialog"')
     .replace(/(<(?:input|textarea|select)\b[^>]*?) name="([^"]*)"/g, (whole, start, name) => (/type="radio"/.test(whole) || html.includes(`type="radio" name="${name}"`) ? whole : start))
 }
 

@@ -39,10 +39,13 @@ export function board(root: HTMLElement, scenes: Scenes) {
       .fromTo(shots, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none", stagger: 0.035 }, 0.06)
       .fromTo(".board-title a", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 0.72)
       .to({}, { duration: 0.12 });
-    // Keyboard focus moves on to the settled photos, so it is never on a hidden one.
+    // Keyboard focus moves on to the settled photos, so it is never on a hidden
+    // one. A photo that was opened and closed again stays where it is.
     const settle = (event: FocusEvent) => {
       const trigger = timeline.scrollTrigger!;
-      if ((event.target as Element).matches(":focus-visible") && trigger.progress < 0.95)
+      const target = event.target as Element;
+      const seen = Number(getComputedStyle(target.closest("li") ?? target).opacity) === 1;
+      if (target.matches(":focus-visible") && !seen)
         scrollTo({ top: trigger.end, behavior: "instant" });
     };
     people.addEventListener("focusin", settle);

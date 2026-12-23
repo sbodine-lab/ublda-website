@@ -484,8 +484,10 @@
   padding-top: clamp(120px, 19svh, 220px);
   color: white;
   background: none;
+  /* Once it has faded it lies over the links below the scene. */
+  pointer-events: none;
 }
-.eq-site .scene-program .scene-opening h1 { align-items: start; text-shadow: 0 1px 14px #0a4a94; }
+.eq-site .scene-program .scene-opening h1 { overflow-wrap: break-word; align-items: start; text-shadow: 0 1px 14px #0a4a94; }
 /* Clear blue between the clouds and the building keeps the white words readable. */
 .scene-program .ross-calm {
   --top: calc(clamp(120px, 19svh, 220px) + 44px);

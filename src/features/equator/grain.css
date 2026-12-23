@@ -190,7 +190,8 @@
   .hero-wide { display: none; }
   .hero-narrow { display: inline; }
   .eq-site .club-hero { padding: 0 20px max(20px, env(safe-area-inset-bottom)); }
-  .eq-site .club-hero h1 { max-width: none; font-size: clamp(1.75rem, 9.8vw, 2.75rem); white-space: nowrap; }
+  .eq-site .club-hero h1 { max-width: none; font-size: min(clamp(1.75rem, 9.8vw, 2.75rem), 10.4vw); white-space: nowrap; }
+  .club-hero > div { min-width: 0; max-width: 100%; }
   .eq-site .club-hero .hero-what { max-width: 23em; margin: 12px auto 0; }
   .eq-site .club-hero .film-actions { flex-direction: row; justify-content: center; gap: 8px clamp(12px, 5vw, 20px); flex-wrap: wrap; margin-top: 18px; }
   .eq-site .club-hero .film-actions a:is(.club-btn, .hero-second) { white-space: nowrap; font-size: min(1rem, 4.5vw); }

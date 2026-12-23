@@ -4,6 +4,20 @@ import { useEffect, useState } from 'react'
    rather than firing immediately. */
 const MAX_TIMEOUT_MS = 2_000_000_000
 
+/** Calls back when someone comes back to the tab. Timers stop while a laptop
+    sleeps, and phones freeze tabs. */
+export function onReturn(look: () => void) {
+  const visible = () => {
+    if (!document.hidden) look()
+  }
+  document.addEventListener('visibilitychange', visible)
+  window.addEventListener('pageshow', visible)
+  return () => {
+    document.removeEventListener('visibilitychange', visible)
+    window.removeEventListener('pageshow', visible)
+  }
+}
+
 /* Current time, re-read once each of `boundaries` passes.
 
    Reading Date.now() in a component body is impure: React may re-render at any
@@ -23,8 +37,13 @@ export function useClock(...boundaries: number[]): number {
       .filter((at) => at > now)
       .sort((a, b) => a - b)[0]
     if (next === undefined) return
-    const id = window.setTimeout(() => setNow(Date.now()), Math.min(next - now, MAX_TIMEOUT_MS))
-    return () => window.clearTimeout(id)
+    const look = () => setNow(Date.now())
+    const id = window.setTimeout(look, Math.min(next - now, MAX_TIMEOUT_MS))
+    const stop = onReturn(look)
+    return () => {
+      window.clearTimeout(id)
+      stop()
+    }
   }, [key, now])
 
   return now

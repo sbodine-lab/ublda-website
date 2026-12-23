@@ -117,7 +117,7 @@ export function Roster({ program = false }: { program?: boolean }) {
 }
 
 const topicFor: Record<string, string> = {
-  join: CONTACT_TOPICS[0], access: CONTACT_TOPICS[1], speaker: CONTACT_TOPICS[2], opportunity: CONTACT_TOPICS[3], privacy: "Privacy request",
+  join: CONTACT_TOPICS[0], access: CONTACT_TOPICS[1], speaker: CONTACT_TOPICS[2], opportunity: CONTACT_TOPICS[3], barrier: "Report a barrier", privacy: "Privacy request",
 };
 export function Contact() {
   const { search } = useLocation();

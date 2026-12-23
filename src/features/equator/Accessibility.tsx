@@ -16,7 +16,7 @@ export function Accessibility() {
             and what happened. You can also ask for anything here in another format.
           </p>
           <p>
-            <Link className="club-btn is-navy" to="/contact?topic=access#write">Tell us</Link>
+            <Link className="club-btn is-navy" to="/contact?topic=barrier#write">Tell us</Link>
           </p>
           <p>
             Or email <a href="mailto:snaber@umich.edu">snaber@umich.edu</a>.
