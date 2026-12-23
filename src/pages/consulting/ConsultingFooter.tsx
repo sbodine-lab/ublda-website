@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { FooterLinks } from "../../features/equator/FooterLinks";
+import { CONSULTING_APPLICATIONS_OPEN } from "../../lib/siteForms";
 import { Flight } from "./flight/Flight";
 import { useFlightStatus } from "./flight/status";
 
@@ -13,21 +14,21 @@ export function ConsultingFooter() {
   return (
     <>
       <Flight />
-      <footer className="club-end consulting-end">
+      <footer className="club-end consulting-end" data-sky={status}>
         <div className="end-view">
           {status !== "drawn" && (
             <picture>
               <source media="(max-width:767px)" type="image/avif" srcSet="/consulting/ross-above-mobile.avif" />
               <source media="(max-width:767px)" srcSet="/consulting/ross-above-mobile.webp" />
               <source type="image/avif" srcSet="/consulting/ross-above.avif" />
-              <img src="/consulting/ross-above.webp" alt="" width={2560} height={1440} loading="lazy" decoding="async" />
+              <img src="/consulting/ross-above.webp" alt="" width={1920} height={1500} loading="lazy" decoding="async" />
             </picture>
           )}
         </div>
         <div className="end-words">
           <h2>{contact ? "Join our team" : "Work with us"}</h2>
           <Link to={contact ? "/consulting/apply" : "/consulting/contact"} className="club-btn is-navy">
-            {contact ? "Consulting interest form" : "Propose a project"}
+            {!contact ? "Propose a project" : CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form"}
           </Link>
         </div>
         <FooterLinks />

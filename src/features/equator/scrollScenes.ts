@@ -164,16 +164,6 @@ export function scrollScenes(root: HTMLElement) {
         follow.measure?.();
       };
     });
-  // The Arc question: light spreads from Colorado to the rest of the map.
-  const map = root.querySelector<HTMLElement>(".arc-map");
-  if (map)
-    scenes.add("(prefers-reduced-motion:no-preference)", () => {
-      gsap.fromTo(
-        map.querySelector("i"),
-        { scale: 0.12 },
-        { scale: 1, ease: "power1.in", scrollTrigger: { trigger: map, start: "top 80%", end: "center 38%", scrub: 1 } },
-      );
-    });
   // The board's photos slide out from behind the title and settle around it.
   const people = root.querySelector<HTMLElement>(".board-photos");
   if (people)

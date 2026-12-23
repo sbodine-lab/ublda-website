@@ -23,23 +23,6 @@
 .eq-site .edition .program-doors p { margin: 0 0 32px; max-width: 44ch; font-size: 1.125rem; line-height: 1.5; }
 .eq-site .program-doors .club-btn { margin-top: auto; padding: 0 32px; }
 
-/* The question runs across, then the words and the map share the two columns of
-   a text page. */
-.program-arc { display: grid; grid-template-columns: 42% 58%; align-items: end; row-gap: clamp(24px, 3vw, 48px); padding: clamp(72px, 9vw, 136px) var(--edge) clamp(56px, 7vw, 104px); }
-.eq-site .edition .program-arc h2 { grid-column: 1 / -1; margin: 0; max-width: 11em; font-size: var(--t-display); line-height: 1; letter-spacing: -.03em; text-wrap: balance; }
-.arc-ask { grid-area: 2 / 1; padding-right: clamp(24px, 4vw, 72px); }
-.eq-site .arc-ask img { width: 96px; height: auto; border-radius: 0; }
-.eq-site .edition .arc-ask p { margin: 24px 0 0; max-width: 30em; font-size: 1.125rem; line-height: 1.55; }
-.eq-site .arc-ask .club-btn { margin-top: 32px; }
-.eq-site .program-nav + .program-arc { padding-top: 24px; }
-.arc-map { grid-area: 2 / 2; position: relative; aspect-ratio: 975 / 610; overflow: hidden; }
-.arc-map, .arc-map b { -webkit-mask: url(/consulting/us-dots.svg) 0 0 / 100% 100%; mask: url(/consulting/us-dots.svg) 0 0 / 100% 100%; }
-.arc-map { background: #0a365829; }
-/* Centered on Colorado and wide enough to reach every state. */
-.arc-map i { position: absolute; left: 34%; top: 47.6%; width: 164%; aspect-ratio: 1; margin: -82% 0 0 -82%; border-radius: 50%; background: radial-gradient(closest-side, #1d62ae 12%, #3f8fd6 62%, #3f8fd6 88%, #3f8fd600); }
-.arc-map b { position: absolute; inset: 0; background: #e0362c; -webkit-mask-image: url(/consulting/colorado-dots.svg); mask-image: url(/consulting/colorado-dots.svg); }
-@media (forced-colors: active) { .arc-map { display: none; } }
-
 .eq-site .edition .arc-study ul { margin: 0 0 40px; padding: 0; list-style: none; }
 .eq-site .edition .arc-study li { margin: 0; padding: 0 0 clamp(20px, 2.4vw, 36px); max-width: 17em; font: 400 var(--t-title)/1.06 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
 
@@ -61,10 +44,7 @@
   .program-doors { grid-template-columns: minmax(0, 1fr); }
   .program-doors > div { min-height: 0; border-radius: 20px; }
   .eq-site .edition .program-nav { gap: 6px; }
-  .program-arc, .program-guest { grid-template-columns: minmax(0, 1fr); }
-  .arc-map { grid-area: 2 / 1; }
-  .arc-ask { grid-area: 3 / 1; padding-right: 0; }
-  .eq-site .arc-ask img { width: 80px; }
+  .program-guest { grid-template-columns: minmax(0, 1fr); }
   .program-guest { border-radius: 20px; }
   .eq-site .edition .program-guest img { height: 100vw; max-height: 60svh; }
 }

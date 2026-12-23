@@ -58,7 +58,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "shader");
   }
 
-  const use = (name: keyof typeof sources, values: Values) => {
+  const take = (name: keyof typeof sources, values: Values) => {
     const { program, at } = programs[name];
     gl.useProgram(program);
     for (const [key, value] of Object.entries(values)) {
@@ -92,7 +92,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
       gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
       gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, texture, 0, layer);
       gl.viewport(0, 0, size[0], size[1]);
-      use(name, { ...values, layer });
+      take(name, { ...values, layer });
       fill();
       if (layer % turn === turn - 1) {
         gl.flush();
@@ -187,7 +187,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
         gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, drawn, 0);
         gl.viewport(0, 0, soft[0], soft[1]);
         gl.disable(gl.BLEND);
-        use("march", {
+        take("march", {
           ...view, clouds: 2, detail: 1, screen: soft, eye, sun: SUN, clock: clock % 60, reach: Math.min(18, shot.near), near: shot.near,
           lit: [1, 0.98, 0.94], shade: [0.7, 0.815, 0.965], air: [0.84, 0.905, 0.96], haze: 0.17, steps: small ? 100 : 150,
         });
@@ -206,7 +206,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
         const [x, y, w, h] = up(one);
         return [x + w / 2, y + h / 2, w / 2, h / 2];
       }) : [];
-      use("behind", {
+      take("behind", {
         ...view, screen, eye, sun: SUN, photo: 4, ground: 6, clouds: 2, frame, tilt: turned, photographed: photograph ? shot.photo : 0,
         scale_: 1 + 0.35 * Math.min(1, turned), zenith: shot.zenith, high: [0.2, 0.47, 0.79], low: [0.85, 0.912, 0.962], air: [0.84, 0.905, 0.96],
         grounded: spot ? shot.ground : 0, plot: spot ?? [0, 0, 1, 1], floor_: FLOOR,
@@ -216,10 +216,10 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (shot.clouds > 0 && shot.veil < 0.995) {
-        use("over", { drawn: 3, screen, strength: shot.clouds });
+        take("over", { drawn: 3, screen, strength: shot.clouds });
         fill();
       }
-      use("front", {
+      take("front", {
         ...view, screen, building: 5, frame, tilt: turned, built: photograph ? shot.building : 0, drop_: shot.lens * (turned * 1.06 + shot.fall), grow: 1 + turned * 0.5,
         clock: clock % 60, paper: [0.965, 0.965, 0.957], mist: [0.9, 0.94, 0.975], misty: shot.mist * 0.7, veil: shot.veil,
       });

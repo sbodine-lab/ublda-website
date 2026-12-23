@@ -113,7 +113,7 @@ export function Flight() {
       page = { endFrom: Infinity, endTo: Infinity, screen: innerHeight };
       if (scene) {
         page.climbFrom = top(scene);
-        page.climbTo = page.climbFrom + scene.offsetHeight - innerHeight;
+        page.climbTo = page.climbFrom + scene.offsetHeight - scene.querySelector<HTMLElement>(".scene-screen")!.offsetHeight;
       }
       if (end) {
         page.endFrom = top(end);

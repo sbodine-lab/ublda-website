@@ -9,7 +9,9 @@
   background: var(--page);
 }
 .consulting-end .end-view { position: absolute; inset: 0; z-index: -1; overflow: clip; }
-.eq-site .consulting-end .end-view img { position: absolute; inset: auto 0 0; width: 100%; height: 130svh; object-fit: cover; object-position: 100% 100%; border-radius: 0; filter: none; -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+/* The picture shows a quarter more above the last screen, to fade in. */
+.eq-site .consulting-end .end-view img { position: absolute; inset: auto 0 0; width: 100%; height: 125svh; object-fit: cover; object-position: 100% 100%; border-radius: 0; filter: none; -webkit-mask-image: linear-gradient(transparent, #000 24%); mask-image: linear-gradient(transparent, #000 24%); }
+.eq-site .consulting-end[data-sky="still"] { min-height: 138svh; }
 .consulting-end .end-words { position: relative; display: grid; justify-items: start; gap: 28px; padding: 0 var(--edge) clamp(36px, 9svh, 100px) var(--align); }
 /* Light in the cloud behind the words. */
 .consulting-end .end-words::before {
@@ -27,7 +29,10 @@
 }
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
   .eq-site .consulting-end { min-height: 0; padding-bottom: 8px; }
-  .eq-site .consulting-end .end-view img { inset: 60svh 0 auto; height: 112svh; object-position: 50% 0; }
+  .eq-site .consulting-end[data-sky="still"] { min-height: 0; background: var(--page); }
+  .eq-site .consulting-end .end-view img { inset: 0 0 auto; height: 108svh; object-position: 50% 0; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 82%, transparent); }
   .consulting-end .end-words { justify-items: center; gap: 22px; padding: 64svh var(--edge) 0; text-align: center; min-height: 146svh; align-content: start; }
+  .consulting-end[data-sky="still"] .end-words { min-height: 100svh; padding-top: 16svh; }
+  .consulting-end[data-sky="still"] .end-words::before { inset: 4svh -10vw auto; }
   .consulting-end .end-words::before { inset: 48svh -10vw auto; width: auto; height: 44svh; }
 }

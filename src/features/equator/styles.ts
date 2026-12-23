@@ -11,6 +11,7 @@ import "./join.css";
 import "./photoLogo.css";
 import "./teamGrid.css";
 import "./consulting.css";
+import "../../pages/consulting/arc/arc.css";
 import "./speakerCollage.css";
 import "./stories/stories.css";
 import "./speakers.css";

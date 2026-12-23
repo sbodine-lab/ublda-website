@@ -698,7 +698,9 @@
    building. Scrolling lifts the camera past the roofline into the clouds,
    which brighten into the page below. */
 .scene-program { background: #f6f6f4; color: var(--navy); }
-.scene-program .scene-cover { background: #2f7fd0; height: 100svh; overflow: clip; }
+/* Reaches behind the address bar of a phone, which comes and goes. */
+.scene-program .scene-screen { overflow: visible; }
+.scene-program .scene-cover { background: #2f7fd0; height: 100lvh; overflow: clip; }
 .scene-program .ross-layer { position: absolute; inset: 0; display: block; }
 /* Sized by hand instead of object-fit, which would cut the top off the building
    as it drops. The layers are 2478 x 2410. */
@@ -722,6 +724,11 @@
   z-index: 1;
   opacity: 0;
   background: linear-gradient(#8fbfeefa, #c4ddf4 34%, #e6f0f9 62%, #f6f6f4 90%);
+}
+/* Above the clouds, where the flight can't be drawn. */
+.scene-program .scene-cover[data-sky="still"] .ross-haze {
+  background: url(/consulting/title-sky.webp) 50% 100% / cover;
+  background: image-set(url(/consulting/title-sky.avif) type("image/avif"), url(/consulting/title-sky.webp) type("image/webp")) 50% 100% / cover;
 }
 .scene-program .ross-building { z-index: 2; }
 .scene-program .scene-cover:after { opacity: 0; }
@@ -752,7 +759,7 @@
 .eq-site .scene-program .scene-panel,
 .eq-site .scene-program.playing .scene-panel { background: none; backdrop-filter: none; }
 .eq-site .scene-program .scene-panel::before { content: none; }
-.eq-site .scene-program .scene-panel h2 { max-width: 19em; margin-inline: auto; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.08; }
+.eq-site .scene-program .scene-panel h2 { max-width: 19em; margin-inline: auto; font-size: min(11vw, clamp(2rem, 4vw, 3.5rem)); line-height: 1.08; }
 .eq-site .scene-program .scene-panel p {
   position: static;
   columns: auto;
