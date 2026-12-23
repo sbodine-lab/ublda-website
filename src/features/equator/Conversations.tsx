@@ -1,18 +1,54 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { Link, useNavigationType } from "react-router-dom";
+import { mixed } from "../../lib/mixed";
 import { guests } from "./guests";
+import { useMotionPaused } from "./motionPreference";
 
-/** The speaker on top, for readers who open a profile and come Back. */
-let onTop = 0;
+/** How long each speaker stays in front, in milliseconds. */
+const STAY = 6000;
+const n = guests.length;
+
+/** The order and who is in front, for readers who open a profile and come Back. */
+let last: { order: typeof guests; index: number } | undefined;
+
+/** Everyone who spoke, in a new order each visit. The row moves along slowly by
+    itself while it is on screen, and waits for anyone who points at it, tabs
+    into it or stops it. `index` keeps counting, so the row never runs back. */
 export function Conversations() {
-  const back = useNavigationType() === "POP";
-  const [index, setIndex] = useState(() => (back ? onTop : 0));
+  // The first page of a visit counts as a move back too, but has nothing kept.
+  const [kept] = useState(useNavigationType() === "POP" ? last : undefined);
+  const [order] = useState(() => kept?.order ?? mixed(guests));
+  const [index, setIndex] = useState(kept?.index ?? 0);
+  /** How many cards keep their place on the left while the row moves on. */
+  const [behind, setBehind] = useState(1);
   const [moved, setMoved] = useState(false);
-  useEffect(() => { onTop = index; }, [index]);
+  const [stopped, setStopped] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [inView, setInView] = useState(false);
+  const still = useMotionPaused();
+  const deck = useRef<HTMLDivElement>(null);
+  const front = ((index % n) + n) % n;
+  useEffect(() => { last = { order, index }; }, [order, index]);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.5 });
+    watch.observe(deck.current!);
+    return () => watch.disconnect();
+  }, []);
+  const running = inView && !still && !stopped && !busy;
+  useEffect(() => {
+    if (!running) return;
+    const timer = setTimeout(() => {
+      setMoved(false);
+      setBehind(1);
+      setIndex(index + 1);
+    }, STAY);
+    return () => clearTimeout(timer);
+  }, [running, index]);
   const go = (to: number) => {
     setMoved(true);
-    setIndex(Math.max(0, Math.min(guests.length - 1, to)));
+    setBehind(Math.max(1, to - index));
+    setIndex(to);
   };
   const touch = useRef({ x: 0, y: 0 });
   return (
@@ -34,6 +70,11 @@ export function Conversations() {
       </div>
       <div
         className="club-deck"
+        ref={deck}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setBusy(true)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setBusy(false)}
+        onFocus={(e) => e.target.matches(":focus-visible") && setBusy(true)}
+        onBlur={() => setBusy(false)}
         onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
           const across = touch.current.x - e.changedTouches[0].clientX;
@@ -44,23 +85,30 @@ export function Conversations() {
         }}
       >
         <div
-          className="club-track"
+          className={moved ? "club-track" : "club-track is-slow"}
           style={{ "--slide": index } as CSSProperties}
         >
-          {guests.map((_, i) => {
-            const [name, img, role, story] = guests[i];
+          {order.map(([name, img, role, story], i) => {
+            // Whoever has gone by waits again at the far end, one row further on.
+            const row = Math.ceil((index - behind - i) / n);
+            const place = i + row * n;
             return (
-              <article key={name} aria-hidden={i !== index} onClick={i !== index ? () => go(i) : undefined}>
+              <article
+                key={name}
+                aria-hidden={i !== front}
+                style={{ "--row": row * n } as CSSProperties}
+                onClick={i !== front ? () => go(place) : undefined}
+              >
                 <div>
                   <div className="portrait-frame">
                     <img
-                      loading="lazy"
+                      loading={inView ? "eager" : "lazy"}
                       decoding="async"
                       src={"/guests/" + img + "-900.webp"}
                       alt=""
                     />
                   </div>
-                  <h3>{i === index ? <Link className="card-link" to={"/speakers/" + img}>{name}</Link> : name}</h3>
+                  <h3>{i === front ? <Link className="card-link" to={"/speakers/" + img}>{name}</Link> : name}</h3>
                   <p>{role}</p>
                 </div>
                 <p>{story}</p>
@@ -70,23 +118,20 @@ export function Conversations() {
         </div>
       </div>
       <p className="sr-only" role="status">
-        {moved && `${guests[index][0]}, ${index + 1} of ${guests.length}`}
+        {moved && `${order[front][0]}, ${front + 1} of ${n}`}
       </p>
       <div className="club-controls">
-        <button
-          aria-label="Previous speaker"
-          aria-disabled={!index}
-          onClick={() => go(index - 1)}
-        >
+        <button aria-label="Previous speaker" onClick={() => go(index - 1)}>
           <ArrowLeft />
         </button>
-        <button
-          aria-label="Next speaker"
-          aria-disabled={index === guests.length - 1}
-          onClick={() => go(index + 1)}
-        >
+        <button aria-label="Next speaker" onClick={() => go(index + 1)}>
           <ArrowRight />
         </button>
+        {!still && (
+          <button aria-label={stopped ? "Play speakers" : "Pause speakers"} onClick={() => setStopped(!stopped)}>
+            {stopped ? <Play /> : <Pause />}
+          </button>
+        )}
       </div>
     </section>
   );

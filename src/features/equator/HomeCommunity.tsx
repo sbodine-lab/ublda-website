@@ -5,7 +5,7 @@ import type { Stage } from "./stories/models/engine";
 import "./community.css";
 
 /** How long the building takes to go up, however fast the page is scrolled. */
-const BUILD = 10_000;
+const BUILD = 24_000;
 
 /** Waits until the reader stops scrolling for a moment, or two seconds at most.
     Making the model takes a few frames, which would show in the scroll. */

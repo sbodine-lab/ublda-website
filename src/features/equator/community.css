@@ -23,8 +23,10 @@
 .commons { color: #0a3658; }
 .commons > section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px clamp(32px, 6vw, 96px); scroll-margin-top: 40px; }
 .commons-blda { margin: clamp(48px, 5vw, 80px) var(--edge, 24px) 0; padding: clamp(28px, 4vw, 64px); border-radius: 28px; background: #d8ebe6; }
-.eq-site .commons-blda p { margin-top: 0; }
-.eq-site .commons-blda .club-btn { margin: 28px 24px 0 0; padding-inline: 26px; }
+.commons > .commons-blda { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+/* The logo's own file is small, so it is shown no larger than it stays sharp. */
+.eq-site .commons-blda img { width: min(100%, 260px); height: auto; border-radius: 16px; }
+.eq-site .commons-blda .club-btn { margin: 28px 0 0; padding-inline: 26px; }
 .commons-clubs { padding: clamp(72px, 8vw, 128px) calc(var(--edge, 24px) + clamp(0px, 4vw, 64px)) clamp(80px, 8vw, 120px); }
 .commons-clubs details { border-top: 1px solid #0a365833; interpolate-size: allow-keywords; }
 .commons-clubs details:last-child { border-bottom: 1px solid #0a365833; }
@@ -59,5 +61,6 @@
 @media (max-width: 767px) {
   .commons-clubs { padding-inline: var(--edge); }
   .commons-clubs ul { padding-right: 0; }
-  .eq-site .commons-blda .club-btn { margin-right: 0; width: 100%; }
+  .commons > .commons-blda { grid-template-columns: minmax(0, 1fr); }
+  .eq-site .commons-blda .club-btn { width: 100%; }
 }

@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { PageHeading } from "./Editions";
 import { BLDA_URL } from "./content";
@@ -13,15 +12,15 @@ export function Community() {
       <PageHeading>Community and clubs</PageHeading>
 
       <section className="commons-blda" id="networking" aria-labelledby="networking-h">
-        <h2 id="networking-h">Meet Ross MBA students</h2>
         <div>
+          <h2 id="networking-h">Meet Ross MBA students</h2>
           <p>
             Business Leaders for Diverse Abilities (BLDA) is the Ross MBA club
-            for disability in business. We can introduce you.
+            for disability in business.
           </p>
-          <Link className="club-btn" to="/contact#write">Ask for an introduction</Link>
-          <a href={BLDA_URL}>Visit BLDA</a>
+          <a className="club-btn" href={BLDA_URL}>Visit BLDA</a>
         </div>
+        <img src="/partners-blda.webp" alt="BLDA logo" width="350" height="175" />
       </section>
 
       <section className="commons-clubs" id="clubs" aria-labelledby="clubs-h">

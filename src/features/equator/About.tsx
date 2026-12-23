@@ -116,7 +116,7 @@ export function About() {
               <p>
                 We are the undergraduate counterpart to{" "}
                 <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
-                the Ross MBA club. We can introduce you to its members.
+                the Ross MBA club.
               </p>
               <Link to="/community">See our community</Link>
             </div>
