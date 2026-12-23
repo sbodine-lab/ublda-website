@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { FAIR, between, lightOf } from '../src/features/equator/sky/light.ts'
+import { FAIR, between, lightOf, seasonOf } from '../src/features/equator/sky/light.ts'
 import { moonAt } from '../src/features/equator/sky/moon.ts'
 import { ANN_ARBOR, hourOf } from '../src/features/equator/sky/overhead.ts'
 import { shootingStars } from '../src/features/equator/sky/stillness.ts'
@@ -46,6 +46,21 @@ test('the sun lights the walls it lights at Ross', () => {
   assert.ok(morning.terracotta > 0.8 && morning.frosted < 0.1)
   assert.ok(noon.frosted > 0.8 && Math.abs(noon.terracotta) < 0.1)
   assert.ok(evening.terracotta < -0.8 && evening.frosted < 0 && evening.up > 0)
+})
+
+test('the trees follow the year in Ann Arbor', () => {
+  const on = (day: string) => seasonOf(Date.parse(`${day}T12:00:00-05:00`))
+  // Bare in winter, light green in May, green in summer, turned in late October and bare again.
+  assert.deepEqual(['01-15', '04-10', '05-15', '07-20', '10-25', '11-28', '12-31'].map((day) => on(`2026-${day}`)), [0, 0, 1, 2, 3, 4, 4])
+  assert.ok(on('2026-05-01') > 0 && on('2026-05-01') < 1)
+  assert.ok(on('2026-10-08') > 2 && on('2026-10-08') < 3)
+  // It never jumps from one day to the next, and nothing grows at New Year.
+  for (let day = 2; day < 365; day++) {
+    const [a, b] = [day - 1, day].map((it) => seasonOf(Date.UTC(2027, 0, it)))
+    assert.ok(b >= a && b - a < 0.12, `day ${day}`)
+  }
+  const at = (day: string) => lightOf({ height: 20, bearing: 200 }, FAIR, undefined, on(day))
+  assert.equal(between(at('2026-12-31'), at('2027-01-01'), 0.5).season, 0)
 })
 
 test('one sky turns into the next and then rests', () => {

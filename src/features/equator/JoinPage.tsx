@@ -95,7 +95,7 @@ export function JoinPage() {
   return (
     <div className="joinup">
       <div className="joinup-open">
-        <HeroScene scene="night" />
+        <HeroScene scene="join" />
         <h1>Join UBLDA</h1>
         <div className="joinup-ways" id="sign-up" ref={root} data-open={open.program ?? ""}>
           {programs.map(({ id, title, line, act, form }) => (

@@ -78,6 +78,8 @@ export type Light = Tones & Weather & {
   moonSun: Color;
   /** Where north is on its face: right and up. Then how much of it is lit. */
   moonFace: Color;
+  /** Where the trees are in their year: see seasonOf. */
+  season: number;
 };
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -138,8 +140,26 @@ function moonlight(moon: Moon | undefined, sun: Sun): Pick<Light, "moon" | "moon
   };
 }
 
-/** Everything the drawing needs to know about the hour and the weather. */
-export function lightOf(sun: Sun, weather: Weather, moon?: Moon): Light {
+// When the trees of Ann Arbor change, by the day of the year: buds open in the
+// last days of April, leaves are light green through May, turn in October and
+// are down by the middle of November.
+const YEAR: [number, number][] = [
+  [116, 0], [128, 1], [140, 1], [166, 2], [262, 2], [292, 3], [302, 3], [319, 4],
+];
+
+/** The leaves at a moment in time, as one number: 0 is bare, 1 light green, 2
+    green, 3 turned and 4 bare again. */
+export function seasonOf(time: number): number {
+  const now = new Date(time);
+  const day = (time - Date.UTC(now.getUTCFullYear(), 0, 0)) / 86_400_000;
+  const next = YEAR.findIndex(([from]) => day < from);
+  if (next < 1) return next ? 4 : 0;
+  const [[from, a], [to, b]] = [YEAR[next - 1], YEAR[next]];
+  return mix(a, b, (day - from) / (to - from));
+}
+
+/** Everything the drawing needs to know about the hour, the weather and the time of year. */
+export function lightOf(sun: Sun, weather: Weather, moon?: Moon, season = 2): Light {
   const { height, bearing } = sun;
   const tones = tonesAt(height);
   const day = step(-6, 9, height);
@@ -159,9 +179,9 @@ export function lightOf(sun: Sun, weather: Weather, moon?: Moon): Light {
   const dark = (1 - 0.6 * weather.rain) * mix(0.42, 1, step(-7, 6, height));
   // Grey by day and slate at night.
   const flat: Color = [
-    sum * mix(1.12, 1.3, day) * dark,
-    sum * mix(1.4, 1.42, day) * dark,
-    sum * mix(1.82, 1.58, day) * dark,
+    sum * mix(0.86, 1.3, day) * dark,
+    sum * mix(1.38, 1.42, day) * dark,
+    sum * mix(2.35, 1.58, day) * dark,
   ];
   tones.zenith = blend(tones.zenith, tint(flat, [0.72, 0.76, 0.84]), grey * 0.94);
   tones.horizon = blend(tones.horizon, tint(flat, [1.3, 1.26, 1.2]), grey * 0.88);
@@ -170,10 +190,18 @@ export function lightOf(sun: Sun, weather: Weather, moon?: Moon): Light {
   // Rain hangs in ragged grey sheets. Snow makes the sky nearly even.
   tones.bright = blend(tones.bright, tones.dim, 0.35 * weather.rain);
   tones.dim = blend(tones.dim, tones.bright, 0.45 * weather.snow);
+  // Falling snow, and fog, pass the light of the town back and forth with the
+  // white ground, so a snowy night is never quite dark.
+  const hush = (1 - day) * Math.max(weather.snow * 0.9, weather.fog * 0.5) * step(-2, -9, height);
+  const town: Color = [1 + 0.95 * hush, 1 + 0.75 * hush, 1 + 0.55 * hush];
+  tones.horizon = tint(tones.horizon, town);
+  tones.bright = tint(tones.bright, town);
+  tones.dim = tint(tones.dim, town);
   tones.glow = tint(tones.glow, [1 - 0.8 * grey, 1 - 0.8 * grey, 1 - 0.8 * grey]);
   const sunny = 1 - 0.97 * grey;
   tones.sunlight = tint(tones.sunlight, [sunny, sunny, sunny]);
-  const fill = (1 + 0.15 * grey) * (1 - 0.45 * weather.rain);
+  // Snow on the ground throws the light back up.
+  const fill = (1 + 0.15 * grey) * (1 - 0.45 * weather.rain) * (1 + 0.14 * weather.settled);
   tones.shade = tint(blend(tones.shade, flat, grey * 0.35), [fill, fill, fill]);
   tones.lamps = mix(tones.lamps, 1, 0.55 * grey * (0.5 + 0.5 * wet) * day);
 
@@ -187,6 +215,7 @@ export function lightOf(sun: Sun, weather: Weather, moon?: Moon): Light {
     shadow: night ? -20 : shadowOf(sun),
     day,
     ...moonlight(moon, sun),
+    season,
   };
 }
 
@@ -198,8 +227,10 @@ export function between(a: Light, b: Light, k: number): Light {
   for (const key of Object.keys(b) as (keyof Light)[]) {
     const [from, to] = [a[key], b[key]];
     if (typeof to === "number") {
-      c[key] = mix(from as number, to, k);
-      most = Math.max(most, Math.abs(to - (from as number)));
+      // One winter is both the end of a year and the start of the next, so nothing grows between them.
+      const bare = key === "season" && Math.abs(to - (from as number)) > 3;
+      c[key] = bare ? to : mix(from as number, to, k);
+      most = Math.max(most, Math.abs(to - (c[key] as number)));
     } else {
       c[key] = blend(from as Color, to, k);
       to.forEach((x, i) => (most = Math.max(most, Math.abs(x - (from as Color)[i]))));

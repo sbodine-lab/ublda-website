@@ -4,7 +4,7 @@
  *  0  man with a backpack, red winter jacket
  *  1  woman in a camel coat with a shoulder bag
  *  2  grey-haired man in a tweed jacket with a coffee, brisk
- *  3  woman in a white hijab and olive tunic
+ *  3  woman in a hijab and olive tunic (white in the sheet, colored below)
  *  4  woman in a dark suit with a white cane
  *  5  man in a rigid-frame manual wheelchair, pushing
  *  6  woman in a power wheelchair, hand on the joystick
@@ -111,6 +111,19 @@ vec4 person(int who, float walked, vec2 p, float soft) {
   }
   // Hues are stored 1.6 times too strong, colour as a square root, and coverage from .25 up.
   c.rgb = max(mix(vec3(dot(c.rgb, vec3(.299, .587, .114))), c.rgb, 1. / 1.6), 0.);
-  return vec4(c.rgb * c.rgb / 1.25, clamp((c.a - .256) / .74, 0., 1.) * smoothstep(0., .12, min(rim.x, rim.y)));
+  c.rgb *= c.rgb / 1.25;
+  // White would vanish against the lit wall, so this hijab is slate and the tunic under it a quieter olive.
+  if (who == 3) {
+    float white = smoothstep(.10, .26, c.b) * smoothstep(.50, .75, c.b / max(c.r, .01)) * smoothstep(.4, .6, p.y);
+    vec3 tunic = mix(vec3(dot(c.rgb, vec3(.3, .6, .1))), c.rgb, .45) * vec3(.62, .68, .66);
+    c.rgb = mix(mix(c.rgb, tunic, smoothstep(1.40, 1.30, p.y)), vec3(.075, .088, .118) * (.4 + .8 * c.r), white);
+  }
+  // The body of the grey-haired man came without hair and sunburnt.
+  if (who == 2) {
+    float head = smoothstep(1.50, 1.56, p.y), hair = head * smoothstep(-.03, .03, p.y - 1.633 - .55 * p.x);
+    c.rgb = mix(c.rgb, mix(vec3(dot(c.rgb, vec3(.3, .6, .1))), c.rgb, .78) * vec3(.74, .75, .74), head);
+    c.rgb = mix(c.rgb, vec3(.125, .120, .115) * (.6 + c.r), hair);
+  }
+  return vec4(c.rgb, clamp((c.a - .256) / .74, 0., 1.) * smoothstep(0., .12, min(rim.x, rim.y)));
 }
 `;

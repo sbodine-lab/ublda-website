@@ -1,26 +1,73 @@
 /** Needs NOISE and uTime. `falling(p)` is how much rain or snow covers a
-    point, with p in heights of the picture. */
+    point, with p in heights of the picture. A picture that knows how far away
+    things are can draw the sheets of rain and snow one by one instead, each at
+    its own distance and in its own light, as weather.ts does. */
 export const FALLING = `
 uniform float uRain, uSnow, uWind;
-// Rain as thin slanting lines and snow as soft flakes, in layers of depth. p is
-// in heights of the picture.
+// Rain and snow hang in upright sheets of air, so many metres away, the farthest first.
+const int RAINS = 4, SNOWS = 6;
+const float RAIN_AT[4] = float[4](22., 10., 4.5, 1.7), SNOW_AT[6] = float[6](25., 15., 8.8, 4.8, 2.4, 1.);
+// A random number for a cell, without a sine, since this runs once for every sheet.
+float roll(vec2 cell, float id) { vec3 q = fract((cell.xyx + id * 17.3) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+
+// One sheet of rain at p, in metres across and up. px is how many metres a pixel
+// spans there. Drops fall at 9 m a second, so each draws a thin line while the
+// shutter is open. Close ones are out of focus: wide and faint. blown is how far
+// the wind has carried the gusts, in metres.
+float rainSheet(int i, vec2 p, float px, float blown) {
+  float id = float(i) + 1., lane = i == 0 ? .080 : i == 1 ? .090 : i == 2 ? .13 : .16, gap = 1.5 + .35 * float(i);
+  // Gusts lean it over and drive it past in curtains.
+  p.x += p.y * (.03 + .30 * uWind + .05 * (1. + 2. * uWind) * sin(uTime * .37 + id * .8));
+  float gust = .5 + .5 * sin((p.x - blown) * .37 + id * 2.);
+  float x = p.x / lane, column = floor(x), y = (p.y + uTime * (8.6 + .4 * id)) / gap + 31. * roll(vec2(column, 3.), id), row = floor(y);
+  float r = roll(vec2(column, row), id), some = (.14 + .84 * uRain) * min(uRain * 7., 1.) * mix(.35, 1.25, gust);
+  if (r > some) return 0.;
+  // More random numbers, from this one's later digits.
+  float r2 = fract(r * 71.7), r3 = fract(r * 913.3), size = mix(.55, 1., r2 * r2);
+  float wide = .0030 * size, blur = max(i == 3 ? .010 : i == 2 ? .0028 : .0009, px * .55), tall = (.16 + .16 * size) * (i == 3 ? 1.5 : 1.);
+  float across = abs((x - column - .5 - .7 * (r3 - .5)) * lane), along = (y - row) * gap - fract(r * 331.) * (gap - tall);
+  return smoothstep(wide + blur, 0., across) * min(1.6 * wide / (.5 * wide + blur), 1.) * smoothstep(0., tall * .55, along) * smoothstep(tall, tall * .75, along) * min((some - r) * 12., 1.);
+}
+
+// Each sheet of snow is turned a little, so no rows show: the cosine and sine of 1.3 more each time.
+const vec2 TURN[6] = vec2[6](vec2(.2675, .9636), vec2(-.8569, .5155), vec2(-.7259, -.6878), vec2(.4685, -.8835), vec2(.9766, .2151), vec2(.0540, .9985));
+
+// One sheet of snow, the same way. blown is how far the wind has carried it, in
+// metres. Flakes sink at about 1 m a second, sway, and turn as they go.
+float snowSheet(int i, vec2 p, float px, float blown) {
+  float id = float(i) + 1., cell = i == 0 ? .24 : i == 1 ? .19 : i == 2 ? .16 : i == 3 ? .15 : i == 4 ? .18 : .27;
+  float pace = .85 + .09 * id, blow = .25 + 4.8 * uWind;
+  p += vec2(-blown * (.9 + .06 * id), uTime * pace);
+  float s = fract(p.y * .27 + id * .32 + uTime * .05);
+  p.x += 2.3 * s * (s - .5) * (s - 1.);
+  mat2 turn = mat2(TURN[i].x, -TURN[i].y, TURN[i].y, TURN[i].x);
+  vec2 way = turn * vec2(blow, -pace), g = turn * p / cell, at = floor(g);
+  float r = roll(at, id), some = (.12 + .80 * uSnow) * min(uSnow * 7., 1.) * (i > 3 ? .72 : 1.);
+  if (r > some) return 0.;
+  float r2 = fract(r * 71.7), r3 = fract(r * 913.3), speed = length(way), smear = max(speed - .8, 0.) * .0056;
+  // Mostly small ones and a few that clung together on the way down.
+  float size = mix(.0032, .0125, r3 * r3 * r3) * (i == 5 ? 1.25 : 1.) * (1. - .25 * smoothstep(1., 4., speed));
+  vec2 off = (g - at - .2 - .6 * vec2(fract(r * 1571.), r2)) * cell;
+  // The wind draws each one out, no two quite the same way.
+  way = way / speed + (vec2(r2, fract(r * 331.)) - .5) * .5;
+  float drawn = clamp(dot(off, way) / dot(way, way), -smear, smear);
+  off -= way * drawn;
+  float blur = max(i == 5 ? .011 : i == 4 ? .0065 : i == 3 ? .003 : .0016, px * .7), most = 1.8 * (size + blur);
+  if (dot(off, off) > most * most) return 0.;
+  // A flake is flat, so it narrows and widens as it turns over.
+  float spin = r * 40. + uTime * (r2 - .5) * 4.;
+  off = vec2(dot(off, vec2(cos(spin), sin(spin))) / (.78 + .22 * sin(uTime * (1.5 + 3. * r2) + r * 90.)), dot(off, vec2(-sin(spin), cos(spin))));
+  float far = length(off);
+  // It is a tangle of crystals and never quite round.
+  if (i == 2 || i == 3) { float round_ = atan(off.y, off.x); far *= 1. + .09 * sin(3. * round_ + r * 90.) + .06 * sin(5. * round_ + r * 50.); }
+  // Out of focus a flake is an even disc with a soft rim. In focus it is bright in the middle.
+  return smoothstep(size + blur, max(size - blur, 0.) + blur * (i > 3 ? .30 : 0.), far) * min(1.6 * size * size / (size * size + blur * blur), 1.) * (.6 + .4 * r2) * size / (size + smear * .4) * (1. - .8 * drawn * drawn / (smear * smear + size * size)) * min((some - r) * 12., 1.);
+}
+
 float falling(vec2 p) {
-  float a = 0.;
-  if (uRain > 0.) for (int i = 0; i < 4; i++) {
-    float f = float(i), size = 26. + 24. * f;
-    vec2 q = p * size;
-    q.x += q.y * (.03 + .20 * uWind);
-    float lane = floor(q.x), y = q.y * .20 + uTime * (8.6 - .4 * f) + hash(lane + f * 31.) * 40., drop = fract(y);
-    float some = step(hash(vec2(lane, floor(y)) + f * 7.), .08 + .34 * uRain);
-    a += some * smoothstep(.0, .42, drop) * smoothstep(.50, .42, drop) * smoothstep(.07 + .05 * f, .0, abs(fract(q.x) - .5)) * (.34 - .06 * f);
-  }
-  if (uSnow > 0.) for (int i = 0; i < 6; i++) {
-    float f = float(i), size = 9. + 6. * f + 1.1 * f * f, fall = size * (.21 - .022 * f);
-    vec2 q = p * size + vec2(uTime * fall * (.12 + 1.5 * uWind) + .30 * sin(uTime * .45 + f * 2.1 + p.y * 3.), uTime * fall), cell = floor(q);
-    float r = hash(cell + f * 17.), big = mix(.035, .11, pow(hash(cell + 3.7 + f), 2.));
-    vec2 at = .2 + .6 * vec2(hash(cell + 9.1), hash(cell + 5.3)) + .1 * vec2(sin(uTime * .9 + r * 40.), 0.);
-    a = max(a, step(r, (.10 + .10 * f) * (.35 + .75 * uSnow)) * smoothstep(big, big * .1 * f - big * .2, length(fract(q) - at)) * mix(.30, .75, min(f / 4., 1.)) * mix(.55, 1., hash(cell + 7.9)));
-  }
+  float a = 0., px = fwidth(p.y);
+  if (uRain > 0.) for (int i = 0; i < RAINS; i++) { float m = RAIN_AT[i] / 1.6; a = max(a, .5 * rainSheet(i, p * m, px * m, uTime * (2.5 + 15. * uWind))); }
+  if (uSnow > 0.) for (int i = 0; i < SNOWS; i++) { float m = SNOW_AT[i] / 1.6; a = max(a, .9 * snowSheet(i, p * m, px * m, uTime * (.25 + 4.8 * uWind))); }
   return a;
 }
 `;

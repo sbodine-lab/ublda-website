@@ -536,6 +536,12 @@
     text-align: center;
     justify-items: center;
   }
+  /* A phone's address bar slides away on the way down, so the picture is as
+     tall as the screen without it. */
+  .club-film {
+    height: 100lvh;
+    margin-bottom: -100lvh;
+  }
   .club-film div {
     width: 100%;
     background: #08294299;
