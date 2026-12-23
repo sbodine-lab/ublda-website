@@ -39,6 +39,8 @@
 }
 .end-brand { display: grid; align-content: start; justify-items: start; gap: 16px; }
 .eq-site .end-brand .club-brand { min-height: 44px; font-size: 2.25rem; }
+.end-name { display: flex; flex-wrap: wrap; align-items: baseline; align-items: last baseline; gap: 0 14px; }
+.eq-site .end-name p { margin: 0; font: 400 1.25rem/1.2 var(--serif); white-space: nowrap; }
 .end-social { display: flex; margin-inline: -11px; }
 .end-social a { display: grid; place-items: center; width: 44px; height: 44px; }
 .end-social svg { width: 22px; height: 22px; }

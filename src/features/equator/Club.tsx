@@ -711,7 +711,10 @@ export function Footer() {
       )}
       <div className="club-directory">
         <div className="end-brand">
-          <Brand />
+          <div className="end-name">
+            <Brand />
+            <p>Est. 2026</p>
+          </div>
           <div className="end-social">
             <a href="https://www.instagram.com/michiganublda/" aria-label="UBLDA on Instagram">
               <InstagramIcon />
