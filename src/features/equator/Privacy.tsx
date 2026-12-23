@@ -53,7 +53,7 @@ export function Privacy() {
             close or reload it.
           </p>
           <p>
-            If you press Speak on the resources page, your device turns your voice
+            If you use the microphone on the resources page, your device turns your voice
             into text. The sound is never sent or saved. Read aloud only uses voices
             already on your device.
           </p>
