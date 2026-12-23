@@ -89,5 +89,6 @@ export function watchWeather() {
 
 /** The sky over Ann Arbor: its hour, its weather and its moon. */
 export function useSky(on: boolean | undefined): Sky | undefined {
-  return useSyncExternalStore(on ? subscribe : none, () => (on ? (sky ??= look()) : undefined));
+  // A page written ahead of time can't know the sky its reader will have.
+  return useSyncExternalStore(on ? subscribe : none, () => (on ? (sky ??= look()) : undefined), () => undefined);
 }

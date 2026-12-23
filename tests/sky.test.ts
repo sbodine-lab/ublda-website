@@ -36,6 +36,18 @@ test('the forecast becomes rain, snow, fog or a fair sky', () => {
   assert.equal(weatherFrom({ weather_code: null }), null)
 })
 
+test('the sun lights the walls it lights at Ross', () => {
+  // The terracotta faces east, away from x, and the frosted side faces south, away from z.
+  const on = (time: string) => {
+    const { from } = lightOf(sunAt(Date.parse(time), ANN_ARBOR.latitude, ANN_ARBOR.longitude), FAIR)
+    return { terracotta: -from[0], frosted: -from[2], up: from[1] }
+  }
+  const morning = on('2026-06-21T11:30Z'), noon = on('2026-12-21T17:35Z'), evening = on('2026-06-22T00:45Z')
+  assert.ok(morning.terracotta > 0.8 && morning.frosted < 0.1)
+  assert.ok(noon.frosted > 0.8 && Math.abs(noon.terracotta) < 0.1)
+  assert.ok(evening.terracotta < -0.8 && evening.frosted < 0 && evening.up > 0)
+})
+
 test('one sky turns into the next and then rests', () => {
   const night = lightOf({ height: -20, bearing: 265 }, FAIR)
   const day = lightOf({ height: 24, bearing: 185 }, FAIR)
