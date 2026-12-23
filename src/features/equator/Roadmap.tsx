@@ -1,5 +1,7 @@
+import { MotionPreference, useMotionPaused } from "./motionPreference";
 import { reach, roadmap } from "./roadmapGoals";
 import { Story } from "./stories/Story";
+import { useWebGL } from "./webgl";
 import "./roadmap.css";
 
 const load = () => import("./stories/models/roadmap");
@@ -32,9 +34,15 @@ const opening = (
 );
 
 export function Roadmap() {
+  const paused = useMotionPaused();
+  const webgl = useWebGL();
   return (
     <article className="roadmap">
-      <Story className="roadmap-story" label="Our goals" beats={roadmap} load={load} pictures="/stories/roadmap" extras={extras} opening={opening} world />
+      {/* Without 3D the story starts as still pictures. It would only find out
+          once its models arrive, and by then the page has been drawn and jumps. */}
+      <MotionPreference value={paused || !webgl}>
+        <Story className="roadmap-story" label="Our goals" beats={roadmap} load={load} pictures="/stories/roadmap" extras={extras} opening={opening} world />
+      </MotionPreference>
     </article>
   );
 }

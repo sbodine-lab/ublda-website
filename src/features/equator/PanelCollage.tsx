@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type Art from "./panelCollage.json";
+import { cutoutSet } from "./speakerProfiles";
 import "./panelCollage.css";
 
 /* The December panel in cut paper. Paper ripples out from the outlines of the
@@ -63,7 +64,10 @@ export function PanelCollage({ label }: { label: string }) {
               } as CSSProperties}
             >
               <Paper box="0 0 900 1125" bands={paper} />
-              <img src={`/guests/${id}-cut-900.webp`} alt="" width="900" height="1125" decoding="async" style={{ clipPath: cut }} />
+              <img
+                src={`/guests/${id}-cut-900.webp`} srcSet={cutoutSet(id)} sizes={`(max-width:640px) calc(${tall[2]} * (1vw - .4px)), calc(${wide[2]} * (1vw - .48px))`}
+                alt="" width="900" height="1125" decoding="async" style={{ clipPath: cut }}
+              />
             </span>
           ))}
         </div>

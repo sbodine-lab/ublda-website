@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { recaps } from '../src/features/equator/recaps.ts'
+import { cutoutSet, speakers } from '../src/features/equator/speakerProfiles.ts'
 
 const parts = Object.values(recaps).flatMap((r) => r.parts)
 
@@ -39,4 +40,9 @@ test('the panel collage has everyone who spoke and a cut-out of each', () => {
   const { people } = JSON.parse(readFileSync('src/features/equator/panelCollage.json', 'utf8')) as { people: { id: string }[] }
   assert.deepEqual(people.map((p) => p.id).sort(), [...recaps['/events/december-panel'].people].sort())
   for (const { id } of people) assert.ok(existsSync(`public/guests/${id}-cut-900.webp`), id)
+})
+
+test('every cut-out headshot has all of its widths', () => {
+  for (const { id } of speakers)
+    for (const [, file] of cutoutSet(id).matchAll(/(\S+) \d+w/g)) assert.ok(existsSync('public' + file), file)
 })

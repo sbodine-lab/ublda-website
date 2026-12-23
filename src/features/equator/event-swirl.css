@@ -28,8 +28,8 @@
 @media (max-width:899px) {
   .eq-site .swirl { grid-template-rows:auto max(280px,min(100vw,46svh)) auto auto; min-height:0; padding:108px var(--edge,24px) 48px; }
   .eq-site .edition .swirl h1 { width:auto; font-size:clamp(2.75rem,13vw,5rem); }
-  .swirl .swirl-stage { position:relative; inset:auto; grid-row:2; margin:0 calc(-1 * var(--edge,24px)) -36px; }
-  .eq-site .edition .swirl .swirl-stage img { width:100%; height:calc(100% - 36px); bottom:36px; }
+  .swirl .swirl-stage { position:relative; inset:auto; grid-row:2; margin:-40px calc(-1 * var(--edge,24px)) -36px; }
+  .eq-site .edition .swirl .swirl-stage img { width:100%; height:calc(100% - 76px); bottom:36px; }
   .swirl-picks { grid-row:3; justify-content:flex-start; margin-top:8px; }
   .swirl-words { position:relative; grid-row:4; width:100%; min-width:0; margin-top:22px; }
   .swirl-words > :not([data-on="true"]) { position:absolute; inset:0 0 auto; }

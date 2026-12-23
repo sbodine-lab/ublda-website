@@ -9,11 +9,13 @@ import type { push } from "./stories/models/events";
 import "./event-swirl.css";
 
 const rows = past.map((row) => ({ ...row, event: events.find((e) => e.id === row.id)! }));
-const ARRIVE = 3600;
+const ARRIVE = 4200;
 
 /** Every past event circling the club's mark. Picking one brings it forward
-    with a link to its story, and a sideways drag turns the ring. With motion
-    off, still pictures stand in. */
+    with a link to its story, and a sideways drag turns the ring. That is not the
+    stage's own `pull`, which turns the camera a little and springs back: this
+    ring goes all the way around and keeps its speed. With motion off, still
+    pictures stand in. */
 export function EventSwirl() {
   const paused = useMotionPaused();
   const [failed, setFailed] = useState(false);
@@ -40,13 +42,15 @@ export function EventSwirl() {
     let gone = false, frame = 0;
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder, wide = w > 899;
-      // On small screens the last 36 pixels lie under the buttons, for the shadows.
-      const left = wide ? w * 0.36 : 0, tall = wide ? h : h - 36, size = wide ? Math.min((w - left) * 0.92, h * 0.9) : Math.min(w, tall * 1.15);
-      stage.current?.resize(w, h, { left: left + (w - left - size) / 2, top: (tall - size) / 2, size });
+      // On small screens the canvas goes on behind the title, for the birds, and
+      // under the buttons, for the shadows.
+      const left = wide ? w * 0.36 : 0, over = wide ? 0 : 40, tall = wide ? h : h - over - 36, size = wide ? Math.min((w - left) * 0.92, h * 0.9) : Math.min(w * 0.92, tall * 1.06);
+      stage.current?.resize(w, h, { left: left + (w - left - size) / 2, top: over + (tall - size) / 2 - 6, size });
     };
     const sizes = new ResizeObserver(fit);
     const inView = new IntersectionObserver(([e]) => stage.current?.watch(e.isIntersecting));
-    const lean = (e: globalThis.PointerEvent) => { if (e.pointerType === "mouse") stage.current?.lean(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); };
+    // Leaning would turn the camera against the drag, so it waits.
+    const lean = (e: globalThis.PointerEvent) => { if (e.pointerType === "mouse" && !ring.current?.held) stage.current?.lean(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); };
     const lost = () => setFailed(true); // the pictures take over
     surface.addEventListener("webglcontextlost", lost);
     void (async () => {
