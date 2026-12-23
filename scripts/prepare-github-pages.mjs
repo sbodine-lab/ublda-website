@@ -193,7 +193,7 @@ const withMeta = (source, route) => {
 
 // What each page opens on, so it doesn't flash pale first. The rest open on the site's own ground.
 const OPENINGS = {
-  '': '#22384f', about: '#3a130d', consulting: '#3581cd', events: '#ead69f', roadmap: '#0a3658',
+  '': '#22384f', about: '#3a130d', consulting: '#3581cd', join: '#12305a', events: '#ead69f', roadmap: '#0a3658',
 }
 const LIGHT_OPENINGS = ['events']
 const htmlFor = (route) => {

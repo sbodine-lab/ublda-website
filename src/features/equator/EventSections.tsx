@@ -5,12 +5,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useClock } from "../../lib/useClock";
 import { buildGCalUrl } from "../../lib/calendarLinks";
 import { events, EVENT_BOUNDARIES, isPastEvent, type ClubEvent } from "../../lib/events";
-import { WINTERFEST_OVER } from "../../lib/recruiting";
+import { MEET_THE_CLUBS } from "../../lib/recruiting";
 import { BLDA_URL } from "./content";
 import { markFormOpened, useRsvpRecord } from "../../lib/rsvpStatus";
 
-// Winterfest is a student fair, so it has no listing of its own. The empty state
-// names it until the first day ends.
+// Meet the Clubs is a student fair, so it has no listing of its own. The empty
+// state names it until the second day ends.
 
 function EventDate({ event }: { event: ClubEvent }) {
   return (
@@ -100,7 +100,7 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
 }
 
 export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
-  const now = useClock(...EVENT_BOUNDARIES, WINTERFEST_OVER);
+  const now = useClock(...EVENT_BOUNDARIES, MEET_THE_CLUBS.over);
   const upcoming = events.filter(event => !isPastEvent(event, now)).sort((a, b) => a.isoDate.localeCompare(b.isoDate));
   // On the home page, skip the section between seasons rather than lead with "nothing scheduled".
   // The Events page keeps the empty state and its sign-up link.
@@ -112,7 +112,7 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
         {preview && <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
-      {!upcoming.length && <div className="eq-events-empty"><p>{now < WINTERFEST_OVER ? "Find us at Winterfest on January 13." : "Members get the next invitation by email."}</p><Link className="eq-button" to="/join#sign-up">Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
+      {!upcoming.length && <div className="eq-events-empty"><p>{now < MEET_THE_CLUBS.over ? `Find us at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}.` : "Members get the next invitation by email."}</p><Link className="eq-button" to="/join#sign-up">Join UBLDA<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
     </section>
   );
 }
