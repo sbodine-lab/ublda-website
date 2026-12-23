@@ -16,8 +16,8 @@ export function Community() {
         <h2 id="networking-h">Meet Ross MBA students</h2>
         <div>
           <p>
-            Business Leaders for Diverse Abilities (BLDA) is the disability affinity
-            club for Ross MBA students. We can introduce you.
+            Business Leaders for Diverse Abilities (BLDA) is the Ross MBA club
+            for disability in business. We can introduce you.
           </p>
           <Link className="club-btn" to="/contact#write">Ask for an introduction</Link>
           <a href={BLDA_URL}>Visit BLDA</a>
@@ -38,8 +38,8 @@ export function Community() {
                   <li key={url}>
                     <a href={url}>
                       <strong>
-                        {name}
-                        <ArrowUpRight aria-hidden="true" />
+                        {name.slice(0, name.lastIndexOf(" ") + 1)}
+                        <span>{name.slice(name.lastIndexOf(" ") + 1)}<ArrowUpRight aria-hidden="true" /></span>
                       </strong>
                       <span>{summary}</span>
                     </a>

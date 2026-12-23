@@ -56,7 +56,7 @@ export const campusOrgGroups: { heading: string; orgs: CampusOrg[] }[] = [
     orgs: [
       {
         name: "Business Leaders for Diverse Abilities",
-        summary: "Join the disability affinity club for Ross MBA students and meet peers, alumni and employers.",
+        summary: "Join the Ross MBA club for disability in business and meet peers, alumni and employers.",
         url: "https://mbablda.org/",
         find: "club, clubs, friends, community, meet people, business club, join, mba",
       },

@@ -20,8 +20,8 @@
 .eq-site .club-controls button[aria-disabled="true"] { opacity: .45; cursor: default; }
 
 /* Where you are */
-.eq-site .club-head nav > a[aria-current="page"] { background-size: 100% 1px; background-position-x: 0; }
-.eq-site #club-menu a[aria-current="page"] { font-weight: 700; }
+.eq-site .club-head nav > a[aria-current] { background-size: 100% 1px; background-position-x: 0; }
+.eq-site #club-menu a[aria-current] { font-weight: 700; }
 
 /* A ring that shows on light and dark alike: the text colour, then its opposite. */
 .eq-site :is(a, button, summary):focus-visible { outline-width: 3px; }
@@ -30,7 +30,7 @@
 .eq-site :is(a, button, summary, input, textarea, select) { scroll-margin-block: 100px 40px; }
 
 /* Room for a larger text size setting. At the default size nothing moves. */
-@media (min-width: 768px) { .eq-site .club-hero h1 { font-size: min(3rem, 4.6vw); } }
+@media (min-width: 768px) { .eq-site .club-hero h1 { font-size: min(clamp(3rem, 3.34vw, 5.25rem), 4.6vw); } }
 @media (max-width: 767px) {
   .eq-site .club-head nav { flex-wrap: wrap; }
   .eq-site .club-head nav > a:not(.club-brand),
@@ -91,7 +91,7 @@
 @media (forced-colors: active) {
   .eq-site :is(.club-btn, .sform > button, .club-head nav, #club-menu a, .club-controls button, .opps-card, .program-nav a, .journal nav a) { border: 1px solid ButtonText; }
   .eq-site :is(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid Highlight !important; box-shadow: none !important; }
-  .eq-site :is(button[aria-pressed="true"], [aria-current="page"], .program-nav a.active) { outline: 2px solid Highlight; outline-offset: -4px; }
+  .eq-site :is(button[aria-pressed="true"], [aria-current], .program-nav a.active) { outline: 2px solid Highlight; outline-offset: -4px; }
   .eq-site .film-glass { background: Canvas !important; }
 }
 

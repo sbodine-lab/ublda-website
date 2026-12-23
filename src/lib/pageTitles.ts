@@ -1,7 +1,7 @@
 // The name of every page, used for the browser tab, search results and link previews.
 // Keys are paths without the leading slash; '' is the home page. Keep them under about 60 characters.
 export const PAGE_TITLES: Record<string, string> = {
-  '': 'UBLDA | Disability and Business at Michigan Ross',
+  '': 'UBLDA | Disability in business at Michigan Ross',
   about: 'About UBLDA',
   roadmap: 'Our roadmap | UBLDA',
   events: 'Events | UBLDA',
@@ -22,7 +22,7 @@ export const PAGE_TITLES: Record<string, string> = {
   resources: 'Disability resources at U-M | UBLDA',
   'resources/did-you-know': 'Did you know? Disability resources at U-M | UBLDA',
   community: 'Community and clubs | UBLDA',
-  opportunities: 'Opportunities in disability and business | UBLDA',
+  opportunities: 'Opportunities | UBLDA',
   contact: 'Contact UBLDA',
   privacy: 'Privacy | UBLDA',
   accessibility: 'Accessibility | UBLDA',

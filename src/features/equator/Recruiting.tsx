@@ -13,7 +13,7 @@ export function MeetTheClubs() {
     <aside className="mtc" aria-label={MEET_THE_CLUBS.name}>
       <p className="mtc-date">{MEET_THE_CLUBS.dates}</p>
       <p className="mtc-words">
-        <strong>Meet us there at Meet the Clubs</strong>
+        <strong>Find us at Meet the Clubs</strong>
         Ross BBA winter club fair. {MEET_THE_CLUBS.ourDay}.
       </p>
     </aside>

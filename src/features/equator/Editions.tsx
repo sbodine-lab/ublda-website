@@ -55,7 +55,7 @@ export function Scene() {
             <h2>
               We work with <span className="keep">disability-forward</span>{" "}
               organizations and with companies that want to be more accessible to
-              employees and customers.
+              employees and&nbsp;customers.
             </h2>
             <p className="scene-next">
               In Winter 2027 our client is a large consumer brands company.
@@ -147,7 +147,7 @@ export function Contact() {
               <Link to="/join">Join UBLDA</Link>
             </li>
             <li>
-              <strong>Leave the member list</strong>
+              <strong>Leave the email list</strong>
               <a href={REMOVAL_FORM_URL}>Unsubscribe</a>
             </li>
             <li>

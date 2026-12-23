@@ -7,10 +7,11 @@
 .eq-site .why-join .why-head h2 { margin:0; color:inherit; font:400 var(--t-hero)/.9 var(--serif); letter-spacing:-.045em; }
 .eq-site .why-join .why-head p { margin:0; max-width:26ch; color:inherit; font:400 clamp(1.5rem,2.3vw,2.375rem)/1.16 var(--serif); letter-spacing:-.02em; }
 
-.why-stage { --compact:0; --people:clamp(300px,27vw,470px); position:relative; display:grid; grid-template-columns:minmax(0,60fr) minmax(0,40fr); margin-top:clamp(24px,3vw,48px); padding-bottom:100px; }
+.why-stage { --compact:0; --people:clamp(300px,28vw,720px); position:relative; display:grid; grid-template-columns:minmax(0,60fr) minmax(0,40fr); margin-top:clamp(24px,3vw,48px); padding-bottom:100px; }
 .why-people { height:var(--people); padding-left:var(--edge,24px); padding-right:10.5vw; align-self:end; overflow:hidden; }
 .why-crowd { display:flex; align-items:flex-end; height:100%; }
-.why-group { position:relative; display:block; width:100%; height:100%; }
+/* As wide as the heads leave room for above. */
+.why-group { position:relative; display:block; width:100%; max-width:calc(var(--people) * 1.74); height:100%; }
 .why-arch { position:absolute; bottom:0; left:calc(var(--i) * 33.34%); width:33.4%; height:78%; border-radius:999px 999px 0 0; }
 .why-arch:nth-child(2) { height:96%; }
 .eq-site .why-join .why-group img { position:absolute; left:0; bottom:-1px; width:100%; height:auto; max-width:none; border-radius:0; filter:none; }

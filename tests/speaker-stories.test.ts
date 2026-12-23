@@ -9,7 +9,9 @@ const beats = Object.values(stories).flat()
 test('every part of a speaker story has words and a description of its picture', () => {
   assert.equal(Object.keys(stories).length, 7)
   for (const beat of beats) {
-    assert.ok(beat.title && beat.when && beat.stop && beat.line, beat.key)
+    assert.ok(beat.title && beat.stop && beat.line, beat.key)
+    // A line above a heading is a date or a time, never a label.
+    assert.match(beat.when ?? "0", /\d/, beat.key)
     assert.match(beat.picture, /\.$/, beat.key)
   }
 })

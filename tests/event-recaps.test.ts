@@ -9,7 +9,9 @@ const parts = Object.values(recaps).flatMap((r) => r.parts)
 test('every recap part has words and a description of its model', () => {
   assert.equal(Object.keys(recaps).length, 3)
   for (const p of parts) {
-    assert.ok(p.title && p.stop && p.when && p.line, p.key)
+    assert.ok(p.title && p.stop && p.line, p.key)
+    // A line above a heading is a date or a time, never a label.
+    assert.match(p.when ?? "0", /\d/, p.key)
     assert.match(p.picture, /\.$/, p.key)
     assert.ok(p.line.split(/\s+/).length <= 32, `${p.key} is too long to read at a glance`)
   }

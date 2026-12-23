@@ -49,7 +49,7 @@ const DESCRIPTIONS: Record<string, string> = {
   'speakers/parker':
     'Ross alum and co-founder of Nestidd, which buys and leases homes for people with intellectual and developmental disabilities.',
   team:
-    'Meet the executive board and consulting team of UBLDA, the undergraduate club for disability and business at Michigan Ross.',
+    'Meet the executive board and consulting team of UBLDA, Michigan Ross’s undergraduate club for disability in business.',
   join:
     'U-M undergraduates in any major can join, with or without a disability. Membership has no application.',
   partnerships:
@@ -79,13 +79,13 @@ const DESCRIPTIONS: Record<string, string> = {
   'consulting/practice':
     'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and companies that want to be more accessible.',
   'consulting/work':
-    'In Fall 2026, UBLDA analysts took on whether Arc Thrift Stores’ employee classes could reach learners nationwide and cover their costs.',
+    'In Fall 2026, UBLDA analysts studied whether Arc Thrift Stores’ employee classes could reach learners nationwide and cover their costs.',
   'consulting/team':
     'Meet the student project managers and analysts of UBLDA Consulting at Michigan Ross. Their Fall 2026 client was Arc Thrift Stores.',
   'consulting/apply':
     'The Winter 2027 recruiting timeline and interest form. U-M undergraduates of any major or class year are welcome.',
   'consulting/contact':
-    'Tell us what decision your organization faces. Write to the UBLDA Consulting project managers about a project or recruitment.',
+    'Tell us what question your organization needs answered. Use the form or email a UBLDA Consulting project manager.',
 }
 
 export const ROUTE_META: Record<string, RouteMeta> = Object.fromEntries(

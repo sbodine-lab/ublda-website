@@ -66,7 +66,7 @@ export function About() {
             <p>
               We are Undergraduate Business Leaders for Diverse Abilities, a
               student club at Michigan Ross building community and awareness
-              around disability in business.
+              around disability in&nbsp;business.
             </p>
           </div>
           <div className="ab-pane" aria-hidden="true" />
@@ -86,8 +86,7 @@ export function About() {
             <div className="ab-words">
               <h2>We bring in speakers</h2>
               <p>
-                The seven people who spoke with us in 2026 work in business,
-                law, film and research.
+                Our first speakers came from business, law, film and research.
               </p>
               <Link to="/speakers">Meet our speakers</Link>
             </div>
@@ -116,7 +115,7 @@ export function About() {
               <p>
                 We are the undergraduate counterpart to{" "}
                 <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
-                the MBA club at Ross. We can introduce you to its members.
+                the Ross MBA club. We can introduce you to its members.
               </p>
               <Link to="/community">See our community</Link>
             </div>

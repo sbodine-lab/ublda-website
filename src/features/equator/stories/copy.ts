@@ -17,7 +17,7 @@ export type Beat = {
 export const stories: Record<string, Beat[]> = {
   bernstein: [
     {
-      key: "law", ground: "sand", stop: "Law school", when: "Law school",
+      key: "law", ground: "sand", stop: "Law school",
       title: "No LSAT for Bernstein",
       line: "Richard Bernstein, blind since birth, refused to take the LSAT. Most law schools would not consider him without a score.",
       more: [
@@ -87,7 +87,7 @@ export const stories: Record<string, Beat[]> = {
   ],
   page: [
     {
-      key: "camp", ground: "mint", stop: "1981", when: "Simple work",
+      key: "camp", ground: "mint", stop: "1981",
       title: "Counting trees at camp",
       line: "To hire tree cutters, count who fells the most. For complex problems, Scott Page says “you want people getting it wrong in different ways.”",
       more: [
@@ -109,7 +109,7 @@ export const stories: Record<string, Beat[]> = {
       picture: "Ten gold balls and ten white cubes hop around a ring of bars, looking for the highest one. The balls end up together on two hills while the cubes spread out, and one of them reaches the peak.",
     },
     {
-      key: "printer", ground: "honey", stop: "Forecasts", when: "Two forecasts",
+      key: "printer", ground: "honey", stop: "Forecasts",
       title: "An ugly printer",
       line: "A company’s model forecast sales of, say, 400,000 printers. A crowd said 200,000 because the printer was ugly.",
       more: [
@@ -216,7 +216,7 @@ export const stories: Record<string, Beat[]> = {
   ],
   damon: [
     {
-      key: "fair", ground: "honey", stop: "Childhood", when: "Childhood",
+      key: "fair", ground: "honey", stop: "Childhood",
       title: "A photo at the Art Fair",
       line: "A photo at the Ann Arbor Art Fair led to a March of Dimes role for young Zach Damon. He gave his first speech at six.",
       more: [
@@ -278,7 +278,7 @@ export const stories: Record<string, Beat[]> = {
   ],
   wathore: [
     {
-      key: "path", ground: "sea", stop: "Before Ross", when: "Before Ross",
+      key: "path", ground: "sea", stop: "Before Ross",
       title: "From audits to an MBA",
       line: "Rashi Wathore started out in audit and IT consulting at PwC, then moved to the Midwest for an MBA.",
       more: [
@@ -298,7 +298,7 @@ export const stories: Record<string, Beat[]> = {
     {
       key: "blda", ground: "mint", stop: "BLDA", when: "2022 to 2026",
       title: "Finance for BLDA",
-      line: "Wathore runs finance for Business Leaders for Diverse Abilities, the MBA club at Ross. UBLDA is its undergraduate counterpart.",
+      line: "Wathore runs finance for Business Leaders for Diverse Abilities, the Ross MBA club. UBLDA is its undergraduate counterpart.",
       more: [
         "As VP of Finance, Wathore helps lead a club known as BLDA that started in 2022. It has since picked up a school award and begun running its own conference. It had 59 members in early 2024.",
       ],
@@ -339,7 +339,7 @@ export const stories: Record<string, Beat[]> = {
       picture: "In a thrift shop a man hangs his navy business suit on a rail of bright secondhand clothes, which slide aside to make room.",
     },
     {
-      key: "shirt", ground: "sand", stop: "Donations", when: "One donated shirt",
+      key: "shirt", ground: "sand", stop: "Donations",
       title: "Where a shirt goes",
       line: "One donated shirt can help pay for advocacy for people with intellectual and developmental disabilities.",
       picture: "A stage turns and takes one gold shirt from a donation bin to a shop rail. Then coins fall from it into stacks while a group of people cheers.",
@@ -402,7 +402,7 @@ export const stories: Record<string, Beat[]> = {
       picture: "Four different houses on a street at dusk. Their windows light up one house at a time as someone in a wheelchair goes up a ramp to an open door.",
     },
     {
-      key: "lease", ground: "mint", stop: "Leases", when: "How a house works",
+      key: "lease", ground: "mint", stop: "Leases",
       title: "A house for each agency",
       line: "A care agency says what its residents need and picks from houses that Nestidd finds. It signs a lease as Nestidd buys.",
       more: [

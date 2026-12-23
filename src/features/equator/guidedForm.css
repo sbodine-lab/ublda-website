@@ -112,7 +112,8 @@
   .mcard-shape { width: 74px; margin: 0; }
   .mcard-shape b { font-size: 1.75rem; }
   .eq-site .mcard-shape img { width: 50px; height: 50px; padding: 3px; }
-  .mcard-words strong { display: block; font-size: 1.375rem; white-space: nowrap; text-overflow: ellipsis; }
+  .mcard:not([data-done="true"]) .mcard-words strong { display: block; white-space: nowrap; text-overflow: ellipsis; }
+  .mcard-words strong { font-size: 1.375rem; }
   .mcard[data-done="true"] .mcard-words { padding-right: 56px; }
   .mcard-check { width: 44px; height: 44px; right: 14px; top: calc(50% - 22px); }
   .mcard-check svg { width: 22px; height: 22px; }

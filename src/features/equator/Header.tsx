@@ -16,7 +16,8 @@ export function Header({
 }) {
   const paused = useMotionPaused();
   const { pathname } = useLocation();
-  const here = (url: string) => (pathname === url ? ("page" as const) : undefined);
+  // A page inside a section marks the section's link.
+  const here = (url: string) => (pathname === url ? ("page" as const) : pathname.startsWith(url + "/") ? ("true" as const) : undefined);
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);
   const expanded = open || hover;

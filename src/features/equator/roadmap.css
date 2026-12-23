@@ -27,8 +27,12 @@
 .roadmap-story.is-flow .story-stage { --ground:#0a3658; background:var(--ground); color:#fff; }
 
 /* Tablets: seven labels need the whole width, so the words stop above them. */
-@media (min-width:768px) and (max-width:1000px) {
-  .roadmap-story:not(.is-flow) .story-rail { left:clamp(24px,4.4vw,80px); }
+@media (min-width:768px) and (max-width:1120px) {
+  .roadmap-story:not(.is-flow) .story-rail { left:clamp(24px,4.4vw,80px); right:0; bottom:0; padding:6px clamp(24px,4.4vw,80px) 18px 8px; border-radius:20px 0 0; }
+  /* Words on their way past go under the timeline, never under the building. */
+  .roadmap-story:not(.is-flow) .story-stage { z-index:1; pointer-events:none; }
+  .roadmap-story:not(.is-flow) .story-stage :is(canvas, .story-rail) { pointer-events:auto; }
+  .roadmap-story:not(.is-flow) .story-stage canvas { clip-path:inset(0 0 0 37%); }
   .roadmap-story:not(.is-flow) .story-text { top:min(max(84px,50svh - var(--tall) / 2),100svh - var(--tall) - 92px); }
 }
 @media (max-width:767px) {

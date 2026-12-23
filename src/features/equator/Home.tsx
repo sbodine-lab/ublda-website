@@ -97,7 +97,7 @@ export function Home() {
               <p className="story-blda">
                 We are the undergraduate counterpart to{" "}
                 <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>{" "}
-                (BLDA), the MBA club at Ross.
+                (BLDA), the Ross MBA club.
               </p>
             </div>
           </div>
