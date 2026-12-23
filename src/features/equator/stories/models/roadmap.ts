@@ -503,10 +503,11 @@ const wire = (p: Pack, n: number, x0: number, step: number, per: number, top: nu
 };
 
 /* ---- What happens on each floor. x runs from -3 to 3, z from -1.7 to 1.7.
-   `v` counts from 0 when the elevator arrives, and `picks` are the choices. ---- */
+   `v` counts from 0 when the elevator arrives. `field` is the kind of work that is
+   picked and `picks` are the business cases. ---- */
 type Now = { u: number; v: number; time: number; dt: number; field: number; picks: number[]; here: boolean };
 /** `who` is everyone on a floor. The first `own` of them move as `act` says, and the others come out of the elevator. */
-type Floor = { room: Pack; who: Who[]; own?: number; more?: THREE.Object3D[]; act?: (now: Now, people: Crowd) => void };
+type Floor = { room: Pack; who: Who[]; own?: number; more?: THREE.Object3D[]; act?: (now: Now, people: Crowd) => unknown };
 const inside = (list: Who[]): Who[] => list.map((w) => ({ ...w, x: w.x + MID }));
 /** A chair whose seat fits people here. */
 const chair = (p: Pack, x: number, z: number, ry: number, color: string) => {
@@ -603,7 +604,7 @@ function careers(shop: Shop): Floor {
       board(C.paper, C.navy);
       times(5, (i) => { cue(1, i * 0.08, RISE, -0.46 + i * 0.23, FOOT + 0.1); q.box(0.15, 0.16 + i * 0.09, 0.02, i % 2 ? C.teal : C.mint); });
       const points = [[-0.52, 0.84], [-0.24, 1], [0.02, 0.93], [0.26, 1.2], [0.52, 1.38]];
-      points.slice(1).forEach((to, i) => strip(1, 0.34 + i * 0.12, points[i], to, 0.05, C.gold, 0.09));
+      points.slice(1).forEach((to, i) => strip(1, 0.34 + i * 0.09, points[i], to, 0.05, C.gold, 0.09));
     },
     // Project management: a plan that fills in.
     () => {
@@ -652,7 +653,8 @@ function careers(shop: Shop): Floor {
     },
   ];
   const stands = work.map((make, k) => { const n = piece(STANDS[k][0], STANDS[k][1]); make(); return n; });
-  const mesh = shop.sheet(q), lit = STANDS.map(() => 0);
+  const mesh = shop.sheet(q), lit = STANDS.map(() => 0), run = [...lit], again = [...lit];
+  let last = 0;
   mesh.position.y = level(2) + 0.03;
   // Nobody stands in front of the open place.
   const who = inside([
@@ -660,19 +662,23 @@ function careers(shop: Shop): Floor {
     one(-2.98, 0.85, 1.2, C.navy, "talk"), one(-1.75, 0.2, 0.9, C.mint, "busy"), one(-0.62, 0.95, -0.9, C.teal, "busy"),
     one(0.8, 1.05, -1.1, C.gold, "busy", ROLL), one(1.86, 0.3, 0.9, C.teal, "talk"), one(2.95, 1.2, -1.9, CORAL, "busy"),
   ]);
-  return { room: p, who, more: [mesh], act: ({ v, time, dt, field, picks }) => {
-    const came = clamp((v - 0.2) / 0.3);
+  return { room: p, who, more: [mesh], act: ({ v, time, dt, field }) => {
+    // The shows run by the clock, so they finish wherever the reader stops.
+    const came = v > 0.2, busy = came && (field !== last || run.some((t) => t < 1));
+    if (!came) { run.fill(0); again.fill(0); } else if (field !== last) { run[field] = 0; again[field] = 1; }
+    last = field;
     STANDS.forEach((_, k) => {
-      const on = lit[k] += (+(k === field) - lit[k]) * min(1, dt * 5), t = came < 1 ? came : picks[k], hop = came < 1 ? 0 : sin(PI * clamp(picks[k] / 0.25)) * 0.12;
-      p.pose(glow[k], 0, 0, 0, on * came);
-      if (v > 0.42) p.pose(stands[k], 0, 0, 0, 1 + hop);
+      const t = run[k] = came ? clamp(run[k] + dt / 1.9) : 0, on = lit[k] += (+(came && k === field) - lit[k]) * min(1, dt * 5);
+      p.pose(glow[k], 0, 0, 0, on);
+      if (v > 0.42) p.pose(stands[k], 0, 0, 0, 1 + again[k] * sin(PI * clamp(t / 0.25)) * 0.12);
       cues.filter((c) => c[0] === k).forEach(([, start, how, n, tilt], i) => {
-        const s0 = clamp(1 - t / 0.08), s = max(came < 1 ? 0 : s0, (how === DROP ? spring : ease)(t, 0.06 + start, 0.36 + start)), shown = s > 0 ? 1 : 0;
-        if (k === 5) { const go = (time * 0.09 + i / 3) % 1, size = s * ease(go, 0, 0.12) * (1 - ease(go, 0.88, 1)); q.pose(n, mix(-0.46, 0.46, go), 0, 0, size); }
+        const s = max(again[k] * clamp(1 - t / 0.08), (how === DROP ? spring : ease)(t, 0.06 + start, 0.36 + start)), shown = s > 0 ? 1 : 0;
+        if (k === 5) { const go = (time * 0.09 + i / 3) % 1; q.pose(n, mix(-0.46, 0.46, go), 0, 0, s * ease(go, 0, 0.12) * (1 - ease(go, 0.88, 1))); }
         else if (k === 6) q.pose(n, 0, 0, 0, s, s, s, 0, 0, -time * 1.2);
         else q.pose(n, 0, 0, 0, how === RISE ? shown : s, how === RUN ? shown : s, how === DROP ? s : shown, 0, 0, tilt);
       });
     });
+    return busy;
   } };
 }
 
@@ -750,9 +756,6 @@ function wider(): Floor {
   }) };
 }
 
-/** The three business cases among the picks, after the kinds of work. */
-const CASE = [0, 1, 2].map((k) => STANDS.length + k);
-
 /* Counts here are real. 67 shopping bags of $10 billion each, 7 of 24 people, and two
    bars where one is 2.6 times the other. */
 function numbers(shop: Shop): Floor {
@@ -783,7 +786,7 @@ function numbers(shop: Shop): Floor {
     one(-2.3, 0.75, 1.9, C.mint, "talk"), one(-1.6, 1.15, 2.7, C.gold, "busy", ROLL), one(1.75, 1.05, -2.6, TERRA, "talk"), one(2.45, 0.7, -1.9, C.paper),
   ]);
   return { room: p, who, own: who.length, more: [bags], act: ({ v, picks }, people) => {
-    const ready = clamp((v - 0.04) / 0.4), [shopping, team, result] = CASE.map((k) => min(picks[k], ready));
+    const ready = clamp((v - 0.04) / 0.4), [shopping, team, result] = picks.map((t) => min(t, ready));
     bar.forEach((n, k) => { const t = ease(result, 0.12 + k * 0.28, 0.6 + k * 0.38); p.pose(n, 0, 0, 0, result > 0 ? 1 : 0, t, result > 0 ? 1 : 0); });
     const shelf = ease(shopping, 0, 0.2); p.pose(display, 0, 0, 0, shelf && 1, shelf, shelf && 1);
     times(67, (i) => {
@@ -1033,8 +1036,7 @@ function ross(home = false): Model {
   if (!home) steps.push([5, () => { city = hidden(towers()); }], [5, () => { heads = people(CITY.map(({ x, z }, i): Who => ({ x, z, face: -atan2(x, 30), size: 2, act: i % 3 ? "cheer" : "wave", kind: i % 7 === 3 ? ROLL : STAND, cane: i === 12 })), 500, true, true); }]);
   later();
 
-  const root = group([0, 0, 0], site), gold = new THREE.Color(C.gold), blue = new THREE.Color(BLUE), picks = range(STANDS.length + 3).map((i) => +(i <= STANDS.length));
-  let chosen = 0;
+  const root = group([0, 0, 0], site), gold = new THREE.Color(C.gold), blue = new THREE.Color(BLUE), picks = [1, 0, 0];
   /** From inside the elevator to someone's place, turning the corner at the door. */
   const walk = ({ people: crew, who }: Storey, id: number, y: number, t: number, seat: number) => {
     const w = who[id], out = RIGHT - 0.12, a = clamp(t / 0.22), b = ease((t - 0.22) / 0.78), c = 1 - b, bend = mix(out, w.x, 0.8), side = CAB.z + 0.1;
@@ -1074,10 +1076,9 @@ function ross(home = false): Model {
       while (cut(steps.findIndex(([from]) => u >= from)) && (!passed || performance.now() - now < 7));
       const moved = fresh(0, u);
       let stirs = moved;
-      // A kind of work plays from its start when it is picked. In the business case the old choice packs up quickly while the new one starts.
-      const field = pick % PICKS;
-      if (field !== chosen) picks[chosen = field] = 0;
-      picks.forEach((v, i) => { picks[i] = clamp(v + (i < STANDS.length || i === CASE[floor(pick / PICKS)] ? dt / 1.9 : dt / -0.3)); stirs ||= v !== picks[i]; });
+      // The old choice packs up quickly while the new one starts.
+      const field = pick % PICKS, shown = floor(pick / PICKS);
+      picks.forEach((v, i) => { picks[i] = clamp(v + (i === shown ? dt / 1.9 : dt / -0.3)); stirs ||= v !== picks[i]; });
 
       const slow = home ? 1.5 : 1, start = home ? 0.62 : 0.42;
       const arrival = (i: number) => (i < 1 ? 1 : i === FLOORS ? clamp((u - 5.5) / 0.6) : clamp((u - i + start) / (home ? 1.12 : 0.84)));
@@ -1106,7 +1107,7 @@ function ross(home = false): Model {
           else crew.put(id);
         });
         f.met = met;
-        if (here || f.here) f.act?.({ u, v: here ? v / slow : -1, time, dt, field, picks, here }, crew);
+        if ((here || f.here) && f.act?.({ u, v: here ? v / slow : -1, time, dt, field, picks, here }, crew) === true) stirs = true;
         f.here = here;
         // People on the move have moving shadows.
         if (here && (i === 3 || i === 4) && v > 0) stirs = true;
@@ -1165,7 +1166,7 @@ function ross(home = false): Model {
       for (let i = 1; i < FLOORS; i++) { ride += ease(u - i, -0.34, 0); open += ease(u - i, 0, 0.06) * (1 - ease(u - i, home ? 0.5 : 0.58, home ? 0.6 : 0.66)); }
       const own = ease(u, 6.2, 6.8), m = time / 3.4, t = m % 1, stop = (k: number) => abs(5 - floor(k) % 10), y = level(mix(ride, mix(stop(m), stop(m + 1), ease(t, 0.62, 1)), own));
       cab.put(y, own === 1 ? ease(t, 0.02, 0.12) * (1 - ease(t, 0.46, 0.58)) : open * (1 - own), level(clamp(floor(u + start + 0.6), 1, FLOORS)) - 0.2);
-      const both = ease(u, 0.56, 0.64) * (still && u > 5 ? 1 - ease(picks[CASE[1]], 0, 0.3) * ease(u, 5, 5.05) : 1);
+      const both = ease(u, 0.56, 0.64) * (still && u > 5 ? 1 - ease(picks[1], 0, 0.3) * ease(u, 5, 5.05) : 1);
       if (pair) { show(pair, both > 0); if (both) pair.who.forEach((w, k) => pair!.put(k, CAB.x + w.x, y + 0.06, CAB.z + w.z, w.face, both)); }
 
       return stirs || own > 0;
