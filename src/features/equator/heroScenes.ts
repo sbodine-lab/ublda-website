@@ -1,16 +1,14 @@
 import { useSearchParams } from "react-router-dom";
-import * as glass from "./glassShader";
 
 export type Shader = { VERTEX: string; FRAGMENT: string };
 export type Scene = "glass" | "wall" | "night" | "day" | "offices";
 
-// The pictures the home page can open on. Visitors get the first, so only its
-// drawing comes with the page. HeroScene.tsx draws each one live
-// over a still of itself.
+// The pictures the home page can open on. Visitors get the first. HeroScene.tsx
+// draws each one live over a still of itself, once the still has been shown.
 export const SCENES: Record<
   Scene,
   {
-    shader: Shader | (() => Promise<Shader>);
+    shader: () => Promise<Shader>;
     /** Name of the still in public/film. */
     still: string;
     /** The second the still shows, so the drawing takes over without a jump. */
@@ -22,13 +20,13 @@ export const SCENES: Record<
     samples: [number, number, number];
     /** How many screens of scrolling the camera has to glide into the picture. */
     dive?: number;
-    /** Follows the visitor's hour and weather, with a still for each part of the day. */
+    /** Follows the hour and weather in Ann Arbor, with a still for each part of the day. */
     outdoors?: boolean;
   }
 > = {
   // The frosted glass corner of the Ross School of Business beside its
-  // terracotta, from the courtyard, under the visitor's own sky.
-  glass: { shader: glass, still: "glass", start: 20, focus: "75%", day: 0, samples: [5, 4, 2], dive: 0.64, outdoors: true },
+  // terracotta, from the courtyard, under Ann Arbor's sky as it is now.
+  glass: { shader: () => import("./glassShader"), still: "glass", start: 20, focus: "75%", day: 0, samples: [5, 4, 2], dive: 0.64, outdoors: true },
   // The terracotta wall, close up at night.
   wall: { shader: () => import("./wallShader"), still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.68 },
   // A corner of the same building seen whole, at night and by day.

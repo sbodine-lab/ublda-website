@@ -6,10 +6,10 @@ Requests come through `/contact?topic=privacy` as a contact entry with the topic
 
 ## Weather for the Ross picture
 
-The picture at the top of the home page and in the footer follows the visitor's hour and weather (`src/features/equator/sky`). At night it shows the moon where and as it stands over the same city, worked out on the device.
+The picture at the top of the home page shows the hour, weather and moon in Ann Arbor to everyone (`src/features/equator/sky`).
 
-- The hour comes from the device's clock and time zone. Each time zone stands for its main city, except that Detroit's stands for Ann Arbor. Windows calls all of Eastern time New York, so on Windows that is Ann Arbor too. Nothing asks for the visitor's location and nothing is saved.
-- The visitor's browser asks `api.open-meteo.com` for the weather in that city, with no cookies and no referrer, and only while the picture is on the screen or within one screen of it. It asks again after 30 minutes if the picture is still there. Open-Meteo sees the IP address and the city's coordinates. Its terms say the logs are deleted after 90 days.
+- The sun and the moon are worked out on the device from the time. Nothing asks for the visitor's location and nothing is saved.
+- The visitor's browser asks `api.open-meteo.com` for the weather in Ann Arbor, with no cookies and no referrer, and only while the picture is on the screen or within one screen of it. It asks again after 30 minutes if the picture is still there. Open-Meteo sees the IP address. Its terms say the logs are deleted after 90 days.
 - With Do Not Track or Global Privacy Control there is no request, and the hour alone decides the light. The same happens when Open-Meteo doesn't answer.
 - Open-Meteo is free for non-commercial use, up to 10,000 requests a day from one address. Its data is CC BY 4.0, so the credit in `public/prints/credits.txt` has to stay.
 

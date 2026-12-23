@@ -11,7 +11,7 @@
 // 5. Gives each public route its own <title>, description, canonical URL and link-preview
 //    tags from src/lib/routeMeta.ts, marks private and retired routes noindex, and writes
 //    sitemap.xml plus Organization structured data on the home page.
-// 6. Builds dist/opening.js, which sets the home page's first color from the visitor's hour.
+// 6. Builds dist/opening.js, which sets the home page's first color from the hour in Ann Arbor.
 // 7. Checks that dist/CNAME (copied from public/CNAME) names the ublda.org custom domain.
 //
 // Usage: node --experimental-strip-types scripts/prepare-github-pages.mjs  (run after `npm run build`)
@@ -193,7 +193,7 @@ const withMeta = (source, route) => {
   return source.replace('</title>', `</title>\n    ${extra.join('\n    ')}`)
 }
 
-// The home page opens on the sky of the visitor's own hour, so a small script sets its color
+// The home page opens on the sky over Ann Arbor, so a small script sets its color
 // before anything is drawn. The content policy allows scripts only as files.
 await build({
   root,

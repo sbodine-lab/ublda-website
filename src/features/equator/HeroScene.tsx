@@ -44,13 +44,11 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
   // A picture further down is only drawn once the reader gets near it.
   const [near, setNear] = useState(!back);
   const [close, setClose] = useState(!back);
-  const [fetched, setFetched] = useState<Shader>();
-  const shader = typeof source === "function" ? fetched : source;
+  const [shader, setShader] = useState<Shader>();
   useEffect(() => {
-    if (typeof source !== "function") return;
     let gone = false;
     source().then((it) => {
-      if (!gone) setFetched(it);
+      if (!gone) setShader(it);
     }, () => {}); // The still stays.
     return () => {
       gone = true;
