@@ -38,8 +38,9 @@ export const SCENES: Record<
   // The terracotta wall, close up at night.
   wall: { shader: () => import("./wallShader"), still: "wall", start: 14, focus: "75%", day: 0, samples: [6, 4, 3], dive: 0.68 },
   // Behind the Join page: the corner of Blau Hall seen whole, modelled and
-  // rendered in Blender, at night whatever the hour but in the real weather.
-  join: { shader: () => import("./joinShader"), still: "ross-join", start: 24, focus: "78.5%", day: 0, samples: [1, 1, 1], outdoors: true, night: true },
+  // rendered in Blender, at the same hour and in the same weather as the home
+  // page. With night: true it is always night there, as it was at first.
+  join: { shader: () => import("./joinShader"), still: "ross-join", start: 24, focus: "78.5%", day: 0, samples: [1, 1, 1], outdoors: true },
   // The first drawing of that corner, at night and by day. Kept to use again.
   night: { shader: () => import("./rossShader"), still: "ross-night", start: 24, focus: "78.5%", day: 0, samples: [5, 3, 2] },
   day: { shader: () => import("./rossShader"), still: "ross-day", start: 24, focus: "78.5%", day: 1, samples: [5, 3, 2] },

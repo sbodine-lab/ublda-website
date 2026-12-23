@@ -5,9 +5,12 @@ import { ArrowRight } from "lucide-react";
 import { BLDA_URL } from "./content";
 import { GuidedForm } from "./GuidedForm";
 import { HeroScene } from "./HeroScene";
+import { SCENES } from "./heroScenes";
 import { PhotoLogo } from "./PhotoLogo";
 import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
+import { under } from "./sky/overhead";
+import { useSky } from "./sky/useSky";
 import { RUSH } from "../../lib/recruiting";
 import { CONSULTING_APPLICATIONS_OPEN, type Values } from "../../lib/siteForms";
 import { useClock } from "../../lib/useClock";
@@ -23,6 +26,7 @@ const EMAIL_LIST = "mailto:snaber@umich.edu?subject=Add%20me%20to%20the%20UBLDA%
 export function JoinPage() {
   const now = useClock(RUSH.over);
   const paused = useMotionPaused();
+  const sky = useSky(SCENES.join.outdoors, SCENES.join.night);
   const still = useDeviceReducedMotion() || paused;
   const { search, hash, key } = useLocation();
   const asked = new URLSearchParams(search).get("program");
@@ -94,7 +98,7 @@ export function JoinPage() {
 
   return (
     <div className="joinup">
-      <div className="joinup-open">
+      <div className={"joinup-open" + under(sky)}>
         <HeroScene scene="join" />
         <h1>Join UBLDA</h1>
         <div className="joinup-ways" id="sign-up" ref={root} data-open={open.program ?? ""}>
