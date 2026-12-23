@@ -1,18 +1,23 @@
 /* Team portraits stay in color. The files share one white balance and exposure. */
-/* Nine across, so the board is one row and the whole team fits on a laptop. */
-.team-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:28px 16px; }
-.eq-site .team-grid :is(a,button,li > div) { width:100%; min-height:0; background:none; border-radius:0; font:inherit; letter-spacing:normal; text-align:left; text-transform:none; white-space:normal; display:flex; flex-direction:column; margin:0; padding:0; border:0; gap:0; align-items:flex-start; color:var(--navy,#0a3658); text-decoration:none; }
-.team-photo { display:grid; place-items:center; width:100%; aspect-ratio:1; overflow:hidden; border-radius:16px; background:#dfe9e1; margin-bottom:10px; }
+/* Centered rows of five, so the whole board is on the first screen of a laptop. */
+.team-grid { --across:5; --gap:28px; list-style:none; margin:0 auto; padding:0; max-width:1160px; display:flex; flex-wrap:wrap; justify-content:center; gap:32px var(--gap); }
+.team-grid li { width:calc((100% - (var(--across) - 1) * var(--gap)) / var(--across)); }
+.eq-site .team-grid :is(a,button,li > div) { width:100%; min-height:0; background:none; border-radius:0; font:inherit; letter-spacing:normal; text-align:center; text-transform:none; white-space:normal; display:flex; flex-direction:column; margin:0; padding:0; border:0; gap:0; align-items:center; color:var(--navy,#0a3658); text-decoration:none; }
+.team-photo { display:grid; place-items:center; width:100%; aspect-ratio:1; overflow:hidden; border-radius:8px; background:#dfe9e1; margin-bottom:12px; }
 .team-photo img { width:100%; height:100%; object-fit:cover; display:block; }
 .team-photo > span { font:400 clamp(2rem,4vw,3.75rem)/1 var(--serif); color:#0a3658; }
-/* The heading sits above its row, and the page starts higher than others. */
-.eq-site .roster > .edition-title { padding:clamp(108px,14vh,150px) var(--edge) 8px; }
-.roster .ledger { display:block; padding:clamp(18px,2.6vh,28px) var(--edge); }
-.roster .ledger:last-child { padding-bottom:80px; }
-.roster .ledger > div:first-child { display:flex; align-items:baseline; gap:14px; margin-bottom:14px; }
+.eq-site .roster > .edition-title { padding:clamp(104px,13vh,150px) var(--edge) 0; text-align:center; }
+.roster .ledger { display:block; padding:clamp(20px,3vh,36px) var(--edge); text-align:center; }
+.roster .ledger + .ledger { padding-top:56px; }
+.roster .ledger:last-child { padding-bottom:96px; }
+.roster .ledger > div:first-child { margin-bottom:22px; }
 .eq-site .roster .ledger > div:first-child :is(h2,p) { margin:0; }
+.eq-site .roster .ledger > div:first-child p { margin-top:6px; max-width:none; }
 .roster .ledger div + div { margin-top:0; }
-@media (max-width:1100px) { .team-grid { grid-template-columns:repeat(5,minmax(0,1fr)); } }
+/* The consulting page starts at the left edge, so its one team does too. */
+.roster .ledger:only-child > div:first-child { text-align:left; }
+.roster .ledger:only-child .team-grid { max-width:none; justify-content:flex-start; }
+@media (min-width:1101px) { .roster .ledger:only-child .team-grid { --across:9; --gap:16px; } }
 .team-grid strong { font:400 clamp(1.125rem,1.25vw,1.375rem)/1.15 var(--serif); }
 .team-grid strong { display:block; }
 .eq-site .team-grid strong svg { display:inline-block; width:13px; height:13px; margin-left:4px; vertical-align:-1px; transition:rotate .25s,translate .25s; }
@@ -23,11 +28,11 @@
   .team-grid a:hover strong svg { translate:2px -2px; }
 }
 @media (max-width:767px) {
-  /* Three across, fewer when the text needs more room. */
-  .team-grid { grid-template-columns:repeat(auto-fill,minmax(max(6rem,29%),1fr)); gap:18px 10px; }
-  .team-photo { border-radius:12px; margin-bottom:8px; }
+  .team-grid { --across:3; --gap:10px; row-gap:18px; }
+  .team-photo { margin-bottom:8px; }
   .team-role { font-size:0.875rem; letter-spacing:-.02em; hyphens:auto; }
 }
+@media (max-width:22rem) { .team-grid { --across:2; } }
 @media (prefers-reduced-motion:reduce) { .team-grid strong svg { transition:none; } }
 .team-last { white-space:nowrap; }
 
