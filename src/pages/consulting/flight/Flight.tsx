@@ -59,6 +59,7 @@ export function Flight() {
     let gone = false;
     let drawing: Drawing | undefined;
     let asked = false;
+    let ready = false;
     let page: Page = { endFrom: Infinity, endTo: Infinity, screen: innerHeight };
     let clock = 0;
     let last: number | undefined;
@@ -124,6 +125,7 @@ export function Flight() {
     const giveUp = () => {
       drawing?.end();
       drawing = undefined;
+      ready = false;
       delete el.dataset.live;
       setFlightStatus("still");
     };
@@ -136,6 +138,12 @@ export function Flight() {
         drawing = await createFlight(el, isPhone(), isUpright(el.clientWidth / el.clientHeight), () => gone);
         size();
         await dress();
+        // The thickest cloud is the slowest view, so it decides how fine they can be.
+        const cost = await drawing.cost(shot({ climb: 0.5, leave: 0, land: 0 }, el.width / el.height));
+        if (cost > 90 && !(window as { softClouds?: boolean }).softClouds) throw new Error("too slow");
+        soft = Math.min(0.85, Math.max(0.42, soft * Math.sqrt(6 / cost)));
+        size();
+        ready = true;
       } catch {
         if (!gone) giveUp();
       }
@@ -154,8 +162,8 @@ export function Flight() {
       if (ending) land();
       // A little past the opening, so it is there before it comes back into view.
       const climbing = page.climbTo !== undefined && at < page.climbTo + page.screen * 1.4;
-      const ready = drawing && !drawing.lost() && (climbing ? dressed : place.land > 0 && drawing.hasGround());
-      if (!ready || document.hidden) {
+      const here = ready && drawing && !drawing.lost() && (climbing ? dressed : place.land > 0 && drawing.hasGround());
+      if (!here || document.hidden) {
         delete el.dataset.live;
         if (ms > 4 && ms < 45) pace = pace ? pace + (ms - pace) * 0.05 : ms;
         slow = 0;

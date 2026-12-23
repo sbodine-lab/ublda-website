@@ -200,6 +200,7 @@ uniform float haze, near;
 uniform int steps;
 out vec4 color;
 const float SPAN = ${SPAN}.0, TOP = ${TOP};
+const mat3 turn = mat3(0.8, 0.36, -0.48, -0.6, 0.48, -0.64, 0.0, 0.8, 0.6);
 float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2.0 - screen) / screen.y;
@@ -228,20 +229,25 @@ void main() {
     if (v.r > 0.2) {
       float d = v.r;
       // Finer billows and wisps, as fine as this distance can show.
-      if (d < 0.9 && t < 9.0) {
-        vec3 n = textureLod(detail, p * 1.7 + vec3(0.0, -clock * 0.01, 0.0), 0.0).rgb;
-        vec3 near = vec3(1.0) - smoothstep(vec3(5.0, 3.6, 2.0), vec3(10.0, 8.0, 5.0), vec3(t));
-        d -= dot((n - vec3(0.42)) * near, vec3(0.36, 0.3, 0.2));
-        // Wisps, when the camera is in among them.
-        if (t < 1.4) {
-          vec3 m = textureLod(detail, p * 6.7 + n * 0.12 + vec3(clock * 0.012, 0.0, 0.0), 0.0).rgb;
-          d -= dot(m - vec3(0.42), vec3(0.3, 0.2, 0.12)) * (1.0 - smoothstep(0.35, 1.4, t));
+      float fold = 0.0;
+      if (d < 0.95 && t < 12.0) {
+        vec3 n = textureLod(detail, p * 1.7 + vec3(0.0, -clock * 0.01, 0.0), 0.0).rgb - 0.42;
+        n *= 1.0 - smoothstep(vec3(6.0, 4.5, 2.6), vec3(12.0, 9.0, 6.0), vec3(t));
+        d -= dot(n, vec3(0.36, 0.3, 0.2));
+        fold = dot(n, vec3(0.55, 0.45, 0.3));
+        if (t < 4.5) {
+          vec3 m = textureLod(detail, turn * p * 6.1 + n * 0.12 + vec3(clock * 0.012, 0.0, 0.0), 0.0).rgb - 0.42;
+          float close = 1.0 - smoothstep(0.35, 1.4, t), by = 1.0 - smoothstep(2.0, 4.5, t);
+          d -= dot(m, vec3(0.3, 0.2, 0.12)) * mix(0.3 * by, 1.0, close);
+          fold += dot(m, vec3(0.2, 0.2, 0.15)) * by;
         }
       }
       d = smoothstep(0.42, 0.6, d);
       float pass = exp(-d * 22.0 * dt);
       float g2 = v.g * v.g, direct = g2 * g2 * 0.5 + v.g * 0.32 + sqrt(sqrt(v.g)) * 0.18;
       vec3 light = 1.0 - (1.0 - lit * direct * rim) * (1.0 - shade * min(1.0, 0.5 + 0.5 * v.b + 0.2 * (1.0 - smoothstep(0.1, 0.55, p.y))));
+      // Creases keep a little of the light out, above the smooth bases.
+      light *= 1.0 - (fold - 0.02) * 0.24 * smoothstep(0.12, 0.45, p.y);
       // Right in front of the camera a cloud is bright mist, however thick.
       light = mix(vec3(0.86, 0.905, 0.955), light, smoothstep(-0.12, 0.85, t));
       light = mix(air, light, exp(-t * t * haze / (t + 2.5)));
@@ -361,10 +367,9 @@ void main() {
     vec2 w = vec2(v.x, v.y * cs + sn) / max(z, 0.2);
     w = (w - vec2(0.0, -lens)) / grow + vec2(0.0, -lens + drop_);
     vec2 uv = ((w / lens * screen.y + screen) * 0.5 - frame.xy) / frame.zw;
-    if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
-      vec4 b = texture(building, vec2(uv.x, 1.0 - uv.y));
-      c = vec4(mix(b.rgb, mist * b.a, misty), b.a) * built;
-    }
+    // Read everywhere and then cut off, or a line shows along the picture's edge.
+    vec4 b = texture(building, vec2(uv.x, 1.0 - uv.y)) * built;
+    if (uv == clamp(uv, 0.0, 1.0)) c = vec4(mix(b.rgb, mist * b.a, misty), b.a);
   }
   c = c * (1.0 - veil) + vec4(paper * veil, veil);
   // Too fine to see, it keeps smooth sky from showing bands.

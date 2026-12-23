@@ -36,7 +36,7 @@ for (const still of [...SKIES, ...SEATS]) {
     const canvas = document.createElement('canvas')
     if (still.from !== undefined) {
       const { createSeats } = await import('/src/pages/consulting/arc/renderer.ts')
-      const seats = createSeats(canvas, width < 768, true)
+      const seats = await createSeats(canvas, width < 768, undefined, true)
       seats.resize({ width, height, from: still.from, to: still.to }, still.ratio)
       seats.draw(1)
     } else {
