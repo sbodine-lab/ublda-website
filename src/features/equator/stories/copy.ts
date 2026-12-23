@@ -223,7 +223,7 @@ export const stories: Record<string, Beat[]> = {
         "Damon was born with cerebral palsy and raised in Ann Arbor. He traveled the state giving speeches.",
         "At Pioneer High he wrestled for four years, became an Eagle Scout and hosted a monthly show on community television. He still compares a film crew to a Scout troop.",
       ],
-      picture: "Striped tents at an art fair. A big camera on a tripod flashes beside a microphone set low for a child.",
+      picture: "Striped tents at an art fair hold pots, paintings and mobiles. A giant camera on a tripod flashes at a child waving beside a low microphone.",
     },
     {
       key: "show", ground: "navy", stop: "2016", when: "2016",
@@ -234,7 +234,7 @@ export const stories: Record<string, Beat[]> = {
         "He later hosted from his apartment during the pandemic. The show is now a nonprofit.",
         "Damon told CanvasRebel the biggest obstacle was “fear of asking for help and fear of not having all the answers.”",
       ],
-      picture: "Curtains open on a talk show set with a desk, an armchair, a drummer and a city skyline. A small audience watches.",
+      picture: "Curtains open on a talk show set with a band, a lit skyline and a small audience. A guest leaps from the armchair onto the desk, it splits in two and everyone laughs.",
     },
     {
       key: "space", ground: "sea", stop: "2023", when: "2023",
@@ -243,7 +243,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "AstroAccess works to open spaceflight to people with disabilities. In 2023 Damon served as its volunteer deputy director of development.",
       ],
-      picture: "A person floats in a round cabin with stars outside and two forearm crutches drifting nearby.",
+      picture: "A person lets go of two forearm crutches and turns slowly in a round cabin as gravity fades. Two others float nearby and the sun rises behind the Earth.",
     },
     {
       key: "thriller", ground: "pine", stop: "Thriller", when: "2025",
@@ -253,7 +253,7 @@ export const stories: Record<string, Beat[]> = {
         "The film was made for the Easterseals Disability Film Challenge, a yearly five-day competition with a set theme. The 2025 theme was thriller and films run three to five minutes.",
         "Nightmare draws on the Irish folklore of the Púca, a shapeshifting trickster.",
       ],
-      picture: "A door swings open on a gold light. The dark shape behind it turns from a hare into a goat and then a horse.",
+      picture: "Three knocks shake a door in a dark hall while a small crew films. It swings open on a gold light and the dark shape outside turns from a hare into a goat and then a horse.",
     },
     {
       key: "reel", ground: "mint", stop: "Film reel", when: "1940 to 2025",
@@ -264,7 +264,7 @@ export const stories: Record<string, Beat[]> = {
         "Many people turned down interviews. Damon answered by explaining why each person in particular was being asked.",
         "He is now vice chair of the city’s Commission on Disability Issues.",
       ],
-      picture: "A film reel turns to show six small scenes, one for each year.",
+      picture: "A film reel turns to show six small scenes, one for each year. A strip of film arches over them with a frame for each.",
       link: { label: "Watch the film at the library", url: "https://aadl.org/resiliencerevealed" },
       choices: { label: "Moments in the film", options: [
         { label: "1940", text: "Kalamazoo tries curb cuts for veterans returning from war." },
