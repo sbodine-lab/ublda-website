@@ -303,7 +303,7 @@ function YearSteps() {
   const [active, setActive] = useState(0);
   const list = useRef<HTMLOListElement>(null);
   const over = useClock(WINTERFEST_OVER) >= WINTERFEST_OVER;
-  const steps = over ? year.filter(([, title]) => title !== "Find us at Winterfest") : year;
+  const steps = over ? year.filter(([, title]) => title !== "Next, find us at Winterfest") : year;
   useEffect(() => {
     const items = [...(list.current?.children ?? [])];
     const io = new IntersectionObserver(
@@ -333,19 +333,15 @@ function YearSteps() {
       <ol ref={list}>
         {steps.map(([date, title, body, id, url, label], i) => (
           <li key={title} id={id} className={i === active ? "on" : ""}>
-            <div className="year-pills">
-              <span>0{i + 1}</span>
-              <time>{date}</time>
-            </div>
-            <div>
-              <h3>{url ? <Link to={url}>{title}</Link> : title}</h3>
-              <p>{body}</p>
-              {label === "Join UBLDA" && (
-                <Link className="club-btn" to={url!}>
-                  {label}
-                </Link>
-              )}
-            </div>
+            <img src={yearImages[i][0]} alt={yearImages[i][1]} loading="lazy" decoding="async" />
+            <time>{date}</time>
+            <h3>{url ? <Link to={url}>{title}</Link> : title}</h3>
+            <p>{body}</p>
+            {label === "Join UBLDA" && (
+              <Link className="club-btn" to={url!}>
+                {label}
+              </Link>
+            )}
           </li>
         ))}
       </ol>
@@ -353,11 +349,11 @@ function YearSteps() {
   );
 }
 const year: [string, string, string, string?, string?, string?][] = [
-  ["Mar 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events/nestidd", "Event details"],
+  ["March 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events/nestidd", "Event details"],
   ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events", "/events/arc-thrift", "Event details"],
   ["October", "Our first client, Arc Thrift Stores", "Our consulting team took on whether Arc University, the classes Arc runs for employees, could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
-  ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/events/december-panel", "Event details"],
-  ["Jan 13", "Find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
+  ["December 3", "Five speakers on disability and careers", "Scott Page opened the evening. Aparna Joshi, Richard Bernstein, Rashi Wathore and Zach Damon then talked about hiring, disclosure and careers, and students stayed for dinner.", "recent-events", "/events/december-panel", "Event details"],
+  ["January 13", "Next, find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
 /* This switch is for a film with sound. To show its card and player, add
    trailer.mp4, trailer-clean.mp4 and their posters, then set it to true. */
@@ -478,7 +474,7 @@ function FilmPlayer({
 const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string; art?: ReactNode }[] = [
   {
     title: "Speakers",
-    text: "In 2026 we brought in seven speakers, including a Michigan Supreme Court justice, a retail CEO and two professors.",
+    text: "The seven people who spoke with us in 2026 work in business, law, film and research.",
     art: <SpeakerTiles />,
     link: "Meet the speakers",
     to: "/speakers",
@@ -636,9 +632,9 @@ export function ClubHome() {
         <section id="capabilities" className="club-year">
           <div className="club-row">
             <h2>
-              Our first{" "}
+              Our first year{" "}
               <br />
-              <em>year</em>
+              <em>in review</em>
             </h2>
             <Link to="/events">View events</Link>
           </div>
@@ -649,14 +645,9 @@ export function ClubHome() {
       <Growing />
       <CoffeeChats />
       <section className="club-team" id="team">
-        <h2>Who should speak <em>at Ross next?</em></h2>
-        <img loading="lazy" src="/guests/panel_group.webp" alt="Speakers and UBLDA members after the December panel at Ross" />
-        <p>
-          <Link to="/contact?topic=speaker#write">Suggest a speaker</Link>
-        </p>
         <div className="club-board">
           <AnimatedMark />
-          <span>Executive board</span>
+          <h2>Executive board</h2>
           <Link to="/team">Meet the team</Link>
         </div>
       </section>
