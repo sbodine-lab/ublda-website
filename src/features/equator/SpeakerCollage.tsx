@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { MorphLink } from "./MorphLink";
-import { speakers } from "./speakerProfiles";
+import { cutoutSet, speakers } from "./speakerProfiles";
 import "./speakerCollage.css";
 
 /* Each speaker's own headshot with the background cut away, set in a shape
@@ -19,7 +19,7 @@ export function Cutout({ id, sizes, lazy }: { id: string; sizes: string; lazy?: 
       <span className="cutout-person">
         <img
           src={`/guests/${id}-cut-900.webp`}
-          srcSet={`/guests/${id}-cut-420.webp 420w, /guests/${id}-cut-900.webp 900w`}
+          srcSet={cutoutSet(id)}
           sizes={sizes}
           alt=""
           width="900"

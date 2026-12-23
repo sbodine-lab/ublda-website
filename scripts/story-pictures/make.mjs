@@ -22,9 +22,15 @@ await Promise.all([...Object.entries(stories), ...events, ["roadmap", roadmap]].
   await page.waitForFunction("window.ready");
   const folder = `public/stories/${id}`;
   mkdirSync(folder, { recursive: true });
-  const save = async (name, ...args) => {
-    const url = await page.evaluate((a) => window.shoot(...a), args);
-    writeFileSync(`${folder}/${name}.webp`, Buffer.from(url.split(",")[1], "base64"));
+  // A busy scene is saved at a lower quality, so no picture is over 80 KB unless it would look rough.
+  const save = async (name, key, p, pick, w = 1200, h = 1000) => {
+    let file, quality = 0.86;
+    do {
+      const url = await page.evaluate((a) => window.shoot(...a), [key, p, pick, w, h, quality]);
+      file = Buffer.from(url.split(",")[1], "base64");
+      quality -= 0.08;
+    } while (file.length > 80_000 && quality > 0.4);
+    writeFileSync(`${folder}/${name}.webp`, file);
   };
   if (id === "roadmap") {
     // One building for the whole page, so each picture is a floor.
