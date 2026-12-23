@@ -314,3 +314,27 @@ em, i { font-style: normal; }
   -webkit-box-decoration-break: clone;
   padding-bottom: 0.06em;
 }
+
+/* Someone opened a page and it is still on its way (pageLoading.ts). Pages that
+   open at once never show it. */
+html[data-opening]::before {
+  content: "";
+  position: fixed;
+  z-index: 1000;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #0a3658, #67b8b3 45%, #d2a54b);
+  transform-origin: 0 50%;
+  animation: page-opening 8s .25s cubic-bezier(.1, .7, .3, 1) both;
+}
+@keyframes page-opening {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(.94); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-opening]::before { animation-duration: .01s; }
+}
+
+/* Motion was turned off on an earlier visit. early.ts marks the page before the
+   site's own switch is there. */
+html[data-still] #root * { animation: none; transition: none; }

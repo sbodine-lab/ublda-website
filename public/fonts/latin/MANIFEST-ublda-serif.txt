@@ -1,0 +1,8 @@
+ublda-serif.woff2 is a changed copy of TeX Gyre Pagella Regular by GUST, the Polish
+TeX Users Group. It keeps the Latin letters, numbers and punctuation this site uses
+and goes by the name UBLDA Serif. The letters themselves are unchanged. The full font
+is in /fonts/tex-gyre-pagella. Both are under GUST-FONT-LICENSE.txt.
+
+ublda-sans-regular.woff2 and ublda-sans-bold.woff2 are the same letters from DM Sans
+by The DM Sans Project Authors, under the SIL Open Font License 1.1
+(https://openfontlicense.org). The full files are in /consulting.

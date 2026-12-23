@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { alreadySeen } from "../../lib/firstLook";
 import { follow } from "../../pages/consulting/flight/follow";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -228,7 +229,7 @@ export function scrollScenes(root: HTMLElement) {
         return;
       }
       const words = SplitText.create(".ab-open p", { type: "words", tag: "span", aria: "none" });
-      gsap.from(words.words, { opacity: 0, filter: "blur(14px)", y: 18, duration: 1.1, ease: "power2.out", stagger: 0.028, delay: 0.15, clearProps: "filter,transform" });
+      if (!alreadySeen(story)) gsap.from(words.words, { opacity: 0, filter: "blur(14px)", y: 18, duration: 1.1, ease: "power2.out", stagger: 0.028, delay: 0.15, clearProps: "filter,transform" });
 
       const [say, club] = [".ab-say", ".ab-club"];
       const text = panels.map((panel) => panel.querySelector(".ab-words"));
@@ -442,7 +443,7 @@ export function scrollScenes(root: HTMLElement) {
     const cards = gsap.utils.toArray<HTMLElement>(
       ".report:not(.access) .report-grid > :not(.sform-card), .guest-chats article",
       root,
-    );
+    ).filter((card) => !alreadySeen(card));
     if (cards.length) {
       // Opacity only, so cards stay reachable by keyboard before they arrive.
       gsap.set(cards, { opacity: 0, y: 32, filter: "blur(12px)" });

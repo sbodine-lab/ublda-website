@@ -40,10 +40,10 @@ test('every page gets a file of its own, so a shared link does not answer 404', 
 })
 
 test('the frame around the pages draws each one', () => {
-  const site = read('src/features/equator/EquatorSite.tsx')
+  const site = read('src/features/equator/pages.ts')
   for (const it of club) {
     if (it === '/' || recaps[it] || speakers.some((s) => it === `/speakers/${s.id}`)) continue
-    assert.ok(site.includes(`pathname === "${it}"`), `${it} is not in the list of pages in EquatorSite.tsx`)
+    assert.ok(site.includes(`"${it}": at(`), `${it} is not in PAGES in src/features/equator/pages.ts`)
   }
 })
 

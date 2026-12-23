@@ -34,4 +34,4 @@ export const PAGE_TITLES: Record<string, string> = {
   'consulting/contact': 'Contact | UBLDA Consulting',
 }
 
-export const titleFor = (pathname: string) => PAGE_TITLES[pathname.replace(/^\/|\/$/g, '')] ?? 'UBLDA'
+export const titleFor = (pathname: string) => PAGE_TITLES[pathname.replace(/^\/|\/$/g, '')] ?? 'Page not found | UBLDA'

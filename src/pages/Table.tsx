@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { HalftoneCmyk } from '@paper-design/shaders-react'
 import { QR_CONSULTING, QR_INSTAGRAM, QR_JOIN, type QrSvg } from './tableQr'
+import { useTabEasterEgg } from '../hooks/useTabEasterEgg'
 import './Table.css'
 
+const FONTS = 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300..700&display=swap'
 
 /** Pause the shader for reduced-motion users and whenever the tab is hidden. */
 function useShaderPaused() {
@@ -48,8 +50,12 @@ export default function Table() {
   const paused = useShaderPaused()
   const fullscreen = useFullscreen()
 
+  useTabEasterEgg()
   useEffect(() => {
     document.title = 'UBLDA · Scan'
+    const fonts = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: FONTS })
+    document.head.append(fonts)
+    return () => fonts.remove()
   }, [])
 
   return (

@@ -1,7 +1,8 @@
 # Opens one pull request a month for small package updates and one for the
 # actions the workflows use. Security fixes come sooner when Dependabot security
 # updates are turned on in the repository's settings.
-# Big version jumps get a pull request each, because they can need code changes.
+# Big version jumps are left out, because they can need code changes. Try them by
+# hand once or twice a year with `npm outdated`.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -12,6 +13,9 @@ updates:
     groups:
       small-updates:
         update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
