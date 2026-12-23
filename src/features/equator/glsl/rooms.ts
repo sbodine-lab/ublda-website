@@ -57,22 +57,23 @@ vec3 hallWall(vec2 xy, float soft) {
   return wide > 0. ? mix(c, sheet(REAR_SOFT, uv, 0., 2.2), wide) : c;
 }
 
-// What stands beside the glass, about .9 m in: the white columns, the tables
-// and the students at them. The last number is how much of the view they cover.
+// How much of the view is covered by what stands beside the glass, about .9 m
+// in: the tables, the students at them and the columns, which let some light by.
 // Up to head height they are kept at 80 dots to the metre. Above that every bay is alike.
 // The lower room has the same tables the other way round. One read when sharp,
 // else two.
-vec4 hallTables(vec2 xy, float soft) {
+float hallTables(vec2 xy, float soft) {
   // Nobody sits quite still. The columns do.
   float post = abs(fract((xy.x - HALL_START) / HALL_BAY + .5) - .5) * HALL_BAY;
   xy.x += .012 * sin(uTime * .5 + xy.x * 1.9) * smoothstep(.25, .55, post) * smoothstep(.75, 1.3, xy.y - (xy.y < 8.55 ? 3.85 : 8.65));
+  float edge = max(.6 * soft, .012);
   if (xy.y < 8.55) xy = vec2(2. * (HALL_START + HALL_BAY) - xy.x, xy.y + 4.8);
   float along = (xy.x - HALL_START) / HALL_LONG, wide = smoothstep(.14, .75, soft);
   bool low = xy.y < 10.65;
-  vec4 c = low ? dots(TABLES, vec2((xy.y - 8.55) / 2.2, fract(along)), clamp(log2(soft * 45.), 0., 3.))
-    : dots(POSTS, vec2((xy.y - 10.55) / 6.7, fract(along * 6. + .5)), clamp(log2(soft * 22.), 0., 3.));
-  if (wide > 0.) c = mix(c, dots(NEAR_SOFT, vec2((xy.y - 8.55) / 8.7, fract(along)), 0.), wide);
-  return vec4(pow(c.rgb, vec3(2.2)) * 1.6, c.a);
+  float a = low ? dots(TABLES, vec2((xy.y - 8.55) / 2.2, fract(along)), clamp(log2(soft * 45.), 0., 3.)).a
+    : dots(POSTS, vec2((xy.y - 10.55) / 6.7, fract(along * 6. + .5)), clamp(log2(soft * 22.), 0., 3.)).a;
+  if (wide > 0.) a = mix(a, dots(NEAR_SOFT, vec2((xy.y - 8.55) / 8.7, fract(along)), 0.).a, wide);
+  return low ? max(a, .42 * smoothstep(.115 + edge, .115 - edge, post)) : .42 * a;
 }
 
 // An office behind one unit of a tall window: uv runs from 0 to 1 across it and

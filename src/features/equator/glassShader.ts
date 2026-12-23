@@ -217,8 +217,9 @@ vec3 terracotta(vec3 o, vec3 d, float px, float set, float roof) {
 
 // What the frosted side lets through at p, where the ray d meets it: the study
 // hall, the room under it and people going by. Seen from the side the glass
-// blurs more along the wall, by wide. The last number is how much the people
-// and tables take away.
+// blurs more along the wall, by wide. People and furniture stand between the lit
+// room and the glass, so they are only ever shadows on it: the nearer to the
+// glass, the darker and sharper. The last number is how much light they take.
 vec4 behind(vec3 p, vec3 d, float wide, float pixel) {
   if (p.y < LOWER) return vec4(.02, .03, .04, 0.);
   bool hall = p.y > HALL;
@@ -229,7 +230,7 @@ vec4 behind(vec3 p, vec3 d, float wide, float pixel) {
   // The dark floor is polished and mirrors the room, more so the lower you look across it.
   float edge = pixel + .3 * soft, up = smoothstep(-edge, edge, q.y - base), mirror = mix(.30, .15, smoothstep(.3, 1.2, -slope.y));
   vec3 c = hallWall(vec2(q.x, base + abs(q.y - base)), soft + .25 * (1. - up) + (hall ? 0. : mix(.07, .42, smoothstep(7.5, 7.2, q.y)))) * mix(mirror, 1., up) + .02 * (1. - up);
-  float covered = 0.;
+  float left = 1.;
   // Four streams of people, the furthest first: two brisk, one with the wheelchairs and one that takes its time.
   for (int i = 3; i >= 0; i--) {
     float f = float(i), id = f * 3.7 + base * 2.3, way = i == 0 || i == 3 ? 1. : -1., pace = i == 1 ? 1.12 : i == 3 ? .92 : 1.32;
@@ -241,25 +242,22 @@ vec4 behind(vec3 p, vec3 d, float wide, float pixel) {
     int who = i == 1 ? 4 + int(pick * 2.99) : i == 3 ? (pick < .4 ? 7 : pick < .7 ? 5 : 4) : int(pick * 3.99);
     if (abs(x) > PERSON[who].z + soft) continue;
     float deep = max(-at.y, 0.);
-    vec4 one = person(who, walked, vec2(x, abs(at.y)), max(soft, .035) + min(deep, .05) + .10 * deep);
-    one.a = min(one.a * 1.3, 1.);
-    one.rgb = mix(vec3(dot(one.rgb, vec3(.3, .6, .1))), one.rgb, .82) * vec3(1., .93, .85);
-    c = mix(c, one.rgb * (deep > 0. ? mirror : 1.), one.a);
-    covered = max(covered, one.a);
+    left = min(left, 1. - person(who, walked, vec2(x, abs(at.y)), max(soft, .05 + .022 * f) + min(deep, .05) + .10 * deep) * (.93 - .10 * f));
   }
   q = p.xy + slope * .9 - vec2(0., base);
   float deep = max(-q.y, 0.);
-  vec4 near = hallTables(vec2(q.x, base + abs(q.y)), soft + min(deep, .04) + .12 * deep);
-  c = mix(c, near.rgb * (deep > 0. ? mirror : 1.), near.a);
-  covered = max(covered, near.a);
+  left = min(left, 1. - .93 * hallTables(vec2(q.x, base + abs(q.y)), max(soft, .045) + min(deep, .04) + .12 * deep));
+  c = c * left + vec3(.010, .013, .019) * (1. - left);
   // The slab between the two rooms hides whatever is behind it.
   float slab = hall ? smoothstep(.10, .0, p.y - HALL) : max(smoothstep(.55, .42, HALL - p.y), smoothstep(.08, .0, p.y - LOWER));
   c = mix(c, vec3(.02, .024, .028), slab);
-  covered *= 1. - slab;
+  left = mix(left, 1., slab);
+  // The lamps hang high, so by night the light sinks into a cool dusk round the people.
+  c *= mix(vec3(1.), mix(vec3(.26, .44, .74), vec3(1.10, 1.02, .92), smoothstep(-.6, 4.2, p.y - base)), 1. - uDay);
   // The light that follows the pointer wakes the lamps behind the glass near it.
   vec3 by = vec3(torch.xy - p.xy, max(torch.z, 0.));
   c *= 1. + mix(1.5, .35, uDive) * torch.w * exp(-dot(by, by) * .035);
-  return vec4(c, covered);
+  return vec4(c, 1. - left);
 }
 
 // ---------------------------------------------------------------- what the glass mirrors
@@ -314,7 +312,7 @@ vec3 frosted(vec3 p, vec3 d, float pixel) {
     drop = beads(p.xy, pixel);
   }
   // Wet and foggy air spreads the light of what is behind.
-  vec4 inside = behind(p + vec3((run - .3 * wet) * .06 - drop.x * .30, -drop.y * .30, 0.), d, .22 * (1. / max(face, .15) - 1.) + .5 * uFog * smoothstep(8., 40., pixel * 900.), pixel);
+  vec4 inside = behind(p + vec3((run - .3 * wet) * .06 - drop.x * .16, -drop.y * .16, 0.), d, .22 * (1. / max(face, .15) - 1.) + .5 * uFog * smoothstep(8., 40., pixel * 900.), pixel);
   // The light from inside falls off towards the frame round each pane.
   float fall = (1. - mix(.40, .10, uDay) * exp(-rim.y * 7.)) * (1. - mix(.30, .07, uDay) * exp(-rim.x * 5.));
   vec3 c = inside.rgb * mix(vec3(1.13, 1.02, .88), vec3(uLamps), uDay) * fall * mix(vec3(.90, .92, .95), vec3(1.08, 1.05, 1.02), each);
@@ -341,7 +339,7 @@ vec3 frosted(vec3 p, vec3 d, float pixel) {
     // A drop is dark round its rim. It catches the sky at the top and gathers what it sees at the bottom.
     float rim_ = dot(drop.xy, drop.xy);
     c *= 1. - .50 * rim_ * rim_ * drop.z * (1. - .6 * drop.w);
-    c += (uBright * mix(.55, .40, uDay) + .02) * smoothstep(.34, .10, length(drop.xy - vec2(-.25, .42))) * drop.z * (1. - drop.w) + c * .8 * smoothstep(.2, .9, -drop.y) * drop.z;
+    c += (uBright * .40 + .01) * smoothstep(.34, .10, length(drop.xy - vec2(-.25, .42))) * drop.z * (1. - drop.w) + c * .8 * smoothstep(.2, .9, -drop.y) * drop.z;
   }
   // Dark joints with a hairline of light on the edge below or beside them.
   float x = (uv.x - step(.5, uv.x)) * PANE, y = (uv.y - step(.5, uv.y)) * ROW;

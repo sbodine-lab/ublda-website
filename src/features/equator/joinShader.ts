@@ -129,29 +129,29 @@ float lamps(vec3 d) {
 }
 
 // People crossing the glass box, half a metre behind the panes, where nothing
-// but the bars between them stands in front. From down here the edge of the
+// but the bars between them stands in front. As on the home page they are only
+// shadows on the lit glass, and this is how dark. From down here the edge of the
 // floor hides their feet.
-vec4 walkers(vec3 d, float px) {
+float walkers(vec3 d, float px) {
   const float BEHIND = .55;
   float slope = d.x / d.z, s = (BOX_Z - EYE.z) / d.z;
   vec3 g = EYE + d * s;
   bool upstairs = g.y > 22.3;
   float base = upstairs ? UPPER : LOWER, x = g.x + slope * BEHIND, y = g.y + d.y / d.z * BEHIND - base;
-  if (g.x < BOX_X || g.y < base + .10 || y > 2.) return vec4(0.);
+  if (g.x < BOX_X || g.y < base + .10 || y > 2.) return 0.;
   float pixel = s * px, bar = (fract((g.x - BOX_X) / PANE + .5) - .5) * PANE, clear = 1. - smoothstep(-.03 - pixel, -.03 + pixel, bar) * smoothstep(.03 + slope * .14 + pixel, .03 + slope * .14 - pixel, bar);
-  vec4 c = vec4(0.);
+  float dark = 0.;
   for (int i = 0; i < 3; i++) {
     float f = float(i) + (upstairs ? 3. : 0.), way = i == 1 ? -1. : 1.;
     int who = i == 0 ? (upstairs ? 3 : 1) : i == 1 ? (upstairs ? 7 : 5) : (upstairs ? 2 : 0);
     float walked = PERSON[who].y * .94 * (uTime - START), at = mod((f == 0. ? -6. : f == 1. ? 27. : f == 2. ? 21. : f == 3. ? 12. : f == 4. ? 44. : -9.) + way * walked + 4., 60.) - 4.;
     float along = (x - at) * way;
     if (abs(along) > PERSON[who].z + .05) continue;
-    vec4 one = person(who, walked, vec2(along, y), max(.02, pixel));
-    c = mix(c, vec4(one.rgb, 1.), one.a);
+    dark = max(dark, person(who, walked, vec2(along, y), max(.05, pixel)));
   }
   // Nobody is there in the still, so they come into view with the drawing.
   // The lines printed on the glass veil them, most of all close to the floor.
-  return vec4(c.rgb * vec3(1.25, .93, .62), c.a * clear * (.84 - .40 * smoothstep(1.1, 0., g.y - base)) * smoothstep(START + .3, START + 2.5, uTime));
+  return dark * clear * (.90 - .30 * smoothstep(1.1, 0., g.y - base)) * smoothstep(START + .3, START + 2.5, uTime);
 }
 
 // Blue that the still has from a clear evening turns grey under clouds.
@@ -190,7 +190,7 @@ void main() {
     float inside = smoothstep(.02, .16, l.g), gain = mix(1., lamps(d), inside) * (1. + near * (.22 + .55 * inside));
     // Lamps turned down go warmer.
     if (abs(gain - 1.) > .001) l = l * pow(vec3(gain), vec3(.85, 1.12, 1.3)) / (1. + max(gain - 1., 0.) * l);
-    if (uTime > START + .3 && open < .02 && d.x > 0.) { vec4 who = walkers(d, px); l = mix(l, who.rgb, who.a); }
+    if (uTime > START + .3 && open < .02 && d.x > 0.) l *= 1. - walkers(d, px);
     l = clouded(l);
     // The ground lies in front of the building and its plinth.
     float t = d.y < -.001 ? (GROUND - EYE.y) / d.y : 1e4, wall = d.x > 0. ? max((-6.5 - EYE.x) / d.x, (-5. - EYE.z) / d.z) : 1e4;
