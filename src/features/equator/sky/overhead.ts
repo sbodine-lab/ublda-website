@@ -26,7 +26,7 @@ export function hourOf({ height, bearing }: Sun): Hour {
 const HOURS: Record<string, Sun> = {
   dawn: { height: -3.5, bearing: 117 },
   sunrise: { height: 1.5, bearing: 118 },
-  day: { height: 24, bearing: 185 },
+  day: { height: 22, bearing: 155 },
   sunset: { height: 2, bearing: 237 },
   dusk: { height: -3.5, bearing: 243 },
   night: { height: -20, bearing: 265 },

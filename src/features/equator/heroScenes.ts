@@ -1,6 +1,12 @@
 import { useSearchParams } from "react-router-dom";
+import type { Art } from "./art";
 
-export type Shader = { VERTEX: string; FRAGMENT: string };
+export type Shader = {
+  VERTEX: string;
+  FRAGMENT: string;
+  /** Pictures it reads. With any, it reads clouds too if it is outdoors. */
+  ART?: Art[];
+};
 export type Scene = "glass" | "wall" | "night" | "day" | "offices";
 
 // The pictures the home page can open on. Visitors get the first. HeroScene.tsx
