@@ -19,7 +19,6 @@ import "./nestidd.css";
 import "./boardPhotos.css";
 import "./careerBoard.css";
 import "./networkTiles.css";
-import "./ribbon.css";
 import "./heroDay.css";
 import "./community.css";
 import "./coffeeChats.css";

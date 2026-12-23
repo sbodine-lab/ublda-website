@@ -49,7 +49,9 @@ Update the lists in `src/features/equator/Privacy.tsx` too. The privacy policy n
 
 The live site is on GitHub Pages, which only serves files. These run there: the four forms above, the anonymous feedback box on `/resources`, the unsubscribe form (`docs/mailing-list.md`) and the visitor counts (`docs/visitor-counts.md`).
 
-These are kept from earlier versions of the site and nothing on it calls them: `api/`, `server/`, `src/lib/applyForm.ts`, `src/lib/useConsultingApplication.ts`, the two fall 2026 form links in `src/lib/forms.ts` and the old pages in `src/pages` that use them. `src/lib/rsvpStatus.ts` runs only while an event with `promote` is coming up.
+`src/lib/rsvpStatus.ts` runs only while an event with `promote` is coming up.
+
+The email route from when the site ran on Vercel, the fall 2026 application dates and the links to the two fall 2026 forms are in `archive/`. Nothing on the site uses them.
 
 ## Checking that it works
 

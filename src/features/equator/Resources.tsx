@@ -1,13 +1,15 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Plus, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Search, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { daysUntil } from "./calendarDay";
 import { PageHeading } from "./Editions";
-import { resources, type Resource } from "./resourceList";
-import { alongside, alsoFor, ask, COMMON, CRISIS, entryKey, guides, planFor, SSD_FORM, type Contact, type Entry, type Guide } from "./resourceGuides";
+import { resources } from "./resourceList";
+import { alongside, alsoFor, ask, COMMON, CRISIS, entryKey, guides, planFor, type Entry } from "./resourceGuides";
+import { Actions, GuideCard, GuideList, More, NeedList, OfficeCard, Urgent } from "./ResourceCards";
+import { Feedback } from "./ResourceFeedback";
+import { PlanCard } from "./ResourcePlan";
+import { NEEDS, title, type Saved } from "./resourceView";
 import { thisWeeksPicks } from "./didYouKnow";
 import { readHash, readParams } from "./search";
-import { FEEDBACK_FORM } from "../../lib/forms";
 import "./resources.css";
 import "./didYouKnow.css";
 
@@ -16,23 +18,10 @@ import "./didYouKnow.css";
 // What someone types can say a lot about their health, so it stays out of the
 // address bar, the browser's history list and every request. It lives in the
 // history entry's own state, which is enough for back, forward and reload.
-type Saved = { q?: string; need?: string; added?: string[]; removed?: string[] };
 const readSaved = (): Saved => {
   const p = readParams();
   // Links shared before this change still carry ?q= and ?need=.
   return (history.state?.usr as Saved | null) ?? { q: p.get("q") ?? "", need: p.get("need") ?? "" };
-};
-
-// Filters that older shared links carry as ?need=.
-const NEEDS: Record<string, string> = {
-  start: "New to this",
-  urgent: "Help now",
-  injury: "Injury or sudden illness",
-  barrier: "Something is blocking me",
-  money: "Money",
-  career: "Jobs and internships",
-  exams: "Exams",
-  campus: "Housing and events",
 };
 
 // The two emails that used to live here, and the guides that replace them.
@@ -47,6 +36,9 @@ const categories = [...new Set(listed.map((r) => r.category))];
 const common = COMMON.flatMap((id) => guides.filter((g) => g.id === id));
 const others = guides.filter((g) => !COMMON.includes(g.id) && g.id !== CRISIS);
 const knownNeed = (need: string | null) => (need && need in NEEDS ? need : "");
+
+const describe = (best: Entry | null, more: number, exact: boolean) =>
+  best ? `${exact ? "Best match" : "Closest match"}: ${title(best)}. ${more} more below.` : "Nothing found.";
 
 export function Resources() {
   const { hash, key } = useLocation();
@@ -293,267 +285,5 @@ export function Resources() {
 
       {!crisis && !unsure && open?.id !== CRISIS && <Urgent />}
     </div>
-  );
-}
-
-const title = (e: Entry) => (e.kind === "guide" ? e.guide.title : e.resource.name);
-const describe = (best: Entry | null, more: number, exact: boolean) =>
-  best ? `${exact ? "Best match" : "Closest match"}: ${title(best)}. ${more} more below.` : "Nothing found.";
-
-const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, "")}`;
-
-function Reach({ to }: { to: Contact }) {
-  if (to.phone)
-    return (
-      <a href={tel(to.phone)}>
-        Call {to.label} {to.phone !== to.label && !to.label.endsWith(to.phone) && <span className="res-num">{to.phone}</span>}
-      </a>
-    );
-  if (to.email) return <a href={`mailto:${to.email}`}>Email {to.label}</a>;
-  return <a href={to.url}>{to.label}</a>;
-}
-
-function Actions({ list }: { list: Contact[] }) {
-  return (
-    <div className="res-actions">
-      {list.map((a) => <Reach key={a.label} to={a} />)}
-    </div>
-  );
-}
-
-const day = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-
-const reach = (c: Contact) => `${c.label ? `${c.label} ` : ""}${c.phone ?? c.email ?? c.url ?? ""}`;
-const officeActions = (r: Resource): Contact[] => [{ label: "Visit the website", url: r.url }, ...(r.phone ? [{ label: "", phone: r.phone }] : [])];
-const answerOf = (e: Entry) => (e.kind === "guide" ? e.guide.answer : e.resource.summary);
-const actionsOf = (e: Entry) => (e.kind === "guide" ? e.guide.actions : officeActions(e.resource));
-
-const inWords = (n: number[]) => (n.length > 2 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : n.join(" and "));
-
-function PlanCard({ steps, missed, onRemove }: { steps: Entry[]; missed: string[]; onRemove: (e: Entry) => void }) {
-  const [copied, setCopied] = useState("");
-  const shared = steps.flatMap((e, i) => (actionsOf(e).some((a) => a.url === SSD_FORM) ? [i + 1] : []));
-  const text = steps
-    .map((e, i) => [`${i + 1}. ${title(e)}`, answerOf(e), ...actionsOf(e).map(reach), ...(e.kind === "guide" ? e.guide.steps.map((s) => `- ${s.text}${s.links ? ` (${s.links.map(reach).join(", ")})` : ""}`) : [])].join("\n"))
-    .join("\n\n");
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(text);
-    } catch {
-      setCopied("");
-    }
-  };
-  const done = copied === text;
-  return (
-    <section className="res-plan" aria-labelledby="plan-h">
-      <div className="res-plan-head">
-        <h2 id="plan-h" tabIndex={-1}>Your {steps.length}-step plan</h2>
-        <button type="button" onClick={copy}>
-          {done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-          <span aria-live="polite">{done ? "Copied" : "Copy plan"}</span>
-        </button>
-      </div>
-      {shared.length > 1 && <p className="res-shared">Steps {inWords(shared)} start with the same SSD form, so send it once.</p>}
-      <ol>
-        {steps.map((e) => (
-          <li key={entryKey(e)}>
-            <div className="res-step">
-              <h3 id={`step-${entryKey(e)}`} tabIndex={-1}>{title(e)}</h3>
-              <p>{answerOf(e)}</p>
-              <Actions list={actionsOf(e)} />
-              {e.kind === "guide" && (
-                <details className="res-fold">
-                  <summary>Next steps<Plus aria-hidden="true" /></summary>
-                  <GuideSteps guide={e.guide} />
-                </details>
-              )}
-            </div>
-            <button type="button" className="res-remove" onClick={() => onRemove(e)} aria-label={`Remove ${title(e)}`}>
-              <X aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ol>
-      {missed.map((m) => (
-        <p key={m} className="res-missed">
-          No guide here covers “{m}”, so ask <a href="tel:7347633000">SSD at 734-763-3000</a> about it.
-        </p>
-      ))}
-    </section>
-  );
-}
-
-function GuideSteps({ guide }: { guide: Guide }) {
-  return (
-    <div className="res-steps">
-      {guide.note && !(guide.noteUntil && daysUntil(guide.noteUntil) < 0) && <p className="res-note">{guide.note}</p>}
-      <ul>
-        {guide.steps.map((s) => (
-          <li key={s.text}>
-            {s.text}
-            {s.links && <span>{s.links.map((l) => <Reach key={l.label} to={l} />)}</span>}
-          </li>
-        ))}
-      </ul>
-      <p className="res-checked">Checked {day(guide.checked)}</p>
-    </div>
-  );
-}
-
-function GuideCard({ guide }: { guide: Guide }) {
-  return (
-    <article className="res-card" id={guide.id}>
-      <div>
-        <h2 tabIndex={-1}>{guide.title}</h2>
-        <p className="res-lead">{guide.answer}</p>
-        <Actions list={guide.actions} />
-      </div>
-      <GuideSteps guide={guide} />
-    </article>
-  );
-}
-
-function OfficeCard({ resource: r }: { resource: Resource }) {
-  return (
-    <article className="res-card is-office">
-      <div>
-        <h2 tabIndex={-1}>{r.name}</h2>
-        <p className="res-lead">{r.summary}</p>
-        {r.where && <p>{r.where}</p>}
-        <Actions list={officeActions(r)} />
-      </div>
-    </article>
-  );
-}
-
-function Row({ entry, state }: { entry: Entry; state: Saved }) {
-  if (entry.kind === "guide")
-    return (
-      <li>
-        <Link to={`/resources#${entry.guide.id}`} state={state}>
-          <span className="res-name">{entry.guide.title}<ArrowRight aria-hidden="true" /></span>
-          <span className="res-summary">{entry.guide.answer}</span>
-        </Link>
-      </li>
-    );
-  const r = entry.resource;
-  return (
-    <li>
-      <a href={r.url}>
-        <span className="res-name">{r.name}<ArrowUpRight aria-hidden="true" /></span>
-        <span className="res-summary">{r.summary}</span>
-      </a>
-      {r.phone && <a className="res-phone" href={tel(r.phone)} aria-label={`Call ${r.name}, ${r.phone}`}>{r.phone}</a>}
-    </li>
-  );
-}
-
-function More({ entries, state }: { entries: Entry[]; state: Saved }) {
-  if (!entries.length) return null;
-  return (
-    <section className="res-more" aria-label="More that may help">
-      <h3>Also useful</h3>
-      <ul className="res-rows">{entries.map((e) => <Row key={entryKey(e)} entry={e} state={state} />)}</ul>
-    </section>
-  );
-}
-
-/** What an old ?need= link opens: that topic's guides, then its offices. */
-function NeedList({ need }: { need: string }) {
-  const entries: Entry[] = [
-    ...guides.filter((g) => g.need === need).map((guide) => ({ kind: "guide", guide }) as Entry),
-    ...resources.filter((r) => r.needs.includes(need)).map((resource) => ({ kind: "resource", resource }) as Entry),
-  ];
-  return (
-    <section className="res-more">
-      <h2 tabIndex={-1} className="sr-only">{NEEDS[need]}</h2>
-      <ul className="res-rows">{entries.map((e) => <Row key={entryKey(e)} entry={e} state={{ need }} />)}</ul>
-    </section>
-  );
-}
-
-function GuideList({ list }: { list: Guide[] }) {
-  return (
-    <ul className="res-asks">
-      {list.map((g) => (
-        <li key={g.id}>
-          <Link to={`/resources#${g.id}`}>{g.title}<ArrowRight aria-hidden="true" /></Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Urgent() {
-  return (
-    <section className="res-group res-urgent" aria-labelledby="urgent-h">
-      <h2 id="urgent-h">Urgent help</h2>
-      <div>
-      <ul>
-        <li><a href="tel:911">911</a><span>If anyone is in danger</span></li>
-        <li><a href="tel:7347648312">734-764-8312</a><span>CAPS, day or night. Press{"\u00a0"}0</span></li>
-        <li><a href="tel:988">988</a><span>Crisis line. Call or text</span></li>
-      </ul>
-      <Link to={`/resources#${CRISIS}`}>More urgent help<ArrowRight aria-hidden="true" /></Link>
-      </div>
-    </section>
-  );
-}
-
-// Anonymous feedback. Posts straight to a Google Form that collects no
-// sign-in, email or name; the page adds nothing that identifies the sender.
-function Feedback({ open }: { open: boolean }) {
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const id = useId();
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const message = String(new FormData(form).get("message") ?? "").trim();
-    if (state === "sending") return;
-    if (!message) {
-      // Only spaces counts as filled in, so empty the box and let the browser ask.
-      form.reset();
-      form.reportValidity();
-      return;
-    }
-    if (!FEEDBACK_FORM.action) {
-      setState("error");
-      return;
-    }
-    setState("sending");
-    const body = new URLSearchParams();
-    body.set(FEEDBACK_FORM.message, message);
-    const giveUp = new AbortController();
-    const timer = setTimeout(() => giveUp.abort(), 60_000);
-    try {
-      await fetch(FEEDBACK_FORM.action, { method: "POST", mode: "no-cors", body, signal: giveUp.signal });
-      setState("sent");
-      form.reset();
-    } catch {
-      setState("error");
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-  return (
-    <details className="res-fold res-feedback" id="feedback" open={open || undefined}>
-      <summary><h3>Share anonymous feedback</h3><Plus aria-hidden="true" /></summary>
-      <form onSubmit={submit}>
-        <label htmlFor={`${id}-m`}>What should the club fix or do next?</label>
-        <textarea id={`${id}-m`} name="message" rows={5} required maxLength={4000} />
-        <button type="submit" aria-disabled={state === "sending"}>
-          {state === "sending" ? "Sending" : "Send anonymously"}
-        </button>
-        <p role="status">
-          {state === "sent" && "Thank you."}
-          {state === "error" &&
-            (FEEDBACK_FORM.action
-              ? "That didn’t send. Please try again in a moment."
-              : "The feedback form isn’t connected yet.")}
-        </p>
-      </form>
-    </details>
   );
 }
