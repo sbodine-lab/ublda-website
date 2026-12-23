@@ -95,7 +95,7 @@ export const stories: Record<string, Beat[]> = {
         "In talks he starts with an 1820s logging camp in northern Michigan. A complex problem is different because nobody gets it all right.",
         "The differences have to be relevant, Page says. For a hard physics problem you wouldn’t “bring Tony Hawk in to CERN.”",
       ],
-      picture: "Pines fall one at a time in a clearing and a wooden tally counts each one.",
+      picture: "Seven pines fall one at a time in front of a log cabin. A wooden board gets a gold stroke for each one.",
     },
     {
       key: "team", ground: "navy", stop: "2004", when: "2004",
@@ -106,7 +106,7 @@ export const stories: Record<string, Beat[]> = {
         "The best individuals got stuck in the same places.",
         "The gap was small. With ten solvers the random team averaged 94.5 and the best team 92.6. With twenty on each team it nearly closed.",
       ],
-      picture: "A ring of bars with one high peak. Ten gold balls and ten white cubes jump to the highest spots they can find.",
+      picture: "Ten gold balls and ten white cubes hop around a ring of bars, looking for the highest one. The balls end up together on two hills while the cubes spread out, and one of them reaches the peak.",
     },
     {
       key: "printer", ground: "honey", stop: "Forecasts", when: "Two forecasts",
@@ -115,7 +115,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "Page told this story on The Knowledge Project podcast. Asked why, the crowd’s first answer was “butt-ugly.” The statistical model had no variable for that.",
       ],
-      picture: "A bulky green printer stands beside a stack of paper that shrinks by half when the crowd gives its forecast.",
+      picture: "A bulky green printer with big eyes pours striped paper onto the floor beside a tall stack of paper. When the crowd gives its forecast, people cringe and half the stack flies away.",
       choices: { label: "Ask for a forecast", options: [
         { label: "Ask the model", figure: "400,000", text: "The company’s statistical model forecasts sales of 400,000 printers." },
         { label: "Ask the crowd", figure: "200,000", text: "The crowd says 200,000 because the printer is ugly." },
@@ -129,7 +129,7 @@ export const stories: Record<string, Beat[]> = {
         "Page tells the story in The Diversity Bonus. Team BellKor’s fifty models combined were 8.43 percent better than Netflix’s system. BellKor merged with Big Chaos, an Austrian team that “knew better ways to combine them.”",
         "A Canadian team, Pragmatic Theory, came next. Together they reached 10.06 percent. Over thirty other teams had joined as the Ensemble and tied that score. BellKor’s side turned in its code 22 minutes earlier and won.",
       ],
-      picture: "Three towers of film cans under a gold line marked 10 percent. Only the tower built by three teams reaches the line.",
+      picture: "Three towers of film cans stand on a cinema stage under a gold line marked 10 percent. Only the tower built by three teams reaches the line, and the screen lights up.",
       choices: { label: "Better than Netflix’s own system", play: true, options: [
         { label: "One model", figure: "6.58%", text: "Team BellKor’s best single model." },
         { label: "Fifty models", figure: "8.43%", text: "BellKor’s fifty models combined." },
@@ -144,7 +144,7 @@ export const stories: Record<string, Beat[]> = {
         "Model Thinking opened on Coursera in February 2012. It teaches people to run one problem through several models, since each leaves something out.",
         "His book The Model Thinker followed in 2018. In 2025 Page was elected to the National Academy of Sciences.",
       ],
-      picture: "A crowd of 214 small figures, one for every thousand students, faces a board where three different lines are drawn.",
+      picture: "A crowd of 214 small figures, one for every thousand students, faces a board with twelve dots. A line, a curve and a set of steps each pass through some of the dots.",
     },
   ],
   joshi: [
