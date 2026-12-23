@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { FAIR, type Light, lightOf, type Weather } from "./light";
-import { moonAt, nextMoon } from "./moon";
-import { type Hour, overhead, wanted } from "./overhead";
-import type { Place } from "./places";
+import { type Moon, moonAt, nextMoon } from "./moon";
+import { ANN_ARBOR, type Hour, overhead, wanted } from "./overhead";
+import type { Sun } from "./sun";
 import { fetchWeather } from "./weather";
 
-export type Sky = { hour: Hour; bright: boolean; light: Light };
+export type Sky = { hour: Hour; bright: boolean; light: Light; sun: Sun; moon: Moon };
 
 const MINUTE = 60_000;
 const WEATHERS: Record<string, Partial<Weather>> = {
@@ -18,8 +18,9 @@ const WEATHERS: Record<string, Partial<Weather>> = {
 
 const PHASES: Record<string, number> = { crescent: 0.12, quarter: 0.25, gibbous: 0.38, full: 0.5 };
 
-/** The moon over the visitor now, or the one picked in the address. */
-function moonOver({ latitude, longitude }: Place) {
+/** The moon over Ann Arbor now, or the one picked in the address. */
+function moonOver() {
+  const { latitude, longitude } = ANN_ARBOR;
   const now = moonAt(Date.now(), latitude, longitude);
   const word = wanted().find((it) => it === "moon" || Object.hasOwn(PHASES, it));
   return (word && nextMoon(PHASES[word] ?? now.phase, latitude, longitude)) || now;
@@ -33,20 +34,21 @@ let seen = 0; // How many pictures of the sky the reader is near.
 const watchers = new Set<() => void>();
 
 function look(): Sky {
-  const { sun, hour, bright, place, chosen } = overhead();
+  const { sun, hour, bright, chosen } = overhead();
   const made = wanted().find((word) => Object.hasOwn(WEATHERS, word));
   if (chosen || made) weather = { ...FAIR, ...(made && WEATHERS[made]) };
   else if (seen && Date.now() - asked > 30 * MINUTE) {
     asked = Date.now();
     waiting = true;
-    void fetchWeather(place).then((now) => {
+    void fetchWeather().then((now) => {
       waiting = false;
       if (!now) return;
       weather = now;
       update();
     });
   }
-  return { hour, bright, light: lightOf(sun, weather, !chosen && place.latitude < 0, moonOver(place)) };
+  const moon = moonOver();
+  return { hour, bright, light: lightOf(sun, weather, moon), sun, moon };
 }
 
 function update() {
@@ -85,8 +87,7 @@ export function watchWeather() {
   };
 }
 
-/** The sky over the visitor: the hour from their clock and the weather in the
-    city that stands for their time zone. */
+/** The sky over Ann Arbor: its hour, its weather and its moon. */
 export function useSky(on: boolean | undefined): Sky | undefined {
   return useSyncExternalStore(on ? subscribe : none, () => (on ? (sky ??= look()) : undefined));
 }

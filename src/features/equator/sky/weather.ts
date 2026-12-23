@@ -1,5 +1,5 @@
 import type { Weather } from "./light";
-import type { Place } from "./places";
+import { ANN_ARBOR } from "./overhead.ts";
 
 // How hard it rains or snows for each of the World Meteorological
 // Organization's weather codes that Open-Meteo sends.
@@ -31,15 +31,14 @@ export function weatherFrom(now: Record<string, unknown> | undefined): Weather |
   };
 }
 
-/** Asks for the weather in the city that stands for the visitor's time zone. That city
-    is all that is sent. What visitors are told about it is on /privacy, so
-    change the two together. */
-export async function fetchWeather({ latitude, longitude, known }: Place): Promise<Weather | null> {
+/** Asks for the weather in Ann Arbor. What visitors are told about it is on
+    /privacy, so change the two together. */
+export async function fetchWeather(): Promise<Weather | null> {
   const browser = navigator as Navigator & { globalPrivacyControl?: boolean };
-  if (!known || browser.doNotTrack === "1" || browser.globalPrivacyControl) return null;
+  if (browser.doNotTrack === "1" || browser.globalPrivacyControl) return null;
   try {
     const answer = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+      `https://api.open-meteo.com/v1/forecast?latitude=${ANN_ARBOR.latitude}&longitude=${ANN_ARBOR.longitude}` +
         "&current=weather_code,cloud_cover,wind_speed_10m,snow_depth",
       { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(8000) },
     );

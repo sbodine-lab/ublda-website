@@ -27,7 +27,7 @@ void main() {
   ahead = vec3(sin(yaw), 0., cos(yaw));
   right = vec3(-cos(yaw), 0., sin(yaw));
   lens = mix(vec3(1.601, -.88, uUpright ? .77 : .69), vec3(1.05, 0., 0.), vec3(turn, turn, go));
-  float size = uUpright ? max(uRes.x * 1.05, uRes.y * .4725) : max(uRes.y, uRes.x * .4286);
+  float size = uUpright ? max(uRes.x * .98, uRes.y * .58) : max(uRes.y, uRes.x * .4286);
   frame = vec3(uUpright ? vec2(.5 * uRes.x, uRes.y - size * .5) : vec2(.75, .5) * uRes, size);
   // The moon climbs from behind the terracotta roof and crosses the open sky on the right.
   float edge = (uUpright ? .5 : .25) * uRes.x / size - .93, x = mix(-.72, min(-.50, edge), uMoon.x);

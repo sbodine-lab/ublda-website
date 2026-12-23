@@ -58,11 +58,9 @@ export function Privacy() {
             isn’t counted.
           </p>
           <p>
-            The picture of Ross follows your hour and your weather. Your device
-            works out the hour from its clock and time zone. For the weather, your
-            browser asks Open-Meteo about one large city in that time zone. In
-            Michigan that is Ann Arbor. We never ask for your location. If your browser sends Do Not Track or
-            Global Privacy Control, it doesn’t ask for the weather.
+            The picture of Ross shows the hour and the weather in Ann Arbor. Your
+            browser asks Open-Meteo for that weather. If it sends Do Not Track or
+            Global Privacy Control, it doesn’t ask.
           </p>
           <p>
             GitHub hosts the site, Google runs our forms and visit counts and

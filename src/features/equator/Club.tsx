@@ -557,16 +557,19 @@ export function ClubHome() {
               </h1>
               <p className="hero-what">
                 We are Undergraduate Business Leaders for Diverse Abilities, a
-                student club at Michigan Ross. We build awareness and
-                community around disability in business through speakers,
-                consulting and networking.
+                student club at Michigan Ross.{" "}
+                <span className="hero-wide">
+                  We build awareness and community around disability in business
+                  through speakers, consulting and networking.
+                </span>
               </p>
               <div className="film-actions">
                 <Link className="club-btn" to="/join">
                   Join UBLDA
                 </Link>
                 <Link className="hero-second" to="/consulting">
-                  Work with our consulting team
+                  <span className="hero-wide">Work with our consulting team</span>
+                  <span className="hero-narrow">Our consulting team</span>
                 </Link>
                 {FILM_READY && (
                 <button

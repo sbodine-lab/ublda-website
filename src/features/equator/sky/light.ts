@@ -116,12 +116,12 @@ function turnOf({ height, bearing }: Sun) {
 // The picture shows a small piece of the eastern sky, where the real moon
 // passes for an hour or two a night. So its whole path is drawn in that piece:
 // it comes up behind the roof when it really rises and goes down when it sets.
-function moonlight(moon: Moon | undefined, sun: Sun, south: boolean): Pick<Light, "moon" | "moonSun" | "moonFace"> {
+function moonlight(moon: Moon | undefined, sun: Sun): Pick<Light, "moon" | "moonSun" | "moonFace"> {
   if (!moon) return { moon: [0.5, 1, 0], moonSun: [0, 0, 1], moonFace: [0, 1, 1] };
   const east = Math.cos(moon.height * rad) * Math.sin(moon.bearing * rad);
   return {
     moon: [
-      0.5 - 0.5 * (south ? -east : east),
+      0.5 - 0.5 * east,
       Math.min(1, Math.max(0, moon.height / 60)) ** 0.7,
       step(-2, 0, moon.height) * step(-1, -8, sun.height),
     ],
@@ -131,10 +131,8 @@ function moonlight(moon: Moon | undefined, sun: Sun, south: boolean): Pick<Light
 }
 
 /** Everything the drawing needs to know about the hour and the weather. */
-export function lightOf(sun: Sun, weather: Weather, south = false, moon?: Moon): Light {
-  const { height } = sun;
-  // South of the equator the midday sun stands in the north.
-  const bearing = south ? (540 - sun.bearing) % 360 : sun.bearing;
+export function lightOf(sun: Sun, weather: Weather, moon?: Moon): Light {
+  const { height, bearing } = sun;
   const tones = tonesAt(height);
   const day = step(-6, 9, height);
   if (bearing < 180) {
@@ -180,7 +178,7 @@ export function lightOf(sun: Sun, weather: Weather, south = false, moon?: Moon):
     from,
     shadow: height < -4 ? -20 : 11.5 - 32 * Math.tan(climb),
     day,
-    ...moonlight(moon, sun, south),
+    ...moonlight(moon, sun),
   };
 }
 

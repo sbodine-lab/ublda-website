@@ -192,11 +192,22 @@
     mask-image: linear-gradient(#0000 calc(var(--clear) - var(--wipe)), #000 calc(var(--clear) + 11% - var(--wipe)));
   }
 }
-@media (max-width: 767px) and (orientation: portrait) and (max-height: 739px) {
-  .eq-site .club-film .film-glass { --clear: 34%; }
-}
-@media (max-width: 767px) and (orientation: portrait) and (max-height: 599px) {
-  .eq-site .club-film .film-glass { --clear: 16%; }
+/* Phones: the words keep to the bottom of the screen and the glass only covers
+   what is behind them, so most of the screen is Ross. */
+.hero-narrow { display: none; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero-wide { display: none; }
+  .hero-narrow { display: inline; }
+  .eq-site .club-hero { padding: 0 20px max(20px, env(safe-area-inset-bottom)); }
+  .eq-site .club-hero h1 { max-width: none; font-size: clamp(1.75rem, 9.8vw, 2.75rem); white-space: nowrap; }
+  .eq-site .club-hero .hero-what { max-width: 23em; margin: 12px auto 0; }
+  .eq-site .club-hero .film-actions { flex-direction: row; justify-content: center; gap: 8px clamp(12px, 5vw, 20px); flex-wrap: wrap; margin-top: 18px; }
+  .eq-site .club-hero .film-actions a:is(.club-btn, .hero-second) { white-space: nowrap; font-size: min(1rem, 4.5vw); }
+  .eq-site .club-hero .film-actions a.club-btn { min-width: 0; width: auto; height: 50px; margin: 0; padding: 0 clamp(16px, 6.6vw, 28px); }
+  .eq-site .club-film .film-glass {
+    -webkit-mask-image: linear-gradient(#0000 calc(100% - 20.5rem - var(--wipe)), #000 calc(100% - 14rem - var(--wipe)));
+    mask-image: linear-gradient(#0000 calc(100% - 20.5rem - var(--wipe)), #000 calc(100% - 14rem - var(--wipe)));
+  }
 }
 /* Upright tablets, and any window too narrow for the film beside the words. */
 @media (min-width: 768px) and (max-aspect-ratio: 11/10) and (min-height: 600px) {
@@ -204,11 +215,13 @@
   .eq-site .club-hero h1 { font-size: clamp(2.75rem, 5.4vw, 4rem); }
   .eq-site .club-hero .hero-what { max-width: 27em; margin-inline: auto; }
   .eq-site .club-hero .film-actions { justify-content: center; max-width: none; }
-  .eq-site .club-film .film-glass { --clear: 56%; }
+  .eq-site .club-film .film-glass {
+    -webkit-mask-image: linear-gradient(#0000 calc(100% - 29rem - var(--wipe)), #000 calc(100% - 22rem - var(--wipe)));
+    mask-image: linear-gradient(#0000 calc(100% - 29rem - var(--wipe)), #000 calc(100% - 22rem - var(--wipe)));
+  }
 }
 @media (min-width: 768px) and (min-aspect-ratio: 4/5) and (max-aspect-ratio: 11/10) and (min-height: 600px) {
   .eq-site .club-hero { padding-bottom: 28px; }
   .eq-site .club-hero h1 { font-size: 2.75rem; }
-  .eq-site .club-film .film-glass { --clear: 57%; }
 }
 @media (max-width: 1240px) { .club-evidence { min-height: 0; } }

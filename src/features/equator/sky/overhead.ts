@@ -1,5 +1,7 @@
-import { type Place, placeOf } from "./places.ts";
 import { type Sun, sunAt } from "./sun.ts";
+
+/** Everyone sees the sky over Ross. */
+export const ANN_ARBOR = { latitude: 42.28, longitude: -83.74 };
 
 export type Hour = "night" | "sunrise" | "day" | "sunset";
 export type Overhead = {
@@ -7,7 +9,6 @@ export type Overhead = {
   hour: Hour;
   /** Light enough outside for light glass and navy words. */
   bright: boolean;
-  place: Place;
   /** Picked in the address, not the sun outside. */
   chosen: boolean;
 };
@@ -32,20 +33,11 @@ const HOURS: Record<string, Sun> = {
 };
 export const wanted = () => (new URLSearchParams(location.search).get("sky") ?? "").split("-");
 
-/** The sun over the visitor, from their clock and the city that stands for
-    their time zone. Worked out on the device. */
+/** The sun over Ann Arbor now, worked out on the device. */
 export function overhead(): Overhead {
-  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
-  // Windows calls all of Eastern time New York. Most visitors on it are in Ann
-  // Arbor, where the sun runs about 40 minutes behind New York's.
-  const eastern = timeZone === "America/New_York" && /Windows/.test(navigator.userAgent);
-  const place = placeOf(
-    eastern ? "America/Detroit" : timeZone,
-    -new Date().getTimezoneOffset(),
-  );
   const picked = wanted().find((word) => Object.hasOwn(HOURS, word));
-  const sun = picked ? HOURS[picked] : sunAt(Date.now(), place.latitude, place.longitude);
-  return { sun, hour: hourOf(sun), bright: sun.height > -2, place, chosen: !!picked };
+  const sun = picked ? HOURS[picked] : sunAt(Date.now(), ANN_ARBOR.latitude, ANN_ARBOR.longitude);
+  return { sun, hour: hourOf(sun), bright: sun.height > -2, chosen: !!picked };
 }
 
 /** The class names for a part of the page that stands under this sky. */
