@@ -8,33 +8,30 @@ import { moonAt } from '../src/features/equator/sky/moon.ts'
 const WINDOWS = [[2560, 1080], [1920, 1080], [1440, 900], [1024, 768], [1060, 1000], [1000, 1000], [768, 1024], [430, 932], [390, 844], [360, 640]]
 const upright = (w: number, h: number) => w / h <= 21 / 20
 
-test('the view at rest stays inside the room picture and shows everyone', () => {
+test('the view at rest stays inside the picture of the windows', () => {
   for (const [w, h] of WINDOWS) {
     const view = viewOf(w / h, upright(w, h))
     const [left, right, bottom, top] = upright(w, h) ? ROOM_UPRIGHT : ROOM
     const name = `${w} x ${h}`
     // With room to spare for the pointer and the breathing of the camera.
-    assert.ok(view.x - view.w - 0.024 > left && view.x + view.w + 0.024 < right, name)
-    assert.ok(view.y - view.h > bottom && view.y + view.h < top, name)
+    assert.ok(view.x - view.w - 0.033 > left && view.x + view.w + 0.033 < right, name)
+    assert.ok(view.y - view.h - 0.014 > bottom && view.y + view.h + 0.014 < top, name)
     assert.ok(Math.abs(view.w / view.h - w / h) < 1e-9, name)
-    // The wheel on the left, the coat on the right and the heads.
-    assert.ok(view.x - view.w < -0.005 && view.x + view.w > 0.655, name)
-    assert.ok(view.y + view.h > 0.1 && view.y - view.h < -0.3, name)
+    // The library tower beside the bright frame, with sky above it.
+    assert.ok(view.x - view.w < -0.12 && view.x + view.w > 0.4, name)
+    assert.ok(view.y + view.h > 0.5 && view.y - view.h < -0.2, name)
   }
 })
 
-test('when the page ends the people stand above the card', () => {
-  for (const [w, h, card] of [[1440, 900, 395], [1920, 1080, 395], [1024, 768, 420], [768, 1024, 440]]) {
+test('when the page ends the town and the sill stand above the card', () => {
+  for (const [w, h, card] of [[1440, 900, 395], [1920, 1080, 395], [1024, 768, 420], [768, 1024, 440], [390, 844, 557]]) {
     const view = viewOf(w / h, upright(w, h), card / h, card / h)
     const edge = view.y + view.h - 2 * view.h * (1 - card / h)
-    assert.ok(edge < -0.305, `${w} x ${h}: feet`)
-    assert.ok(view.y + view.h > 0.11, `${w} x ${h}: heads`)
+    assert.ok(edge < -0.19, `${w} x ${h}: sill`)
+    // On a phone the menu covers the top.
+    const menu = upright(w, h) ? 2 * view.h * (62 / h) : 0
+    assert.ok(view.y + view.h - menu > 0.08, `${w} x ${h}: towers`)
   }
-  // On a phone the menu covers the top, and everyone still fits between it and the card.
-  const card = 557 / 844
-  const view = viewOf(390 / 844, true, card, card)
-  assert.ok(view.y + view.h - 2 * view.h * (62 / 844) > 0.1, 'heads under the menu')
-  assert.ok(view.y + view.h - 2 * view.h * (1 - card) < -0.3, 'feet above the card')
 })
 
 test('the sun sets in this window and never rises in it', () => {
@@ -44,7 +41,7 @@ test('the sun sets in this window and never rises in it', () => {
     return roomLight(lightOf(sun, FAIR), sun, moon)
   }
   const june = light(2, 302)
-  assert.ok(june.uSunAt[2] > 0.5 && Math.abs(june.uSunAt[0] - 0.14) < 0.01)
+  assert.ok(june.uSunAt[2] > 0.5 && Math.abs(june.uSunAt[0] + 0.105) < 0.01)
   assert.ok(june.uLow[0] > 0.5 && june.uHigh[0] === 0)
   const morning = light(2, 60)
   assert.equal(morning.uSunAt[2], 0)

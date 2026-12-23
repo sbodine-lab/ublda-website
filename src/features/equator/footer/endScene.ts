@@ -9,13 +9,13 @@ import { awaitingWeather, type Sky } from "../sky/useSky";
 import { inStrips } from "../strips";
 import { roomLight, townOf } from "./endLight";
 import { FRAGMENT, PACK, VERTEX } from "./endShader";
-import { CITY, CITY_SCALE, FILM, FOLDER, PEOPLE, type Rect, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
+import { CITY, CITY_SCALE, FOLDER, type Rect, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
 import { mist } from "./mist";
 
 const FRAME = 1000 / 30;
 const MOST_PIXELS = 2_600_000;
 /** How far the room moves in front of the town, in flat units. */
-const SWAY = 0.02;
+const SWAY = 0.03;
 
 export type State = {
   /** Motion is paused or turned down: draw one picture of this sky and stop. */
@@ -113,9 +113,9 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   // in unit 0 and hangs them in unit 1. Ours follow, then those being packed.
   const art = gallery(gl, program);
   const clouds = plates(art);
-  const UNITS = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uFilm", "uTrail"];
+  const UNITS = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uTrail"];
   const [WORK, OURS, PACKING] = [0, 2, 2 + UNITS.length];
-  const [CITIES, REEL, TRAIL] = [3, 6, 7]; // Where in UNITS these start.
+  const [CITIES, TRAIL] = [3, 6]; // Where in UNITS these start.
   const at = (unit: number) => gl.activeTexture(gl.TEXTURE0 + unit);
   const hung: (WebGLTexture | undefined)[] = [];
   const all = new Set<WebGLTexture>();
@@ -142,10 +142,10 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       at(OURS + from + i);
       gl.bindTexture(gl.TEXTURE_2D, it);
     });
-  /** Fills a texture that changes all the time: the film or the trail. */
-  const refill = (which: number, from: TexImageSource) => {
-    at(OURS + which);
-    hung[which] ??= texture(false);
+  /** Puts the trail in the mist into its texture. */
+  const refill = (from: TexImageSource) => {
+    at(OURS + TRAIL);
+    hung[TRAIL] ??= texture(false);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
@@ -244,39 +244,6 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     }
   };
 
-  // ------------------------------------------------------------- the film
-
-  let film: HTMLVideoElement | undefined;
-  let told = false; // The browser says when a new frame is there.
-  let fresh = false; // A frame has come that isn't in the texture yet.
-  let refused = false;
-  const roll = () => {
-    const it = (film = document.createElement("video"));
-    it.muted = it.loop = it.playsInline = true;
-    it.preload = "auto";
-    told = "requestVideoFrameCallback" in it;
-    const tell = () => {
-      fresh = true;
-      it.requestVideoFrameCallback(tell);
-    };
-    if (told) it.requestVideoFrameCallback(tell);
-    // Where it is missing or can't play, the people in the picture stay.
-    it.src = FILM;
-  };
-  const playing = (on: boolean) => {
-    if (!film || film.readyState < 2) return;
-    if (!on) film.pause();
-    else if (film.paused && !refused) film.play().catch(() => (refused = true));
-  };
-  const expose = () => {
-    if (film && film.readyState >= 2 && (fresh || (!told && !film.paused))) {
-      fresh = false;
-      refill(REEL, film);
-    }
-    // It opens on the picture that is already there. A fade would show everyone twice.
-    set("uFilmOn", hung[REEL] ? 1 : 0);
-  };
-
   // ------------------------------------------------------------- drawing
 
   const resize = () => {
@@ -325,7 +292,6 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     set("uShift", SWAY * pointer.x - lean[0] * 0.6, SWAY * 0.4 * pointer.y - lean[1] * 0.6);
     set("uRoom", ...room);
     set("uWhole", ...ROOM);
-    set("uPeople", ...PEOPLE);
     set("uCity", ...CITY);
     set("uPixel", (2 * view.h) / el.height);
     set("uSharp", Math.max(0, Math.log2((CITY_SCALE * 2 * view.h) / el.height) - 0.4));
@@ -339,7 +305,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   };
   // The trail of the mouse in the mist. It is small, so it goes in anew each time.
   const trace = () => {
-    if (glass?.draw(clock)) refill(TRAIL, glass.canvas);
+    if (glass?.draw(clock)) refill(glass.canvas);
     set("uWiped", glass && !glass.blank ? 1 : 0);
   };
   /** Whether there is anything to draw with yet. */
@@ -377,10 +343,8 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (!prepared()) return;
     const { held, sky } = state();
     if (held) {
-      playing(false);
       settle(0);
       set("uAge", -1);
-      set("uFilmOn", hung[REEL] ? 1 : 0);
       paint(0);
       show();
       // Clouds of another kind may still be on their way.
@@ -423,13 +387,10 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     pointer.x += (pointer.midX - pointer.x) * ease;
     pointer.y += (pointer.midY - pointer.y) * ease;
     settle(step);
-    if (!film) roll();
-    playing(true);
-    expose();
     trace();
     set("uAge", star ? star.age : -1);
-    // Its path is laid out for the hero, so it moves to the high panes here.
-    if (star) set("uPath", ...star.path.map((v, i) => (i % 2 ? (v - 1) * 1.1 + 0.42 : (v + 0.85) * 1.2 + 0.1)));
+    // Its path is laid out for the hero. Here it falls past the panes beside the words.
+    if (star) set("uPath", ...star.path.map((v, i) => (i % 2 ? v - 0.8 : v + 0.78)));
     paint(step, card);
     show();
   };
@@ -437,11 +398,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   const run = () => {
     cancelAnimationFrame(request);
     last = 0;
-    refused = false;
-    if (gone || gl.isContextLost() || !visible || document.hidden) {
-      playing(false);
-      return;
-    }
+    if (gone || gl.isContextLost() || !visible || document.hidden) return;
     pinned = getComputedStyle(el.parentElement!).position === "sticky";
     if (short() || outside().town !== town) void gather();
     request = requestAnimationFrame(draw);
@@ -478,12 +435,6 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     idle.stop();
     size.disconnect();
     sight.disconnect();
-    if (film) {
-      film.pause();
-      film.removeAttribute("src");
-      film.load();
-      film = undefined;
-    }
     art.close();
     all.forEach(drop);
     gl.deleteProgram(program);

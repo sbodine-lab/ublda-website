@@ -2,7 +2,7 @@
 // trail, which slowly mists over again.
 import { ROOM } from "./endView";
 
-const [WIDTH, HEIGHT] = [330, 200];
+const [WIDTH, HEIGHT] = [330, 266];
 /** Seconds a trail stays clear, and until it is gone. */
 const [CLEAR, GONE] = [2.5, 9];
 

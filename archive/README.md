@@ -12,4 +12,5 @@ Each file has the path it used to have. To bring one back, move `archive/src/pag
 | `src/lib` | Dates for the fall 2026 applications. |
 | `api`, `server` | An email route from when the site ran on Vercel. GitHub Pages can't run it. |
 | `scripts` | Checks written for the earlier designs. |
+| `public/film` | The three people who talked by the window in the first version of the footer. |
 | `tests` | Tests for the files above. |
