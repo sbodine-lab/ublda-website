@@ -87,7 +87,7 @@
 @media (max-width: 767px) {
   .joinup, .joinup-form > .guided { --cols: minmax(0, 1fr); --in: 20px; --lead: 20px; }
   .joinup-open { padding: 0 12px 12px; }
-  .eq-site .edition .joinup h1 { margin: 0 -12px; padding: calc(40px + 5.5rem) var(--edge) 20px; font-size: min(3.25rem, 15vw); }
+  .eq-site .edition .joinup h1 { margin: 0 -12px; padding: max(8rem, 35svh) var(--edge) 20px; font-size: min(3.25rem, 15vw); }
   .joinup-ways { gap: 8px; }
   .joinup-way, .joinup-form > .guided, .eq-site .joinup-offer button::after { border-radius: 18px; }
   .joinup-ways[data-open=""] .joinup-offer { gap: 22px; padding: 26px 20px 20px; }
