@@ -86,6 +86,11 @@
   .eq-site .guided-next { align-self: stretch; margin-top: 22px; padding: 0 16px; }
   .guided-done { grid-row: 2; }
 }
+/* The card stays in view on phones while someone picks from a long list. */
+@media (max-width: 767px) and (min-height: 600px) {
+  .guided-stage { grid-area: 1 / 1 / -1 / 1; align-self: start; position: sticky; top: 50px; z-index: 1; }
+  .guided-options button { scroll-margin-top: 220px; }
+}
 @media (forced-colors: active) {
   .guided-next, .guided-options button[aria-pressed="true"] { border: 2px solid Highlight; }
 }

@@ -1,3 +1,6 @@
+import type { CardGradient } from "./cardGradient";
+import type { Look } from "./cardLooks";
+
 /* The picture a new member saves. The card sits on the mint of the page with room around it,
    upright at 4:5, the tallest shape LinkedIn and Instagram show whole. */
 const WIDTH = 1440, HEIGHT = 1800;
@@ -5,7 +8,7 @@ const WIDTH = 1440, HEIGHT = 1800;
 const CARD = { width: 312, height: 452, pad: 24, round: 26 };
 const NAVY = "#0a3658", GROUND = "#dcefeb";
 
-type Card = { name: string; since: string; long: boolean; colors: string[]; gradient: HTMLCanvasElement | null };
+type Card = { name: string; studies: string; since: string; long: boolean; look: Look; gradient: CardGradient | null };
 
 const load = async (src: string) => {
   const image = new Image();
@@ -15,9 +18,9 @@ const load = async (src: string) => {
 };
 
 /** Two lines at most, broken between words where it can be. */
-function lines(pen: CanvasRenderingContext2D, name: string, room: number) {
+function lines(pen: CanvasRenderingContext2D, words: string, room: number) {
   const out = [""];
-  for (const word of name.split(/\s+/)) {
+  for (const word of words.split(/\s+/)) {
     const longer = `${out[out.length - 1]} ${word}`.trim();
     if (pen.measureText(longer).width <= room || !out[out.length - 1]) out[out.length - 1] = longer;
     else out.push(word);
@@ -31,7 +34,7 @@ function lines(pen: CanvasRenderingContext2D, name: string, room: number) {
   });
 }
 
-export async function cardPicture({ name, since, long, colors, gradient }: Card): Promise<File> {
+export async function cardPicture({ name, studies, since, long, look, gradient }: Card): Promise<File> {
   const sheet = document.createElement("canvas");
   sheet.width = WIDTH;
   sheet.height = HEIGHT;
@@ -39,6 +42,19 @@ export async function cardPicture({ name, since, long, colors, gradient }: Card)
   const scale = 1280 / CARD.height;
   const left = (WIDTH - CARD.width * scale) / 2, top = (HEIGHT - 1280) / 2 - 36;
   const { width, height, pad, round } = CARD;
+
+  const size = long ? 28 : 38;
+  const [logo] = await Promise.all([load("/logo-symbol.svg"), ...[`400 ${size}px ClubSerif`, "700 16px ClubSans", "400 16px ClubSans"].map((font) => document.fonts.load(font, name + studies))]);
+  const sans = "400 16px ClubSans, Arial, sans-serif", serif = `400 ${size}px ClubSerif, Georgia, serif`;
+  const space = (px: number) => {
+    if ("letterSpacing" in pen) pen.letterSpacing = `${px}px`;
+  };
+  pen.font = sans;
+  const about = lines(pen, studies, width - pad * 2);
+  pen.font = serif;
+  space(-0.03 * size);
+  const rows = lines(pen, name, width - pad * 2);
+  space(0);
 
   pen.fillStyle = GROUND;
   pen.fillRect(0, 0, WIDTH, HEIGHT);
@@ -53,32 +69,29 @@ export async function cardPicture({ name, since, long, colors, gradient }: Card)
   pen.shadowColor = "transparent";
   pen.save();
   pen.clip();
-  if (gradient) pen.drawImage(gradient, 0, 0, width, height);
+  if (gradient) pen.drawImage(gradient.picture((pad + rows.length * size * 1.08 + about.length * 21 + 35) / height), 0, 0, width, height);
   else {
     const glow = pen.createRadialGradient(width, 0, 0, width, 0, Math.hypot(width, height));
-    [0.06, 0.2, 0.32, 0.41].forEach((stop, i) => glow.addColorStop(stop, colors[3 - i]));
-    glow.addColorStop(0.54, `${colors[0]}00`);
+    [0.05, 0.14, 0.24, 0.31, 0.37].forEach((stop, i) => glow.addColorStop(stop, look.colors[4 - i]));
+    glow.addColorStop(0.46, `${look.colors[0]}00`);
     pen.fillStyle = glow;
     pen.fillRect(0, 0, width, height);
   }
   pen.restore();
 
-  // Everything above is drawn at once, so the gradient is still there to copy.
-  const size = long ? 28 : 38;
-  const [logo] = await Promise.all([load("/logo-symbol.svg"), ...[`400 ${size}px ClubSerif`, "700 16px ClubSans", "400 16px ClubSans"].map((font) => document.fonts.load(font, name))]);
   pen.drawImage(logo, 256, 236, 498, 500, pad - 5, pad - 7, 37, 37);
   pen.fillStyle = NAVY;
   pen.font = "700 16px ClubSans, Arial, sans-serif";
   pen.fillText("UBLDA", pad + 36, pad + 17);
-  pen.font = "400 16px ClubSans, Arial, sans-serif";
+  pen.font = sans;
   pen.fillText(since, pad, height - pad - 5);
-  pen.font = `400 ${size}px ClubSerif, Georgia, serif`;
-  if ("letterSpacing" in pen) pen.letterSpacing = `${-0.03 * size}px`;
-  const rows = lines(pen, name, width - pad * 2);
-  rows.forEach((row, i) => pen.fillText(row, pad, height - pad - 41 - (rows.length - 1 - i) * size * 1.08));
+  about.forEach((row, i) => pen.fillText(row, pad, height - pad - 30 - (about.length - 1 - i) * 21));
+  pen.font = serif;
+  space(-0.03 * size);
+  rows.forEach((row, i) => pen.fillText(row, pad, height - pad - 45 - about.length * 21 - (rows.length - 1 - i) * size * 1.08));
 
   pen.setTransform(1, 0, 0, 1, 0, 0);
-  if ("letterSpacing" in pen) pen.letterSpacing = "0px";
+  space(0);
   pen.fillStyle = NAVY;
   pen.textAlign = "center";
   pen.font = "400 36px ClubSans, Arial, sans-serif";
