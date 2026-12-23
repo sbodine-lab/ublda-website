@@ -284,7 +284,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "Wathore studied statistics and data analytics at Temple University. The PwC job was on the East Coast. The MBA brought Wathore to Michigan Ross.",
       ],
-      picture: "A figure hops across three steps marked Temple, PwC and Ross while a ledger behind is checked off line by line.",
+      picture: "A figure leaps across three small worlds marked Temple, PwC and Ross. Behind them a pen checks off a giant ledger line by line and its pages turn.",
     },
     {
       key: "ross", ground: "sand", stop: "2027", when: "Class of 2027",
@@ -293,7 +293,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "A full-time MBA student, Wathore is concentrating in Design Thinking and Innovation and belongs to Michigan Business Women and Business+Tech. The questions come with the role of student ambassador.",
       ],
-      picture: "Scattered sticky notes on a board slide into three neat groups.",
+      picture: "Sticky notes fly off a studio board and settle into three neat groups. Strings tie them to the models on a team’s table and a paper rocket takes off.",
     },
     {
       key: "blda", ground: "mint", stop: "BLDA", when: "2022 to 2026",
@@ -302,7 +302,7 @@ export const stories: Record<string, Beat[]> = {
       more: [
         "As VP of Finance, Wathore helps lead a club known as BLDA that started in 2022. It has since picked up a school award and begun running its own conference. It had 59 members in early 2024.",
       ],
-      picture: "Two halves marked BLDA and UBLDA close into one circle and a ring is added for each year.",
+      picture: "Two halves marked BLDA and UBLDA close into one circle. A ring rolls in for each year as more people gather and cheer.",
       choices: { label: "BLDA so far", options: [
         { label: "2022", text: "Kris Lopes, MBA ’23, starts the club." },
         { label: "2023", text: "BLDA is named Michigan Ross Club of the Year." },
