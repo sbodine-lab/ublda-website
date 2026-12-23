@@ -7,7 +7,9 @@ import { resources, type Resource } from "./resourceList.ts";
 import { matcher, norm, oneOff, searchable, type Searchable } from "./search.ts";
 
 /** One way to act: a page, a phone number or an email address. */
-export type Contact = { label: string; url?: string; phone?: string; email?: string };
+export type Contact = { label: string; url?: string; phone?: string; email?: string;
+  /** A number that takes text messages. */
+  text?: string };
 
 export type Guide = {
   id: string;
@@ -54,11 +56,12 @@ export const guides: Guide[] = [
     id: CRISIS,
     title: "I need help right now",
     need: "urgent",
-    answer: "If anyone is in danger, call 911 first. CAPS and 988 answer day and night. For CAPS, press 0 when prompted.",
+    answer: "If anyone is in danger, call 911 first. U-M counseling (CAPS) and the 988 crisis line answer day and night. For CAPS, press 0 when prompted.",
     actions: [
       { label: "911", phone: "911" },
       { label: "CAPS", phone: "734-764-8312" },
-      { label: "or text 988", phone: "988" },
+      { label: "988", phone: "988" },
+      { label: "988", text: "988" },
     ],
     steps: [
       {
@@ -122,7 +125,7 @@ export const guides: Guide[] = [
     id: "exam-time",
     title: "I need extra time on exams",
     need: "exams",
-    answer: "SSD approves extra time and other exam accommodations. Your instructor books the testing center, not you.",
+    answer: "Services for Students with Disabilities (SSD) approves extra time and other exam accommodations. Your instructor books the testing center, not you.",
     actions: [
       { label: "Start the SSD form", url: SSD_FORM },
       { label: "How exam accommodations work", url: `${SSD}/student-testing-accommodations` },
@@ -154,13 +157,13 @@ export const guides: Guide[] = [
     title: "I’m injured",
     need: "injury",
     answer:
-      "SSD supports temporary injuries too, and you can meet with a coordinator before you have paperwork. Contact SSD and your instructors the same day.",
+      "Services for Students with Disabilities (SSD) supports temporary injuries too, and you can meet with a coordinator before you have paperwork. Contact SSD and your instructors the same day.",
     actions: [
-      { label: "UHS nurse advice", phone: "734-764-8320" },
+      { label: "the U-M nurse line", phone: "734-764-8320" },
       { label: "Start the SSD form", url: SSD_FORM },
     ],
     steps: [
-      { text: "Get medical advice first. A UHS nurse will call you back day or night. Call 911 in an emergency." },
+      { text: "Get medical advice first. A U-M nurse will call you back day or night. Call 911 in an emergency." },
       {
         text: "Already registered with SSD? Add a temporary injury request in Accommodate instead of the form.",
         links: [{ label: "Open Accommodate", url: ACCOMMODATE }],
@@ -192,7 +195,7 @@ export const guides: Guide[] = [
     id: "letter-ignored",
     title: "My professor won’t follow my accommodations",
     need: "barrier",
-    answer: "Tell your SSD coordinator now. Instructors must talk with SSD before denying an accommodation.",
+    answer: "Tell your coordinator at Services for Students with Disabilities (SSD) now. Instructors must talk with SSD before denying an accommodation.",
     actions: [
       { label: "SSD", phone: "734-763-3000" },
       { label: "Open Accommodate", url: ACCOMMODATE },
@@ -232,7 +235,7 @@ export const guides: Guide[] = [
     id: "ssd-said-no",
     title: "SSD turned down my request",
     need: "barrier",
-    answer: "Talk with your coordinator first, then send SSD a written appeal within 15 business days.",
+    answer: "Talk with your coordinator first, then send Services for Students with Disabilities (SSD) a written appeal within 15 business days.",
     actions: [
       { label: "See the appeal steps", url: `${SSD}/appeal` },
       { label: "SSDOffice@umich.edu", email: "SSDOffice@umich.edu" },
@@ -271,7 +274,7 @@ export const guides: Guide[] = [
         links: [{ label: "SSD", phone: "734-763-3000" }],
       },
       { text: "Report it in the Access U-M app with a photo so there is a record. You can stay anonymous." },
-      { text: "In a residence hall, tell your RA or building manager too." },
+      { text: "In a residence hall, tell your resident advisor (RA) or building manager too." },
     ],
     find: "elevator, lift, door, door opener, broken, out of order, not working, stuck, snow, ice, icy, sidewalk, ramp, stairs, upstairs, blocked, broken elevator, elevator out, elevator working, elevator down, broken door, cant get in, inaccessible, barrier",
     next: ["ride-on-crutches", "letter-ignored", "accessible-parking"],
@@ -289,7 +292,7 @@ export const guides: Guide[] = [
     id: "talk-to-someone",
     title: "I’m anxious or struggling",
     need: "urgent",
-    answer: "CAPS has free counseling, groups and walk-in urgent help. After hours, call and press 0 to reach a mental health professional.",
+    answer: "Counseling and Psychological Services (CAPS) has free counseling, groups and walk-in urgent help. After hours, call and press 0 to reach a mental health professional.",
     actions: [
       { label: "CAPS", phone: "734-764-8312" },
       { label: "Book Uwill teletherapy", url: "https://uhc.umich.edu/uwill" },
@@ -300,7 +303,7 @@ export const guides: Guide[] = [
         text: "Wolverine Support Network runs free, private weekly support groups of six to ten students, led by trained peers.",
         links: [{ label: "Wolverine Support Network", url: "https://uhc.umich.edu/wolverine-support-network" }],
       },
-      { text: "In a crisis, use CAPS or call or text 988.", links: [{ label: "988", phone: "988" }] },
+      { text: "In a crisis, use CAPS or call or text 988.", links: [{ label: "988", phone: "988" }, { label: "988", text: "988" }] },
     ],
     find: "anxious, anxiety, stress, stressed, overwhelmed, depressed, depression, sad, lonely, struggling, burnout, burned out, therapy, therapist, counseling, counselor, mental health, mental, caps, uwill, talk to someone, cant cope, ptsd, trauma, ocd, bipolar, eating disorder, grief, anorexia, bulimia, alone, isolated, homesick, scared, afraid, breakdown, burnt out, insomnia, alcohol, drinking, drugs, addiction, addicted, died, death, passed away",
     next: ["newly-diagnosed", "withdraw-for-health", "animal-in-housing"],
@@ -316,7 +319,7 @@ export const guides: Guide[] = [
     id: "ride-on-crutches",
     title: "I need a ride across campus",
     need: "injury",
-    answer: "U-M paratransit gives free curb-to-curb rides on weekdays once SSD approves you.",
+    answer: "U-M paratransit gives free curb-to-curb rides on weekdays once Services for Students with Disabilities (SSD) approves you.",
     actions: [
       { label: "How to get approved", url: `${SSD}/paratransit` },
       { label: "U-M Paratransit", phone: "734-764-7475" },
@@ -369,15 +372,15 @@ export const guides: Guide[] = [
     title: "I think I have ADHD",
     need: "money",
     answer:
-      "Talk with SSD before you pay for anything. You can meet a coordinator without paperwork and ask what documentation would be enough in your case.",
+      "Talk with Services for Students with Disabilities (SSD) before you pay for anything. You can meet a coordinator without paperwork and ask what documentation would be enough in your case.",
     actions: [
       { label: "Start the SSD form", url: SSD_FORM },
-      { label: "UHC primary care", phone: "734-764-8320" },
+      { label: "U-M primary care", phone: "734-764-8320" },
     ],
     steps: [
       { text: "Ask SSD whether provisional accommodations fit while you sort out an evaluation." },
       {
-        text: "See a UHC primary care clinician. They evaluate mental health concerns and manage medication. Most visits are covered by the health fee in your tuition.",
+        text: "See a clinician at the University Health and Counseling (UHC) primary care clinic. They evaluate mental health concerns and manage medication. Most visits are covered by the health fee in your tuition.",
         links: [{ label: "UHC primary care", url: "https://uhc.umich.edu/primary-care-clinic" }],
       },
       {
@@ -385,7 +388,7 @@ export const guides: Guide[] = [
         links: [{ label: "Campus Insurance Office", phone: "734-764-5182" }],
       },
       {
-        text: "If you need full testing, compare MARI with other clinics. MARI lists $2,245 to $4,500 without coverage and a wait of over a year for adults. Its financial assistance excludes enrolled college students.",
+        text: "If you need full testing, compare the Mary A. Rackham Institute (MARI) with other clinics. It lists $2,245 to $4,500 without coverage and a wait of over a year for adults. Its financial assistance excludes enrolled college students.",
         links: [{ label: "MARI fees", url: "https://mari.umich.edu/client-support/fees-insurance/" }],
       },
     ],
@@ -490,7 +493,7 @@ export const guides: Guide[] = [
         text: "Talk it through first with the Job Accommodation Network (JAN). It is free and confidential.",
         links: [{ label: "JAN on disclosure", url: "https://askjan.org/articles/Dos-and-Don-ts-of-Disclosure.cfm" }],
       },
-      { text: "If you think an employer broke the rules, call the EEOC.", links: [{ label: "EEOC", phone: "800-669-4000" }] },
+      { text: "If you think an employer broke the rules, call the Equal Employment Opportunity Commission (EEOC).", links: [{ label: "EEOC", phone: "800-669-4000" }] },
     ],
     note: "These federal rules cover employers with 15 or more employees.",
     find: "job, internship, intern, interview, recruiter, recruiting, employer, boss, manager, work, workplace, disclose, disclosure, tell recruiter, tell employer, job accommodation, internship accommodation, interview accommodation, work accommodation, hiring, offer, eeoc",
@@ -508,7 +511,7 @@ export const guides: Guide[] = [
     title: "I need an interpreter or captions",
     need: "campus",
     answer:
-      "For a class, contact SSD. For an event, tell the organizer what you need as early as you can.",
+      "For a class, contact Services for Students with Disabilities (SSD). For an event, tell the organizer what you need as early as you can.",
     actions: [
       { label: "SSDRequest@umich.edu", email: "SSDRequest@umich.edu" },
       { label: "Requests for campus events", url: "https://disability.umich.edu/services/accommodations/events/" },
@@ -543,7 +546,7 @@ export const guides: Guide[] = [
     title: "I want my animal in campus housing",
     need: "campus",
     answer:
-      "You can request a support animal for campus housing through SSD. A trained service animal can go wherever the public is allowed on campus.",
+      "You can request a support animal for campus housing through Services for Students with Disabilities (SSD). A trained service animal can go wherever the public is allowed on campus.",
     actions: [
       { label: "Start the SSD form", url: SSD_FORM },
       { label: "Animals on campus", url: `${SSD}/animals-on-campus` },

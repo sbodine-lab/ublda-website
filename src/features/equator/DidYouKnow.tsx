@@ -1,23 +1,28 @@
-import { useState } from "react";
 import { ArrowLeft, ArrowUpRight, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PageHeading } from "./Editions";
 import { thisWeeksPicks } from "./didYouKnow";
+import { ReadAloud } from "./ReadAloud";
+import { useDay } from "./useDay";
 import { openInPlace } from "./openInPlace";
 import "./resources.css";
 import "./didYouKnow.css";
 
-/** Lesser-known resources: four each week, set large, then the rest folded. */
+/** Lesser-known resources: four each week, set large, then the last few weeks folded. */
 export function DidYouKnow() {
-  const [{ picks, rest }] = useState(() => thisWeeksPicks());
+  useDay();
+  const { week, since, picks, earlier } = thisWeeksPicks();
   return (
     <div className="resources dyk">
       <div className="res-hero">
         <PageHeading>Did you know?</PageHeading>
       </div>
-      <section aria-labelledby="week-h">
-        <h2 id="week-h" className="sr-only">This week</h2>
-        <ul className="dyk-picks">
+      <section className="dyk-now" aria-labelledby="week-h">
+        <div className="dyk-week">
+          <h2 id="week-h">Week of {since}</h2>
+          <ReadAloud within="section" />
+        </div>
+        <ul className="dyk-picks" data-look={week % 4} key={week}>
           {picks.map((k) => (
             <li key={k.id}>
               <h3>{k.fact}</h3>
@@ -29,21 +34,23 @@ export function DidYouKnow() {
           ))}
         </ul>
       </section>
-      <section className="res-group" aria-labelledby="more-h">
-        <h2 id="more-h">More to know</h2>
-        <div>
-          {rest.map((k) => (
-            <details key={k.id} className="res-fold" name="more-to-know">
-              <summary onClick={openInPlace}><h3>{k.fact}</h3><Plus aria-hidden="true" /></summary>
-              <div className="dyk-more">
-                <p>{k.detail}</p>
-                <a href={k.url}>{k.link}<ArrowUpRight aria-hidden="true" /></a>
-              </div>
-            </details>
-          ))}
-          <Link className="res-back" to="/resources"><ArrowLeft aria-hidden="true" />All disability resources</Link>
-        </div>
-      </section>
+      {earlier.map((w) => (
+        <section key={w.since} className="res-group" aria-label={`Week of ${w.since}`}>
+          <h2>Week of {w.since}</h2>
+          <div>
+            {w.picks.map((k) => (
+              <details key={k.id} className="res-fold" name="earlier">
+                <summary onClick={openInPlace}><h3>{k.fact}</h3><Plus aria-hidden="true" /></summary>
+                <div className="dyk-more">
+                  <p>{k.detail}</p>
+                  <a href={k.url}>{k.link}<ArrowUpRight aria-hidden="true" /></a>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+      <Link className="res-back" to="/resources"><ArrowLeft aria-hidden="true" />All disability resources</Link>
     </div>
   );
 }
