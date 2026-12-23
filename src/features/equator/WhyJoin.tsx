@@ -1,112 +1,147 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CONSULTANTS } from "../../lib/consultingTeam";
-import { teamPhoto } from "./content";
-import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import "./whyJoin.css";
 
-/* Five arches from the mark standing on its colours, one for each reason to
-   join. Everything is on the page at once. */
+/* After Traced's opening: one photograph, half of it behind frosted glass. The
+   five reasons stand on the glass, all of them readable at once, and the
+   photograph changes to the one the reader has scrolled to. */
 
-const reasons: { title: string; text: string; tone: string; photo?: string; alt?: string }[] = [
+const reasons = [
   {
     title: "Join a fun community",
     text: "Get to know students who care about this as much as you do.",
-    tone: "#d2a54b",
     photo: "table",
-    alt: "Two UBLDA board members smiling beside the club’s poster at an outdoor student fair",
+    alt: "Three UBLDA board members smiling beside the club’s poster at an outdoor student fair",
   },
   {
     title: "Make an impact",
     text: "There is plenty left to shape. Help pick our next speaker or bring an idea of your own.",
-    tone: "#67b8b3",
     photo: "lead",
     alt: "An UBLDA board member standing to speak with guests in a Ross classroom",
   },
   {
     title: "Build your resume",
     text: "Work for a real client. Arc Thrift Stores was our first and you could work for the next.",
-    tone: "#f0dcb1",
+    photo: "client",
+    alt: "UBLDA members after Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us",
   },
   {
     title: "Find great opportunities",
     text: "We find new programs every week, from paid internships to startup accelerators.",
-    tone: "#b0d9cf",
     photo: "path",
     alt: "A student with a backpack walking across the Diag under red and orange trees",
   },
   {
     title: "Improve people’s\u00a0lives",
     text: "Our first client employs hundreds of people with disabilities. Help more companies do the same.",
-    tone: "#faf9f6",
     photo: "store",
     alt: "An Arc Thrift Stores employee smiling on the sales floor",
   },
 ];
+const file = (photo: string, size: string) => `/team/moments/why-${photo}-${size}.webp`;
+const last = reasons.length - 1;
 
-/** The consulting team, one person at a time. */
-function Team({ moving }: { moving: boolean }) {
-  const [on, setOn] = useState(() => Math.floor(Math.random() * CONSULTANTS.length));
-  useEffect(() => {
-    if (!moving) return;
-    const timer = window.setInterval(() => setOn((was) => (was + 1) % CONSULTANTS.length), 5000);
-    return () => clearInterval(timer);
-  }, [moving]);
-  return (
-    <span className="why-team" role="img" aria-label="The seven analysts on UBLDA’s consulting team">
-      {CONSULTANTS.map(({ name }, i) => (
-        <img key={name} className={i === on ? "is-on" : undefined} src={teamPhoto(name)} alt="" width={800} height={800} loading="lazy" decoding="async" />
-      ))}
-    </span>
-  );
-}
+/** The section stays put on large screens. Elsewhere it scrolls normally. */
+const isPinned = (section: HTMLElement) => getComputedStyle(section).getPropertyValue("--pinned").trim() === "1";
 
 export function WhyJoin() {
-  const list = useRef<HTMLUListElement>(null);
-  const [near, setNear] = useState(false);
-  const paused = useMotionPaused();
-  const still = useDeviceReducedMotion() || paused;
+  const section = useRef<HTMLElement>(null);
+  const view = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const [on, setOn] = useState(0);
 
+  // Which reason the page has reached.
   useEffect(() => {
-    const io = new IntersectionObserver((seen) => setNear(seen.at(-1)!.isIntersecting));
-    io.observe(list.current!);
-    return () => io.disconnect();
+    const root = section.current!;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const { top, height } = root.getBoundingClientRect();
+      if (top > innerHeight || top + height < 0) return;
+      const photo = view.current!.getBoundingClientRect();
+      if (photo.width > innerWidth / 2 + 1) {
+        // On phones, the last reason that has come up toward the photograph.
+        const line = photo.bottom + innerHeight * 0.26;
+        const passed = [...list.current!.children].filter((row) => row.getBoundingClientRect().top < line).length;
+        setOn(Math.max(0, passed - 1));
+        return;
+      }
+      const through = isPinned(root) ? -top / (height - innerHeight) : (innerHeight / 2 - top) / height;
+      setOn(Math.min(last, Math.max(0, Math.floor(through * reasons.length))));
+    };
+    const ask = () => { frame ||= requestAnimationFrame(read); };
+    read();
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", ask);
+      removeEventListener("resize", ask);
+    };
   }, []);
 
+  // The marker on the rail sits beside the reason in view.
+  useLayoutEffect(() => {
+    const place = () => {
+      const row = list.current!.children[on] as HTMLElement;
+      list.current!.style.setProperty("--at", `${row.offsetTop}px`);
+      list.current!.style.setProperty("--tall", `${row.offsetHeight}px`);
+    };
+    const watch = new ResizeObserver(place);
+    watch.observe(list.current!);
+    place();
+    return () => watch.disconnect();
+  }, [on]);
+
+  const go = (i: number) => {
+    const root = section.current!;
+    const { top, height } = root.getBoundingClientRect();
+    if (isPinned(root)) scrollBy({ top: top + ((i + 0.5) / reasons.length) * (height - innerHeight) });
+    else setOn(i);
+  };
+
   return (
-    <section className="why-join" id="why-join" aria-labelledby="why-join-title">
-      <div className="why-head">
-        <h2 id="why-join-title">Why join UBLDA?</h2>
-        <p>Ross BBAs had no club for disability in business until us. Join a growing team and shape where it goes.</p>
-      </div>
-      <ul className="why-reasons" ref={list}>
-        {reasons.map(({ title, text, tone, photo, alt }) => (
-          <li key={title} style={{ "--tone": tone } as CSSProperties}>
-            <div className="why-arch">
-              {photo ? (
-                <img
-                  src={`/team/moments/why-${photo}-720.webp`}
-                  srcSet={`/team/moments/why-${photo}-360.webp 360w, /team/moments/why-${photo}-720.webp 720w`}
-                  sizes="(max-width:1000px) 30vw, 20vw"
-                  alt={alt}
-                  width={720}
-                  height={1000}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <Team moving={near && !still} />
-              )}
-            </div>
-            <div className="why-words">
-              <h3>{title}</h3>
+    <section className="why-join" id="why-join" aria-labelledby="why-join-title" ref={section}>
+      <div className="why-stage">
+        <div className="why-glass" aria-hidden="true">
+          {reasons.map(({ photo }, i) => (
+            <img key={photo} className={i === on ? "is-on" : undefined} src={file(photo, "glass")} alt="" width={96} height={72} loading="lazy" decoding="async" />
+          ))}
+        </div>
+        <div className="why-head">
+          <h2 id="why-join-title">Why join UBLDA?</h2>
+          <p>Ross BBAs had no club for disability in business until us.</p>
+        </div>
+        <div className="why-view" ref={view}>
+          {reasons.map(({ photo, alt }, i) => (
+            <img
+              key={photo}
+              className={i <= on ? "is-up" : undefined}
+              src={file(photo, "large")}
+              srcSet={`${file(photo, "720")} 720w, ${file(photo, "large")} 1200w`}
+              sizes="(max-width:900px) 100vw, 56vw"
+              alt={alt}
+              aria-hidden={i !== on}
+              width={1200}
+              height={1200}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
+        <ol className="why-reasons" ref={list}>
+          {reasons.map(({ title, text }, i) => (
+            <li key={title} className={i === on ? "is-on" : undefined}>
+              <h3>
+                <button type="button" aria-current={i === on} onClick={() => go(i)}>{title}</button>
+              </h3>
               <p>{text}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="why-act">
-        <Link className="club-btn" to="/join">Join UBLDA</Link>
+            </li>
+          ))}
+        </ol>
+        <div className="why-act">
+          <Link className="club-btn" to="/join">Join UBLDA</Link>
+        </div>
       </div>
     </section>
   );
