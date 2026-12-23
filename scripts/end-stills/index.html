@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>The room at the end of every page</title>
+<style>
+  body { margin: 0; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .club-invite { position: absolute; color: #0000; }
+  .club-invite p { height: 100%; margin: 0; }
+</style>
+<footer>
+  <div><canvas></canvas></div>
+  <div class="club-invite"><p></p></div>
+  <div class="club-directory"></div>
+</footer>
+<script type="module">
+  import { startScene } from "/src/features/equator/footer/endScene.ts";
+  import { FAIR, lightOf } from "/src/features/equator/sky/light.ts";
+  import { moonAt, nextMoon } from "/src/features/equator/sky/moon.ts";
+
+  // The words are kept readable wherever windows of all sizes put them.
+  const words = document.querySelector(".club-invite");
+  let scene;
+  /** Draws the page's own picture of a sky and says when it is there. */
+  window.shoot = async ({ height, bearing, weather, moon, time, words: place }) => {
+    scene?.stop();
+    Object.assign(words.style, place);
+    const old = document.querySelector("canvas");
+    const canvas = old.cloneNode();
+    delete canvas.dataset.live;
+    old.replaceWith(canvas);
+    old.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+    const sun = { height, bearing };
+    const at = moon === undefined ? { ...moonAt(0, 42.28, -83.74), height: -20 } : { ...nextMoon(moon.phase, 42.28, -83.74), height: moon.height, bearing: moon.bearing };
+    const sky = { hour: "day", bright: height > -2, sun, moon: at, light: lightOf(sun, { ...FAIR, ...weather }, at) };
+    scene = startScene(canvas, () => ({ held: true, sky }), { clock: time });
+    while (!canvas.dataset.live) await new Promise((done) => setTimeout(done, 40));
+  };
+</script>

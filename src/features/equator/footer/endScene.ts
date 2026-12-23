@@ -1,0 +1,443 @@
+// Draws the room at the end of every page. EndScene.tsx loads this once a reader
+// gets near, and shows a still until the first frame is ready.
+import { between, type Light } from "../sky/light";
+import { wanted } from "../sky/overhead";
+import { shootingStars, stillness } from "../sky/stillness";
+import { awaitingWeather, type Sky } from "../sky/useSky";
+import { roomLight, seasonOf } from "./endLight";
+import { FRAGMENT, PACK, VERTEX } from "./endShader";
+import { CITY, CITY_SCALE, FILM, FOLDER, PEOPLE, type Rect, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
+import { mist } from "./mist";
+
+const FRAME = 1000 / 30;
+const MOST_PIXELS = 2_600_000;
+/** How far the room moves in front of the town, in flat units. */
+const SWAY = 0.02;
+
+export type State = {
+  /** Motion is paused or turned down: draw one picture of this sky and stop. */
+  held: boolean;
+  sky: Sky;
+};
+
+function link(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+  const program = gl.createProgram();
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
+  ] as const) {
+    const part = gl.createShader(type)!;
+    gl.shaderSource(part, source);
+    gl.compileShader(part);
+    gl.attachShader(program, part);
+    gl.deleteShader(part);
+  }
+  gl.linkProgram(program);
+  return program;
+}
+
+const PLAIN: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
+async function picture(name: string) {
+  const answer = await fetch(`${FOLDER}${name}.avif`);
+  if (!answer.ok) throw new Error(name);
+  return createImageBitmap(await answer.blob(), PLAIN);
+}
+const nextFrame = () => new Promise(requestAnimationFrame);
+
+/** Starts drawing in the canvas, `clock` seconds in. Returns undefined where the
+    still is better. */
+export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 0 } = {}) {
+  // Without a graphics card the still stays.
+  const gl = el.getContext("webgl2", {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+    failIfMajorPerformanceCaveat: true,
+  });
+  if (!gl || gl.isContextLost()) return;
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const program = link(gl, VERTEX, FRAGMENT);
+  const packer = link(gl, VERTEX, PACK);
+  const footer = el.closest("footer")!;
+  const card = footer.querySelector<HTMLElement>(".club-directory")!;
+  const words = footer.querySelector<HTMLElement>(".club-invite")!; // Its first line changes from page to page.
+  const upright = matchMedia(UPRIGHT);
+
+  let gone = false;
+  let request = 0;
+  let ready = false;
+  let visible = true;
+  let last = 0;
+  let quality = 1;
+  let slow = 0;
+  let drift = 32 + clock * 1.6;
+  let risen = -1;
+  let sharp = 1;
+  let pinned = false; // The picture stays while the card slides over it.
+  let round = 0; // The card's corners.
+  let light: Light | undefined;
+  let lit: Sky | undefined;
+  // The still waits a moment for the weather, so rain or snow is there from the
+  // start and doesn't arrive over a clear sky.
+  const patience = performance.now() + 1200;
+  const idle = stillness();
+  const falling = shootingStars();
+  const glass = mist();
+  let view: View | undefined;
+  const pointer = { x: 0, y: 0, midX: 0, midY: 0, toX: 0, toY: 0 };
+
+  // ------------------------------------------------------------- uniforms
+
+  const places = new Map<string, WebGLUniformLocation | null>();
+  const set = (name: string, ...value: number[]) => {
+    if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));
+    const at = places.get(name)!;
+    if (value.length === 1) gl.uniform1f(at, value[0]);
+    else if (value.length === 2) gl.uniform2f(at, value[0], value[1]);
+    else if (value.length === 3) gl.uniform3f(at, value[0], value[1], value[2]);
+    else gl.uniform4f(at, value[0], value[1], value[2], value[3]);
+  };
+
+  // ------------------------------------------------------------- pictures
+
+  const units = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uFilm", "uTrail"];
+  const SPARE = gl.TEXTURE8;
+  const textures: (WebGLTexture | undefined)[] = [];
+  let room: Rect = ROOM;
+  let season = "";
+  let part = ""; // Which picture of the room is loaded.
+  const texture = (mips: boolean) => {
+    const made = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, made);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    // Under the card the view goes a little past the floor.
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+    return made;
+  };
+  const upload = (image: ImageBitmap, mips: boolean) => {
+    gl.activeTexture(SPARE);
+    const made = texture(mips);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+    image.close();
+    return made;
+  };
+  /** Loads a color picture. One upload a frame keeps the page smooth. */
+  const load = async (name: string) => {
+    const image = await picture(name);
+    await nextFrame();
+    return gone ? undefined : upload(image, true);
+  };
+  /** Loads a picture of four tiles, whose whole can be larger than a phone's
+      graphics take, and joins them. */
+  const loadMasks = async (name: string) => {
+    const whole = await picture(name);
+    const [w, h] = [whole.width / 2, whole.height / 2];
+    const tiles: WebGLTexture[] = [];
+    for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]]) {
+      const tile = await createImageBitmap(whole, x, y, w, h, PLAIN);
+      await nextFrame();
+      if (gone) return;
+      tiles.push(upload(tile, false));
+    }
+    whole.close();
+    await nextFrame();
+    if (gone) return;
+    gl.activeTexture(SPARE);
+    const made = texture(true);
+    gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(w, h))) + 1, gl.RGBA8, w, h);
+    const frame = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, made, 0);
+    gl.useProgram(packer);
+    tiles.forEach((tile, i) => {
+      gl.activeTexture(SPARE + 1 + i);
+      gl.bindTexture(gl.TEXTURE_2D, tile);
+    });
+    gl.uniform1iv(gl.getUniformLocation(packer, "uTile"), [9, 10, 11, 12]);
+    gl.viewport(0, 0, w, h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(frame);
+    tiles.forEach((tile) => gl.deleteTexture(tile));
+    gl.activeTexture(SPARE);
+    gl.bindTexture(gl.TEXTURE_2D, made);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return made;
+  };
+  const bind = (from: number, made: (WebGLTexture | undefined)[]) => {
+    made.forEach((it, i) => {
+      if (textures[from + i]) gl.deleteTexture(textures[from + i]!);
+      textures[from + i] = it;
+      gl.activeTexture(gl.TEXTURE0 + from + i);
+      gl.bindTexture(gl.TEXTURE_2D, it ?? null);
+    });
+  };
+  const growing = () => seasonOf(new Date(), state().sky.light.settled, wanted());
+  // The pictures for this window and this season. Asks again only when a
+  // different one is needed.
+  let loading = false;
+  let missing = false;
+  const gather = async () => {
+    if (loading || missing) return;
+    loading = true;
+    try {
+      const wantedPart = upright.matches ? "room-upright" : "room";
+      if (part !== wantedPart && part !== "room") {
+        const made = [await load(`${wantedPart}-day`), await load(`${wantedPart}-lamps`), await loadMasks(`${wantedPart}-masks`)];
+        if (gone) return;
+        bind(0, made);
+        part = wantedPart;
+        room = part === "room" ? ROOM : ROOM_UPRIGHT;
+      }
+      const now = growing().season;
+      if (season !== now) {
+        const made = [await load(`city-${now}-day`), await load(`city-${now}-night`), await loadMasks(`city-${now}-masks`)];
+        if (gone) return;
+        bind(3, made);
+        season = now;
+      }
+      loading = false;
+      run();
+    } catch {
+      missing = true; // What is on the screen stays.
+    }
+  };
+  const short = () => part !== (upright.matches ? "room-upright" : "room") && part !== "room";
+
+  // ------------------------------------------------------------- the film
+
+  let film: HTMLVideoElement | undefined;
+  let fresh = false; // A frame has come that isn't in the texture yet.
+  let filmed = 0;
+  const roll = () => {
+    if (film || state().held) return;
+    film = document.createElement("video");
+    film.muted = film.loop = film.playsInline = true;
+    film.preload = "auto";
+    const it = film;
+    if ("requestVideoFrameCallback" in it) {
+      const tell = () => {
+        fresh = true;
+        it.requestVideoFrameCallback(tell);
+      };
+      it.requestVideoFrameCallback(tell);
+    } else (it as HTMLVideoElement).addEventListener("timeupdate", () => (fresh = true));
+    // Where it is missing or can't play, the people in the picture stay.
+    it.addEventListener("canplay", () => run(), { once: true });
+    it.src = FILM;
+  };
+  const playing = (on: boolean) => {
+    if (!film || film.readyState < 2) return;
+    if (!on) film.pause();
+    else if (film.paused) film.play().catch(() => {});
+  };
+  const expose = (step: number) => {
+    if (film && fresh && film.readyState >= 2) {
+      fresh = false;
+      gl.activeTexture(gl.TEXTURE6);
+      textures[6] ??= texture(false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, film);
+    }
+    filmed = textures[6] ? Math.min(1, filmed + step / 0.8) : 0;
+    set("uFilmOn", filmed);
+  };
+
+  // ------------------------------------------------------------- drawing
+
+  const resize = () => {
+    const { clientWidth: w, clientHeight: h } = el;
+    sharp = Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (w * h || 1))) * quality;
+    const [wide, tall] = [Math.max(1, Math.round(w * sharp)), Math.max(1, Math.round(h * sharp))];
+    if (el.width !== wide || el.height !== tall) [el.width, el.height] = [wide, tall];
+    round = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
+  };
+  /** How much of the picture the card covers, now and when the page ends. */
+  const covered = () => {
+    const box = el.getBoundingClientRect();
+    const end = footer.getBoundingClientRect().bottom;
+    const over = card.getBoundingClientRect();
+    const tall = box.height || 1;
+    const part = (y: number) => Math.min(1, Math.max(0, y / tall));
+    return { box, over, now: part(box.bottom - over.top), most: pinned ? part(end - over.top) : 0 };
+  };
+  const settle = (step: number) => {
+    const { sky, held } = state();
+    if (light === sky.light && lit === sky) return;
+    // After hours in the background the sky has moved on, so it is simply there.
+    const near = lit && Math.abs(lit.sun.height - sky.sun.height) < 4;
+    light = light && !held && near ? between(light, sky.light, 1 - Math.exp(-step * 1.1)) : sky.light;
+    lit = sky;
+    for (const [key, value] of [...Object.entries(light), ...Object.entries(roomLight(light, sky.sun, sky.moon))]) {
+      const name = key[0] === "u" ? key : "u" + key[0].toUpperCase() + key.slice(1);
+      if (typeof value === "number") set(name, value);
+      else set(name, ...value);
+    }
+    set("uInk", sky.bright ? 1 : 0);
+    set("uTurned", growing().turned);
+  };
+  const paint = (step: number) => {
+    gl.useProgram(program);
+    gl.viewport(0, 0, el.width, el.height);
+    const { box, over, now, most } = covered();
+    risen = risen < 0 || !step ? now : risen + (now - risen) * (1 - Math.exp(-step * 14));
+    view = viewOf(el.width / el.height, upright.matches, risen, most);
+    // The camera breathes a little and leans with the pointer.
+    const s = clock * 0.21;
+    const lean = [0.0035 * Math.sin(s), 0.002 * Math.sin(s * 1.37)];
+    set("uView", view.x + lean[0], view.y + lean[1], view.w, view.h);
+    set("uShift", SWAY * pointer.x - lean[0] * 0.6, SWAY * 0.4 * pointer.y - lean[1] * 0.6);
+    set("uRoom", ...room);
+    set("uWhole", ...ROOM);
+    set("uPeople", ...PEOPLE);
+    set("uCity", ...CITY);
+    set("uPixel", (2 * view.h) / el.height);
+    set("uSharp", Math.max(0, Math.log2((CITY_SCALE * 2 * view.h) / el.height) - 0.4));
+    set("uTime", clock);
+    set("uDrift", drift);
+    set("uCard", (over.left - box.left + 1) * sharp, (over.right - box.left - 1) * sharp, (box.bottom - over.bottom + round) * sharp, (box.bottom - over.top - round) * sharp);
+    const copy = words.firstElementChild!.getBoundingClientRect();
+    set("uWords", ((copy.left + copy.right) / 2 - box.left) * sharp, (box.bottom - (copy.top + copy.bottom) / 2) * sharp, (copy.width / 2) * sharp, (copy.height / 2) * sharp);
+    set("uSoft", (state().sky.bright ? 120 : 210) * sharp);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  // The trail of the mouse in the mist. It is small, so it goes in anew each time.
+  const trace = () => {
+    if (glass.draw(clock)) {
+      gl.activeTexture(gl.TEXTURE7);
+      textures[7] ??= texture(false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, glass.canvas);
+    }
+    set("uWiped", glass.blank ? 0 : 1);
+  };
+  const draw = (now: number) => {
+    if (gl.isContextLost()) return;
+    request = requestAnimationFrame(draw);
+    if (!ready) {
+      // Compiling happens in the background where the browser allows it.
+      if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return;
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        stop();
+        return;
+      }
+      gl.useProgram(program);
+      units.forEach((name, i) => gl.uniform1i(gl.getUniformLocation(program, name), i));
+      set("uAge", -1);
+      ready = true;
+      resize();
+    }
+    if (!part || !season || short()) return;
+    if (!el.dataset.live && awaitingWeather() && performance.now() < patience) return;
+    if (state().held) {
+      cancelAnimationFrame(request);
+      playing(false);
+      gl.useProgram(program);
+      settle(0);
+      set("uAge", -1);
+      set("uFilmOn", filmed);
+      paint(0);
+      el.dataset.live = "true";
+      return;
+    }
+    const passed = now - last;
+    const still = idle.seconds(now);
+    const clear = !!light && light.day < 0.01 && light.cover < 0.5 && !(light.rain + light.snow + light.fog);
+    const star = falling(now, still, clear, !!light && light.moon[2] > 0);
+    // Thirty frames a second suit the slow light. The view follows the scroll,
+    // so it gets every frame while it moves.
+    const gliding = (!!star || Math.abs(covered().now - risen) > 0.0005) && quality === 1;
+    // A page left open for minutes draws half as often.
+    const pace = still > 300 ? 2 : 1;
+    if (last && !gliding && passed < FRAME * pace - 4) return;
+    // A device that can't keep up gets fewer pixels.
+    slow = last && passed > 45 * pace && passed < 1000 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 12 && quality > 0.45) {
+      quality *= 0.8;
+      slow = 0;
+      resize();
+    }
+    const step = last ? Math.min(passed, 100) / 1000 : 0;
+    last = now;
+    clock += step;
+    drift += step * (1 + 3 * (light?.wind ?? 0.2));
+    const ease = 1 - Math.exp(-step * 5);
+    pointer.midX += (pointer.toX - pointer.midX) * ease;
+    pointer.midY += (pointer.toY - pointer.midY) * ease;
+    pointer.x += (pointer.midX - pointer.x) * ease;
+    pointer.y += (pointer.midY - pointer.y) * ease;
+    gl.useProgram(program);
+    settle(step);
+    roll();
+    playing(true);
+    expose(step);
+    trace();
+    set("uAge", star ? star.age : -1);
+    // Its path is laid out for the hero, so it moves to the high panes here.
+    if (star) set("uPath", ...star.path.map((v, i) => (i % 2 ? (v - 1) * 1.1 + 0.42 : (v + 0.85) * 1.2 + 0.1)));
+    paint(step);
+    el.dataset.live = "true";
+  };
+
+  const run = () => {
+    cancelAnimationFrame(request);
+    last = 0;
+    if (gone || gl.isContextLost() || !visible || document.hidden) {
+      playing(false);
+      return;
+    }
+    pinned = getComputedStyle(el.parentElement!).position === "sticky";
+    if (short() || growing().season !== season) void gather();
+    request = requestAnimationFrame(draw);
+  };
+  const move = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    pointer.toX = (event.clientX / innerWidth) * 2 - 1;
+    pointer.toY = 1 - (event.clientY / innerHeight) * 2;
+    if (!view || !light || state().held || !(light.rain + light.snow)) return;
+    const box = el.getBoundingClientRect();
+    glass.wipe(
+      view.x + (((event.clientX - box.left) / box.width) * 2 - 1) * view.w + SWAY * pointer.x,
+      view.y + (1 - ((event.clientY - box.top) / box.height) * 2) * view.h + SWAY * 0.4 * pointer.y,
+      clock,
+    );
+  };
+  const size = new ResizeObserver(() => {
+    if (!ready || gl.isContextLost()) return;
+    resize();
+    if (el.dataset.live) paint(0);
+    run();
+  });
+  const sight = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
+    run();
+  });
+  const stop = () => {
+    gone = true;
+    cancelAnimationFrame(request);
+    delete el.dataset.live;
+    idle.stop();
+    size.disconnect();
+    sight.disconnect();
+    removeEventListener("pointermove", move);
+    document.removeEventListener("visibilitychange", run);
+    if (film) {
+      film.pause();
+      film.removeAttribute("src");
+      film.load();
+      film = undefined;
+    }
+    textures.forEach((it) => it && gl.deleteTexture(it));
+    gl.deleteProgram(program);
+    gl.deleteProgram(packer);
+  };
+  size.observe(el);
+  size.observe(words);
+  sight.observe(el);
+  addEventListener("pointermove", move, { passive: true });
+  document.addEventListener("visibilitychange", run);
+  void gather();
+  return { wake: run, stop };
+}

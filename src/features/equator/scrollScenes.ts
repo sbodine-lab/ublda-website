@@ -110,21 +110,6 @@ export function scrollScenes(root: HTMLElement) {
         };
       },
     );
-  // The glass over the footer opens on Ross as the page ends, the way it closed
-  // over the opening.
-  const pane = root.querySelector(".club-end .film-glass");
-  if (pane)
-    scenes.add("(prefers-reduced-motion:no-preference)", () => {
-      gsap.fromTo(
-        pane,
-        { "--wipe": "100%" },
-        {
-          "--wipe": "0%",
-          ease: "sine.inOut",
-          scrollTrigger: { trigger: ".club-end", start: "top 60%", end: "top 8%", scrub: 1 },
-        },
-      );
-    });
   const scene = root.querySelector<HTMLElement>(".scene");
   if (scene)
     scenes.add("(min-height:540px) and (min-width:350px)", () => {

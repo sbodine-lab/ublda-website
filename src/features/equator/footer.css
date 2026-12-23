@@ -1,5 +1,6 @@
-/* The footer: the opening view of Ross again, under the same sky. The words
-   stand where the headline stood. The links are in footerLinks.css. */
+/* The end of every page: a room on the 6th floor of Ross, looking out over Ann
+   Arbor. The room stays where it is while the card with the links slides up over
+   it. The links are in footerLinks.css. */
 .club-end {
   position: relative;
   isolation: isolate;
@@ -10,44 +11,64 @@
   color: #fff;
   background: #0a2f4f;
 }
-.club-end .club-film { position: absolute; inset: 0; height: auto; margin: 0; }
-.club-end .film-color { display: none; }
-.club-invite {
-  position: relative;
-  flex: 1;
+.eq-site .end-room {
+  --floor: #46260f;
+  --solid: #14263f;
   display: grid;
-  align-content: center;
+  grid-template: auto auto / minmax(0, 1fr);
+  min-height: 0;
+  background: var(--floor);
+}
+.eq-site .end-room.is-day { --floor: #ad8c66; --solid: #dfe9f2; }
+.eq-site .end-room.is-day:is(.at-sunrise, .at-sunset) { --floor: #8d5c36; --solid: #f3dfd3; }
+.end-scene {
+  grid-area: 1 / 1 / -1 / 1;
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  height: 100svh;
+  overflow: clip;
+  background: var(--solid);
+}
+.end-scene :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* As in footer/endView.ts, so the drawing takes over from the still unseen. */
+.eq-site .end-scene img { max-width: none; object-fit: cover; object-position: 52.5% 50%; border-radius: 0; filter: none; }
+.end-scene canvas { opacity: 0; transition: opacity .8s; }
+.end-scene canvas[data-live] { opacity: 1; }
+.end-invite { grid-area: 1 / 1; min-height: 100svh; }
+.end-room .club-directory { grid-area: 2 / 1; }
+/* The words stay until the card needs their place. */
+.club-invite {
+  position: sticky;
+  top: 0;
+  display: grid;
   justify-items: start;
-  gap: 28px;
-  width: 50vw;
-  min-height: 300px;
-  margin: 0;
-  padding: 100px 24px 40px var(--align);
+  gap: clamp(20px, 3.2svh, 32px);
+  padding: max(17svh, 92px) var(--edge) 32px var(--align);
 }
-.eq-site .club-end .club-invite :is(h2, p) { margin: 0; font: 400 min(4rem, 5.6vw)/1 var(--serif); letter-spacing: -.03em; }
-/* Laptops with little height keep the words clear of the menu. */
-@media (max-height: 740px) and (min-width: 768px) {
-  .club-invite { gap: 20px; min-height: 0; padding-block: 88px 24px; }
-  .eq-site .club-end .club-invite :is(h2, p) { font-size: min(3rem, 4.6vw); }
+.eq-site .end-room .club-invite :is(h2, p) { margin: 0; font: 400 var(--t-display)/1 var(--serif); letter-spacing: -.035em; }
+.eq-site .end-room .club-invite p { font-size: var(--t-title); line-height: 1.04; letter-spacing: -.03em; }
+.eq-site .end-room .club-invite .club-btn { margin: 0; }
+@media (max-height: 800px) {
+  .club-invite { gap: 18px; padding-top: 90px; }
 }
-/* Upright, the words come first and the page ends on the building, seen as it
-   is at the top. */
-@media (max-width: 767px), (max-aspect-ratio: 11/10) {
-  .club-end { --ross: 36svh; min-height: 0; padding-bottom: var(--ross); }
-  .club-end .club-film { inset: auto 0 calc(var(--ross) - 96svh - 2px); height: 100svh; }
-  .eq-site .club-end .film-glass {
-    background: #0a2f4f;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    -webkit-mask-image: linear-gradient(#000 3%, #0000 7.5%);
-    mask-image: linear-gradient(#000 3%, #0000 7.5%);
-  }
-  .eq-site .club-end.is-day .film-glass { background: var(--solid); }
-  .eq-site .club-end .film-glass::before { display: none; }
-  .club-end .club-film::after { -webkit-mask-image: linear-gradient(#0000 4%, #000 7.5%); mask-image: linear-gradient(#0000 4%, #000 7.5%); }
-  .club-invite { flex: none; width: auto; min-height: 0; justify-items: center; gap: 24px; padding: 72px 24px 56px; text-align: center; }
-  .eq-site .club-end .club-invite :is(h2, p) { font-size: clamp(2.5rem, 5.4vw, 4rem); }
+/* Low windows and large text: one thing below the other. The same without a
+   live drawing, which has to follow the card. */
+@media (max-height: 34.99em) {
+  .end-scene { grid-row: 1; position: relative; height: auto; }
+  .club-invite { position: relative; padding-block: 76px 24px; }
 }
-@media (max-width: 767px) {
-  .club-end { --ross: 42svh; }
+.end-scene[data-still] { grid-row: 1; position: relative; height: auto; }
+.end-scene[data-still] + .end-invite .club-invite { position: relative; }
+/* Upright, the words stand over the people and leave as the card comes. */
+@media (max-aspect-ratio: 21/20) {
+  .eq-site .end-scene img { object-position: 50% 46%; }
+  .club-invite { position: relative; justify-items: center; padding: max(16svh, 88px) var(--edge) 32px; text-align: center; }
+}
+@media (prefers-contrast: more) {
+  .eq-site .end-room .club-invite :is(h2, p) { background: var(--solid); box-shadow: 0 0 0 16px var(--solid); }
+}
+@media print {
+  .end-scene { display: none; }
+  .end-invite { min-height: 0; }
 }
