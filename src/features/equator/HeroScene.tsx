@@ -32,14 +32,15 @@ function compile(gl: WebGL2RenderingContext, shader: Shader) {
 /** The camera glides in as the page scrolls away from the picture. With
     `whole` it takes the length of its section to do it. */
 export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
-  const { shader: source, still, start, focus, day, samples, dive, outdoors, night } = SCENES[scene];
+  const { shader: source, still, start, focus, day, samples, dive, breeze = 1, outdoors, night } = SCENES[scene];
   const paused = useMotionPaused();
   const sky = useSky(outdoors, night);
   const canvas = useRef<HTMLCanvasElement>(null);
   const drawing = useRef<WebGL2RenderingContext>(null);
   // Kept between pauses, so the building carries on from where it stopped.
   const clock = useRef(start);
-  const tooSlow = useRef(false);
+  // How often this device fell behind. After the second time the still stays.
+  const tooSlow = useRef(0);
   const held = useRef(paused);
   const light = useRef(sky?.light);
   const wake = useRef<() => void>(undefined);
@@ -98,7 +99,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || !shader || tooSlow.current || (shader.ART && sparing())) return;
+    if (!el || !shader || tooSlow.current > 1 || (shader.ART && sparing())) return;
     // Without a graphics card the still picture stays.
     const gl = el.getContext("webgl2", {
       alpha: false,
@@ -118,8 +119,10 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     let ready = false;
     let visible = true;
     let last = 0;
-    let quality = 1;
+    let quality = tooSlow.current ? 0.64 : 1;
     let slow = 0;
+    let began = 0;
+    let rest = 0;
     let fine = 1; // Samples in each pixel.
     let deep = -1;
     let touch = 0;
@@ -158,7 +161,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const scrolled = () => {
       if (!dive || held.current) return 0;
       const part = (way: number, of: number) => Math.min(1, Math.max(0, way / Math.max(1, of)));
-      const box = el.closest(".club-opening, .ab-scene")?.getBoundingClientRect();
+      const box = el.closest(".club-opening, .ab-scene, .joinup-open")?.getBoundingClientRect();
       if (!box) return 0;
       if (whole) return part(-box.top, box.height - el.clientHeight);
       // Upright, the glass has less of the picture left to close over.
@@ -266,15 +269,27 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       // A device that cannot keep up gets fewer pixels, then the still picture.
       // One without a graphics card shows it in a few frames.
       const crawling = passed > 180;
-      slow = last && passed > 45 * pace ? slow + (crawling ? 4 : 1) : Math.max(0, slow - 1);
+      // The first moments don't count: the page is still loading and the card
+      // is still preparing the drawing.
+      began ||= now;
+      slow = last && passed > 45 * pace && now - began > 2500 ? slow + (crawling ? 4 : 1) : Math.max(0, slow - 1);
       if (slow > 12) {
         quality *= crawling ? 0.5 : 0.8;
         slow = 0;
         if (quality < 0.6) {
           // Close up, the still would be a jump back, so that waits for the top.
           if (deep < 0.02) {
-            tooSlow.current = true;
+            tooSlow.current += 1;
             stop();
+            // Something else may have kept the device busy, so it gets one more chance.
+            if (tooSlow.current === 1)
+              rest = window.setTimeout(() => {
+                rest = 0;
+                began = 0;
+                quality = 0.64;
+                resize();
+                run();
+              }, 10_000);
             return;
           }
           quality = 0.6;
@@ -284,7 +299,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       const step = last ? Math.min(passed, 100) / 1000 : 0;
       last = now;
       clock.current += step;
-      drift += step * (1 + 3 * (shown?.wind ?? 0.2));
+      drift += step * breeze * (1 + 3 * (shown?.wind ?? 0.2));
       const ease = 1 - Math.exp(-step * 5);
       deep += further * (1 - Math.exp(-step * 7));
       touch += ((touching ? 1 : 0) - touch) * (1 - Math.exp(-step * 2.4));
@@ -310,7 +325,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       cancelAnimationFrame(request);
       last = 0;
       if (
-        !tooSlow.current &&
+        !rest &&
+        tooSlow.current < 2 &&
         !gl.isContextLost() &&
         visible &&
         !document.hidden
@@ -348,6 +364,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     return () => {
       wake.current = undefined;
       idle.stop();
+      clearTimeout(rest);
       cancelAnimationFrame(request);
       size.disconnect();
       sight.disconnect();
@@ -357,7 +374,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       art.close();
       gl.deleteProgram(program);
     };
-  }, [restored, shader, day, samples, dive, whole, outdoors]);
+  }, [restored, shader, day, samples, dive, breeze, whole, outdoors]);
 
   const name = still + (sky && sky.hour !== "night" ? `-${sky.hour}` : "") + (sky?.winter ? "-snow" : "");
   return (

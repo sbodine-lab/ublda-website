@@ -4,6 +4,10 @@
     its own distance and in its own light, as weather.ts does. */
 export const FALLING = `
 uniform float uRain, uSnow, uWind;
+// How thick the snow falls. A picture with little open air can ask for more.
+#ifndef SNOWFALL
+#define SNOWFALL uSnow
+#endif
 // Rain and snow hang in upright sheets of air, so many metres away, the farthest first.
 const int RAINS = 3, SNOWS = 6;
 const float RAIN_AT[3] = float[3](26., 15., 8.5), SNOW_AT[6] = float[6](25., 15., 8.8, 4.8, 2.4, 1.);
@@ -42,7 +46,7 @@ float snowSheet(int i, vec2 p, float px, float blown) {
   p.x += 2.3 * s * (s - .5) * (s - 1.);
   mat2 turn = mat2(TURN[i].x, -TURN[i].y, TURN[i].y, TURN[i].x);
   vec2 way = turn * vec2(blow, -pace), g = turn * p / cell, at = floor(g);
-  float r = roll(at, id), some = (.12 + .80 * uSnow) * min(uSnow * 7., 1.) * (i > 3 ? .72 : 1.);
+  float r = roll(at, id), some = (.12 + .80 * SNOWFALL) * min(uSnow * 7., 1.) * (i > 3 ? .72 : 1.);
   if (r > some) return 0.;
   float r2 = fract(r * 71.7), r3 = fract(r * 913.3), speed = length(way), smear = max(speed - .8, 0.) * .0056;
   // Mostly small ones and a few that clung together on the way down.

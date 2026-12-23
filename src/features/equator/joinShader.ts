@@ -49,7 +49,9 @@ precision highp float;
 uniform vec2 uRes, uPointer;
 uniform bool uUpright;
 uniform vec3 uMoon;
+uniform float uTime, uDive;
 flat out vec3 frame;                       // the dot where q is zero, and the dots in one unit of q
+flat out vec3 near;                        // the same for the building, once the camera has moved closer
 flat out vec3 moon;                        // where it stands, and its size
 flat out vec2 finger;                      // the pointer
 ${PLANE}
@@ -60,7 +62,12 @@ void main() {
   vec2 size = uUpright ? TALL : WIDE, hold = uUpright ? vec2(.5, 1.) : vec2(.785, .5);
   float k = max(uRes.x / size.x, uRes.y / size.y);
   frame = vec3((uRes - size * k) * hold + (uUpright ? TALL_AT : WIDE_AT) * k, UNIT * k);
-  finger = (uPointer * uRes - frame.xy) / frame.z;
+  // The camera drifts towards the glass box and back, and goes on closer as
+  // the page scrolls. The sky is too far away to grow with the building.
+  vec2 box = uUpright ? vec2(.02, .33) : vec2(-.03, .27);
+  float closer = 1. + .028 * (1. - cos((uTime - 24.) * .11)) + .30 * uDive * uDive * (3. - 2. * uDive);
+  near = vec3(frame.xy + box * frame.z * (1. - closer), frame.z * closer);
+  finger = (uPointer * uRes - near.xy) / near.z;
   // The moon keeps to the open sky between the words and the building.
   float rim = min(.5 * uRes.x / frame.z - .05, .45);
   moon = uUpright ? vec3(-rim + .04 * uMoon.x, mix(.39, .445, uMoon.y), .015) : vec3(mix(-.58, -.42, uMoon.x), mix(.08, .37, uMoon.y), .0135);
@@ -68,13 +75,15 @@ void main() {
 
 export const FRAGMENT = `#version 300 es
 precision highp float;
+// The panes cover half of the picture, so the rest has to show the snow.
+#define SNOWFALL min(uSnow * 2.4 + .06, 1.)
 uniform vec2 uRes;
 uniform float uTime, uTouch, uFog, uSettled;
 uniform vec3 uSunlight, uShade;                                 // light of the sun and of the open sky
 uniform float uDay, uShadow, uLamps;                            // daylight, height of the shadow across the street, lit rooms
 uniform bool uUpright;
 uniform sampler2D uLampsWide, uLampsTall, uSkyWide, uSkyTall, uMask;
-flat in vec3 frame;
+flat in vec3 frame, near;
 flat in vec2 finger;
 out vec4 color;
 ${PLANE}${NOISE}${SKY}${MOON}${STAR}${FALLING}${PEOPLE}${TONE}
@@ -206,28 +215,29 @@ vec3 mirrored(vec3 p, vec3 d) {
 }
 
 void main() {
-  vec2 q = (gl_FragCoord.xy - frame.xy) / frame.z;
-  vec3 d = AHEAD * LENS + RIGHT * q.x + vec3(0., q.y + LIFT, 0.);
-  float px = 1. / (frame.z * LENS), h = d.y / length(d);
+  // Where the dot is on the building, and in the air and the sky.
+  vec2 q = (gl_FragCoord.xy - near.xy) / near.z, far_ = (gl_FragCoord.xy - frame.xy) / frame.z;
+  vec3 d = AHEAD * LENS + RIGHT * q.x + vec3(0., q.y + LIFT, 0.), up_ = AHEAD * LENS + RIGHT * far_.x + vec3(0., far_.y + LIFT, 0.);
+  float px = 1. / (near.z * LENS), h = up_.y / length(up_);
   float open = smoothstep(.0, .985, mask(q, 3., 0.)), bare = uRain + uSettled > 0. ? mask(q, 2., 0.) : 0.;
   // Drawn a little smaller than they are, the pictures need slightly softer copies.
-  float level = max(log2(UNIT / frame.z) - .35, 0.);
+  float level = max(log2(UNIT / near.z) - .35, 0.);
   vec3 haze = mix(uHorizon, uBright, .4), l = vec3(0.);
   // The light from the windows that hangs in the air. Fog and falling snow catch far more of it.
   vec3 halo = byLamps(q, 6.5) * (1. - mask(q, 3., 5.)) * vec3(1.14, .91, .82) * uLamps * (1. - .8 * uDay);
 
   if (open < .999) {
-    float near = uTouch * exp(-dot(q - finger, q - finger) * 22.), inside = smoothstep(.02, .16, byLamps(q, level).g);
-    l = building(q, d, level, mix(1., lamps(d), inside) * (1. + near * (.22 + .55 * inside)));
+    float glow = uTouch * exp(-dot(q - finger, q - finger) * 22.), inside = smoothstep(.02, .16, byLamps(q, level).g);
+    l = building(q, d, level, mix(1., lamps(d), inside) * (1. + glow * (.22 + .55 * inside)));
     if (open < .02 && d.x > 0.) {
       l = max(l + mirrorOf(d), 0.);
-      if (uTime > START + .3) l *= 1. - walkers(d, px) * mix(1., .55, uDay);
+      if (uTime > START + .3) l *= 1. - walkers(d, px) * mix(1., .8, uDay);
     }
     // The ground lies in front of the building and its plinth.
     float t = d.y < -.001 ? (GROUND - EYE.y) / d.y : 1e4, wall = d.x > 0. ? max((-6.5 - EYE.x) / d.x, (-5. - EYE.z) / d.z) : 1e4;
     if (uRain > 0. && t < min(wall, 90.)) {
       vec3 p = EYE + d * t;
-      float k = 1. - abs(h), pool = .45 + .55 * smoothstep(.35, .65, noise(p.xz * .4));
+      float k = 1. - abs(d.y / length(d)), pool = .45 + .55 * smoothstep(.35, .65, noise(p.xz * .4));
       l = mix(l, l * .5 + mirrored(p, d) * pool * (.10 + .80 * k * k * k), uRain * bare * smoothstep(90., 50., t));
     }
     // By day even clear air pales the houses down the street a little.
@@ -235,10 +245,10 @@ void main() {
     l = mix(l, haze + halo * .9, 1. - exp(-far * (.015 * uFog + .0008 * uDay)));
   }
   if (open > .001) {
-    vec3 up = air(d);
-    if (veil < .97 && uFog < .5 && uDay < .3) up += stars(q, h, 1. / frame.z) * pow(1. - veil, 3.) * smoothstep(1., .7, uCover) * smoothstep(.12, .0, uDay);
-    if (uMoon.z > 0.) up += moonlight(q, 1. / frame.z);
-    if (uAge >= 0.) up += shootingStar(q + vec2(-.42, .69), 1. / frame.z) * (1. - veil);
+    vec3 up = air(up_);
+    if (veil < .97 && uFog < .5 && uDay < .3) up += stars(far_, h, 1. / frame.z) * pow(1. - veil, 3.) * smoothstep(1., .7, uCover) * smoothstep(.12, .0, uDay);
+    if (uMoon.z > 0.) up += moonlight(far_, 1. / frame.z);
+    if (uAge >= 0.) up += shootingStar(far_ + vec2(-.42, .69), 1. / frame.z) * (1. - veil);
     l = mix(l, mix(up, haze, .8 * uFog) + halo * (.06 + .50 * uFog + .20 * uSnow + .12 * uRain), open);
   }
   // Snow that has settled stands a little above the ledges, so it goes over the
@@ -252,8 +262,11 @@ void main() {
     l = mix(l, snow, bare * (1. - thin) * smoothstep(0., .5, uSettled));
   }
   if (uRain + uSnow > 0.) {
-    vec3 white = mix(vec3(dot(uShade, vec3(.3, .5, .2))), uShade, .55);
-    l = mix(l, l * mix(.6, .4, uDay) + (uSnow > uRain ? white * mix(2.2, 1.2, uDay) + .10 * (1. - uDay) : uHorizon * mix(.4, .5, uDay) + .05 * (1. - uDay)) + halo * .35, falling(q));
+    vec3 white = mix(vec3(dot(uShade, vec3(.3, .5, .2))), uShade, .55), drop = uHorizon * mix(.4, .5, uDay) + .05 * (1. - uDay);
+    // Against a cloud a flake is the darker of the two, a soft blue-gray.
+    vec3 flake = white * mix(2.2, 1.35, uDay) + .10 * (1. - uDay), against = l * vec3(.60, .66, .76);
+    float pale = uDay * smoothstep(.45, 1.05, dot(l, vec3(.3, .5, .2)) / max(dot(flake, vec3(.3, .5, .2)), .01));
+    l = mix(l, (uSnow > uRain ? mix(l * mix(.6, .3, uDay) + flake, against, pale) : l * mix(.6, .4, uDay) + drop) + halo * .35, falling(far_));
   }
   color = vec4(shown(l) + (hash(gl_FragCoord.xy) - .5) / 255., 1.);
 }`;

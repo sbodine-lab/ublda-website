@@ -7,7 +7,7 @@
 .eq-site .joinup-open .club-film :is(.film-glass, .film-color) { display: none; }
 .eq-site .joinup-open .club-film::after { background: linear-gradient(90deg, rgb(var(--deep) / .68), rgb(var(--deep) / 0) 50%); opacity: 1; mix-blend-mode: normal; transform: none; animation: none; }
 .eq-site .edition .joinup h1 { flex: 1; display: grid; align-content: end; margin: 0; padding: 112px 8vw 40px var(--lead); color: var(--words); font: 400 clamp(3rem, 4.4vw, 5rem)/1 var(--serif); letter-spacing: -.03em; overflow-wrap: normal; }
-.joinup-ways { flex: none; display: grid; grid-template-columns: var(--cols); gap: 16px; min-height: 48svh; scroll-margin-top: 88px; }
+.joinup-ways { flex: none; display: grid; grid-template-columns: var(--cols); gap: 16px; min-height: 40svh; scroll-margin-top: 88px; }
 .joinup-ways:not([data-open=""]) { grid-template: 1fr auto / minmax(0, 1fr); }
 .joinup-ways[data-open="consulting"] { grid-template-rows: auto 1fr; }
 .joinup-way { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 20px; color: var(--ink); }
