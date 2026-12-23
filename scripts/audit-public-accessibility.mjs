@@ -9,7 +9,7 @@ import { ROUTE_META } from '../src/lib/routeMeta.ts';
 const base = process.argv[2] || 'http://127.0.0.1:5178';
 const output = process.argv[3] || 'outputs/accessibility';
 const routes = Object.keys(ROUTE_META).map(route => `/${route}`);
-const browser = await chromium.launch({ headless: true, channel: 'chrome' });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 // Instrumentation only: production CSP is kept unchanged.
 const page = await browser.newPage({ reducedMotion: 'reduce', bypassCSP: true });
 const errors = [];

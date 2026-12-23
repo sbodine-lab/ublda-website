@@ -10,7 +10,7 @@
 //    alongside the main bundle instead of after React starts (one less round trip).
 // 5. Gives each public route its own <title>, description, canonical URL and link-preview
 //    tags from src/lib/routeMeta.ts, marks private and retired routes noindex, and writes
-//    sitemap.xml plus Organization structured data on the home page.
+//    sitemap.xml, llms.txt and the structured data from src/lib/structuredData.ts.
 // 6. Builds dist/opening.js, which sets the home page's first color from the hour in Ann Arbor.
 // 7. Checks that dist/CNAME (copied from public/CNAME) names the ublda.org custom domain.
 //
@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'vite'
 import { AREAS, RESEARCH } from '../src/pages/consulting/research.ts'
 import { ROUTE_META, SITE_ORIGIN } from '../src/lib/routeMeta.ts'
+import { structuredData } from '../src/lib/structuredData.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
@@ -157,20 +158,11 @@ const preloadsFor = (source) => {
 }
 const escapeText = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const urlFor = (route) => `${SITE_ORIGIN}/${route}`
-const ORGANIZATION = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'UBLDA',
-  alternateName: 'Undergraduate Business Leaders for Diverse Abilities',
-  url: `${SITE_ORIGIN}/`,
-  logo: `${SITE_ORIGIN}/logo-1000.png`,
-  sameAs: ['https://www.linkedin.com/company/ublda/', 'https://www.instagram.com/michiganublda/'],
-}
 // Swap the shell's default title, description and share tags for the route's own.
 // Routes without an entry (private tools, retired redirects, 404) keep the defaults and get noindex.
 const withMeta = (source, route) => {
   const meta = ROUTE_META[route]
-  if (!meta) return source.replace(/<title>[^<]*<\/title>/, '<title>UBLDA</title>\n    <meta name="robots" content="noindex" data-route-meta />')
+  if (!meta) return source.replace(/<title>[^<]*<\/title>/, `<title>${route === '404' ? 'Page not found | UBLDA' : 'UBLDA'}</title>\n    <meta name="robots" content="noindex" data-route-meta />`)
   const url = urlFor(route)
   const image = SITE_ORIGIN + meta.image
   const set = (pattern, replacement) => {
@@ -189,7 +181,10 @@ const withMeta = (source, route) => {
   set(/(<meta name="twitter:image" content=")[^"]*/, `$1${image}`)
   const extra = [`<link rel="canonical" href="${url}" data-route-meta />`]
   if (meta.noindex) extra.push('<meta name="robots" content="noindex" data-route-meta />')
-  if (route === '') extra.push(`<script type="application/ld+json" data-route-meta>${JSON.stringify(ORGANIZATION)}</script>`)
+  // Escaped so no value can close the script early.
+  extra.push(`<script type="application/ld+json" data-route-meta>${JSON.stringify(structuredData(route)).replaceAll('<', '\\u003c')}</script>`)
+  // Readers without JavaScript get the page's own words before the general note.
+  if (route) set(/<h1>UBLDA<\/h1>/, `<h1>${escapeText(meta.title)}</h1>\n        <p>${escapeText(meta.description)}</p>`)
   return source.replace('</title>', `</title>\n    ${extra.join('\n    ')}`)
 }
 
@@ -255,6 +250,10 @@ const sitemapUrls = Object.entries(ROUTE_META)
   .filter(([, meta]) => !meta.noindex)
   .map(([route]) => `  <url><loc>${urlFor(route)}</loc></url>`)
 writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.join('\n')}\n</urlset>\n`)
+
+// A plain list of pages for assistants that don't run JavaScript.
+writeFileSync(path.join(dist, 'llms.txt'), `# UBLDA\n\n> ${ROUTE_META[''].description}\n\n${Object.entries(ROUTE_META)
+  .map(([route, meta]) => `- [${meta.title}](${urlFor(route)}): ${meta.description}`).join('\n')}\n`)
 
 const cnamePath = path.join(dist, 'CNAME')
 if (!existsSync(cnamePath) || readFileSync(cnamePath, 'utf8').trim() !== CUSTOM_DOMAIN) {

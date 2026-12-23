@@ -1,19 +1,25 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { checkForm, siteForms, uniqnameProblem, CONTACT_TOPICS, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
+import { checkForm, initials, nameWords, sendForm, siteForms, tidy, uniqnameProblem, CONTACT_TOPICS, FORM_ENDPOINT, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
 
 /** Runs google-apps-script.js against a small stand-in for Google's services. */
 function script() {
   const tabs: Record<string, unknown[][]> = {}
   const mail: { to: string; subject: string; body: string; replyTo?: string }[] = []
   const cache: Record<string, string> = {}
+  const rows: Record<string, number> = {}
+  const google = { locked: false, refuseReplyTo: false, log: [] as string[] }
   const sheet = (name: string) => tabs[name] && {
     getLastRow: () => tabs[name].length,
+    getMaxRows: () => rows[name],
+    insertRowAfter() { rows[name]++ },
     setFrozenRows() {},
     setColumnWidths() {},
     getRange: (row: number) => {
+      if (row > rows[name]) throw new Error('The coordinates of the range are outside the dimensions of the sheet.')
       const range = {
         setValues(values: unknown[][]) { values.forEach((v, i) => { tabs[name][row - 1 + i] = v }); return range },
         setFontWeight: () => range, setBackground: () => range, setFontColor: () => range,
@@ -22,18 +28,22 @@ function script() {
     },
   }
   const context = vm.createContext({
-    console: { error() {} }, Date, Logger: { log() {} },
-    SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSheetByName: sheet, insertSheet: (n: string) => { tabs[n] = []; return sheet(n) }, getUrl: () => 'sheet' }) },
+    console: { error: (e: unknown) => google.log.push(String(e)) }, Date, Logger: { log() {} },
+    SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSheetByName: sheet, insertSheet: (n: string) => { tabs[n] = []; rows[n] = 1000; return sheet(n) }, getUrl: () => 'sheet' }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'owner@example.com' }) },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => !google.locked, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: (k: string) => cache[k], put: (k: string, v: string) => { cache[k] = v } }) },
-    MailApp: { sendEmail: (m: (typeof mail)[number]) => mail.push(m) },
+    Utilities: { DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' }, computeDigest: (kind: string, text: string) => createHash(kind).update(text).digest(), base64Encode: (bytes: Buffer) => bytes.toString('base64') },
+    MailApp: { sendEmail: (m: (typeof mail)[number]) => { if (google.refuseReplyTo && m.replyTo) throw new Error(`Invalid email: ${m.replyTo}`); mail.push(m) } },
     ContentService: { MimeType: { JSON: 1 }, createTextOutput: (t: string) => ({ setMimeType: () => JSON.parse(t) }) },
   })
   vm.runInContext(fs.readFileSync(new URL('../google-apps-script.js', import.meta.url), 'utf8'), context)
-  const post = (entry: object) => (context as { doPost: (e: unknown) => { ok: boolean; fields?: string[] } }).doPost({ postData: { contents: JSON.stringify({ seconds: 9, ...entry }) } })
+  const api = context as { doPost: (e: unknown) => { ok: boolean; error?: string; fields?: string[] }; doGet: () => { ok?: boolean; service?: string } }
+  const postRaw = (contents: string) => api.doPost({ postData: { contents } })
+  const post = (entry: object) => postRaw(JSON.stringify({ seconds: 9, ...entry }))
   const forms = JSON.parse(vm.runInContext('JSON.stringify(FORMS)', context)) as Record<string, { tab: string; fields: string[]; required: string[] }>
-  return { tabs, mail, post, forms }
+  const limits = JSON.parse(vm.runInContext('JSON.stringify(LIMITS)', context)) as Record<string, number>
+  return { tabs, mail, post, postRaw, get: api.doGet, forms, limits, google, rows }
 }
 
 const answers: Record<string, string> = {
@@ -98,5 +108,100 @@ test('a uniqname works with or without the rest of the address', () => {
   assert.equal(post({ ...siteForms.membership.sends, name: 'Test Person', uniqname: ' Testers@umich.edu ', form: 'membership' }).ok, true)
   assert.equal(tabs.Membership[1][2], 'testers')
   assert.equal(uniqnameProblem('testers@umich.edu'), '')
+  assert.equal(tidy({ uniqname: ' Testers@UMICH.edu ' }).uniqname, 'testers')
+  assert.ok(uniqnameProblem(tidy({ uniqname: 'Jane Doe' }).uniqname), 'a name typed here is caught')
   assert.ok(uniqnameProblem('not a name'))
+})
+
+test('the same entry sent again after a lost reply is one row and one email', () => {
+  const { tabs, mail, post } = script()
+  for (let i = 0; i < 3; i++) assert.equal(post({ ...filled('contact'), form: 'contact', seconds: 9 + i }).ok, true)
+  assert.equal(tabs.Contact.length, 2)
+  assert.equal(mail.length, 1)
+  post({ ...filled('contact'), form: 'contact', message: 'Hello again' })
+  assert.equal(tabs.Contact.length, 3)
+})
+
+test('a flood is saved but stops sending email, and one form filling up leaves the others open', () => {
+  const { tabs, mail, post } = script()
+  const send = (i: number) => post({ ...filled('contact'), form: 'contact', message: `Message ${i}` })
+  for (let i = 0; i < 150; i++) assert.equal(send(i).ok, true)
+  assert.equal(tabs.Contact.length, 151)
+  assert.equal(mail.length, 21)
+  assert.match(mail.at(-1)!.subject, /many entries/)
+  assert.match(send(150).error!, /busy/)
+  assert.equal(post({ ...filled('membership'), form: 'membership' }).ok, true)
+})
+
+test('a full tab grows, a stuck lock answers busy and a refused reply address still sends the email', () => {
+  const { tabs, mail, post, google, rows } = script()
+  post({ ...filled('contact'), form: 'contact' })
+  rows.Contact = 2
+  assert.equal(post({ ...filled('contact'), form: 'contact', message: 'Row three' }).ok, true)
+  assert.equal(tabs.Contact.length, 3)
+  google.refuseReplyTo = true
+  assert.equal(post({ ...filled('contact'), form: 'contact', message: 'Row four' }).ok, true)
+  assert.equal(mail.length, 3)
+  assert.equal(mail[2].replyTo, undefined)
+  google.locked = true
+  assert.match(post({ ...filled('contact'), form: 'contact', message: 'Row five' }).error!, /busy/)
+  assert.equal(tabs.Contact.length, 4)
+})
+
+test('answers are kept as typed and private words stay out of the log', () => {
+  const { tabs, post, postRaw, google } = script()
+  const cell = (message: string) => { post({ ...filled('contact'), form: 'contact', message }); return tabs.Contact.at(-1)![4] }
+  for (const message of ['Jan 5', '1/2', '+1 734 555 0100', 'TRUE', '’Tis fine', '@someone', '-5']) assert.equal(cell(message), `'${message}`)
+  assert.equal(cell('I use a wheelchair'), 'I use a wheelchair')
+  assert.equal(cell('one\r\ntwo'), 'one\ntwo')
+  for (const junk of ['jane@example.com {', 'null', '[]', '']) assert.equal(postRaw(junk).ok, false)
+  assert.equal(google.log.some((line) => line.includes('jane')), false)
+})
+
+test('an answer that is too long is turned down on the page and in the script, never cut', () => {
+  const { tabs, post, limits } = script()
+  const long = { ...filled('contact'), message: 'x'.repeat(4001) }
+  assert.match(checkForm(siteForms.contact, long).message, /4,000 characters. You have 4,001/)
+  const reply = post({ ...long, form: 'contact' })
+  assert.deepEqual([reply.ok, [...reply.fields!]], [false, ['message']])
+  assert.equal(tabs.Contact, undefined)
+  for (const { fields } of Object.values(siteForms)) for (const f of fields) if (f.kind === 'textarea') assert.equal(f.max, limits[f.name], f.name)
+})
+
+test('pasted addresses and names with accents, quotes or emoji come out right', () => {
+  for (const email of [' zoe@example.com ', 'mailto:zoe@example.com', 'Zoë O <zoe@example.com>', 'zoe@example.com.']) assert.equal(tidy({ email }).email, 'zoe@example.com')
+  assert.equal(tidy({ resume: 'docs.google.com/document/d/1' }).resume, 'https://docs.google.com/document/d/1')
+  assert.equal(tidy({ resume: 'https://example.com/a' }).resume, 'https://example.com/a')
+  for (const [name, letters, first] of [['Zoë O’Brien-Núñez 🎉', 'ZO', 'Zoë'], ['🎉 Zoë', 'Z', 'Zoë'], ['“D’Angelo” (Dee) Smith', 'DS', '“D’Angelo”'], ['E\u0301lodie', 'E\u0301', 'E\u0301lodie'], ['🎉', '🎉', '🎉'], ['', '', undefined]] as const) {
+    assert.equal(initials(name), letters)
+    assert.equal(nameWords(name)[0], first)
+  }
+})
+
+test('only a saved entry counts as sent', async (t) => {
+  const { get } = script()
+  assert.equal(get().ok, undefined)
+  let reply: () => Promise<Response>
+  t.mock.method(globalThis, 'fetch', (url: string, init: RequestInit) => {
+    assert.equal(url, FORM_ENDPOINT)
+    assert.equal(new Headers(init.headers).get('content-type'), 'text/plain;charset=utf-8')
+    return new Promise((done, stop) => { init.signal!.addEventListener('abort', () => stop(init.signal!.reason)); reply().then(done, stop) })
+  })
+  const send = () => sendForm('contact', filled('contact'), 9)
+  reply = async () => Response.json({ ok: true })
+  assert.equal((await send()).ok, true)
+  reply = async () => Response.json({ ok: false, error: 'Please fill in every required field.', fields: ['message', 'school'] })
+  assert.deepEqual((await send()).fields, ['message'])
+  // The script as first deployed answers a visit with ok, which is not a saved entry.
+  for (const answer of [Response.json({ ok: true, service: 'UBLDA forms' }), new Response('<!doctype html>'), new Response('', { status: 500 })]) {
+    reply = async () => answer
+    await assert.rejects(send())
+  }
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  reply = () => new Promise(() => {})
+  const waiting = send()
+  t.mock.timers.tick(60_000)
+  const late = await waiting
+  assert.equal(late.ok, false)
+  assert.match(late.error!, /didn’t hear back/)
 })

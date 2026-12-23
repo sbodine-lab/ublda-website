@@ -9,7 +9,7 @@
 .chats-top p { margin-left: auto !important; }
 .chat-arrows { display: flex; gap: 8px; flex: none; }
 .eq-site .chat-arrows button { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 1.5px solid #0a365866; border-radius: 50%; background: #fff; color: #0a3658; cursor: pointer; }
-.eq-site .chat-arrows button:hover { background: #dcefeb; }
+@media (hover: hover) { .eq-site .chat-arrows button:hover { background: #dcefeb; } }
 .eq-site .chat-arrows button[aria-disabled="true"] { opacity: .4; background: none; cursor: default; }
 .chat-arrows svg { width: 20px; }
 .eq-site .chats p { margin: 0; max-width: 40ch; font: 400 clamp(1.125rem, 1.5vw, 1.375rem)/1.45 ClubSans, sans-serif; text-wrap: pretty; }
@@ -17,7 +17,7 @@
 .eq-site .chats a:hover { text-decoration-thickness: 2px; }
 
 .eq-site .chat-seats { position: relative; display: flex; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 0 var(--side); scrollbar-width: thin; scrollbar-color: #0a365880 transparent; margin: clamp(32px, 4vw, 60px) 0 0; padding: 0 var(--side) 20px; list-style: none; }
-.eq-site .chat-seats li { flex: 0 0 clamp(196px, 15.5vw, 264px); scroll-snap-align: start; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; }
+.eq-site .chat-seats li { flex: 0 0 max(12.25rem, clamp(196px, 15.5vw, 264px)); scroll-snap-align: start; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; }
 .chat-person { position: relative; display: block; overflow: hidden; margin: 0 clamp(4px, .6vw, 10px); border-radius: 200px 200px 0 0; background: #cfe0ee; }
 .chat-seats li:nth-child(3n + 2) .chat-person { background: #f0dcb1; }
 .chat-seats li:nth-child(3n) .chat-person { background: #b0d9cf; }
@@ -53,7 +53,7 @@
   .chats { --side: var(--edge, 20px); }
   .chats-top p { margin-left: 0 !important; }
   .chat-arrows { display: none; }
-  .eq-site .chat-seats li { flex-basis: clamp(168px, 43vw, 196px); }
+  .eq-site .chat-seats li { flex-basis: max(10.5rem, clamp(168px, 43vw, 196px)); }
   .chat-person { margin: 0 4px; }
   .chat-card { padding: 14px 4px 0; border-top-width: 10px; }
 }

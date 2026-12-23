@@ -25,8 +25,12 @@ export function Partnerships() {
   // What someone typed follows them from one choice to the next.
   const typed = useRef<Values>({});
   const list = useRef<HTMLUListElement>(null);
+  const picked = useRef(-1000);
 
-  const pick = (at: number) => {
+  const pick = (at: number, time: number) => {
+    // The second half of a double click would close what the first one opened.
+    if (time - picked.current < 500) return;
+    picked.current = time;
     const rows = [...list.current!.children] as HTMLElement[];
     // Where this row ends up once the open form above it has closed.
     const closing = open >= 0 && open < at ? rows[open].lastElementChild!.getBoundingClientRect().height : 0;
@@ -54,7 +58,7 @@ export function Partnerships() {
           return (
             <li key={way} data-open={at === open}>
               <h2>
-                <button type="button" aria-expanded={at === open} aria-controls={`rel-${IDS[at]}`} onClick={() => pick(at)}>
+                <button type="button" aria-expanded={at === open} aria-controls={`rel-${IDS[at]}`} onClick={(e) => pick(at, e.timeStamp)}>
                   <span>{whole(way)}</span> <ArrowRight aria-hidden="true" />
                 </button>
               </h2>

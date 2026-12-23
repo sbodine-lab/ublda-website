@@ -49,7 +49,7 @@ export const stories: Record<string, Beat[]> = {
       choices: { label: "Accessible seats at Michigan Stadium", play: true, options: [
         { label: "Before", figure: "81 pairs", text: "The Justice Department counted 81 pairs, all in the end zones." },
         { label: "2008 season", figure: "177 pairs", text: "The settlement called for these, including about 96 along the east side." },
-        { label: "2010 season", figure: "329 pairs", text: "It called for at least this many, including about 224 on the sidelines." },
+        { label: "2010 season", figure: "329 pairs", text: "The settlement called for at least this many, including about 224 on the sidelines." },
       ] },
     },
     {

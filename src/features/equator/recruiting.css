@@ -2,25 +2,45 @@
 .mtc { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 0 12px; margin: 72px 24px 0; padding: 30px 0; border-radius: 28px; background: #0a3658; color: #fff; }
 .eq-site .edition .mtc p { margin: 0; padding: 0 var(--in); color: inherit; }
 .eq-site .edition .mtc .mtc-date { font: 400 clamp(2rem, 3.4vw, 3rem)/1 var(--serif); letter-spacing: -.03em; white-space: nowrap; }
-.eq-site .edition .mtc .mtc-words { font-size: 1.125rem; line-height: 1.4; }
+.eq-site .edition .mtc .mtc-words { font-size: 1.125rem; line-height: 1.4; text-wrap: balance; }
 .mtc-words strong { display: block; margin-bottom: 4px; font: 400 1.75rem/1.15 var(--serif); letter-spacing: -.02em; }
 
 .rush { container: rush / inline-size; padding: 88px 24px 0; color: var(--navy); }
 .program .rush { padding: 0 var(--edge) 72px; }
 .eq-site .edition .rush h2 { margin: 0 0 26px; font-size: var(--t-section); color: var(--navy); }
-/* Dates sit in circles strung on the ribbon. Ones still to be set are outlined. */
-.rush-path { position: relative; margin-top: -44px; }
-.rush-ribbon { position: absolute; inset: 0 0 auto; width: 100%; height: 312px; overflow: visible; }
+/* Dates sit in circles, one under the other. */
+.rush-path { position: relative; }
+.rush-ribbon { display: none; position: absolute; inset: 0 0 auto; width: 100%; height: 312px; overflow: visible; }
 .rush-ribbon path { fill: none; stroke-width: 9.5; vector-effect: non-scaling-stroke; }
-.rush ol { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.rush li { --fill: #cfe0ee; --ink: #0a3658; display: flex; flex-direction: column; align-items: center; margin: 0; padding: var(--drop) 8px 0; text-align: center; overflow-wrap: normal; }
+.rush ol { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.rush li { --fill: #cfe0ee; --ink: #0a3658; position: relative; display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); column-gap: 20px; align-content: center; margin: 0; padding: 0; overflow-wrap: normal; }
+.rush li:not(:last-child)::before { content: ""; position: absolute; left: calc(3.625rem - 18px); top: 3.625rem; width: 36px; height: calc(100% + 20px); background: linear-gradient(90deg, #d2a54b 25%, #67b8b3 0 50%, #b0d9cf 0 75%, #0a3658 0); }
 .rush li:nth-child(1) { --fill: #0a3658; --ink: #fff; }
 .rush li:nth-child(4) { --fill: #f0dcb1; }
 .rush li:nth-child(5) { --fill: #b0d9cf; }
-.eq-site .edition .rush li .rush-when { order: -1; display: grid; place-items: center; text-align: center; width: 156px; height: 156px; margin-bottom: 18px; padding: 0 20px; border-radius: 50%; background: var(--fill); color: var(--ink); font-size: 1.1875rem; line-height: 1.25; text-wrap: balance; }
+.eq-site .edition .rush li .rush-when { position: relative; z-index: 1; grid-area: 1 / 1 / 3 / 2; display: grid; place-items: center; text-align: center; width: 7.25rem; height: 7.25rem; margin: 0; padding: 0 12px; border-radius: 50%; background: var(--fill); color: var(--ink); font-size: 1rem; line-height: 1.25; text-wrap: balance; }
 .eq-site .edition .rush li[data-open="true"] .rush-when { background: #fff; border: 2.5px dashed #0a3658; }
-.eq-site .edition .rush h3 { margin: 0; font: 400 var(--t-item)/1.12 var(--serif); letter-spacing: -.02em; color: inherit; text-wrap: balance; }
+.eq-site .edition .rush h3 { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; font: 400 1.5rem/1.12 var(--serif); letter-spacing: -.02em; color: inherit; text-wrap: balance; }
+.eq-site .edition .rush li:has(p + p) h3 { grid-row: 1; align-self: end; }
 .eq-site .edition .rush li p { margin: 6px 0 0; font-size: 1.0625rem; line-height: 1.35; color: inherit; }
+.rush li p:not(.rush-when) { grid-column: 2; align-self: start; }
+/* With room for all five, they hang on a ribbon. Measured in text size, so
+   enlarged text stacks the dates again. */
+@container rush (min-width: 53.01rem) {
+  .rush-path { margin-top: -44px; }
+  .rush-ribbon { display: block; }
+  .rush ol { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+  .rush li { display: flex; flex-direction: column; align-items: center; align-content: normal; padding: var(--drop) 8px 0; text-align: center; }
+  .rush li:not(:last-child)::before { content: none; }
+  .eq-site .edition .rush li .rush-when { order: -1; width: 156px; height: 156px; margin-bottom: 18px; padding: 0 20px; font-size: 1.1875rem; }
+  .eq-site .edition .rush li h3:nth-child(n) { align-self: auto; font-size: var(--t-item); }
+  .rush li p:not(.rush-when) { align-self: auto; }
+}
+@container rush (max-width: 15rem) {
+  .rush li { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .rush li:nth-child(n)::before { content: none; }
+  .eq-site .edition .rush li:nth-child(n) :is(h3, p:not(.rush-when)) { grid-area: auto; }
+}
 .rush-contact { display: flex; align-items: center; gap: 16px 24px; margin-top: 44px; }
 .eq-site .edition .rush-contact p { margin: 0; font-size: 1.125rem; line-height: 1.4; }
 .eq-site .edition .rush .rush-contact a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-left: auto; padding: 0 24px; border-radius: 40px; background: #0a3658; color: #fff; font: 1rem/1.2 ClubSans, Arial, sans-serif; text-decoration: none; }
@@ -42,24 +62,6 @@
 }
 @keyframes rush-draw { from { clip-path: inset(-20px 90% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
 
-/* Measured in text size, so enlarged text stacks the dates too. */
-@container rush (max-width: 53rem) {
-  .rush-path { margin-top: 0; }
-  .rush-ribbon { display: none; }
-  .rush ol { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .rush li { position: relative; display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); column-gap: 20px; align-content: center; padding: 0; text-align: left; }
-  .rush li:not(:last-child)::before { content: ""; position: absolute; left: calc(3.625rem - 18px); top: 3.625rem; width: 36px; height: calc(100% + 20px); background: linear-gradient(90deg, #d2a54b 25%, #67b8b3 0 50%, #b0d9cf 0 75%, #0a3658 0); }
-  .eq-site .edition .rush li .rush-when { position: relative; z-index: 1; grid-area: 1 / 1 / 3 / 2; width: 7.25rem; height: 7.25rem; margin: 0; padding: 0 12px; font-size: 1rem; }
-  .rush h3 { grid-column: 2; align-self: center; grid-row: 1 / 3; }
-  .rush li:has(p + p) h3 { grid-row: 1; align-self: end; }
-  .rush li p:not(.rush-when) { grid-column: 2; align-self: start; }
-  .eq-site .edition .rush h3 { font-size: 1.5rem; }
-}
-@container rush (max-width: 15rem) {
-  .rush li { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
-  .rush li:nth-child(n)::before { content: none; }
-  .rush li:nth-child(n) :is(h3, p) { grid-area: auto; }
-}
 @media (max-width: 767px) {
   .mtc { gap: 10px; margin: 40px var(--edge) 0; padding: 20px 0 22px; border-radius: 22px; }
   .eq-site .edition .mtc .mtc-date { white-space: normal; }

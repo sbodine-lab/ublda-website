@@ -62,7 +62,7 @@
 .opps-tools { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 16px; align-items: center; scroll-margin-top: 104px; overflow-anchor: none; }
 .opps-search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px; border-radius: 99px; border: 1px solid #0a365880; background: #fff; }
 .opps-search svg { width: 18px; height: 18px; flex: none; }
-.eq-site .opps .opps-search input { border: 0; outline: 0; background: none; font: 400 1rem/1.2 ClubSans, system-ui, sans-serif; color: #0a3658; width: 100%; min-width: 0; height: 100%; }
+.eq-site .opps .opps-search input { border: 0; outline: 0; background: none; font: 400 1rem/1.2 ClubSans, system-ui, sans-serif; color: #0a3658; width: 100%; min-width: 0; height: 100%; text-overflow: ellipsis; }
 .eq-site .opps .opps-search input::placeholder { color: #1f4560; opacity: 1; }
 .opps-search:focus-within { border-color: #1a5651; box-shadow: 0 0 0 2px #1a5651; }
 /* Who it is for is one joined control, so the choice reads before the filters. */
@@ -147,7 +147,7 @@
 .eq-site .opps .opps-actions .opps-go:hover { background: #1a5651; border-color: #1a5651; }
 .eq-site .opps .opps-keep.is-on { color: #1a5651; border-color: #1a5651; }
 .opps-actions svg { width: 16px; height: 16px; }
-.eq-site .opps .opps-writeup { margin: 0; font-size: 1.0625rem; line-height: 1.5; max-width: none; }
+.eq-site .opps .opps-writeup { margin: 0; font-size: 1.0625rem; line-height: 1.5; max-width: none; text-wrap: pretty; }
 .opps-sheet dl { margin: 24px 0 0; width: 100%; border-top: 1px solid #0a365822; }
 .opps-sheet dl div { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 13px 0; border-bottom: 1px solid #0a365822; }
 .opps-sheet dt { font-size: 0.9375rem; line-height: 1.45; color: #1f4560; }
@@ -171,10 +171,14 @@
   .is-wrap .opps-track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
   .opps-mark { padding: 0 8%; font-size: 1rem; }
   .opps-tools { gap: 12px; }
-  .opps-fields { gap: 8px; margin-bottom: 14px; }
-  .eq-site .opps .opps-fields button { min-height: 46px; padding: 0 16px; font-size: 1.125rem; }
-  .opps-toggles, .opps-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--edge, 24px)); padding: 4px var(--edge, 24px); scrollbar-width: none; }
-  .opps-toggles::-webkit-scrollbar, .opps-tabs::-webkit-scrollbar { display: none; }
+  /* One even control: three columns, each label on at most two lines. */
+  .opps-whom { justify-self: stretch; display: grid; grid-template-columns: auto 1fr 1.12fr; }
+  .eq-site .opps .opps-whom button { min-height: 52px; padding: 4px 8px; line-height: 1.2; text-wrap: balance; }
+  .eq-site .opps .opps-whom button:first-child { padding-inline: 18px; }
+  .eq-site .opps .opps-fields button { flex: none; min-height: 46px; padding: 0 16px; font-size: 1.125rem; }
+  .opps-toggles, .opps-fields, .opps-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--edge, 24px)); padding: 4px var(--edge, 24px); scrollbar-width: none; }
+  .opps-fields { gap: 8px; }
+  .opps-toggles::-webkit-scrollbar, .opps-fields::-webkit-scrollbar, .opps-tabs::-webkit-scrollbar { display: none; }
   .opps-tabs { gap: 0 24px; padding-block: 0; }
   .eq-site .opps .opps-tabs button { margin-bottom: 0; }
   .opps-sheet article { padding: 28px 22px 24px; }
@@ -192,5 +196,12 @@
   .opps-mark { padding: 0 6%; font-size: 1rem; }
 }
 @media (max-width: 359px) {
+  .eq-site .opps .opps-whom button { padding-inline: 4px; font-size: 0.875rem; }
   .opps-name { font-size: 0.9375rem; }
+}
+/* Contrast themes take the tiles' colors away, so each logo keeps the ground it
+   was drawn for. */
+@media (forced-colors: active) {
+  .eq-site .opps :is(.opps-logo:not(.is-text), .opps-chip) { forced-color-adjust: none; padding: 8px; border-radius: 8px; background: #fff; }
+  .eq-site .opps :is(.opps-logo, .opps-chip).is-dark { background: #0a3658; }
 }

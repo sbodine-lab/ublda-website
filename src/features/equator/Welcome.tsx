@@ -25,7 +25,8 @@ export function Welcome({ name, note, children }: { name: string; note: string; 
   const title = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
-    card.current?.scrollIntoView({ block: "nearest" });
+    const { offsetHeight } = card.current!;
+    card.current?.scrollIntoView({ block: offsetHeight > innerHeight - 120 ? "start" : "nearest" });
   }, []);
 
   return (

@@ -8,13 +8,17 @@ import { siteForms } from '../src/lib/siteForms.ts'
 /** Runs visitor-counts/Code.js against a small stand-in for Google's services. */
 function script(viewer = '') {
   const tabs: Record<string, unknown[][]> = {}
+  const grid = { rows: 1000 }
   const state = { today: '2026-12-22', viewer }
   const chain: object = new Proxy({}, { get: () => () => chain })
   const sheet = (name: string) => tabs[name] && {
     getLastRow: () => tabs[name].length,
+    getMaxRows: () => grid.rows,
+    insertRowAfter() { grid.rows++ },
     setFrozenRows() {}, setColumnWidths() {},
     deleteRows: (row: number, count: number) => tabs[name].splice(row - 1, count),
     getRange: (row: number, col: number, height: number, width: number) => {
+      if (row + height - 1 > grid.rows) throw new Error('The coordinates of the range are outside the dimensions of the sheet.')
       const range = {
         getValues: () => tabs[name].slice(row - 1, row - 1 + height).map((r) => r.slice(col - 1, col - 1 + width)),
         setNumberFormats: () => range,
@@ -36,7 +40,7 @@ function script(viewer = '') {
   })
   vm.runInContext(fs.readFileSync(new URL('../visitor-counts/Code.js', import.meta.url), 'utf8'), context)
   const api = context as { doPost: (e: unknown) => string; summary: (days: number) => Record<string, unknown>; setup: () => void }
-  return { tabs, state, setup: api.setup, summary: (d: number) => JSON.parse(JSON.stringify(api.summary(d))), post: (body: object) => api.doPost({ postData: { contents: JSON.stringify(body) } }), context }
+  return { tabs, state, grid, setup: api.setup, summary: (d: number) => JSON.parse(JSON.stringify(api.summary(d))), post: (body: object) => api.doPost({ postData: { contents: JSON.stringify(body) } }), context }
 }
 const visit = { page: '/', source: 'Google', device: 'Phone' }
 
@@ -73,6 +77,13 @@ test('junk is dropped', () => {
   assert.equal(s.tabs.Counts.length, 121)
   s.post({ page: '/' })
   assert.equal(s.tabs.Counts[1][3], 2)
+})
+
+test('counting goes on when the tab is full', () => {
+  const s = script()
+  s.grid.rows = 4
+  for (const day of ['2026-12-22', '2026-12-23']) { s.state.today = day; s.post(visit) }
+  assert.equal(s.tabs.Counts.length, 7)
 })
 
 test('totals older than 25 months are deleted', () => {

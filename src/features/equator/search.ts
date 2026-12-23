@@ -3,8 +3,8 @@
 // terms, or when it is one letter off (so "accomodation" still finds things).
 
 const GROUPS: string[][] = [
-  ["adhd", "add", "attention", "focus", "neurodivergent", "neurodiversity", "executive function"],
-  ["autism", "autistic", "asd", "neurodivergent", "neurodiversity"],
+  ["adhd", "add", "attention", "focus", "neurodivergent", "neuro divergent", "neurodiversity", "executive function"],
+  ["autism", "autistic", "asd", "aspergers", "neurodivergent", "neuro divergent", "neurodiversity"],
   ["dyslexia", "learning disability", "reading", "print", "audiobook", "text-to-speech"],
   ["blind", "low vision", "vision", "visual", "screen reader", "braille", "magnification"],
   ["deaf", "hard of hearing", "hearing", "asl", "sign language", "interpreter", "cart", "caption", "captioning"],
@@ -12,7 +12,7 @@ const GROUPS: string[][] = [
   ["injury", "injured", "broken", "broke", "leg", "arm", "ankle", "wrist", "foot", "knee", "concussion", "surgery", "temporary", "crutches", "sprain", "sprained"],
   ["anxiety", "depression", "mental health", "therapy", "therapist", "counseling", "counselor", "caps", "stress"],
   ["crisis", "emergency", "urgent", "suicide", "988", "right now"],
-  ["chronic", "illness", "flare", "fatigue"],
+  ["chronic", "illness", "flare", "fatigue", "crohns", "colitis", "lupus"],
   ["exam", "exams", "test", "testing", "extra time", "extended time", "quiet room", "midterm", "final"],
   ["notes", "note-taking", "notetaking", "recording", "lecture", "genio", "read&write"],
   ["housing", "dorm", "residence", "lease", "landlord", "apartment"],
@@ -32,69 +32,92 @@ const GROUPS: string[][] = [
   ["withdraw", "withdrawal", "withdrawing", "time off", "medical leave"],
   ["finance", "banking", "investment", "bank", "wall street"],
   ["consulting", "strategy", "big four"],
-  ["startup", "founder", "entrepreneur", "accelerator", "pitch", "venture"],
+  ["startup", "founder", "entrepreneur", "entrepreneurship", "accelerator", "pitch", "venture"],
   ["government", "federal", "policy", "congress", "washington", "dc", "public service"],
   ["remote", "virtual", "online"],
+  ["healthcare", "health care"],
+  ["umich", "u m"],
+  ["jpmorganchase", "jp morgan", "j p morgan", "chase"],
   ["paid", "stipend", "salary", "wage"],
-  ["freshman", "first-year", "sophomore", "junior", "senior", "undergraduate", "undergrad"],
+  ["freshman", "freshmen", "first-year", "sophomore", "junior", "senior", "undergraduate", "undergrad"],
 ];
 
-const STOP = new Set("i im my me a an the to for of need needs help with have got is am and in on at how do can get want".split(" "));
+const STOP = new Set(("i im my me a an the to for of or and need needs help with have got is am are be in on at by how do can get want find any some that who " +
+  "student students program programs opportunity opportunities").split(" "));
 
-const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ").trim();
+/** Lower case, no accents or punctuation, and "$5,000" as 5000. */
+export const norm = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f’'‘]/g, "").toLowerCase().replace(/(\d),(?=\d{3})/g, "$1").replace(/[^a-z0-9&]+/g, " ").trim();
 
-function oneOff(a: string, b: string) {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0, j = 0, edits = 0;
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) { i++; j++; continue; }
-    if (++edits > 1) return false;
-    if (a.length > b.length) i++;
-    else if (b.length > a.length) j++;
-    else { i++; j++; }
-  }
-  return edits + (a.length - i) + (b.length - j) <= 1;
+const TERMS = GROUPS.map((group) => group.map(norm));
+
+/** A text broken up once, so each key press only has to look words up. */
+export type Searchable = { text: string; words: string[]; has: Set<string> };
+export function searchable(text: string): Searchable {
+  const plain = norm(text);
+  const has = new Set(plain.split(" "));
+  return { text: plain, words: [...has], has };
 }
 
+/** One letter added, missing, wrong or swapped with its neighbor. */
+export function oneOff(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const swapped = a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+  return swapped || a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
+
+const single = (word: string) => (word.length < 4 || /(ss|us|is)$/.test(word) ? word : word.replace(/ies$/, "y").replace(/s$/, ""));
+
 function related(word: string) {
-  const out = new Set([word]);
-  for (const g of GROUPS) if (g.some((t) => t === word || (word.length > 3 && t.startsWith(word)))) g.forEach((t) => out.add(t));
+  const out = new Set([word, single(word)]);
+  for (const g of TERMS) if (g.some((t) => t === word || (word.length > 3 && t.startsWith(word)))) g.forEach((t) => out.add(t));
   return [...out];
 }
 
 /** Build a matcher for a query. Returns null when the query is empty. */
-export function matcher(query: string): ((text: string) => boolean) | null {
+export function matcher(query: string): ((text: Searchable) => boolean) | null {
+  if (!query.trim()) return null;
   const q = norm(query);
-  if (!q) return null;
+  if (!q) return () => false;
   const wholeGroup = related(q);
   const kept = q.split(" ").filter((w) => !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
-  const words = (kept.length ? kept : q.split(" ")).map(related);
-  const hit = (hay: string, tokens: Set<string>, list: string[], alts: string[]) =>
-    alts.some((t, i) =>
-      t.includes(" ")
-        ? hay.includes(t)
-        : tokens.has(t) || tokens.has(t + "s") || (i === 0 && t.length > 3 && list.some((tok) => tok.startsWith(t))),
-    );
-  return (text: string) => {
-    const hay = norm(text);
-    const list = hay.split(/[^a-z0-9&]+/);
-    const tokens = new Set(list);
-    if (wholeGroup.length > 1 && hit(hay, tokens, list, wholeGroup)) return true;
-    return words.every(
+  const asked = (kept.length ? kept : q.split(" ")).map(related);
+  // Only what was typed may match the start of a longer word.
+  const hit = ({ text, words, has }: Searchable, terms: string[]) =>
+    terms.some((t) => (t.includes(" ") ? text.includes(t) : has.has(t) || has.has(`${t}s`))) ||
+    (terms[0].length > 3 && words.some((w) => w.startsWith(terms[0])));
+  return (item) =>
+    (wholeGroup.length > 2 && hit(item, wholeGroup)) ||
+    asked.every(
       (alts) =>
-        hit(hay, tokens, list, alts) ||
-        (alts[0].length >= 5 && list.some((tok) => tok.length >= 4 && oneOff(tok.slice(0, alts[0].length + 1), alts[0]))),
+        hit(item, alts) ||
+        (alts[0].length >= 5 && item.words.some((w) => w.length >= 4 && oneOff(w.slice(0, alts[0].length + 1), alts[0]))),
     );
-  };
 }
 
-/** Keep a page's search and filters in the address bar so a view can be shared. */
+/** Keep a page's search and filters in the address bar so a view can be shared.
+    `state` stays with this visit and out of the address. */
 export function readParams() {
   return new URLSearchParams(location.search);
 }
-export function writeParams(values: Record<string, string>) {
+export function writeParams(values: Record<string, string>, state: object = {}) {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(values)) if (v) p.set(k, v);
   const s = p.toString();
-  history.replaceState(history.state, "", location.pathname + (s ? `?${s}` : "") + location.hash);
+  try {
+    history.replaceState({ ...history.state, ...state }, "", location.pathname + (s ? `?${s}` : "") + location.hash);
+  } catch {
+    // Safari and Firefox refuse after a burst of typing. The next change tries again.
+  }
+}
+
+/** The part of the address after #. A cut-off link can hold text that cannot be decoded. */
+export function readHash(hash = location.hash) {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return "";
+  }
 }

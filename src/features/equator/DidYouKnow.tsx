@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PageHeading } from "./Editions";
 import { thisWeeksPicks } from "./didYouKnow";
+import { openInPlace } from "./openInPlace";
 import "./resources.css";
 import "./didYouKnow.css";
 
@@ -33,7 +34,7 @@ export function DidYouKnow() {
         <div>
           {rest.map((k) => (
             <details key={k.id} className="res-fold" name="more-to-know">
-              <summary><h3>{k.fact}</h3><Plus aria-hidden="true" /></summary>
+              <summary onClick={openInPlace}><h3>{k.fact}</h3><Plus aria-hidden="true" /></summary>
               <div className="dyk-more">
                 <p>{k.detail}</p>
                 <a href={k.url}>{k.link}<ArrowUpRight aria-hidden="true" /></a>

@@ -43,7 +43,7 @@ function Projects() {
   return <>
     <ArcQuestion />
     <figure className="program-guest">
-      <img src="/guests/lewis.webp" width="960" height="1200" alt="Lloyd Lewis" />
+      <img src="/guests/lewis.webp" width="960" height="1200" alt="" />
       <figcaption>
         <h3>Lloyd Lewis</h3>
         <p>In April 2026, Arc’s president and CEO joined students at Michigan Ross by video to discuss employment in retail. The conversation led to our first consulting project.</p>
@@ -74,7 +74,7 @@ function Projects() {
         <h2>Winter 2027</h2>
         <div>
           <p>{client}</p>
-          <p><Link to="/consulting/apply">See how to apply</Link></p>
+          <p><Link to="/consulting/apply">See the recruiting timeline</Link></p>
         </div>
       </section>
     </div>
@@ -172,9 +172,6 @@ export default function Consulting() {
     if (previousPage.current !== page) document.getElementById('main-content')?.focus({ preventScroll: true })
     previousPage.current = page
     window.scrollTo({ top: 0, behavior: 'instant' })
-    const previous = document.title
-    document.title = page ? links.find(([, path]) => path === `${home}/${page}`)![0] + ' | UBLDA Consulting' : 'UBLDA Consulting'
-    return () => { document.title = previous }
   }, [page])
   if (page === null) {
     const destination = slug === 'leadership' ? '/team'

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const base = process.argv[2] || 'http://127.0.0.1:5180';
 const output = process.argv[3] || 'outputs/scroll-performance';
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 const results = [];
 try {
   for (const route of ['/', '/consulting']) {
@@ -28,7 +28,12 @@ try {
       await page.evaluate(() => { window.__sampling = true; let last = performance.now(); const tick = time => { window.__perf.frames.push(time-last); last=time; if(window.__sampling) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
       for (let step = 0; step < 28; step++) {
         if (device === 'mobile') {
-          await cdp.send('Input.synthesizeScrollGesture', { x: 195, y: 650, yDistance: -430, speed: 1800, gestureSourceType: 'touch' });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 650 }] });
+          for (let y = 614; y >= 218; y -= 36) {
+            await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y }] });
+            await page.waitForTimeout(16);
+          }
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         } else await page.mouse.wheel(0, 430);
         await page.waitForTimeout(85);
       }

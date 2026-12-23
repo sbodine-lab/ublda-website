@@ -2,15 +2,16 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
 import {
-  applyBy,
   closingSoon,
   countdown,
   eventDates,
   inPerson,
+  nextDate,
   niches,
   opportunities,
   shortDate,
   types,
+  whenLabel,
   whoLabel,
   type Opportunity,
 } from "./opportunityList";
@@ -33,13 +34,7 @@ export function Catalog({ children }: { children: ReactNode }) {
   return <div ref={root}>{children}</div>;
 }
 
-function due(o: Opportunity) {
-  const by = applyBy(o);
-  if (o.opens && o.opens > new Date().toISOString().slice(0, 10)) return `Opens ${shortDate(o.opens)}`;
-  if (by) return `${o.type === "Events" ? "Register" : "Apply"} by ${shortDate(by)}`;
-  if (o.starts) return [eventDates(o), o.place].filter(Boolean).join(", ");
-  return "";
-}
+const due = (o: Opportunity) => nextDate(o) || (o.starts ? [eventDates(o), o.place].filter(Boolean).join(", ") : "");
 
 export function Mosaic({ show }: { show: Show }) {
   return (
@@ -138,7 +133,7 @@ export function AtMichigan({ show, all }: { show: Show; all: () => void }) {
             <button type="button" onClick={() => show(o)}>
               <span className="cat-name">{o.name}</span>
               <span className="cat-line">{o.summary}</span>
-              <span className="cat-who">{o.when}</span>
+              <span className="cat-who">{whenLabel(o)}</span>
             </button>
           </li>
         ))}
@@ -161,7 +156,7 @@ export function Sums({ show, all }: { show: Show; all: (who: "everyone" | "disab
                     <button type="button" onClick={() => show(o)}>
                       <span className="cat-sum">{sum.includes("|") && <small>{sum.split("|")[0]} </small>}{sum.split("|").pop()}</span>
                       <span className="cat-name">{o.name}</span>
-                      <span className="cat-line">{o.only ? whoLabel(o) : due(o) || o.when}</span>
+                      <span className="cat-line">{o.only ? whoLabel(o) : due(o) || whenLabel(o)}</span>
                     </button>
                   </li>
               ))}
@@ -190,6 +185,7 @@ export function Agenda({ show, all }: { show: Show; all: () => void }) {
   if (!events.length) return null;
   return (
     <section className={lead ? "cat-agenda" : "cat-agenda is-plain"} aria-labelledby="cat-agenda-h">
+      <h2 id="cat-agenda-h">Go in person</h2>
       {lead?.photo && (
         <button type="button" className="cat-lead" onClick={() => show(lead)}>
           <span className="cat-frame"><img src={lead.photo.src} alt="" width={lead.photo.width} height={lead.photo.height} loading="lazy" style={{ objectPosition: lead.photo.focus }} /></span>
@@ -199,7 +195,6 @@ export function Agenda({ show, all }: { show: Show; all: () => void }) {
         </button>
       )}
       <div>
-        <h2 id="cat-agenda-h">Go in person</h2>
         <ol>
           {rest.map((o) => (
             <li key={o.id}>
@@ -248,6 +243,7 @@ export function FullIndex({ order, show, all }: { order: (a: Opportunity, b: Opp
       <div>
         {types.map((type) => {
           const items = opportunities.filter((o) => o.type === type).sort((a, b) => Number(a.general ?? 0) - Number(b.general ?? 0) || order(a, b));
+          if (!items.length) return null;
           return (
             <section key={type} aria-label={type}>
               <h3>{type}</h3>

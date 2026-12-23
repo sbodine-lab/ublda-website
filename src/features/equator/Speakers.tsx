@@ -23,7 +23,7 @@ const nights = [
   {
     title: "Lloyd Lewis, Arc Thrift Stores",
     date: "April 16, 2026",
-    text: "Lewis joined by video to explain how Arc employs hundreds of people with intellectual and developmental disabilities. The talk became our first consulting project.",
+    text: "Lewis joined by video to explain how Arc employs hundreds of people with intellectual and developmental disabilities. The talk led to our first consulting project.",
     to: "/events/arc-thrift",
   },
   {
@@ -97,7 +97,7 @@ export function SpeakerPage({ id }: { id: string }) {
         </div>
         <div className="speaker-scene" data-ground={ground[id]}>
           <img className="speaker-model" src={`/stories/${id}/backdrop.webp`} alt="" width="900" height="1240" />
-          <img className="speaker-cut" key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={`/guests/${id}-cut-900.webp`} alt={person.name} width="900" height="1125" fetchPriority="high" />
+          <img className="speaker-cut" key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={`/guests/${id}-cut-900.webp`} alt="" width="900" height="1125" fetchPriority="high" />
         </div>
       </header>
       <SpeakerStory key={id} id={id} name={person.name} />
@@ -128,7 +128,7 @@ export function SpeakerPage({ id }: { id: string }) {
           </ul>
           <details>
             <summary>Sources</summary>
-            <p>{person.sources.map(([label, url], i) => <span key={url}>{i > 0 && ", "}<a href={url}>{label}</a></span>)}.</p>
+            <p>{person.sources.map(([label, url], i) => <span key={url}>{i > 0 && "; "}<a href={url}>{label}</a></span>)}.</p>
           </details>
         </div>
       </section>

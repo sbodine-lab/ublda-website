@@ -16,7 +16,9 @@ Joining is the only way to sign up. Rows in the Membership tab marked "Email lis
 - `src/features/equator/JoinPage.tsx` shows the two ways to join and opens the form for the one picked. `/join?program=membership` and `/join?program=consulting` open one straight away.
 - `src/features/equator/GuidedForm.tsx` draws the membership and consulting forms. The `steps` list in `siteForms.ts` sets what is on each screen. The member card appears once someone starts typing.
 - `src/features/equator/SiteForm.tsx` draws the partner and contact forms. A link such as `/contact?topic=speaker` skips the topic question.
-- `src/features/equator/useSend.ts` sends every form.
+- `src/features/equator/useSend.ts` sends every form. It gives up after a minute without an answer.
+- `src/lib/drafts.ts` keeps unsent answers while the tab stays open, so leaving a form and coming back loses nothing. A sent form is forgotten. Nothing is saved on the device.
+- The hidden field in `FormParts.tsx` catches bots. A browser can fill it for a real person, so the page empties it and asks them to press the button again.
 - `src/lib/recruiting.ts` holds the recruiting timeline and the Meet the Clubs dates.
 - `google-apps-script.js` is a copy of the script attached to the Sheet. It checks each entry again and adds one row. It never returns anything from the Sheet.
 
@@ -24,7 +26,7 @@ The web app address is public by design. Anyone who has it can add a row, as wit
 
 ## Opening consulting applications
 
-Set `CONSULTING_APPLICATIONS_OPEN` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions. Entries keep going to the Consulting tab. Check the wording of the questions first, along with the "not open yet" lines in `src/pages/Consulting.tsx`.
+Set `CONSULTING_APPLICATIONS_OPEN` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions and `/join` calls it the consulting application. Entries keep going to the Consulting tab. Check the wording of the questions first, along with the "not open yet" lines in `src/pages/Consulting.tsx`.
 
 ## Coffee chats
 
@@ -37,11 +39,17 @@ Everyone in `content.ts` (the board) and `consultingTeam.ts` (the analysts) appe
 Labels and hints can change freely. If you add or rename a field:
 
 1. Change it in `src/lib/siteForms.ts` and in the `FORMS` list in `google-apps-script.js`. `npm test` fails if the two disagree.
-2. Open the Sheet, choose Extensions, then Apps Script. Paste in the new file and save.
+2. Open the Sheet, choose Extensions, then Apps Script. Paste in the new file and save. A long answer also needs the same limit in both files (`max` and `LIMITS`).
 3. Choose Deploy, then Manage deployments, edit the current one and pick New version. This keeps the same address.
 4. Add the new column heading to the Sheet tab in the same position. The script writes in the order of its list.
 
 Update the lists in `src/features/equator/Privacy.tsx` too. The privacy policy names what each form asks for.
+
+## What still runs
+
+The live site is on GitHub Pages, which only serves files. These run there: the four forms above, the anonymous feedback box on `/resources`, the unsubscribe form (`docs/mailing-list.md`) and the visitor counts (`docs/visitor-counts.md`).
+
+These are kept from earlier versions of the site and nothing on it calls them: `api/`, `server/`, `src/lib/applyForm.ts`, `src/lib/useConsultingApplication.ts`, the two fall 2026 form links in `src/lib/forms.ts` and the old pages in `src/pages` that use them. `src/lib/rsvpStatus.ts` runs only while an event with `promote` is coming up.
 
 ## Checking that it works
 

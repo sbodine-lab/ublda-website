@@ -53,7 +53,7 @@ export const events: ClubEvent[] = [
       'Professor Scott E. Page opened the evening. Justice Richard H. Bernstein, Professor Aparna Joshi, filmmaker Zach Damon and MBA student Rashi Wathore discussed hiring, disability disclosure and how managers recognize talent. Co-sponsored by the Michigan Ross Office of Community, Culture and Belonging.',
     formatNote:
       'Open to every U-M student, whether or not you have a personal connection to disability. Food provided. Co-sponsored by the Michigan Ross Office of Community, Culture and Belonging.',
-    location: 'Ross R1210, Ross School of Business',
+    location: 'Room R1210, Ross School of Business',
     rsvpUrl: 'https://forms.gle/FPsfLTchpQ5VecTCA',
   },
   {
@@ -66,7 +66,7 @@ export const events: ClubEvent[] = [
     title: 'Fireside Chat with Lloyd Lewis, CEO of Arc Thrift Stores',
     description:
       'Lewis explained by video from Colorado how Arc’s stores employ hundreds of people with intellectual and developmental disabilities and help pay for disability advocacy. The talk led to our first consulting project.',
-    location: 'Ross R1240, Ross School of Business',
+    location: 'Room R1240, Ross School of Business',
     past: true,
   },
   {
@@ -79,7 +79,7 @@ export const events: ClubEvent[] = [
     title: 'Fireside Chat with Andrew Parker, CEO & Co-Founder of Nestidd',
     description:
       'Our first fireside chat. Ross BBA alum Andrew Parker talked about co-founding Nestidd, a company that finds, adapts and manages homes for people with intellectual and developmental disabilities.',
-    location: 'Ross B0560, Ross School of Business',
+    location: 'Room B0560, Ross School of Business',
     past: true,
   },
   {

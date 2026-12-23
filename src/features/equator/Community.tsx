@@ -3,6 +3,7 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { PageHeading } from "./Editions";
 import { BLDA_URL } from "./content";
 import { campusOrgGroups } from "./campusOrgs";
+import { openInPlace } from "./openInPlace";
 import "./community.css";
 
 /** BLDA first, then the other disability clubs at U-M, one group open at a time. */
@@ -28,7 +29,7 @@ export function Community() {
         <div>
           {campusOrgGroups.map(({ heading, orgs }, i) => (
             <details key={heading} name="campus-clubs" open={i === 0}>
-              <summary>
+              <summary onClick={openInPlace}>
                 <h3>{heading}</h3>
                 <Plus aria-hidden="true" />
               </summary>

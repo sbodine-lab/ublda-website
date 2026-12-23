@@ -198,10 +198,16 @@ export function scrollScenes(root: HTMLElement) {
       people.classList.add("playing");
       const stage = people.querySelector<HTMLElement>(".board-stage")!;
       const shots = gsap.utils.toArray<HTMLElement>(".board-shots li", people);
-      const fromCenter = (axis: "x" | "y") => (_: number, shot: HTMLElement) =>
-        axis === "x"
-          ? stage.offsetWidth / 2 - shot.offsetLeft - shot.offsetWidth / 2
-          : stage.offsetHeight / 2 - shot.offsetTop - shot.offsetHeight / 2;
+      // All the photos are measured before the first one is moved.
+      let away: { x: number; y: number }[] = [];
+      const fromCenter = (axis: "x" | "y") => (i: number) => {
+        if (axis === "x" && i === 0)
+          away = shots.map((shot) => ({
+            x: stage.offsetWidth / 2 - shot.offsetLeft - shot.offsetWidth / 2,
+            y: stage.offsetHeight / 2 - shot.offsetTop - shot.offsetHeight / 2,
+          }));
+        return away[i][axis];
+      };
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: people,
@@ -482,21 +488,32 @@ export function scrollScenes(root: HTMLElement) {
           }),
       });
     }
-    gsap.utils
-      .toArray<HTMLElement>(".club-row h2, .guest-panel > h2, .guest-chats > h2", root)
-      .forEach((heading) => {
-        const split = SplitText.create(heading, { type: "chars", tag: "span" });
-        gsap.fromTo(
-          split.chars,
-          { opacity: 0.68 },
-          {
-            opacity: 1,
-            stagger: { amount: 0.6 },
-            ease: "none",
-            scrollTrigger: { trigger: heading, start: "top 85%", end: "top 45%", scrub: 1 },
-          },
-        );
-      });
   });
-  return () => scenes.revert();
+  // These headings are all further down, so splitting them into letters waits
+  // until the page has opened.
+  const split = () =>
+    scenes.add("(prefers-reduced-motion:no-preference)", () => {
+      gsap.utils
+        .toArray<HTMLElement>(".club-row h2, .guest-panel > h2, .guest-chats > h2", root)
+        .forEach((heading) => {
+          const split = SplitText.create(heading, { type: "chars", tag: "span" });
+          gsap.fromTo(
+            split.chars,
+            { opacity: 0.68 },
+            {
+              opacity: 1,
+              stagger: { amount: 0.6 },
+              ease: "none",
+              scrollTrigger: { trigger: heading, start: "top 85%", end: "top 45%", scrub: 1 },
+            },
+          );
+        });
+    });
+  const idle = "requestIdleCallback" in window;
+  const later = idle ? requestIdleCallback(split, { timeout: 2000 }) : setTimeout(split, 300);
+  return () => {
+    if (idle) cancelIdleCallback(later as number);
+    else clearTimeout(later);
+    scenes.revert();
+  };
 }

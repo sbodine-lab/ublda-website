@@ -1,5 +1,5 @@
-/* Dates for the Fall 2026 consulting application window, shared by the
-   Consulting pages, the announcement banner and api/join.ts. */
+/* Dates for the Fall 2026 consulting application window. Kept for the earlier
+   consulting pages and api/join.ts. The live site uses recruiting.ts. */
 
 export const APPLY_TERM_LABEL = 'Fall 2026'
 export const APPLY_OPENS_LABEL = 'Wednesday, September 2 at 12:00 PM ET'

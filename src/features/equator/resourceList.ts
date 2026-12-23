@@ -19,7 +19,8 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "Services for Students with Disabilities (SSD)",
-    "summary": "Get extra time, note-taking support, housing changes and other accommodations approved by U-M's disability office.",
+    "find": "ssd office, ssd address, furniture, desk, standing desk, chair",
+    "summary": "Get extra time, note-taking support, housing changes and other accommodations approved by U-M’s disability office.",
     "url": "https://studentaccessibility.umich.edu/ssd",
     "needs": [
       "start"
@@ -51,7 +52,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "SSD Housing Accommodations",
-    "find": "housing, dorm, dorms, room, roommate, single room, residence hall, live, air conditioning, housing accommodation",
+    "find": "housing, dorm, dorms, room, roommate, single room, residence hall, live, air conditioning, housing accommodation, accessible dorm, accessible room, wheelchair dorm, wheelchair room, kitchen",
     "summary": "Request a campus housing accommodation and see which reasons SSD usually turns down.",
     "url": "https://studentaccessibility.umich.edu/housing",
     "needs": [
@@ -62,6 +63,7 @@ export const resources: Resource[] = [
   {
     "category": "Accommodations and testing",
     "name": "Ross: Working with Students with Disabilities",
+    "find": "ross, bba, ross accommodations, business school",
     "summary": "See how Ross handles accommodation letters and exams, including the one week of notice for testing.",
     "url": "https://rossweb.bus.umich.edu/academics/studentresources/working-students-disabilities/",
     "needs": [
@@ -81,8 +83,8 @@ export const resources: Resource[] = [
   },
   {
     "category": "Accommodations and testing",
-    "name": "Accommodations Abroad (SAAS)",
-    "find": "abroad, study abroad, overseas, travel",
+    "name": "Accommodations Abroad (Student Accessibility)",
+    "find": "saas, abroad, study abroad, overseas, travel",
     "summary": "Read before you pick a study abroad program. U-M accommodations are not guaranteed overseas.",
     "url": "https://studentaccessibility.umich.edu/getting-involved",
     "needs": [
@@ -114,7 +116,7 @@ export const resources: Resource[] = [
     "category": "Learning and technology",
     "name": "Academic Support and Access Partnerships (ASAP)",
     "find": "study group, study session, study buddy, study with, pomodoro, body doubling, accountability, pass, coaching, tutor, tutoring, planning, time management, executive function, organized, study skills, procrastinate, neurodivergent, autism, autistic",
-    "summary": "Get coaching and workshops on planning, focus, study skills and stress if you are a disabled or neurodivergent student.",
+    "summary": "Get coaching and workshops on planning, focus, study skills and stress if you have a disability or are neurodivergent.",
     "url": "https://studentaccessibility.umich.edu/asap",
     "needs": [
       "start"
@@ -123,7 +125,7 @@ export const resources: Resource[] = [
   {
     "category": "Learning and technology",
     "name": "U-M Library Accessibility Support",
-    "find": "library, books, sensory, lap pad, sensory kit, carrel, study room",
+    "find": "library, books, sensory, lap pad, sensory kit, carrel, study room, sensory room, fidget, headphones, noise",
     "summary": "Get library materials in accessible formats, have books pulled from shelves or borrow a sensory kit or weighted lap pad.",
     "url": "https://www.lib.umich.edu/about-us/about-library/accessibility/accessibility-support/",
     "needs": []
@@ -149,8 +151,8 @@ export const resources: Resource[] = [
   },
   {
     "category": "Money and benefits",
-    "name": "SAAS Disability Scholarships",
-    "find": "scholarship, financial aid, tuition, pay for school, fafsa",
+    "name": "Disability Scholarships (Student Accessibility)",
+    "find": "saas, scholarship, financial aid, tuition, pay for school, fafsa",
     "summary": "Find scholarships for students registered with SSD. You need a FAFSA on file, and winter applications open in early January.",
     "url": "https://studentaccessibility.umich.edu/scholarships",
     "needs": [
@@ -181,7 +183,7 @@ export const resources: Resource[] = [
     "category": "Money and benefits",
     "name": "Freedom to Work (Michigan Medicaid)",
     "find": "medicaid",
-    "summary": "See Michigan's Medicaid coverage for people with disabilities who work.",
+    "summary": "See Michigan’s Medicaid coverage for people with disabilities who work.",
     "url": "https://www.michigan.gov/mdhhs/assistance-programs/medicaid/portalhome/beneficiaries/programs/freedom-to-work",
     "needs": [
       "money"
@@ -200,8 +202,8 @@ export const resources: Resource[] = [
   {
     "category": "Learning and technology",
     "name": "Knox Center",
-    "find": "computer lab, quiet space, computer, quiet",
-    "summary": "Work in a quiet, accessible computer lab with assistive technology and lockers. SSD students get in with an Mcard.",
+    "find": "computer lab, quiet space, computer, quiet, quiet place, quiet room study, study space, study spot, quiet study",
+    "summary": "Work in a quiet, accessible computer lab with assistive technology and lockers. SSD students get in with an MCard.",
     "url": "https://accessibility.umich.edu/contact-services/assistive-tech-support/knox-center",
     "needs": [],
     "where": "Room 2064, Shapiro Library"
@@ -245,7 +247,7 @@ export const resources: Resource[] = [
   {
     "category": "Learning and technology",
     "name": "Assistive Technology (SSD)",
-    "find": "laptop, computer, tablet, ipad, equipment, borrow, technology, assistive technology, notes, note taking, notetaking, take notes, smartpen, dictation, recording, record lecture, genio, read write, software",
+    "find": "laptop, computer, tablet, ipad, equipment, borrow, technology, assistive technology, notes, note taking, notetaking, take notes, smartpen, dictation, recording, record lecture, genio, read write, software, note taker, notetaker, smart pen, record lectures",
     "summary": "Compare note-taking, text-to-speech and dictation tools, borrow equipment and get Read&Write free.",
     "url": "https://studentaccessibility.umich.edu/assistive-technology",
     "needs": []
@@ -253,7 +255,7 @@ export const resources: Resource[] = [
   {
     "category": "Getting around campus",
     "name": "Paratransit (Logistics, Transportation & Parking)",
-    "summary": "Get free curb-to-curb rides on weekdays if you can't use campus buses. SSD approves students, then you book one business day ahead.",
+    "summary": "Get free curb-to-curb rides on weekdays if you can’t use campus buses. SSD approves students, then you book one business day ahead.",
     "url": "https://ltp.umich.edu/campus-transit/paratransit/",
     "needs": [
       "injury"
@@ -273,6 +275,7 @@ export const resources: Resource[] = [
   {
     "category": "Getting around campus",
     "name": "Facilities & Parking Map",
+    "find": "entrance, bathroom, restroom, building, accessible entrance, accessible bathroom, accessible building, accessible route",
     "summary": "Campus map with accessibility layers and a high-contrast view.",
     "url": "https://map.fo.umich.edu/",
     "needs": []
@@ -323,15 +326,15 @@ export const resources: Resource[] = [
   {
     "category": "Health and wellbeing",
     "name": "Adaptive Sports and Fitness",
-    "find": "sport, sports, gym, exercise, fitness, basketball, tennis, workout, recreation",
-    "summary": "Adaptive sport and fitness programs open to disabled and non-disabled people.",
+    "find": "sport, sports, gym, exercise, fitness, basketball, tennis, workout, recreation, wheelchair basketball, wheelchair tennis, wheelchair rugby, adaptive sports",
+    "summary": "Adaptive sport and fitness programs open to people with and without disabilities.",
     "url": "https://studentaccessibility.umich.edu/asf",
     "needs": []
   },
   {
     "category": "Health and wellbeing",
     "name": "Allergies & Special Diets (Michigan Dining)",
-    "find": "allergy, allergies, celiac, gluten, diet, dining, dining hall, food allergy, peanut",
+    "find": "allergy, allergies, celiac, gluten, diet, dining, dining hall, food allergy, peanut, gluten free, vegan, allergic food",
     "summary": "Contact the dining dietitians about allergies, celiac disease or a medical diet in the dining halls.",
     "url": "https://dining.umich.edu/about-our-food/allergies-special-diets/",
     "needs": []
@@ -350,7 +353,7 @@ export const resources: Resource[] = [
     "category": "Health and wellbeing",
     "name": "Campus Safety Non-Emergency Line (DPSS)",
     "searchOnly": true,
-    "find": "unsafe, police, safety, followed, theft, stolen",
+    "find": "unsafe, police, safety, followed, theft, stolen, feel safe, not safe, threat, threaten, threatened, robbed, stole",
     "summary": "Call or text 377911 at any hour when you feel unsafe but it is not an emergency. Call 911 if it is.",
     "url": "https://dpss.umich.edu/about/contact-us/",
     "needs": [
@@ -453,7 +456,7 @@ export const resources: Resource[] = [
   {
     "category": "Reporting barriers and discrimination",
     "name": "Disability Equity Office",
-    "summary": "Find U-M's ADA Coordinator and the rules on access for events, visitors and employees.",
+    "summary": "Find U-M’s ADA Coordinator and the rules on access for events, visitors and employees.",
     "url": "https://disability.umich.edu/",
     "needs": [
       "barrier"
@@ -502,7 +505,7 @@ export const resources: Resource[] = [
   {
     "category": "Reporting barriers and discrimination",
     "name": "Disability Rights Michigan",
-    "summary": "Ask the state's protection and advocacy group for help when your disability rights are denied.",
+    "summary": "Ask the state’s protection and advocacy group for help when your disability rights are denied.",
     "url": "https://www.drmich.org/",
     "needs": [
       "barrier"
@@ -555,7 +558,7 @@ export const resources: Resource[] = [
   {
     "category": "Ann Arbor and beyond",
     "name": "Michigan Disability Parking Placard",
-    "summary": "Get a placard with your clinician's signature. The first is free and temporary ones last one to six months.",
+    "summary": "Get a placard with your clinician’s signature. The first is free and temporary ones last one to six months.",
     "url": "https://www.michigan.gov/sos/all-services/disability-parking-placard",
     "needs": [
       "injury"

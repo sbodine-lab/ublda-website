@@ -116,7 +116,7 @@ export function EventSwirl() {
             {blda && <p className="swirl-host">Hosted by BLDA, the Ross MBA club</p>}
             <p>{line}</p>
             <time dateTime={event.isoDate}>{event.date}</time>
-            <Link className="swirl-link" to={to}>{link}<span className="eq-sr-only"> about {event.title}</span><ArrowUpRight aria-hidden="true" /></Link>
+            <Link className="swirl-link" to={to}>{link}<span className="eq-sr-only"> for {event.title}</span><ArrowUpRight aria-hidden="true" /></Link>
           </div>
         ))}
       </div>

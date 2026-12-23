@@ -15,7 +15,8 @@
   .team-grid a:hover strong svg { translate:2px -2px; }
 }
 @media (max-width:767px) {
-  .team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  /* Two across, one when the browser's text is too large for two. */
+  .team-grid { grid-template-columns:repeat(auto-fill,minmax(max(6.5rem,40%),1fr)); }
   .team-photo { border-radius:14px; }
 }
 @media (prefers-reduced-motion:reduce) { .team-photo img, .team-grid strong svg { transition:none; } }

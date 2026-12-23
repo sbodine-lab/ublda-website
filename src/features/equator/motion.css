@@ -171,7 +171,7 @@
     grid-template-columns: calc((100vw - 32px) / 6) 1fr auto;
   }
   .club-talks {
-    min-height: clamp(1100px, 90.4vw, 1320px);
+    padding-bottom: clamp(88px, 10vw, 168px);
   }
   .club-chapters {
     display: grid;
@@ -417,7 +417,7 @@
   }
   .eq-site .club-hero .club-btn {
     margin-top: 16px;
-    height: 46px;
+    min-height: 46px;
   }
   .club-opening .club-why {
     background: var(--navy);

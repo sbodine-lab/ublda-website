@@ -1,12 +1,14 @@
 const FALLBACK = "snaber@umich.edu";
+export const TRAP = "leave-empty";
 
-/** A field people never see. Bots fill it in and are ignored. */
+/** A field people never see. Bots fill it in and are ignored. Its name means
+    nothing to a browser, and the rest asks password managers to skip it. */
 export function FormTrap() {
   return (
     <div className="sform-trap" aria-hidden="true">
       <label>
         Leave this empty
-        <input name="website" tabIndex={-1} autoComplete="off" />
+        <input name={TRAP} tabIndex={-1} autoComplete="off" data-1p-ignore data-bwignore data-lpignore="true" data-form-type="other" />
       </label>
     </div>
   );
@@ -17,7 +19,7 @@ export function FormProblem({ problem }: { problem: string }) {
     <p className="sform-problem" role="alert">
       {problem && (
         <>
-          {problem} {/That|busy/.test(problem) ? "Try again or email" : "You can also email"} <a href={`mailto:${FALLBACK}`}>{FALLBACK}</a>.
+          {problem} {problem.includes("busy") ? "Try again in a few minutes or email" : "Try again or email"} <a href={`mailto:${FALLBACK}`}>{FALLBACK}</a>.
         </>
       )}
     </p>

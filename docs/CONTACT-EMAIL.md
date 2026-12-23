@@ -1,5 +1,7 @@
 # Public contact routing
 
+Not in use. This describes `/api/contact`, which needs a server. The site moved to GitHub Pages, where the consulting contact form goes to the Sheet in `docs/forms.md` and emails Sam. Kept for reference.
+
 September 17, 2026. Requested routing:
 
 - General club questions: Samantha Naber, snaber@umich.edu.

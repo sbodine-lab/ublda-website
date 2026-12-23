@@ -16,6 +16,8 @@ export type Field = {
   /** Shares a row with its neighbour on wide screens. */
   half?: boolean
   words?: number
+  /** The most characters the Sheet's script keeps. Long answers only. */
+  max?: number
 }
 /** One screen of a form. A screen with a title asks that one question. */
 export type Step = { title?: string; fields: string[] }
@@ -42,10 +44,10 @@ export const CONSULTING_APPLICATIONS_OPEN = false
 
 const consultingQuestions: Field[] = CONSULTING_APPLICATIONS_OPEN
   ? [
-      { name: 'interest', label: 'Why UBLDA?', kind: 'textarea', required: true, words: 150 },
-      { name: 'problem', label: 'With a team behind you, what problem would you want to solve and why?', kind: 'textarea', required: true, words: 150 },
+      { name: 'interest', label: 'Why UBLDA?', kind: 'textarea', required: true, words: 150, max: 2000 },
+      { name: 'problem', label: 'With a team behind you, what problem would you want to solve and why?', kind: 'textarea', required: true, words: 150, max: 2000 },
       { name: 'resume', label: 'Resume link', kind: 'url', hint: 'Set sharing so anyone with the link can view.' },
-      { name: 'accommodations', label: 'Is there anything you need from us during recruiting?', kind: 'textarea', hint: 'This does not affect your application.' },
+      { name: 'accommodations', label: 'Is there anything you need from us during recruiting?', kind: 'textarea', max: 1500, hint: 'This does not affect your application.' },
     ]
   : []
 
@@ -100,7 +102,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
   partner: {
     fields: [
       { name: 'way', label: 'What would you like to do?', kind: 'choice', required: true, options: PARTNER_WAYS },
-      { name: 'message', label: 'What do you have in mind?', kind: 'textarea', required: true },
+      { name: 'message', label: 'What do you have in mind?', kind: 'textarea', required: true, max: 4000 },
       name,
       email,
       { name: 'organization', label: 'Organization', required: true, autoComplete: 'organization' },
@@ -112,7 +114,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
   contact: {
     fields: [
       { name: 'topic', label: 'What is this about?', kind: 'choice', required: true, options: CONTACT_TOPICS },
-      { name: 'message', label: 'Message', kind: 'textarea', required: true },
+      { name: 'message', label: 'Message', kind: 'textarea', required: true, max: 4000 },
       name,
       email,
     ],
@@ -124,6 +126,31 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
 
 export type Values = Record<string, string>
 export const countWords = (text: string) => (text.trim() ? text.trim().split(/\s+/).length : 0)
+
+/** Fixes what pasting and autofill add, such as a capital letter, a "mailto:"
+    or the rest of a U-M address. */
+export function tidy(values: Values): Values {
+  const out = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim()]))
+  if (out.uniqname) out.uniqname = bareUniqname(out.uniqname).toLowerCase()
+  if (out.email) out.email = out.email.replace(/^.*<([^<>]+)>$/, '$1').replace(/^mailto:/i, '').replace(/[.,;]+$/, '')
+  if (/^[^\s/:@]+\.[^\s:@]+$/.test(out.resume ?? '')) out.resume = `https://${out.resume}`
+  return out
+}
+
+/** The form already shows "@umich.edu" beside the box. */
+export const bareUniqname = (v: string) => v.replace(/^\s*(\S+)@umich\.edu\s*$/i, '$1')
+
+/** The words of a name that have a letter in them, unless none do. */
+export function nameWords(name: string): string[] {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  const real = words.filter((w) => /\p{L}/u.test(w))
+  return real.length ? real : words
+}
+
+/** The first and last letter for the card, with accents and emoji kept whole. */
+export const initials = (name: string) =>
+  nameWords(name).map((w) => w.match(/\p{L}\p{M}*/u)?.[0] ?? [...w][0])
+    .filter((_, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase()
 
 export const uniqnameProblem = (v: string) =>
   /^[a-z]{3,8}(@umich\.edu)?$/i.test(v.trim()) ? '' : 'A uniqname is 3 to 8 letters, the part before @umich.edu.'
@@ -142,20 +169,42 @@ export function checkForm(spec: SiteFormSpec, values: Values): Record<string, st
     if (f.name === 'uniqname' && uniqnameProblem(v)) errors[f.name] = uniqnameProblem(v)
     if (f.kind === 'url' && !/^https?:\/\/\S+\.\S+/i.test(v)) errors[f.name] = 'Paste the whole link, starting with https://.'
     if (f.words && countWords(v) > f.words) errors[f.name] = `Keep this to ${f.words} words. You have ${countWords(v)}.`
+    else if (f.max && v.length > f.max) errors[f.name] = `Keep this to ${f.max.toLocaleString('en-US')} characters. You have ${v.length.toLocaleString('en-US')}.`
   }
   return errors
 }
 
-/** Sends one entry. Resolves only when the Sheet has saved it. */
-export async function sendForm(id: SiteFormId, values: Values, seconds: number): Promise<{ ok: boolean; error?: string; fields?: string[] }> {
-  if (!FORM_ENDPOINT) return { ok: false, error: 'This form isn’t connected yet.' }
-  // text/plain keeps this a simple request; Apps Script cannot answer a preflight.
-  const response = await fetch(FORM_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...siteForms[id].sends, ...values, form: id, seconds }),
-    credentials: 'omit',
-  })
-  if (!response.ok) throw new Error(String(response.status))
-  return response.json()
+/** A slow Sheet can take half a minute. After this the reply isn't coming. */
+const WAIT_MS = 60_000
+
+export type Reply = { ok: boolean; error?: string; fields?: string[] }
+
+/** Sends one entry. Says ok only when the Sheet has saved it. */
+export async function sendForm(id: SiteFormId, values: Values, seconds: number): Promise<Reply> {
+  const giveUp = new AbortController()
+  const timer = setTimeout(() => giveUp.abort(), WAIT_MS)
+  try {
+    // text/plain keeps this a simple request; Apps Script cannot answer a preflight.
+    const response = await fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...siteForms[id].sends, ...values, form: id, seconds }),
+      credentials: 'omit',
+      // Finishes even if the visitor closes the page straight after pressing the button.
+      keepalive: true,
+      signal: giveUp.signal,
+    })
+    if (!response.ok) throw new Error(String(response.status))
+    const reply = await response.json() as Reply & { service?: string }
+    // The script answers a visit with its name and ok. That means a redirect lost the entry.
+    if (reply.service) throw new Error('Not saved')
+    // Only fields the visitor can see. The rest is a fault of ours, shown as one line.
+    const asked = siteForms[id].fields.map((f) => f.name)
+    return { ...reply, fields: reply.fields?.filter((f) => asked.includes(f)) }
+  } catch (error) {
+    if (giveUp.signal.aborted) return { ok: false, error: 'We didn’t hear back. Your answers are still here.' }
+    throw error
+  } finally {
+    clearTimeout(timer)
+  }
 }

@@ -3,12 +3,15 @@ import { existsSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { atMichigan, figure, mosaic, pick, picks, programs, sums, thisWeek, weekDates } from '../src/features/equator/opportunityPicks.ts'
+import { daysUntil, today } from '../src/features/equator/calendarDay.ts'
 import {
-  allOpportunities, applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, current, daysUntil, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
-  notOpen, oldTypes, opportunities, readSaved, types, whoLabel, writeSaved, type Opportunity,
+  allOpportunities, applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, current, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
+  nextDate, notOpen, oldTypes, opportunities, readSaved, types, whenLabel, whoLabel, writeSaved, type Opportunity,
 } from '../src/features/equator/opportunityList.ts'
 
-const now = new Date(2026, 11, 21, 21, 0)
+/** A time in Ann Arbor, whatever clock this machine keeps. */
+const at = (day: string, time = '12:00') => new Date(`${day}T${time}:00${day.slice(5) >= '03-14' && day.slice(5) < '11-07' ? '-04:00' : '-05:00'}`)
+const now = at('2026-12-21', '21:00')
 const entry = (o: Partial<Opportunity>) =>
   ({ id: 'x', name: 'X', type: 'Startup programs', fields: [], summary: '', when: '', url: 'https://example.org', checked: '2026-12-21', ...o }) as Opportunity
 // Listings change every week, so behavior is tested on fixed examples and only
@@ -86,7 +89,7 @@ test('featured picks fit their section and never sit in two tiles', () => {
 
 test('the opening view turns over weekly and refills when picks run out', () => {
   const three = ['a', 'b', 'c'].map(id => entry({ id, when: 'Rolling' }))
-  assert.deepEqual([0, 7, 14].map(d => thisWeek(three, new Date(2026, 11, 21 + d))!.id), ['a', 'b', 'c'])
+  assert.deepEqual(['2026-12-21', '2026-12-28', '2027-01-04'].map(d => thisWeek(three, at(d))!.id), ['a', 'b', 'c'])
   assert.deepEqual(pick(['no-such-listing'], now), [])
   const saved = structuredClone(picks)
   try {
@@ -108,13 +111,12 @@ test('the opening view turns over weekly and refills when picks run out', () => 
 })
 
 test('the featured week runs Monday to Sunday and changes with the picks', () => {
-  const at = (month: number, day: number, hour = 12) => weekDates(new Date(month === 11 ? 2026 : 2027, month, day, hour))
-  assert.equal(at(11, 21, 0), 'Dec 21 to 27')
-  assert.equal(at(11, 27, 23), 'Dec 21 to 27')
-  assert.equal(at(11, 28, 0), 'Dec 28 to Jan 3')
-  assert.equal(at(0, 4, 0), 'Jan 4 to 10')
-  assert.equal(at(2, 14, 23), 'Mar 8 to 14')
-  assert.equal(at(2, 15, 0), 'Mar 15 to 21')
+  assert.equal(weekDates(at('2026-12-21', '00:00')), 'Dec 21 to 27')
+  assert.equal(weekDates(at('2026-12-27', '23:59')), 'Dec 21 to 27')
+  assert.equal(weekDates(at('2026-12-28', '00:00')), 'Dec 28 to Jan 3')
+  assert.equal(weekDates(at('2027-01-04', '00:00')), 'Jan 4 to 10')
+  assert.equal(weekDates(at('2027-03-14', '23:59')), 'Mar 8 to 14')
+  assert.equal(weekDates(at('2027-03-15', '00:00')), 'Mar 15 to 21')
 })
 
 test('a figure is only taken from a single plain amount', () => {
@@ -129,8 +131,8 @@ test('the in-person list runs in date order and drops events once they end', () 
   const shelf = inPerson(now, samples)
   assert.equal(shelf[0].id, 'seminar')
   assert.deepEqual(shelf.map(o => o.starts), shelf.map(o => o.starts).sort())
-  assert.ok(inPerson(new Date(2027, 1, 4, 20), samples).some(o => o.id === 'seminar'))
-  assert.ok(!inPerson(new Date(2027, 1, 5), samples).some(o => o.id === 'seminar'))
+  assert.ok(inPerson(at('2027-02-04', '20:00'), samples).some(o => o.id === 'seminar'))
+  assert.ok(!inPerson(at('2027-02-05', '00:00'), samples).some(o => o.id === 'seminar'))
 })
 
 test('days are counted by calendar day', () => {
@@ -138,6 +140,15 @@ test('days are counted by calendar day', () => {
   assert.equal(countdown('2026-12-21', now), 'Due today')
   assert.equal(countdown('2026-12-22', now), 'Due tomorrow')
   assert.equal(countdown('2026-12-20', now), '')
+})
+
+test('the day turns at midnight in Ann Arbor, not at midnight for the reader', () => {
+  assert.equal(today(at('2027-01-15', '23:59')), '2027-01-15')
+  assert.equal(today(at('2027-01-16', '00:00')), '2027-01-16')
+  assert.equal(today(at('2027-07-01', '00:00')), '2027-07-01')
+  // Already Saturday morning in Seoul and still Friday evening in California.
+  assert.equal(countdown('2027-01-15', new Date('2027-01-16T09:00:00+09:00')), 'Due today')
+  assert.equal(countdown('2027-01-15', new Date('2027-01-15T22:00:00-08:00')), '')
 })
 
 test('an event start is not treated as an application deadline', () => {
@@ -151,10 +162,54 @@ test('an event start is not treated as an application deadline', () => {
 test('open status follows the published opening and closing dates', () => {
   const debut = entry({ when: 'Opens Jan 4, due Jun 4, 2027', opens: '2027-01-04', deadline: '2027-06-04' })
   assert.equal(notOpen(debut, now), true)
-  assert.equal(notOpen(debut, new Date(2027, 0, 4)), false)
-  assert.equal(notOpen(debut, new Date(2027, 5, 5)), true)
+  assert.equal(notOpen(debut, at('2027-01-04')), false)
+  assert.equal(notOpen(debut, at('2027-06-05')), true)
   assert.equal(notOpen(entry({ when: 'Rolling' }), now), false)
   assert.equal(notOpen(entry({ when: '2027 dates not posted' }), now), true)
+  assert.equal(notOpen(entry({ when: 'Nov 4, 2027; registration not open yet', starts: '2027-11-04' }), now), true)
+  assert.equal(nextDate(debut, now), 'Opens Jan 4')
+  assert.equal(nextDate(debut, at('2027-01-04')), 'Apply by Jun 4')
+})
+
+test('a date line stops saying what is no longer true', () => {
+  const on = (o: Partial<Opportunity>, day: string) => [whenLabel(entry(o), at(day)), notOpen(entry(o), at(day))]
+  const words = { when: 'Open now, closes April 2027' }
+  assert.deepEqual(on(words, '2027-04-30'), ['Open now, closes April 2027', false])
+  assert.deepEqual(on(words, '2027-05-01'), ['See the program page for dates', true])
+  const range = { when: 'Campus rounds Jan 27 to Feb 19, 2027' }
+  assert.deepEqual(on(range, '2027-02-19'), ['Campus rounds Jan 27 to Feb 19, 2027', false])
+  assert.deepEqual(on(range, '2027-02-20'), ['See the program page for dates', true])
+  assert.deepEqual(on({ when: 'Rolling; next cohort January 2027' }, '2027-02-01'), ['Rolling', false])
+  assert.deepEqual(on({ when: 'Summer 2027 closed; applications open each fall' }, '2027-09-01'), ['Applications open each fall', true])
+  const spring = { when: 'Opens Jan 1, due April 2027' }
+  assert.deepEqual(on(spring, '2026-12-31'), ['Opens Jan 1, due April 2027', true])
+  assert.deepEqual(on(spring, '2027-01-01'), ['Open now, due April 2027', false])
+  const opening = { when: 'Applications open Jan 4; Lab runs May to September 2027', opens: '2027-01-04' }
+  assert.deepEqual(on(opening, '2027-01-04'), ['Open now; Lab runs May to September 2027', false])
+  assert.deepEqual(on(opening, '2027-06-01'), ['Lab runs May to September 2027', true])
+  assert.deepEqual(on({ when: 'Apply by Jan 15, 2027', deadline: '2027-01-15' }, '2027-01-16'), ['Closed Jan 15', true])
+  assert.deepEqual(on({ when: 'Mar 8 to 12, 2027', starts: '2027-03-08', ends: '2027-03-12' }, '2027-03-13'), ['Ended Mar 12', true])
+  assert.deepEqual(on({ type: 'Reading', when: 'Published Sept 2024' }, '2027-03-13'), ['Published Sept 2024', false])
+})
+
+test('one round closing does not close another that takes applications all year', () => {
+  const two = entry({ when: 'First group by Jan 29, 2027; the rest rolling', deadline: '2027-01-29' })
+  assert.equal(notOpen(two, at('2027-02-20')), false)
+  assert.equal(whenLabel(two, at('2027-02-20')), 'The rest rolling')
+  assert.equal(current([two], at('2027-02-20')).length, 1)
+  assert.deepEqual(closingSoon(at('2027-02-20'), [two]), [])
+})
+
+test('nothing reads as open once its last date has gone, through 2027', () => {
+  for (let t = at('2026-12-21').getTime(); t < at('2028-02-01').getTime(); t += 86_400_000) {
+    const now = new Date(t)
+    for (const o of current(allOpportunities, now)) {
+      const last = [applyBy(o), o.starts && (o.ends ?? o.starts)].filter(d => d !== undefined).sort()[0]
+      if (last && !/rolling/i.test(o.when) && daysUntil(last, now) < 0) assert.ok(notOpen(o, now), `${o.id} on ${today(now)}`)
+      const label = whenLabel(o, now)
+      assert.ok(label && !/^[;,.\s]/.test(label), `${o.id} on ${today(now)}: "${label}"`)
+    }
+  }
 })
 
 test('lists read soonest first, then rolling, then not open yet', () => {
@@ -194,7 +249,7 @@ test('the shortlist survives blocked or damaged storage', () => {
 })
 
 test('a listing leaves the page a week after its deadline or last day', () => {
-  const on = (o: Partial<Opportunity>, day: number) => current([entry(o)], new Date(2027, 0, day)).length === 1
+  const on = (o: Partial<Opportunity>, day: number) => current([entry(o)], at(`2027-01-${day}`)).length === 1
   assert.ok(on({ deadline: '2027-01-15' }, 15) && on({ deadline: '2027-01-15' }, 22) && !on({ deadline: '2027-01-15' }, 23))
   assert.ok(on({ starts: '2027-01-10', ends: '2027-01-12' }, 19) && !on({ starts: '2027-01-10', ends: '2027-01-12' }, 20))
   assert.ok(on({ when: 'Rolling' }, 31))

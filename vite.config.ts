@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import path from 'node:path'
 import { sendContactInquiry } from './server/contactService.ts'
+import { hoverWithPointer, viewportUnits } from './scripts/deviceCss.ts'
 
 const readJsonBody = (req: IncomingMessage) =>
   new Promise<Record<string, unknown>>((resolve) => {
@@ -50,6 +51,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  css: { postcss: { plugins: [viewportUnits, hoverWithPointer] } },
   // scripts/prepare-github-pages.mjs reads dist/.vite/manifest.json to preload
   // each route's page chunk from its HTML.
   build: { manifest: true },

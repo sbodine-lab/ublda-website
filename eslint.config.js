@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'outputs', 'archive']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -21,10 +21,14 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/components/ui/**/*.{ts,tsx}'],
+    // Build steps and checks. The functions they hand to a page run in a browser.
+    files: ['scripts/**/*.mjs', 'eslint.config.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser, axe: 'readonly' },
+    },
     rules: {
-      // shadcn intentionally co-locates variant helpers with components.
-      'react-refresh/only-export-components': 'off',
+      'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
 ])

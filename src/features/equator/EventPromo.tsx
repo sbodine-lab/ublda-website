@@ -235,8 +235,8 @@ function RsvpPopup({ event, mode, onOpenForm, onConfirm }: {
       </button>
       {mode === "invite" ? (
         <>
-          <p className="eq-promo-kicker">{day} · {time}{event.shortLocation && ` · ${event.shortLocation}`}</p>
           <h2 id="eq-promo-title" className="eq-promo-title">{event.shortTitle || event.title}</h2>
+          <p className="eq-promo-when">{day} · {time}{event.shortLocation && ` · ${event.shortLocation}`}</p>
           <p id="eq-promo-body" className="eq-promo-body">{event.preview || event.description}</p>
           <div className="eq-promo-actions">
             {event.rsvpUrl && (
@@ -249,8 +249,8 @@ function RsvpPopup({ event, mode, onOpenForm, onConfirm }: {
         </>
       ) : (
         <>
-          <p className="eq-promo-kicker">{event.shortTitle || event.title}</p>
           <h2 id="eq-promo-title" className="eq-promo-title">Did you finish your RSVP?</h2>
+          <p className="eq-promo-when">{event.shortTitle || event.title}</p>
           <div className="eq-promo-actions">
             <button type="button" className="eq-promo-rsvp" onClick={onConfirm}>Yes, I’m going</button>
             <button type="button" className="eq-promo-text" onClick={dismiss}>Not yet</button>
@@ -273,8 +273,7 @@ function ThanksCard({ event, onClose }: { event: ClubEvent; onClose: () => void 
       <button type="button" className="eq-promo-icon eq-promo-close" onClick={onClose} aria-label="Close">
         <X size={18} aria-hidden="true" />
       </button>
-      <p className="eq-promo-kicker"><Check size={16} aria-hidden="true" /> RSVP noted</p>
-      <h2 className="eq-promo-title">See you {day.replace(/^\w+, /, "")}.</h2>
+      <h2 className="eq-promo-title">See you {day.replace(/^\w+, /, "")}</h2>
       <div className="eq-promo-actions">
         <a className="eq-promo-rsvp" href={calendarUrl(event)} target="_blank" rel="noreferrer">
           Add to calendar<ArrowUpRight size={16} aria-hidden="true" /><span className="eq-sr-only"> (opens in a new tab)</span>

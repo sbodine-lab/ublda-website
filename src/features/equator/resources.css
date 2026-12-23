@@ -62,7 +62,7 @@
 }
 .res-card.is-office { grid-template-columns: minmax(0, 1fr); }
 .eq-site .resources .res-card h2 { margin: 0 0 18px; font: 400 var(--t-section)/1.08 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
-.eq-site .res-card p { margin: 0 0 16px; font-size: 1.0625rem; line-height: 1.5; max-width: 62ch; }
+.eq-site .res-card p { margin: 0 0 16px; font-size: 1.0625rem; line-height: 1.5; max-width: 62ch; text-wrap: pretty; }
 .eq-site .res-card .res-lead { font-size: 1.25rem; line-height: 1.42; }
 .res-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .eq-site .res-actions a {
@@ -163,7 +163,7 @@
 .res-asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
 .eq-site .res-asks a {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 100%; min-height: 64px; padding: 12px 0;
-  border-bottom: 1px solid #0a365826; color: #0a3658; font: 400 1.25rem/1.25 var(--serif); text-decoration: none;
+  border-bottom: 1px solid #0a365826; color: #0a3658; font: 400 1.25rem/1.25 var(--serif); text-decoration: none; text-wrap: balance;
 }
 .eq-site .res-asks a:hover { border-color: #0a3658; }
 :is(.res-asks, .res-urgent, .res-name) svg, .res-back svg { transition: transform .25s; }
@@ -247,8 +247,10 @@
   .eq-site .res-rows li > a:first-child { padding: 16px 0; }
   .eq-site .res-phone { margin: -10px 0 8px; align-self: start; }
   .res-urgent ul { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid #0a365826; }
-  .res-urgent li { grid-template-columns: 8.75rem minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 0; border-top: 0; }
-  .eq-site .res-urgent li a { font-size: 1.5rem; }
+  /* The note goes under the number once the text is too large for both. */
+  .res-urgent li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 8px 0; border-top: 0; }
+  .eq-site .res-urgent li a { flex: 0 0 8.75rem; font-size: 1.5rem; }
+  .res-urgent li span { flex: 1 1 7rem; }
   .res-group { padding-top: 56px; gap: 12px; }
   .res-asks, .res-names { grid-template-columns: minmax(0, 1fr); columns: 1; }
 }
