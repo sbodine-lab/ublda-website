@@ -14,8 +14,7 @@
   backdrop-filter: blur(40px) saturate(1.4);
 }
 .eq-site .club-film .film-glass::before,
-.eq-site .scene-cover::after,
-.eq-site .speaker-window .window-color::before {
+.eq-site .scene-cover::after {
   background-image: var(--grain);
   background-size: 200px 200px;
   opacity: .24;
@@ -35,7 +34,6 @@
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   border-radius: inherit; background: var(--grain) 0 0 / 200px 200px; opacity: .2;
 }
-.eq-site .guest-gallery { position: relative; isolation: isolate; }
 
 /* Page titles: a soft swell of colour from the right, with the grain in it. */
 .eq-site :is(.edition-title, .journal, .club-talks) { position: relative; isolation: isolate; }
@@ -120,17 +118,6 @@
 
 /* Photographs rest in black and white everywhere, and return to colour under
    the pointer. Phones have no pointer, so they stay black and white. */
-.eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]),
-.eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]),
-.eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]) {
-  filter: grayscale(1) contrast(1.06) brightness(1.02);
-  transition: filter .7s cubic-bezier(.4,0,.2,1), scale .7s;
-}
-@media (hover: hover) {
-  .eq-site .edition .guest-panel-photo:is([src^="/guests/"], [src^="/events/"]):hover,
-  .eq-site .edition .eq-feature > img:is([src^="/guests/"], [src^="/events/"]):hover,
-  .eq-site .window-profile img:is([src^="/guests/"], [src^="/events/"]):hover { filter: contrast(1.02) brightness(1.02); }
-}
 
 /* Smaller corrections. */
 .eq-site .eq-event-expand { width: 44px; height: 44px; border-radius: 50%; justify-self: end; }
@@ -139,10 +126,8 @@
 .eq-site .club-evidence { margin-bottom: clamp(88px, 11vw, 168px); }
 .eq-site .eq-events-empty p { text-wrap: balance; }
 .eq-site .edition .resources .res-group h2, .eq-site .edition .res-group h2 { font-size: 1.75rem; line-height: 1.1; }
-.eq-site .speaker-window .window-color { filter: grayscale(1) contrast(1.04) brightness(1.2); }
 @media (max-width: 767px) {
   .eq-site .edition .res-group h2 { font-size: 1.5rem; }
-  .eq-site .res-tools input { font-size: 1.25rem; }
 }
 /* Hero picture: a building drawn live over a still of itself (HeroScene.tsx).
    Its clear part is the right half on wide screens and the top on upright

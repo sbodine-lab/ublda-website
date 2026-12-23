@@ -1,4 +1,5 @@
 import { createElement, use, type ComponentType } from "react";
+import { slowNetwork } from "../../lib/network";
 
 type Page<Props extends object> = ComponentType<Props> & { load: () => Promise<boolean> };
 
@@ -37,17 +38,6 @@ function wait(arrival: Promise<unknown>) {
     if (!--waits) delete dataset.opening;
   };
   arrival.then(done, done);
-}
-
-type Connection = { saveData?: boolean; effectiveType?: string };
-/** True on a network where downloading ahead would get in the way. Safari and
-    Firefox don't say, so there it goes by how long this page took. */
-function slowNetwork() {
-  const connection = (navigator as Navigator & { connection?: Connection }).connection;
-  if (connection?.saveData) return true;
-  if (connection?.effectiveType) return connection.effectiveType !== "4g";
-  const visit = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  return !!visit && visit.loadEventEnd > 6000;
 }
 
 /** Fetches the other pages once this one is done, so links open at once. They

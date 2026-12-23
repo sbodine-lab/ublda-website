@@ -1,11 +1,9 @@
 import { createElement } from "react";
 import { isClubPath } from "../../lib/publicRoutes";
 import { page } from "./pageLoading";
-import { recaps } from "./recaps";
 
-/* Each page's code is its own file, so the first page opens sooner. The home
-   page is not here because it comes with the shell. scripts/prepare-github-pages.mjs
-   preloads the right file from each page's HTML. */
+/* Each page's code is its own file, so the first page opens sooner.
+   scripts/prepare-github-pages.mjs preloads the right file from each page's HTML. */
 const at = page<{ path: string }>;
 const editions = () => import("./Editions");
 const speakers = () => import("./Speakers");
@@ -13,12 +11,15 @@ const consulting = () => import("../../pages/Consulting");
 
 const Consulting = at(() => consulting().then((m) => m.default));
 export const ConsultingFooter = page(() => consulting().then((m) => m.ConsultingFooter));
+/** The banner and invitation for the next event, only loaded while one is coming up. */
+export const EventPromo = page(() => import("./EventPromo").then((m) => m.EventPromo));
 const SpeakerPage = at(() =>
   speakers().then(({ SpeakerPage }) => ({ path }) => createElement(SpeakerPage, { id: path.slice("/speakers/".length) })),
 );
 const EventRecap = at(() => import("./EventRecap").then((m) => m.EventRecap));
 
 const PAGES = {
+  "/": at(() => import("./Home").then((m) => m.Home)),
   "/about": at(() => import("./About").then((m) => m.About)),
   "/accessibility": at(() => import("./Accessibility").then((m) => m.Accessibility)),
   "/community": at(() => import("./Community").then((m) => m.Community)),
@@ -36,11 +37,10 @@ const PAGES = {
 };
 const NotFound = at(() => import("./NotFound").then((m) => m.NotFound));
 
-/** The page for an address. Home has none, because it comes with the shell. */
+/** The page for an address. */
 export function pageAt(path: string) {
-  if (path === "/") return undefined;
   if (/^\/consulting(\/|$)/.test(path)) return Consulting;
-  if (path in recaps) return EventRecap;
   if (path in PAGES) return PAGES[path as keyof typeof PAGES];
-  return path.startsWith("/speakers/") && isClubPath(path) ? SpeakerPage : NotFound;
+  if (!isClubPath(path)) return NotFound;
+  return path.startsWith("/speakers/") ? SpeakerPage : path.startsWith("/events/") ? EventRecap : NotFound;
 }

@@ -1,7 +1,6 @@
 /* Opening sequence. One sticky film layer behind two independent tracks. */
 .club-film:after,
 .scene-cover:after,
-.club-stage figure:after,
 .club-talks:before {
   content: "";
   position: absolute;
@@ -31,8 +30,7 @@
 .club-story-copy {
   position: relative;
 }
-.club-story-copy:before,
-.club-step > div:last-child:before {
+.club-story-copy:before {
   content: "";
   position: absolute;
   left: -32px;
@@ -41,12 +39,7 @@
   width: 2px;
   background: linear-gradient(currentColor var(--read, 0%), #ffffff36 0);
 }
-.club-step > div:last-child:before {
-  left: -1px;
-  background: linear-gradient(var(--navy) var(--step, 0%), #0a365820 0);
-}
 .club-hero h1,
-.club-facts,
 .club-story-copy {
   text-shadow: 0 1px 8px #09274460;
 }
@@ -56,29 +49,6 @@
   inset: 0;
   background: linear-gradient(transparent, #05182e70 25% 80%, transparent);
   z-index: -1;
-}
-.club-thread i {
-  background: #ffffff6b;
-  display: flex;
-  align-items: center;
-  overflow: visible;
-}
-.club-thread i:before {
-  content: "";
-  height: 8px;
-  width: 100%;
-  background: white;
-  mask: url("data:image/svg+xml,%3Csvg width='800' height='8' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='white'%3E%3Crect x='10' width='40' height='8' rx='4'/%3E%3Crect x='84' width='116' height='8' rx='4'/%3E%3Crect x='228' width='88' height='8' rx='4'/%3E%3Crect x='506' width='128' height='8' rx='4'/%3E%3Crect x='670' width='18' height='8' rx='4'/%3E%3Crect x='760' width='12' height='8' rx='4'/%3E%3C/g%3E%3C/svg%3E")
-    repeat-x;
-  animation: thread-travel 16s linear infinite;
-}
-@keyframes thread-travel {
-  to {
-    mask-position: -800px 0;
-  }
-}
-.club-thread span:before {
-  animation: glint 3s ease-in-out infinite alternate;
 }
 @keyframes glint {
   to {
@@ -157,27 +127,11 @@ html:has(#first-styles) .club-opening .club-film,
   }
 }
 @media (min-width: 768px) {
-  .club-head .club-float,
-  .club-head.at-top .club-float {
-    top: 16px;
-    transform: translateY(var(--card-y));
-    transition: none;
-    right: 32px;
-  }
   .club-head nav {
     transition:
       transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
       left 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
       top 0.55s;
-  }
-  .club-head .club-float:not(.on-home .club-float) {
-    max-width: 370px;
-  }
-  .club-head .club-float:hover i {
-    transform: translateX(5px);
-  }
-  .club-head .club-float i {
-    transition: transform 0.3s;
   }
   .club-head nav {
     gap: clamp(10px, 1.5vw, 23px);
@@ -193,90 +147,9 @@ html:has(#first-styles) .club-opening .club-film,
   .club-talks {
     padding-bottom: clamp(88px, 10vw, 168px);
   }
-  .club-chapters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin: 80px 0;
-  }
-  .club-stage > div {
-    position: sticky;
-    top: 108px;
-    width: 100%;
-    max-width: min(686px, calc(100svh - 124px));
-    aspect-ratio: 668/655;
-    border-radius: 32px;
-    overflow: hidden;
-  }
-  .club-stage figure {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 0.6s ease;
-  }
-  .club-stage figure.current {
-    opacity: 1;
-    z-index: 1;
-  }
-  .club-stage figure .chapter-image {
-    width: 100%;
-    height: 100%;
-    background: #c1dcd7;
-    transform: scale(1.09);
-    transition: transform 1.3s cubic-bezier(0.16, 0.76, 0.3, 1);
-  }
-  .club-stage figure.current .chapter-image {
-    transform: none;
-  }
-  .club-stage figcaption {
-    position: absolute;
-    bottom: 16px;
-    left: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: min(280px, 90%);
-    background: #ffffffdf;
-    backdrop-filter: blur(14px);
-    border-radius: 42px;
-    padding: 18px 22px;
-  }
-  .club-stage small {
-    margin-left: auto;
-    font: 0.875rem monospace;
-  }
-  .club-step {
-    grid-template-columns: 38% minmax(0, 306px);
-    justify-content: center;
-    gap: 18px;
-    min-height: min(673px, calc(49vw - 32px));
-    margin: 0;
-  }
-  .club-step:not(:last-child) {
-    margin-bottom: 150px;
-  }
-  .club-step .chapter-frame {
-    display: none;
-  }
-  .club-step > div:first-of-type {
-    position: sticky;
-    top: 108px;
-    align-self: start;
-  }
-  .eq-site .club-step h3 {
-    font-size: clamp(1.4375rem, 2vw, 1.75rem);
-    line-height: 1.1;
-  }
-  .club-step > div:last-child {
-    padding-left: 32px;
-    border: 0;
-  }
   .club-controls {
     margin-bottom: 0;
   }
-}
-.club-step > div:last-child {
-  position: relative;
 }
 .club-deck {
   --unit: min(32vw, 466px);
@@ -329,29 +202,6 @@ html:has(#first-styles) .club-opening .club-film,
     --g: 18px;
     margin-top: 104px;
   }
-  .club-stage {
-    display: none;
-  }
-  .club-step > div:last-child {
-    min-height: 268px;
-  }
-  .club-step > div:first-of-type {
-    margin: 40px 0 26px;
-  }
-  .club-step {
-    margin: 40px 0;
-  }
-  .club-head .club-float {
-    transition:
-      opacity 0.35s,
-      transform 0.35s;
-  }
-  .club-head.at-top .club-float {
-    display: flex;
-    visibility: hidden;
-    transform: translateY(120%);
-    opacity: 0;
-  }
 }
 .eq-site[data-motion-paused="false"] .club-opening .club-why > div:before {
   display: none;
@@ -380,9 +230,6 @@ html:has(#first-styles) .club-opening .club-film,
 .club-film .film-color > div {
   opacity: 0.69;
 }
-.club-hero .club-thread {
-  right: 0;
-}
 @media (min-width: 768px) and (max-width: 1240px) {
   .club-head nav {
     gap: 10px;
@@ -393,14 +240,6 @@ html:has(#first-styles) .club-opening .club-film,
     clip-path: none;
     background: linear-gradient(#0a284266, #09243ed0 45%, #081f3ab8);
   }
-  .club-hero .club-thread {
-    top: 26.7%;
-  }
-}
-@media (max-height: 680px) {
-  .club-hero .club-thread {
-    display: none;
-  }
 }
 @media (min-width: 768px) and (max-width: 1240px) {
   .eq-site {
@@ -408,20 +247,6 @@ html:has(#first-styles) .club-opening .club-film,
   }
   .eq-site .club-hero h1 {
     font-size: min(4vw, 3rem);
-  }
-}
-@media (min-width: 768px) {
-  .eq-site[data-motion-paused="true"] .club-stage {
-    display: none;
-  }
-  .eq-site[data-motion-paused="true"] .club-chapters {
-    display: block;
-  }
-  .eq-site[data-motion-paused="true"] .club-step {
-    grid-template-columns: 46% 16% 32%;
-  }
-  .eq-site[data-motion-paused="true"] .club-step .chapter-frame {
-    display: block;
   }
 }
 
@@ -433,11 +258,6 @@ html:has(#first-styles) .club-opening .club-film,
   }
   .club-opening .club-film {
     position: relative;
-  }
-  .club-hero .club-thread,
-  .club-facts,
-  .club-head.at-top .club-float {
-    display: none;
   }
   .eq-site .club-hero .club-btn {
     margin-top: 16px;
@@ -463,8 +283,7 @@ html:has(#first-styles) .club-opening .club-film,
   }
 }
 /* Tight crops from the same set used in the chapters. */
-#club-menu img,
-.club-head .club-float img {
+#club-menu img {
   object-fit: cover;
   background: #f6f2e6;
   flex-shrink: 0;
@@ -474,24 +293,6 @@ html:has(#first-styles) .club-opening .club-film,
 }
 #club-menu a:is(:hover, :focus-visible) img {
   transform: scale(0.93);
-}
-.club-head .club-float i {
-  flex-shrink: 0;
-}
-.club-head .club-float > span {
-  min-width: 0;
-}
-.chapter-image {
-  object-fit: cover;
-  width: 100%;
-  display: block;
-  aspect-ratio: 1;
-}
-.club-stage figcaption {
-  z-index: 1;
-}
-.club-stage figure:after {
-  opacity: 0.14;
 }
 .club-talks {
   position: relative;
@@ -526,8 +327,7 @@ html:has(#first-styles) .club-opening .club-film,
   }
 }
 
-#club-menu img,
-.club-head .club-float img {
+#club-menu img {
   padding: 0;
   object-fit: cover;
 
@@ -583,10 +383,7 @@ html:has(#first-styles) .club-opening .club-film,
    video surfaces, so they read as film and not as flat gradients. */
 .club-film .film-glass::before,
 .scene-cover::after,
-.club-stage figure::after,
-.club-talks::before,
-.eq-site .speaker-window .window-color::before,
-.eq-site .opps-feature::after {
+.club-talks::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -597,8 +394,6 @@ html:has(#first-styles) .club-opening .club-film,
   animation: none;
   transform: none;
 }
-.eq-site .opps-feature::after { opacity: 0.14; border-radius: inherit; }
-.eq-site .opps-feature { position: relative; overflow: hidden; }
 /* The moving plate over the clear half of the film stays, a little stronger. */
 .club-film::after { opacity: 0.2; }
 .club-film .film-glass { background: linear-gradient(120deg, #0a2a4494, #0a2f4f70); }

@@ -132,7 +132,7 @@ const chunkFor = (source) => manifest[source]
 const SHELL = 'src/features/equator/site.ts'
 const club = (name) => `src/features/equator/${name}.tsx`
 const PAGE_FILES = {
-  '': SHELL, about: club('About'), events: club('EventsPage'), join: club('JoinPage'),
+  '': club('Home'), about: club('About'), events: club('EventsPage'), join: club('JoinPage'),
   team: club('Editions'), contact: club('Editions'), partnerships: club('Partnerships'),
   opportunities: club('Opportunities'), resources: club('Resources'), 'resources/did-you-know': club('DidYouKnow'),
   community: club('Community'), roadmap: club('Roadmap'), accessibility: club('Accessibility'), privacy: club('Privacy'),

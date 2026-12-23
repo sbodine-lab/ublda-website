@@ -42,6 +42,7 @@ To undo a bad change, open its pull request on GitHub, choose Revert and merge t
 | --- | --- |
 | `src/main.tsx`, `src/App.tsx` | Start of the app and the addresses outside the main site, such as `/table` and `/unsubscribe`. |
 | `src/features/equator/` | The public site. `EquatorSite.tsx` is the frame around every page. Each page has its own file. |
+| `src/features/equator/scenes/` | What moves as someone scrolls the home, about and consulting pages. |
 | `src/features/equator/stories/` | The 3D stories. `models/` has one model for each speaker, event and scene. `copy.ts` has the speaker stories' words. |
 | `src/features/equator/sky/` | The hour, weather and moon behind the Ross picture. |
 | `src/pages/Consulting.tsx` | Every UBLDA Consulting page. |
@@ -100,7 +101,7 @@ If a page can't be drawn, the build stops and names it. `npm run dev` doesn't us
 ## Switches
 
 - `CONSULTING_APPLICATIONS_OPEN` in `src/lib/siteForms.ts` turns the consulting interest form into the application. See `docs/forms.md`.
-- `FILM_READY` in `src/features/equator/Club.tsx` shows the club film on the home page once there is one.
+- `FILM_READY` in `src/features/equator/Home.tsx` shows the club film on the home page once there is one.
 
 ## Look at one version of a changing picture
 
