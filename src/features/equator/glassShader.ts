@@ -7,6 +7,11 @@
    the clear end and the terracotta, and y up from the photographer's eye. The
    sizes come from the photograph's vanishing points. */
 
+import { FALLING } from "./glsl/falling";
+import { NOISE } from "./glsl/noise";
+import { MOON, SKY, STAR } from "./glsl/sky";
+import { TONE } from "./glsl/tone";
+
 export const VERTEX = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uPointer;
@@ -46,17 +51,13 @@ void main() {
 export const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uRes;
-uniform float uTime, uDive, uDrift;                             // uDrift: how far the wind has blown the clouds
-uniform vec3 uZenith, uHorizon, uGlow, uBright, uDim;           // sky overhead, low down and round the sun, clouds lit and shaded
-uniform vec3 uFrom, uSunlight, uShade;                          // the sun's direction, its light and the open sky's
+uniform float uTime, uDive;
+uniform vec3 uSunlight, uShade;                                 // light of the sun and of the open sky
 uniform float uDay, uShadow, uLamps;                            // daylight, height of the shadow across the courtyard, lit rooms
-uniform vec3 uMoon, uMoonSun, uMoonFace;                        // see sky/light.ts
-uniform vec4 uPath;                                             // where a shooting star starts and ends
-uniform float uAge;                                             // seconds since it appeared, or less than 0
-uniform float uCover, uRain, uSnow, uFog, uWind, uSettled;
+uniform float uFog, uSettled;
 uniform int uSamples;
 uniform bool uUpright;
-flat in vec3 eye, ahead, right, frame, lens, moon;
+flat in vec3 eye, ahead, right, frame, lens;
 flat in vec4 lamp, torch;
 out vec4 color;
 
@@ -64,80 +65,7 @@ const float LOW = 2.8, TOP = 17.2, LONG = 43., DEEP = 3.15, ROOF = 16.2;   // th
 const float ROW = 1.2, PANE = 3.7, FIRST = 2.33, STOREY = 4.8;             // glass panes and floors
 const float CELL = .62, TOOTH = .1033, SET = .035;                         // terracotta panels and flutes
 const vec3 CLAY = vec3(.40, .115, .046);
-const float FLIGHT = .75;                                                  // seconds a shooting star takes
-
-float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-// A line of a given half width, softened to the size of a pixel.
-float line(float x, float w, float px) { return smoothstep(w + px, max(w - px, 0.), abs(x)) * min(1., w / px + .15); }
-
-float veil;                     // how much cloud the last look at the sky met
-vec3 sky(vec3 d) {
-  vec3 v = normalize(d);
-  float h = v.y, near = max(dot(v, uFrom), 0.);
-  vec3 c = mix(uHorizon, uZenith, smoothstep(.0, .72, h));
-  c += uGlow * (.5 * pow(near, 4.) + .7 * pow(near, 40.)) * (1. - .7 * smoothstep(.0, .9, h));
-  // Cloud, from a thin high veil to a closed sky.
-  vec2 q = v.xz / (max(h, 0.) + .22) * mat2(.8, -.6, .6, .8) * vec2(1.1, 2.6) + uDrift * vec2(.007, .0035), sunward = uFrom.xz * .35;
-  q += .5 * (noise(q * .8 + 4.) - .5);
-  float n = 0., m = 0., a = .46;
-  for (int i = 0; i < 6; i++) {
-    n += a * noise(q);
-    if (i < 3) m += a * noise(q + sunward);
-    q = mat2(1.62, 1.24, -1.24, 1.62) * q + 3.1;
-    sunward *= 2.04;
-    a *= .52;
-  }
-  float edge = mix(.66, .12, uCover), cloud = smoothstep(edge - .10, edge + .24, n) * smoothstep(-.05, .3, h + .3 * uCover);
-  veil = cloud;
-  if (cloud < .004) return c;
-  // The side towards the sun is lit, the thick middle is not.
-  float lit = clamp(.70 + 2.4 * (n - m - .06) - .45 * smoothstep(edge + .1, edge + .6, n), 0., 1.);
-  return mix(c, mix(uDim, uBright, lit) + uGlow * .35 * pow(near, 6.), cloud * .92);
-}
-
-// The seas on the moon's near side, by their real places: right, up, size and depth.
-const vec4 SEAS[11] = vec4[](
-  vec4(-.23, .54, .34, 1.), vec4(.26, .47, .21, 1.), vec4(.50, .15, .26, 1.), vec4(.75, -.13, .19, .9), vec4(.55, -.26, .10, .8), vec4(.82, .29, .11, 1.),
-  vec4(-.76, .28, .32, .9), vec4(-.62, .00, .28, .8), vec4(-.57, -.41, .12, .9), vec4(-.27, -.36, .23, .8), vec4(-.34, .02, .22, .7));
-
-// What the moon adds to the sky behind the building.
-vec3 moonlight(vec2 p, float pixel) {
-  vec2 m = (p - moon.xy) / moon.z;
-  float far = length(m), open = pow(1. - veil, 1.4) * smoothstep(1., .9, uCover), full = uMoonFace.z;
-  vec3 tint = mix(vec3(1., .66, .36), vec3(1., .95, .86), smoothstep(.15, .55, uMoon.y));
-  // The air glows round it, and thin cloud in front more so.
-  vec3 c = mix(tint, vec3(.62, .80, 1.), .6) * full * (.10 * exp(-far * .55) + .035 * exp(-far * .13)) * (1. + 1.6 * veil * (1. - veil)) * (1. - .75 * veil) * smoothstep(1., .7, uCover);
-  float soft = pixel / moon.z;
-  if (far < 1. + soft) {
-    vec3 n = vec3(m, sqrt(max(1. - far * far, 0.)));
-    float lit = dot(n, uMoonSun), light = 1.;
-    vec2 q = vec2(m.x * uMoonFace.y - m.y * uMoonFace.x, dot(m, uMoonFace.xy));
-    vec2 shore = q + .20 * vec2(noise(q * 4.5 + 7.), noise(q * 4.5 + 31.)) - .10;
-    for (int i = 0; i < 11; i++) light *= 1. - SEAS[i].w * .62 * smoothstep(1.45, .45, length(shore - SEAS[i].xy) / SEAS[i].z);
-    float face = .16 + .78 * max(light, .26) + .05 * noise(q * 9.) + .10 * smoothstep(.16, .0, length(q - vec2(-.14, -.68)));
-    // The rest of the face is faintly lit by the earth.
-    lit = smoothstep(-.02, .10, lit) * pow(clamp(lit, .0, 1.), .30) + .007 * (1. - full);
-    c += tint * face * lit * 1.45 * open * smoothstep(1. + soft, 1. - soft, far);
-  }
-  return c * uMoon.z;
-}
-
-// A bright point with a thin trail that fades behind it.
-vec3 shootingStar(vec2 p, float pixel) {
-  vec2 way = uPath.zw - uPath.xy, from = p - uPath.xy;
-  float far = length(way), k = dot(from, way) / (far * far), off = (from.x * way.y - from.y * way.x) / far;
-  float head = uAge / FLIGHT, wide = max(.0010, pixel * .7), since = uAge - k * FLIGHT, front = (k - head) * far;
-  float trail = since < 0. || k < 0. ? 0. : smoothstep(.0, .5, k) * smoothstep(1., .8, k) * exp(-since * 8.) * exp(-off * off / (wide * wide * mix(1.2, .4, min(since * 4., 1.))));
-  float point = smoothstep(.0, .4, head) * smoothstep(1., .85, head) * exp(-(off * off + front * front) / (wide * wide * 1.5));
-  return vec3(.86, .94, 1.) * (1.3 * trail + 1.6 * point);
-}
-
+${NOISE}${SKY}${MOON}${STAR}${FALLING}${TONE}
 // ---------------------------------------------------------------- terracotta
 
 struct Clay { float t; vec2 n; float groove, depth; bool flute; };
@@ -399,28 +327,6 @@ vec3 look(vec3 o, vec3 d, float px) {
   return c;
 }
 
-// Rain as thin slanting lines and snow as soft flakes, in layers of depth. p is
-// in heights of the picture.
-float falling(vec2 p) {
-  float a = 0.;
-  if (uRain > 0.) for (int i = 0; i < 4; i++) {
-    float f = float(i), size = 26. + 24. * f;
-    vec2 q = p * size;
-    q.x += q.y * (.03 + .20 * uWind);
-    float lane = floor(q.x), y = q.y * .20 + uTime * (8.6 - .4 * f) + hash(lane + f * 31.) * 40., drop = fract(y);
-    float some = step(hash(vec2(lane, floor(y)) + f * 7.), .08 + .34 * uRain);
-    a += some * smoothstep(.0, .42, drop) * smoothstep(.50, .42, drop) * smoothstep(.07 + .05 * f, .0, abs(fract(q.x) - .5)) * (.34 - .06 * f);
-  }
-  if (uSnow > 0.) for (int i = 0; i < 6; i++) {
-    float f = float(i), size = 9. + 6. * f + 1.1 * f * f, fall = size * (.21 - .022 * f);
-    vec2 q = p * size + vec2(uTime * fall * (.12 + 1.5 * uWind) + .30 * sin(uTime * .45 + f * 2.1 + p.y * 3.), uTime * fall), cell = floor(q);
-    float r = hash(cell + f * 17.), big = mix(.035, .11, pow(hash(cell + 3.7 + f), 2.));
-    vec2 at = .2 + .6 * vec2(hash(cell + 9.1), hash(cell + 5.3)) + .1 * vec2(sin(uTime * .9 + r * 40.), 0.);
-    a = max(a, step(r, (.10 + .10 * f) * (.35 + .75 * uSnow)) * smoothstep(big, big * .1 * f - big * .2, length(fract(q) - at)) * mix(.30, .75, min(f / 4., 1.)) * mix(.55, 1., hash(cell + 7.9)));
-  }
-  return a;
-}
-
 void main() {
   vec2 at = gl_FragCoord.xy / uRes;
   // The part under the frosted glass is blurred anyway, so one sample is enough there.
@@ -438,11 +344,6 @@ void main() {
     float a = falling((gl_FragCoord.xy - frame.xy) / frame.z);
     c = mix(c, c * .6 + (uSnow > uRain ? uBright * .9 + mix(.24, .10, uDay) : uHorizon * .5 + .08), a);
   }
-  c *= 1.1;
   if (!uUpright) c *= mix(mix(.76, 1., uDay), 1., smoothstep(.38, .50, at.x));      // a little darker behind the words
-  c = pow((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), vec3(1. / 2.2));
-  c = mix(vec3(dot(c, vec3(.25, .65, .10))), c, 1.10);
-  c = clamp(c, 0., 1.);
-  c = mix(c, c * c * (3. - 2. * c), .32 * uDay);
-  color = vec4(c + (hash(gl_FragCoord.xy) - .5) / 255., 1.);
+  color = vec4(finish(c, uDay) + (hash(gl_FragCoord.xy) - .5) / 255., 1.);
 }`;
