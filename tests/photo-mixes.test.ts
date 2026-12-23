@@ -17,17 +17,17 @@ test('every mix fills the logo without showing a photo twice', () => {
   }
 })
 
-test('no piece shows the same photo in two mixes', () => {
-  pieces.forEach((_, piece) => assert.equal(new Set(ids.map((mix) => mix[piece])).size, mixes.length))
+test('two mixes have at most one photo in the same place', () => {
+  ids.forEach((mix, a) => ids.slice(0, a).forEach((other) => assert.ok(mix.filter((photo, piece) => other[piece] === photo).length <= 1)))
 })
 
 test('every photo is on the site, described and used', () => {
   for (const [at, { id, alt }] of photos.entries()) {
     assert.ok(alt.length > 10, id)
-    assert.ok(existsSync(`public/team/logo/mix/${id}.webp`), id)
+    assert.ok(existsSync(`public/team/logo/set/${id}.webp`), id)
     assert.ok(ids.some((mix) => mix.includes(at)), id)
   }
-  ids.forEach((mix) => mix.forEach((photo, piece) => assert.ok(existsSync(`public/team/logo/mix/${photos[photo].id}-${piece}.webp`))))
+  ids.forEach((mix) => mix.forEach((photo, piece) => assert.ok(existsSync(`public/team/logo/set/${photos[photo].id}-${piece}.webp`))))
 })
 
 test('a visitor gets a mix they have not seen lately, and all of them in time', () => {

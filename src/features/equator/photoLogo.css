@@ -16,6 +16,9 @@
 .eq-site .plogo-in .plogo .plogo-piece:focus-visible { z-index: 2; outline: none; filter: drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(3px 0 #0a3658) drop-shadow(-3px 0 #0a3658) drop-shadow(0 3px #0a3658) drop-shadow(0 -3px #0a3658); }
 @media (hover: hover) { .plogo-piece:has(img:hover) { z-index: 1; scale: 1.07; } }
 .plogo ul, .plogo-mark { transition: opacity .5s; }
+/* The plain logo stands until all photos are ready. */
+.plogo[data-state="waiting"] ul { opacity: 0; }
+.plogo[data-state="loose"] ul { transition: none; }
 .plogo[data-open="true"] ul { opacity: .5; }
 .plogo[data-open="true"] .plogo-mark { opacity: .5; }
 

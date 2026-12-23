@@ -3,9 +3,10 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import cut from "./photoLogo.json";
 import { nextMix, readSeen, writeSeen } from "./photoMixes";
+import { followScroll, isSlow, PACES, paceFor, RUSH } from "./photoPace";
 import "./photoLogo.css";
 
-/* The UBLDA mark in 32 pieces, each filled with a club photo. `box` is where
+/* The UBLDA mark in 23 pieces, each filled with a club photo. `box` is where
    the piece sits in the logo. `shape` is the photo's outline inside that box and
    `cell` the color showing around it. A mix gives every piece its photo and
    where the whole photo would lie, measured on the same box. All in percent.
@@ -31,7 +32,7 @@ const PIECES = cut.pieces.map((piece) => ({
 const MIXES = cut.mixes.map((mix) => mix.map(([photo]) => photo));
 const fill = (mix: number) => PIECES.map((piece, i) => {
   const [photo, ...full] = cut.mixes[mix][i];
-  return { ...piece, ...cut.photos[photo], full, cut: `/team/logo/mix/${cut.photos[photo].id}-${i}.webp` };
+  return { ...piece, ...cut.photos[photo], full, cut: `/team/logo/set/${cut.photos[photo].id}-${i}.webp` };
 });
 type Photo = ReturnType<typeof fill>[number];
 const FRAME = polygon(
@@ -45,9 +46,35 @@ const FRAME = polygon(
 const pieceInPhoto = (photo: Photo) =>
   polygon(points(photo.shape).map(([x, y]) => [((x - photo.full[0]) / photo.full[2]) * 100, ((y - photo.full[1]) / photo.full[3]) * 100]));
 
-const whole = (id: string) => `/team/logo/mix/${id}.webp`;
+const whole = (id: string) => `/team/logo/set/${id}.webp`;
 const fetchWhole = (id: string) => void (new Image().src = whole(id));
 const EASE = "cubic-bezier(.45,0,.1,1)";
+
+/** Lays the photos loose. Returns three paused animations for each photo and one
+    for the mark that take them to their places. */
+function scatter(el: HTMLElement) {
+  const places = PIECES.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const across = 5;
+  const down = Math.ceil(PIECES.length / across);
+  const timing = { duration: 1000, easing: EASE, fill: "backwards" as const };
+  const turns = [...el.querySelectorAll<HTMLElement>(".plogo-piece")].flatMap((piece, i) => {
+    const [x, y, w, h] = PIECES[i].box;
+    const place = places[i];
+    // Turned pieces reach further, and none may widen a small page.
+    const reach = (w + h / 4) / 2 - 4;
+    const toX = Math.min(100 - reach, Math.max(reach, ((place % across) + 0.5 + (Math.random() - 0.5) * 0.5) * (108 / across) - 4));
+    const toY = (Math.floor(place / across) + 0.5 + (Math.random() - 0.5) * 0.5) * (100 / down);
+    const loose = `translate(${((toX - x - w / 2) / w) * 100}%, ${((toY - y - h / 2) / h) * 100}%) rotate(${(Math.random() - 0.5) * 26}deg) scale(.86)`;
+    return [
+      piece.animate([{ transform: loose }, { transform: "none" }], timing),
+      piece.firstElementChild!.animate([{ clipPath: FRAME }, { clipPath: FRAME, offset: 0.2 }, { clipPath: PIECES[i].rim }], timing),
+      piece.lastElementChild!.animate([{ clipPath: RECTANGLE }, { clipPath: RECTANGLE, offset: 0.2 }, { clipPath: PIECES[i].clip }], timing),
+    ];
+  });
+  turns.push(el.querySelector(".plogo-mark")!.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+  turns.forEach((one) => one.pause());
+  return turns;
+}
 
 /** Photos of the club that gather into the UBLDA logo, a new mix on every visit.
     Picking one lifts it out and opens it to its full frame in front of the others. */
@@ -66,49 +93,96 @@ export function PhotoLogo() {
   const [open, setOpen] = useState<number | null>(null);
   const [leaving, setLeaving] = useState<number | null>(null);
 
-  // The photos lie loose until the reader gets here, then build the logo from
-  // the ground up.
+  // Someone who was here before keeps the short build for the whole visit.
+  const [returning] = useState(() => !import.meta.env.SSR && readSeen(MIXES.length).length > 0);
+
+  // The plain logo stands until every photo is ready. If the reader isn't here
+  // yet, the photos then lie loose and build the logo when they arrive. If the
+  // reader is already looking, the photos fade in where they belong.
   useLayoutEffect(() => {
     const el = stage.current!;
-    if (still || el.dataset.built) return;
-    const places = PIECES.map((_, i) => i).sort(() => Math.random() - 0.5);
-    const across = 6;
-    const down = Math.ceil(PIECES.length / across);
-    const order = PIECES.map(({ box }, i) => ({ i, low: box[1] + box[3] })).sort((a, b) => b.low - a.low);
-    const turns = [...el.querySelectorAll<HTMLElement>(".plogo-piece")].map((piece, i) => {
-      const [x, y, w, h] = PIECES[i].box;
-      const place = places[i];
-      // Turned pieces reach further, and none may widen a small page.
-      const reach = (w + h / 4) / 2 - 4;
-      const toX = Math.min(100 - reach, Math.max(reach, ((place % across) + 0.5 + (Math.random() - 0.5) * 0.5) * (108 / across) - 4));
-      const toY = (Math.floor(place / across) + 0.5 + (Math.random() - 0.5) * 0.5) * (100 / down);
-      const loose = `translate(${((toX - x - w / 2) / w) * 100}%, ${((toY - y - h / 2) / h) * 100}%) rotate(${(Math.random() - 0.5) * 26}deg) scale(.86)`;
-      const timing = { duration: 1500, delay: order.findIndex((one) => one.i === i) * 80, easing: EASE, fill: "backwards" as const };
-      return [
-        piece.animate([{ transform: loose }, { transform: "none" }], timing),
-        piece.firstElementChild!.animate([{ clipPath: FRAME }, { clipPath: FRAME, offset: 0.2 }, { clipPath: PIECES[i].rim }], timing),
-        // Once the logo stands, a ripple shows that the photos can be picked.
-        piece.animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 700, delay: 4300 + x * 9, easing: "ease-in-out" }),
-        piece.lastElementChild!.animate([{ clipPath: RECTANGLE }, { clipPath: RECTANGLE, offset: 0.2 }, { clipPath: PIECES[i].clip }], timing),
-      ];
-    });
-    const all = [...turns.flat(), el.querySelector(".plogo-mark")!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 3900, fill: "backwards" })];
-    all.forEach((one) => one.pause());
-    const watch = new IntersectionObserver(
+    if (el.dataset.state === "built") return;
+    el.dataset.state = "waiting";
+    const pictures = [...el.querySelectorAll<HTMLImageElement>(".plogo-piece img")];
+    const scroll = followScroll();
+    let ready = false;
+    let inView = false;
+    let gone = false;
+    let turns: Animation[] = [];
+    const settle = () => {
+      el.dataset.state = "built";
+      arrive.disconnect();
+    };
+    const unfollow = () => {
+      removeEventListener("scroll", hurry);
+      scroll.stop();
+    };
+    // Whoever rushes on in the middle of it sees it finish at once.
+    const hurry = () => {
+      if (scroll.speed() >= RUSH) turns.forEach((one) => one.finish());
+    };
+    const play = () => {
+      settle();
+      const pace = paceFor({ speed: scroll.speed(), returning, slow: isSlow() });
+      if (pace === "none") {
+        turns.forEach((one) => one.cancel());
+        return;
+      }
+      const { move, spread } = PACES[pace];
+      // The photos nearest to where the reader comes from go first.
+      const { top, height } = el.getBoundingClientRect();
+      const fromTop = top + height / 2 > innerHeight / 2;
+      const order = PIECES.map(({ box }, i) => ({ i, y: box[1] + box[3] / 2 })).sort((a, b) => (fromTop ? a.y - b.y : b.y - a.y));
+      const mark = turns.at(-1)!;
+      mark.effect!.updateTiming({ duration: move * 0.4, delay: spread + move * 0.6 });
+      PIECES.forEach((_, i) => {
+        const delay = (order.findIndex((one) => one.i === i) / (PIECES.length - 1)) * spread;
+        turns.slice(i * 3, i * 3 + 3).forEach((one) => one.effect!.updateTiming({ duration: move, delay }));
+      });
+      // Once the logo stands, a ripple shows that the photos can be picked.
+      if (pace === "full")
+        turns.push(
+          ...[...el.querySelectorAll<HTMLElement>(".plogo-piece")].map((piece, i) =>
+            piece.animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 600, delay: spread + move + 100 + PIECES[i].box[0] * 5, easing: "ease-in-out" }),
+          ),
+        );
+      turns.forEach((one) => one.play());
+      addEventListener("scroll", hurry, { passive: true });
+      void Promise.allSettled(turns.map((one) => one.finished)).then(unfollow);
+    };
+    const arrive = new IntersectionObserver(
+      (seen) => {
+        inView = seen.at(-1)!.isIntersecting;
+        if (inView && ready && el.dataset.state === "loose") play();
+      },
+      { threshold: 0.25 },
+    );
+    const load = new IntersectionObserver(
       (seen) => {
         if (!seen.at(-1)!.isIntersecting) return;
-        watch.disconnect();
-        el.dataset.built = "true";
-        all.forEach((one) => one.play());
+        load.disconnect();
+        pictures.forEach((picture) => (picture.loading = "eager"));
+        void Promise.allSettled(pictures.map((picture) => picture.decode())).then(() => {
+          if (gone) return;
+          ready = true;
+          const { top, bottom } = el.getBoundingClientRect();
+          if (still || inView || (top < innerHeight && bottom > 0)) return settle();
+          turns = scatter(el);
+          el.dataset.state = "loose";
+        });
       },
-      { threshold: 0.45 },
+      { rootMargin: "200% 0px" },
     );
-    watch.observe(el);
+    load.observe(el);
+    if (!still) arrive.observe(el);
     return () => {
-      watch.disconnect();
-      all.forEach((one) => one.cancel());
+      gone = true;
+      load.disconnect();
+      arrive.disconnect();
+      unfollow();
+      turns.forEach((one) => one.cancel());
     };
-  }, [still]);
+  }, [still, returning]);
 
   const show = (next: number | null) => {
     setLeaving(still ? null : open);
