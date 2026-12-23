@@ -65,7 +65,7 @@ function fireside() {
   camper.hands.L.add(press([[ROD, 0.012, 1, 0.012, gold, 0, -1], [ROD, 0.05, 0.15, 0.05, white, 0, -1.1]]));
 
   // The guest is cut from paper, in a paper room of their own.
-  const head = put([0, 2, 0.2], press([[0.4, 0.6, 0.04, card, 0, -0.4], [ROD, 0.65, 0.05, 0.65, sand, 0, 0.4, 0.04, 0, UP], [ROD, 0.8, 0.05, 0.8, brown, 0, 0.6, 0.02, 0, UP], [HALF, 0.68, 0.4, 1, brown, 0, 0.7, 0.1]], bright));
+  const head = put([0, 2, 0.2], press([[0.4, 0.6, 0.04, card, 0, -0.4], [ROD, 0.65, 0.05, 0.65, sand, 0, 0.4, 0.04, 0, UP], [ROD, 0.8, 0.05, 0.8, brown, 0, 0.6, 0.02, 0, UP], [HALF, 0.68, 0.4, 1, brown, 0, 0.7, 0.1], ...two.map((s) => [BEAD, 0.06, 0.08, 0.03, navy, s * 0.22, 0.42, 0.09]), [HALF, 0.17, 0.12, 1, clay, 0, 0.2, 0.1, 0, 0, PI]], bright));
   const hand = put([1.5, 0, 0.3], press([[0.4, 1.1, 0.05, lagoon], [BEAD, 0.25, 0.35, 0.05, sand, 0, 1.3], [BEAD, 0.1, 0.2, 0.05, sand, -0.25, 1.2, 0, 0, 0, 0.7]], bright));
   const screen = flat(put([0, 1.6, -3.1], press([[7.4, 4.2, 0.04, "#7cb8b1"], [1.7, 1.9, 0.1, sand, -2.4, 1.6], [1.74, 0.5, 0.13, clay, -2.4, 1.6], [0.1, 1.93, 0.16, mint, -2.4, 1.6],
     [2.1, 0.1, 0.3, mint, 2.4, 2.4], ...range(6).map((i) => [0.2, 0.5 + noise(i) * 0.2, 0.2, [teal, gold, navy, paper][i % 4], 1.6 + i * 0.2, 2.5]), [HALF, 1.6, 1.6, 1, lagoon, 0, 0, 0.2], ...two.map((s) => [0.4, 0.2, 0.05, paper, s * 0.25, 1.4, 0.25, 0, 0, s * 0.7])], bright), head, hand));

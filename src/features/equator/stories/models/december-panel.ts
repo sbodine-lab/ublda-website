@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { models as bernstein } from "./bernstein";
 import { BLUE, CREAM, DEEP, FERN, LIT, OAK, RUST, SKIN, TAU, TOMATO, WOOD, actor, ball, bubble, card, cloud, copies, crowd, disc, dots, flat, grow, lamp, lathe, own, palm, played, pop, press, shines, sit, stage, swing, table } from "./table";
-import { C, armchair, beam, between, birds, box, boxShape, chair, clamp, ease, enter, flag, glow, glows, group, join, many, mix, noise, paint, pushing, range, rider, roller, sitter, size, solid, turn, walker, walking, type Frame, type Model, type Models, type Pose, type V3 } from "./kit";
+import { C, armchair, beam, between, birds, box, boxShape, chair, clamp, ease, enter, flag, glow, glows, group, join, many, mix, noise, paint, pushing, range, roller, sitter, size, solid, turn, walker, walking, type Frame, type Model, type Models, type Pose, type V3 } from "./kit";
 
 const { PI, sin, cos, abs, hypot, atan2, sign, max, min } = Math;
 const O: V3 = [0, 0, 0];
@@ -314,11 +314,13 @@ function topics(): Model {
   const paper = press().color(C.sand).box(2, 1.4, 0.03); range(4).forEach((i) => paper.color(i ? C.navy : C.gold).box(i ? 1.6 - i * 0.2 : 0.9, 0.06, 0.02, i ? 0.1 - i * 0.1 : -0.35, 1.1 - i * 0.2, 0.016));
   const note = paper.mesh(), letter = turn(group([0, 0.02, 0.1], press().color(C.teal).box(2.3, 1.5, 0.04, 0, 0, -0.08).mesh(card("M-1.2 0L1.15 0L1.15 1.5L0 .6L-1.2 1.5", C.mint, 0.07), card("M-1.2 0L1.15 0L0 .85", C.sea, 0.12)), note, flap), 0, -0.08);
 
-  // Coins on one side, a person on the other. It tips, then finds its balance.
+  // Coins on one side, an equals sign on the other. It tips, then finds its balance.
   const m = press().color(C.navy); range(4).forEach((i) => m.bar(O, [(i % 2 - 0.5) * 0.64, -0.9, ((i >> 1) - 0.5) * 0.64], 0.016));
   const pan = m.color(C.gold).plate(0.4, 0.14, 0, -1, 0, 28, 1.5).mesh();
-  const money = range(5).map((i) => press().color(i % 2 ? C.gold : C.honey).plate(0.31 - i * 0.04, 0.1).mesh()), weigher = turn(rider(C.teal, SKIN[1], C.navy, 0.56, { seed: 12, pose: { ...pushing(0, 0), armL: [2.8, -0.3, 0.2] } }), -0.85); weigher.position.y = -0.87;
-  const pans = [group(O, pan, ...money), group(O, pan.clone(), weigher)], bar = group([0, 2, 0], press().color(C.navy).box(2.7, 0.09, 0.1, 0, -0.045).mesh(ball(0.075, C.gold, [-1.3, 0, 0]), ball(0.075, C.gold, [1.3, 0, 0]), card("M-.05 .02L.05 .02L0 .35", C.gold)));
+  const money = range(5).map((i) => press().color(i % 2 ? C.gold : C.honey).plate(0.31 - i * 0.04, 0.1).mesh());
+  // An equals sign, for the duty to give everyone the same access
+  const equal = own(null, disc(0.36, C.teal, 0, 0, 0, 0.09), ...[-0.1, 0.1].map((y) => box(0.36, 0.09, 0.05, CREAM, [0, y - 0.045, 0.1], 0.01))); equal.position.set(0, -0.5, 0.24); equal.rotation.y = -0.1;
+  const pans = [group(O, pan, ...money), group(O, pan.clone(), equal)], bar = group([0, 2, 0], press().color(C.navy).box(2.7, 0.09, 0.1, 0, -0.045).mesh(ball(0.075, C.gold, [-1.3, 0, 0]), ball(0.075, C.gold, [1.3, 0, 0]), card("M-.05 .02L.05 .02L0 .35", C.gold)));
   const scale = group(O, press().color(C.navy).plate(0.7, 0.12, 0, 0, 0, 36, 0.9).plate(0.08, 2, 0, 0, 0, 12, 0.7).color(C.gold).plate(0.5, 0.12, 0, 0.12, 0, 28, 0.6).mesh(ball(0.12, C.paper, [0, 2, 0.05])), bar, ...pans);
 
   const crew = group([0, 0, -0.1], set, lead, ...mates, ...arcs.map((l) => l.m), pads, sparks);
