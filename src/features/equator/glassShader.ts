@@ -10,6 +10,7 @@
 import type { Art } from "./art";
 import { FALLING } from "./glsl/falling";
 import { NOISE } from "./glsl/noise";
+import { PASSERS } from "./glsl/passers";
 import { PEOPLE } from "./glsl/people";
 import { ROOMS } from "./glsl/rooms";
 import { MOON, SKY, STAR } from "./glsl/sky";
@@ -78,7 +79,10 @@ const float GROUND = -1.6, WING = LONG + 1., CREST = 27.;                  // th
 const float MODULE = .89, TILE = MODULE / 3., PLEAT = TILE / 4.;           // terracotta: two smooth tiles, then a pleated one
 const float COURSE = .8, RIB = .045;                                       // height of a tile, and how far each module stands out
 const vec3 CLAY = vec3(.288, .079, .030);
-${NOISE}${SKY}${MOON}${STAR}${FALLING}${WEATHER}${TREES}${PEOPLE}${ROOMS}${TONE}
+// The middle of the photographed clouds is the middle of the view.
+#define SKY_AHEAD vec2(0.951, 0.309)
+#define SKY_HAND -1.
+${NOISE}${SKY}${MOON}${STAR}${FALLING}${WEATHER}${TREES}${PEOPLE}${PASSERS}${ROOMS}${TONE}
 // ---------------------------------------------------------------- light and lines
 
 // How much of a pixel a band from a to b covers. Fine lines fade out with it
@@ -230,20 +234,7 @@ vec4 behind(vec3 p, vec3 d, float wide, float pixel) {
   // The dark floor is polished and mirrors the room, more so the lower you look across it.
   float edge = pixel + .3 * soft, up = smoothstep(-edge, edge, q.y - base), mirror = mix(.30, .15, smoothstep(.3, 1.2, -slope.y));
   vec3 c = hallWall(vec2(q.x, base + abs(q.y - base)), soft + .25 * (1. - up) + (hall ? 0. : mix(.07, .42, smoothstep(7.5, 7.2, q.y)))) * mix(mirror, 1., up) + .02 * (1. - up);
-  float left = 1.;
-  // Four streams of people, the furthest first: two brisk, one with the wheelchairs and one that takes its time.
-  for (int i = 3; i >= 0; i--) {
-    float f = float(i), id = f * 3.7 + base * 2.3, way = i == 0 || i == 3 ? 1. : -1., pace = i == 1 ? 1.12 : i == 3 ? .92 : 1.32;
-    float span = 11.5 + 2.1 * f, far = 1.5 + .30 * f, walked = pace * uTime + hash(id + 4.) * span;
-    vec2 at = p.xy + slope * far - vec2(0., base);
-    if (at.y > 2.3) continue;
-    float lap = (at.x * way - walked) / span, turn = floor(lap), x = (lap - turn - .5) * span;
-    float pick = hash(id + turn * 1.7);
-    int who = i == 1 ? 4 + int(pick * 2.99) : i == 3 ? (pick < .4 ? 7 : pick < .7 ? 5 : 4) : int(pick * 3.99);
-    if (abs(x) > PERSON[who].z + soft) continue;
-    float deep = max(-at.y, 0.);
-    left = min(left, 1. - person(who, walked, vec2(x, abs(at.y)), max(soft, .05 + .022 * f) + min(deep, .05) + .10 * deep) * (.93 - .10 * f));
-  }
+  float left = 1. - passers(p.xy - vec2(0., base), slope, 1., base, soft);
   q = p.xy + slope * .9 - vec2(0., base);
   float deep = max(-q.y, 0.);
   left = min(left, 1. - .93 * hallTables(vec2(q.x, base + abs(q.y)), max(soft, .045) + min(deep, .04) + .12 * deep));

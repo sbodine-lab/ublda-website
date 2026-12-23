@@ -1,0 +1,21 @@
+/* Upright, Ross stands right above the words of the home page and as large as
+   the room there allows. One --size is the height of the picture plane that
+   courtShader.ts works with, and the still shows 1.28 by 2.5 of it. */
+@media (max-aspect-ratio: 11/10) {
+  .club-film[data-scene="court"] { --words: 25.5rem; --size: clamp(78vw, (100svh - var(--words) - 4.5rem) / .83, 120vw); }
+  .club-film[data-scene="court"] img {
+    position: absolute;
+    top: calc(100svh - var(--words) - 1.49 * var(--size));
+    left: calc(50% - .64 * var(--size));
+    width: calc(1.28 * var(--size));
+    max-width: none;
+    height: calc(2.5 * var(--size));
+  }
+}
+@media (max-width: 767px) and (max-aspect-ratio: 11/10) {
+  .club-film[data-scene="court"] { --words: 17.25rem; }
+}
+/* Phones on their side: the words take more than half, so Ross moves over. */
+@media (min-width: 560px) and (max-width: 767px) and (min-aspect-ratio: 11/10) {
+  .club-film[data-scene="court"] :is(picture, canvas) { translate: 9vw; }
+}

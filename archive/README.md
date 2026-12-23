@@ -17,5 +17,16 @@ Each file has the path it used to have. To bring one back, move `archive/src/pag
 | `src/lib` | Dates for the fall 2026 applications. |
 | `api`, `server` | An email route from when the site ran on Vercel. GitHub Pages can't run it. |
 | `scripts` | Checks written for the earlier designs. |
-| `public/film` | The three people who talked by the window in the first version of the footer. |
+| `public/film` | The three people who talked by the window in the first version of the footer, and `clouds-*.avif`, the clouds that were drawn before the sky over Ross was photographed. |
+| `src/features/equator/glsl/sky.ts`, `sky/plates.ts` | The shader and the loader for those drawn clouds. See below. |
 | `tests` | Tests for the files above. |
+
+## Going back to the drawn sky
+
+The quickest way is `git revert` on the commit called "Photograph the sky over Ross". By hand:
+
+1. Move `public/film/clouds-*.avif` from here to `public/film`.
+2. Put `glsl/sky.ts` and `sky/plates.ts` from here in place of the ones in `src/features/equator`.
+3. In `HeroScene.tsx` and `footer/endScene.ts`, leave the hour out of the calls to `clouds.open`, `clouds.turn` and `clouds.settled`, set `uForming` to 1 at the start and to `change.forming` after that.
+4. Take the `SKY_AHEAD` and `SKY_HAND` lines out of `glassShader.ts` and `joinShader.ts`, and the two tests about photographs out of `tests/sky.test.ts`.
+5. The colors in `sky/light.ts` were matched to the photographs. The older ones are in its history.

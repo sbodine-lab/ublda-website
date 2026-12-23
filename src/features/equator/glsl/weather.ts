@@ -4,6 +4,9 @@
 
 /** Needs NOISE, SKY, FALLING, and uTime, uDive, uDay, uFog, uLamps, uShade, uSunlight and uSettled. */
 export const WEATHER = `
+#ifndef SNOW_UP_TO
+#define SNOW_UP_TO SNOWS                    // a drawing can leave the nearest sheets out
+#endif
 const vec3 WARM = vec3(1., .67, .38);       // what the lit rooms throw out
 
 // ---------------------------------------------------------------- the air
@@ -58,7 +61,7 @@ float lampsAt(vec3 p) {
 // Where the page lies over the picture blurred, only the near ones still show.
 vec3 throughFall(vec3 c, vec3 o, vec3 d, vec2 at, vec2 from, float px, float far, bool blurred) {
   float white = dot(uShade, vec3(.3, .5, .2));
-  vec3 wet = mix(uHorizon, uBright, .55) * mix(1.15, .95, uDay) + .012, flake = mix(uShade, vec3(white), .55) * mix(1.7, 1.75, uDay) + vec3(.030, .030, .034) * (1. - uDay);
+  vec3 wet = mix(uHorizon, uBright, .55) * mix(1.15, .95, uDay) + .012, flake = mix(uShade, vec3(white), mix(.85, .55, uDay)) * mix(1.7, 1.75, uDay) + vec3(.030, .030, .034) * (1. - uDay);
   if (uRain > 0.) {
     // Far off the drops run together into a fine grey veil, which the gusts sweep past in curtains.
     // There is little of it before the walls, where it would look like cloth.
@@ -74,7 +77,7 @@ vec3 throughFall(vec3 c, vec3 o, vec3 d, vec2 at, vec2 from, float px, float far
       if (a > 0.) c = mix(c, wet + WARM * lampsAt(o + d * t) * mix(1.25, .25, uDay), a * mix(.62, .42, uDay));
     }
   }
-  if (uSnow > 0.) for (int i = blurred ? 3 : 0; i < SNOWS; i++) {
+  if (uSnow > 0.) for (int i = blurred ? 3 : 0; i < SNOW_UP_TO; i++) {
     float t = SNOW_AT[i];
     if (t > far) continue;
     float a = snowSheet(i, from + at * t, px * t, uDrift * 1.6 - uTime * 1.35);

@@ -41,6 +41,8 @@ export const WEATHERS: Record<string, Partial<Weather>> = {
   snow: { cover: 1, snow: 0.7, wind: 0.2, settled: 1 },
   fog: { cover: 0.95, fog: 0.8 },
 };
+/** Trees at ?sky=day-spring and the like, as seasonOf counts them. */
+export const TREES: Record<string, number> = { bare: 0, spring: 1, leafy: 2, autumn: 3 };
 export const wanted = () => (new URLSearchParams(location.search).get("sky") ?? "").split("-");
 
 /** The sun over Ann Arbor now, worked out on the device. */

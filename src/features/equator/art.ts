@@ -13,6 +13,10 @@ export type Art = {
   shrinks?: boolean;
   /** Goes on from its right edge to its left. */
   repeats?: boolean;
+  /** Only grey, so it takes a quarter of the room. */
+  grey?: boolean;
+  /** Not needed at first, so the drawing doesn't wait for it. */
+  late?: boolean;
 };
 
 // Browsers from before this can't be trusted to open a picture flipped and with
@@ -48,17 +52,17 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
   let closed = false;
 
   /** Makes the texture. An older browser's picture goes in whole. */
-  const start = ({ art: { shrinks, repeats }, picture }: Arrival) => {
+  const start = ({ art: { shrinks, repeats, grey }, picture }: Arrival) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, shrinks ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeats ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (picture instanceof ImageBitmap) return { texture, strips: inStrips(gl, texture, picture, { mips: shrinks }) };
+    if (picture instanceof ImageBitmap) return { texture, strips: inStrips(gl, texture, picture, { mips: shrinks, grey }) };
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGBA, grey ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, picture);
     if (shrinks) gl.generateMipmap(gl.TEXTURE_2D);
     return { texture };
   };
@@ -110,6 +114,16 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
       return true;
     },
     show,
+    /** Lets go of a picture that is no longer on show. Answers whether there was one. */
+    forget(file: string) {
+      const texture = hung.get(file);
+      if (!texture) return false;
+      gl.deleteTexture(texture);
+      asked.delete(file);
+      return hung.delete(file);
+    },
+    /** Lets pictures that couldn't be had be sent for again. */
+    retry: () => asked.forEach((state, file) => state === "missing" && asked.delete(file)),
     close() {
       closed = true;
       for (const { picture, texture } of arrived) {

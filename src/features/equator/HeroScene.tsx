@@ -1,13 +1,15 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { sparing } from "../../lib/network";
-import { gallery } from "./art";
+import { type Art, gallery } from "./art";
 import { type Scene, SCENES, type Shader } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
+import { groundOf } from "./sky/ground";
 import { between, type Light } from "./sky/light";
 import { plates } from "./sky/plates";
 import { shootingStars, stillness } from "./sky/stillness";
 import { UPRIGHT } from "./sky/upright";
 import { awaitingWeather, useSky, watchWeather } from "./sky/useSky";
+import "./court.css";
 import "./heroDay.css";
 
 const FRAME = 1000 / 30;
@@ -32,7 +34,7 @@ function compile(gl: WebGL2RenderingContext, shader: Shader) {
 /** The camera glides in as the page scrolls away from the picture. With
     `whole` it takes the length of its section to do it. */
 export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
-  const { shader: source, still, start, focus, day, samples, dive, breeze = 1, outdoors, night } = SCENES[scene];
+  const { shader: source, still, start, focus, day, samples, dive, breeze = 1, outdoors, night, leaves } = SCENES[scene];
   const paused = useMotionPaused();
   const sky = useSky(outdoors, night);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -43,6 +45,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   const tooSlow = useRef(0);
   const held = useRef(paused);
   const light = useRef(sky?.light);
+  const hour = useRef(sky?.hour ?? "night");
   const wake = useRef<() => void>(undefined);
   const [restored, setRestored] = useState(0);
   const [close, setClose] = useState(true);
@@ -94,6 +97,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   useEffect(() => {
     held.current = paused;
     light.current = sky?.light;
+    hour.current = sky?.hour ?? "night";
     wake.current?.();
   }, [paused, sky]);
 
@@ -139,20 +143,30 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const pointer = { x: 0.8, y: 0.5, midX: 0.8, midY: 0.5, toX: 0.8, toY: 0.5 };
     const at: Record<string, WebGLUniformLocation | null> = {};
     const upright = matchMedia(UPRIGHT);
+    // The pictures this light calls for, and the files of those on show.
+    const needs = () => (typeof shader.ART === "function" ? shader.ART(light.current!) : (shader.ART ?? []));
+    const listed = (pictures: Art[]) => pictures.map(({ file }) => file).join();
+    let hung: string | undefined;
+    const sent = new Set<string>();
+    // Those that only the way in needs may come later. This is how far they have faded in.
+    let late = 0;
     const glass = el.parentElement!.querySelector<HTMLElement>(".film-glass")!;
+    const picture = el.parentElement!.querySelector("img")!;
 
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = el;
       const sharp = Math.min(
         devicePixelRatio,
         2,
-        Math.sqrt(MOST_PIXELS / (w * h || 1)),
+        Math.sqrt((shader.MOST_PIXELS ?? MOST_PIXELS) / (w * h || 1)),
       );
       const scale = sharp * quality;
       el.width = Math.max(1, Math.round(w * scale));
       el.height = Math.max(1, Math.round(h * scale));
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(at.uRes, el.width, el.height);
+      // An upright drawing lines up with the still under it, which the page places.
+      gl.uniform2f(at.uStill, picture.offsetTop * scale, picture.offsetHeight * scale);
       gl.uniform1i(at.uUpright, upright.matches ? 1 : 0);
       fine = samples[quality < 1 ? 2 : sharp >= 1.25 ? 1 : 0];
       gl.uniform1i(at.uSamples, fine);
@@ -171,8 +185,12 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const settle = (step: number) => {
       const next = light.current;
       if (!next) return;
-      const change = clouds?.turn(next.cover, held.current ? undefined : step);
-      if (change) gl.uniform1f(at.uForming, change.forming);
+      const change = clouds?.turn(hour.current, next.cover, held.current ? undefined : step);
+      for (const [name, value] of Object.entries(change ?? {})) {
+        const place = (at[name] ??= gl.getUniformLocation(program, name));
+        if (typeof value === "number") gl.uniform1f(place, value);
+        else gl.uniform3fv(place, value);
+      }
       if (shown === next && !change) return;
       // After hours in the background the moon has moved on, so it is simply there.
       const leapt = !!shown && Math.hypot(next.moon[0] - shown.moon[0], next.moon[1] - shown.moon[1]) > 0.04;
@@ -193,6 +211,17 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       gl.uniform1f(at.uTouch, touch);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
+    // Lays the picture as it is over what comes next and fades it out.
+    const dissolve = () => {
+      paint();
+      const before = document.createElement("canvas");
+      before.width = el.width;
+      before.height = el.height;
+      before.getContext("2d")!.drawImage(el, 0, 0);
+      el.after(before);
+      const gone = () => before.remove();
+      before.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 2000, easing: "ease-in-out" }).finished.then(gone, gone);
+    };
     const draw = (now: number) => {
       if (gl.isContextLost()) return;
       request = requestAnimationFrame(draw);
@@ -210,6 +239,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         gl.useProgram(program);
         for (const name of [
           "uRes",
+          "uStill",
+          "uLate",
           "uTime",
           "uDrift",
           "uPointer",
@@ -219,27 +250,50 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
           "uDive",
           "uAge",
           "uPath",
-          "uForming",
         ])
           at[name] = gl.getUniformLocation(program, name);
         gl.uniform1f(gl.getUniformLocation(program, "uDay"), day);
         gl.uniform1f(at.uAge, -1);
-        gl.uniform1f(at.uForming, 1);
         ready = true;
         deep = scrolled();
         resize();
       }
       // Pictures are handed over a strip a frame. If one can't be had, the still stays.
-      const states = shader.ART?.map(art.state) ?? [];
-      if (states.includes("missing")) return cancelAnimationFrame(request);
+      const pictures = needs();
+      const send = (some: Art[]) => some.map((it) => (sent.add(it.file), art.state(it)));
+      const early = pictures.filter((it) => !it.late);
+      if (outdoors && hung === undefined && awaitingWeather() && performance.now() < patience) {
+        // Snow may call for other ones, but most scenes look the same in any weather.
+        if (Array.isArray(shader.ART)) send(early);
+        return void art.receive();
+      }
+      const states = send(early);
+      if (hung === undefined && states.includes("missing")) return cancelAnimationFrame(request);
       const busy = art.receive();
-      if (outdoors && !el.dataset.live && awaitingWeather() && performance.now() < patience) return;
-      if (clouds && !el.dataset.live) {
-        const first = clouds.open(light.current!.cover);
+      if (clouds && hung === undefined) {
+        const first = clouds.open(hour.current, light.current!.cover);
         if (first === "missing") return cancelAnimationFrame(request);
         if (first !== "here") return;
       }
-      if (busy || states.some((state) => state !== "here")) return;
+      const here = states.every((state) => state === "here");
+      if (hung === undefined && (busy || !here)) return;
+      const wanted = listed(pictures);
+      if (wanted !== hung && here && (hung === undefined || held.current || deep < 0.02)) {
+        // Snow has settled or the sun has moved on.
+        if (el.dataset.live && !held.current) dissolve();
+        early.forEach(art.show);
+        hung = wanted;
+        gl.uniform1f(at.uLate, (late = 0));
+        for (const file of sent) if (!pictures.some((it) => it.file === file) && art.forget(file)) sent.delete(file);
+      }
+      if (late < 1 && wanted === hung && !held.current) {
+        const rest = pictures.filter((it) => it.late);
+        if (send(rest).every((state) => state === "here")) {
+          if (!late) rest.forEach(art.show);
+          late = Math.min(1, late + 0.06);
+          gl.uniform1f(at.uLate, late);
+        }
+      }
       if (held.current) {
         // Paused, or motion is turned down: one picture of this sky.
         cancelAnimationFrame(request);
@@ -248,8 +302,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         gl.uniform1f(at.uAge, -1);
         paint();
         el.dataset.live = "true";
-        // Clouds of another kind may still be on their way.
-        if (clouds && !clouds.settled(light.current!.cover)) request = requestAnimationFrame(draw);
+        // Other clouds or pictures may still be on their way.
+        if ((clouds && !clouds.settled(hour.current, light.current!.cover)) || (wanted !== hung && !states.includes("missing"))) request = requestAnimationFrame(draw);
         return;
       }
       const passed = now - last;
@@ -333,6 +387,10 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       )
         request = requestAnimationFrame(draw);
     };
+    const back = () => {
+      if (!document.hidden) art.retry();
+      run();
+    };
     const move = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const box = el.getBoundingClientRect();
@@ -346,9 +404,13 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const size = new ResizeObserver(() => {
       if (!ready || gl.isContextLost()) return;
       resize();
-      if (!shader.ART?.some((it) => art.state(it) !== "here")) return paint();
-      // Turned on its side a screen may need another picture. The still shows until it is here.
+      if (hung !== undefined && listed(needs()) === hung) return paint();
+      // Turned on its side a screen may need other pictures. The still is there at once until they are.
+      hung = undefined;
+      el.style.transition = "none";
       stop();
+      void el.offsetWidth;
+      el.style.transition = "";
       run();
     });
     const sight = new IntersectionObserver((entries) => {
@@ -360,7 +422,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     sight.observe(el);
     addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
-    document.addEventListener("visibilitychange", run);
+    document.addEventListener("visibilitychange", back);
     return () => {
       wake.current = undefined;
       idle.stop();
@@ -370,16 +432,19 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       sight.disconnect();
       removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
-      document.removeEventListener("visibilitychange", run);
+      document.removeEventListener("visibilitychange", back);
       art.close();
       gl.deleteProgram(program);
     };
   }, [restored, shader, day, samples, dive, breeze, whole, outdoors]);
 
-  const name = still + (sky && sky.hour !== "night" ? `-${sky.hour}` : "") + (sky?.winter ? "-snow" : "");
+  const ground = sky && groundOf(sky.light);
+  const dressed = ground === "snow" || (ground === "spring" && leaves) ? `-${ground}` : "";
+  const name = still + (sky && sky.hour !== "night" ? `-${sky.hour}` : "") + dressed;
   return (
     <div
       className="club-film"
+      data-scene={scene}
       style={{ "--focus": focus } as CSSProperties}
       aria-hidden="true"
     >

@@ -1,0 +1,51 @@
+# Ross at the top of the home page
+
+The home page opens in the courtyard of the Ross School of Business, on the
+Garden Walk east of the big oak. It shows the hour, the weather and the season in
+Ann Arbor right now. Scrolling glides to the frosted glass, where people sit and
+walk as shadows.
+
+It should look like a photograph and match the real building. The court was
+modelled in metres from published photographs, floor plans, U.S. Geological
+Survey laser points and OpenStreetMap outlines. No Ross or University of Michigan
+logo or sign may appear in it.
+
+## How it is drawn
+
+- Blender Cycles rendered the court from three places: the walk, half way in and
+  right at the glass. Each place has one picture for each light on its own: an even
+  white sky (`sky`), the sun in the morning, at midday and in the afternoon (`am`,
+  `day`, `pm`) and the lamps (`lamps`). `mask` says where the open sky is and how
+  much of it the glass mirrors.
+- `src/features/equator/courtShader.ts` adds those lights up in the strength and
+  color of this hour. On top go the photographed sky, the glass that mirrors it, the
+  moon, rain, snow, fog, the people and the light that follows the pointer.
+- The pictures lie over the big shapes of the court (`face()`), so the building
+  moves as it should when the camera does. The oak is on a sheet of its own.
+- `court.css` places the still on upright screens. The drawing reads its place from
+  the still, so the two always line up.
+- `HeroScene.tsx` shows the still first and fades the drawing in over it. The
+  pictures for the way in load last.
+
+There are three sets: `bare`, `snow` (snow on the ground) and `spring` (leaves,
+from the end of April to the middle of November). `sky/ground.ts` picks one.
+
+## Make the pictures again
+
+The Blender files are kept with the project's files, not here. Render them as
+the notes there say, then:
+
+1. `python scripts/ross-court/pack.py renders public/film/court bare snow spring`
+2. `npx vite --port 5199`, then `python scripts/ross-court/stills.py` for the
+   stills `public/film/court*`. Do this after any change to the shader or the sky too.
+
+The cameras are written down twice, in the render script and at `PLANE` in
+`courtShader.ts`. They must agree.
+
+## Look at one version
+
+Add `?sky=` to the address, for example `?sky=sunset-snow`, `?sky=night-rain` or
+`?sky=day-spring`. The words are in `sky/overhead.ts`.
+
+The drawing before this one, seen from closer by, is still there at
+`?hero=glass`. To open on it again, change `OPENING` in `heroScenes.ts`.
