@@ -16,7 +16,7 @@ import { HeroScene } from "./HeroScene";
 import { useScene } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
 import { useClock } from "../../lib/useClock";
-import { WINTERFEST_OVER } from "../../lib/recruiting";
+import { MEET_THE_CLUBS } from "../../lib/recruiting";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { BLDA_URL } from "./content";
 import { Growing } from "./HomeCommunity";
@@ -302,8 +302,8 @@ const yearImages = [
 function YearSteps() {
   const [active, setActive] = useState(0);
   const list = useRef<HTMLOListElement>(null);
-  const over = useClock(WINTERFEST_OVER) >= WINTERFEST_OVER;
-  const steps = over ? year.filter(([, title]) => title !== "Next, find us at Winterfest") : year;
+  const over = useClock(MEET_THE_CLUBS.over) >= MEET_THE_CLUBS.over;
+  const steps = over ? year.filter(([date]) => date !== MEET_THE_CLUBS.dates) : year;
   useEffect(() => {
     const items = [...(list.current?.children ?? [])];
     const io = new IntersectionObserver(
@@ -331,12 +331,19 @@ function YearSteps() {
         ))}
       </div>
       <ol ref={list}>
-        {steps.map(([date, title, body, id, url, label], i) => (
+        {steps.map(([date, title, body, id, url, label, speakers], i) => (
           <li key={title} id={id} className={i === active ? "on" : ""}>
             <img src={yearImages[i][0]} alt={yearImages[i][1]} loading="lazy" decoding="async" />
             <time>{date}</time>
             <h3>{url ? <Link to={url}>{title}</Link> : title}</h3>
             <p>{body}</p>
+            {speakers && (
+              <dl>
+                {speakers.map(([name, , role]) => (
+                  <div key={name}><dt>{name}</dt><dd>{role}</dd></div>
+                ))}
+              </dl>
+            )}
             {label === "Join UBLDA" && (
               <Link className="club-btn" to={url!}>
                 {label}
@@ -348,12 +355,14 @@ function YearSteps() {
     </div>
   );
 }
-const year: [string, string, string, string?, string?, string?][] = [
+// Everyone who spoke on December 3, by last name so nobody leads.
+const panel = ["bernstein", "damon", "joshi", "page", "wathore"].map((id) => guests.find((guest) => guest[1] === id)!);
+const year: [string, string, string, string?, string?, string?, (typeof guests)?][] = [
   ["March 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events/nestidd", "Event details"],
   ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events", "/events/arc-thrift", "Event details"],
   ["October", "Our first client, Arc Thrift Stores", "Our consulting team took on whether Arc University, the classes Arc runs for employees, could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
-  ["December 3", "Five speakers on disability and careers", "Scott Page opened the evening. Aparna Joshi, Richard Bernstein, Rashi Wathore and Zach Damon then talked about hiring, disclosure and careers, and students stayed for dinner.", "recent-events", "/events/december-panel", "Event details"],
-  ["January 13", "Next, find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
+  ["December 3", "Five speakers on disability and careers", "They talked about getting hired, telling an employer about a disability and the unwritten rules at work. Students kept the questions going over dinner.", "recent-events", "/events/december-panel", "Event details", panel],
+  [MEET_THE_CLUBS.dates, `Find us at BBA ${MEET_THE_CLUBS.name}`, `Ask us about membership or consulting. ${MEET_THE_CLUBS.ourDay}.`, "what-we-stand-for", "/join", "Join UBLDA"],
 ];
 /* This switch is for a film with sound. To show its card and player, add
    trailer.mp4, trailer-clean.mp4 and their posters, then set it to true. */
