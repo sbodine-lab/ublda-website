@@ -41,5 +41,6 @@ import "./opportunityCatalog.css";
 import "./motion.css";
 import "./editions.css";
 import "./grain.css";
+import "./footerLinks.css";
 import "./footer.css";
 import "./access.css";
