@@ -1061,16 +1061,21 @@ body:has(.club-player[open]) {
 .year-media img.on { opacity: 1; scale: 1; }
 .year-steps li img { display: none; }
 .year-steps ol { list-style: none; margin: 0; padding: 0 0 0 clamp(40px, 6vw, 104px); }
-.year-steps li { min-height: clamp(520px, 48vw, 830px); opacity: .82; transition: opacity .5s; scroll-margin-top: 112px; }
+.year-steps li { min-height: clamp(520px, 48vw, 830px); padding-bottom: 72px; opacity: .82; transition: opacity .5s; scroll-margin-top: 112px; }
 .year-steps li:last-child { min-height: clamp(480px, 40vw, 675px); }
 .year-steps li.on { opacity: 1; }
 .eq-site .year-steps time { display: block; font: italic 400 clamp(1.5rem, 2vw, 2rem)/1.1 var(--serif); letter-spacing: -.01em; color: #1a5651; }
 .eq-site .year-steps h3 { max-width: 12em; margin: 20px 0 0; font: 400 clamp(2.125rem, 3.7vw, 3.75rem)/1.02 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
 .eq-site .year-steps h3 a { color: inherit; }
 .eq-site .year-steps p { max-width: 30em; margin: 28px 0 0; font-size: clamp(1.1875rem, 1.45vw, 1.5rem); line-height: 1.45; color: #0a3658; text-wrap: pretty; }
+.eq-site .year-steps dl { max-width: 44rem; margin: 32px 0 0; border-top: 1px solid #0a365840; }
+.year-steps dl div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2px 20px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #0a365840; }
+.eq-site .year-steps dt { font: 400 clamp(1.25rem, 1.5vw, 1.5rem)/1.2 var(--serif); }
+.eq-site .year-steps dd { margin: 0; font-size: clamp(1.0625rem, 1.2vw, 1.25rem); line-height: 1.35; }
 .eq-site .year-steps .club-btn { margin-top: 32px; display: inline-flex; }
 @media (min-width: 768px) and (max-width: 1240px) {
   .year-steps { grid-template-columns: 1fr 1fr; }
+  .year-steps dl div { grid-template-columns: 1fr; }
 }
 @media (max-width: 767px) {
   .club-year .club-row { margin-inline: 0; }
@@ -1082,6 +1087,8 @@ body:has(.club-player[open]) {
   .year-steps li + li { margin-top: 56px; }
   .eq-site .year-steps h3 { margin-top: 12px; }
   .eq-site .year-steps p { margin-top: 16px; }
+  .eq-site .year-steps dl { margin-top: 24px; }
+  .year-steps dl div { grid-template-columns: 1fr; }
 }
 
 /* Consulting footer: the header photograph again, sky behind the invitation. */
