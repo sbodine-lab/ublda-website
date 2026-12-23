@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { drafts } from "../../lib/drafts";
-import { bareUniqname, checkForm, countWords, initials as initialsOf, nameWords, siteForms, tidy, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
+import { bareUniqname, checkForm, countWords, nameWords, siteForms, tidy, type Field, type Values } from "../../lib/siteForms";
 import { FormProblem, FormTrap } from "./FormParts";
+import { MemberCard } from "./MemberCard";
 import { useMotionPaused } from "./motionPreference";
 import { showField, useSend } from "./useSend";
 import { Welcome } from "./Welcome";
@@ -207,37 +208,6 @@ function Answer({ f, id, titled, value, error, set }: { f: Field; id: string; ti
       {f.words && <span className="sform-hint">{countWords(value)} of {f.words} words</span>}
       {f.hint && <span className="sform-hint" id={`${id}-hint`}>{f.hint}</span>}
       {error && <span className="sform-error" id={`${id}-error`}>{error}</span>}
-    </div>
-  );
-}
-
-/** A picture of the answers so far. The year or the initials pick its colour
-    and the major or the initials pick its shape. */
-const tones = ["First-year", "Sophomore", "Junior", "Senior"];
-const shapes = ["arch", "circle", "leaf", "drop"];
-const pick = (text: string) => [...text].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 4;
-function MemberCard({ id, values, done }: { id: SiteFormId; values: Values; done: boolean }) {
-  const name = (values.name ?? "").trim();
-  const uniqname = (values.uniqname ?? "").trim().toLowerCase().replace(/@.*$/, "");
-  const major = (values.major ?? "").trim();
-  const initials = initialsOf(name);
-  const lines = id === "consulting" ? [[values.year, "Year"], [major, "Major"]] : [[uniqname && `${uniqname}@umich.edu`, "uniqname@umich.edu"]];
-  return (
-    <div className="mcard" data-card={id} data-tone={id === "consulting" ? tones.indexOf(values.year ?? "") : initials ? pick(initials) : 1} data-shape={shapes[pick(major || initials)]} data-done={done}>
-      <div className="mcard-top">
-        <img src="/logo-symbol.svg" alt="" />
-        <span>{id === "consulting" ? "UBLDA Consulting" : "UBLDA"}</span>
-      </div>
-      <div className="mcard-shape">
-        <b key={initials}>{initials || <img src="/logo-symbol.svg" alt="" />}</b>
-      </div>
-      <div className="mcard-words">
-        <strong data-empty={!name}>{name || "Your name"}</strong>
-        {lines.map(([value, empty]) => <span key={empty} data-empty={!value}>{value || empty}</span>)}
-      </div>
-      <i className="mcard-check">
-        <Check />
-      </i>
     </div>
   );
 }

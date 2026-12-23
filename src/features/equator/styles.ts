@@ -6,6 +6,7 @@ import "./siteForm.css";
 import "./partnerships.css";
 import "./welcome.css";
 import "./guidedForm.css";
+import "./memberCard.css";
 import "./recruiting.css";
 import "./join.css";
 import "./photoLogo.css";
