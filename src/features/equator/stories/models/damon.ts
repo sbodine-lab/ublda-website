@@ -166,7 +166,7 @@ function* show(): Making {
   yield;
   return {
     root,
-    views: [{ eye: [-7, 6.6, 21.8], at: [0, 2.9, 0.6] }, { eye: [3.6, 5.8, 20.8], at: [0, 2.9, 0.5] }],
+    views: [{ eye: [-7.5, 6.85, 23.3], at: [0, 2.9, 0.6] }, { eye: [3.85, 6, 22.2], at: [0, 2.9, 0.5] }],
     alive: true,
     update({ p, time, light }) {
       const moved = fresh(p), open = ease(p, 0.02, 0.3), up = ease(p, 0.42, 0.51), crash = clamp((p - 0.555) / 0.05) ** 2, fun = ease(p, 0.6, 0.68), hop = Math.abs(sin(time * 6.5)) * fun, beat = time * 7.5;

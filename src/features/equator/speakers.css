@@ -120,10 +120,13 @@
 @media (max-width:767px) {
   .shelf { flex-direction:column; gap:44px; perspective:none; }
   .eq-site .shelf-name strong { font-size:1rem; }
-  .shelf-name { margin-right:-4px; }
+  .shelf-name { margin-right:-6px; }
   .shelf ul { --h:min(230px,(100vw - 40px - var(--n) * 26px) / var(--sum)); --deep:calc(var(--h) * .6); flex:none; perspective:1300px; perspective-origin:50% -60px; }
   @supports (width:1cqw) { .shelf ul { --h:min(230px,(100cqw - var(--n) * 26px) / var(--sum)); } }
 }
+/* Three to a row on a small screen, or with large text. */
+@container (max-width:18rem) { .eq-site .shelf-name strong, .shelf-name small { font-size:.875rem; } }
+@container (max-width:12rem) { .shelf-name { margin-right:0; padding-right:4px; overflow-wrap:anywhere; } }
 @media (max-width:600px) {
   .classes { grid-template-columns:minmax(0,1fr); gap:28px; }
   .classes li { display:grid; grid-template-columns:104px minmax(0,1fr); gap:18px; }

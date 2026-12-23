@@ -23,13 +23,13 @@ await Promise.all([...Object.entries(stories), ...events, ["roadmap", roadmap]].
   const folder = `public/stories/${id}`;
   mkdirSync(folder, { recursive: true });
   // A busy scene is saved at a lower quality, so no picture is over 80 KB unless it would look rough.
-  const save = async (name, key, p, pick, w = 1200, h = 1000) => {
+  const save = async (name, key, p, pick, w = 1200, h = 1000, most = 80_000) => {
     let file, quality = 0.86;
     do {
       const url = await page.evaluate((a) => window.shoot(...a), [key, p, pick, w, h, quality]);
       file = Buffer.from(url.split(",")[1], "base64");
       quality -= 0.08;
-    } while (file.length > 80_000 && quality > 0.4);
+    } while (file.length > most && quality > 0.4);
     writeFileSync(`${folder}/${name}.webp`, file);
   };
   if (id === "roadmap") {
@@ -42,9 +42,12 @@ await Promise.all([...Object.entries(stories), ...events, ["roadmap", roadmap]].
       step *= 3;
     }
     await save("home", "home", 1, 0, 1200, 1200);
+    // Stands in until the 3D arrives.
+    await save("start", "world", 0, 0);
     return;
   }
-  if (stories[id]) await save("backdrop", "backdrop", 1, 0, 900, 1240);
+  // The one behind a portrait is on the first screen, so it stays small.
+  if (stories[id]) await save("backdrop", "backdrop", 1, 0, 720, 992, 60_000);
   for (const beat of beats) {
     if (beat.choices) for (let i = 0; i < beat.choices.options.length; i++) await save(`${beat.key}-${i}`, beat.key, beat.at ?? 0.8, i);
     else await save(beat.key, beat.key, beat.key === "fair" ? 0.6 : 0.85, 0);

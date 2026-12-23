@@ -80,7 +80,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   const webgl = useWebGL();
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
-  const [late, setLate] = useState(false);
+  const [covered, setCovered] = useState(true);
   const flow = paused || short || saver || !webgl || failed;
   const sections = useRef<(HTMLElement | null)[]>([]);
   const box = useRef<HTMLDivElement>(null);
@@ -141,8 +141,6 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     const drop = () => { grabbed = null; delete surface.dataset.held; stage.current?.pull(null); };
     const start = async () => {
       started = true;
-      // A slow connection gets the picture until the model is here.
-      wait = window.setTimeout(() => setLate(true), 900);
       try {
         const [{ createStage }, { models }] = await Promise.all([import("./models/engine"), load(), document.fonts.load("500 20px ClubSans")]);
         if (gone) return;
@@ -156,8 +154,8 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
         if (!gone && !reloadIfOutdated(error)) setFailed(true);
         return;
       }
-      clearTimeout(wait);
       setReady(true);
+      wait = window.setTimeout(() => setCovered(false), 700);
       sizes.observe(holder);
       fit();
       follow();
@@ -181,6 +179,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       stage.current?.dispose();
       stage.current = null;
       setReady(false);
+      setCovered(true);
     };
   }, [flow, load, follow, world]);
 
@@ -219,7 +218,8 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     <section className={"story" + (flow ? " is-flow" : "") + (className && " " + className)} aria-label={label} data-ground={flow ? undefined : current.ground} data-dark={!flow && dark(current)}>
       {flow && opening}
       <div className="story-stage" ref={box}>
-        {!flow && late && <img className="story-wait" data-gone={ready} src={picture(current)} alt="" width="1200" height="1000" />}
+        {/* On a slow connection a picture stands here until the model does. */}
+        {!flow && covered && <img className="story-wait" data-gone={ready} src={world ? `${pictures}/start.webp` : picture(current)} alt="" width="1200" height="1000" loading="lazy" decoding="async" fetchPriority="low" />}
         {!flow && <canvas ref={canvas} aria-hidden="true" />}
         <nav className="story-rail" aria-label="Timeline">
           <ol style={{ "--at": active, "--stops": beats.length } as CSSProperties}>

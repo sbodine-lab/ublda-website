@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, box, dye, group, mix, noise, range, rod, size, solid, turn, type Color, type V3 } from "./base";
+import { C, box, dye, group, mix, noise, range, size, solid, turn, type Color, type V3 } from "./base";
 
 /* Wooden figures. A person is about 1.34 units tall, stands on y = 0 and faces
    the viewer (+z). Someone in a wheelchair faces right (+x).
@@ -24,7 +24,7 @@ export const poses = {
   crossed: { armL: [0.65, 0.12, 1.65, 1.15], armR: [0.75, 0.12, 1.5, 1.15] },
   wave: { armL: [0.1, 2.5, 0.55, -1.57], armR: [0.02, 0.13, 0.18], head: [0, 0.08] },
   raise: { armL: [3, 0.12, 0.1], armR: [0.02, 0.13, 0.18] },
-  cheer: { armL: [2.7, 0.55, 0.3], armR: [2.7, 0.55, 0.3], head: [-0.18] },
+  cheer: { armL: [2.8, -0.42, 0.25], armR: [2.8, -0.42, 0.25], head: [-0.18] },
   clap: { armL: [0.95, 0.05, 0.95, 0.75], armR: [0.95, 0.05, 0.95, 0.75] },
   talk: { armL: [0.6, 0.35, 1.25, -0.25], armR: [0.35, 0.3, 1.5, 0.2], head: [0, 0.05, 0.15] },
   point: { armL: [1.45, 0.25, 0.08], armR: [0.02, 0.13, 0.18] },
@@ -109,7 +109,7 @@ function rig(hair: Hair, style: Look["cut"], ride: boolean, low: boolean): Rig {
   const lump = (r: number, sx: number, sy: number, sz: number, x: number, y: number, z: number) => add("head", "hair", orb(r, sx, sy, sz, 10, 6), x, y, z);
   if (hair !== "none" && hair !== "wrap") add("head", "hair", mop(hair === "curls" ? 0.17 : 0.164, hair === "cap" ? 1.72 : 1.6, -0.78), 0, 1.22, -0.004);
   if (hair === "short" && !low) { lump(0.09, 1.25, 0.52, 0.85, 0.035, 1.352, 0.062); lump(0.07, 1, 0.55, 0.8, -0.072, 1.335, 0.066); }
-  if (hair === "cap") { add("head", "shoes", mop(0.176, 1.36, -0.22), 0, 1.232); add("head", "shoes", new THREE.CylinderGeometry(0.125, 0.125, 0.018, low ? 8 : 16).scale(0.95, 1, 1), 0, 1.283, 0.115); }
+  if (hair === "cap") { add("head", "shoes", mop(0.176, 1.36, -0.34), 0, 1.236); add("head", "shoes", new THREE.CylinderGeometry(0.125, 0.125, 0.018, low ? 8 : 16).scale(0.95, 1, 1).rotateX(-0.12), 0, 1.302, 0.112); }
   if (hair === "bob" || hair === "long") {
     // Down both sides and behind, open at the face.
     const h = hair === "bob" ? 0.25 : 0.4, w = low ? 8 : 18, fall = new THREE.CylinderGeometry(0.163, hair === "bob" ? 0.178 : 0.15, h, w, 2, true, Math.PI * 0.36, Math.PI * 1.28).scale(1, 1, 1.02).rotateX(hair === "bob" ? 0 : 0.08);
@@ -120,7 +120,7 @@ function rig(hair: Hair, style: Look["cut"], ride: boolean, low: boolean): Rig {
   }
   if (hair === "bun") { add("head", "hair", orb(0.074, 1, 0.92, 1), 0, 1.385, -0.09); if (!low) lump(0.1, 1.3, 0.45, 0.7, 0, 1.348, 0.06); }
   if (hair === "curls" && !low) for (const i of range(13)) { const a = i * 2.4, up = 0.2 + (i / 13) * 1.15; add("head", "hair", orb(0.06, 1, 1, 1, 7, 5), Math.sin(a) * Math.sin(up) * 0.155, 1.245 + Math.cos(up) * 0.15, -0.045 + Math.cos(a) * Math.sin(up) * 0.135); }
-  if (hair === "wrap") { add("head", "hair", new THREE.SphereGeometry(0.17, low ? 9 : 18, low ? 6 : 12, 0, Math.PI * 2, 0, 2.2).rotateX(-0.72).scale(0.98, 1.06, 1), 0, 1.215, -0.004); add("back", "hair", lathe([[0.185, 0.94], [0.17, 1.0], [0.12, 1.07], [0.1, 1.13]], 0.84)); }
+  if (hair === "wrap") { add("head", "hair", new THREE.SphereGeometry(0.17, low ? 9 : 18, low ? 6 : 12, 0, Math.PI * 2, 0, 2.2).rotateX(-1.36).scale(0.98, 1.06, 1), 0, 1.215, -0.004); add("back", "hair", lathe([[0.185, 0.94], [0.17, 1.0], [0.12, 1.07], [0.1, 1.13]], 0.84)); }
   for (const [side, L] of [[1, true], [-1, false]] as const) {
     const [arm, fore, leg, shin] = (L ? ["armL", "foreL", "legL", "shinL"] : ["armR", "foreR", "legR", "shinR"]) as Bone[];
     add(arm, "top", limb(0.056, 0.047, SHOULDER - ELBOW), side * ARM, SHOULDER);
@@ -247,9 +247,8 @@ export const person = (top: Color, skin: Color = top, h = 1, look: Look = {}) =>
 /** Someone sitting, without the chair. The seat goes at 0.27 times their height. */
 export const sitter = (top: Color, skin: Color = top, h = 1, look: Look = {}) => size(group([0, 0, 0], body(top, skin, undefined, h, { ...look, pose: seated(look.pose ?? {}) }, poses.sit)), h);
 /** Someone using a wheelchair, facing right. */
-export function rider(top: Color, skin: Color = top, chair: Color = C.navy, h = 1, look: Look | boolean = {}) {
-  if (look === false) return outlineRider(top, skin, chair, h);
-  return size(group([0, 0, 0], turn(body(top, skin, chair, h, look === true ? {} : look, pushing(0, 0)), Math.PI / 2)), h);
+export function rider(top: Color, skin: Color = top, chair: Color = C.navy, h = 1, look: Look = {}) {
+  return size(group([0, 0, 0], turn(body(top, skin, chair, h, look, pushing(0, 0)), Math.PI / 2)), h);
 }
 
 /** Someone who moves. Call `pose` in a model's update with a pose, or a mix of
@@ -306,16 +305,4 @@ export function crowdShapes(kind: "stand" | "sit" | "ride" = "stand", look: Look
     return ride ? g.rotateY(Math.PI / 2) : g;
   };
   return { top: pick("top"), legs: pick("legs", "shoes"), skin: pick("skin"), hair: pick("hair"), chair: ride ? pick("chair", "tyre") : undefined };
-}
-
-const lathe = new THREE.LatheGeometry([[0, 0], [0.29, 0], [0.31, 0.03], [0.3, 0.12], [0.235, 0.62], [0.225, 0.8], [0.2, 0.9], [0.13, 0.97], [0, 0.99]].map(([x, y]) => new THREE.Vector2(x, y)), 20);
-/** The old turned figure in pieces, for the roadmap's own crowd. */
-function outlineRider(color: Color, head: Color, chair: Color, h: number) {
-  const torso = solid(lathe, color, [-0.02, 0.4, 0]); torso.scale.set(0.82, 0.76, 0.82);
-  const ring = (r: number, tube: number) => solid(new THREE.TorusGeometry(r, tube, 6, 28), chair);
-  const wheel = (z: number) => group([-0.04, 0.4, z], ring(0.37, 0.032), ring(0.3, 0.012), turn(rod(0.05, 0.05, 0.08, chair, [0, 0, -0.04]), 0, Math.PI / 2));
-  const caster = (z: number) => turn(solid(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 20), chair, [0.42, 0.09, z]), 0, Math.PI / 2);
-  return size(group([0, 0, 0], torso, solid(new THREE.SphereGeometry(0.19, 16, 12), head, [-0.02, 1.33, 0]), box(0.56, 0.2, 0.36, color, [0.24, 0.42, 0], 0.09), box(0.17, 0.42, 0.34, color, [0.46, 0.08, 0], 0.07),
-    box(0.52, 0.06, 0.44, chair, [0.06, 0.37, 0], 0.02), box(0.06, 0.56, 0.44, chair, [-0.25, 0.42, 0], 0.02), box(0.3, 0.04, 0.36, chair, [0.52, 0.06, 0], 0.015),
-    wheel(0.27), wheel(-0.27), caster(0.2), caster(-0.2)), h);
 }

@@ -33,7 +33,7 @@ export const bush = (color: Color = C.pine, h = 1) => size(again("bush" + id(col
 export function house({ wall = C.paper, roof = C.navy, door = C.gold, pane = C.teal }: { wall?: Color; roof?: Color; door?: Color; pane?: Color } = {}, s = 1) {
   return size(again("house" + id(wall, roof, door, pane), () => {
     const slope = cut(polygon([[-1.06, 0.9], [0, 1.78], [1.06, 0.9], [0.98, 0.82], [0, 1.63], [-0.98, 0.82]]), 1.66, roof, [0, 0, 0], 0.012);
-    const pane1 = (x: number, z = 0.7) => group([x, 0.4, z], box(0.4, 0.44, 0.05, "#fffdf6", [0, 0, 0], 0.01), box(0.3, 0.33, 0.07, pane, [0, 0.055, 0], 0.005), box(0.025, 0.33, 0.085, "#fffdf6", [0, 0.055, 0], 0), box(0.3, 0.025, 0.085, "#fffdf6", [0, 0.21, 0], 0), box(0.46, 0.05, 0.12, "#fffdf6", [0, -0.03, 0.02], 0.01));
+    const pane1 = (x: number, z = 0.7) => group([x, 0.4, z], box(0.4, 0.44, 0.05, "#fffdf6", [0, 0, 0], 0.01), box(0.3, 0.33, 0.07, pane, [0, 0.055, 0], 0.005), box(0.025, 0.33, 0.11, "#fffdf6", [0, 0.055, 0], 0), box(0.3, 0.025, 0.11, "#fffdf6", [0, 0.21, 0], 0), box(0.46, 0.05, 0.12, "#fffdf6", [0, -0.03, 0.02], 0.01));
     const tiles = [-1, 1].flatMap((side) => range(3).map((i) => { const t = 0.25 + i * 0.25; return turn(box(0.03, 0.03, 1.68, roof, [side * t * 1.06, 1.785 - t * 0.88, 0], 0), 0, 0, 0); }));
     return fuse(group([0, 0, 0],
       cut(polygon([[-0.85, 0], [0.85, 0], [0.85, 0.94], [0, 1.64], [-0.85, 0.94]]), 1.36, wall, [0, 0, 0], 0.01), slope, ...tiles,
@@ -68,7 +68,7 @@ export const cloud = (s = 1, color: Color = "#ffffff") => {
   return c;
 };
 /** Birds. `fly(time, where)` flaps them and puts each one where you say, facing `turn`. */
-export function birds(n: number, color = C.navy, s = 0.3) {
+export function birds(n: number, color: string = C.navy, s = 0.3) {
   const wing = (side: number) => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0.16, 0, 0, -0.2, side * 0.5, 0, -0.08, side * 0.5, 0, -0.08, side * 0.95, 0, -0.24, side * 0.46, 0, 0.1], 3)); g.setIndex(side > 0 ? [0, 2, 1, 0, 5, 2, 5, 4, 3] : [0, 1, 2, 0, 2, 5, 5, 3, 4]); g.computeVertexNormals(); return g; };
   const [l, r] = [1, -1].map((side) => { const m = many(wing(side), n, color); (m.material as THREE.Material).side = THREE.DoubleSide; m.castShadow = false; return m; });
   const at = new THREE.Vector3();
