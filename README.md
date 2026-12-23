@@ -161,3 +161,4 @@ Ask the current co-presidents for access. Don't write passwords here.
 - [Accessibility](docs/accessibility/2026-12-22-wcag-22.md)
 - [Opportunities](scripts/opportunities/README.md)
 - [Speaker stories](docs/design/speaker-stories.md) and [roadmap](docs/design/roadmap.md)
+- [How we write about disability](docs/design/messaging.md)

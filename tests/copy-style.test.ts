@@ -28,6 +28,8 @@ const bannedPhrases = [
   // Subtext that explains the site or hedges a claim. Reword the claim instead.
   "can't show the cause", 'company figures', 'the page we read', 'when this was checked', 'to see what came up',
   'pick one to look', "we'll stop asking", "we won't ask again", 'there is room for you',
+  // Casts people with disabilities as receiving our help. See docs/design/messaging.md.
+  "improve people's lives", 'special needs', 'differently abled', 'less fortunate', 'wheelchair bound', 'suffers from',
 ]
 
 const sourceFiles = async (root: string): Promise<string[]> => {

@@ -128,7 +128,7 @@ export const speakers: Profile[] = [
     id: "lewis", name: "Lloyd Lewis", date: "Apr 16, 2026", event: "Fireside chat", topic: "Employment at Arc Thrift Stores",
     role: "President and CEO, Arc Thrift Stores",
     short: "Lewis spoke to our members by video from Colorado about employing people with intellectual and developmental disabilities in retail.",
-    lead: "Lewis runs Arc Thrift, a store chain that employs hundreds of people with intellectual and developmental disabilities and funds advocacy on their behalf.",
+    lead: "Lewis runs Arc Thrift, a store chain that employs hundreds of people with intellectual and developmental disabilities and funds disability advocacy.",
     atUblda: "Lewis explained how Arc employs hundreds of people with intellectual and developmental disabilities and how selling donated goods pays for disability advocacy. The conversation turned to Arc University and whether an online version could reach people across the country and cover its costs. That question became the first UBLDA Consulting project, with seven analysts in Fall 2026.",
     start: { label: "Read Chicago Booth’s story", why: "A profile of how he turned a struggling thrift chain around.", url: "https://www.chicagobooth.edu/magazine/distinguished-alumni-awards-2024" },
     work: [

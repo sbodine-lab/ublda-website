@@ -19,7 +19,7 @@ export const roadmap: Beat[] = [
   {
     key: "careers", ground: "sea", stop: "Careers",
     title: "Open more career paths",
-    line: "Consulting came first. Fall 2026 was our first analyst class. We want partners who help make Ross more accessible and offer hands-on work in any field.",
+    line: "Consulting came first. Fall 2026 was our first analyst class. We want partners who will work with us on a more accessible Ross and offer hands-on work in any field.",
     picture: "The third floor is full of students doing different kinds of work, side by side. One place on the wall is a dashed outline with a plus sign, kept open for any other field.",
     choices: { label: "Fields", play: true, options: [
       { label: "Consulting", picture: "Students connect notes on a board." },
@@ -43,7 +43,7 @@ export const roadmap: Beat[] = [
   {
     key: "newcomers", ground: "sand", stop: "New people",
     title: "Reach people new to this",
-    line: "Plenty of students want to make an impact and have never thought about disability. We want to show them how much there is to do.",
+    line: "Plenty of students have never thought about disability in business. We want to meet them and work on it together.",
     picture: "On the fifth floor, new students come out of the elevator and walk through a gold arch to a room full of people.",
   },
   {
@@ -60,7 +60,7 @@ export const roadmap: Beat[] = [
   {
     key: "leaders", ground: "paper", stop: "Leaders",
     title: "Send out better leaders",
-    line: "Michigan graduates end up running things. We want them to be better teammates and leaders, and to make sure people with disabilities can lead too.",
+    line: "Michigan graduates end up running things. We want more of those leaders to be people with disabilities and all of them to be better teammates.",
     picture: "The building is finished and full of people, with the UBLDA mark on its roof. Behind it stand 30 company towers with a person on top of each.",
   },
 ];

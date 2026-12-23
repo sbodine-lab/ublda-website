@@ -67,8 +67,8 @@ export function About() {
             <h1 className="eq-sr-only">About UBLDA</h1>
             <p className="ab-glass">
               We are Undergraduate Business Leaders for Diverse Abilities, a
-              student club at Michigan Ross building community and awareness
-              around disability in&nbsp;business.
+              Michigan Ross club where students with and without disabilities
+              build community and awareness around disability in&nbsp;business.
             </p>
           </div>
           <section className="ab-glass ab-start" aria-labelledby="ab-start-h">
@@ -138,9 +138,10 @@ export function About() {
         </p>
         <div>
           <p>
-            Curb cuts were built for wheelchair users. People with strollers,
-            carts and suitcases use them too. Hiring, products and workplaces
-            can work the same way when access is planned early.
+            Activists with disabilities pushed Berkeley to build curb cuts in
+            the early 1970s. People with strollers, carts and suitcases use them
+            too. Hiring, products and workplaces can work the same way when
+            people with disabilities design them from the start.
           </p>
           <p>
             <a href="https://ssir.org/articles/entry/the_curb_cut_effect">
