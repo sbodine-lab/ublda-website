@@ -67,7 +67,7 @@ export function Flight() {
     let shown = "";
     let quiet = 0;
     // How finely the clouds are drawn, and the screen's own pace to hold it against.
-    let soft = isPhone() ? 0.66 : 0.6;
+    let soft = isPhone() ? 0.6 : 0.55;
     let pace = 0;
     let slow = 0;
     const camera = spring(13);
@@ -143,9 +143,9 @@ export function Flight() {
         size();
         await dress();
         // The thickest cloud is the slowest view, so it decides how fine they can be.
-        const cost = await drawing.cost(shot({ climb: 0.5, leave: 0, land: 0 }, el.width / el.height));
+        const cost = await drawing.cost(shot({ climb: 0.5, leave: 0, land: 0, rise: 0 }, el.width / el.height));
         if (cost > 90 && !(window as { softClouds?: boolean }).softClouds) throw new Error("too slow");
-        soft = Math.min(0.85, Math.max(0.42, soft * Math.sqrt(6 / cost)));
+        soft = Math.min(0.75, Math.max(0.38, soft * Math.sqrt(6 / cost)));
         size();
         ready = true;
       } catch {

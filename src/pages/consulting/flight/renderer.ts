@@ -1,6 +1,6 @@
-import { BEHIND, DETAIL, FRONT, LIGHT, MARCH, OVER, QUAD, SHAPE } from "./shaders";
+import { BEHIND, DETAIL, FRONT, LIGHT, MARCH, OVER, QUAD, SETTLE, SHAPE } from "./shaders";
 import { breath, build } from "../webgl";
-import { FLOOR, METRE, ROSS, TOWER, opening, tilt, type Shot } from "./path";
+import { FLOOR, METRE, PAPER, ROSS, TOWER, opening, tilt, type Shot } from "./path";
 
 /** A place on the screen in CSS pixels: left, top, width and height. */
 export type Frame = [number, number, number, number];
@@ -15,7 +15,10 @@ const SUN = (() => {
   return v.map((x) => x / l) as [number, number, number];
 })();
 
-const SAMPLERS = new Set(["shape", "clouds", "detail", "drawn", "photo", "building", "ground"]);
+const AIR = [0.84, 0.905, 0.96];
+const SAMPLERS = new Set(["shape", "clouds", "detail", "fresh", "place", "kept", "drawn", "photo", "building", "ground"]);
+/** Where in its pixel each frame looks. Evenly spread, however few there have been. */
+const NUDGES = Array.from({ length: 16 }, (_, i) => [0.7548777, 0.569840291].map((step) => ((0.5 + step * (i + 1)) % 1) - 0.5));
 type Values = Record<string, number | readonly number[]>;
 
 export type Flight = Awaited<ReturnType<typeof createFlight>>;
@@ -35,7 +38,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
     if (gone() || gl.isContextLost()) throw new Error("left");
   };
 
-  const sources = { detail: DETAIL, shape: SHAPE, light: LIGHT, march: MARCH, behind: BEHIND, over: OVER, front: FRONT };
+  const sources = { detail: DETAIL, shape: SHAPE, light: LIGHT, march: MARCH, settle: SETTLE, behind: BEHIND, over: OVER, front: FRONT };
   type Name = keyof typeof sources;
   const programs = await build(gl, Object.fromEntries(Object.entries(sources).map(([name, source]) => [name, [QUAD, source]])) as Record<Name, [string, string]>, check);
   const spots = new Map<string, WebGLUniformLocation | null>();
@@ -108,13 +111,38 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
   let photograph: Placed | undefined;
   let ground: Ground | undefined;
 
-  // Clouds are soft, so they are drawn smaller and laid over the rest.
-  const drawn = gl.createTexture();
-  gl.activeTexture(gl.TEXTURE3);
-  gl.bindTexture(gl.TEXTURE_2D, drawn);
-  let soft = [0, 0];
+  // Clouds are drawn smaller than the screen. Where the card can keep fine
+  // shades, each frame then refines the ones before it.
+  const deep = !!(gl.getExtension("EXT_color_buffer_float") ?? gl.getExtension("EXT_color_buffer_half_float"));
+  const sheet = (unit: number) => {
+    const texture = gl.createTexture();
+    const size = [0, 0];
+    const wrap = (width: number, height: number, single = false) => {
+      size[0] = width;
+      size[1] = height;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      if (!deep) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      else if (single) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, width, height, 0, gl.RED, gl.HALF_FLOAT, null);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, width, height, 0, gl.RGBA, gl.HALF_FLOAT, null);
+      for (const [key, value] of [
+        [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      ])
+        gl.texParameteri(gl.TEXTURE_2D, key, value);
+    };
+    return { unit, texture, size, wrap };
+  };
+  const fresh = sheet(3), place = sheet(7);
+  let kept = sheet(8), older = sheet(9);
+  const marching = gl.createFramebuffer(), settling = gl.createFramebuffer();
   let screen = [0, 0];
   let sharp = 1;
+  let turn = 0;
+  /** The camera of the last frame that was kept. */
+  let was: { eye: number[]; look: number[]; lens: number } | undefined;
 
   return {
     /** The screen in CSS pixels, how finely to draw it and how finely the clouds. */
@@ -124,18 +152,18 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
       if (next[0] !== screen[0] || next[1] !== screen[1]) {
         [canvas.width, canvas.height] = screen = next;
       }
-      const small = [Math.max(2, Math.round(width * cloudRatio)), Math.max(2, Math.round(height * cloudRatio))];
-      if (small[0] === soft[0] && small[1] === soft[1]) return;
-      soft = small;
-      gl.activeTexture(gl.TEXTURE3);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, soft[0], soft[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      for (const [key, value] of [
-        [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-      ])
-        gl.texParameteri(gl.TEXTURE_2D, key, value);
+      const [w, h] = [Math.max(2, Math.round(width * cloudRatio)), Math.max(2, Math.round(height * cloudRatio))];
+      if (w === fresh.size[0] && h === fresh.size[1]) return;
+      fresh.wrap(w, h);
+      place.wrap(w, h, true);
+      const fuller = deep ? Math.min(ratio / cloudRatio, 1.6) : 1;
+      for (const one of [kept, older]) one.wrap(Math.round(w * fuller), Math.round(h * fuller));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, marching);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fresh.texture, 0);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, place.texture, 0);
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("no room to draw");
+      was = undefined;
     },
     photograph(given: Photograph) {
       picture(4, given.sky, false);
@@ -156,7 +184,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
       const s = Math.sin(shot.pitch), c = Math.cos(shot.pitch);
       // Right, up and forward. The camera always faces north.
       const look = [1, 0, 0, 0, c, s, 0, s, -c];
-      // A little wind.
+      // A little wind moves the clouds, and nothing on the ground.
       const eye = [shot.eye[0] - Math.sin(clock * 0.045) * 0.07, shot.eye[1], shot.eye[2] + Math.sin(clock * 0.031) * 0.04];
       const view = { look, lens: shot.lens };
       // The photograph's place, measured up from the bottom left.
@@ -164,17 +192,34 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
       const frame = photograph ? up(photograph.frame) : [0, 0, 1, 1];
       const turned = tilt(shot.pitch);
 
-      if (shot.clouds > 0 && shot.veil < 0.995) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, drawn, 0);
-        gl.viewport(0, 0, soft[0], soft[1]);
+      const cloudy = shot.clouds > 0 && shot.page[3] < 1;
+      if (cloudy) {
+        turn = (turn + 1) % 1024;
+        const nudge = deep ? NUDGES[turn % NUDGES.length] : [0, 0];
+        gl.bindFramebuffer(gl.FRAMEBUFFER, marching);
+        gl.viewport(0, 0, fresh.size[0], fresh.size[1]);
         gl.disable(gl.BLEND);
         take("march", {
-          ...view, clouds: 2, detail: 1, screen: soft, eye, sun: SUN, clock: clock % 60, reach: Math.min(18, shot.near), near: shot.near,
-          lit: [1, 0.98, 0.94], shade: [0.7, 0.815, 0.965], air: [0.84, 0.905, 0.96], haze: 0.17, steps: small ? 100 : 150,
+          ...view, clouds: 2, detail: 1, screen: fresh.size, nudge, eye, sun: SUN, clock: clock % 600, turn: turn % 64, reach: Math.min(18, shot.near), near: shot.near,
+          lit: [2.6, 2.54, 2.38], shade: (small ? [1.08, 1.36, 1.76] : [0.87, 1.13, 1.52]).map((x, i) => x * (1 - [0.38, 0.34, 0.26][i] * shot.deep)), air: AIR, glow: shot.glow, haze: 0.17 - 0.06 * shot.deep, mist: shot.mist, lumpy: shot.lumpy, torn: shot.torn,
+          part: [...shot.part], steps: small ? 110 : 160,
         });
         fill();
-      }
+        // A camera that has jumped sees nothing it saw before.
+        const jumped = !was || Math.hypot(...eye.map((x, i) => x - was!.eye[i])) > 0.25;
+        const camera = { eye, look, lens: shot.lens };
+        const before = jumped ? camera : was!;
+        [kept, older] = [older, kept];
+        gl.bindFramebuffer(gl.FRAMEBUFFER, settling);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, kept.texture, 0);
+        gl.viewport(0, 0, kept.size[0], kept.size[1]);
+        take("settle", {
+          ...view, fresh: fresh.unit, place: place.unit, kept: older.unit, screen: kept.size, nudge,
+          eye, eyeWas: before.eye, lookWas: before.look, lensWas: before.lens, keeping: jumped || !deep ? 0 : 1,
+        });
+        fill();
+        was = camera;
+      } else was = undefined;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.viewport(0, 0, width, height);
       gl.disable(gl.BLEND);
@@ -189,21 +234,21 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
         return [x + w / 2, y + h / 2, w / 2, h / 2];
       }) : [];
       take("behind", {
-        ...view, screen, eye, sun: SUN, photo: 4, ground: 6, clouds: 2, frame, tilt: turned, photographed: photograph ? shot.photo : 0,
-        scale_: 1 + 0.35 * Math.min(1, turned), zenith: shot.zenith, high: [0.2, 0.47, 0.79], low: [0.85, 0.912, 0.962], air: [0.84, 0.905, 0.96],
+        ...view, screen, eye: shot.eye, sun: SUN, photo: 4, ground: 6, clouds: 2, frame, tilt: turned, photographed: photograph ? shot.photo : 0,
+        scale_: 1 + 0.35 * Math.min(1, turned), zenith: shot.zenith, high: [0.2, 0.47, 0.79], low: [0.85, 0.912, 0.962], air: AIR,
         grounded: spot ? shot.ground : 0, plot: spot ?? [0, 0, 1, 1], floor_: FLOOR,
         calm: [...calm, ...Array(8).fill(0)].slice(0, 8), calming: 1 - Math.min(1, turned / 0.2),
       });
       fill();
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      if (shot.clouds > 0 && shot.veil < 0.995) {
-        take("over", { drawn: 3, screen, strength: shot.clouds });
+      if (cloudy) {
+        take("over", { drawn: kept.unit, screen, strength: shot.clouds });
         fill();
       }
       take("front", {
         ...view, screen, building: 5, frame, tilt: turned, built: photograph ? shot.building : 0, drop_: shot.lens * (turned * 1.06 + shot.fall), grow: 1 + turned * 0.5,
-        clock: clock % 60, paper: [0.965, 0.965, 0.957], mist: [0.9, 0.94, 0.975], misty: shot.mist * 0.7, veil: shot.veil,
+        clock: clock % 60, paper: PAPER, mist: [0.9, 0.94, 0.975], misty: shot.fade * 0.7, page: shot.page, detail: 1, eye,
       });
       fill();
     },
@@ -221,9 +266,11 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
         gl.deleteSync(done);
         return (performance.now() - from) / times;
       };
-      // The first is always slower, while the card gets ready.
-      const first = await time(1);
-      return first > 60 ? first : await time(4);
+      // The first tells nothing. A card that has never drawn this gets ready for
+      // it then, which can take longer than a slow card needs for a view.
+      await time(1);
+      const second = await time(1);
+      return second > 60 ? second : await time(4);
     },
     lost: () => gl.isContextLost(),
     end: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
