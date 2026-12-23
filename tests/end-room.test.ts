@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { roomLight, townOf } from '../src/features/equator/footer/endLight.ts'
-import { ROOM, ROOM_UPRIGHT, viewOf } from '../src/features/equator/footer/endView.ts'
+import { CITY, CITY_UPRIGHT, LEDGE, LEDGE_UPRIGHT, ROOM, ROOM_UPRIGHT, viewOf } from '../src/features/equator/footer/endView.ts'
 import { FAIR, lightOf, seasonOf } from '../src/features/equator/sky/light.ts'
 import { moonAt } from '../src/features/equator/sky/moon.ts'
 
@@ -21,6 +21,15 @@ test('the view at rest stays inside the picture of the windows', () => {
     assert.ok(view.x - view.w < -0.12 && view.x + view.w > 0.4, name)
     assert.ok(view.y + view.h > 0.5 && view.y - view.h < -0.2, name)
   }
+})
+
+test('phones load all of the town and the snow that they see', () => {
+  for (const [w, h] of WINDOWS.filter(([w, h]) => upright(w, h))) {
+    const view = viewOf(w / h, true)
+    for (const [left, right] of [CITY_UPRIGHT, LEDGE_UPRIGHT]) assert.ok(view.x - view.w > left && view.x + view.w < right, `${w} x ${h}`)
+  }
+  // The middle of a picture is cut from the whole, so both have the same height.
+  assert.deepEqual([CITY_UPRIGHT.slice(2), LEDGE_UPRIGHT.slice(2)], [CITY.slice(2), LEDGE.slice(2)])
 })
 
 test('when the page ends the town and the sill stand above the card', () => {
@@ -56,8 +65,10 @@ test('the sun sets in this window and never rises in it', () => {
 test('the trees follow the year and snow on the ground', () => {
   const on = (month: number, day: number, settled = 0) => townOf({ season: seasonOf(Date.UTC(2026, month - 1, day)), settled })
   assert.equal(on(1, 15).town, 'bare')
-  assert.equal(on(4, 28).town, 'bare')
-  assert.deepEqual(on(5, 6), { town: 'leafy', turned: 0 })
+  assert.equal(on(4, 27).town, 'bare')
+  assert.deepEqual(on(5, 6), { town: 'spring', turned: 0 })
+  assert.deepEqual(on(5, 24), { town: 'spring', turned: 0 })
+  assert.deepEqual(on(6, 20), { town: 'leafy', turned: 0 })
   assert.deepEqual(on(10, 28), { town: 'leafy', turned: 1 })
   assert.equal(on(11, 14).town, 'bare')
   assert.equal(on(11, 14, 0.8).town, 'snow')

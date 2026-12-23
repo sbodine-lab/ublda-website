@@ -4,7 +4,7 @@ import type { Moon } from "../sky/moon";
 import { rad, type Sun } from "../sky/sun.ts";
 
 type Color = [number, number, number];
-export type Town = "bare" | "leafy" | "snow";
+export type Town = "bare" | "spring" | "leafy" | "snow";
 
 /** Where the eye looks, in degrees round from north. */
 const AHEAD = 308;
@@ -89,6 +89,9 @@ export function roomLight(light: Light, sun: Sun, moon: Moon) {
   const front = step(50, 75, bearing) * step(222, 180, bearing) * step(-0.5, 3, height);
   const back = step(185, 222, bearing) * step(330, 310, bearing) * step(-1, 2, height);
   const warm = times(light.sunlight, level.sky);
+  // How much of the light by day comes straight from the sun. It is what gives
+  // the walls a bright side and a dark one.
+  const direct = light.day * (1 - grey) * step(3, 14, height);
   const ahead = step(-1.4, 0.2, height) * step(0.15, 0.4, way[2]);
   // The moon crosses the pane beside the words, from high on the left until it
   // sets. It is never seen while it is still in the east.
@@ -102,19 +105,19 @@ export function roomLight(light: Light, sun: Sun, moon: Moon) {
     // The hero looks away from the sunset. Here its glow fills the window.
     uGlow: times([light.glow[0], light.glow[1] * mix(0.8, 0.9, step(3, 12, height)), light.glow[2] * 0.7], 1 - 0.75 * deep),
     uOpen: sky,
-    uWest: hue(west, level.west * open * (1 + 0.6 * dim + 0.35 * dawn), keep),
-    uTop: hue(top, level.top * open * (1 + 0.8 * dim + 0.5 * dawn), keep),
-    uLow: times(hue(light.sunlight, luma(light.sunlight), 0.72), 1.9 * low),
-    uHigh: times(hue(light.sunlight, luma(light.sunlight), 0.7), 0.85 * high),
+    uWest: hue(west, level.west * (1 - 0.25 * direct) * open * (1 + 0.6 * dim + 0.35 * dawn), keep),
+    uTop: hue(top, level.top * (1 - 0.25 * direct) * open * (1 + 0.8 * dim + 0.5 * dawn), keep),
+    uLow: times(hue(light.sunlight, luma(light.sunlight), 0.72), 2.6 * low),
+    uHigh: times(hue(light.sunlight, luma(light.sunlight), 0.7), 1.9 * high),
     uLamp: level.lamps + (0.2 * light.day * (0.4 + wet) + 0.2 * dim) * grey,
-    uAir: times(hue(light.shade, luma(light.shade), mix(1, 0.5, light.day)), sky * mix(1, 1.35, light.day)),
-    uFront: times(warm, front * 0.62),
+    uAir: times(hue(light.shade, luma(light.shade), mix(1, 0.5, light.day)), sky * mix(1, 1.35, light.day) * (1 - 0.52 * direct)),
+    uFront: times(warm, front * (0.62 + 0.3 * direct)),
     uBack: times(warm, back * mix(1.6, 0.85, step(3, 14, height))),
     uNight: 1.7 * step(2, -5, height) + 0.3 * light.day * grey * wet,
     // How light the picture may be behind white words. A glowing dusk sky would
     // show a dark patch around them, so it may be a little lighter.
     uMost: mix(0.42, 0.46, step(-10, -5, height)),
-    uHaze: 0.27 + 1.1 * light.rain + 1.6 * light.snow + 5.5 * light.fog,
+    uHaze: 0.19 + 1.1 * light.rain + 1.6 * light.snow + 5.5 * light.fog,
     uGrey: Math.max(grey, light.fog),
     // Clouds with gaps between them let the sun come and go.
     uPassing: 0.55 * step(0.06, 0.25, light.cover) * step(0.92, 0.6, light.cover),
@@ -129,7 +132,9 @@ export function roomLight(light: Light, sun: Sun, moon: Moon) {
 export function townOf({ season, settled }: Pick<Light, "season" | "settled">, asked: string[] = []): { town: Town; turned: number } {
   if (settled > 0.5) return { town: "snow", turned: 0 };
   if (asked.includes("autumn")) return { town: "leafy", turned: 1 };
-  if (asked.includes("leafy")) return { town: "leafy", turned: 0 };
-  const leafy = season > 0.5 && season < 3.5;
+  for (const town of ["leafy", "spring", "bare"] as const) if (asked.includes(town)) return { town, turned: 0 };
+  // Small light leaves and blossoms in May, full leaves from June.
+  if (season > 0.2 && season < 1.4) return { town: "spring", turned: 0 };
+  const leafy = season >= 1.4 && season < 3.5;
   return { town: leafy ? "leafy" : "bare", turned: leafy ? Math.min(1, Math.max(0, season - 2)) : 0 };
 }
