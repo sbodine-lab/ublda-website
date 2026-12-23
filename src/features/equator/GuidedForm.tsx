@@ -114,7 +114,7 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
   );
   if (state === "done" && id === "membership")
     return (
-      <Welcome name={first} note={spec.doneTitle}>
+      <Welcome values={values} note={spec.doneTitle}>
         {links}
       </Welcome>
     );

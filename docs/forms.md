@@ -15,7 +15,8 @@ Joining is the only way to sign up. Rows in the Membership tab marked "Email lis
 - `src/lib/siteForms.ts` holds the questions, the thank-you text and the web app address.
 - `src/features/equator/JoinPage.tsx` shows the two ways to join and opens the form for the one picked. `/join?program=membership` and `/join?program=consulting` open one straight away.
 - `src/features/equator/GuidedForm.tsx` draws the membership and consulting forms. The `steps` list in `siteForms.ts` sets what is on each screen.
-- `src/features/equator/MemberCard.tsx` is the card that appears once someone starts typing, white for members and black for consulting. Its moving gradient is in `cardGradient.ts` and loads only then. The colours are the `looks` list. Browsers without WebGL show a plain gradient instead.
+- `src/features/equator/MemberCard.tsx` is the card that appears once someone starts typing, white for members and black for consulting. Its moving gradient is in `cardGradient.ts` and loads only then. The colours are the `looks` list in `cardLooks.ts`. Browsers without WebGL show a plain gradient instead.
+- `src/features/equator/Welcome.tsx` is what a new member sees. Their card stays on the page and "Save your card" makes a picture of it with `cardPicture.ts`. The picture is drawn in the browser and nothing is sent. The consulting form has no such button, because sending it only shows interest.
 - `src/features/equator/SiteForm.tsx` draws the partner and contact forms. A link such as `/contact?topic=speaker` skips the topic question.
 - `src/features/equator/useSend.ts` sends every form. It gives up after a minute without an answer.
 - `src/lib/drafts.ts` keeps unsent answers while the tab stays open, so leaving a form and coming back loses nothing. A sent form is forgotten. Nothing is saved on the device.

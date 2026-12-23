@@ -16,7 +16,7 @@ export const shader = grainGradientFragmentShader
 const tall = { u_rotation: 0, u_scale: 1, u_offsetX: 0, u_offsetY: -0.04, u_calm: [0.3, 0.62, 0] };
 const wide = (width: number) => ({ u_rotation: 0, u_scale: 0.8, u_offsetX: -0.06, u_offsetY: -0.04, u_calm: [170 / width, 170 / width + 0.34, 1] });
 
-export type CardGradient = { recolor: (colors: string[]) => void; setStill: (still: boolean) => void; dispose: () => void };
+export type CardGradient = { picture: () => HTMLCanvasElement; recolor: (colors: string[]) => void; setStill: (still: boolean) => void; dispose: () => void };
 
 export async function drawCard(root: HTMLElement, ground: string, first: string[], still: boolean): Promise<CardGradient> {
   const grain = getShaderNoiseTexture()!;
@@ -44,6 +44,15 @@ export async function drawCard(root: HTMLElement, ground: string, first: string[
   turned.observe(root);
 
   return {
+    /** The gradient as it looks at this moment. Copy it before the page draws
+        again, because WebGL then clears it. */
+    picture() {
+      // It only draws on request while it stands still.
+      mount.setSpeed(0);
+      mount.setFrame(mount.getCurrentFrame());
+      mount.setSpeed(still ? 0 : 1);
+      return mount.canvasElement;
+    },
     /** Blends into another set of colours of the same length. */
     recolor(colors) {
       const from = shown;

@@ -1,20 +1,42 @@
 /* After someone joins. The still picture is the finished one. */
-.welcome { width:100%; padding-top:36px; border-radius:28px; background:#dcefeb; color:#0a3658; text-align:center; overflow:hidden; scroll-margin:96px 0 24px; }
-.eq-site .welcome p { margin:0 auto; padding:0 20px; max-width:none; color:inherit; font:400 1.125rem/1.4 ClubSans,sans-serif; }
+.welcome { --side:clamp(24px,3.2vw,56px); position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:32px; width:100%; border-radius:28px; background:#dcefeb; color:#0a3658; overflow:hidden; overflow:clip; scroll-margin:96px 0 24px; }
+.welcome-words { align-self:start; padding:52px 0 0 var(--lead,var(--side)); }
+.eq-site .welcome p { margin:0; max-width:none; color:inherit; font:400 1.125rem/1.4 ClubSans,sans-serif; }
 .eq-site .welcome .welcome-title { margin-bottom:10px; font:400 clamp(2.25rem,5vw,4rem)/1 var(--serif); letter-spacing:-.03em; outline:0; overflow-wrap:anywhere; }
 .eq-site .welcome strong { font-weight:400; }
-.welcome .guided-links { justify-content:center; }
-.eq-site .edition .welcome .guided-links li:not(:first-child) a:not(:hover) { background:#fff; }
-.welcome-scene { position:relative; height:clamp(230px,26vw,340px); margin-top:20px; }
-.welcome-scene svg { position:absolute; left:50%; bottom:-1px; height:100%; aspect-ratio:2400/380; max-width:none; overflow:visible; translate:-50% 0; }
+.eq-site .welcome-save { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:54px; margin-top:28px; padding:0 30px; border:0; border-radius:28px; background:#0a3658; color:#fff; font:400 1.0625rem/1.2 ClubSans,Arial,sans-serif; cursor:pointer; transition:background .25s; }
+.eq-site .welcome-save:hover { background:#1a5651; }
+.eq-site .welcome-save:focus-visible { outline:3px solid #1a5651; outline-offset:3px; }
+.welcome-save svg { width:19px; height:19px; }
+.eq-site .welcome p[role="status"]:not(:empty) { margin-top:12px; color:#8f1d13; }
+.eq-site .edition .welcome .guided-links { gap:4px 26px; margin-top:14px; }
+.eq-site .edition .welcome .guided-links li:nth-child(n) a { min-height:44px; padding:0; background:none; color:#0a3658; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.3em; }
+.eq-site .edition .welcome .guided-links li:nth-child(n) a:hover { background:none; color:#0a3658; text-decoration-thickness:2px; }
+.welcome-card { z-index:1; grid-area:1 / 2 / 3 / 3; padding:40px clamp(40px,8vw,130px) 76px 0; perspective:1200px; }
+.welcome-card .mcard { width:300px; rotate:3deg; }
+.welcome-scene { position:relative; grid-area:2 / 1 / 3 / 3; align-self:end; height:clamp(210px,20vw,290px); margin-top:20px; }
+.welcome-scene svg { position:absolute; left:34%; bottom:-1px; height:100%; aspect-ratio:2400/380; max-width:none; overflow:visible; translate:-50% 0; }
 .welcome-scene text { font:500 40px ClubSans,sans-serif; }
 .welcome-scene g, .welcome-band { transform-box:view-box; }
 
-@media (min-width:1900px) { .welcome-scene { height:400px; } }
+@media (max-width:900px) {
+  .welcome { grid-template-columns:minmax(0,1fr); }
+  .welcome-words { display:contents; }
+  .welcome-words > * { margin-inline:20px; }
+  .eq-site .welcome .welcome-title { margin:32px 20px 8px; }
+  .eq-site .welcome .welcome-title ~ p { margin-inline:20px; }
+  .welcome-card { grid-area:auto; order:1; justify-self:center; padding:28px 20px 0; }
+  .welcome-card .mcard { width:min(280px,100%); margin-inline:auto; }
+  .eq-site .welcome-save { order:2; margin:28px 20px 0; }
+  .eq-site .welcome p[role="status"] { order:3; }
+  .eq-site .edition .welcome .guided-links { order:4; justify-content:center; margin-top:10px; }
+  .welcome-scene { grid-area:auto; order:5; }
+  .welcome-scene svg { left:50%; }
+}
 @media (prefers-reduced-motion:no-preference) {
   .eq-site:not([data-motion-paused="true"]) :is(.welcome) {
-    & :is(p,ul) { animation:welcome-fade .5s backwards; }
-    & .welcome-band { transform-origin:-600px 0; animation:welcome-band .8s calc(var(--d) * 70ms) cubic-bezier(.6,0,.15,1) backwards; }
+    & :is(p,ul,.welcome-save) { animation:welcome-fade .5s backwards; }
+    & .welcome-band { transform-origin:-1800px 0; animation:welcome-band .8s calc(var(--d) * 70ms) cubic-bezier(.6,0,.15,1) backwards; }
     & .welcome-one { animation:welcome-rise .6s calc(.25s + var(--d) * 60ms) cubic-bezier(.2,.9,.25,1.1) backwards, welcome-hop .55s calc(2.35s + var(--d) * 80ms) cubic-bezier(.3,0,.4,1); }
     & .welcome-friend { animation:welcome-rise-big .6s .3s cubic-bezier(.2,.9,.25,1.1) backwards; }
     & .welcome-you { transform-origin:600px 716px; animation:welcome-drop .75s 1.15s backwards; }

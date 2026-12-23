@@ -32,17 +32,17 @@
 @keyframes mcard-turn { from { transform: rotateY(0) scale(1); } 45% { transform: rotateY(180deg) scale(1.06); } to { transform: rotateY(360deg) scale(1); } }
 
 @media (max-width: 767px) {
-  .mcard { flex-direction: row; align-items: center; gap: 14px; width: 100%; min-height: 116px; aspect-ratio: auto; padding: 12px 16px; border-radius: 16px; rotate: 0deg; }
-  .mcard-art { background: linear-gradient(to right, var(--ground) 40%, #0000 80%), radial-gradient(circle at 100% 0, var(--c3) 6%, var(--c2) 20%, var(--c1) 32%, var(--c0) 41%, #0000 54%), var(--ground); }
-  .mcard-top { flex: none; }
-  .mcard-top span { display: none; }
-  .eq-site .mcard-top img { width: 108px; height: 108px; margin: -33px -34px -30px -36px; }
-  .eq-site .mcard[data-card="consulting"] .mcard-top img { width: 42px; height: 42px; }
-  .mcard-words { min-width: 0; margin: 0; gap: 0; font-size: 0.9375rem; }
-  .mcard-words span { max-width: 11rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
-  .mcard-words strong { margin-bottom: 4px; max-width: 9.5rem; font-size: 1.5rem; line-height: 1.04; }
-  .mcard-words strong[data-long="true"] { font-size: 1.0625rem; }
-  .mcard[data-done="true"] .mcard-words { padding-right: 56px; }
-  .mcard-check { width: 44px; height: 44px; right: 14px; top: calc(50% - 22px); }
-  .mcard-check svg { width: 22px; height: 22px; }
+  .guided .mcard { flex-direction: row; align-items: center; gap: 14px; width: 100%; min-height: 116px; aspect-ratio: auto; padding: 12px 16px; border-radius: 16px; rotate: 0deg; }
+  .guided .mcard-art { background: linear-gradient(to right, var(--ground) 40%, #0000 80%), radial-gradient(circle at 100% 0, var(--c3) 6%, var(--c2) 20%, var(--c1) 32%, var(--c0) 41%, #0000 54%), var(--ground); }
+  .guided .mcard-top { flex: none; }
+  .guided .mcard-top span { display: none; }
+  .eq-site .guided .mcard-top img { width: 108px; height: 108px; margin: -33px -34px -30px -36px; }
+  .eq-site .guided .mcard[data-card="consulting"] .mcard-top img { width: 42px; height: 42px; }
+  .guided .mcard-words { min-width: 0; margin: 0; gap: 0; font-size: 0.9375rem; }
+  .guided .mcard-words span { max-width: 11rem; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .guided .mcard-words strong { margin-bottom: 4px; max-width: 9.5rem; font-size: 1.5rem; line-height: 1.04; }
+  .guided .mcard-words strong[data-long="true"] { font-size: 1.0625rem; }
+  .guided .mcard[data-done="true"] .mcard-words { padding-right: 56px; }
+  .guided .mcard-check { width: 44px; height: 44px; right: 14px; top: calc(50% - 22px); }
+  .guided .mcard-check svg { width: 22px; height: 22px; }
 }
