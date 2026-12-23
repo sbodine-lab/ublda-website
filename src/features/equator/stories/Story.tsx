@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { reloadIfOutdated } from "../../../lib/outdated";
 import { useMotionPaused } from "../motionPreference";
+import { useWebGL } from "../webgl";
 import type { Beat } from "./copy";
 import type { Stage } from "./models/engine";
 import type { Models } from "./models/kit";
@@ -20,6 +21,8 @@ const useShort = () => useSyncExternalStore(subscribeShort, () => matchMedia(sho
 const never = () => () => {};
 const useSaver = () => useSyncExternalStore(never, () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData, () => false);
 const isPhone = () => matchMedia("(max-width:767px)").matches;
+/** Keeps U-M on one line. */
+const unbroken = (text: string) => text.split(/(U-M)/).map((part, i) => (i % 2 ? <span className="story-name" key={i}>{part}</span> : part));
 const anchor = (beat: Beat) => "story-" + beat.key;
 const dark = (beat: Beat) => beat.ground === "navy" || beat.ground === "pine";
 
@@ -38,7 +41,7 @@ function Choices({ beat, pick, onPick, touched }: { beat: Beat; pick: number; on
           {options.map((o, i) => (
             <p key={o.label} data-on={i === pick} aria-hidden={i !== pick}>
               {o.figure && <strong>{o.figure}</strong>}
-              <span>{o.text}{o.source && <> <a href={o.source.url}>{o.source.label}</a></>}</span>
+              <span>{o.text && unbroken(o.text)}{o.source && <> <a href={o.source.url}>{o.source.label}</a></>}</span>
             </p>
           ))}
         </div>
@@ -74,9 +77,11 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   const paused = useMotionPaused();
   const short = useShort();
   const saver = useSaver();
+  const webgl = useWebGL();
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
-  const flow = paused || short || saver || failed;
+  const [covered, setCovered] = useState(true);
+  const flow = paused || short || saver || !webgl || failed;
   const sections = useRef<(HTMLElement | null)[]>([]);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -92,7 +97,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
 
   /* Where the reader is decides the part, and how far through it the camera is. */
   const follow = useCallback(() => {
-    const line = innerHeight * (isPhone() ? 0.8 : 0.55);
+    const line = innerHeight * (isPhone() ? 0.83 : 0.55);
     const rects = sections.current.filter(Boolean).map((el) => el!.getBoundingClientRect());
     if (!rects.length) return;
     let i = rects.filter((r) => r.top <= line).length - 1;
@@ -120,7 +125,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   useEffect(() => {
     if (flow) return;
     const holder = box.current!, surface = canvas.current!;
-    let gone = false, started = false, inSight = false;
+    let gone = false, started = false, inSight = false, wait = 0;
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder;
       const top = 68, bottom = 74, phone = isPhone();
@@ -145,11 +150,12 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
         await made.warm(world ? "world" : latest.current.beats[0].key);
         if (gone) return;
       } catch (error) {
-        // No WebGL, or the models didn't load.
+        // The models didn't load, or 3D stopped working.
         if (!gone && !reloadIfOutdated(error)) setFailed(true);
         return;
       }
       setReady(true);
+      wait = window.setTimeout(() => setCovered(false), 700);
       sizes.observe(holder);
       fit();
       follow();
@@ -164,6 +170,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     addEventListener("pointermove", lean, { passive: true });
     return () => {
       gone = true;
+      clearTimeout(wait);
       surface.removeEventListener("webglcontextlost", lost);
       surface.removeEventListener("pointerdown", grab); surface.removeEventListener("pointermove", drag);
       surface.removeEventListener("pointerup", drop); surface.removeEventListener("pointercancel", drop);
@@ -172,6 +179,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       stage.current?.dispose();
       stage.current = null;
       setReady(false);
+      setCovered(true);
     };
   }, [flow, load, follow, world]);
 
@@ -200,6 +208,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
 
   const pickOf = (beat: Beat) =>
     picks[beat.key] ?? (flow && beat.choices?.play ? beat.choices.options.length - 1 : 0);
+  const picture = (beat: Beat) => `${pictures}/${beat.key}${beat.choices ? "-" + pickOf(beat) : ""}.webp`;
   const choose = (beat: Beat, i: number) => {
     setTouched((t) => ({ ...t, [beat.key]: true }));
     setPicks((p) => ({ ...p, [beat.key]: i }));
@@ -209,6 +218,8 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     <section className={"story" + (flow ? " is-flow" : "") + (className && " " + className)} aria-label={label} data-ground={flow ? undefined : current.ground} data-dark={!flow && dark(current)}>
       {flow && opening}
       <div className="story-stage" ref={box}>
+        {/* On a slow connection a picture stands here until the model does. */}
+        {!flow && covered && <img className="story-wait" data-gone={ready} src={world ? `${pictures}/start.webp` : picture(current)} alt="" width="1200" height="1000" loading="lazy" decoding="async" fetchPriority="low" />}
         {!flow && <canvas ref={canvas} aria-hidden="true" />}
         <nav className="story-rail" aria-label="Timeline">
           <ol style={{ "--at": active, "--stops": beats.length } as CSSProperties}>
@@ -231,8 +242,8 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
             <div className="story-text" ref={measure}>
               {beat.when && <p className="story-when">{beat.when}</p>}
               <h2 id={anchor(beat) + "-h"}>{beat.title}</h2>
-              <p className="story-line">{beat.line}</p>
-              {beat.more?.map((p) => <p className="story-more" key={p}>{p}</p>)}
+              <p className="story-line">{unbroken(beat.line)}</p>
+              {beat.more?.map((p) => <p className="story-more" key={p}>{unbroken(p)}</p>)}
               {beat.choices && <Choices beat={beat} pick={pickOf(beat)} onPick={(n) => choose(beat, n)} touched={!!touched[beat.key]} />}
               {extras[beat.key]?.((n) => choose(beat, n))}
               {beat.link && (beat.link.url.startsWith("/")
@@ -241,7 +252,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
               <p className="eq-sr-only">Picture: {beat.picture}</p>
             </div>
             {flow && (
-              <img src={`${pictures}/${beat.key}${beat.choices ? "-" + pickOf(beat) : ""}.webp`} alt="" width="1200" height="1000" loading="lazy" decoding="async" />
+              <img src={picture(beat)} alt="" width="1200" height="1000" loading="lazy" decoding="async" />
             )}
           </section>
         ))}

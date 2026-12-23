@@ -27,16 +27,20 @@
   window.measure = () => {
     stage.resize(600, 600, { left: 0, top: 0, size: 600 }, 1);
     return Object.keys(models).map((key) => {
-      let from = performance.now();
-      models[key]();
-      const build = performance.now() - from;
+      /* A model may be built in steps. The longest one is how long a page could stall. */
+      let build = 0, longest = 0, from = performance.now();
+      for (const made = models[key](); ;) {
+        const done = !("next" in made) || made.next().done, took = performance.now() - from;
+        build += took; longest = Math.max(longest, took); from = performance.now();
+        if (done) break;
+      }
       stage.shoot(key, 0.5, 0);
       count.calls = count.triangles = 0;
       stage.shoot(key, 0.55, 0);
       const { calls, triangles } = count;
       from = performance.now();
       for (let i = 0; i < 40; i++) stage.shoot(key, 0.3 + i * 0.012, 0);
-      return { key, calls, triangles: Math.round(triangles), build, frame: (performance.now() - from) / 40 };
+      return { key, calls, triangles: Math.round(triangles), build, longest, frame: (performance.now() - from) / 40 };
     });
   };
   window.ready = true;

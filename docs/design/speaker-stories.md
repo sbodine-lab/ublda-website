@@ -11,15 +11,17 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 
 1. Edit the words, then the model.
 2. Look at it with `npx vite --port 5199`.
-3. Remake the still pictures with `node --experimental-strip-types scripts/story-pictures/make.mjs <id>`. They stand in when motion is off, the window is short or 3D is unavailable.
+3. Remake the still pictures with `node --experimental-strip-types scripts/story-pictures/make.mjs <id>`. They stand in when motion is off, the window is short or 3D is unavailable, and on a slow connection until the 3D arrives.
 
 ## Making a model
 
+- **Building.** A model is a function that returns its `root`, `views` and `update`. Write it as `function* name(): Making` and put a `yield` after each heavy piece, or build a list with `yield* each(list, make)`. The page then gets a moment in between and nothing stalls. Keep each step under 15 ms on a laptop. `measure.mjs` prints the longest one. `whole(steps)` builds a model in one go for a script. Take rounded lumps from `gem(radius, detail)`, which reuses its shape.
 - **People.** `person` stands, `sitter` sits, `rider` uses a wheelchair. Give each a `pose` and a `seed`. They face the viewer, except riders, who face right. `walker` and `roller` move: call `pose`, `walk` or `roll` in `update`, and put things in their `hands`. Big crowds use `crowdShapes` with `many`.
 - **Cost.** `fuse(group)` turns everything that stands still into one drawing. Hold on to pieces that move and mark them `userData.apart`. Aim for under 100 drawings and 100,000 triangles for a model, and never more than 150 and 200,000. `node scripts/story-pictures/measure.mjs <id>` counts them.
 - **Arriving.** Each child of `root` folds up by itself, from left to right. `enter(piece, how, wait)` changes how and when.
 - **Light.** `update` gets `light`, which is daylight again on every frame. Dim `sun` and `sky` for dusk or a dark hall, move the sun with `from`, or stand the one `lamp` somewhere. `glows` and `beam` cost one drawing each.
 - **Shadows.** Return false from `update` on frames when nothing that casts a shadow moved.
+- **Size.** A speaker's models are 10 to 20 KB compressed and load only on that speaker's page, next to 140 KB of three.js. A long story can take more than 10.
 - **New kinds of surface** need a line in `specks()` in `engine.ts`, or the page stops to compile them in the middle of a scroll.
 - **Glitches.** `node scripts/story-pictures/film.mjs <id> <folder> <key:progress:option> <key:progress:option>` films the way from one view to the next.
 
@@ -52,7 +54,7 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 
 ## Event recaps
 
-`/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. The three models share the kit in `stories/models/kit.ts`. `models/table.ts` holds the December panel's round table and its paper cutter, `press()`, which cuts a whole scene into one mesh so it draws fast. The still-picture script takes the event's name too.
+`/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. The three models share the kit in `stories/models/kit.ts`. `models/stadium.ts` is the stadium under its airliner, simpler than the one on Justice Bernstein’s page. `models/table.ts` holds the December panel's round table and its paper cutter, `press()`, which cuts a whole scene into one mesh so it draws fast. The still-picture script takes the event's name too.
 
 - Nobody recorded the talks. Say what was discussed, never what someone answered, and don't give attendance.
 - The December panel ends in `PanelCollage.tsx`, a cut paper collage of its speakers. `scripts/panel-collage.py` draws the paper from the outlines of their headshots. Run it again after changing a headshot, a place or a color.

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { models as bernstein } from "./bernstein";
+import { stadium } from "./stadium";
 import { BLUE, CREAM, DEEP, FERN, LIT, OAK, RUST, SKIN, TAU, TOMATO, WOOD, actor, ball, bubble, card, cloud, copies, crowd, disc, dots, flat, grow, lamp, lathe, own, palm, played, pop, press, shines, sit, stage, swing, table } from "./table";
 import { C, armchair, beam, between, birds, box, boxShape, chair, clamp, ease, enter, flag, glow, glows, group, join, many, mix, noise, paint, pushing, range, roller, sitter, size, solid, turn, walker, walking, type Frame, type Model, type Models, type Pose, type V3 } from "./kit";
 
@@ -375,8 +375,8 @@ function topics(): Model {
 
 /* The two cases together. An airliner crosses the stadium and seats light up in its wake. */
 function cases(): Model {
-  // The stadium from the justice's own page. Whatever stands still in it is drawn in one go.
-  const ground = bernstein.stadium(), kept = group(O), treads: THREE.Vector3[] = [], at = new THREE.Vector3(), turned = new THREE.Matrix4();
+  // Whatever stands still in the stadium is drawn in one go.
+  const ground = stadium(), kept = group(O), treads: THREE.Vector3[] = [], at = new THREE.Vector3(), turned = new THREE.Matrix4();
   let seats: THREE.InstancedMesh | undefined;
   ground.update!({ step: 2 } as Frame);
   // Its trees stand far to the side there. Here they gather at the corners.
