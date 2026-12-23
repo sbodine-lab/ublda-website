@@ -228,7 +228,7 @@ function opening(): Model {
   const last = [-1, -1, -1, -1];
   return {
     root: stage(land.mesh(), group([-0.15, TOP, -0.5], press().color(C.navy).plate(0.045, 2.75, 0, 0, 0, 10).mesh(ball(0.08, C.gold, [0, 2.78, 0])), banner), ...climbers.map((c) => group(O, c)), ...clouds.map((c) => group(O, c)), group(O, flock), group(O, dawn)),
-    ...swing([-0.8, 0.26, 22, 0.2, 2.7, 0], [-0.1, 0.56, 22.4, 0.2, 2.5, 0], [0.5, 0.3, 21.5, 0.2, 3.3, 0]).model,
+    ...swing([-0.8, 0.26, 22.4, 0.2, 2.5, 0], [-0.1, 0.56, 24.4, 0.2, 2.2, 0], [0.5, 0.3, 23.4, 0.2, 3, 0]).model,
     update({ p, time, light }) {
       const day = ease(p, 0.5, 0.95);
       light.warm = day > 0.5 ? "#ffe3b0" : "#fff1da"; light.sun = mix(0.86, 1.08, day);
@@ -419,7 +419,7 @@ function cases(): Model {
   let shown = -1, waved = false;
   return {
     root: group(O, room, enter(plane, "drop", 0.4), group(O, ...clouds)),
-    ...swing([-0.5, 0.36, 25.5, -0.2, 1.8, 0.4], [0.05, 0.62, 25, 0, 1.8, 0.2], [0.34, 0.6, 25.8, 0, 2, 0]).model,
+    ...swing([-0.5, 0.36, 26.2, -0.2, 1.5, 0.4], [0.05, 0.62, 26.4, 0, 1.5, 0.2], [0.34, 0.6, 27.2, 0, 1.6, 0]).model,
     update(frame) {
       const { p, time, light } = frame, t = ease(p, -0.1, 1.1), late = ease(p, 0.35, 0.85);
       light.sun = mix(1, 0.88, late); light.sky = mix(1, 0.94, late); light.warm = late > 0.4 ? "#ffe4b8" : "#fff1da"; light.from = [mix(-9, -13, late), mix(17, 13, late), 11];
