@@ -24,6 +24,35 @@
       ]
     }
   ],
+  "beyond-the-cure-ambassador-scholarship": [
+    {
+      "url": "https://thenccs.org/scholarship/",
+      "quote": "January 1 – March 31, 2027",
+      "shows": [
+        "opens",
+        "deadline"
+      ]
+    }
+  ],
+  "boomer-esiason-cf-scholarship": [
+    {
+      "url": "https://www.esiason.org/assistance/scholarships/",
+      "quote": "Deadline: Friday, April 9th, 2027",
+      "shows": [
+        "deadline"
+      ]
+    }
+  ],
+  "disability-in-global-conference-expo": [
+    {
+      "url": "https://www.disabilityin.org/conference/pricing-and-registration",
+      "quote": "July 19–22, 2027",
+      "shows": [
+        "starts",
+        "ends"
+      ]
+    }
+  ],
   "disability-inclusion-summit-2027": [
     {
       "url": "https://centerfordisabilityinclusion.org/2027-disability-inclusion-summit/",
@@ -50,6 +79,25 @@
       ]
     }
   ],
+  "m-enabling-summit": [
+    {
+      "url": "https://g3ict.org/what-we-do/m-enabling-summit",
+      "quote": "September 26-29, 2027 in Baltimore",
+      "shows": [
+        "starts",
+        "ends"
+      ]
+    }
+  ],
+  "mhefi-supply-chain-scholarships": [
+    {
+      "url": "https://mhefi.submittable.com/submit",
+      "quote": "Ends on Fri, Jan 29, 2027",
+      "shows": [
+        "deadline"
+      ]
+    }
+  ],
   "neurodiversity-at-work-research-conference-2027": [
     {
       "url": "https://ndatworkresearch.org/",
@@ -60,10 +108,44 @@
       ]
     }
   ],
+  "open-source-assistive-technology-hackathon": [
+    {
+      "url": "https://create.uw.edu/events/hackfests/",
+      "quote": "Saturday, March 6 and Sunday, March 7",
+      "shows": [
+        "starts",
+        "ends"
+      ]
+    },
+    {
+      "url": "https://create.uw.edu/events/hackfests/",
+      "quote": "2027 Open Source Assistive Technology Hackathon",
+      "shows": [
+        "starts",
+        "ends"
+      ]
+    }
+  ],
   "remarkable-launcher-2027": [
     {
       "url": "https://remarkable.org/launcher",
       "quote": "Applications close at 11.59pm AEDT on 31 January 2027",
+      "shows": [
+        "deadline"
+      ]
+    }
+  ],
+  "sertoma-hard-of-hearing-or-deaf-scholarship": [
+    {
+      "url": "https://www.sertoma.org/What-We-Do/Scholarships",
+      "quote": "November 1st to March 31st annually",
+      "shows": [
+        "deadline"
+      ]
+    },
+    {
+      "url": "https://www.sertoma.org/What-We-Do/Scholarships",
+      "quote": "Fall 2027, Spring 2028, or Summer 2028",
       "shows": [
         "deadline"
       ]
@@ -104,6 +186,15 @@
     {
       "url": "https://thendalliance.org/scholarships/",
       "quote": "learning differences such as Dyslexia, ADHD, Processing Disorders, Autism",
+      "shows": [
+        "who"
+      ]
+    }
+  ],
+  "tulane-health-policy-case-competition": [
+    {
+      "url": "https://sph.tulane.edu/tuhpcc",
+      "quote": "up to three undergraduate students",
       "shows": [
         "who"
       ]
