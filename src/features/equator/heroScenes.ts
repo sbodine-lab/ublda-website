@@ -26,6 +26,8 @@ export const SCENES: Record<
     samples: [number, number, number];
     /** How many screens of scrolling the camera has to glide into the picture. */
     dive?: number;
+    /** How many times faster than usual the clouds go by. */
+    breeze?: number;
     /** Follows the hour and weather in Ann Arbor, with a still for each part of the day. */
     outdoors?: boolean;
     /** Outdoors, but with the sun always down. */
@@ -40,7 +42,7 @@ export const SCENES: Record<
   // Behind the Join page: the corner of Blau Hall seen whole, modelled and
   // rendered in Blender, at the same hour and in the same weather as the home
   // page. With night: true it is always night there, as it was at first.
-  join: { shader: () => import("./joinShader"), still: "ross-join", start: 24, focus: "78.5%", day: 0, samples: [1, 1, 1], outdoors: true },
+  join: { shader: () => import("./joinShader"), still: "ross-join", start: 24, focus: "78.5%", day: 0, samples: [1, 1, 1], dive: 0.9, breeze: 3, outdoors: true },
   // Behind the About page: the Winter Garden inside Ross, looking up through its
   // glass roof. Modelled and rendered in Blender.
   garden: { shader: () => import("./gardenShader"), still: "garden", start: 0, focus: "50%", day: 0, samples: [1, 1, 1], dive: 1, outdoors: true },
