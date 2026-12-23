@@ -188,7 +188,7 @@ export function Agenda({ show, all }: { show: Show; all: () => void }) {
       <h2 id="cat-agenda-h">Go in person</h2>
       {lead?.photo && (
         <button type="button" className="cat-lead" onClick={() => show(lead)}>
-          <span className="cat-frame"><img src={lead.photo.src} alt="" width={lead.photo.width} height={lead.photo.height} loading="lazy" style={{ objectPosition: lead.photo.focus }} /></span>
+          <span className="cat-frame"><img src={lead.photo.src} alt="" width={lead.photo.width} height={lead.photo.height} loading="lazy" decoding="async" style={{ objectPosition: lead.photo.focus }} /></span>
           <span className="cat-hook">{lead.hook}</span>
           <span className="cat-name">{lead.name}</span>
           <span className="cat-due">{eventDates(lead)}, {lead.place}</span>

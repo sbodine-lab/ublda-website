@@ -17,7 +17,7 @@ function Group({ id, width, height, you }: { id: string; width: number; height: 
       {["#67b8b3", "#d2a54b", "#b0d9cf"].map((tone, i) => (
         <span className="why-arch" key={tone} style={{ background: tone, "--i": i } as CSSProperties} />
       ))}
-      <img src={photo(id)} alt="" width={width} height={height} loading="lazy" style={{ "--i": 2 } as CSSProperties} />
+      <img src={photo(id)} alt="" width={width} height={height} loading="lazy" decoding="async" style={{ "--i": 2 } as CSSProperties} />
       {you && (
         <svg className="why-you" viewBox="0 0 100 300" aria-hidden="true" style={{ "--i": 5 } as CSSProperties}>
           <circle cx="50" cy="32" r="25" />
@@ -34,7 +34,7 @@ const photo = (id: string) => `/team/moments/why-${id}.webp`;
 const Team = () => (
   <span className="why-group why-group-team">
     {["team-back", "team-front"].map((row, i) => (
-      <img key={row} src={photo(row)} alt="" width={1500} height={755} loading="lazy" style={{ "--i": i * 3 } as CSSProperties} />
+      <img key={row} src={photo(row)} alt="" width={1500} height={755} loading="lazy" decoding="async" style={{ "--i": i * 3 } as CSSProperties} />
     ))}
   </span>
 );

@@ -131,7 +131,7 @@ export function PhotoLogo() {
     >
       {/* The whole mark closes the hairlines between the colors. */}
       <span className="plogo-mark">
-        <img src="/logo-mark.svg" width={1000} height={1000} alt="" loading="lazy" />
+        <img src="/logo-mark.svg" width={1000} height={1000} alt="" loading="lazy" decoding="async" />
       </span>
       <ul>
         {PHOTOS.map((photo, i) => (
