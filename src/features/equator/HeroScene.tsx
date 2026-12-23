@@ -29,9 +29,8 @@ function compile(gl: WebGL2RenderingContext, shader: Shader) {
 }
 
 /** The camera glides in as the page scrolls away from the picture. With
-    `whole` it takes the length of its section to do it. With `back` it comes
-    back out as the picture arrives. */
-export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolean; back?: boolean }) {
+    `whole` it takes the length of its section to do it. */
+export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   const { shader: source, still, start, focus, day, samples, dive, outdoors, night } = SCENES[scene];
   const paused = useMotionPaused();
   const sky = useSky(outdoors, night);
@@ -44,9 +43,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
   const light = useRef(sky?.light);
   const wake = useRef<() => void>(undefined);
   const [restored, setRestored] = useState(0);
-  // A picture further down is only drawn once the reader gets near it.
-  const [near, setNear] = useState(!back);
-  const [close, setClose] = useState(!back);
+  const [close, setClose] = useState(true);
   const [shader, setShader] = useState<Shader>();
   useEffect(() => {
     let gone = false;
@@ -60,11 +57,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
   useEffect(() => {
     const el = canvas.current!;
     const sight = new IntersectionObserver(
-      (entries) => {
-        const seen = entries[entries.length - 1].isIntersecting;
-        setClose(seen);
-        if (seen) setNear(true);
-      },
+      (entries) => setClose(entries[entries.length - 1].isIntersecting),
       { rootMargin: "100% 0px" },
     );
     sight.observe(el);
@@ -104,7 +97,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || !shader || !near || tooSlow.current || (shader.ART && sparing())) return;
+    if (!el || !shader || tooSlow.current || (shader.ART && sparing())) return;
     // Without a graphics card the still picture stays.
     const gl = el.getContext("webgl2", {
       alpha: false,
@@ -162,12 +155,6 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
     const scrolled = () => {
       if (!dive || held.current) return 0;
       const part = (way: number, of: number) => Math.min(1, Math.max(0, way / Math.max(1, of)));
-      if (back) {
-        // The page can end before the whole picture is on the screen.
-        const { top } = el.getBoundingClientRect();
-        const end = el.closest("footer")!.getBoundingClientRect().bottom;
-        return 0.9 * (1 - part(innerHeight - top, Math.min(end - top, innerHeight) * 0.96));
-      }
       const box = el.closest(".club-opening, .ab-scene")?.getBoundingClientRect();
       if (!box) return 0;
       if (whole) return part(-box.top, box.height - el.clientHeight);
@@ -364,7 +351,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
       art.close();
       gl.deleteProgram(program);
     };
-  }, [restored, shader, near, day, samples, dive, whole, back, outdoors]);
+  }, [restored, shader, day, samples, dive, whole, outdoors]);
 
   const name = sky && sky.hour !== "night" ? `${still}-${sky.hour}` : still;
   return (
@@ -381,11 +368,7 @@ export function HeroScene({ scene, whole, back }: { scene: Scene; whole?: boolea
         />
         <source media={UPRIGHT} srcSet={`/film/${name}-portrait.jpg`} />
         <source srcSet={`/film/${name}.avif`} type="image/avif" />
-        {back ? (
-          <img src={`/film/${name}.jpg`} alt="" loading="lazy" />
-        ) : (
-          <img src={`/film/${name}.jpg`} alt="" fetchPriority="high" />
-        )}
+        <img src={`/film/${name}.jpg`} alt="" fetchPriority="high" />
       </picture>
       <canvas ref={canvas} data-dive={dive ? "" : undefined} />
       <div className="film-glass" />

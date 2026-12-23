@@ -13,6 +13,7 @@ import { NetworkTiles } from "./NetworkTiles";
 import { SpeakerTiles } from "./SpeakerCollage";
 import { Brand } from "./Brand";
 import { FooterLinks } from "./FooterLinks";
+import { EndScene } from "./footer/EndScene";
 import { menuPages } from "./menuPages";
 import { HeroScene } from "./HeroScene";
 import { SCENES, useScene } from "./heroScenes";
@@ -655,25 +656,28 @@ const PROOF = [
 export function Footer() {
   const { pathname } = useLocation();
   const sky = useSky(true);
+  // The join page has just asked, and companies aren't here to join.
+  const asked = pathname === "/join" || pathname === "/partnerships";
   return (
-    <footer className={"club-end" + under(sky)}>
-      <HeroScene scene="glass" back />
-      {/* The join page has just asked, and companies aren't here to join. */}
-      {pathname === "/join" || pathname === "/partnerships" ? (
+    <footer className={"club-end end-room" + under(sky)}>
+      <EndScene />
+      <div className="end-invite">
         <div className="club-invite">
-          <p>
-            Making business <br />
-            work for everyone.
-          </p>
+          {asked ? (
+            <p>
+              Making business <br />
+              work for everyone.
+            </p>
+          ) : (
+            <>
+              <h2>Join UBLDA</h2>
+              <Link to="/join" className="club-btn">
+                Join the club
+              </Link>
+            </>
+          )}
         </div>
-      ) : (
-        <div className="club-invite">
-          <h2>Join UBLDA</h2>
-          <Link to="/join" className="club-btn">
-            Join the club
-          </Link>
-        </div>
-      )}
+      </div>
       <FooterLinks />
     </footer>
   );

@@ -30,10 +30,14 @@ The drawing of the Ross School of Business was made by UBLDA. Its weather is
 from Open-Meteo.com, CC BY 4.0, turned into light, cloud, rain and snow.
 https://open-meteo.com/
 https://creativecommons.org/licenses/by/4.0/
-The people behind its glass are from the Microsoft Rocketbox Avatar Library,
+The people in it are from the Microsoft Rocketbox Avatar Library,
 Copyright (c) 2020 Microsoft, MIT License.
 https://github.com/microsoft/Microsoft-Rocketbox
 https://ublda.org/licenses/rocketbox-LICENSE.txt
+The town outside its window is modelled from U.S. Geological Survey laser
+points (public domain) and building outlines © OpenStreetMap contributors, via
+Overture Maps. Some fronts and trees are estimated.
+https://www.openstreetmap.org/copyright
 
 Photographs on the consulting pages are credited at
 https://ublda.org/consulting/photos.txt
