@@ -665,8 +665,8 @@ export function Footer() {
         <div className="club-invite">
           {asked ? (
             <p>
-              Disability changes <br />
-              how we do business.
+              Making business <br />
+              work for everyone.
             </p>
           ) : (
             <>
