@@ -161,7 +161,7 @@ vec3 wetStone(vec3 c, vec3 p, vec3 v, float pixel) {
 
 // Snow lying along a roof edge: how deep it is at x metres along it. The wind
 // heaps it and hangs a lip over the edge.
-float bank(float x) { return uSettled <= 0. ? 0. : uSettled * (.11 + .17 * noise(vec2(x * .33, 3.)) + .05 * noise(vec2(x * 1.7, 8.)) + .012 * noise(vec2(x * 9., 5.))); }
+float bank(float x) { return uSettled <= 0. ? 0. : uSettled * (.24 + .22 * noise(vec2(x * .33, 3.)) + .05 * noise(vec2(x * 1.7, 8.)) + .012 * noise(vec2(x * 9., 5.))); }
 // The color of snow facing n. It lets light through, so its shaded side is blue and never dark.
 vec3 snowColor(vec3 n) {
   float grey = dot(uShade, vec3(.3, .5, .2));
@@ -183,7 +183,7 @@ vec3 heap(vec3 n, float up, float deep, float x) {
 vec3 ledge(vec3 c, vec3 n, float up, float x, float corner, float pixel) {
   if (up > .13 || up < -.5 * pixel) return c;
   // The wind has cleaned it off here and there.
-  float lies = noise(vec2(x * .8, 4.)), deep = uSettled * (.070 * smoothstep(.28, .95, lies) + .014 * noise(vec2(x * 7., 9.)) - .006 + .034 * smoothstep(.45, .0, corner) * smoothstep(.2, .6, lies));
+  float lies = noise(vec2(x * .8, 4.)), deep = uSettled * (.092 * smoothstep(.12, .85, lies) + .014 * noise(vec2(x * 7., 9.)) - .006 + .034 * smoothstep(.45, .0, corner) * smoothstep(.2, .6, lies));
   if (deep < up - pixel) return c;
   float k = clamp(up / max(deep, .008), 0., 1.), grain = pixel < .01 ? (noise(vec2(x * 130., up * 150.)) - .5) * smoothstep(.01, .005, pixel) : 0., soft = pixel + .004;
   vec3 snow = snowColor(normalize(n * (1. - k) + vec3(0., .25 + k, 0.))) * (.80 + .22 * smoothstep(.0, .7, k) + .12 * grain) * mix(.75, 1., uDay) + c * (mix(.42, .22, uDay) + .30 * k * k);

@@ -481,7 +481,7 @@ vec3 paving(vec3 p, vec3 v, float pixel) {
 const int AIR = 0, FAR_WING = 1, WALL = 2, CLEAR_END = 3, FROSTED = 4, SOFFIT = 5, SHOPFRONT = 6, FLANK = 7, PAVING = 8, SNOW_END = 9, SNOW_SIDE = 10;
 
 // Whether a point so far over a roof edge is still in the building or the snow on it.
-bool under(float over, float x) { return over < 0. || uSettled > 0. && over < .36 && over < bank(x); }
+bool under(float over, float x) { return over < 0. || uSettled > 0. && over < .53 && over < bank(x); }
 
 float seen = 0.;                            // how far the rays through this pixel went
 vec3 look(vec3 o, vec3 d, float px) {

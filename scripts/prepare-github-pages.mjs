@@ -210,7 +210,7 @@ await build({
 const { render } = await import(pathToFileURL(path.join(drawing, 'prerender.js')).href)
 const draw = async (route, sky) => {
   try {
-    return standAlone(await render(`/${route}?sky=${sky}`))
+    return standAlone(await render(`/${route}?sky=${sky}-fair`))
   } catch (error) {
     console.error(`/${route} could not be drawn at build. See "Pages drawn at build" in README.md.`)
     throw error
@@ -233,7 +233,7 @@ const early = await inline('src/lib/early.ts')
 const opening = await inline('src/features/equator/sky/opening.ts')
 
 // The opening, the view behind About and the footer stand under the sky over Ross, so each
-// is written for every sky it can have. sky/opening.ts keeps the right one.
+// is written for every sky it can have, without snow. sky/opening.ts keeps the right one.
 const SKIES = ['night', 'dawn', 'sunrise', 'day', 'sunset', 'dusk']
 const wordsFor = async (route) => {
   const drawn = []

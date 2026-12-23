@@ -255,7 +255,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       const further = scrolled() - deep;
       const still = idle.seconds(now);
       const clear = !!shown && deep < 0.05 && shown.day < 0.01 &&
-        shown.cover < 0.5 && !(shown.rain + shown.snow + shown.fog);
+        shown.cover < 0.5 && !(shown.rain + shown.fog) && shown.snow < 0.25;
       const star = falling?.(now, still, clear, !!shown && shown.moon[2] > 0);
       const gliding = (!!star || Math.abs(further) > 0.0005) && quality === 1;
       // A page left open for minutes draws half as often.
@@ -359,7 +359,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     };
   }, [restored, shader, day, samples, dive, whole, outdoors]);
 
-  const name = sky && sky.hour !== "night" ? `${still}-${sky.hour}` : still;
+  const name = still + (sky && sky.hour !== "night" ? `-${sky.hour}` : "") + (sky?.winter ? "-snow" : "");
   return (
     <div
       className="club-film"

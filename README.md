@@ -107,7 +107,7 @@ If a page can't be drawn, the build stops and names it. `npm run dev` doesn't us
 
 The Ross picture at the top of the home page and the footer of every page follow the hour and the weather. Add one of these to the address to hold them still:
 
-- `?sky=night-snow` picks the light and the weather, on any page. The words it knows are in `sky/overhead.ts` and `sky/useSky.ts`. How the footer works is in `docs/design/equator/footer.md`.
+- `?sky=night-snow` picks the light and the weather, on any page. The words it knows are in `sky/overhead.ts`. Through winter break every Ross scene stands in snow and sunshine instead of the real weather. The dates are in `sky/winterBreak.ts`. How the footer works is in `docs/design/equator/footer.md`.
 - `?hero=wall` or `?hero=offices` picks what is behind the glass on the home page.
 
 ## Addresses nothing links to
