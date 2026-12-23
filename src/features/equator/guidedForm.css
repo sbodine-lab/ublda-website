@@ -53,10 +53,10 @@
 .eq-site .guided-answer textarea:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 /* Saved details fill in without the browser's own box behind them. */
 .eq-site .guided-answer input:autofill { background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); }
-.guided-box:has([aria-invalid]) { box-shadow: 0 1px 0 var(--wrong); }
-.guided-box:has([aria-invalid]):focus-within { box-shadow: 0 2px 0 var(--wrong); }
+.guided-box:has([aria-invalid="true"]) { box-shadow: 0 1px 0 var(--wrong); }
+.guided-box:has([aria-invalid="true"]):focus-within { box-shadow: 0 2px 0 var(--wrong); }
 @media (forced-colors: active) { .guided-box:focus-within { outline: 2px solid Highlight; outline-offset: 4px; } }
-.guided-box:has([aria-invalid]), .eq-site .guided-answer textarea[aria-invalid] { border-color: var(--wrong); }
+.guided-box:has([aria-invalid="true"]), .eq-site .guided-answer textarea[aria-invalid="true"] { border-color: var(--wrong); }
 .guided-answer .sform-error, .guided-answer .sform-hint { display: block; margin-top: 10px; color: inherit; font-size: 1rem; }
 .guided-answer .sform-error { color: var(--wrong); }
 .guided-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
