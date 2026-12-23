@@ -1,0 +1,21 @@
+# Opens one pull request a month for small package updates and one for the
+# actions the workflows use. Security fixes come sooner when Dependabot security
+# updates are turned on in the repository's settings.
+# Big version jumps get a pull request each, because they can need code changes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

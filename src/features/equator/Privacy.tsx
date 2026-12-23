@@ -20,6 +20,7 @@ export function Privacy() {
           <ul>
             <li>The membership form asks for your name and uniqname. The consulting form also asks for your year and major.</li>
             <li>Partner and contact forms ask for your name, email and message. Partners also give an organization.</li>
+            <li>The unsubscribe form asks which address to take off our list.</li>
             <li>Anonymous feedback saves your message and nothing about you.</li>
           </ul>
         </div>
@@ -32,7 +33,7 @@ export function Privacy() {
             it or use it for ads.
           </p>
           <p>
-            Entries go to the club president and are saved in a private Google
+            Entries go to a club co-president and are saved in a private Google
             Sheet. We share them only with club leaders who need to follow up.
           </p>
           <p>
@@ -48,7 +49,8 @@ export function Privacy() {
             This site has no cookies, ads or outside trackers. Your browser
             remembers paused animation, saved opportunities, event RSVPs and your
             place on a page. That stays on your device. So does anything you type in the
-            resources search.
+            resources search. Answers you haven’t sent stay in the open tab until you
+            close or reload it.
           </p>
           <p>
             We count visits with our own tool. It saves daily totals for page
@@ -81,7 +83,7 @@ export function Privacy() {
             down a photo of you.
           </p>
           <p>
-            <Link className="club-btn" to="/contact?topic=privacy#write">Ask us</Link>
+            <Link className="club-btn is-navy" to="/contact?topic=privacy#write">Ask us</Link>
           </p>
           <p>
             Or email <a href="mailto:snaber@umich.edu">snaber@umich.edu</a>. To

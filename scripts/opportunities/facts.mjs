@@ -68,8 +68,6 @@ const isPublic = (url) => /\.(gov|edu)$/.test(new URL(url).hostname);
 
 const DISABILITY = /disab|blind|low vision|visual(?:ly)? impair|deaf|hard of hearing|hearing loss|autis|neurodiver|adhd|dyslex|learning differen|epilep|diabet|cystic fibrosis|spina bifida|hydroceph|paraly|spinal cord|cancer|chronic|down syndrome|accommodation/;
 
-/** Fields whose value has to be backed by the program's page, and the label a quote uses for them. */
-const NEEDS = { deadline: "deadline", opens: "opens", starts: "starts", ends: "ends", pay: "pay", open: "who", only: "who", who: "who" };
 const DATES = ["deadline", "opens", "starts", "ends"];
 const PROSE = ["name", "org", "hook", "summary", "writeup", "who", "get", "when", "note", "place", "dates", "pay", "only"];
 const HANDMADE = ["logo", "logoDark", "logoRatio", "photo", "featured"];

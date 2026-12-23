@@ -1,7 +1,7 @@
 /* After someone joins. The still picture is the finished one. */
 .welcome { width:100%; padding-top:36px; border-radius:28px; background:#dcefeb; color:#0a3658; text-align:center; overflow:hidden; scroll-margin:96px 0 24px; }
 .eq-site .welcome p { margin:0 auto; padding:0 20px; max-width:none; color:inherit; font:400 1.125rem/1.4 ClubSans,sans-serif; }
-.eq-site .welcome .welcome-title { margin-bottom:10px; font:400 clamp(2.25rem,5vw,4rem)/1 var(--serif); letter-spacing:-.03em; outline:0; }
+.eq-site .welcome .welcome-title { margin-bottom:10px; font:400 clamp(2.25rem,5vw,4rem)/1 var(--serif); letter-spacing:-.03em; outline:0; overflow-wrap:anywhere; }
 .eq-site .welcome strong { font-weight:400; }
 .welcome .guided-links { justify-content:center; }
 .eq-site .edition .welcome .guided-links li:not(:first-child) a:not(:hover) { background:#fff; }

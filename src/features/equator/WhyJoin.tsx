@@ -55,7 +55,7 @@ const paths: { title: string; text: string; alt: string; art: ReactNode }[] = [
   {
     title: "Build your resume",
     text: "Work for a real client. Arc Thrift Stores was our first and you could work for the next.",
-    alt: "The seven students on UBLDA’s consulting team",
+    alt: "The seven analysts on UBLDA’s consulting team",
     art: <Team />,
   },
   {
@@ -123,8 +123,8 @@ export function WhyJoin() {
       const box = root.getBoundingClientRect();
       const people = root.querySelector(".why-people")!.getBoundingClientRect();
       const compact = getComputedStyle(root).getPropertyValue("--compact").trim() === "1";
-      rows.forEach((row, i) => {
-        const r = row.getBoundingClientRect();
+      const boxes = rows.map((row) => row.getBoundingClientRect());
+      boxes.forEach((r, i) => {
         const { trunk, branch } = route(i, box.width, people.bottom - box.top, r.top + r.height / 2 - box.top, r.left - box.left - (compact ? 34 : 56), compact);
         const strand = root.querySelectorAll(".why-ribbon g")[i];
         strand.children[0].setAttribute("d", trunk);

@@ -1,6 +1,6 @@
 import { BoardPhotos } from "./BoardPhotos";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -187,9 +187,13 @@ const guests = [
     "Parker joined by video to explain how he built a real estate business around housing for people with intellectual and developmental disabilities.",
   ],
 ];
+/** The speaker on top, for readers who open a profile and come Back. */
+let onTop = 0;
 function Conversations() {
-  const [index, setIndex] = useState(0);
+  const back = useNavigationType() === "POP";
+  const [index, setIndex] = useState(() => (back ? onTop : 0));
   const [moved, setMoved] = useState(false);
+  useEffect(() => { onTop = index; }, [index]);
   const go = (to: number) => {
     setMoved(true);
     setIndex(Math.max(0, Math.min(guests.length - 1, to)));
@@ -199,12 +203,12 @@ function Conversations() {
     <section
       className="club-talks"
       id="our-work"
-      aria-label="Guest speakers"
+      aria-labelledby="talks-title"
       aria-roledescription="carousel"
     >
       <div className="club-row">
         <div>
-          <h2>
+          <h2 id="talks-title">
             Who we heard from{" "}
             <br />
             <em>in 2026</em>
@@ -287,16 +291,15 @@ function YearSteps() {
   const steps = over ? year.filter(([date]) => date !== MEET_THE_CLUBS.dates) : year;
   useEffect(() => {
     const items = [...(list.current?.children ?? [])];
+    // The last step to have reached the middle, so arriving below the list by
+    // Back or Reload shows its last photo.
     const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach(
-          (e) => e.isIntersecting && setActive(items.indexOf(e.target)),
-        ),
+      () => setActive(Math.max(0, items.filter((el) => el.getBoundingClientRect().top < innerHeight * 0.55).length - 1)),
       { rootMargin: "-45% 0px -45% 0px" },
     );
     items.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [steps.length]);
   return (
     <div className="year-steps">
       <div className="year-media">
@@ -340,7 +343,7 @@ function YearSteps() {
 const panel = ["bernstein", "damon", "joshi", "page", "wathore"].map((id) => guests.find((guest) => guest[1] === id)!);
 const year: [string, string, string, string?, string?, string?, (typeof guests)?][] = [
   ["March 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events/nestidd", "Event details"],
-  ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events", "/events/arc-thrift", "Event details"],
+  ["April 16", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events", "/events/arc-thrift", "Event details"],
   ["October", "Our first client, Arc Thrift Stores", "Our consulting team took on whether Arc University, the classes Arc runs for employees, could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
   ["December 3", "Five speakers on disability and careers", "They talked about getting hired, telling an employer about a disability and the unwritten rules at work. Students kept the questions going over dinner.", "recent-events", "/events/december-panel", "Event details", panel],
   [MEET_THE_CLUBS.dates, `Find us at BBA ${MEET_THE_CLUBS.name}`, `Ask us about membership or consulting. ${MEET_THE_CLUBS.ourDay}.`, "what-we-stand-for", "/join", "Join UBLDA"],
@@ -519,8 +522,9 @@ function CareersAndSupport() {
       <div>
         <h2 id="careers-title">Careers and support</h2>
         <p>
-          Our website lists over 100 internships, scholarships and conferences,
-          plus a guide to U&#8288;-&#8288;M disability resources.
+          Our website lists over 100 opportunities, from internships and
+          scholarships to conferences, plus a guide to U&#8288;-&#8288;M
+          disability resources.
         </p>
         <Link to="/opportunities">Browse opportunities</Link>
         <Link to="/resources">Find disability resources</Link>
@@ -607,10 +611,8 @@ export function ClubHome() {
         <WhatWeDo />
         <WhyJoin />
         {FILM_READY && <FilmReel onWatch={watchFilm} />}
-        <section className="club-evidence" aria-label="Evidence">
-          {!FILM_READY && (
-            <h2>Why disability matters in business</h2>
-          )}
+        <section className="club-evidence" aria-labelledby="proof-title">
+          <h2 id="proof-title" className={FILM_READY ? "sr-only" : undefined}>Why disability matters in business</h2>
           <div className="club-proof">
             {PROOF.map(([figure, claim, source]) => (
               <div key={figure}>

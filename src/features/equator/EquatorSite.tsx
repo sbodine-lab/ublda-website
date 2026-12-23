@@ -5,19 +5,21 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./styles";
+import { PageError } from "../../components/PageError";
 import { ClubHome, Header, Footer } from "./Club";
 import { EventPromo } from "./EventPromo";
-import { MotionPreference, useDeviceReducedMotion } from "./motionPreference";
+import { MotionPreference, holdPlace, useDeviceReducedMotion } from "./motionPreference";
 import { fetchRest } from "./pageLoading";
 import * as pages from "./pages";
 import { recaps } from "./recaps";
 import { scrollScenes } from "./scrollScenes";
-import { speakers } from "./speakerProfiles";
 import { useArrive } from "./useArrive";
+import { titleFor } from "../../lib/pageTitles";
 
 gsap.registerPlugin(ScrollTrigger);
 export default function EquatorSite() {
@@ -34,7 +36,9 @@ export default function EquatorSite() {
   const motionPaused = paused || systemMotion;
   const toggleMotion = () => {
     const next = !paused;
-    setPaused(next);
+    const putBack = holdPlace(root.current!);
+    flushSync(() => setPaused(next));
+    putBack();
     try {
       localStorage.setItem("ublda-motion-paused", String(next));
     } catch {
@@ -64,40 +68,18 @@ export default function EquatorSite() {
     return () => context.revert();
   }, [motionPaused, pathname]);
   useEffect(() => {
-    const pageTitles: Record<string, string> = {
-      "/": "UBLDA | Disability and Business at Michigan Ross",
-      "/about": "About UBLDA",
-      "/events": "Events | UBLDA",
-      "/speakers": "Guest speakers | UBLDA",
-      "/team": "Our team | UBLDA",
-      "/join": "Join UBLDA",
-      "/partnerships": "Corporate relations | UBLDA",
-      "/contact": "Contact UBLDA",
-      "/accessibility": "Accessibility | UBLDA",
-      "/privacy": "Privacy | UBLDA",
-      "/roadmap": "Our roadmap | UBLDA",
-      "/community": "Community and clubs | UBLDA",
-      "/resources": "Disability resources at U-M | UBLDA",
-      "/resources/did-you-know": "Did you know? | UBLDA",
-      "/opportunities": "Opportunities | UBLDA",
-    };
-    const guest = speakers.find((s) => pathname === "/speakers/" + s.id);
-    if (!consulting)
-      document.title =
-        pageTitles[pathname] ||
-        (recaps[pathname] ? recaps[pathname].title + " | UBLDA"
-          : guest ? guest.name + " | UBLDA" : "UBLDA");
+    document.title = titleFor(pathname);
     let disposed = false;
-    const refresh = () => {
-      if (!disposed) ScrollTrigger.refresh();
-    };
-    document.fonts.ready.then(refresh);
+    // `true` waits for scrolling to end, so measuring never stops a flick.
+    document.fonts.ready.then(() => {
+      if (!disposed) ScrollTrigger.refresh(true);
+    });
     return () => {
       disposed = true;
     };
   }, [consulting, home, pathname]);
   // Scroll animations are measured in page heights, so measure again after
-  // something opens, closes or arrives late. `true` waits for scrolling to end.
+  // something opens, closes or arrives late.
   useEffect(() => {
     let timer = 0;
     let height = 0;
@@ -165,7 +147,8 @@ export default function EquatorSite() {
           onToggleMotion={toggleMotion}
         />
         <main className={home ? "" : "edition"} id="main-content" tabIndex={-1}>
-          {content}
+          {/* Consulting keeps one page for all its addresses. */}
+          <PageError inside key={pathname.startsWith("/consulting") ? "consulting" : pathname}>{content}</PageError>
         </main>
         {consulting ? <pages.ConsultingFooter /> : <Footer />}
         {!consulting && <EventPromo />}

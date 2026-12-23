@@ -4,6 +4,10 @@ The page is `src/features/equator/Privacy.tsx`, live at `/privacy` and linked in
 
 Requests come through `/contact?topic=privacy` as a contact entry with the topic "Privacy request". To answer one, find the person's rows in every tab of the "UBLDA website forms" Sheet, the older Google Forms responses, the unsubscribe Sheet and the notification emails.
 
+## Unsent answers
+
+A half-finished form keeps its answers in the open tab (`src/lib/drafts.ts`). They are never written to storage and go when the form is sent or the tab is reloaded or closed.
+
 ## Weather for the Ross picture
 
 The picture at the top of the home page shows the hour, weather and moon in Ann Arbor to everyone (`src/features/equator/sky`).

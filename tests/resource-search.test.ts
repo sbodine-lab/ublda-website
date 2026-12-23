@@ -30,12 +30,23 @@ test('everyday questions reach the right guide', () => {
     ['someone is following me and I feel unsafe', 'Campus Safety Non-Emergency Line (DPSS)'],
     ['pomodoro study group', 'Academic Support and Access Partnerships (ASAP)'],
     ['screen reader', 'Adaptive Software & Hardware'],
+    ['I have crohn’s and keep missing class', 'newly-diagnosed'],
+    ['deadline extension', 'newly-diagnosed'],
+    ['wheelchair accessible dorm', 'SSD Housing Accommodations'],
+    ['accessible bathroom', 'Facilities & Parking Map'],
+    ['wheelchair basketball', 'Adaptive Sports and Fitness'],
+    ['someone is threatening me', 'Campus Safety Non-Emergency Line (DPSS)'],
+    ['I have been drinking a lot', 'talk-to-someone'],
+    ['DYSLEXÍA', 'evaluation-cost'],
+    ['disability', 'newly-diagnosed'],
   ]
   assert.deepEqual(cases.map(([q]) => [q, best(q)]), cases)
 })
 
 test('clubs come up when someone wants people, not before the help they need', () => {
   assert.equal(best('adhd club'), 'ADHD Student Group')
+  assert.equal(best('autism group'), 'Autism Spectrum Club')
+  assert.ok(ask('stutter').exact)
   assert.equal(best('stuttering'), 'Ann Arbor Stuttering Awareness and Research Club')
   assert.equal(best('law school'), 'grad-tests')
   assert.equal(best('I am deaf'), 'club-event-access')
@@ -64,14 +75,16 @@ test('a crisis always leads and is never one step of a plan', () => {
 
 test('plain wording for suicide and self-harm leads to crisis help', () => {
   for (const q of ['take my own life', 'I want to be dead', 'nobody would care if I was gone', 'i want to end it', 'ive been cutting', 'I don’t want to wake up',
-    'life is not worth living', 'unalive myself', 'took too many pills', 'better off without me', 'I can’t go on'])
+    'life is not worth living', 'unalive myself', 'took too many pills', 'better off without me', 'I can’t go on',
+    'I feel hopeless', 'I can’t do this anymore', 'i give up', 'i hate myself', 'i took a bunch of pills', 'my dad hits me', 'i want to hurt someone', 'he passed out drunk', 'hating myself',
+    'my roommate wants to hurt himself', 'she is cutting herself', 'my friend doesn’t want to live', 'he wants to end his life'])
     assert.equal(best(q), CRISIS, q)
-  for (const q of ['I keep cutting class', 'end of term exams', 'my partner needs notes', 'someone hit my wheelchair'])
+  for (const q of ['I keep cutting class', 'end of term exams', 'my partner needs notes', 'someone hit my wheelchair', 'burning myself out', 'I took meds for adhd'])
     assert.notEqual(best(q), CRISIS, q)
 })
 
 test('plain wording for abuse leads to SAPAC', () => {
-  for (const q of ['my boyfriend hits me', 'my ex keeps threatening me', 'I am in an abusive relationship', 'he hit me'])
+  for (const q of ['my boyfriend hits me', 'my ex keeps threatening me', 'I am in an abusive relationship', 'he hit me', 'he won’t stop touching me', 'I was drugged'])
     assert.equal(best(q), 'Sexual Assault Prevention and Awareness Center (SAPAC)', q)
   assert.notEqual(best('a car hit me and I need parking'), 'Sexual Assault Prevention and Awareness Center (SAPAC)')
 })

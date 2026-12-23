@@ -6,7 +6,7 @@ const output = process.argv[3] || 'outputs/consulting-accessibility';
 const routes = ['', '/work', '/team', '/practice', '/apply', '/contact'].map(p => '/consulting' + p);
 const selectedRoutes = process.argv[4] ? routes.filter(route => route === process.argv[4]) : routes;
 if (!selectedRoutes.length) throw new Error('Unknown consulting route');
-const browser = await chromium.launch({ headless: true, channel: 'chrome' });
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
 const page = await browser.newPage({ reducedMotion: 'reduce', bypassCSP: true });
 const reports = [], errors = [];
 page.on('pageerror', e => errors.push({ url: page.url(), message: e.message }));
@@ -19,7 +19,7 @@ try {
       await page.locator('.program h1').first().waitFor();
       await page.evaluate(() => document.fonts.ready);
       await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
-      if (width === 320) await page.getByRole('button', { name: 'Menu' }).click();
+      if (width === 320) await page.getByRole('button', { name: 'Explore' }).click();
       const result = await page.evaluate(async () => {
         const scan = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
         return {

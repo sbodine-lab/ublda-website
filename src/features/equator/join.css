@@ -1,7 +1,7 @@
 /* Join: Ross at night, with the two ways in as panes of glass in front of it.
    One is light and one is dark, like the two cards. */
 .joinup { --in: clamp(24px, 3.2vw, 56px); --lead: calc(9.8vw - 24px); --cols: minmax(0, 1fr) minmax(0, 1fr); }
-.joinup-open { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; padding: 0 24px 24px; background: #0b2c49; overflow: clip; }
+.joinup-open { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100svh; padding: 0 24px 24px; background: #0b2c49; overflow: hidden; overflow: clip; }
 .eq-site .joinup-open .club-film { position: absolute; inset: 0; z-index: -1; height: auto; margin: 0; }
 .eq-site .joinup-open .club-film :is(.film-glass, .film-color) { display: none; }
 .eq-site .joinup-open .club-film::after { background: linear-gradient(90deg, #06253f99, #06253f00 60%); opacity: 1; mix-blend-mode: normal; transform: none; animation: none; }
@@ -48,7 +48,7 @@
 .joinup-form > .guided { position: relative; isolation: isolate; border-radius: 20px; background: #0a2f4e; --in: clamp(24px, 3.2vw, 56px); }
 
 /* The club: words on the page's left line, the photo logo beside them. */
-.joinup-us { overflow: clip; display: flex; align-items: center; justify-content: space-between; gap: 40px clamp(40px, 6vw, 110px); padding: 130px 8vw 60px 9.8vw; }
+.joinup-us { overflow: hidden; overflow: clip; display: flex; align-items: center; justify-content: space-between; gap: 40px clamp(40px, 6vw, 110px); padding: 130px 8vw 60px 9.8vw; }
 .joinup-us > .plogo { --plogo: min(86svh, 54vw, 900px); flex: none; }
 .eq-site .edition .joinup :is(.joinup-us, .rush, .ledger) h2 { margin: 0; font: 400 var(--t-section)/1.05 var(--serif); letter-spacing: -.025em; }
 .eq-site .edition .joinup .rush h2 { margin-bottom: 26px; }

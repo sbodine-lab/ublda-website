@@ -1,85 +1,105 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
-import { checkForm, countWords, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
+import { drafts } from "../../lib/drafts";
+import { bareUniqname, checkForm, countWords, initials as initialsOf, nameWords, siteForms, tidy, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
 import { FormProblem, FormTrap } from "./FormParts";
 import { useMotionPaused } from "./motionPreference";
-import { useSend } from "./useSend";
+import { showField, useSend } from "./useSend";
 import { Welcome } from "./Welcome";
 import "./siteForm.css";
 import "./guidedForm.css";
 
+type GuidedFormProps = {
+  id: "membership" | "consulting";
+  title: string;
+  note: ReactNode;
+  start?: Values;
+  onChange?: (values: Values) => void;
+  sent?: boolean;
+  onSent?: () => void;
+};
+
+/** Both forms ask who someone is, so they share one set of unsent answers. */
+const DRAFT = "join";
+
 /** The join and consulting forms. A card for the person appears once they
     start typing, in space that is already set aside for it. */
-export function GuidedForm({ id, title, note, start = {}, onChange }: { id: "membership" | "consulting"; title: string; note: ReactNode; start?: Values; onChange?: (values: Values) => void }) {
+export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: GuidedFormProps) {
   const spec = siteForms[id];
   const steps = spec.steps!;
   const uid = useId();
   const root = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
-  const moved = useRef(false);
+  /** The field to go to after a move between screens. */
+  const moved = useRef<string | null>(null);
   const paused = useMotionPaused();
-  const [values, setValues] = useState<Values>(start);
-  const [begun, setBegun] = useState(() => Object.values(start).some(Boolean));
+  const [values, setValues] = useState<Values>(() => ({ ...start, ...drafts.get(DRAFT) }));
+  const [begun, setBegun] = useState(() => Object.values(values).some(Boolean));
   const [at, setAt] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const { state, problem, send, clearProblem } = useSend(id);
+  const { state, problem, send, clearProblem } = useSend(id, { draft: DRAFT, sent, onSent });
   const step = steps[at];
   const fields = step.fields.map((name) => spec.fields.find((f) => f.name === name)!);
   const last = at === steps.length - 1;
 
-  // After a move the cursor goes to the first question.
+  const answer = (name: string) => root.current?.querySelector<HTMLElement>(`[name="${name}"], [data-options="${name}"] button`);
+
+  // After a move the cursor goes to the question.
   useEffect(() => {
-    if (!moved.current) return;
-    moved.current = false;
-    root.current?.querySelector<HTMLElement>("input:not([name=website]), textarea")?.focus({ preventScroll: true });
+    if (moved.current === null) return;
+    answer(moved.current)?.focus({ preventScroll: true });
+    moved.current = null;
     const top = root.current!.getBoundingClientRect().top;
     if (top < 84 || top > innerHeight * 0.6) scrollBy({ top: top - 96, behavior: paused ? "instant" : "smooth" });
   });
   useEffect(() => {
     if (state !== "done") return;
     done.current?.focus({ preventScroll: true });
-    done.current?.closest(".guided")?.scrollIntoView({ block: "center", behavior: "instant" });
+    const card = done.current?.closest<HTMLElement>(".guided");
+    card?.scrollIntoView({ block: card.offsetHeight > innerHeight - 120 ? "start" : "center", behavior: "instant" });
   }, [state]);
 
-  const go = (to: number) => {
-    moved.current = true;
+  const go = (to: number, field = steps[to].fields[0]) => {
+    moved.current = field;
     setAt(to);
   };
   const set = (name: string, value: string) => {
-    const next = { ...values, [name]: value };
+    const next = { ...values, [name]: name === "uniqname" ? bareUniqname(value) : value };
+    drafts.set(DRAFT, next);
     setValues(next);
     setBegun(true);
     onChange?.(next);
     if (errors[name]) setErrors(Object.fromEntries(Object.entries(errors).filter(([key]) => key !== name)));
   };
   const point = (found: Record<string, string>) => {
-    setErrors(found);
+    // Drawn first, so a screen reader finds the message along with the field.
+    flushSync(() => setErrors(found));
     const index = steps.findIndex((s) => s.fields.some((f) => found[f]));
     if (index < 0) return;
-    if (index !== at) return go(index);
-    const first = step.fields.find((f) => found[f]);
-    root.current?.querySelector<HTMLElement>(`[name="${first}"], [data-options="${first}"] button`)?.focus();
+    const first = steps[index].fields.find((f) => found[f])!;
+    if (index !== at) return go(index, first);
+    showField(answer(first));
   };
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (state === "sending") return;
     clearProblem();
-    const found = checkForm(spec, values);
+    const found = checkForm(spec, tidy(values));
     const here = Object.fromEntries(Object.entries(found).filter(([key]) => step.fields.includes(key)));
     if (Object.keys(here).length) return point(here);
     if (!last) return go(at + 1);
     if (Object.keys(found).length) return point(found);
     setErrors({});
-    const trap = new FormData(e.currentTarget).get("website");
     // Only what this form asks for. Someone may have started the other one.
     const asked = Object.fromEntries(spec.fields.map((f) => [f.name, values[f.name] ?? ""]));
-    const refused = await send({ ...asked, website: String(trap ?? "") });
+    const refused = await send(asked, e.currentTarget);
     if (refused) point(refused);
   }
 
-  const first = (values.name ?? "").trim().split(/\s+/)[0];
+  const [first] = nameWords(values.name ?? "");
   const links = (
     <ul className="guided-links">
       {spec.next.map(([label, to]) => (
@@ -132,7 +152,7 @@ export function GuidedForm({ id, title, note, start = {}, onChange }: { id: "mem
               </p>
             </div>
           )}
-          {step.title && <h3>{step.title}</h3>}
+          {step.title && <h3>{step.title}{!fields[0].required && " (optional)"}</h3>}
           <div className="guided-fields" key={at}>
             {fields.map((f) => (
               <Answer key={f.name} f={f} id={`${uid}-${f.name}`} titled={!!step.title} value={values[f.name] ?? ""} error={errors[f.name]} set={(value) => set(f.name, value)} />
@@ -161,7 +181,7 @@ function Answer({ f, id, titled, value, error, set }: { f: Field; id: string; ti
           <span className="guided-label" id={`${id}-label`}>{f.label}</span>
           <div className="guided-options" role="group" aria-labelledby={`${id}-label`} data-options={f.name}>
             {f.options!.map((o) => (
-              <button key={o} type="button" aria-pressed={value === o} onClick={() => set(o)}>
+              <button key={o} type="button" aria-pressed={value === o} aria-describedby={about} onClick={() => set(o)}>
                 {o}
               </button>
             ))}
@@ -174,11 +194,11 @@ function Answer({ f, id, titled, value, error, set }: { f: Field; id: string; ti
             {!f.required && " (optional)"}
           </label>
           {f.kind === "textarea" ? (
-            <textarea {...shared} rows={6} maxLength={4000} onChange={(e) => set(e.target.value)} />
+            <textarea {...shared} rows={6} onChange={(e) => set(e.target.value)} />
           ) : (
             <span className="guided-box">
               <input {...shared} type={f.kind ?? "text"} maxLength={f.kind === "url" ? 400 : 200} onChange={(e) => set(e.target.value)}
-                autoCapitalize={uniqname ? "none" : undefined} spellCheck={uniqname ? false : undefined} />
+                autoCapitalize={uniqname ? "none" : f.name === "name" ? "words" : undefined} autoCorrect={uniqname || f.name === "name" ? "off" : undefined} spellCheck={uniqname ? false : undefined} />
               {uniqname && <span aria-hidden="true">@umich.edu</span>}
             </span>
           )}
@@ -186,7 +206,7 @@ function Answer({ f, id, titled, value, error, set }: { f: Field; id: string; ti
       )}
       {f.words && <span className="sform-hint">{countWords(value)} of {f.words} words</span>}
       {f.hint && <span className="sform-hint" id={`${id}-hint`}>{f.hint}</span>}
-      {error && <span className="sform-error" id={`${id}-error`} role="alert">{error}</span>}
+      {error && <span className="sform-error" id={`${id}-error`}>{error}</span>}
     </div>
   );
 }
@@ -200,7 +220,7 @@ function MemberCard({ id, values, done }: { id: SiteFormId; values: Values; done
   const name = (values.name ?? "").trim();
   const uniqname = (values.uniqname ?? "").trim().toLowerCase().replace(/@.*$/, "");
   const major = (values.major ?? "").trim();
-  const initials = name.split(/\s+/).filter(Boolean).map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join("").toUpperCase();
+  const initials = initialsOf(name);
   const lines = id === "consulting" ? [[values.year, "Year"], [major, "Major"]] : [[uniqname && `${uniqname}@umich.edu`, "uniqname@umich.edu"]];
   return (
     <div className="mcard" data-card={id} data-tone={id === "consulting" ? tones.indexOf(values.year ?? "") : initials ? pick(initials) : 1} data-shape={shapes[pick(major || initials)]} data-done={done}>

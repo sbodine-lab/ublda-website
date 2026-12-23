@@ -1,5 +1,6 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const STORE = "ublda-scroll";
 /** One entry in the browser's history: the router's key and the address. */
@@ -18,25 +19,22 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
   const location = useLocation();
   const { pathname, hash, key } = location;
   const type = useNavigationType();
+  const opening = useRef(location);
   const previousKey = useRef(key);
   const previousPathname = useRef(pathname);
-  // Set by Back and Forward before the old page is taken down.
-  const back = useRef<number | undefined>(undefined);
-  const moving = useRef(false);
+  // The entry on screen. While a page is on its way the address is already the
+  // next one, so scrolling the old page must not count for it.
+  const shown = useRef("");
   const smooth = useEffectEvent(() => (still ? ("instant" as const) : ("smooth" as const)));
 
-  useEffect(() => {
-    history.scrollRestoration = "manual";
-    const opened = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (opened && opened.type !== "navigate") back.current = kept.get(place());
-    const onPop = () => {
-      back.current = kept.get(place());
-      moving.current = true;
-    };
+  useLayoutEffect(() => {
+    // Through ScrollTrigger, which otherwise puts its own setting back.
+    ScrollTrigger.clearScrollMemory("manual");
     const onScroll = () => {
-      if (moving.current) return;
-      kept.delete(place());
-      kept.set(place(), Math.round(scrollY));
+      const at = place();
+      if (at !== shown.current) return;
+      kept.delete(at);
+      kept.set(at, Math.round(scrollY));
     };
     const save = () => {
       try {
@@ -45,64 +43,62 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
         /* As above. */
       }
     };
-    // Capture, so this runs before the router hears about it.
-    addEventListener("popstate", onPop, true);
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("pagehide", save);
     return () => {
-      history.scrollRestoration = "auto";
-      removeEventListener("popstate", onPop, true);
+      ScrollTrigger.clearScrollMemory("auto");
       removeEventListener("scroll", onScroll);
       removeEventListener("pagehide", save);
     };
   }, []);
 
-  // A new page starts at its top straight away, before its fonts are ready.
   useLayoutEffect(() => {
-    if (type !== "POP" && !hash && previousPathname.current !== pathname) window.scrollTo({ top: 0, behavior: "instant" });
-  }, [type, hash, pathname]);
-
-  useEffect(() => {
-    let disposed = false;
-    let frame = 0;
-    // Wait for page typography and its scroll measurements before following a
-    // destination. A new history key also covers repeated clicks on the same URL.
-    document.fonts.ready.then(() => {
-      if (disposed) return;
-      frame = requestAnimationFrame(() => {
-        if (disposed) return;
-        const moved = previousKey.current !== key;
-        const samePage = moved && previousPathname.current === pathname;
-        previousKey.current = key;
-        previousPathname.current = pathname;
-        const top = type === "POP" ? back.current : undefined;
-        back.current = undefined;
-        moving.current = false;
-        let id = hash.slice(1);
-        try {
-          id = decodeURIComponent(id);
-        } catch {
-          /* Keep malformed fragments harmless. */
-        }
-        const target = id ? document.getElementById(id) : root.current?.querySelector<HTMLElement>("main");
-        if (top !== undefined) window.scrollTo({ top, behavior: "instant" });
-        // Back within one page, such as closing a listing, stays put.
-        else if (type === "POP" && samePage && !hash) return;
-        else if (!target) return;
-        // Animate intentional same-page navigation with the browser's own
-        // interruptible scroll. New pages and reduced motion arrive immediately.
-        else if (hash) target.scrollIntoView({ behavior: samePage ? smooth() : "instant", block: "start" });
-        else window.scrollTo({ top: 0, left: 0, behavior: samePage ? smooth() : "instant" });
-        if (!target || (type === "POP" && samePage) || !(hash || moved)) return;
-        const heading = id && id !== "main-content" ? target.querySelector<HTMLElement>("h1, h2, h3") || target : target;
-        heading.setAttribute("tabindex", "-1");
-        heading.focus({ preventScroll: true });
-      });
-    });
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(frame);
-    };
+    const moved = previousKey.current !== key;
+    const samePage = moved && previousPathname.current === pathname;
+    previousKey.current = key;
+    previousPathname.current = pathname;
+    shown.current = place();
+    const visit = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const fresh = location === opening.current && (!visit || visit.type === "navigate");
+    const top = type === "POP" && !fresh ? kept.get(shown.current) : undefined;
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+      /* Keep malformed fragments harmless. */
+    }
+    const target = id ? document.getElementById(id) : root.current?.querySelector<HTMLElement>("main");
+    // Animate intentional same-page navigation with the browser's own
+    // interruptible scroll. New pages and reduced motion arrive immediately.
+    const behavior = samePage ? smooth() : "instant";
+    const go =
+      top !== undefined ? () => window.scrollTo({ top, behavior: "instant" })
+      : !(hash || moved) ? undefined
+      // Back within one page, such as closing a listing, stays put.
+      : type === "POP" && samePage && !hash ? undefined
+      : hash && target ? () => target.scrollIntoView({ behavior, block: "start" })
+      : hash && samePage ? undefined
+      : () => window.scrollTo({ top: 0, left: 0, behavior });
+    go?.();
+    if (target && (hash || moved) && !(type === "POP" && samePage)) {
+      const heading = id && id !== "main-content" ? target.querySelector<HTMLElement>("h1, h2, h3") || target : target;
+      heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    }
+    if (!go || behavior === "smooth") return;
+    // Type that is still on its way can move the target. Follow it, unless the
+    // reader has taken over by then.
+    const waiting = new AbortController();
+    const { signal } = waiting;
+    const stop = () => waiting.abort();
+    for (const input of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(input, stop, { signal, passive: true });
+    void document.fonts.ready.then(() =>
+      requestAnimationFrame(() => {
+        if (!signal.aborted) go();
+        stop();
+      }),
+    );
+    return stop;
     // Every history move is a new object, even between entries without a key.
   }, [location, hash, pathname, key, type, root]);
 }

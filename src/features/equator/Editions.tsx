@@ -37,12 +37,12 @@ export function Scene() {
         <div className="scene-opening">
           <h1>
             <span>
-              UBLDA
+              UBLDA{" "}
               <br />
               Consulting
-            </span>
+            </span>{" "}
             <span>
-              A student consulting team
+              A student consulting team{" "}
               <br />
               at Michigan Ross.
             </span>

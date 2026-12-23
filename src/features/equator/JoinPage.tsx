@@ -9,7 +9,7 @@ import { PhotoLogo } from "./PhotoLogo";
 import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import { RUSH } from "../../lib/recruiting";
-import type { Values } from "../../lib/siteForms";
+import { CONSULTING_APPLICATIONS_OPEN, type Values } from "../../lib/siteForms";
 import { useClock } from "../../lib/useClock";
 import "./join.css";
 
@@ -24,13 +24,25 @@ export function JoinPage() {
   const now = useClock(RUSH.over);
   const paused = useMotionPaused();
   const still = useDeviceReducedMotion() || paused;
-  const { search } = useLocation();
+  const { search, hash, key } = useLocation();
   const asked = new URLSearchParams(search).get("program");
   const linked = asked === "membership" || asked === "consulting" ? asked : null;
-  const [open, setOpen] = useState<{ search: string; program: Program | null }>({ search, program: linked });
-  if (open.search !== search) setOpen({ search, program: linked });
+  const [open, setOpen] = useState<{ key: string; program: Program | null }>({ key, program: linked });
   // Answers carry over when someone switches between the two.
   const [answers, setAnswers] = useState<Values>({});
+  const [sent, setSent] = useState<Program[]>([]);
+  // A link to this page opens the form it asks for. Join in the menu asks for
+  // neither, so the next person at a shared laptop starts with empty forms.
+  if (open.key !== key) {
+    setOpen({ key, program: hash ? open.program : linked });
+    if (!hash && !linked && sent.length) {
+      setSent([]);
+      setAnswers({});
+    }
+  }
+  /** When a form last opened. The second half of a double click lands on the
+      other one, which has just moved under the pointer. */
+  const picked = useRef(-1000);
   const root = useRef<HTMLDivElement>(null);
 
   const rush = now < RUSH.over ? `Rush runs ${RUSH.starts} to ${RUSH.ends}.` : "Rush is over for this winter.";
@@ -47,14 +59,16 @@ export function JoinPage() {
       title: "Consulting",
       line: <>Work for a real client. <br />{rush}</>,
       act: "I’m interested",
-      form: { title: "Consulting interest form", note: `${rush} We take all majors.` },
+      form: { title: CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form", note: `${rush} We take all majors.` },
     },
   ];
 
-  const pick = (program: Program) => {
+  const pick = (program: Program, at: number) => {
+    if (at - picked.current < 500) return root.current!.querySelector<HTMLElement>("[data-picked=true] input")?.focus({ preventScroll: true });
+    picked.current = at;
     const backs = [...root.current!.querySelectorAll<HTMLElement>(".joinup-back")];
     const before = backs.map((back) => back.getBoundingClientRect());
-    flushSync(() => setOpen({ search, program }));
+    flushSync(() => setOpen({ key, program }));
     const way = root.current!.querySelector<HTMLElement>(`[data-way="${program}"]`)!;
     // Focus inside the tap itself, or phones keep the keyboard closed.
     way.querySelector<HTMLElement>("input")?.focus({ preventScroll: true });
@@ -74,7 +88,8 @@ export function JoinPage() {
     // Phones lift the first field above the keyboard, with the title or the
     // folded choice still clear of the menu.
     const upright = innerHeight > innerWidth;
-    if (top < 84 || top > innerHeight * (upright ? 0.25 : 0.4)) scrollBy({ top: top - (upright ? 156 : 96), behavior: still ? "instant" : "smooth" });
+    const room = upright ? 156 : 96;
+    if (top < room - 12 || top > innerHeight * (upright ? 0.25 : 0.4)) scrollBy({ top: top - room, behavior: still ? "instant" : "smooth" });
   };
 
   return (
@@ -87,14 +102,15 @@ export function JoinPage() {
             <section className="joinup-way" key={id} data-way={id} data-picked={open.program === id} aria-label={title}>
               <span className="joinup-back" aria-hidden="true" />
               {open.program === id ? (
-                <GuidedForm id={id} {...form} start={answers} onChange={setAnswers} />
+                <GuidedForm id={id} {...form} start={answers} onChange={setAnswers}
+                  sent={sent.includes(id)} onSent={() => setSent((all) => [...all, id])} />
               ) : (
                 <div className="joinup-offer">
                   <div>
                     <h2>{title}</h2>
                     <p>{line}</p>
                   </div>
-                  <button type="button" onClick={() => pick(id)}>
+                  <button type="button" onClick={(e) => pick(id, e.timeStamp)}>
                     <span>{act}</span> <ArrowRight aria-hidden="true" />
                   </button>
                 </div>

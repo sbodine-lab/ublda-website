@@ -1,4 +1,4 @@
-import { week } from "./opportunityPicks.ts";
+import { daysUntil, week } from "./calendarDay.ts";
 
 // Lesser-known U-M disability resources. Four lead the page each week and the
 // rest wait below. To add one, read its official page first, then put it
@@ -47,7 +47,7 @@ const SHOWN = 4;
 
 /** This week's four and the rest. New picks every Monday, the same for everyone. */
 export function thisWeeksPicks(now = new Date()) {
-  const live = known.filter((k) => !k.until || now < new Date(`${k.until}T23:59:59`));
+  const live = known.filter((k) => !k.until || daysUntil(k.until, now) >= 0);
   const start = Math.max(0, week(now)) * SHOWN;
   const picks = Array.from({ length: SHOWN }, (_, i) => live[(start + i) % live.length]);
   return { picks, rest: live.filter((k) => !picks.includes(k)) };

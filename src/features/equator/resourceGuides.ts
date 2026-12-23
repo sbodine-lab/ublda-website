@@ -4,7 +4,7 @@
 // moving a date.
 import { campusOrgs } from "./campusOrgs.ts";
 import { resources, type Resource } from "./resourceList.ts";
-import { matcher } from "./search.ts";
+import { matcher, norm, oneOff, searchable, type Searchable } from "./search.ts";
 
 /** One way to act: a page, a phone number or an email address. */
 export type Contact = { label: string; url?: string; phone?: string; email?: string };
@@ -19,6 +19,8 @@ export type Guide = {
   steps: { text: string; links?: Contact[] }[];
   /** A deadline or a limit worth knowing before acting. */
   note?: string;
+  /** Last day the note is worth reading, when it is about one term. */
+  noteUntil?: string;
   /** Everyday words and phrases people type for this, comma separated. */
   find: string;
   /** Guides people often need at the same time, offered as additions. */
@@ -72,7 +74,7 @@ export const guides: Guide[] = [
         links: [{ label: "All urgent care options", url: "https://uhc.umich.edu/emergencyurgent-care" }],
       },
     ],
-    find: "crisis, emergency, urgent, panic, panic attack, ambulance, hospital, danger, suicidal, suicide, 988, 911, psychiatric, overdose",
+    find: "crisis, emergency, urgent, panic, panic attack, ambulance, hospital, danger, suicidal, suicide, 988, 911, psychiatric, overdose, alcohol poisoning, passed out, unconscious, heart attack",
     also: ["Sexual Assault Prevention and Awareness Center (SAPAC)", "Campus Safety Non-Emergency Line (DPSS)"],
     sources: [
       "https://uhc.umich.edu/emergencyurgent-care",
@@ -103,7 +105,7 @@ export const guides: Guide[] = [
       },
     ],
     note: "Start now. Accommodations do not reach back to earlier exams or assignments.",
-    find: "accommodation, register, registration, new, diagnosed, diagnosis, just diagnosed, documentation, paperwork, iep, 504, ssd, chronic, illness, disability services, get accommodation, freshman, transfer, late, migraine, epilepsy, seizure, diabetes, crohns, lupus, cancer, long covid, condition",
+    find: "accommodation, register, registration, new, diagnosed, diagnosis, just diagnosed, documentation, paperwork, iep, 504, ssd, chronic, illness, disability services, get accommodation, freshman, transfer, late, migraine, epilepsy, seizure, diabetes, crohns, lupus, cancer, long covid, condition, disability, disabled, attendance, absent, absence, missing class, missed class, attend remotely, flexible attendance, remote class, online class, extension, deadline extension, extension assignment, late work, narcolepsy, sleep disorder, pots, arthritis, asthma, ibs, ibd, colitis, fibromyalgia, endometriosis, tourettes, tic, cerebral palsy, multiple sclerosis, schizophrenia, doctor letter, doctor note, retroactive",
     next: ["exam-time", "club-event-access", "evaluation-cost", "disability-costs"],
     also: ["Services for Students with Disabilities (SSD)", "Accommodate (SSD student portal)", "Academic Support and Access Partnerships (ASAP)"],
     sources: [
@@ -173,7 +175,7 @@ export const guides: Guide[] = [
       },
     ],
     note: "SSD recommends at least one week of notice for testing accommodations and more for finals.",
-    find: "doctor, nurse, injury, injured, hurt, broke, broken, leg, arm, ankle, wrist, hand, foot, knee, back, bone, fracture, sprain, concussion, surgery, operation, crutches, cast, temporary, accident, broke leg, broken leg, broken arm, broke arm, broken wrist, fell",
+    find: "doctor, nurse, injury, injured, hurt, broke, broken, leg, arm, ankle, wrist, hand, foot, knee, back, bone, fracture, sprain, concussion, surgery, operation, crutches, cast, temporary, accident, broke leg, broken leg, broken arm, broke arm, broken wrist, fell, flu, covid, fever, mono, strep",
     next: ["exam-time", "ride-on-crutches", "elevator-out", "accessible-parking"],
     also: ["Paratransit (Logistics, Transportation & Parking)"],
     sources: [
@@ -300,7 +302,7 @@ export const guides: Guide[] = [
       },
       { text: "In a crisis, use CAPS or call or text 988.", links: [{ label: "988", phone: "988" }] },
     ],
-    find: "anxious, anxiety, stress, stressed, overwhelmed, depressed, depression, sad, lonely, struggling, burnout, burned out, therapy, therapist, counseling, counselor, mental health, mental, caps, uwill, talk to someone, cant cope, ptsd, trauma, ocd, bipolar, eating disorder, grief",
+    find: "anxious, anxiety, stress, stressed, overwhelmed, depressed, depression, sad, lonely, struggling, burnout, burned out, therapy, therapist, counseling, counselor, mental health, mental, caps, uwill, talk to someone, cant cope, ptsd, trauma, ocd, bipolar, eating disorder, grief, anorexia, bulimia, alone, isolated, homesick, scared, afraid, breakdown, burnt out, insomnia, alcohol, drinking, drugs, addiction, addicted, died, death, passed away",
     next: ["newly-diagnosed", "withdraw-for-health", "animal-in-housing"],
     also: ["Counseling and Psychological Services (CAPS)"],
     sources: [
@@ -353,7 +355,7 @@ export const guides: Guide[] = [
       },
       { text: "With a placard, fill out U-M’s online form for your Blue permit." },
     ],
-    find: "parking, park, permit, placard, handicap, handicapped, handicap parking, accessible parking, blue permit, car, drive, driving, plate, garage",
+    find: "parking, park, permit, placard, handicap, handicapped, handicap parking, accessible parking, blue permit, car, drive, driving, plate, garage, parking pass",
     next: ["ride-on-crutches", "elevator-out", "injury-before-exams"],
     also: ["Accessible Parking", "Facilities & Parking Map"],
     sources: [
@@ -387,7 +389,7 @@ export const guides: Guide[] = [
         links: [{ label: "MARI fees", url: "https://mari.umich.edu/client-support/fees-insurance/" }],
       },
     ],
-    find: "adhd, add, evaluation, evaluated, assessment, adhd test, adhd testing, adhd evaluation, adhd diagnosis, adderall, medication, focus, concentrate, attention, dyslexia, learning disability, get tested, diagnosed adhd, afford evaluation",
+    find: "adhd, add, evaluation, evaluated, assessment, adhd test, adhd testing, adhd evaluation, adhd diagnosis, adderall, medication, focus, concentrate, attention, dyslexia, learning disability, dyscalculia, dysgraphia, get tested, diagnosed adhd, afford evaluation",
     next: ["exam-time", "disability-costs", "talk-to-someone"],
     also: ["MARI Testing Services", "Academic Support and Access Partnerships (ASAP)"],
     sources: [
@@ -428,6 +430,7 @@ export const guides: Guide[] = [
       },
     ],
     note: "For Winter 2027, the Registrar lists a full tuition refund for term withdrawals through February 2, half from February 3 to 22 and none after that. Business students should check the Ross calendar.",
+    noteUntil: "2027-04-30",
     find: "withdraw, withdrawal, withdrawing, drop, drop out, drop class, sick, ill, medical leave, leave of absence, time off, incomplete, refund, tuition refund, cant finish, finish term, too sick, flare",
     next: ["visa-reduced-load", "disability-costs", "talk-to-someone"],
     also: [],
@@ -523,7 +526,7 @@ export const guides: Guide[] = [
       { text: "If someone asks for ASL, do not swap in captions without talking with them. ASL and written English are different languages." },
     ],
     note: "U-M’s sample event notice asks for at least two weeks to arrange live captions.",
-    find: "interpreter, asl, sign language, caption, captions, captioning, cart, subtitles, deaf, hard of hearing, hearing, transcript, club event, event, host event, accessible event",
+    find: "interpreter, asl, sign language, caption, captions, captioning, cart, subtitles, zoom captions, deaf, hard of hearing, hearing, transcript, club event, event, host event, accessible event",
     next: ["newly-diagnosed", "letter-ignored", "tell-a-recruiter"],
     also: ["ASL & CART Services", "Accessible Events Guide (Disability Equity Office)", "Michigan Division on Deaf, DeafBlind and Hard of Hearing"],
     sources: [
@@ -655,9 +658,9 @@ export const guides: Guide[] = [
         links: [{ label: "Disability Benefits 101", url: "https://mi.db101.org/" }],
       },
     ],
-    find: "money, scholarship, financial aid, tuition, pay for school, fafsa, rent, bills, medical bill, afford, funding, emergency funding, emergency money, grant, loan, financial help, evicted, insurance, uninsured, coverage, health insurance, food, groceries, hungry, cost, expensive, pay",
+    find: "money, scholarship, financial aid, tuition, pay for school, fafsa, rent, bills, medical bill, afford, funding, emergency funding, emergency money, grant, loan, financial help, evicted, insurance, uninsured, coverage, health insurance, food, groceries, hungry, cost, expensive, pay, homeless, meds, prescription, afford meds",
     next: ["evaluation-cost", "newly-diagnosed", "withdraw-for-health"],
-    also: ["SAAS Disability Scholarships", "MiABLE", "SSA Student Earned Income Exclusion", "Freedom to Work (Michigan Medicaid)"],
+    also: ["Disability Scholarships (Student Accessibility)", "MiABLE", "SSA Student Earned Income Exclusion", "Freedom to Work (Michigan Medicaid)"],
     sources: [
       `${SSD}/scholarships`,
       "https://deanofstudents.umich.edu/student-support/critical-incident-response/financial-concerns/",
@@ -712,10 +715,11 @@ export type Answer = {
 const FILLER = new Set(
   ("i im ive id my me mine a an the to for of on in at by it its is am are was be been has have had having do does did and or but if so with from about as we our you your " +
     "today tonight tomorrow yesterday week next last monday tuesday wednesday thursday friday saturday sunday this that these those there here how what where who when why which can could should would will get got getting give need needs want wants help please find looking look some any " +
-    "someone something because during before after just really very not dont doesnt isnt arent wasnt cant near class classes working onto up go going am pm student students disability disabled umich university michigan campus resource resources").split(" "),
+    "someone something feel feeling feels number phone contact because during before after just really very not dont doesnt isnt arent wasnt cant near class classes working onto up go going am pm student students disability disabilities disabled umich university michigan campus resource resources").split(" "),
 );
 
-const plain = (s: string) => s.toLowerCase().replace(/[’'‘]/g, "").replace(/([fj])-1\b/g, "$11").replace(/[^a-z0-9]+/g, " ").trim();
+/** F-1 and J-1 visas count as one word each. */
+const plain = (s: string) => norm(s.replace(/\b([fj])-1\b/gi, "$11").replace(/&/g, " "));
 
 /** A light stem, so exam and exams or test and testing count as one word. */
 function stem(w: string) {
@@ -725,15 +729,7 @@ function stem(w: string) {
 }
 const tokens = (s: string) => plain(s).split(" ").filter(Boolean).map(stem);
 
-function oneOff(a: string, b: string) {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  const swapped = a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
-  return swapped || a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
-}
-
-type Indexed = { entry: Entry; words: Set<string>; phrases: string[][]; name: Set<string>; body: Set<string>; text: string };
+type Indexed = { entry: Entry; words: Set<string>; phrases: string[][]; name: Set<string>; body: Set<string>; text: Searchable };
 
 // Student clubs are listed on the community page. Search finds them here too.
 const CLUB = "Student club";
@@ -761,7 +757,7 @@ const index: Indexed[] = [
     phrases: phrases.filter((p) => p.length > 1),
     name: new Set(tokens(name)),
     body: new Set(tokens(body)),
-    text: `${name} ${body}`,
+    text: searchable(`${name} ${body}`),
   };
 });
 
@@ -770,13 +766,17 @@ const DANGER = new RegExp(
   "\\b(" +
     [
       "suicid\\w*|suic\\w*|sucid\\w*|suiside|suisid\\w*|suacid\\w*|unaliv\\w*|kill(ing)? (my ?self|me)|kms|die|dying|kill|988|911",
-      "(tak(e|ing)|end(ing)?) my (own )?life|end(ing)? it all|(want|wanna|going|ready|need) (to )?end (it|things|everything)",
-      "(want|wanna|going|rather|ready|wish i could) (to )?(die|be dead|disappear)|wish i (was|were) (dead|never born)|better off (dead|without me)",
-      "(dont|do not|didnt|never) (want to|wanna) (live|be alive|be here|exist|wake up)|cant go on",
+      "(tak(e|ing)|end(ing)?) (my|his|her|their) (own )?li(fe|ves)|end(ing)? it all|(wants?|wanna|going|ready|needs?) (to )?end (it|things|everything)",
+      "(wants?|wanna|going|rather|ready|wish i could) (to )?(die|be dead|disappear)|wish i (was|were) (dead|never born)|better off (dead|without me)",
+      "(dont|do not|didnt|doesnt|does not|never) (want to|wanna) (live|be alive|be here|exist|wake up)|cant go on",
       "no (reason|point) (to live|in living|living)|nothing to live for|(not|isnt|is not) worth living",
       "(nobody|no one|noone) (would|will) (care|miss me|notice)",
-      "(hurt|hurting|harm|harming|cut|cutting|burn|burning) my ?self|self ?harm\\w*|(been|started|keep|stop) cutting(?! (class|back|down|out|corners|it|my))",
-      "overdos\\w*|(too many|all my|bottle of) (pills|meds)",
+      "(hurt|harm|cut|burn|hate?|kill)(s|ing|ting)? (my|him|her|them|their) ?sel(f|ves)(?! out)|self ?harm\\w*|(been|started|keeps?|stop|is) cutting(?! (class|back|down|out|corners|it|my))",
+      "overdos\\w*|(too many|all my|bottle of|bunch of|lots of) (pills|meds)|(took|swallowed) pills|(drank|drunk) too much",
+      "hopeless|worthless|(cant|cannot|can not) (do|take) (this|it) (any ?more|any longer)|no hope|whats the point|giv(e|ing) up( on (life|everything|myself))?$",
+      "(hurt|kill|shoot|stab) (someone|somebody|people|him|her|them)",
+      "(dad|mom|father|mother|parents?|step ?(dad|mom)|brother|sister|roommate) (\\w+ ){0,2}(hit|hits|hitting|beat|beats|beating|hurts|hurting|chok\\w+) me",
+      "(cant|cannot|can not) breathe|chest pains?|passed out|unconscious|heart attack|alcohol poisoning|having a seizure",
     ].join("|") +
     ")\\b",
 );
@@ -786,7 +786,7 @@ const VIOLENCE = new RegExp(
   "\\b(" +
     [
       "raped?|(sexual(ly)? )?assault(ed)?|molest(ed|ing)?|grop(ed|ing)|stalk(ed|er|ing)|(domestic|partner|dating) (violence|abuse)",
-      "abusive|(sexually|physically|being|been|was|im) abused|touched me|forced me|forced himself|(he|she|they) (hit|hits|beat|beats|chokes?|choked|hurts) me",
+      "abusive|(sexually|physically|being|been|was|im) abused|touch(ed|es|ing) me|drugged|roofied|spiked my drink|forced me|forced himself|(he|she|they) (hit|hits|beat|beats|chokes?|choked|hurts) me",
       "(boyfriend|girlfriend|partner|husband|wife|fiancee?|ex|bf|gf) (\\w+ ){0,3}(hit|hits|hitting|beat|beats|beating|hurt|hurts|hurting|chok\\w+|threaten\\w*|abus\\w+|forc\\w+|push(es|ed)|scares) me",
     ].join("|") +
     ")\\b",
@@ -839,13 +839,14 @@ export function ask(query: string, need = ""): Answer {
       });
       const hits = item.phrases.filter((p) => p.every((w) => asked.has(w)));
       score += Math.min(hits.length, 2) * 6;
+      const fit = score;
       // Someone naming a condition wants help first and a club second.
       if (item.entry.kind === "resource" && item.entry.resource.category === CLUB && !SOCIAL.test(q)) score -= 3;
       // A guide says what to do, so it leads when it fits as well as an office.
       if (score >= 6 && item.entry.kind === "guide") score += 2;
       if (danger && item.entry.kind === "guide" && item.entry.guide.id === CRISIS) score += 1000;
       if (violence && item.entry.kind === "resource" && item.entry.resource.name === SAPAC) score += 500;
-      return { entry: item.entry, score, missed: hits.length ? 0 : missed };
+      return { entry: item.entry, score, fit, missed: hits.length ? 0 : missed };
     })
     .sort((a, b) => b.score - a.score);
 
@@ -859,7 +860,7 @@ export function ask(query: string, need = ""): Answer {
     ...follow,
     ...strong.map((s) => s.entry),
   ]).filter((e) => entryKey(e) !== entryKey(top.entry));
-  return { best: top.entry, more: more.slice(0, 5), exact: danger || violence || (top.score >= 4 && top.missed * 2 < raw.length) };
+  return { best: top.entry, more: more.slice(0, 5), exact: danger || violence || (top.fit >= 4 && top.missed * 2 < raw.length) };
 }
 
 export type Plan = {

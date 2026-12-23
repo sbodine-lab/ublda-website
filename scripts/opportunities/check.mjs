@@ -10,12 +10,11 @@
 import { readFile } from "node:fs/promises";
 import { plain } from "./facts.mjs";
 import { reader } from "./read.mjs";
+import { daysUntil as days, today } from "../../src/features/equator/calendarDay.ts";
 import { allOpportunities as list, fields, opportunities, types } from "../../src/features/equator/opportunityList.ts";
 
 const has = (flag) => process.argv.includes(flag);
 const proof = JSON.parse(await readFile(new URL("./proof.json", import.meta.url), "utf8"));
-const today = new Date();
-const days = (iso) => Math.ceil((new Date(iso + "T23:59:59") - today) / 86_400_000);
 const { read, close } = reader({ browser: has("--browser") });
 
 const report = { dead: [], changed: [], passed: [], soon: [], opening: [], unconfirmed: [], stale: [], byHand: [], thin: [] };
@@ -67,7 +66,7 @@ const sections = [
   ["Could not be read by a script, open by hand", report.byHand],
 ];
 const newest = list.map((o) => o.checked).sort().at(-1);
-const head = `${opportunities.length} opportunities on the page, checked ${today.toISOString().slice(0, 10)}. Last update to a listing: ${newest}.`;
+const head = `${opportunities.length} opportunities on the page, checked ${today()}. Last update to a listing: ${newest}.`;
 if (has("--json")) console.log(JSON.stringify(report, null, 2));
 else if (has("--markdown")) {
   if (-days(newest) > 21) console.log("**The weekly update has not run for three weeks. See .claude/skills/update-opportunities/SKILL.md to run it by hand.**\n");

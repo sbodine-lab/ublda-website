@@ -21,7 +21,7 @@ export const campusOrgGroups: { heading: string; orgs: CampusOrg[] }[] = [
       },
       {
         name: "ADHD Student Group",
-        summary: "Go to movie nights, crafts or hikes and find study partners. No diagnosis needed, undergrad or grad.",
+        summary: "Go to movie nights, crafts or hikes and find study partners. No diagnosis needed, undergraduate or graduate.",
         url: "https://maizepages.umich.edu/organization/adhd_student_group",
         find: "adhd group, adhd club, adhd friends",
       },
@@ -29,7 +29,7 @@ export const campusOrgGroups: { heading: string; orgs: CampusOrg[] }[] = [
         name: "Autism Spectrum Club",
         summary: "A low-commitment, low-stress space only for autistic people, run by autistic people.",
         url: "https://maizepages.umich.edu/organization/autismspectrumclub",
-        find: "autism, autistic, asperger, spectrum, autism club",
+        find: "autism, autistic, asperger, spectrum, autism club, autism group, autism friends",
       },
       {
         name: "The Chronic Network",
@@ -74,7 +74,7 @@ export const campusOrgGroups: { heading: string; orgs: CampusOrg[] }[] = [
       },
       {
         name: "Disability Advocacy Coalition of Health Professions",
-        summary: "Work against ableism in health care with grad and professional health students, staff and faculty.",
+        summary: "Work against ableism in health care with graduate and professional health students, staff and faculty.",
         url: "https://maizepages.umich.edu/organization/dachp",
         find: "nursing, health student, ableism",
       },

@@ -8,7 +8,7 @@ import "./boardPhotos.css";
 type Photo = { id: string; alt: string; widths: [number, number]; width: number; height: number };
 
 const PHOTOS: Photo[] = [
-  { id: "fair", alt: "Four UBLDA board members smiling at the club's table and banner under the trees at an outdoor student fair", widths: [900, 1800], width: 1800, height: 1201 },
+  { id: "fair", alt: "Four UBLDA board members smiling at the club’s table and banner under the trees at an outdoor student fair", widths: [900, 1800], width: 1800, height: 1201 },
   { id: "selfie", alt: "Two board members smiling close together in a selfie, one holding up two fingers", widths: [700, 1400], width: 1400, height: 1167 },
   { id: "floor", alt: "Three board members sitting together with their arms around each other", widths: [700, 1100], width: 1100, height: 734 },
   { id: "smiles", alt: "Five board members and a guest speaker smiling with their arms around each other after a panel", widths: [700, 1400], width: 1400, height: 1000 },
@@ -49,7 +49,7 @@ export function BoardPhotos() {
       <div className="board-stage">
         <div className="board-title">
           <h2 id="board-photos-h">
-            The people
+            The people{" "}
             <br />
             <em>behind UBLDA</em>
           </h2>

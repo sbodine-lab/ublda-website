@@ -1,16 +1,21 @@
 import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
-import { CONTACT_PROMPTS, PARTNER_PROMPTS, checkForm, countWords, siteForms, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
-import { useSend } from "./useSend";
-import { FormProblem, FormTrap } from "./FormParts";
+import { drafts } from "../../lib/drafts";
+import { CONTACT_PROMPTS, PARTNER_PROMPTS, checkForm, countWords, siteForms, tidy, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
+import { showField, useSend } from "./useSend";
+import { FormProblem, FormTrap, TRAP } from "./FormParts";
 import "./siteForm.css";
 
 /** One of the site's own forms. Labels, hints and errors are tied to their
     fields, and the first problem gets focus. Answers the page already knows
     go in `fixed`: they are sent but not asked. */
-export function SiteForm({ id, preset = {}, fixed, onDone }: { id: SiteFormId; preset?: Values; fixed?: Values; onDone?: () => void }) {
+export function SiteForm({ id, preset: given, fixed, onDone }: { id: SiteFormId; preset?: Values; fixed?: Values; onDone?: () => void }) {
   const base = siteForms[id];
+  // What someone wrote about a speaker doesn't belong under a privacy request.
+  const draft = id === "contact" ? `contact ${fixed?.topic ?? ""}` : id;
+  const [preset] = useState<Values>(() => ({ ...given, ...drafts.get(draft) }));
   const [topic, setTopic] = useState(fixed?.topic ?? preset.topic ?? "");
   const prompt: { label: string; hint?: string; submit?: string } | undefined =
     id === "contact" ? CONTACT_PROMPTS[topic] : id === "partner" ? PARTNER_PROMPTS[fixed?.way ?? ""] : undefined;
@@ -25,7 +30,7 @@ export function SiteForm({ id, preset = {}, fixed, onDone }: { id: SiteFormId; p
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const { state, problem, send, clearProblem } = useSend(id);
+  const { state, problem, send, clearProblem } = useSend(id, { draft });
   const told = useEffectEvent(() => onDone?.());
   useEffect(() => {
     if (state !== "done") return;
@@ -34,21 +39,22 @@ export function SiteForm({ id, preset = {}, fixed, onDone }: { id: SiteFormId; p
   }, [state]);
 
   const point = (fields: Record<string, string>) => {
-    setErrors(fields);
+    // Drawn first, so a screen reader finds the message along with the field.
+    flushSync(() => setErrors(fields));
     const first = spec.fields.find((f) => fields[f.name]);
-    if (first) form.current?.querySelector<HTMLElement>(`[name="${first.name}"]`)?.focus();
+    if (first) showField(form.current?.querySelector<HTMLElement>(`[name="${first.name}"]`));
   };
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (state === "sending") return;
-    const values: Values = { ...fixed };
-    new FormData(e.currentTarget).forEach((v, k) => (values[k] = String(v).trim()));
+    const data = new FormData(e.currentTarget);
+    const values = tidy({ ...fixed, ...Object.fromEntries(spec.fields.map((f) => [f.name, String(data.get(f.name) ?? "")])) });
     const found = checkForm(spec, values);
     clearProblem();
     if (Object.keys(found).length) return point(found);
     setErrors({});
-    const refused = await send(values);
+    const refused = await send(values, e.currentTarget);
     if (refused) point(refused);
   }
 
@@ -68,9 +74,12 @@ export function SiteForm({ id, preset = {}, fixed, onDone }: { id: SiteFormId; p
     );
 
   return (
-    <form className="sform" ref={form} onSubmit={submit} noValidate>
+    <form className="sform" ref={form} onSubmit={submit} noValidate onInput={({ target }) => {
+      const { name, value } = target as HTMLInputElement;
+      if (name !== TRAP) drafts.set(draft, { ...drafts.get(draft), [name]: value });
+    }}>
       {spec.fields.map((f) => (
-        <FormField key={f.name + (preset[f.name] ?? "")} f={f} id={`${uid}-${f.name}`} error={errors[f.name]} preset={preset[f.name]}
+        <FormField key={f.name} f={f} id={`${uid}-${f.name}`} error={errors[f.name]} preset={preset[f.name]}
           onPick={f.name === "topic" ? setTopic : undefined}
           clear={() => errors[f.name] && setErrors((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== f.name)))} />
       ))}
@@ -104,6 +113,8 @@ function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: stri
     return (
       <fieldset className="sform-field" aria-describedby={about}>
         <legend>{label}</legend>
+        {/* Above the choices, or a phone shows the choices and not the reason. */}
+        {notes}
         <div className="sform-choices">
           {f.options!.map((o) => (
             <label key={o}>
@@ -112,7 +123,6 @@ function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: stri
             </label>
           ))}
         </div>
-        {notes}
       </fieldset>
     );
   const shared = {
@@ -123,7 +133,7 @@ function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: stri
     <div className={f.half ? "sform-field is-half" : "sform-field"}>
       <label htmlFor={id}>{label}</label>
       {kind === "textarea" ? (
-        <textarea {...shared} rows={f.words ? 7 : 4} maxLength={4000} onChange={(e) => { setWords(countWords(e.target.value)); clear(); }} />
+        <textarea {...shared} rows={f.words ? 7 : 4} onChange={(e) => { setWords(countWords(e.target.value)); clear(); }} />
       ) : kind === "select" ? (
         <select {...shared} onChange={clear}>
           <option value="" disabled>Choose</option>
@@ -131,7 +141,7 @@ function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: stri
         </select>
       ) : (
         <input {...shared} type={kind} maxLength={kind === "url" ? 400 : 200} onChange={clear}
-          autoCapitalize={f.name === "uniqname" || kind !== "text" ? "none" : undefined} spellCheck={f.name === "uniqname" ? false : undefined} />
+          autoCapitalize={kind === "text" ? "words" : "none"} autoCorrect="off" />
       )}
       {f.words && <span className="sform-hint">{words} of {f.words} words</span>}
       {notes}

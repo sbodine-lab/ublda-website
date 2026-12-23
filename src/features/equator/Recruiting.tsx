@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Mail } from "lucide-react";
 import { board } from "./content";
-import { MEET_THE_CLUBS, RECRUITING_EMAIL, recruitingSteps } from "../../lib/recruiting";
+import { MEET_THE_CLUBS, RECRUITING_EMAIL, RUSH, recruitingSteps } from "../../lib/recruiting";
 import { useClock } from "../../lib/useClock";
 import "./recruiting.css";
 
@@ -33,7 +33,10 @@ const climb = drops
   })
   .join("");
 
+/** Gone once rush is over. */
 export function RecruitingTimeline() {
+  const now = useClock(MEET_THE_CLUBS.over, RUSH.over);
+  if (now >= RUSH.over) return null;
   return (
     <section className="rush" aria-labelledby="rush-h">
       <h2 id="rush-h">Recruiting timeline</h2>
@@ -48,7 +51,8 @@ export function RecruitingTimeline() {
             <li key={step} data-open={when.includes("TBD")} style={{ "--drop": `${drops[i]}px` } as CSSProperties}>
               <h3>{step}</h3>
               <p className="rush-when">{when}</p>
-              {note && <p>{note}</p>}
+              {/* The fair's note is about which day to come. */}
+              {note && now < MEET_THE_CLUBS.over && <p>{note}</p>}
             </li>
           ))}
         </ol>

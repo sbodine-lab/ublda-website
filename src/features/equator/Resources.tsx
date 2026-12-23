@@ -1,11 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Plus, Search, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
+import { daysUntil } from "./calendarDay";
 import { PageHeading } from "./Editions";
 import { resources, type Resource } from "./resourceList";
 import { alongside, alsoFor, ask, COMMON, CRISIS, entryKey, guides, planFor, SSD_FORM, type Contact, type Entry, type Guide } from "./resourceGuides";
 import { thisWeeksPicks } from "./didYouKnow";
-import { readParams } from "./search";
+import { readHash, readParams } from "./search";
 import { FEEDBACK_FORM } from "../../lib/forms";
 import "./resources.css";
 import "./didYouKnow.css";
@@ -37,6 +38,8 @@ const NEEDS: Record<string, string> = {
 // The two emails that used to live here, and the guides that replace them.
 const MOVED: Record<string, string> = { "professor-letter": "letter-ignored", "recruiter-interview": "tell-a-recruiter" };
 
+/** What was typed, short enough to repeat in a heading. */
+const quoted = (q: string) => `“${q.length > 60 ? `${q.slice(0, 59).trimEnd()}…` : q}”`;
 const slug = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 const listed = resources.filter((r) => !r.searchOnly);
@@ -62,7 +65,7 @@ export function Resources() {
   const results = useRef<HTMLDivElement>(null);
   const fieldId = useId();
 
-  const target = decodeHash(hash);
+  const target = readHash(hash);
   const open = closed === key ? undefined : guides.find((g) => g.id === (MOVED[target] ?? target));
   const q = query.trim();
   const searching = q.length > 1 || Boolean(need);
@@ -84,7 +87,11 @@ export function Resources() {
   const save = (next: Saved) => {
     setSaved(next);
     if (open) setClosed(key);
-    history.replaceState({ ...history.state, usr: next }, "", location.pathname);
+    try {
+      history.replaceState({ ...history.state, usr: next }, "", location.pathname);
+    } catch {
+      // Safari and Firefox refuse after a burst of typing. The next change tries again.
+    }
   };
   const search = (next: string, nextNeed = need) => save({ q: next, need: nextNeed });
   const clear = () => {
@@ -205,7 +212,7 @@ export function Resources() {
                 <PlanCard steps={steps} missed={plan.missed} onRemove={remove} />
               ) : (
                 <>
-                  {!answer.exact && entryKey(best) === entryKey(answer.best!) && <p className="res-miss">Nothing here matches “{q}” exactly. This is the closest.</p>}
+                  {!answer.exact && entryKey(best) === entryKey(answer.best!) && <p className="res-miss">Nothing here matches {quoted(q)} exactly. This is the closest.</p>}
                   {best.kind === "guide"
                     ? <GuideCard key={entryKey(best)} guide={best.guide} />
                     : <OfficeCard key={entryKey(best)} resource={best.resource} />}
@@ -236,7 +243,7 @@ export function Resources() {
             <>
             <div className="res-card is-office">
               <div>
-                <h2 tabIndex={-1}>Nothing found for “{q}”</h2>
+                <h2 tabIndex={-1}>Nothing found for {quoted(q)}</h2>
                 <p className="res-lead">Ask Services for Students with Disabilities (SSD).</p>
                 <Actions list={[{ label: "SSD", phone: "734-763-3000" }, { label: "SSD website", url: "https://studentaccessibility.umich.edu/ssd" }]} />
               </div>
@@ -287,14 +294,6 @@ export function Resources() {
       {!crisis && !unsure && open?.id !== CRISIS && <Urgent />}
     </div>
   );
-}
-
-function decodeHash(hash: string) {
-  try {
-    return decodeURIComponent(hash.slice(1));
-  } catch {
-    return "";
-  }
 }
 
 const title = (e: Entry) => (e.kind === "guide" ? e.guide.title : e.resource.name);
@@ -389,7 +388,7 @@ function PlanCard({ steps, missed, onRemove }: { steps: Entry[]; missed: string[
 function GuideSteps({ guide }: { guide: Guide }) {
   return (
     <div className="res-steps">
-      {guide.note && <p className="res-note">{guide.note}</p>}
+      {guide.note && !(guide.noteUntil && daysUntil(guide.noteUntil) < 0) && <p className="res-note">{guide.note}</p>}
       <ul>
         {guide.steps.map((s) => (
           <li key={s.text}>
@@ -512,7 +511,13 @@ function Feedback({ open }: { open: boolean }) {
     e.preventDefault();
     const form = e.currentTarget;
     const message = String(new FormData(form).get("message") ?? "").trim();
-    if (!message || state === "sending") return;
+    if (state === "sending") return;
+    if (!message) {
+      // Only spaces counts as filled in, so empty the box and let the browser ask.
+      form.reset();
+      form.reportValidity();
+      return;
+    }
     if (!FEEDBACK_FORM.action) {
       setState("error");
       return;

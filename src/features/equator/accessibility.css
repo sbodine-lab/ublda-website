@@ -1,4 +1,7 @@
 /* WCAG audit: readable motion, keyboard focus, and layouts that can grow. */
+/* The site has no dark version. Without this, a phone in dark mode fills in a
+   saved name or email in white on a pale field. */
+.eq-site { color-scheme: light; color-scheme: only light; }
 .eq-site :is(h1, h2, h3, p, a, button) { overflow-wrap: anywhere; }
 .eq-event-month-short { display: none; }
 .eq-event-feature > *, .eq-event-poster > * { min-width: 0; }
@@ -29,6 +32,11 @@
 .eq-site main:focus { outline: none; }
 .eq-site :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
 .eq-site :is(a, button, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+/* Safari draws its own triangle beside ours. */
+.eq-site summary::-webkit-details-marker { display: none; }
+/* Two quick taps on an arrow or a choice are two taps, not a zoom. Pinching
+   still zooms. */
+.eq-site :is(a, button, summary, label) { touch-action: manipulation; }
 .eq-site :is(.eq-program > button, .eq-card-toggle):focus-visible { outline-offset: -4px; }
 .eq-site .eq-skip:focus-visible { outline-offset: 4px; }
 .eq-text-link, .eq-footer-nav a, .eq-footer-social a, .eq-person-meta a { min-height: 44px; align-items: center; }

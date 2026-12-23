@@ -41,10 +41,14 @@
 
 @media (max-width: 365px) {
   .eq-site .club-head .club-brand { margin-right: 0; }
-  .eq-site .club-head nav { gap: 0; }
+  .eq-site .club-head nav { gap: 0; inset-inline: 12px; }
   .eq-site .club-head nav > a:not(.club-brand),
   .eq-site .club-explore > button { padding: 0 2px; }
 }
+/* The narrow screen on the outside of a folding phone. */
+@media (max-width: 319px) { .eq-site .club-head nav { --edge: 4px; padding-inline: 8px 4px; } }
+/* At 400% zoom a laptop shows a few lines at a time, so the menu scrolls away. */
+@media (max-height: 260px) { .club-head { position: absolute; } }
 .eq-site .opps-mark { overflow-wrap: anywhere; }
 
 /* White words over photos and film */
@@ -53,7 +57,7 @@
 /* The accessibility page */
 .eq-site .access .report-grid { padding-top: 40px; padding-bottom: 40px; }
 .eq-site .access .report-grid:last-child { padding-bottom: 120px; }
-.eq-site .access :is(p, li) { max-width: 60ch; font-size: 1.125rem; line-height: 1.55; }
+.eq-site .access :is(p, li) { max-width: 60ch; font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; }
 .eq-site .access p { margin: 0 0 20px; }
 .eq-site .access ul { margin: 0; padding-left: 1.2em; list-style: disc; }
 .eq-site .access li + li { margin-top: 10px; }

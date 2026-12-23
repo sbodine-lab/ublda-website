@@ -87,7 +87,7 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
       </summary>
       <div className="eq-event-recap-copy">
         <div><p>{event.archiveDescription || event.description}</p>
-          {recap && <Link className="eq-text-link" to={recap.to}>Read the recap <ArrowUpRight size={18} aria-hidden="true" /></Link>}
+          {recap && <Link className="eq-text-link" to={recap.to}>Read the recap<span className="eq-sr-only"> for {event.title}</span> <ArrowUpRight size={18} aria-hidden="true" /></Link>}
           {event.host?.startsWith("BLDA") && <a className="eq-text-link" href={BLDA_URL}>Visit BLDA <ArrowUpRight size={18} aria-hidden="true" /></a>}
         </div>
         <div>

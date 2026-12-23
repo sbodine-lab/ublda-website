@@ -1,6 +1,7 @@
 // Listings live in opportunities.json so they can be refreshed without touching
 // the page. `npm run opportunities:check` reports dead links, passed deadlines
 // and entries that have not been re-read recently (scripts/opportunities).
+import { daysUntil } from "./calendarDay.ts";
 import data from "./opportunities.json" with { type: "json" };
 
 export type Opportunity = {
@@ -122,21 +123,25 @@ export const oldTypes: Record<string, string> = {
 
 const DAY = 86_400_000;
 const midnight = (iso: string) => new Date(iso + "T00:00:00");
-const today = (now: Date) => new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-/** Calendar days from today to a date: 0 is today and past days are negative. */
-export const daysUntil = (iso: string, now = new Date()) =>
-  Math.round((midnight(iso).getTime() - today(now).getTime()) / DAY);
-
-/** Days until the deadline; negative once it has passed. */
-export const daysLeft = (o: Opportunity, now = new Date()) =>
-  o.deadline ? daysUntil(o.deadline, now) : null;
 
 /** A date to apply or register by. Some entries only carry the day an event starts. */
 export const applyBy = (o: Opportunity) => (o.deadline && o.deadline !== o.starts ? o.deadline : undefined);
 
+/** The same date while it is still ahead. */
+export function dueBy(o: Opportunity, now = new Date()) {
+  const by = applyBy(o);
+  return by && daysUntil(by, now) >= 0 ? by : undefined;
+}
+
 const ended = (o: Opportunity, now: Date) =>
   Boolean(o.starts) && daysUntil(o.ends ?? o.starts!, now) < 0;
+
+/** One round can close while another takes applications all year. */
+const rolling = (o: Opportunity) => /\brolling\b/i.test(o.when);
+const closed = (o: Opportunity, now: Date) => Boolean(applyBy(o)) && !dueBy(o, now) && !rolling(o);
+
+/** The deadline or the event itself is behind us. */
+export const passed = (o: Opportunity, now = new Date()) => ended(o, now) || closed(o, now);
 
 /** "Due today", "Due tomorrow" or "12 days left". */
 export function countdown(iso: string, now = new Date()) {
@@ -146,42 +151,104 @@ export function countdown(iso: string, now = new Date()) {
   return left === 1 ? "Due tomorrow" : `${left} days left`;
 }
 
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTH = `(${MONTHS.join("|")})[a-z]*\\.?`;
+/** The month each named part of a year is over. */
+const PARTS: Record<string, number> = { early: 3, winter: 4, spring: 5, summer: 8, fall: 11 };
+const NAMED = new RegExp(`\\b(?:(${Object.keys(PARTS).join("|")})\\s|${MONTH}\\s(?:(\\d{1,2})(?:(?:\\sto\\s|-)(\\d{1,2}))?,\\s)?)?(20\\d\\d)\\b`, "gi");
+const isoDay = (year: number, month: number, day: number) => new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10);
+
+/** The last day of the latest time a phrase names: "April 2027" gives 2027-04-30. */
+function over(phrase: string) {
+  const ends = [...phrase.matchAll(NAMED)].map(([, part, month, from, to, year]) => {
+    const m = part ? PARTS[part.toLowerCase()] : month ? MONTHS.indexOf(month.toLowerCase()) + 1 : 12;
+    return from ? isoDay(Number(year), m, Number(to ?? from)) : isoDay(Number(year), m + 1, 0);
+  });
+  return ends.sort().pop();
+}
+
+/** "Opens about Mar 31" or "Applications open Jan 4", but not "Open Jan 1 to Mar 31". */
+const OPENING = new RegExp(`(?:\\w+ )?\\bopens? (?:about )?${MONTH} (\\d{1,2})\\b(?:, 20\\d\\d)?(?! to )`, "i");
+
+/** The day applications open, from `opens` or from the date line. */
+function opening(o: Opportunity) {
+  if (o.opens) return o.opens;
+  const [, month, day] = o.when.match(OPENING) ?? [];
+  const year = (o.deadline ?? over(o.when))?.slice(0, 4);
+  return month && year ? isoDay(Number(year), MONTHS.indexOf(month.toLowerCase()) + 1, Number(day)) : undefined;
+}
+
+/** With no closing date posted, an opening day stops meaning "open" after this many days. */
+const OPEN_FOR = 60;
+
+/**
+ * The date line without the times that have gone by, such as "Open now, closes
+ * April 2027" once April is over. `stale` when any of it was dropped.
+ */
+function timing(o: Opportunity, now: Date) {
+  const from = opening(o);
+  const dated = Boolean(applyBy(o) || o.starts);
+  const lapsed = !dated && !/\b(?:closes|due|deadline)\b/i.test(o.when) && from && daysUntil(from, now) < -OPEN_FOR;
+  const said = from && daysUntil(from, now) <= 0 && !lapsed ? o.when.replace(OPENING, "Open now") : o.when;
+  // Reading never closes, and the rest have dates of their own to go by.
+  if (o.type === "Reading" || (dated && !rolling(o))) return { left: said, stale: false };
+  const parts = said.split(/(?:[.;]| ·)\s/);
+  const live = parts.filter((part) => {
+    if (lapsed && OPENING.test(part)) return false;
+    const end = over(part);
+    return !end || daysUntil(end, now) >= 0;
+  });
+  if (live.length === parts.length) return { left: said, stale: false };
+  const left = live.join("; ");
+  return { left: left.charAt(0).toUpperCase() + left.slice(1), stale: true };
+}
+
+/** The date line, kept true after the dates in it have gone by. */
+export function whenLabel(o: Opportunity, now = new Date()) {
+  if (ended(o, now)) return o.ends ? `Ended ${shortDate(o.ends)}` : `Started ${shortDate(o.starts!)}`;
+  if (closed(o, now)) return `Closed ${shortDate(applyBy(o)!)}`;
+  return timing(o, now).left || "See the program page for dates";
+}
+
+/** The one date that matters now, in a few words. Empty when none is posted. */
+export function nextDate(o: Opportunity, now = new Date()) {
+  const by = dueBy(o, now);
+  if (o.opens && daysUntil(o.opens, now) > 0) return `Opens ${shortDate(o.opens)}`;
+  if (by && !notOpen(o, now)) return `${o.type === "Events" ? "Register" : "Apply"} by ${shortDate(by)}`;
+  return "";
+}
+
 /** Not taking applications right now: closed, not yet open or dates unknown. */
 export function notOpen(o: Opportunity, now = new Date()) {
-  if (ended(o, now)) return true;
-  const by = applyBy(o);
-  if (by && daysUntil(by, now) < 0) return true;
-  if (o.opens) return daysUntil(o.opens, now) > 0;
-  if (o.starts || by) return false;
-  return /closed|not posted|not announced|not yet|open each|each fall|applications open|opens|tba|expected|usually/i.test(o.when);
+  if (passed(o, now) || /not open yet/i.test(o.when)) return true;
+  const from = opening(o);
+  if (from && daysUntil(from, now) > 0) return true;
+  if (o.starts || dueBy(o, now)) return false;
+  const { left, stale } = timing(o, now);
+  if (/\brolling\b|\bopen now\b/i.test(left)) return false;
+  return stale || /closed|not posted|not announced|not yet|open each|each fall|applications open|opens|tba|expected|usually/i.test(left);
 }
 
 /** Dated entries due in the next ten weeks, soonest first. */
 export const closingSoon = (now = new Date(), list = opportunities) =>
   list
     .filter((o) => {
-      const by = applyBy(o);
-      return by && !notOpen(o, now) && daysUntil(by, now) >= 0 && daysUntil(by, now) <= 70;
+      const by = dueBy(o, now);
+      return by && !notOpen(o, now) && daysUntil(by, now) <= 70;
     })
     .sort((a, b) => a.deadline!.localeCompare(b.deadline!));
 
-/** Events with a place to go, next one first. Past ones drop off. */
+/** Events with a place to go, next one first. They drop off once registration closes. */
 export const inPerson = (now = new Date(), list = opportunities) =>
   list
-    .filter((o) => o.type === "Events" && o.starts && o.place && !/online|virtual|worldwide/i.test(o.place) && !ended(o, now))
+    .filter((o) => o.type === "Events" && o.starts && o.place && !/online|virtual|worldwide/i.test(o.place) && !passed(o, now))
     .sort((a, b) => a.starts!.localeCompare(b.starts!));
-
-/** The deadline or the event itself is behind us. */
-export const passed = (o: Opportunity, now = new Date()) => {
-  const by = applyBy(o);
-  return ended(o, now) || Boolean(by && daysUntil(by, now) < 0);
-};
 
 /** Listings stay up for a week after they close, then leave the page without an edit. */
 export const LINGER = 7;
 export const current = (list: Opportunity[], now = new Date()) =>
   list.filter((o) => {
-    const by = applyBy(o);
+    const by = closed(o, now) && applyBy(o);
     const gone = (iso: string) => daysUntil(iso, now) < -LINGER;
     return !(o.starts && gone(o.ends ?? o.starts)) && !(by && gone(by));
   });
@@ -202,12 +269,18 @@ export function whoLabel(o: Opportunity) {
 
 /** Reading order inside a shelf: dated and open, then rolling, then not open yet. */
 export function byDate(now = new Date()) {
-  const key = (o: Opportunity) => (notOpen(o, now) ? "2" : (applyBy(o) ?? o.starts ?? "1"));
-  const rank = (k: string) => (k.length > 1 ? 0 : Number(k));
-  return (a: Opportunity, b: Opportunity) => {
-    const x = key(a), y = key(b);
-    return rank(x) - rank(y) || x.localeCompare(y);
+  const keys = new Map<Opportunity, string>();
+  // "0" and a date, "1" for rolling or "2" for not open, worked out once each.
+  const key = (o: Opportunity) => {
+    let k = keys.get(o);
+    if (k === undefined) {
+      const day = dueBy(o, now) ?? o.starts;
+      k = notOpen(o, now) ? "2" : day ? `0${day}` : "1";
+      keys.set(o, k);
+    }
+    return k;
   };
+  return (a: Opportunity, b: Opportunity) => key(a).localeCompare(key(b));
 }
 
 export const shortDate = (iso: string) =>
@@ -224,9 +297,9 @@ export function eventDates(o: Pick<Opportunity, "dates" | "starts" | "ends">) {
 
 /** Everything about an entry that belongs on a calendar and has not passed. */
 export function calendarDates(o: Opportunity, now = new Date()) {
-  const by = applyBy(o);
+  const by = dueBy(o, now);
   const out: { key: string; title: string; from: string; to: string; alarm: boolean }[] = [];
-  if (by && daysUntil(by, now) >= 0) out.push({ key: "deadline", title: `Deadline: ${o.name}`, from: by, to: by, alarm: true });
+  if (by) out.push({ key: "deadline", title: `Deadline: ${o.name}`, from: by, to: by, alarm: true });
   // A program running through a season (`dates`) is not a block on a calendar.
   if (o.starts && !o.dates && !ended(o, now)) out.push({ key: "event", title: o.name, from: o.starts, to: o.ends ?? o.starts, alarm: false });
   return out;

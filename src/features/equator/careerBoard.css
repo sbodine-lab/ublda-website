@@ -6,7 +6,7 @@
 .half.bottom { bottom:0; transform-origin:50% 0; }
 .half::before {
   content:attr(data-letter); position:absolute; left:0; right:0; height:200%;
-  display:grid; place-items:center; font:400 7.6cqw/1 var(--serif);
+  display:grid; place-items:center; font:400 min(6.6vw,28px)/1 var(--serif); font-size:7.6cqw;
 }
 .half.top::before { top:0; }
 .half.bottom::before { bottom:0; }

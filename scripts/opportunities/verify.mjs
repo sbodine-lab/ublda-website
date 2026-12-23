@@ -7,6 +7,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { judge } from "./facts.mjs";
 import { reader } from "./read.mjs";
+import { today as inAnnArbor } from "../../src/features/equator/calendarDay.ts";
 import { current } from "../../src/features/equator/opportunityList.ts";
 
 const arg = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
@@ -31,7 +32,7 @@ const result = await judge({
   proof,
   sources: await json(before, "scripts/opportunities/sources.json", []),
   read: (url) => read(url, wants.get(url)),
-  today: arg("--today", today.toISOString().slice(0, 10)),
+  today: arg("--today", inAnnArbor(today)),
   isCurrent: (o) => current([o], today).length === 1,
 });
 await close();

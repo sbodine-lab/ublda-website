@@ -1,10 +1,10 @@
 /* The join and consulting forms. The card has its own half on wide screens and
    takes the heading's place on phones, so nothing moves when it appears.
    Colours come from the program, in join.css. */
-.guided { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; color: var(--ink); }
+.guided { scroll-margin-top: 84px; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; color: var(--ink); }
 .guided-head { grid-area: 1 / 1; padding: var(--in) var(--in) 0; }
 .eq-site .edition .guided-head h2 { margin: 0; color: inherit; font: 400 var(--t-section)/1.05 var(--serif); letter-spacing: -.025em; }
-.eq-site .edition .guided-head p { margin: 14px 0 0; max-width: 46ch; color: inherit; font-size: 1.125rem; line-height: 1.4; }
+.eq-site .edition .guided-head p { text-wrap: pretty; margin: 14px 0 0; max-width: 46ch; color: inherit; font-size: 1.125rem; line-height: 1.4; }
 .eq-site .guided-head a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
 .guided-stage { grid-area: 1 / 2 / -1 / 3; display: grid; place-items: center; padding: 32px 24px; perspective: 1200px; }
 
@@ -112,7 +112,8 @@
   .mcard-shape { width: 74px; margin: 0; }
   .mcard-shape b { font-size: 1.75rem; }
   .eq-site .mcard-shape img { width: 50px; height: 50px; padding: 3px; }
-  .mcard-words strong { font-size: 1.375rem; -webkit-line-clamp: 1; }
+  .mcard-words strong { display: block; font-size: 1.375rem; white-space: nowrap; text-overflow: ellipsis; }
+  .mcard[data-done="true"] .mcard-words { padding-right: 56px; }
   .mcard-check { width: 44px; height: 44px; right: 14px; top: calc(50% - 22px); }
   .mcard-check svg { width: 22px; height: 22px; }
   .guided-body { padding-top: 20px; }

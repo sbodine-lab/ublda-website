@@ -7,7 +7,7 @@
 [class^="cat-"] :is(ul, ol) { list-style: none; margin: 0; padding: 0; }
 [class^="cat-"] li { min-width: 0; }
 .cat-name { font-size: 1.0625rem; font-weight: 500; line-height: 1.25; }
-.cat-line, .cat-who, .cat-due { font-size: 0.9375rem; line-height: 1.35; }
+.cat-line, .cat-who, .cat-due { font-size: 0.9375rem; line-height: 1.35; text-wrap: pretty; }
 .cat-hook { font: 400 clamp(1.5rem, 2.1vw, 2rem)/1.08 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
 .opps button:hover > .cat-name, .opps button:hover > .cat-text .cat-name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 
@@ -100,7 +100,10 @@
 .cat-sums .cat-line { align-self: start; }
 
 /* Events: one photo beside a dated list */
-.cat-agenda { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(88px, 10vw, 144px); }
+.cat-agenda { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; column-gap: clamp(32px, 5vw, 80px); padding-bottom: clamp(88px, 10vw, 144px); }
+.cat-agenda > h2, .cat-agenda > div { grid-column: 2; }
+.cat-agenda > .cat-lead { grid-column: 1; grid-row: 1 / span 2; }
+.cat-agenda.is-plain > * { grid-column: 1; }
 .cat-agenda.is-plain { grid-template-columns: minmax(0, 1fr); }
 .eq-site .opps .cat-lead { display: grid; gap: 6px; align-content: start; padding: 0; background: none; }
 .cat-lead .cat-frame { aspect-ratio: 3 / 2; border-radius: 24px; margin-bottom: 14px; }
@@ -144,7 +147,10 @@
   .eq-site .opps .cat-mosaic .is-read button { min-height: 200px; }
   .cat-soon ol { grid-template-columns: 1fr 1fr; }
   .cat-agenda, .cat-um { grid-template-columns: minmax(0, 1fr); }
-  .cat-um > div { position: static; }
+  .cat-agenda > :is(h2, div, .cat-lead) { grid-column: 1; grid-row: auto; }
+  .cat-agenda > .cat-lead { margin-bottom: 28px; }
+  .cat-um > div { position: static; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .eq-site .opps .cat-um h2 { margin: 0; }
   .cat-mosaic .is-wide .cat-text { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .cat-mosaic .is-wide .cat-hook { grid-row: auto; }
 }

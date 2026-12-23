@@ -127,6 +127,8 @@ function add_(names) {
     var row = [today, pair[0], pair[1], 1];
     rows.push(row);
     todays.push(row);
+    // A new tab has 1,000 rows. After that each one needs adding.
+    if (start + rows.length - 1 > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
     sheet.getRange(start + rows.length - 1, 1, 1, 4).setNumberFormats([["@", "@", "@", "0"]]).setValues([row]);
   });
   if (isNew) prune_(sheet, today);

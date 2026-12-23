@@ -37,12 +37,12 @@
 .eq-site .club-book .why-join .why-ask { margin:0 0 12px; color:#cfe0ee; font:400 1.125rem/1.3 ClubSans,sans-serif; letter-spacing:0; }
 .why-paths ul { list-style:none; margin:0; padding:0; }
 .why-paths li { margin:0; padding:clamp(6px,.8vw,14px) 0; }
-.eq-site .why-join .why-paths button { display:block; width:100%; min-height:52px; padding:6px 0; border:0; background:none; color:inherit; text-align:left; font:400 clamp(1.75rem,2.7vw,3rem)/1.05 var(--serif); letter-spacing:-.025em; cursor:pointer; }
-.eq-site .why-join .why-paths button:hover { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.14em; }
+.eq-site .why-join .why-paths button { display:block; width:100%; min-height:52px; padding:6px 0; border:0; background:none; color:inherit; text-align:left; font:400 min(clamp(1.75rem,2.7vw,3rem),10vw)/1.05 var(--serif); letter-spacing:-.025em; cursor:pointer; }
+@media (hover: hover) { .eq-site .why-join .why-paths button:hover { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.14em; } }
 .eq-site .why-join .why-paths button:focus-visible { outline:3px solid #f0dcb1; outline-offset:4px; border-radius:6px; }
 .why-text { display:grid; grid-template-rows:0fr; visibility:hidden; }
 .is-picked > .why-text { grid-template-rows:1fr; visibility:visible; }
-.eq-site .why-join .why-text p { min-height:0; overflow:hidden; margin:0; max-width:38ch; color:inherit; font:400 1.125rem/1.45 ClubSans,sans-serif; }
+.eq-site .why-join .why-text p { min-height:0; overflow:hidden; margin:0; max-width:38ch; color:inherit; font:400 1.125rem/1.45 ClubSans,sans-serif; text-wrap:pretty; }
 
 .why-act { display:flex; margin-top:clamp(72px,7vw,120px); padding:0 var(--edge,24px); }
 .eq-site .why-join a.club-btn { margin:0; background:#d2a54b; color:#04213a; }

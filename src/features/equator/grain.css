@@ -76,7 +76,7 @@
   background:
     radial-gradient(26% 30% at 60% 34%, #f4d08a99, #f4d08a00),
     radial-gradient(34% 40% at 40% 50%, #5d9fc8b3, #5d9fc800),
-    radial-gradient(40% 44% at 58% 60%, #7cc4c6b3, #7cc4c600);
+    radial-gradient(40% 39% at 58% 60%, #7cc4c6b3, #7cc4c600);
 }
 .eq-site .club-talks::after {
   inset: 4% calc(-1 * var(--edge, 24px)) 0;

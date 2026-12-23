@@ -1,81 +1,151 @@
-# UBLDA Website
+# UBLDA website
 
-## Hosting (GitHub Pages)
+The site for Undergraduate Business Leaders for Diverse Abilities at Michigan Ross, live at https://ublda.org. This page is the handover guide: how to run the site, where things are and how to change them.
 
-The public site is built by `.github/workflows/deploy-pages.yml` on every push to `main` and served by GitHub Pages at https://ublda.org. `scripts/prepare-github-pages.mjs` runs after `npm run build` to add `404.html`, one HTML copy per route, and the security meta tags that Vercel used to send as headers. `public/CNAME` keeps the custom domain.
+It is a React app built with Vite and TypeScript. GitHub Pages serves the built files. There is no server and no database. Forms and visitor counts go to private Google Sheets through two small Google scripts.
 
-GitHub Pages only serves static files, so the serverless functions in `api/` do not run there. The consulting contact form falls back to its "Email Alex directly" link.
+## Run it on your computer
 
-## Local development
+You need Node 22 and npm.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm ci            # install the exact packages in package-lock.json
+npm run dev       # http://localhost:5173, updates as you edit
+npm test
+npm run lint
+npm run build     # type check, then build into dist/
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+`npm run dev` and the published site send forms to the same private Sheets. To try a form, use the name TEST, then delete the row.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+To see the site exactly as it is published:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm run build
+node --experimental-strip-types scripts/prepare-github-pages.mjs
+npx vite preview
 ```
+
+## Publish
+
+Every push to `main` runs `.github/workflows/deploy-pages.yml`, which tests, builds and publishes the site. Work on a branch, open a pull request and merge it once Checks (`.github/workflows/checks.yml`) passes.
+
+To undo a bad change, open its pull request on GitHub, choose Revert and merge the new pull request. That publishes the previous version again.
+
+`scripts/prepare-github-pages.mjs` runs after the build. It writes one HTML file per page with its own title, description and link preview, plus `404.html`, `sitemap.xml` and the content policy from `vercel.json`. GitHub Pages can't send custom headers, so the policy is a tag in each page. The other headers and the rewrites in `vercel.json` do nothing on GitHub Pages.
+
+`public/CNAME` keeps the ublda.org address. Don't delete it.
+
+## Where things are
+
+| Folder | What it holds |
+| --- | --- |
+| `src/main.tsx`, `src/App.tsx` | Start of the app and the addresses outside the main site, such as `/table` and `/unsubscribe`. |
+| `src/features/equator/` | The public site. `EquatorSite.tsx` is the frame around every page. Each page has its own file. |
+| `src/features/equator/stories/` | The 3D stories. `models/` has one model for each speaker, event and scene. `copy.ts` has the speaker stories' words. |
+| `src/features/equator/sky/` | The hour, weather and moon behind the Ross picture. |
+| `src/pages/Consulting.tsx` | Every UBLDA Consulting page. |
+| `src/pages/Table.tsx` | The recruiting table screen at `/table`. Nothing links to it. |
+| `src/lib/` | Dates, events, forms, addresses and visitor counts. |
+| `public/` | Photos, fonts and other files, published as they are. |
+| `scripts/` | Build steps and checks. |
+| `tests/` | Tests for the data, forms, addresses and writing rules. |
+| `google-apps-script.js`, `visitor-counts/` | Copies of the two Google scripts. Changing them here changes nothing until they are pasted into the Sheet. |
+| `studio-src/` | Sources for the club film. The site doesn't use them. |
+| `api/`, `server/` | An email route from when the site ran on Vercel. It doesn't run on GitHub Pages. |
+
+Some files in `src/components`, `src/pages` and `src/pages/consulting` are left from earlier designs and nothing uses them. Check that a file is imported before you edit it.
+
+## Change the content
+
+| To change | Edit |
+| --- | --- |
+| Board members | `board` in `src/features/equator/content.ts` |
+| Consulting analysts | `src/lib/consultingTeam.ts` |
+| Headshots | `public/team/first-last.webp`, named after the person |
+| Recruiting dates and the recruiting contact | `src/lib/recruiting.ts` |
+| Events | `src/lib/events.ts`. With `promote`, `startsAt` and `endsAt` set, an event also gets the banner and popup, which stop when it ends. |
+| Event recaps | `src/features/equator/recaps.ts`, plus a model in `stories/models/` |
+| Speakers | `src/features/equator/speakerProfiles.ts` and `stories/copy.ts` |
+| Opportunities | `src/features/equator/opportunities.json`. Read `scripts/opportunities/README.md` first. |
+| Disability resources | `resourceList.ts` and `resourceGuides.ts` in `src/features/equator/` |
+| Weekly picks on "Did you know?" | `src/features/equator/didYouKnow.ts` |
+| Form questions | `src/lib/siteForms.ts`. Read `docs/forms.md` first. |
+| Page titles | `src/lib/pageTitles.ts` |
+| Descriptions in search results and link previews | `src/lib/routeMeta.ts` |
+| Menu | `src/features/equator/menuPages.ts` |
+
+## Add a page
+
+1. Write the component in `src/features/equator/` and add it to `pages.ts`.
+2. Add its address to `src/lib/publicRoutes.ts`.
+3. Add it to the list of pages in `EquatorSite.tsx`.
+4. Add its title to `src/lib/pageTitles.ts` and its description to `src/lib/routeMeta.ts`.
+5. Add it to `STATIC_ROUTES` and `PAGE_FILES` in `scripts/prepare-github-pages.mjs`.
+6. Import its stylesheet in `styles.ts`, above `equator.css`. All the stylesheets load together and later ones adjust earlier ones, so the order matters.
+7. Link to it from `menuPages.ts` or from another page.
+
+`tests/site-map.test.ts` fails if one of these is missed.
+
+## Switches
+
+- `CONSULTING_APPLICATIONS_OPEN` in `src/lib/siteForms.ts` turns the consulting interest form into the application. See `docs/forms.md`.
+- `FILM_READY` in `src/features/equator/Club.tsx` shows the club film on the home page once there is one.
+
+## Look at one version of a changing picture
+
+The Ross picture follows the hour and the weather. Add one of these to the home page's address to hold it still:
+
+- `?sky=night-snow` picks the light and the weather. The words it knows are in `sky/overhead.ts` and `sky/useSky.ts`.
+- `?hero=wall` or `?hero=offices` picks what is behind the glass.
+
+## Addresses nothing links to
+
+- `/table` is for a laptop at a recruiting table.
+- `/admin` opens the private visitor counts.
+- `/unsubscribe` opens the mailing list removal form.
+- `/links` is in the Instagram bio and on older signs. It goes to the home page.
+- `/panelslideshow` is the slides from the December 3 panel.
+
+## Checks
+
+- `npm test` covers the listings, forms, dates, addresses and writing rules.
+- `node --experimental-strip-types scripts/audit-public-accessibility.mjs http://localhost:4173 outputs/a11y` runs axe on every page while the preview is running. It opens the Chrome on your computer.
+- `scripts/unused-css/` finds styles that nothing uses (`find.mjs`), deletes them (`remove.mjs`) and checks that no page looks different after a change to the stylesheets (`compare.mjs`). Each file starts with how to run it.
+- Look at each change on a phone, with reduced motion turned on and with only the keyboard.
+
+`audit-consulting-accessibility.mjs` and `audit-scroll-performance.mjs` work too. The other `scripts/audit-*.mjs` files were written for earlier designs and look for parts that are gone.
+
+## Rules to keep
+
+- **Writing:** short and plain, person-first language, no em dashes and no Oxford commas. `tests/copy-style.test.ts` holds a list of words to avoid.
+- **Accessibility:** WCAG 2.2 AA everywhere. The rules are in `docs/accessibility/2026-12-22-wcag-22.md`.
+- **Privacy:** everything in this repository is public. Never commit passwords, private Sheet links, form answers or a person's details without their OK. If a form, a stored preference or an outside service changes, change `/privacy` in the same pull request. See `docs/privacy.md`.
+- **Photos:** use only photos the club took or has permission to use and record credits in `public/prints/credits.txt`. Don't use the Block M or any U-M or Ross logo.
+
+## Accounts a new webmaster needs
+
+Ask the current co-presidents for access. Don't write passwords here.
+
+- GitHub: the repository, its Actions and its Pages settings.
+- The ublda.org domain: the registrar and its DNS records.
+- The U-M Google account that owns the two Sheets, their Apps Script projects, the older Google Forms and the unsubscribe form. They stop working if that account closes, so move them before the owner graduates.
+
+## Each semester
+
+1. Update the board, analysts, headshots and recruiting contact.
+2. Update `src/lib/recruiting.ts` and the wording on `/join` and `/consulting/apply`.
+3. Add new events and move past ones to recaps.
+4. Submit each form with the name TEST and delete the row.
+5. Check that the weekly opportunities update still runs on the repository's Actions page.
+6. Update packages with the Dependabot pull requests.
+
+## More guides
+
+- [Forms](docs/forms.md)
+- [Visitor counts](docs/visitor-counts.md)
+- [Privacy](docs/privacy.md)
+- [Mailing list removals](docs/mailing-list.md)
+- [Accessibility](docs/accessibility/2026-12-22-wcag-22.md)
+- [Opportunities](scripts/opportunities/README.md)
+- [Speaker stories](docs/design/speaker-stories.md) and [roadmap](docs/design/roadmap.md)
