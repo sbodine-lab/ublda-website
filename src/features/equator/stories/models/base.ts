@@ -61,9 +61,22 @@ export const noise = (i: number, k = 1) => {
   return v - Math.floor(v);
 };
 
+/** Soft shadows take 16 looks at the shadow map for every dot on screen. Most
+    dots are fully in the light or fully in the shade, and six looks show that.
+    A side that faces away from the sun needs none. */
+export function quickShadows(shader: THREE.WebGLProgramParametersWithUniforms) {
+  const look = (x: number, y: number) => `texture2DCompare( shadowMap, uv + vec2( ${x}.0, ${y}.0 ) * texelSize, shadowCoord.z )`;
+  shader.fragmentShader = shader.fragmentShader
+    .replace("#include <shadowmap_pars_fragment>", THREE.ShaderChunk.shadowmap_pars_fragment.replace(/(uv -= f \* texelSize;\s*)shadow = /, `$1
+      float lit = ${[[0, 0], [1, 1], [-1, -1], [2, -1], [-1, 2], [2, 2]].map(([x, y]) => look(x, y)).join(" + ")};
+      if ( lit == 0.0 || lit == 6.0 ) shadow = lit / 6.0;
+      else shadow = `))
+    .replace("#include <lights_fragment_begin>", THREE.ShaderChunk.lights_fragment_begin.replaceAll("directLight.visible && receiveShadow", "directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0"));
+}
 /* Matte paper. It deepens towards the ground and catches the sky along its
    edges, which costs less than the shine of a standard surface. */
 function paper(shader: THREE.WebGLProgramParametersWithUniforms) {
+  quickShadows(shader);
   shader.vertexShader = shader.vertexShader.replace("void main() {", "varying float vLow;\nvoid main() {").replace("#include <project_vertex>", `#include <project_vertex>
     vec4 spot = vec4( transformed, 1.0 );
     #ifdef USE_INSTANCING

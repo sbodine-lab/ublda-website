@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { reloadIfOutdated } from "../../../lib/outdated";
 import { useMotionPaused } from "../motionPreference";
+import { useWebGL } from "../webgl";
 import type { Beat } from "./copy";
 import type { Stage } from "./models/engine";
 import type { Models } from "./models/kit";
@@ -20,8 +21,6 @@ const useShort = () => useSyncExternalStore(subscribeShort, () => matchMedia(sho
 const never = () => () => {};
 const useSaver = () => useSyncExternalStore(never, () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData, () => false);
 const isPhone = () => matchMedia("(max-width:767px)").matches;
-// Nothing to draw with, on an old computer or with 3D turned off.
-const canDraw = (canvas: HTMLCanvasElement) => !!canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
 /** Keeps U-M on one line. */
 const unbroken = (text: string) => text.split(/(U-M)/).map((part, i) => (i % 2 ? <span className="story-name" key={i}>{part}</span> : part));
 const anchor = (beat: Beat) => "story-" + beat.key;
@@ -78,10 +77,11 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   const paused = useMotionPaused();
   const short = useShort();
   const saver = useSaver();
+  const webgl = useWebGL();
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [late, setLate] = useState(false);
-  const flow = paused || short || saver || failed;
+  const flow = paused || short || saver || !webgl || failed;
   const sections = useRef<(HTMLElement | null)[]>([]);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -141,7 +141,6 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     const drop = () => { grabbed = null; delete surface.dataset.held; stage.current?.pull(null); };
     const start = async () => {
       started = true;
-      if (!canDraw(surface)) { setFailed(true); return; }
       // A slow connection gets the picture until the model is here.
       wait = window.setTimeout(() => setLate(true), 900);
       try {
@@ -153,7 +152,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
         await made.warm(world ? "world" : latest.current.beats[0].key);
         if (gone) return;
       } catch (error) {
-        // No WebGL, or the models didn't load.
+        // The models didn't load, or 3D stopped working.
         if (!gone && !reloadIfOutdated(error)) setFailed(true);
         return;
       }
