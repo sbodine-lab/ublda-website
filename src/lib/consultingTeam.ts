@@ -2,20 +2,18 @@ export type Consultant = {
   name: string
   program: string
   role: string
-  /** Either one puts the person in the coffee chat row on the home page. Add them
-      only once the person says yes. */
+  email: string
   linkedin?: string
-  email?: string
 }
 
 export const CONSULTANTS: Consultant[] = [
-  { name: 'Abram Freilich', program: 'BBA ’29', role: 'Consultant' },
-  { name: 'Alex Cohen', program: 'LSA ’29', role: 'Consultant' },
-  { name: 'Anthony Cavallario', program: 'Business & Psychology ’30', role: 'Consultant' },
-  { name: 'Colin Park', program: 'Economics ’30', role: 'Consultant' },
-  { name: 'Laith Kasim', program: 'BBA ’29', role: 'Consultant' },
-  { name: 'Lena Sbaschnig', program: 'BBA ’29', role: 'Consultant' },
-  { name: 'Paige O’Neill', program: 'Economics ’29', role: 'Consultant' },
+  { name: 'Abram Freilich', program: 'BBA ’29', role: 'Consultant', email: 'abramf@umich.edu' },
+  { name: 'Alex Cohen', program: 'LSA ’29', role: 'Consultant', email: 'ahco@umich.edu' },
+  { name: 'Anthony Cavallario', program: 'Business & Psychology ’30', role: 'Consultant', email: 'amcav@umich.edu' },
+  { name: 'Colin Park', program: 'Economics ’30', role: 'Consultant', email: 'colinnp@umich.edu' },
+  { name: 'Laith Kasim', program: 'BBA ’29', role: 'Consultant', email: 'lkasim@umich.edu' },
+  { name: 'Lena Sbaschnig', program: 'BBA ’29', role: 'Consultant', email: 'lenasbas@umich.edu' },
+  { name: 'Paige O’Neill', program: 'Economics ’29', role: 'Consultant', email: 'pwoneill@umich.edu' },
 ]
 
 export const LEADERS = [
