@@ -1,0 +1,39 @@
+/* The collage on the December panel recap. The sheet keeps its shape and
+   covers the frame, so a short window trims the paper and not the people. */
+.eq-site .panel-collage {
+  container-type:size; position:relative; margin:clamp(40px,6vw,96px) 24px 0; width:calc(100% - 48px); aspect-ratio:16/9; max-height:max(92svh,49vw);
+  overflow:clip; border-radius:32px; background:#b0d9cf;
+}
+.panel-sheet { position:absolute; left:50%; top:50%; width:max(100cqw,177.8cqh); aspect-ratio:16/9; translate:-50% -50%; }
+.panel-sheet svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.panel-sheet .panel-tall { display:none; }
+.panel-edge { fill:#04182a; opacity:.2; transform:translateY(5px); }
+.panel-person { position:absolute; left:calc(var(--x) * 1%); top:calc(var(--y) * 1%); width:calc(var(--w) * 1%); aspect-ratio:4/5; pointer-events:none; }
+.panel-person .panel-edge { transform:translateY(9px); }
+.eq-site .edition .panel-person img { position:absolute; inset:0; width:100%; height:100%; max-width:none; border-radius:0; object-fit:contain; pointer-events:auto; }
+
+@media (max-width:640px) {
+  .eq-site .panel-collage { margin-inline:16px; width:calc(100% - 32px); aspect-ratio:800/1060; max-height:none; border-radius:22px; }
+  .panel-sheet { width:100%; aspect-ratio:800/1060; }
+  .panel-sheet .panel-wide { display:none; }
+  .panel-sheet .panel-tall { display:block; }
+  .panel-person { left:calc(var(--tall-x) * 1%); top:calc(var(--tall-y) * 1%); width:calc(var(--tall-w) * 1%); }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .eq-site:not([data-motion-paused="true"]) .panel-collage g { transform-box:view-box; transform-origin:50% 50%; }
+  .eq-site:not([data-motion-paused="true"]) .panel-collage[data-play="false"] :is(.panel-person,g) { visibility:hidden; }
+  /* People, then the paper around each, then the paper around everyone. */
+  .eq-site:not([data-motion-paused="true"]) .panel-collage[data-play="true"] .panel-person { animation:panel-step .9s calc(var(--i) * 110ms) cubic-bezier(.2,.8,.2,1) backwards; }
+  .eq-site:not([data-motion-paused="true"]) .panel-collage[data-play="true"] .panel-person g { animation:panel-ripple .9s calc(.3s + var(--i) * 110ms + var(--n) * 90ms) cubic-bezier(.2,.8,.2,1) backwards; }
+  .eq-site:not([data-motion-paused="true"]) .panel-collage[data-play="true"] .panel-sheet > svg g { animation:panel-ripple 1.2s calc(.75s + var(--n) * 110ms) cubic-bezier(.2,.8,.2,1) backwards; }
+  .eq-site:not([data-motion-paused="true"]) .panel-collage[data-play="true"] img { animation:panel-color .8s calc(1.3s + var(--turn) * 280ms) ease-in-out backwards; }
+  /* Pointing at someone sends out a ripple of their own. */
+  .eq-site:not([data-motion-paused="true"]) .panel-person g { transition:scale .6s calc(var(--n) * 50ms) cubic-bezier(.2,.8,.2,1); }
+  .eq-site:not([data-motion-paused="true"]) .panel-person:has(img:hover) g { scale:calc(1 + var(--n) * .025); }
+}
+@keyframes panel-step { from { opacity:0; transform:translateY(14%) scale(.82); } 45% { opacity:1; } }
+/* Each band waits unseen, or the wide ones would show before their turn. */
+@keyframes panel-ripple { from { scale:.55; opacity:0; } 1% { opacity:1; } }
+@keyframes panel-color { from { filter:grayscale(1) contrast(1.04); } to { filter:grayscale(0) contrast(1); } }
+@media print { .eq-site .panel-collage :is(.panel-person,g) { visibility:visible !important; } }
