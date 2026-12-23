@@ -325,7 +325,7 @@ function YearSteps() {
           // The frame is wide, tall or square depending on the window.
           return (
             <picture key={src}>
-              <source media="(max-width:767px), (min-width:1700px)" srcSet={src.replace("square", "wide")} />
+              <source media="(max-width:767px), (min-width:1800px)" srcSet={src.replace("square", "wide")} />
               <source media="(max-width:999px)" srcSet={src.replace("square", "tall")} />
               <img src={src} alt={alt} loading="lazy" decoding="async" className={"year-art " + on} />
             </picture>
