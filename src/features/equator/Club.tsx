@@ -551,16 +551,16 @@ export function ClubHome() {
           <section className="club-hero">
             <div>
               <h1>
-                Disability changes{" "}
+                Making business{" "}
                 <br />
-                how we do business.
+                work for everyone.
               </h1>
               <p className="hero-what">
-                We are Undergraduate Business Leaders for Diverse Abilities, a
-                student club at Michigan Ross.{" "}
+                We are Undergraduate Business Leaders for Diverse Abilities,
+                Michigan Ross&rsquo;s undergraduate club for disability in business.{" "}
                 <span className="hero-wide">
-                  We build awareness and community around disability in business
-                  through speakers, consulting and networking.
+                  We build awareness and community through speakers, consulting
+                  and networking.
                 </span>
               </p>
               <div className="film-actions">
@@ -660,8 +660,8 @@ export function Footer() {
       {pathname === "/join" || pathname === "/partnerships" ? (
         <div className="club-invite">
           <p>
-            Disability changes <br />
-            how we do business.
+            Making business <br />
+            work for everyone.
           </p>
         </div>
       ) : (
