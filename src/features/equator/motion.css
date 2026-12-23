@@ -104,6 +104,20 @@
     pointer-events: auto;
   }
 }
+/* Until the site's code arrives nothing moves with the scroll, so the story
+   waits below the opening (scripts/prepare-github-pages.mjs). */
+html:has(#first-styles) .eq-site .club-first {
+  height: auto;
+  margin-bottom: 0;
+}
+html:has(#first-styles) .eq-site .club-why {
+  min-height: 0;
+  pointer-events: auto;
+  background: #0a3658;
+}
+html:has(#first-styles) .eq-site .is-day .club-why {
+  background: var(--solid);
+}
 .eq-site[data-motion-paused="true"] .club-why,
 .eq-site .club-opening:has(.club-btn:focus-visible) .club-why {
   background: #0a3658;
