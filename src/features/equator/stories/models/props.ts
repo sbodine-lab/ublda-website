@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, again, ball, box, cut, fuse, group, many, noise, paint, polygon, range, rod, size, solid, turn, type Color, type V3 } from "./base";
+import { C, again, ball, box, cut, fuse, gem, group, many, noise, paint, polygon, range, rod, size, solid, turn, type Color, type V3 } from "./base";
 
 /* Ready-made things for models. Each is one or two drawings. */
 const id = (...parts: (Color | number | undefined)[]) => parts.map((p) => (p instanceof THREE.Material ? p.uuid : p)).join();
@@ -8,7 +8,7 @@ const id = (...parts: (Color | number | undefined)[]) => parts.map((p) => (p ins
 export function tree(color: Color = C.pine, h = 1) {
   const kind = Math.floor(noise(h * 10) * 3);
   return size(again("tree" + id(color, kind), () => {
-    const lump = (r: number, x: number, y: number, z: number) => { const b = solid(new THREE.IcosahedronGeometry(r, 2), color, [x, y, z]); b.scale.y = 1.12; return b; };
+    const lump = (r: number, x: number, y: number, z: number) => { const b = solid(gem(r, 2), color, [x, y, z]); b.scale.y = 1.12; return b; };
     const crown = [
       [lump(0.44, 0, 1.24, 0), lump(0.34, 0.2, 1.58, 0.05), lump(0.3, -0.24, 1.48, -0.06), lump(0.24, -0.02, 1.84, 0)],
       [lump(0.46, 0, 1.36, 0), lump(0.3, 0.28, 1.14, 0.1), lump(0.3, -0.27, 1.2, 0.06), lump(0.33, 0.02, 1.7, -0.04)],
@@ -29,7 +29,7 @@ export function pine(color: Color = C.pine, h = 1) {
     return group([0, 0, 0], skirt, under);
   })), 0.4)), h);
 }
-export const bush = (color: Color = C.pine, h = 1) => size(again("bush" + id(color), () => fuse(group([0, 0, 0], ...[[0, 0.2, 0, 0.27], [0.24, 0.15, 0.04, 0.2], [-0.23, 0.14, 0.03, 0.19], [0.05, 0.14, 0.2, 0.17]].map(([x, y, z, r]) => solid(new THREE.IcosahedronGeometry(r, 2), color, [x, y, z]))), 0.35)), h);
+export const bush = (color: Color = C.pine, h = 1) => size(again("bush" + id(color), () => fuse(group([0, 0, 0], ...[[0, 0.2, 0, 0.27], [0.24, 0.15, 0.04, 0.2], [-0.23, 0.14, 0.03, 0.19], [0.05, 0.14, 0.2, 0.17]].map(([x, y, z, r]) => solid(gem(r, 2), color, [x, y, z]))), 0.35)), h);
 export function house({ wall = C.paper, roof = C.navy, door = C.gold, pane = C.teal }: { wall?: Color; roof?: Color; door?: Color; pane?: Color } = {}, s = 1) {
   return size(again("house" + id(wall, roof, door, pane), () => {
     const slope = cut(polygon([[-1.06, 0.9], [0, 1.78], [1.06, 0.9], [0.98, 0.82], [0, 1.63], [-0.98, 0.82]]), 1.66, roof, [0, 0, 0], 0.012);
@@ -63,7 +63,7 @@ export function join(shapes: THREE.BufferGeometry[]) {
   return g;
 }
 export const cloud = (s = 1, color: Color = "#ffffff") => {
-  const c = size(again("cloud" + id(color), () => fuse(group([0, 0, 0], ...[[0, 0, 0, 0.5], [0.52, -0.1, 0.05, 0.36], [-0.5, -0.08, 0, 0.38], [0.18, 0.22, -0.05, 0.38], [-0.2, 0.18, 0.06, 0.34], [0.88, -0.2, 0, 0.2]].map(([x, y, z, r]) => { const b = solid(new THREE.IcosahedronGeometry(r, 3), color, [x, y, z]); b.scale.y = 0.72; return b; })), 0.08)), s);
+  const c = size(again("cloud" + id(color), () => fuse(group([0, 0, 0], ...[[0, 0, 0, 0.5], [0.52, -0.1, 0.05, 0.36], [-0.5, -0.08, 0, 0.38], [0.18, 0.22, -0.05, 0.38], [-0.2, 0.18, 0.06, 0.34], [0.88, -0.2, 0, 0.2]].map(([x, y, z, r]) => { const b = solid(gem(r, 3), color, [x, y, z]); b.scale.y = 0.72; return b; })), 0.08)), s);
   c.traverse((o) => { o.castShadow = false; });
   return c;
 };
@@ -169,7 +169,7 @@ export function confetti(n: number, colors: string[] = [C.gold, C.teal, C.mint, 
 }
 /** Puffs that rise, for steam, smoke or dust. */
 export function puffs(n: number, color = "#ffffff", r = 0.2) {
-  const all = many(new THREE.IcosahedronGeometry(r, 2), n, color);
+  const all = many(gem(r, 2), n, color);
   all.castShadow = false;
   return Object.assign(all, {
     rise(time: number, [x, y, z]: V3, h = 1.4, much = 1, drift = 0.35) {

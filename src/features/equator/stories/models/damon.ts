@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, armchair, ball, beam, between, birds, box, car, clamp, confetti, cord, crowdShapes, cut, ease, enter, fuse, glows, group, hoop, lamppost, many, mix, noise, paint, polygon, person, poses, puffs, range, rider, rod, roller, seated, sheet, size, slab, solid, tree, turn, walker, wood, type Backdrop, type Color, type Hair, type Making, type Models, type Pose, type V3 } from "./kit";
+import { C, armchair, ball, beam, between, birds, box, car, clamp, confetti, cord, crowdShapes, cut, ease, enter, fuse, gem, glows, group, hoop, lamppost, many, mix, noise, paint, polygon, person, poses, puffs, range, rider, rod, roller, seated, sheet, size, slab, solid, tree, turn, walker, wood, type Backdrop, type Color, type Hair, type Making, type Models, type Pose, type V3 } from "./kit";
 
 const BRICK = "#b5674a", WOOD = "#a8763b", WALNUT = "#5b4027", SLATE = "#23425a", cloth = [C.teal, C.gold, C.navy, BRICK, C.mint, C.paper, C.pine], { sin, cos, PI } = Math;
 /** Arms thrown up in a V. */
@@ -45,8 +45,11 @@ function* fair(): Making {
     ...boxes([2.36, 1.85, 0.04, "#efe3c2", 0, 0.35, -0.9], [2.2, 0.8, 0.62, b, 0, 0, 0.42], [2.3, 0.06, 0.74, WOOD, 0, 0.8, 0.42]), ...goods));
   // Mobiles turn in the wind.
   const mobiles = [-0.6, 0.5].map((x, i) => apart(quiet(still(...boxes([0.02, 0.5, 0.02, C.deep, 0, -0.5], [1, 0.025, 0.025, C.deep, 0, -0.5]), ...range(3).flatMap((k) => [box(0.02, 0.4, 0.02, C.deep, [k * 0.5 - 0.5, -0.9, 0], 0), disc(0.15 + k * 0.03, 0.03, cloth[(i + k * 2) % 4], [k * 0.5 - 0.5, -1, 0])])).translateX(x).translateY(2.6).translateZ(0.6))));
+  yield;
   const rope = cord([[-5.5, 4.8, -3.5], [-2.7, 4.4, -3.5], [0, 4.5, -3.5], [2.7, 4.4, -3.5], [5.5, 4.8, -3.5]], 0.014, C.deep);
+  yield;
   const balloons = quiet(still(...range(7).flatMap((i) => { const at: V3 = [cos(i * 2.4) * 0.45, 3.5 + noise(i, 3) * 0.8, sin(i * 2.4) * 0.4]; return [ball(0.28, cloth[i % 4], at), stick([0, 1, 0], at, 0.009, C.deep)]; })));
+  yield;
   balloons.position.set(4.9, 0.2, -0.5);
 
   const flash = bulb("#fff4d4"), way = 1.08;
@@ -55,7 +58,9 @@ function* fair(): Making {
     rod(0.05, 0.05, 0.5, C.gold, [0.8, 4.1, 0]), disc(0.44, 0.1, C.paper, [0.8, 4.75, 0.05]), disc(0.38, 0.1, C.gold, [0.8, 4.75, 0.07]), apart(quiet(disc(0.22, 0.2, flash, [0.8, 4.75, 0.12]))),
     // The photographer needs a ladder to reach.
     ...[-0.32, 0.32].flatMap((x) => [0.05, -0.14].map((tip, i) => turn(box(0.07, 2.05, 0.08, WOOD, [x - 0.95, 0, -0.75 - i * 0.9], 0), 0, -tip))), ...range(5).map((i) => box(0.7, 0.06, i > 3 ? 0.6 : 0.2, WOOD, [-0.95, 0.35 + i * 0.41, i > 3 ? -1.07 : -0.8], 0))), way));
+  yield;
   const snapper = put(walker(BRICK, C.sand, 1.35, { hair: "cap", legs: C.deep, seed: 4 }), -4.67, 2.25, 1.54, way);
+  yield;
   const child = put(walker(C.gold, C.sand, 1.12, { hair: "short", legs: C.navy, seed: 2 }), 3.9, 0.68, 1.7, -0.42);
   const easel = (x: number, z: number) => group([x, 0.2, z], ...[-0.55, 0.55].map((k) => stick([k, 0, 0.1], [k * 0.2, 2.1, -0.1], 0.04, WOOD)), stick([0, 0, -0.75], [0, 2, -0.1], 0.035, WOOD), box(1.3, 0.07, 0.2, WOOD, [0, 0.72, 0.1], 0));
 
@@ -64,18 +69,26 @@ function* fair(): Making {
     c.fillStyle = C.honey; c.fillRect(0, 0, 1.2, 1.2); c.fillStyle = C.teal; c.fillRect(0, 0.85, 1.2, 0.4); range(7).forEach((i) => { c.fillStyle = i % 2 ? C.paper : BRICK; c.fillRect(i * 0.18, 0, 0.18, 0.22); spot(i % 2 ? C.paper : BRICK, i * 0.18 + 0.09, 0.22, 0.09); });
     line(C.gold, 0.34, 0.67, 0.68, 0.67, 1.2); line(C.gold, 0.09, 0.79, 0.74, 1, 0.46); spot("#3b2416", 0.67, 0.46, 0.18); spot(C.sand, 0.67, 0.52, 0.16); spot(C.sand, 1, 0.43, 0.05); [0.61, 0.73].forEach((x) => spot("#3b2416", x, 0.52, 0.018)); line(C.navy, 0.04, 0.3, 1.2, 0.36, 0.76); spot(C.navy, 0.38, 0.7, 0.075);
   }, [0, -0.5, 0.035]), veil = paint("#5d6b60", { transparent: true });
+  yield;
   const photo = group([0, 0, 0], box(1.46, 1.74, 0.05, "#fffdf6", [0, -0.87, 0], 0), shot, quiet(solid(new THREE.PlaneGeometry(1.2, 1.2), veil, [0, 0.1, 0.05]))), [slot, out, rest] = [[-3.3, 3.2, 1.2], [-1.8, 3.1, 2], [0.6, 1.88, 2.9]].map((v) => new THREE.Vector3(...v));
 
   const clay = solid(urns[0], BRICK, [-1.2, 0.78, 0.3]), potter = put(walker(C.pine, "#94613a", 1.35, { hair: "bun", seed: 11 }), -1.5, 0.2, -0.3, 0.5), ann = walker(C.teal, "#6a4227", 1.35, { hair: "long", cut: "dress", seed: 21 });
+  yield;
   const flock = birds(7, C.navy, 0.42), shine = glows(2, "#fff3cf"), ray = beam([-2.7, 4.95, 0.6], [4, 1.3, 2], 1.8, "#fff8e2", 0.55, 0.12), fresh = news();
-  const root = group([0, 0, 0], quiet(still(slab(11.1, 7.5, C.sand, [0, 0, -0.35], 0.2), ...range(40).map((i) => box(0.5, 0.014, 0.26, i % 3 ? BRICK : "#c98a63", [-5.2 + (i >> 1) * 0.54 + (i % 2) * 0.1, 0.2, 2.8 + (i % 2) * 0.29], 0)))),
-      tent(-4.12, -2.1, C.teal, C.navy, ...range(12).map((i) => box(0.6, 0.3, 0.05, cloth[(i * 5 + 1) % 7], [-0.72 + (i % 3) * 0.72, 0.9 + Math.floor(i / 3) * 0.3, -0.84], 0)), ...range(4).map((i) => box(0.42, 0.12 + (i % 2) * 0.1, 0.4, cloth[i], [-0.75 + i * 0.5, 0.86, 0.42]))),
-      tent(-1.38, -2.75, C.gold, C.pine, box(2.2, 0.05, 0.34, WOOD, [0, 1.35, -0.7], 0), ...range(10).map((i) => size(solid(urns[i % 2], cloth[(i * 3) % 7], [-0.85 + (i % 5) * 0.42, i > 4 ? 1.4 : 0.86, i > 4 ? -0.7 : 0.42]), 1.3)), put(person(C.gold, "#c08a55", 1.3, { hair: "bun", pose: "show", seed: 1 }), 0.4, 0, -0.35)),
-      tent(1.38, -2.75, C.navy, C.gold, ...range(6).map((i) => art(i + 1, 0.55, i > 2 ? 0.42 : 0.7, [-0.7 + (i % 3) * 0.7, i > 2 ? 0.93 : 1.1, i > 2 ? 0.5 : -0.84])), put(person(C.teal, C.sand, 1.3, { hair: "cap", pose: "relaxed", seed: 7 }), -0.25, 0, -0.3)),
-      tent(4.12, -2.1, C.teal, C.navy, ...mobiles, ...range(4).flatMap((i) => [rod(0.02, 0.1, 0.3, WALNUT, [-0.8 + i * 0.52, 0.86, 0.42]), hoop(0.13, 0.03, cloth[i], [-0.8 + i * 0.52, 1.28, 0.42])])),
-      still(rope, ...range(3).map((i) => rod(0.05, 0.07, 4.85, C.deep, [-5.5 + i * 5.5, 0, -3.5])), ...range(22).map((i) => { const { x, y, z } = rope.curve.getPoint((i + 0.5) / 22); return solid(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 3).rotateX(PI / 2), cloth[i % 5], [x, y - 0.1, z]); })),
-      ...[-5.3, -2.8, 2.8].map((x, i) => group([x, 0.1, i ? -3.4 : -0.6], tree(C.pine, i ? 2 : 1.3))), camera, snapper, child,
-      still(group([3.65, 0.2, 1.8], rod(1.5, 1.56, 0.26, C.paper, [0, 0, 0], 40), rod(1.52, 1.52, 0.05, C.gold, [0, 0.26, 0], 40), rod(1.24, 1.24, 0.17, C.teal, [0, 0.31, 0], 40), ...range(12).map((i) => ball(0.09, i % 2 ? C.gold : BRICK, [sin(i * 0.27 - 1.4) * 1.54, 0.13, cos(i * 0.27 - 1.4) * 1.54])),
+  const root = group([0, 0, 0], quiet(still(slab(11.1, 7.5, C.sand, [0, 0, -0.35], 0.2), ...range(40).map((i) => box(0.5, 0.014, 0.26, i % 3 ? BRICK : "#c98a63", [-5.2 + (i >> 1) * 0.54 + (i % 2) * 0.1, 0.2, 2.8 + (i % 2) * 0.29], 0)))));
+  yield;
+  root.add(tent(-4.12, -2.1, C.teal, C.navy, ...range(12).map((i) => box(0.6, 0.3, 0.05, cloth[(i * 5 + 1) % 7], [-0.72 + (i % 3) * 0.72, 0.9 + Math.floor(i / 3) * 0.3, -0.84], 0)), ...range(4).map((i) => box(0.42, 0.12 + (i % 2) * 0.1, 0.4, cloth[i], [-0.75 + i * 0.5, 0.86, 0.42]))));
+  yield;
+  root.add(tent(-1.38, -2.75, C.gold, C.pine, box(2.2, 0.05, 0.34, WOOD, [0, 1.35, -0.7], 0), ...range(10).map((i) => size(solid(urns[i % 2], cloth[(i * 3) % 7], [-0.85 + (i % 5) * 0.42, i > 4 ? 1.4 : 0.86, i > 4 ? -0.7 : 0.42]), 1.3)), put(person(C.gold, "#c08a55", 1.3, { hair: "bun", pose: "show", seed: 1 }), 0.4, 0, -0.35)));
+  yield;
+  root.add(tent(1.38, -2.75, C.navy, C.gold, ...range(6).map((i) => art(i + 1, 0.55, i > 2 ? 0.42 : 0.7, [-0.7 + (i % 3) * 0.7, i > 2 ? 0.93 : 1.1, i > 2 ? 0.5 : -0.84])), put(person(C.teal, C.sand, 1.3, { hair: "cap", pose: "relaxed", seed: 7 }), -0.25, 0, -0.3)));
+  yield;
+  root.add(tent(4.12, -2.1, C.teal, C.navy, ...mobiles, ...range(4).flatMap((i) => [rod(0.02, 0.1, 0.3, WALNUT, [-0.8 + i * 0.52, 0.86, 0.42]), hoop(0.13, 0.03, cloth[i], [-0.8 + i * 0.52, 1.28, 0.42])])));
+  yield;
+  root.add(still(rope, ...range(3).map((i) => rod(0.05, 0.07, 4.85, C.deep, [-5.5 + i * 5.5, 0, -3.5])), ...range(22).map((i) => { const { x, y, z } = rope.curve.getPoint((i + 0.5) / 22); return solid(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 3).rotateX(PI / 2), cloth[i % 5], [x, y - 0.1, z]); })),
+      ...[-5.3, -2.8, 2.8].map((x, i) => group([x, 0.1, i ? -3.4 : -0.6], tree(C.pine, i ? 2 : 1.3))), camera, snapper, child);
+  yield;
+  root.add(still(group([3.65, 0.2, 1.8], rod(1.5, 1.56, 0.26, C.paper, [0, 0, 0], 40), rod(1.52, 1.52, 0.05, C.gold, [0, 0.26, 0], 40), rod(1.24, 1.24, 0.17, C.teal, [0, 0.31, 0], 40), ...range(12).map((i) => ball(0.09, i % 2 ? C.gold : BRICK, [sin(i * 0.27 - 1.4) * 1.54, 0.13, cos(i * 0.27 - 1.4) * 1.54])),
         // Set low, for someone small.
         rod(0.24, 0.27, 0.05, C.deep, [-0.55, 0.48, 0.42]), rod(0.026, 0.026, 1, C.deep, [-0.55, 0.5, 0.42]), stick([-0.55, 1.4, 0.42], [-0.45, 1.65, 0.47], 0.045, C.deep), ball(0.13, C.paper, [-0.43, 1.7, 0.48])),
         easel(0.6, 2.75), group([-1.2, 0.2, 0.3], rod(0.26, 0.3, 0.5, WALNUT), rod(0.4, 0.4, 0.06, C.paper, [0, 0.52, 0]))),
@@ -115,25 +128,37 @@ function* show(): Making {
   const panes = towers.flatMap(({ x, h, z }, i) => range(Math.floor((h - 0.6) / 0.3) * 3).filter((k) => noise(i * 40 + k, 6) > 0.5).map((k): V3 => [x + ((k % 3) - 1) * 0.27, 1.42 + Math.floor(k / 3) * 0.3, z + 0.18]));
   const lit = quiet(many(new THREE.BoxGeometry(0.12, 0.15, 0.02), panes.length, "#ffd98c")), folds = many(new THREE.CylinderGeometry(0.27, 0.31, 5.25, 14).translate(0, 2.62, 0), 24, (i) => (i % 2 ? C.gold : OCHRE));
   Object.assign(lit.material, { emissive: new THREE.Color("#ffc65c"), emissiveIntensity: 0.75 });
+  yield;
   const set = still(...boxes([10.6, 4.6, 0.1, "#123f4b", 0, 0.9, -4.1], [0.1, 5.7, 5.8, "#0d2f45", -5.3, 0, -1.1], [0.1, 5.7, 5.8, "#0d2f45", 5.3, 0, -1.1], ...towers.map(({ x, h, z }, i): [number, number, number, string, number, number, number] => [0.95, h, 0.34, i > 8 ? "#0f3550" : "#1b4f63", x, 0.9, z]), [10.5, 0.62, 0.3, WALNUT, 0, F, -2.95], [10.5, 0.1, 0.42, C.paper, 0, F + 0.62, -2.9], [10.5, 0.6, 0.3, C.pine, 0, 5.1, -2.95], ...[-3.4, 0, 3.4].map((x): [number, number, number, string, number, number, number] => [0.12, 3.9, 0.14, C.paper, x, 1.2, -2.95])), disc(0.42, 0.06, C.sand, [3.2, 4.45, -4]));
+  yield;
   const floor = group([0, 0, -0.5], rod(5.9, 6.1, F, C.pine, [0, 0, 0], 80), rod(6.02, 6.04, 0.06, C.gold, [0, F - 0.14, 0], 80)); floor.scale.z = 0.72;
   const arch = still(...[-5.3, 5.3].map((x) => box(0.5, 6, 0.5, WOOD, [x, 0, 2.05])), box(11.2, 0.62, 0.62, WOOD, [0, 5.85, 2.05], 0.1), box(10.8, 0.12, 0.7, C.gold, [0, 6.02, 2.05], 0), ...range(9).map((i) => disc(0.6, 0.2, i % 2 ? C.gold : OCHRE, [-4.56 + i * 1.14, 5.86, 1.95])), box(1.5, 0.6, 0.3, C.deep, [0, 6.44, 2.05], 0.08), ...spots.map(([x, to]) => stick([x, 5.65, 1.75], [x + (to - x) * 0.1, 5.2, 1.7], 0.17, SLATE)));
+  yield;
 
   // The desk: two halves of a top and a front that falls.
   const tops = [-1, 1].map((s) => still(...boxes([1.545, 0.12, 1.15, C.paper, -s * 0.775], [1.5, 0.1, 1.05, WALNUT, -s * 0.77, -0.08]), ...(s < 0 ? [rod(0.13, 0.13, 0.04, C.deep, [0.55, 0.12, 0.2]), rod(0.02, 0.02, 0.4, C.deep, [0.55, 0.14, 0.2]), stick([0.55, 0.5, 0.2], [0.55, 0.7, 0.25], 0.09, C.deep)] : [])));
   const front = put(still(box(2.84, 0.9, 0.09, C.teal, [0, 0, 0], 0.03), ...range(3).map((i) => disc(0.15, 0.06, i === 1 ? C.gold : C.mint, [-0.7 + i * 0.7, 0.45, 0.03]))), X, F + 0.02, Z + 0.52);
+  yield;
   const mug = still(rod(0.13, 0.11, 0.26, BRICK, [0, -0.13, 0]), hoop(0.075, 0.022, BRICK, [0.14, 0, 0])), papers = quiet(many(new THREE.BoxGeometry(0.3, 0.012, 0.38), 22, (i) => (i % 6 ? C.paper : C.honey))), dust = puffs(16, "#e9dcc0", 0.17);
+  yield;
   const drum = (r: number, h: number, x: number, y: number, z: number) => [rod(r, r, h, C.gold, [x, y, z]), rod(r + 0.01, r + 0.01, 0.04, C.paper, [x, y + h, z])];
   const band = still(...boxes([3, 0.24, 1.9, C.deep], [3.06, 0.05, 1.96, C.gold, 0, 0.12]), disc(0.6, 0.55, C.teal, [0, 0.86, 0.5]), disc(0.62, 0.05, C.gold, [0, 0.86, 0.78], 32), disc(0.54, 0.06, C.paper, [0, 0.86, 0.79], 32), disc(0.2, 0.06, C.teal, [0, 0.86, 0.81]), ...drum(0.27, 0.27, -0.36, 1.4, 0.4), ...drum(0.27, 0.27, 0.34, 1.4, 0.4), ...drum(0.36, 0.7, 0.98, 0.17, 0.1), ...drum(0.3, 0.8, -0.9, 0.17, 0.05), ...[-1.25, 1.25].flatMap((x) => [rod(0.022, 0.03, 1.7, C.paper, [x, 0.24, -0.15]), turn(rod(0.05, 0.5, 0.08, C.honey, [x, 1.92, -0.15]), 0, 0.2)]));
+  yield;
 
-  const host = put(walker(C.navy, C.sand, 1.5, { hair: "short", seed: 1 }), 0, 0, 0), guest = walker(BRICK, "#94613a", 1.5, { hair: "curls", legs: "#e6d9b8", seed: 6 }), drummer = put(quiet(walker(C.mint, "#c08a55", 1.5, { hair: "short", seed: 9 })), 3.05, F + 0.5, -1.75), bass = put(walker(C.gold, "#94613a", 1.5, { hair: "bun", legs: C.deep, seed: 14 }), 3.85, F, 0.85, -0.55);
+  const host = put(walker(C.navy, C.sand, 1.5, { hair: "short", seed: 1 }), 0, 0, 0);
+  yield;
+  const guest = walker(BRICK, "#94613a", 1.5, { hair: "curls", legs: "#e6d9b8", seed: 6 }), drummer = put(quiet(walker(C.mint, "#c08a55", 1.5, { hair: "short", seed: 9 })), 3.05, F + 0.5, -1.75), bass = put(walker(C.gold, "#94613a", 1.5, { hair: "bun", legs: C.deep, seed: 14 }), 3.85, F, 0.85, -0.55);
+  yield;
   host.add(still(rod(0.03, 0.18, 0.6, C.deep, [0, -0.36, 0]), box(0.4, 0.06, 0.36, BRICK, [0, 0.2, 0]), box(0.38, 0.52, 0.07, BRICK, [0, 0.34, -0.2])));
   for (const h of [drummer.hands.L, drummer.hands.R]) h.add(quiet(stick([0, 0, 0], [0, -0.32, 0.26], 0.018, WALNUT)));
   bass.add(turn(group([0.02, 0.72, 0.21], still(...boxes([0.46, 0.34, 0.09, C.teal, -0.12, -0.17], [0.9, 0.055, 0.05, WALNUT, 0.45, -0.03, 0.02]))), 0, 0, 0.32));
   // 18 in the audience, in six groups that swap for ones with their arms up.
   const rows = range(6).map((k) => crowd(6, "sit", k % 2 ? UP : {}, (["short", "bob", "curls"] as const)[k >> 1])), seat = (i: number): V3 => { const a = ((i % 9) - (i > 8 ? 3.4 : 3.9)) * 0.12, d = i > 8 ? 8.5 : 7.4; return [sin(a) * d, 0, cos(a) * d - 3.2]; };
+  yield;
   const chairs = still(...range(18).map((i) => { const [x, , z] = seat(i); return turn(group([x, 0, z], ...boxes([0.5, 0.36, 0.42, WALNUT], [0.5, 0.42, 0.05, WALNUT, 0, 0.4, -0.25])), PI + x * 0.1); }));
+  yield;
   const operator = put(quiet(walker(C.pine, C.sand, 1.4, { hair: "cap", legs: C.deep, seed: 77 })), -5.1, 0, 3.2, 2.35), rig = put(quiet(filming(1.45)), -4.5, 0, 2.6, 2.35);
+  yield;
   const shine = glows(5, "#ffd98c"), beams = spots.map(([x, to]) => beam([x, 5.4, 1.75], [to, F, x > 3 ? -1 : 0.3], 1.3, "#ffeebc", 0.4)), fresh = news(), at = new THREE.Vector3(), [sofa, desk] = [new THREE.Vector3(0.95, F + 0.05, 0.3), new THREE.Vector3(X, TOP + 0.12, Z - 0.05)];
   const sitting = seated({}), laugh = seated({ ...UP, armL: [0.5, 0.2, 1.7, 0.9], back: [-0.28], head: [-0.4] }), leap: Pose = { ...UP, legL: [0.9, 0.12, 1.3], legR: [0.5, 0.12, 1.3] }, tada: Pose = { ...UP, legL: [0.1, 0.2], legR: [0.1, 0.2] }, down: Pose = { ...UP, legL: [1.95, 0.22, 0.5], legR: [2.1, 0.22, 0.7], back: [-0.18], drop: 0.42 };
   const root = group([0, 0, 0], enter(still(floor, ...boxes([4.7, 0.02, 2.5, BRICK, -1.1, F, 0.25], [4.4, 0.02, 2.2, "#c98a63", -1.1, F + 0.013, 0.25])), "ground", 0), enter(group([0, 0, 0], set, lit), "stands", 0.08), turn(group([0.95, F, 0.15], armchair(C.gold, 1.75)), -0.35), enter(group([0, 0, 0], put(band, 3.05, F, -1.2), drummer), "whole", 0.3),
@@ -179,11 +204,14 @@ function* space(): Making {
   const Y = 4.35, D = 1.25, S = 2.65;
   /** Things in a ring round the middle of the cabin, with their feet to the wall. */
   const around = (n: number, r: number, make: (i: number) => THREE.Object3D[]) => range(n).map((i) => { const a = (i / n) * PI * 2; return turn(group([cos(a) * r, Y + sin(a) * r, 0], ...make(i)), 0, 0, a + PI / 2); });
-  const hull = still(...range(5).map((i) => hoop(4.12, i > 3 ? 0.3 : 0.25, i % 2 ? C.mint : C.paper, [0, Y, -2.4 + i * 0.9])), ...around(14, 3.9, (i) => [box(1.95, 0.1, 4.5, "#e6e0cf", [0, -0.2, -1.05], 0), ...range(3).map((k) => box(1.6, 0.14, 1.16, (i + k) % 5 ? "#f1ecde" : C.mint, [0, 0, -2.05 + k * 1.2], 0.07)),
-      // Rails to pull along.
-      ...(i % 7 === 2 || i % 7 === 5 ? [stick([0, 0.3, -2.3], [0, 0.3, 0.9], 0.045, C.gold), stick([0, 0, -1.8], [0, 0.3, -1.8], 0.04, C.gold), stick([0, 0, 0.4], [0, 0.3, 0.4], 0.04, C.gold)] : [])]),
+  const panels = around(14, 3.9, (i) => [box(1.95, 0.1, 4.5, "#e6e0cf", [0, -0.2, -1.05], 0), ...range(3).map((k) => box(1.6, 0.14, 1.16, (i + k) % 5 ? "#f1ecde" : C.mint, [0, 0, -2.05 + k * 1.2], 0.07)),
+    // Rails to pull along.
+    ...(i % 7 === 2 || i % 7 === 5 ? [stick([0, 0.3, -2.3], [0, 0.3, 0.9], 0.045, C.gold), stick([0, 0, -1.8], [0, 0.3, -1.8], 0.04, C.gold), stick([0, 0, 0.4], [0, 0.3, 0.4], 0.04, C.gold)] : [])]);
+  yield;
+  const hull = still(...panels, ...range(5).map((i) => hoop(4.12, i > 3 ? 0.3 : 0.25, i % 2 ? C.mint : C.paper, [0, Y, -2.4 + i * 0.9])),
     cut((q) => { q.absarc(0, 0, 3.98, 0, PI * 2); const h = new THREE.Path(); h.absarc(0, 0, 2.75, 0, PI * 2, true); q.holes.push(h); }, 0.12, "#e6e0cf", [0, Y, -2.55], 0), hoop(2.78, 0.13, C.navy, [0, Y, -2.48]), hoop(2.98, 0.045, C.gold, [0, Y, -2.47]),
     ...around(5, 3.4, (i) => i > 3 ? [] : [box(0.8, 0.5, 0.16, C.navy, [0, -0.25, -2.44]), box(0.68, 0.38, 0.06, cloth[i], [0, -0.19, -2.365], 0)]), box(4.7, 0.16, 3.5, C.navy, [0, D - 0.16, -0.65], 0.03));
+  yield;
   const base = still(box(5.6, 1, 4.4, C.navy, [0, 0, -0.6], 0.08), turn(cut(polygon([[0, 0], [3.5, 0], [3.5, D - 0.03], [3.4, D - 0.03]]), 2.1, C.gold, [0, 0, 4.6], 0), PI / 2), ...[-1, 1].flatMap((s) => [stick([s, 0.55, 4.45], [s, D + 0.5, 1.35], 0.035, C.paper), rod(0.03, 0.03, 0.55, C.paper, [s, 0, 4.45]), rod(0.03, 0.03, 0.55, C.paper, [s, D - 0.05, 1.35])]), rod(0.05, 0.08, 0.8, C.navy, [1.2, Y + 4.2, -1.6]), turn(rod(0.46, 0.1, 0.2, C.paper, [1.2, Y + 5, -1.6]), 0, 0.7, -0.4));
   const night = quiet(disc(4.02, 0.08, C.deep, [0, Y, -4.05], 64));
   // The Earth, painted with soft made-up clouds over land.
@@ -191,13 +219,18 @@ function* space(): Making {
     c.fillStyle = "#3f97a0"; c.fillRect(0, 0, 4, 2);
     range(120).forEach((i) => { const cloud = i > 80, near = i % 5; c.fillStyle = cloud ? "#f7fbf6" : i % 3 ? "#7fae7b" : "#d9c48a"; c.beginPath(); c.ellipse(near * 0.75 + 0.2 + noise(i) * 0.6, cloud ? noise(i, 2) * 2 : 0.3 + noise(near, 3) + noise(i, 4) * 0.5, 0.1 + noise(i, 5) * 0.2, cloud ? 0.03 : 0.12, cloud ? 0 : i, 0, 7); c.fill(); });
   }, [0, 0, 0]).material as THREE.MeshLambertMaterial;
+  yield;
   const earth = quiet(solid(new THREE.SphereGeometry(2.7, 48, 32), map)), globe = turn(group([0.5, Y - 2.45, -3.2], earth), 0, 0, 0.35); globe.scale.z = 0.22; earth.receiveShadow = night.receiveShadow = false;
 
-  const suit = (color: string, skin: string, h: number, hair: Hair) => walker(color, skin, h, { hair, tint: "#3b2416", legs: color, shoes: C.navy, seed: 1 }), body = suit(C.gold, C.sand, S, "short"), mates = [suit(C.teal, "#94613a", 1.5, "bun"), suit(BRICK, "#c08a55", 1.5, "curls")], flyers = [body, ...mates].map((m, i) => { m.position.y = i ? -1.14 : -2; return group([0, 0, 0], m); });
+  const suit = (color: string, skin: string, h: number, hair: Hair) => walker(color, skin, h, { hair, tint: "#3b2416", legs: color, shoes: C.navy, seed: 1 }), body = suit(C.gold, C.sand, S, "short");
+  yield;
+  const mates = [suit(C.teal, "#94613a", 1.5, "bun"), suit(BRICK, "#c08a55", 1.5, "curls")], flyers = [body, ...mates].map((m, i) => { m.position.y = i ? -1.14 : -2; return group([0, 0, 0], m); });
+  yield;
   const belt = quiet(rod(0.18, 0.18, 0.055, C.navy, [0, 0.565, 0], 20)); belt.scale.z = 0.88; body.add(belt);
   const grip = [0.3, 0.2, 0.62, 0.1], stood: Pose = { armL: grip, armR: grip, legL: [0, 0.06], legR: [0, 0.06] }, reach: Pose = { armL: [1.5, 0.3, 0.1], armR: [0.4, 1.2, 0.6, -0.8], legL: [0.15, 0.15, 0.7], legR: [-0.2, 0.1, 0.9] }, hug = [0.9, 0.1, 1.3, 0.6], knee = [1.9, 0.1, 1.9], tuck: Pose = { armL: hug, armR: hug, legL: knee, legR: knee, back: [0.35], head: [0.3] };
   const crutches = range(2).map(() => size(still(rod(0.045, 0.045, 1.75, C.paper, [0, -1.1, 0]), rod(0.075, 0.09, 0.13, C.navy, [0, -1.18, 0]), stick([0, 0.14, -0.18], [0, 0.14, 0.2], 0.05, C.navy), stick([0, 0.62, 0], [0, 1.02, -0.12], 0.042, C.paper), turn(hoop(0.15, 0.04, C.teal, [0, 1.02, 0.02], 4.7), 2.2, 1.3)), 1.24));
-  const loose = [still(...boxes([0.5, 0.64, 0.07, BRICK], [0.44, 0.6, 0.05, C.paper, 0.02, 0.02, 0.025])), still(rod(0.13, 0.13, 0.4, C.teal, [0, -0.2, 0]), rod(0.08, 0.08, 0.08, C.paper, [0, 0.2, 0])), still(rod(0.04, 0.04, 0.6, C.gold), rod(0.04, 0.01, 0.12, C.navy, [0, -0.12, 0]))], straps = quiet(many(new THREE.BoxGeometry(0.1, 0.7, 0.03).translate(0, 0.35, 0), 6, (i) => (i % 2 ? C.gold : BRICK))), drops = quiet(many(new THREE.IcosahedronGeometry(0.13, 3), 12, "#c4eeee"));
+  const loose = [still(...boxes([0.5, 0.64, 0.07, BRICK], [0.44, 0.6, 0.05, C.paper, 0.02, 0.02, 0.025])), still(rod(0.13, 0.13, 0.4, C.teal, [0, -0.2, 0]), rod(0.08, 0.08, 0.08, C.paper, [0, 0.2, 0])), still(rod(0.04, 0.04, 0.6, C.gold), rod(0.04, 0.01, 0.12, C.navy, [0, -0.12, 0]))], straps = quiet(many(new THREE.BoxGeometry(0.1, 0.7, 0.03).translate(0, 0.35, 0), 6, (i) => (i % 2 ? C.gold : BRICK))), drops = quiet(many(gem(0.13, 3), 12, "#c4eeee"));
+  yield;
   const sky = glows(64, "#fff3d0"), dawn = glows(2, "#ffd27a"), ray = beam([1.9, Y + 0.1, -2.3], [-1.7, D, 1.6], 1.7, "#ffd99a", 0.4, 0.2), star = quiet(ball(0.27, bulb("#fff1cf", 1))), fresh = news();
   range(64).forEach((i) => { const r = Math.sqrt(noise(i)) * 3.7; sky.set(i, cos(i * 2.4) * r, Y + sin(i * 2.4) * r, -3.96, 0.9, 0.05 + noise(i, 2) ** 3 * 0.14); });
   const root = group([0, 0, 0], base, enter(group([0, 0, 0], hull, night, globe, star, sky, quiet(still(...around(14, 3.75, (i) => (i === 3 || i === 4 ? [box(0.34, 0.08, 3, "#fffbe8", [0, 0.1, -0.9], 0)] : []))))), "whole"), ...flyers, ...crutches, ...loose, straps, drops, ray, dawn);
@@ -238,11 +271,13 @@ const FORMS = [
 function* thriller(): Making {
   const LOW = "#143f4b", TRIM = "#2f6d72", Z = -2, F = 0.2, N = FORMS[0].length / 2, FINE = 4;
   const floor = still(...boxes([10.9, 0.18, 8.1, "#2a1d18", 0, 0, -0.65], ...range(17).map((i): [number, number, number, string, number, number, number] => [0.61, 0.02, 7.9, i % 3 ? "#5d4030" : "#523829", -5.04 + i * 0.63, 0.18, -0.65]), [2.5, 0.014, 4.7, BRICK, 0, F, 0.62], [0.12, 0.028, 4.7, C.gold, -1.05, F, 0.62], [0.12, 0.028, 4.7, C.gold, 1.05, F, 0.62]));
+  yield;
   const frame = (x: number, y: number, w: number) => group([x, y, Z + 0.16], ...boxes([w, w * 1.3, 0.09, C.gold], [w - 0.16, w * 1.3 - 0.16, 0.05, C.deep, 0, 0.08, 0.035], [w * 0.55, w * 0.3, 0.05, "#3d6a6c", 0, 0.08, 0.05]), disc(w * 0.18, 0.05, "#4f7f7c", [0, w * 0.68, 0.05]));
   const hall = still(cut(polygon([[-5.42, 0], [-1.58, 0], [-1.58, 4.54], [1.58, 4.54], [1.58, 0], [5.42, 0], [5.42, 5.7], [-5.42, 5.7]]), 0.24, "#1d5560", [0, F, Z], 0), ...boxes([10.84, 0.18, 0.2, TRIM, 0, 5.7, Z + 0.14], [3.7, 0.26, 0.46, "#e4dcc6", 0, F + 4.42, Z + 0.04]),
     ...[-1, 1].flatMap((s) => boxes([0.24, 4.5, 0.42, "#e4dcc6", s * 1.63, F, Z + 0.04], [3.84, 1.5, 0.08, LOW, s * 3.5, F, Z + 0.14], [3.84, 0.1, 0.16, TRIM, s * 3.5, F + 1.5, Z + 0.15], [0.16, 5.7, 2.6, "#1d5560", s * 5.36, F, -0.65], [0.24, 1.5, 2.6, LOW, s * 5.34, F, -0.65], [0.3, 0.1, 2.62, TRIM, s * 5.34, F + 1.5, -0.65])), quiet(box(10.9, 0.24, 0.24, "#3a2a20", [0, 5.8, 0.5], 0)), frame(4.55, 2.75, 0.95), frame(3.55, 3.3, 0.75), frame(-4.3, 3, 1),
     // A tall clock.
     group([2.62, F, Z + 0.48], ...boxes([0.78, 0.5, 0.5, WALNUT], [0.6, 1.75, 0.4, "#4d3423", 0, 0.5], [0.82, 0.8, 0.52, WALNUT, 0, 2.2], [0.4, 1.35, 0.05, C.deep, 0, 0.7, 0.19], [0.03, 0.22, 0.02, C.deep, 0, 2.62, 0.3], [0.14, 0.03, 0.02, C.deep, 0.06, 2.62, 0.3]), disc(0.29, 0.05, "#e4dcc6", [0, 2.62, 0.26])));
+  yield;
   const leaf = group([-1.47, F + 0.03, Z + 0.12], still(box(2.94, 4.36, 0.15, C.gold, [1.47, 0, 0]), ...[-1, 1].flatMap((s) => [0.78, 2.16].flatMap((x) => [0.3, 2.2].flatMap((y) => boxes([1.12, 1.7, 0.05, "#a87b2e", x, y, s * 0.075], [0.86, 1.44, 0.05, "#c59440", x, y + 0.13, s * 0.095])))), ball(0.13, C.deep, [2.7, 2.02, 0.18]), hoop(0.2, 0.045, C.deep, [1.47, 2.95, 0.15])));
 
   // What waits outside: a gold night, a low moon and one shape.
@@ -263,9 +298,14 @@ function* thriller(): Making {
   };
 
   const wire = bulb("#fff0c8"), pendant = put(group([0, 0, 0], quiet(still(rod(0.016, 0.016, 1.25, C.deep, [0, -1.25, 0]), rod(0.07, 0.42, 0.26, C.teal, [0, -1.5, 0]))), quiet(ball(0.13, wire, [0, -1.56, 0]))), -3.2, 5.8, 0.6);
-  const one = put(walker(C.teal, C.sand, 1.5, { hair: "bob", legs: C.navy, seed: 3 }), 0, F, 0.7, 2.15), two = roller(C.mint, "#94613a", C.gold, 1.45, { hair: "curls", legs: C.navy, seed: 8 });
+  yield;
+  const one = put(walker(C.teal, C.sand, 1.5, { hair: "bob", legs: C.navy, seed: 3 }), 0, F, 0.7, 2.15);
+  yield;
+  const two = roller(C.mint, "#94613a", C.gold, 1.45, { hair: "curls", legs: C.navy, seed: 8 });
+  yield;
   // The film crew: camera, light and clapper.
   const shooter = put(walker(C.navy, "#c08a55", 1.45, { hair: "cap", legs: "#6e8a93", seed: 12 }), 4, F, 1.45, -2.25), holder = put(walker(BRICK, C.sand, 1.45, { hair: "bun", seed: 15 }), 4.7, F, -0.3, -1.45);
+  yield;
   const arm = group([-1, 1.12, 0.03], still(box(2.05, 0.3, 0.12, C.paper, [1, 0, 0], 0), ...range(4).map((i) => turn(box(0.23, 0.3, 0.15, C.navy, [0.32 + i * 0.5, 0, 0], 0), 0, 0, -0.35)))), clap = size(put(group([0, 0, 0], still(...boxes([2.05, 1.12, 0.12, "#164a6e"], ...range(3).map((i): [number, number, number, string, number, number] => [1.6 - i * 0.34, 0.06, 0.14, C.paper, -0.1 - i * 0.17, 0.22 + i * 0.28]))), arm), 4.25, F, 2.75, -0.3), 0.74);
   const lit = quiet(many(new THREE.SphereGeometry(0.21, 20, 14), 5, "#ffe2a4")), LX = (i: number) => -4.95 + i * 1.55; Object.assign(lit.material, { emissive: new THREE.Color("#ffb84a"), emissiveIntensity: 0.75 });
   const mist = glows(14, "#cfe3d6"), halo = glows(9, "#ffcb6b", 0.7), key = beam([4.42, 3.12, -0.88], [1, 1.6, Z + 0.2], 0.95, "#ffeebc", 0.3, 0.2), knocks = [0.045, 0.095, 0.145], shield: Pose = { armL: [0.2, 0.35, 0.7], armR: [1.6, -0.05, 1.5, 0.7], back: [-0.16], legL: [0.35, 0.1, 0.1], legR: [-0.3, 0.1, 0.25] }, fresh = news();
@@ -313,30 +353,38 @@ function* reel(): Making {
 
   // 1940. A veteran rolls up a new cut in the kerb.
   const soldier = roller("#7a7440", "#dcb27c", C.navy, 0.72, { hair: "cap", shoes: "#5f5a30", legs: "#7a7440", seed: 3 });
+  yield;
   const kalamazoo: Act = { moves: [soldier, at(extra(0, 0.72, "wave"), 1.06, K, 0.12, -0.9), at(car("#3b5a73", 0.62), -0.85, T, -0.72, 1.2), at(size(lamppost(), 0.4), 0.25, K, 1.15)], set: stage("#4b6470", laid((s) => { [[-0.12, -1.4], [-0.12, -0.56], [0.34, -0.56], [0.34, -0.04], [-0.12, -0.04], [-0.12, 1.4]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.absarc(0, 0, 1.4, 1.65, -1.65, true); }), ramp(-0.12, 0.34, 0.3), shop(0.62, -0.72, 1.2, 1.5, BRICK, C.teal)),
     go(on, _, p) { const t = on * ease(p, 0.05, 0.5), x = mix(-0.98, 0.5, ease(t)), up = clamp((x + 0.12) / 0.46); put(soldier, x, T + 0.14 * up, 0.31); soldier.rotation.z = 0.3 * sin(up * PI); soldier.roll(x + 1); } };
+  yield;
 
   // 1969. Hands go up along the bench.
   const bench = (i: number, r: number) => { const a = (i - 2) * 0.34; return [sin(a) * r, 0.72 - cos(a) * r, -a] as const; }, members = range(5).map((i) => { const [x, z, way] = bench(i, 1.5); return put(quiet(walker(cloth[i], wood(i * 3 + 2), 0.76, { hair: (["bob", "short", "bun"] as const)[i % 3], seed: i + 30 })), x, T + 0.12, z, way); });
+  yield;
   const council: Act = { moves: [...members, ...[-0.62, -0.05].map((x, i) => at(extra(i, 0.7, {}, "sit"), x, T, 0.95, PI)), at(rider(C.paper, "#94613a", C.navy, 0.72, { hair: "bun", seed: 5 }), 0.62, T, 0.8, 1.75)], set: stage("#c98a63", ...boxes([2.3, 1.75, 0.08, C.pine, 0, T, -1.08], ...[-0.62, -0.05].map((x): [number, number, number, string, number, number, number] => [0.3, 0.2, 0.28, C.honey, x, T, 0.95])), disc(0.27, 0.05, C.gold, [0, 1.52, -1.02]), disc(0.2, 0.05, C.paper, [0, 1.52, -1]),
       ...range(5).map((i) => { const [x, z, way] = bench(i, 1.16); return turn(group([x, T, z], ...boxes([0.46, 0.46, 0.1, C.olive], [0.47, 0.05, 0.28, C.paper, 0, 0.46, -0.04], [0.02, 0.16, 0.02, C.deep, -0.12, 0.5])), way); })),
     go(on, time) { members.forEach((m, i) => { const nod = sin(time * 1.3 + i * 2) * 0.05; m.pose(between({ ...poses.carry, head: [0.12 + nod] }, { ...poses.carry, armL: [0.1, 2.85 + nod, 0.14], head: [nod] }, ease(on, 0.35 + Math.abs(i - 2) * 0.12, 0.7 + Math.abs(i - 2) * 0.12))); }); } };
+  yield;
 
   // 1973. Every corner gets its cut.
   const digger = put(walker(C.gold, "#94613a", 0.72, { hair: "cap", shoes: BRICK, legs: C.deep, seed: 6 }), -0.78, K, 0.42, 0.75), drill = turn(still(rod(0.02, 0.012, 0.28, "#8b949a", [0, -0.28, 0]), rod(0.055, 0.05, 0.3, C.deep), stick([-0.15, 0.33, 0], [0.15, 0.33, 0], 0.018, C.deep)), 0.75, 0.12), corners = [[-1, 1], [1, 1], [-1, -1], [1, -1]], ramps = put(still(...corners.map(([x, z]) => ramp(x * 0.12, x * 0.43, z * 0.62))), 0, 0, 0), grit = puffs(7, "#e9dcc0", 0.07);
+  yield;
   const state: Act = { moves: [digger, drill, ramps, grit, at(extra(7, 0.74, "relaxed"), 0.98, K, 0.62, -0.7), at(tree(C.pine), -0.85, K, -0.8), picture(0.72, 0.36, (c) => { c.fillStyle = C.navy; c.fillRect(0, 0, 1, 1); c.fillStyle = C.paper; year(c, "1973", 0.36, 0.19, 0.24); }, [0, 1.12, -1.05])], set: stage("#4b6470", ...corners.map(([x, z]) => laid((s) => { s.moveTo(x * 0.42, -z * 0.3); s.lineTo(x * 1.36, -z * 0.3); s.absarc(0, 0, 1.4, Math.atan2(-z * 0.3, x * 1.36), Math.atan2(-z * 1.36, x * 0.42), x * z > 0); })), ...boxes(...range(5).map((i): [number, number, number, string, number, number, number] => [0.09, 0.012, 0.42, C.paper, -0.26 + i * 0.13, T, 0.76]), [0.78, 0.42, 0.04, C.navy, 0, 1.09, -1.08], [0.05, 1.1, 0.03, C.deep, 0, T, -1.08]), shop(0.86, -0.78, 0.8, 0.95, C.teal, C.gold)),
     go(on, time) { const buzz = sin(time * 55) * 0.012 * on; drill.position.set(-0.5, T + 0.42 + buzz, 0.66); digger.pose({ ...holding, armL: [0.85, 0.12, 0.35, 0.15], armR: [0.85, 0.12, 0.35, 0.15], back: [0.28 + buzz], head: [0.2] }); ramps.scale.y = 0.01 + ease(on, 0.25, 0.9); ramps.position.y = T * (1 - ramps.scale.y) - 0.01; grit.rise(time * 1.6, [-0.42, T, 0.72], 0.34, on, 0.12); } };
+  yield;
 
   // 1976. The act gets its signature.
   const line = quiet(cord(range(9).map((i) => [i * 0.1 - 0.42, 0.35 + (i % 2) * 0.12 + noise(i, 3) * 0.14, 0]), 0.018, C.gold)), pen = still(stick([0, 0, 0], [0.1, 0.14, 0.12], 0.02, C.gold), stick([0.1, 0.14, 0.12], [0.6, 0.85, 0.6], 0.06, C.navy)), tip = new THREE.Vector3(); line.position.z = 0.05;
   const act: Act = { moves: [turn(group([0, T + 0.22, -0.35], picture(1.36, 1.8, (c) => { c.fillStyle = C.navy; c.fillRect(0.2, 0.2, 0.96, 0.13); range(5).forEach((i) => c.fillRect(0.2, 0.5 + i * 0.15, 0.96 - noise(i) * 0.34, 0.05)); }, [0, 0, 0.032]), line, pen), 0, -0.1), at(rider(C.gold, "#94613a", C.navy, 0.76, { hair: "bun", pose: "clap", seed: 1 }), 1.02, T, 0.42, 2.7), ...[[0, -1.02, 0.42], [4, -0.62, 0.95], [3, 0.42, 1.02]].map(([i, x, z]) => at(extra(i, 0.75, i ? UP : "clap"), x, T, z, -x * 0.5))],
     set: stage(C.pine, rod(1.02, 1.08, 0.12, WALNUT, [0, T, -0.25], 40), turn(box(1.5, 1.98, 0.06, WALNUT, [0, T + 0.12, -0.36], 0), 0, -0.1)), go(on) { const t = clamp((on - 0.3) / 0.68); line.grow(t); line.curve.getPoint(t, tip); pen.position.set(tip.x, tip.y, 0.06); } };
+  yield;
 
   // 1990. A crowd on the steps of the Capitol.
   const folk = crowd(11, "stand", { ...UP, armR: [0.7, 0.1, 1.2, 0.5] }), party = confetti(54);
   const capitol: Act = { moves: [folk, party, at(rider(BRICK, C.sand, C.navy, 0.64, { hair: "short", pose: UP, seed: 3 }), 0.8, T, 0.84, -2.1), at(rider(C.teal, "#6a4227", C.navy, 0.64, { hair: "bun", pose: "clap", seed: 8 }), -0.8, T, 0.84, -0.8)], set: stage("#7fa07a", ...boxes(...range(5).map((i): [number, number, number, string, number, number, number] => [2.3 - i * 0.12, 0.09 * (i + 1), 0.16, STONE, 0, T, 0.36 - i * 0.15]), [2.55, 0.45, 0.82, STONE, 0, T, -0.68], [2.5, 0.62, 0.6, C.paper, 0, T + 0.45, -0.72], [2.56, 0.07, 0.66, STONE, 0, T + 1.07, -0.72], [0.24, 0.42, 0.03, C.navy, 0, T + 0.45, -0.41], [1.28, 0.08, 0.72, STONE, 0, T + 1.12, -0.6], ...[-1.1, -0.9, -0.7, 0.7, 0.9, 1.1].map((x): [number, number, number, string, number, number, number] => [0.09, 0.3, 0.02, C.teal, x, 0.7, -0.41])),
       ...range(6).map((i) => rod(0.042, 0.05, 0.67, C.paper, [-0.52 + i * 0.208, T + 0.45, -0.32], 12)), cut(polygon([[-0.66, 0], [0.66, 0], [0, 0.24]]), 0.66, C.paper, [0, T + 1.2, -0.6], 0), rod(0.42, 0.44, 0.3, C.paper, [0, T + 1.28, -0.62], 28), rod(0.47, 0.47, 0.05, STONE, [0, T + 1.57, -0.62], 28), ball(0.42, C.navy, [0, T + 1.6, -0.62]), rod(0.09, 0.1, 0.16, C.paper, [0, T + 2, -0.62]), rod(0.005, 0.07, 0.16, C.gold, [0, T + 2.16, -0.62])),
     go(on, time) { folk.place((o, i) => { const row = i % 4, x = ((i * 0.618) % 1) * 1.9 - 0.95; put(o, row ? x : x * 0.3, T + 0.09 * row + Math.abs(sin(time * (3 + noise(i)) + i)) * 0.05 * on, row ? 0.62 - row * 0.15 : 0.72 + noise(i, 3) * 0.3, noise(i, 4) - 0.5 - x * 0.3); o.scale.setScalar(0.54 + noise(i, 5) * 0.07); }); party.fall(on > 0.3 ? (0.3 + time * 0.14) % 1 : 0, [0, 0.9, 0.2], 1.4, 0.5); } };
+  yield;
 
   // 2025. The ball goes up, over and in.
   const RUST = "#c9772c", X = 0.92, Y = 1.5, guard = put(roller(C.navy, "#6a4227", C.deep, 0.76, { hair: "short", seed: 21 }), 0.12, T, -0.12, 2.75), ace = put(roller(C.gold, "#dcb27c", C.navy, 0.8, { hair: "bun", seed: 20 }), -0.78, T, 0.52, 0.12), shot = still(ball(0.115, RUST), hoop(0.115, 0.005, C.deep)), fans = crowd(9, "sit", UP);
@@ -349,12 +397,14 @@ function* reel(): Making {
       shot.position.set(mix(-0.5, X, near), back ? T + 0.1 + Math.abs(sin(back * PI * 1.5)) * 0.44 : mix(mix(mix(0.52, 1.2, wind), Y, fly), T + 0.1, drop * drop) + sin(fly * PI) * 0.85, mix(0.44, 0.05, near)); shot.rotation.z = -t * 20;
       const rest = poses.carry, high = [2.45, 0.02, 0.35, 0.25]; ace.pose(between(rest, { armL: high, armR: high, head: [-0.3] }, wind * (1 - ease(t, 0.5, 0.8)))); guard.pose(between(rest, UP, ease(t, 0.12, 0.26) * (1 - ease(t, 0.5, 0.7))));
     } };
+  yield;
 
   const acts = [kalamazoo, council, state, act, capitol, court], turned = (i: number) => (i / 6) * PI * 2;
   const stages = acts.map(({ set, moves }, i) => turn(group([sin(turned(i)) * 3.45, 0.64, cos(turned(i)) * 3.45], set, ...moves), turned(i)));
   const shady = stages.map((s) => { const all: THREE.Object3D[] = []; s.traverse((o) => { if (o.castShadow) all.push(o); }); return all; });
   const plate = cut((s) => { s.absarc(0, 0, 5.4, 0, PI * 2); range(6).forEach((i) => { const h = new THREE.Path(), a = turned(i + 0.5); h.absarc(cos(a) * 1.75, sin(a) * 1.75, 0.44, 0, PI * 2, true); s.holes.push(h); }); }, 0.28, C.navy, [0, 0.48, 0], 0); plate.rotation.x = PI / 2;
   const table = group([0, 0, 0], still(plate, rod(5.2, 5.2, 0.1, C.deep, [0, 0.27, 0], 64), rod(4.4, 4.6, 0.28, C.gold, [0, 0, 0], 72), ...range(72).map((i) => turn(box(0.13, 0.1, 0.03, C.paper, [sin(turned(i / 12)) * 5.42, 0.43, cos(turned(i / 12)) * 5.42], 0), turned(i / 12))), rod(0.62, 0.66, 0.2, C.gold, [0, 0.6, 0], 40), rod(0.2, 0.24, 0.34, C.navy, [0, 0.78, 0])), ...stages);
+  yield;
   table.userData.first = true;
   // Behind it a strip of film runs from one spool to the other, a frame for each year.
   const W = 1.75, M = 4.35, film = picture(W * 6, 1.25, (c) => {
@@ -363,6 +413,7 @@ function* reel(): Making {
   }, [0, 0.5, -4.35]), map = (film.material as THREE.MeshLambertMaterial).map!, arc = new THREE.RingGeometry(M - 0.62, M + 0.62, 120, 1, 0, PI); map.wrapS = THREE.RepeatWrapping; film.geometry = arc;
   range(242).forEach((i) => arc.attributes.uv.setXY(i, (((0.5 - (i % 121) / 120) * PI * M) / W + 0.5) / 6, i > 120 ? 1 : 0));
   const spools = [-1, 1].map((s) => put(quiet(still(disc(0.72, 0.05, C.gold), disc(0.7, 0.05, C.navy, [0, 0, 0.012]), ...range(5).map((i) => disc(0.15, 0.05, C.mint, [sin(i * 1.257) * 0.43, cos(i * 1.257) * 0.43, 0.025])))), s * (M + 0.3), 0.86, -4.24));
+  yield;
   const gate = still(...[-1, 1].flatMap((s) => boxes([W + 0.1, 0.09, 0.12, C.gold, 0, s * 0.66 - 0.045], [0.09, 1.4, 0.12, C.gold, s * 0.9, -0.7]))), fresh = news(); gate.position.set(0, 0.5 + M, -4.33);
   const root = group([0, 0, 0], table, enter(group([0, 0, 0], film, ...spools, gate), "stands", 0.3));
   yield;

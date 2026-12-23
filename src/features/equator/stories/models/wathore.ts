@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, armchair, beam, bench, between, box, boxShape, clamp, coins, confetti, cord, cut, ease, enter, fuse, glows, group, hoop, many, mix, noise, paint, person, polygon, poses, range, rider, rod, roller, seated, sheet, sign, sitter, size, solid, turn, walker, WOODS, wood, type Backdrop, type Color, type Look, type Making, type Models, type Mover, type Pose, type V3 } from "./kit";
+import { C, each, armchair, beam, bench, between, box, boxShape, clamp, coins, confetti, cord, cut, ease, enter, fuse, gem, glows, group, hoop, many, mix, noise, paint, person, polygon, poses, range, rider, rod, roller, seated, sheet, sign, sitter, size, solid, turn, walker, WOODS, wood, type Backdrop, type Color, type Look, type Making, type Models, type Mover, type Pose, type V3 } from "./kit";
 
 const PI = Math.PI, BRICK = "#b5674a", OAK = "#a8763b", BARK = "#5b4027", TYRE = "#12283a", LEAF = "#4d8a62", GLOW = "#ffe6b0";
 const cube = (w: number, h: number, d: number, color: Color, at?: V3) => box(w, h, d, color, at, 0);
@@ -55,6 +55,7 @@ function* path(): Making {
   const plants = many(new THREE.SphereGeometry(0.215, 14, 10), beds.length, (i) => (beds[i][1] === beds[i][2] ? C.gold : i % 2 ? C.pine : "#5f8f63"));
   const campus = world(0, C.mint, "#7fae6e", box(2.6, 0.5, 0.55, BRICK, [-0.05, 0, -0.95]), cube(2.4, 0.03, 0.4, BARK, [-0.05, 0.5, -0.95]), plant(0.7, [1.2, 0, 0.5]), plant(0.55, [-0.75, 0, 1.15]),
     ...range(2).flatMap((l) => round(11, -0.7 + l * 0.3, (k) => [cube(0.35 + noise(k, l) * 0.17, 0.22, 0.05, (k + l) % 3 ? "#9ccbbf" : C.sea)])));
+  yield;
   // PwC: an office of files
   const piles = [[-1.2, -0.5, 9], [-0.7, -1, 8], [1.3, 0, 12]].flatMap(([x, z, n]) => range(n).map((r) => [x, z, r, r / n]));
   const files = many(boxShape(0.44, 0.1, 0.34), piles.length, (i) => [C.gold, C.paper, C.teal, C.sand, BRICK][Math.floor(noise(i, 4) * 5)]);
@@ -62,11 +63,14 @@ function* path(): Making {
     box(1.5, 0.1, 0.7, OAK, [0.4, 0.5, -0.8]), box(1.2, 0.5, 0.5, BARK, [0.4, 0, -0.8]), cube(0.5, 0.35, 0.04, C.deep, [0.2, 0.6, -0.9]), pot(0.65, [1.2, 0, 0.7]),
     // A calculator
     turn(group([-1.05, 0, 0.4], box(0.6, 0.85, 0.14, C.navy), cube(0.5, 0.2, 0.05, C.mint, [0, 0.6, 0.06]), ...range(12).map((i) => cube(0.1, 0.07, 0.04, i % 4 > 2 ? C.gold : C.paper, [-0.18 + (i % 4) * 0.12, 0.1 + Math.floor(i / 4) * 0.14, 0.08]))), 0.35, -0.2));
+  yield;
   // Ross: a hall that fills with light
   const pane = paint("#7fa9ae", { emissive: GLOW, side: THREE.DoubleSide }), glass = solid(new THREE.CylinderGeometry(1.5, 1.5, 1.8, 24, 1, true, PI - 1.25, 2.5), pane, [0, 1, 0]);
   const hall = world(2, C.gold, C.sand, ...round(10, -2.2, () => [cube(0.2, 2.1, 0.09, C.honey), cube(0.3, 0.14, 0.14, C.honey, [0, 2, 0])]), ...range(6).map((i) => { const a = (i - 2.5) * 0.5; return turn(cube(0.07, 1.97, 0.12, C.paper, [Math.sin(a) * 1.5, 0, -Math.cos(a) * 1.5]), -a); }),
     ...[0.05, 1, 1.95].map((y) => turn(hoop(1.5, 0.035, C.paper, [0, y, 0], 2.5), 0, PI / 2, -PI / 2 - 1.3)), pot(0.75, [-1.4, 0, 0.25]), pot(0.75, [1.4, 0, 0.25]));
-  const pals = [C.teal, BRICK].map((c, i) => { const h = who(3 + i * 2, c, 1.05); h.position.set(i * 1.5 - 0.75, 0, -0.75); return h; });
+  yield;
+  const pals = yield* each([C.teal, BRICK], (c, i) => { const h = who(3 + i * 2, c, 1.05); h.position.set(i * 1.5 - 0.75, 0, -0.75); return h; });
+  yield;
   const beams = [-0.62, 0.62].map((x) => beam([x, 1.75, -1.15], [x * 1.2, 0, 0.75], 0.5, GLOW, 0.4, 0.2));
   const signs = ["Temple", "PwC", "Ross"].map((n, i) => flat(sign(n, 0.78, i > 1 ? C.gold : C.navy, i > 1 ? C.navy : C.paper), [spots[i][0], 0.22 + i * 0.44, spots[i][2] + R + 0.05]));
 
@@ -85,18 +89,23 @@ function* path(): Making {
     });
     range(6).forEach((i) => { const h = 0.4 + noise(i, 9) * 0.3 + i * 0.14; bar(c, i % 2 ? C.teal : C.gold, W * 2 + 0.34 + i * 0.38, 1.95 - h, 0.26, h); bar(c, C.navy, W * 2 + 0.24, 1.95, 2.4, 0.06); bar(c, C.mint, W * 2 + 0.24, 2.2 + i * 0.2, 1 + noise(i, 3) * 1.3, 0.08); });
   }));
+  yield;
   const pages = [2, 0, 1].map((k) => { const m = leaf(W, H, ink, [k / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]); m.position.set(k > 1 ? -W : 0, H / 2, k === 1 ? 0.05 : 0.02); return m; }), page = pages[2];
   const ticks = many(cut(polygon([[0, 0], [0.12, -0.15], [0.4, 0.2], [0.12, -0.05]]), 0.02, BRICK).geometry, 6, BRICK);
   const pen = turn(still([0, 0, 0], rod(0.045, 0.008, 0.26, C.gold), rod(0.12, 0.05, 1.3, C.teal, [0, 0.26, 0]), rod(0.12, 0.12, 0.08, C.gold, [0, 1.5, 0]), rod(0.07, 0.11, 0.5, C.teal, [0, 1.6, 0])), 0, 0.75, -0.6);
+  yield;
   const book = turn(group([-1.05, 2.2, -2.5], still([0, 0, 0], ...[-1.5, 1.5].flatMap((x) => [box(3.1, H + 0.24, 0.09, C.navy, [x, -0.12, -0.25]), cube(3, H + 0.02, 0.15, C.sand, [x, -0.01, -0.12]), turn(box(0.16, 5.6, 0.12, OAK, [x * 1.5, -2.2, -0.4]), 0, 0, x * 0.04)]), box(5.6, 0.14, 0.5, OAK, [0, -0.28, -0.08])), ...pages, ticks, pen), 0, -0.17);
 
   const hero = lead(1.36);
+  yield;
   // The move west in a removal van
   const van = still([0, 0.22, 3], box(0.8, 0.6, 0.45, C.paper, [-0.17, 0.12, 0]), box(0.35, 0.4, 0.45, BRICK, [0.4, 0.12, 0], 0.07), cube(0.3, 0.15, 0.5, "#cfe6e2", [0.45, 0.35, 0]), cube(0.6, 0.1, 0.5, C.teal, [-0.2, 0.3, 0]), ...[-0.3, 0.35].map((x) => turn(rod(0.11, 0.11, 0.5, TYRE, [x, 0.11, -0.24]), 0, PI / 2)));
   const street = still([0, 0, 0], ground(10.7, 7.2, "#7fc4be"), cube(9.7, 0.02, 0.6, C.deep, [0, 0.2, 3]), ...range(11).map((i) => cube(0.4, 0.012, 0.05, C.sand, [-4.5 + i * 0.9, 0.22, 3])), oak(1.05, [-4.8, 0.2, -2.3]), oak(1.05, [4.6, 0.2, -2.3]), plant(0.8, [-1.9, 0.2, 1.7]), plant(0.8, [1.8, 0.2, 1.8]));
+  yield;
   const hop = (h: number, u: number, o: THREE.Object3D) => { const [a, b] = [spots[h], spots[h + 1]]; o.position.set(mix(a[0], b[0], u) + 0.2, mix(a[1], b[1], u) + 5.4 * u * (1 - u), mix(a[2], b[2], u) + 0.65); };
   // A gold line follows each jump.
   const lines = [0, 1].map((h) => cord(range(6).map((i): V3 => { hop(h, i / 5, hero); const { x, y, z } = hero.position; return [x, y, z]; }), 0.03, C.gold));
+  yield;
   const jumps = [0.2, 0.5], ends: Pose[] = [poses.stand, poses.hips, poses.wave];
   let last = -1;
   const root = group([0, 0, 0], enter(street, "ground"), van, group([0, 0, 0], campus, office, hall, group(spots[0], turn(group([-0.95, 0, 0.35], bench(OAK, 0.9)), 0.85), plants), group(spots[1], files), group(spots[2], glass, ...pals, ...beams)), group([0, 0, 0], ...signs), book, enter(hero, "drop", 0.3), ...lines);
@@ -144,17 +153,22 @@ function* ross(): Making {
     c.save(); c.translate(x, y + S); c.rotate(-PI / 2); c.scale(0.1, 0.1); c.lineWidth = 0.85; c.strokeStyle = c.fillStyle = C.navy; c.stroke(way); if (d.endsWith("z")) c.fill(way); c.restore();
   })));
   const notes = icons.map((_, i) => { const [u, v] = [(i % 4) / 4, 1 - Math.floor(i / 4 + 1) / 3]; return leaf(S, S, ink, [u, v, 1 / 4, 1 / 3], [u + 0.05, v + 0.02, 0.01, 0.01]); });
+  yield;
   const board = still([0, 0, 0], cube(9.3, 4.2, 0.16, C.navy, [0, 1.3, -2.1]), ...[1.2, 5.5].map((y) => box(9.5, 0.14, 0.26, OAK, [0, y, -2.1])), ...[-4.7, 4.7].flatMap((x) => [box(0.16, 5.7, 0.26, OAK, [x, 0.2, -2.1]), box(0.2, 0.12, 1.5, OAK, [x, 0.2, -2])]), ...range(3).map((k) => orb(0.09, BRICK, [k * 3.1 - 3.1, 5.4, F + 0.05])),
     // Early drafts in a bin and a plant
-    ground(10.9, 6.9, C.honey), ...range(9).map((i) => cube(10.3, 0.01, 0.02, "#d3ab62", [0, 0.2, -2.9 + i * 0.7])), rod(0.3, 0.24, 0.55, C.teal, [-4.5, 0.2, 2.5]), ...[[-4.5, 0.85, 2.5], [-3.8, 0.35, 2.8], [-3.2, 0.3, 2.4]].map((at) => solid(new THREE.IcosahedronGeometry(0.15), C.paper, at as V3)), pot(1.6, [-5, 0.2, -1.5]));
+    ground(10.9, 6.9, C.honey), ...range(9).map((i) => cube(10.3, 0.01, 0.02, "#d3ab62", [0, 0.2, -2.9 + i * 0.7])), rod(0.3, 0.24, 0.55, C.teal, [-4.5, 0.2, 2.5]), ...[[-4.5, 0.85, 2.5], [-3.8, 0.35, 2.8], [-3.2, 0.3, 2.4]].map((at) => solid(gem(0.15), C.paper, at as V3)), pot(1.6, [-5, 0.2, -1.5]));
+  yield;
   const top = still([1.6, T, Z], box(4.9, 0.09, 1.3, C.paper, [0, -0.09, 0]), ...[-2.2, 2.2].flatMap((x) => [-0.5, 0.5].map((z) => cube(0.09, 0.8, 0.09, OAK, [x, -0.85, z]))), cube(1.2, 0.018, 0.85, C.pine, [0.7, 0, 0.06]), rod(0.4, 0.4, 0.05, C.navy, [1.7, 0, 0]), rod(0.05, 0.05, 0.5, BARK, [0.9, -0.85, -1.3]), rod(0.3, 0.3, 0.07, OAK, [0.9, -0.4, -1.3]));
   // Something for each idea: an app, two speech bubbles and a rocket
   const app = turn(group([-0.2, T, Z], box(0.65, 1.05, 0.07, C.navy, [0, 0, -0.05]), flat(sheet(0.5, 0.9, (c) => { bar(c, C.gold, 0, 0, 0.5, 0.22); range(3).forEach((i) => bar(c, [C.teal, C.navy, BRICK][i], 0.08, 0.35 + i * 0.18, 0.35 - i * 0.08, 0.09)); }, [0, 0, 0], C.mint), [0, 0.08, -0.03])), 0.2);
   const talk = [C.teal, C.gold].map((c, i) => still([0.7 + i * 0.6, T, Z + i * 0.2], cube(0.03, 0.4, 0.03, OAK), cube(0.24, 0.07, 0.2, OAK), box(0.75, 0.45, 0.07, c, [0, 0.4, 0]), turn(cube(0.15, 0.15, 0.05, c, [0.2, 0.3, 0]), 0, 0, PI / 4), ...range(3).map((k) => orb(0.045, C.navy, [k * 0.17 - 0.17, 0.65, 0.03]))));
+  yield;
   const rocket = still([0, 0, 0], rod(0.001, 0.2, 0.35, BRICK, [0, 0.7, 0]), rod(0.2, 0.24, 0.6, C.paper, [0, 0.12, 0]), rod(0.21, 0.21, 0.07, C.gold, [0, 0.5, 0]), rod(0.14, 0.2, 0.1, C.navy), orb(0.09, C.teal, [0, 0.4, 0.17]), ...range(4).map((i) => turn(cut(polygon([[0.17, 0.4], [0.4, 0.02], [0.4, -0.12], [0.19, 0.1]]), 0.03, BRICK, [0, 0, 0], 0), (i * PI) / 2 + 0.4)));
   const trail = cord([[3.2, 1.1, Z], [3.3, 2.4, Z], [4.5, 4, 1], [4.2, 5.2, 0], [3.3, 6.2, 0]], 0.028, C.gold), up = new THREE.Vector3(0, 1, 0), way = new THREE.Vector3();
+  yield;
   const strings = [-0.2, 0.72, 2.95].map((x, k) => cord([[k * 3.05 - 3.05, 5.38, F + 0.05], [k * 3 - 3, 2.6, -1.6], [x, 1.8, 0.4], [x, k < 2 ? 2 : 1.12, Z - 0.1]], 0.022, BRICK));
-  const crew = [who(2, C.teal, 1.62), lead(1.6), who(9, C.pine, 1.68), roller(C.gold, wood(5), C.navy, 1.5, look(7)), who(10, BRICK, 1.5)];
+  const crew = yield* each([() => who(2, C.teal, 1.62), () => lead(1.6), () => who(9, C.pine, 1.68), () => roller(C.gold, wood(5), C.navy, 1.5, look(7)), () => who(10, BRICK, 1.5)], (make) => make());
+  yield;
   [[-4.3, 0.1, 2.5], [-2.75, 1.1, 0.75], [4.55, 0.1, -2.35], [-1.75, Z, 0], [2.45, 0.8, -0.1]].forEach(([x, z, y], i) => { crew[i].position.set(x, i === 4 ? 0.36 : 0.2, z); crew[i].rotation.y = y; });
   let last = -1;
   const root = group([0, 0, 0], enter(board, "ground"), group([0, 0, 0], ...notes), group([0, 0, 0], top, app, ...talk), group([0, 0, 0], rocket, trail, ...strings), group([0, 0, 0], ...crew));
@@ -191,29 +205,33 @@ function* ross(): Making {
 function* blda(): Making {
   const Y = 4.72, R = 1.82;
   // The halves share one wavy edge, so they fit like a puzzle.
-  const halves = [-1, 1].map((s, i) => group([0, Y, 0], cut((o) => { o.moveTo(0, -R); o.absarc(0, -1.12, 0.24, -PI / 2, PI / 2); o.absarc(0, 1.12, 0.24, -PI / 2, PI / 2, true); o.absarc(0, 0, R, PI / 2, PI * (i ? -0.5 : 1.5), !!i); }, 0.5, i ? C.gold : C.navy), flat(sign(i ? "UBLDA" : "BLDA", 0.76, i ? C.navy : C.paper, i ? C.gold : C.navy), [s * 0.92, -0.38, 0.25])));
+  const halves = yield* each([-1, 1], (s, i) => group([0, Y, 0], cut((o) => { o.moveTo(0, -R); o.absarc(0, -1.12, 0.24, -PI / 2, PI / 2); o.absarc(0, 1.12, 0.24, -PI / 2, PI / 2, true); o.absarc(0, 0, R, PI / 2, PI * (i ? -0.5 : 1.5), !!i); }, 0.5, i ? C.gold : C.navy), flat(sign(i ? "UBLDA" : "BLDA", 0.76, i ? C.navy : C.paper, i ? C.gold : C.navy), [s * 0.92, -0.38, 0.25])));
+  yield;
   // Each ring is a flat hoop with its own trim. What rides on it stays upright.
   const wide = [2.3, 2.78, 3.26, 3.74], bands = wide.map((r, i) => {
     const w = 0.16, n = 12 + i * 4;
     return still([0, 0, 0], turn(solid(new THREE.LatheGeometry(range(8).map((k) => new THREE.Vector2(r + (k > 0 && k < 5 ? w : -w), k > 2 && k < 7 ? w : -w)), 80), [C.teal, C.paper, C.pine, C.gold][i]), 0, PI / 2), ...range(n).map((k) => turn(cube(i % 2 ? 0.2 : 0.09, 0.09, 0.05, [C.paper, C.gold, C.mint, C.navy][i], [Math.cos((k / n) * PI * 2) * r, Math.sin((k / n) * PI * 2) * r, 0.17]), 0, 0, (k / n) * PI * 2 + PI / 2)));
   });
-  const load = [
-    range(3).map((i) => group([i * 0.33 - 0.33, 0, 0], person([C.navy, C.gold, C.pine][i], wood(i + 3), 0.57, { ...look(i + 2), pose: "hips" }))),
-    [box(0.4, 0.16, 0.3, C.navy), rod(0.035, 0.12, 0.2, C.gold, [0, 0.16, 0]), rod(0.25, 0.07, 0.35, C.gold, [0, 0.35, 0]), hoop(0.24, 0.025, C.gold, [0, 0.55, 0])],
-    [cube(0.8, 0.13, 0.4, C.honey, [-0.18, 0, 0]), cut(polygon([[0, 0], [0.4, 0], [0, 0.13]]), 0.4, C.gold, [0.22, 0, 0], 0), cube(0.8, 0.6, 0.04, C.navy, [-0.18, 0.13, -0.2]), cube(0.4, 0.05, 0.02, C.paper, [-0.18, 0.55, -0.17]), group([-0.3, 0.13, 0], person(BRICK, wood(4), 0.4, { ...look(5), pose: "talk" }))],
-    [box(1, 0.7, 0.07, C.deep, [0, 0.1, -0.05]), cube(0.9, 0.55, 0.02, C.sea, [0, 0.18, -0.01]), orb(0.12, "#2a1a12", [0, 0.55, 0.02]), orb(0.12, wood(7), [0, 0.5, 0.05]), orb(0.2, C.navy, [0, 0.2, 0]), cube(0.95, 0.1, 0.4, C.deep)],
-  ].map((l, i) => still([0, 0, 0], box(1.2, 0.3, 0.5, [BRICK, C.navy, C.teal, C.pine][i], [0, -0.32, 0], 0.14), cube(1.3, 0.04, 0.6, C.paper, [0, -0.04, 0]), ...l));
+  yield;
+  const load = yield* each([
+    () => range(3).map((i) => group([i * 0.33 - 0.33, 0, 0], person([C.navy, C.gold, C.pine][i], wood(i + 3), 0.57, { ...look(i + 2), pose: "hips" }))),
+    () => [box(0.4, 0.16, 0.3, C.navy), rod(0.035, 0.12, 0.2, C.gold, [0, 0.16, 0]), rod(0.25, 0.07, 0.35, C.gold, [0, 0.35, 0]), hoop(0.24, 0.025, C.gold, [0, 0.55, 0])],
+    () => [cube(0.8, 0.13, 0.4, C.honey, [-0.18, 0, 0]), cut(polygon([[0, 0], [0.4, 0], [0, 0.13]]), 0.4, C.gold, [0.22, 0, 0], 0), cube(0.8, 0.6, 0.04, C.navy, [-0.18, 0.13, -0.2]), cube(0.4, 0.05, 0.02, C.paper, [-0.18, 0.55, -0.17]), group([-0.3, 0.13, 0], person(BRICK, wood(4), 0.4, { ...look(5), pose: "talk" }))],
+    () => [box(1, 0.7, 0.07, C.deep, [0, 0.1, -0.05]), cube(0.9, 0.55, 0.02, C.sea, [0, 0.18, -0.01]), orb(0.12, "#2a1a12", [0, 0.55, 0.02]), orb(0.12, wood(7), [0, 0.5, 0.05]), orb(0.2, C.navy, [0, 0.2, 0]), cube(0.95, 0.1, 0.4, C.deep)],
+  ], (things, i) => still([0, 0, 0], box(1.2, 0.3, 0.5, [BRICK, C.navy, C.teal, C.pine][i], [0, -0.32, 0], 0.14), cube(1.3, 0.04, 0.6, C.paper, [0, -0.04, 0]), ...things()));
   const rings = bands.map((b, i) => group([0, 0, 0], b, load[i]));
   // The first three are there from the start of the club. Each year brings more.
-  const crowd = range(14).map((i) => {
+  const crowd = yield* each(range(14), (i) => {
     const x = Math.ceil(i / 2) * (i % 2 ? 0.66 : -0.6) + 0.3, z = 2.6 + (i % 3) * 0.7, top = [C.pine, BRICK, C.teal, C.gold, C.navy, C.mint, C.paper][i % 7], wheels = i % 5 === 1;
     return { x, z, wheels, year: i < 3 ? 0 : i < 6 ? 1 : i < 10 ? 2 : 3, h: (wheels ? roller(top, wood(i + 20), C.navy, 1.1, look(i + 3)) : who(i + 20, top, 1)), tall: 1.08 };
   });
   const chief = lead(1.16), paper = size(confetti(110), 1.7);
   chief.position.set(-4.15, 0.2, 2.5);
+  yield;
   const floor = still([0, 0, 0], ground(11, 8.4, "#9ccbbf"), ...[-1, 1].map((s) => turn(box(0.26, 5.1, 0.24, C.navy, [s * 1.4, 0.3, -1.4]), 0, 0.16, s * 0.27)), box(1.7, 0.2, 0.2, C.navy, [0, 2.4, -1]), box(4.2, 0.4, 1.7, C.gold, [0, 0.2, -1.3]), turn(rod(0.3, 0.35, 0.5, C.navy, [0, Y, -0.8]), 0, PI / 2), oak(1.4, [4.5, 0.2, -0.9]), oak(1.15, [-5, 0.2, -1.9]), plant(1.2, [3.8, 0.2, -1.7]),
     // The treasurer's table with a cash box and coins
     group([-4.2, 0.2, 3.2], box(1.5, 0.1, 0.8, OAK, [0, 0.6, 0]), box(1.2, 0.6, 0.6, BARK), box(0.5, 0.26, 0.35, BRICK, [-0.35, 0.7, -0.05]), turn(cube(0.5, 0.05, 0.35, BRICK, [-0.35, 1.1, -0.26]), 0, -1.1), ...range(3).map((i) => size(coins(3 + i).translateX(0.12 + i * 0.21).translateY(0.7), 0.3))));
+  yield;
   let last = -1;
   const root = group([0, 0, 0], enter(floor, "ground"), enter(group([0, 0, 0], ...halves), "drop", 0.2), ...rings, group([0, 0, 0], chief, ...crowd.map(({ h }) => h)), paper);
   yield;
@@ -261,16 +279,21 @@ function* conference(): Making {
     wall(5.5, 1.6, -0.95, S), wall(0.24, 2.6, -3.58, 2.32), wall(3.88, 2.6, -0.14, 2.32), cube(1.5, 2.6, 0.05, C.teal, [X, 2.3, -3.4]), cube(3.5, 1.9, 0.05, DARK, [-0.05, 2.5, -3]),
     ...range(6).map((i) => rod(0.15, 0.15, 4.8, i % 2 ? BRICK : "#9c5840", [(i > 2 ? 1.3 : -4.6) + i * 0.24, F, -3.4 + (i % 2) * 0.08])), box(7.7, 0.24, 1.6, BARK, [-0.95, 4.9, -2.7]), ...[X, -0.4].map((x) => rod(0.13, 0.17, 0.3, TYRE, [x, 4.7, -2])),
     box(0.6, 0.85, 0.35, BARK, [-0.35, S, -1.3]), turn(box(0.8, 0.06, 0.5, OAK, [-0.35, S + 0.85, -1.3]), 0, 0.2), pot(0.9, [2, S, -2.8]), pot(0.9, [-3.9, S, -2.8]));
+  yield;
   // Live captions. Words come one at a time and lines move up.
   const ink = paint(C.paper, { emissive: GLOW }), words = many(new THREE.BoxGeometry(1, 0.17, 0.03).translate(0.5, 0, 0), 20, C.paper);
   words.material = ink; words.castShadow = false;
-  const speaker = who(3, C.mint, 1.42), guest = roller(C.gold, wood(12), C.paper, 1.38, look(8));
+  const speaker = who(3, C.mint, 1.42);
+  yield;
+  const guest = roller(C.gold, wood(12), C.paper, 1.38, look(8));
+  yield;
   speaker.position.set(-0.42, S, -1.85); guest.rotation.order = "ZYX";
   // The interpreter on the stage and once more, close up in the window
   const signer = [1.45, 2.5].map((h) => walker(C.navy, WOODS[2], h, { seed: 3, hair: "bob" }));
   signer[0].position.set(X, S, -1.35); signer[1].position.set(X, 0.86, -3.28); signer[1].scale.z = 0.6;
   const blind = cube(1.5, 1, 0.04, DARK, [X, 2.3, -3.1]);
   const signs = [[0.75, 0.22, 1.5, 0.55], [1.05, 0.5, 1.25, -0.25], [0.55, 0.65, 1.95, -0.55], [0.8, 0.75, 0.9, -0.3], [0.6, 0.2, 1.25, 0.6]];
+  yield;
   // The house. Four people clap by waving raised hands.
   const seats = range(12).map((i) => {
     const row = Math.floor(i / 4), x = -2.1 + (i % 4) * 1.25 + (row % 2) * 0.3, top = [C.teal, C.gold, C.mint, BRICK, C.paper][i % 5], wheels = i === 0 || i === 2;
@@ -278,17 +301,21 @@ function* conference(): Making {
     one.children[0].castShadow = false; one.position.set(x, F, 0.75 + row);
     return { one, x, row, wheels, glad: !wheels && i % 3 === 0 };
   });
+  yield;
   const floor = still([0, 0, 0], ground(10.9, 7.9, "#134a73"), ...seats.filter((s) => !s.wheels).flatMap(({ x, row }) => [cube(0.5, 0.06, 0.5, OAK, [x, 0.5, 0.75 + row]), cube(0.5, 0.29, 0.05, OAK, [x, 0.85, 1 + row]), ...[-0.2, 0.2].map((d) => cube(0.05, 0.9, 0.05, TYRE, [x + d, F, 0.95 + row])), ...[-0.2, 0.2].map((d) => cube(0.05, 0.3, 0.05, TYRE, [x + d, F, 0.5 + row]))]));
+  yield;
   // A quiet corner
   const bulb = paint(GLOW, { emissive: "#ffcf70" }), rest = who(22, BRICK, 1.24); rest.position.set(-0.06, 0.03, -0.22); rest.rotation.y = -0.35;
   const corner = group([4.1, F, 2], still([0, 0, 0], rod(1.3, 1.3, 0.03, C.teal, [0, 0, 0.1], 48), rod(1.1, 1.1, 0.045, C.mint, [0, 0, 0.1], 48), ...range(5).map((i) => { const a = -0.35 + i * 0.5; return turn(group([Math.sin(a) * 1.3, 0, -Math.cos(a) * 1.3], box(0.7, 1.6, 0.09, C.pine), cube(0.7, 0.05, 0.12, OAK, [0, 1.6, 0]), ...range(4).map((k) => cube(0.025, 1.4, 0.02, "#23705f", [-0.24 + k * 0.16, 0.12, 0.05]))), -a); }),
     pot(1.4, [0.95, 0.03, 0.25]), rod(0.02, 0.03, 1.8, C.deep, [-0.8, 0.03, -0.7])), turn(armchair(C.gold, 1.3).translateY(0.03).translateZ(-0.2), -0.35), solid(new THREE.CylinderGeometry(0.14, 0.3, 0.3, 20), bulb, [-0.8, 1.9, -0.7]), rest);
+  yield;
   // A laptop shows the whole stage again in small.
   const twins = [speaker, guest, signer[0]].map((o) => Object.assign(o.clone(), { matrix: o.matrix, matrixAutoUpdate: false })), text = words.clone(); text.instanceMatrix = words.instanceMatrix;
   const small = group([-0.12, 0.17, 0.2], stage.clone(), ...twins, text); small.scale.set(0.262, 0.262, 0.03);
   const lid = group([0, 0.65, -0.3], still([0, 0, 0], box(2.8, 1.7, 0.09, C.paper), cube(2.6, 1.5, 0.02, DARK, [0, 0.11, 0.045])), small);
   const laptop = size(group([-4, F, 2.3], still([0, 0, 0], box(3, 0.08, 1.8, OAK, [0, 0.45, 0.22]), ...[-1.4, 1.4].map((x) => cube(0.09, 0.45, 1.5, BARK, [x, 0, 0.22])), box(2.8, 0.08, 1.15, C.paper, [0, 0.55, 0.24]), ...range(44).map((k) => cube(0.18, 0.018, 0.12, C.navy, [-1.05 + (k % 11) * 0.21, 0.63, -0.16 + Math.floor(k / 11) * 0.15]))), lid), 0.9);
   const spots = [X, -0.4].map((x) => beam([x, 4.68, -1.9], [x, S, -1.5], 0.82, GLOW, 0.45, 0.13)), shine = glows(1, "#ffcf70", 1);
+  yield;
   let last = -1;
   const root = group([0, 0, 0], enter(floor, "ground"), enter(stage, "stands", 0.03), group([0, 0, 0], words, speaker, guest), enter(group([0, 0, 0], ...signer, blind), "stands", 0.03), group([0, 0, 0], ...seats.map((s) => s.one)), corner, laptop, ...spots, shine);
   yield;
