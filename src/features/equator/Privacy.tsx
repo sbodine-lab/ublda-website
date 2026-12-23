@@ -18,7 +18,7 @@ export function Privacy() {
             only learn who you are if you tell us through a form or an email.
           </p>
           <ul>
-            <li>Joining and consulting forms ask for your name, uniqname, year and school or major.</li>
+            <li>The membership form asks for your name and uniqname. The consulting form also asks for your year and major.</li>
             <li>The email list asks for your uniqname.</li>
             <li>Partner and contact forms ask for your name, email and message. Partners also give an organization.</li>
             <li>Anonymous feedback saves your message and nothing about you.</li>
@@ -88,7 +88,7 @@ export function Privacy() {
         <h2>Changes</h2>
         <div>
           <p>
-            In effect since <time dateTime="2026-12-22">December 22, 2026</time>.
+            In effect since <time dateTime="2026-12-23">December 23, 2026</time>.
             If this policy changes, we will update this page and the date.
           </p>
         </div>

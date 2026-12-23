@@ -1,8 +1,6 @@
 /** The site's own forms. Entries go to a private Google Sheet through the
     Apps Script in google-apps-script.js. Setup: docs/forms.md. */
 
-import { BLDA_URL } from '../features/equator/content.ts'
-
 /** The deployed web app address (ends in /exec). It only adds rows. */
 export const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXo2DmEvW3u2ahKebIVag3JnDL3y1T0ga2KPR0E4oLYkwk-FbRi0h9ReTekN9oPrlHOg/exec'
 
@@ -18,16 +16,15 @@ export type Field = {
   /** Shares a row with its neighbour on wide screens. */
   half?: boolean
   words?: number
-  /** One-tap answers for a text question. The form adds Other, which opens a
-      box, and the typed answer is what gets sent. */
-  picks?: string[]
 }
-/** One screen of a form that asks a little at a time. */
-export type Step = { title: string; note?: string; link?: [label: string, url: string]; fields: string[] }
+/** One screen of a form. A screen with a title asks that one question. */
+export type Step = { title?: string; fields: string[] }
 export type SiteFormId = 'membership' | 'consulting' | 'partner' | 'contact'
 export type SiteFormSpec = {
   fields: Field[]
   steps?: Step[]
+  /** Columns the Sheet needs that the form no longer asks for. */
+  sends?: Values
   submit: string
   /** The one line shown after sending. */
   doneTitle: string
@@ -77,26 +74,9 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
     fields: [
       name,
       uniqname,
-      { name: 'year', label: 'Year', kind: 'choice', required: true, options: years },
-      {
-        name: 'school', label: 'School or college', kind: 'choice', required: true,
-        options: [
-          'Ross School of Business', 'Literature, Science and the Arts', 'Engineering', 'Information', 'Kinesiology', 'Public Health',
-          'Public Policy', 'Nursing', 'Art and Design', 'Architecture and Urban Planning', 'Music, Theatre and Dance', 'Education',
-          'Environment and Sustainability', 'Social Work', 'Pharmacy', 'Another school',
-        ],
-      },
     ],
-    steps: [
-      {
-        title: 'What year are you?',
-        note: 'Graduate students can join',
-        link: ['BLDA', BLDA_URL],
-        fields: ['year'],
-      },
-      { title: 'Which school are you in?', fields: ['school'] },
-      { title: 'What’s your name?', fields: ['name', 'uniqname'] },
-    ],
+    steps: [{ fields: ['name', 'uniqname'] }],
+    sends: { year: 'Not asked', school: 'Not asked' },
     submit: 'Join UBLDA',
     doneTitle: 'You’re on the member list.',
     next: [['Browse opportunities', '/opportunities'], ['See our events', '/events']],
@@ -106,24 +86,16 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       name,
       uniqname,
       { name: 'year', label: 'Year', kind: 'choice', required: true, options: years },
-      {
-        name: 'major', label: 'Major or intended major', required: true,
-        picks: [
-          'Business', 'Economics', 'Engineering', 'Computer Science', 'Data Science', 'Information', 'Psychology', 'Biology or health',
-          'Political Science', 'Public Policy', 'Communication and Media', 'Art and Design', 'Undecided',
-        ],
-      },
+      { name: 'major', label: 'Major or intended major', required: true },
       ...consultingQuestions,
     ],
     steps: [
-      { title: 'What year are you?', note: 'The consulting program is for undergraduates.', fields: ['year'] },
-      { title: 'What are you studying?', note: 'We take all majors.', fields: ['major'] },
+      { fields: ['name', 'uniqname', 'year', 'major'] },
       ...consultingQuestions.map((f) => ({ title: f.label, fields: [f.name] })),
-      { title: 'What’s your name?', fields: ['name', 'uniqname'] },
     ],
     submit: CONSULTING_APPLICATIONS_OPEN ? 'Send application' : 'Send my interest',
     doneTitle: CONSULTING_APPLICATIONS_OPEN ? 'Application received.' : 'You’re on the consulting interest list.',
-    next: [['Read about our work', '/consulting/work'], ['Join as a member', '/join']],
+    next: [['Read about our work', '/consulting/work'], ['Join as a member', '/join?program=membership']],
   },
   partner: {
     fields: [
@@ -187,7 +159,7 @@ export async function sendForm(id: SiteFormId, values: Values, seconds: number):
   const response = await fetch(FORM_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ ...values, form: id, seconds }),
+    body: JSON.stringify({ ...siteForms[id].sends, ...values, form: id, seconds }),
     credentials: 'omit',
   })
   if (!response.ok) throw new Error(String(response.status))

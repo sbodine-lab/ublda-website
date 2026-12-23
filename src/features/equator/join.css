@@ -1,30 +1,46 @@
-/* Join: everything hangs on one line, where the questions start. */
-.joinup, .joinup + .ledger { --cols: minmax(300px, 5fr) 7fr; --in: clamp(24px, 3.2vw, 44px); }
-.eq-site .joinup > .edition-title { display: grid; grid-template-columns: var(--cols); align-items: end; gap: 0; padding: 168px 24px 36px; }
-.eq-site .edition .joinup h1 { font-size: clamp(3.25rem, 7vw, 6.5rem); line-height: .94; letter-spacing: -.04em; overflow-wrap: normal; }
-.eq-site .joinup .edition-title p { max-width: 38ch; margin: 0 0 .5em; padding-left: var(--in); font-size: 1.25rem; line-height: 1.4; }
-.eq-site .joinup .edition-title p a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; white-space: nowrap; }
-.joinup-form { width: min(1180px, 100% - 48px); margin: 0 auto; scroll-margin-top: 96px; }
+/* Join: the two ways in fill the opening view. Everything after them hangs on
+   the line between the two. */
+.joinup { --in: clamp(24px, 3.2vw, 44px); --cols: minmax(0, 1fr) minmax(0, 1fr); }
+.joinup-open { display: flex; flex-direction: column; min-height: 100svh; padding-bottom: 24px; }
+.eq-site .joinup .edition-title { display: block; padding: 104px 24px 22px; }
+.eq-site .edition .joinup h1 { font-size: clamp(3rem, 6vw, 5.5rem); line-height: .94; letter-spacing: -.04em; overflow-wrap: normal; }
+.joinup-ways { flex: 1; display: grid; grid-template-columns: var(--cols); gap: 12px; margin: 0 24px; scroll-margin-top: 96px; }
+.joinup-ways:not([data-open=""]) { grid-template: 1fr auto / minmax(0, 1fr); }
+.joinup-ways[data-open="consulting"] { grid-template-rows: auto 1fr; }
+.joinup-way { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 28px; color: var(--ink); }
+.joinup-way[data-picked="true"] { z-index: 0; }
+/* The colour behind a choice. It moves on its own when one opens. */
+.joinup-back { position: absolute; left: 0; top: 0; z-index: -1; width: 100%; height: 100%; border-radius: inherit; background: var(--ground); overflow: hidden; }
+.joinup-back::after, .joinup-form > .guided::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--grain) 0 0 / 200px 200px; opacity: .4; mix-blend-mode: overlay; pointer-events: none; }
+[data-way="membership"], .guided[data-form="membership"] { --ink: #0a3658; --go: #0a3658; --go-ink: #fff; --go-hover: #1a5651; --rule: #0a365899; --mark: #1a5651; --wrong: #8f1d13;
+  --ground: radial-gradient(52% 64% at 100% 0, #f4d08a, #f4d08a00), radial-gradient(56% 78% at 108% 82%, #67b8b3, #67b8b300), #c4e2da; }
+[data-way="consulting"], .guided[data-form="consulting"] { --ink: #fff; --go: #d2a54b; --go-ink: #04213a; --go-hover: #f0dcb1; --rule: #ffffffb3; --mark: #f0dcb1; --wrong: #ffd9a8;
+  --ground: radial-gradient(56% 70% at 104% 104%, #1f6390, #1f639000), radial-gradient(40% 46% at 78% -6%, #1a5651, #1a565100), #0a2f4e; }
 
-/* The two choices sit in the same panel as the card and the question. */
-.joinup-panel { display: grid; grid-template: auto minmax(0, 1fr) / var(--cols); margin: 0 24px; border-radius: 28px; background: #fff; overflow: hidden; scroll-margin-top: 96px; }
-.joinup-panel > .guided { grid-area: 1 / 1 / -1 / -1; grid-template: subgrid / subgrid; min-height: 640px; border-radius: 0; background: none; }
-.joinup-panel .guided-stage { grid-area: 1 / 1 / -1 / 2; }
-.joinup-panel .guided-body { grid-area: 2 / 2; padding-top: 22px; }
-.eq-site .joinup-ways { position: relative; z-index: 1; grid-area: 1 / 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; margin: 0; padding: var(--in) var(--in) 0; border: 0; }
-.joinup-ways label { position: relative; display: block; cursor: pointer; }
-.joinup-ways input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.joinup-ways span { display: block; height: 100%; padding: 18px 22px 20px; border-radius: 18px; background: #e9f2f0; color: var(--navy); font-size: 1rem; line-height: 1.4; text-wrap: balance; transition: background .3s, color .3s; }
-.joinup-ways strong { display: block; margin-bottom: 4px; font: 400 1.75rem/1.15 var(--serif); letter-spacing: -.02em; }
-.joinup-ways label:hover span { background: #dcefeb; }
-.joinup-ways input:checked + span { background: var(--navy); color: #fff; }
-.joinup-ways input:focus-visible + span { outline: 3px solid #1a5651; outline-offset: 3px; }
-/* Joining takes over the panel, so the choices move above it. */
-.joinup-panel:has(> .welcome) { grid-template: auto auto / minmax(0, 1fr); }
-.joinup-panel:has(> .welcome) .joinup-ways { grid-area: 1 / 1; padding: 12px; }
-.joinup-panel > .welcome { border-radius: 0; }
-.eq-site .edition .joinup-title { margin: 28px 2px 18px; font-size: clamp(1.75rem, 3vw, 2.5rem); }
-.eq-site .edition .joinup-title + p { margin: -6px 2px 24px; font-size: 1.125rem; }
+.joinup-offer { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: var(--in); }
+.eq-site .edition .joinup-offer h2 { margin: 0; max-width: 9ch; color: inherit; font: 400 clamp(2.75rem, 5.8vw, 6rem)/.96 var(--serif); letter-spacing: -.04em; overflow-wrap: normal; }
+.eq-site .edition .joinup-offer p { margin: 22px 0 0; max-width: 30ch; color: inherit; font-size: clamp(1.125rem, 1.5vw, 1.5rem); line-height: 1.35; }
+/* The whole colour is the button. */
+.eq-site .joinup-offer button { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; align-self: flex-start; min-width: min(100%, 300px); min-height: 76px; padding: 0 30px; border: 0; border-radius: 40px; background: var(--go); color: var(--go-ink); font: 400 1.5rem/1.1 ClubSans, Arial, sans-serif; cursor: pointer; transition: background .25s; }
+.eq-site .joinup-offer button::after { content: ""; position: absolute; inset: 0; border-radius: 28px; }
+.joinup-offer button svg { flex: none; width: 28px; height: 28px; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.joinup-way:hover .joinup-offer button { background: var(--go-hover); }
+.joinup-way:hover .joinup-offer button svg { transform: translateX(6px); }
+.eq-site .joinup-offer button:focus-visible { outline: none; }
+.eq-site .joinup-offer button:focus-visible::after { outline: 3px solid var(--navy); outline-offset: 3px; }
+/* Folded to a line once the other one is open. */
+.joinup-ways:not([data-open=""]) .joinup-offer { flex-direction: row; align-items: center; gap: 16px 24px; padding: 16px var(--in); }
+.eq-site .edition .joinup-ways:not([data-open=""]) .joinup-offer h2 { max-width: none; font-size: 1.75rem; line-height: 1.1; letter-spacing: -.02em; }
+.eq-site .edition .joinup-ways:not([data-open=""]) .joinup-offer p { max-width: none; margin: 4px 0 0; font-size: 1.0625rem; }
+.eq-site .joinup-ways:not([data-open=""]) .joinup-offer button { flex: none; align-self: center; min-width: 0; min-height: 52px; gap: 12px; padding: 0 22px; font-size: 1.0625rem; }
+.joinup-ways:not([data-open=""]) .joinup-offer button svg { width: 20px; height: 20px; }
+
+.joinup-way .welcome { display: flex; flex-direction: column; border-radius: inherit; }
+.joinup-way .welcome-scene { margin-top: auto; }
+
+/* The form on its own, on the consulting recruitment page. */
+.joinup-form { width: min(1180px, 100% - 48px); margin: 0 auto; scroll-margin-top: 96px; }
+.joinup-form > .guided { position: relative; isolation: isolate; border-radius: 28px; background: var(--ground); --in: clamp(24px, 3.2vw, 44px); }
 
 .joinup-us { margin: 96px 24px 0; border-radius: 28px; overflow: hidden; }
 .eq-site .edition .joinup-us img { display: block; width: 100%; height: auto; border-radius: 0; }
@@ -34,39 +50,51 @@
 .eq-site .edition .joinup-after a:hover { border-color: var(--navy); }
 .joinup-after svg { flex: none; width: 24px; height: 24px; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
 .joinup-after a:hover svg { transform: rotate(45deg); }
-.joinup + .ledger { grid-template-columns: var(--cols); padding-top: 96px; }
-.joinup + .ledger > div:last-child { padding-left: var(--in); }
+.joinup .ledger { grid-template-columns: var(--cols); gap: 0 12px; padding-top: 96px; }
+.joinup .ledger > div:last-child { padding-left: var(--in); }
 
-@media (max-width: 1000px) {
-  .joinup-ways span { padding: 14px 16px 16px; }
-  .joinup-ways strong { font-size: 1.5rem; }
+@media (max-width: 1000px) and (orientation: portrait) {
+  .joinup-ways[data-open=""] { grid-template-columns: minmax(0, 1fr); }
+  .eq-site .edition .joinup-offer h2 { max-width: none; }
+}
+/* Short laptop screens keep the whole membership form in view. */
+@media (min-width: 768px) and (max-height: 760px) {
+  .joinup, .joinup-form > .guided { --in: 28px; }
+  .eq-site .joinup .edition-title { padding: 86px 24px 14px; }
+  .eq-site .edition .joinup h1 { font-size: 3.25rem; }
+  .joinup-way .guided-body { padding-top: 20px; }
+  .joinup-way .guided-fields { gap: 16px 28px; }
+  .joinup-way .guided-box { min-height: 56px; }
+  .eq-site .joinup-way .guided-answer input { min-height: 52px; }
+  .eq-site .joinup-way .guided-next { min-height: 60px; margin-top: 20px; }
 }
 @media (max-width: 767px) {
-  .joinup, .joinup + .ledger { --cols: minmax(0, 1fr); --in: 16px; }
-  .eq-site .joinup > .edition-title { gap: 14px; padding: 128px 16px 22px; }
-  .eq-site .edition .joinup h1 { font-size: 3.25rem; }
-  .eq-site .joinup .edition-title p { padding: 0; font-size: 1.125rem; }
+  .joinup, .joinup-form > .guided { --cols: minmax(0, 1fr); --in: 20px; }
+  .joinup-open { padding-bottom: 16px; }
+  .eq-site .joinup .edition-title { padding: 92px 16px 16px; }
+  .joinup-ways { gap: 8px; margin: 0 16px; }
+  .joinup-way, .joinup-form > .guided { border-radius: 22px; }
   .joinup-form { width: calc(100% - 32px); }
-  .joinup-panel { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr); margin: 0 16px; border-radius: 22px; }
-  .joinup-panel > .guided { min-height: 0; }
-  .joinup-panel .guided-stage { grid-area: 2 / 1; }
-  .joinup-panel .guided-body { grid-area: 3 / 1; min-height: 350px; padding-top: 12px; }
-  .joinup-panel .guided-top { gap: 10px; }
-  .eq-site .joinup-panel .guided-top p { white-space: normal; }
-  .joinup-panel .guided-top strong { display: block; margin: 0 0 2px; }
-  .joinup-panel .guided-top:has(strong) .guided-bar { max-width: 72px; }
-  .eq-site .joinup-ways { grid-area: 1 / 1; gap: 8px; padding: 12px; }
-  .joinup-ways span { padding: 13px 14px 15px; border-radius: 14px; font-size: 0.9375rem; text-wrap: wrap; }
-  .joinup-ways strong { font-size: 1.375rem; }
+  .joinup-offer { gap: 18px; }
+  .eq-site .edition .joinup-offer h2 { max-width: none; font-size: min(2.375rem, 14vw); line-height: 1; }
+  .eq-site .edition .joinup-offer p { margin-top: 10px; }
+  .eq-site .joinup-offer button { align-self: stretch; min-height: 64px; padding: 0 24px; font-size: 1.375rem; }
+  .eq-site .joinup-offer button::after { border-radius: 22px; }
+  .joinup-ways:not([data-open=""]) .joinup-offer { padding: 12px 14px 12px 20px; }
+  .eq-site .edition .joinup-ways:not([data-open=""]) .joinup-offer h2 { font-size: 1.375rem; }
+  .joinup-ways:not([data-open=""]) .joinup-offer p { display: none; }
+  .eq-site .joinup-ways:not([data-open=""]) .joinup-offer button { width: 52px; padding: 0; justify-content: center; }
+  .joinup-ways:not([data-open=""]) .joinup-offer button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .joinup-us { margin: 56px 16px 0; border-radius: 22px; }
   .eq-site .edition .joinup-us img { height: 230px; object-fit: cover; }
   .eq-site .joinup-after { grid-template-columns: minmax(0, 1fr); gap: 0; margin: 4px 16px 0; }
   .eq-site .edition .joinup-after a { min-height: 68px; }
-  .joinup + .ledger { padding: 56px 16px 46px; }
-  .joinup + .ledger > div:last-child { padding-left: 0; }
+  .joinup .ledger { padding: 56px 16px 46px; }
+  .joinup .ledger > div:last-child { padding-left: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .joinup-ways span, .joinup-after svg { transition: none; } }
-@media (forced-colors: active) {
-  .joinup-panel, .joinup-ways span { border: 1px solid ButtonText; }
-  .joinup-ways input:checked + span { outline: 3px solid Highlight; }
+@media (prefers-reduced-motion: no-preference) {
+  .eq-site:not([data-motion-paused="true"]) .joinup-ways:not([data-open=""]) .joinup-offer { animation: joinup-in .4s .15s backwards; }
 }
+@media (prefers-reduced-motion: reduce) { .joinup-offer button, .joinup-offer button svg, .joinup-after svg { transition: none; } }
+@keyframes joinup-in { from { opacity: 0; } }
+@media (forced-colors: active) { .joinup-way, .joinup-offer button, .joinup-form > .guided { border: 1px solid ButtonText; } }
