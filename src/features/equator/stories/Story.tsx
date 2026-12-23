@@ -16,6 +16,9 @@ const subscribeShort = (callback: () => void) => {
   return () => media.removeEventListener("change", callback);
 };
 const useShort = () => useSyncExternalStore(subscribeShort, () => matchMedia(shortQuery).matches, () => false);
+// Someone saving data gets the pictures, which are a tenth of the size.
+const never = () => () => {};
+const useSaver = () => useSyncExternalStore(never, () => !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData, () => false);
 const isPhone = () => matchMedia("(max-width:767px)").matches;
 const anchor = (beat: Beat) => "story-" + beat.key;
 const dark = (beat: Beat) => beat.ground === "navy" || beat.ground === "pine";
@@ -70,9 +73,10 @@ type Props = {
 export function Story({ label, beats, load, pictures, extras = {}, world = false, opening, className = "" }: Props) {
   const paused = useMotionPaused();
   const short = useShort();
+  const saver = useSaver();
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
-  const flow = paused || short || failed;
+  const flow = paused || short || saver || failed;
   const sections = useRef<(HTMLElement | null)[]>([]);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -125,6 +129,11 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     };
     const sizes = new ResizeObserver(fit);
     const lean = (e: PointerEvent) => { if (e.pointerType === "mouse") stage.current?.lean(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); };
+    /* Dragging sideways turns the model. A finger moving up or down still scrolls. */
+    let grabbed: number | null = null;
+    const grab = (e: PointerEvent) => { if (e.button || !stage.current) return; grabbed = e.clientX; surface.setPointerCapture(e.pointerId); surface.dataset.held = "true"; };
+    const drag = (e: PointerEvent) => { if (grabbed !== null) stage.current?.pull((grabbed - e.clientX) / Math.min(innerWidth, 700)); };
+    const drop = () => { grabbed = null; delete surface.dataset.held; stage.current?.pull(null); };
     const start = async () => {
       started = true;
       try {
@@ -147,6 +156,8 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     };
     const lost = () => setFailed(true); // the pictures take over
     surface.addEventListener("webglcontextlost", lost);
+    surface.addEventListener("pointerdown", grab); surface.addEventListener("pointermove", drag);
+    surface.addEventListener("pointerup", drop); surface.addEventListener("pointercancel", drop);
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) void start(); }, { rootMargin: "900px 0px" });
     const inView = new IntersectionObserver(([e]) => { inSight = e.isIntersecting; stage.current?.watch(inSight); }, { rootMargin: "200px 0px" });
     near.observe(holder); inView.observe(holder);
@@ -154,6 +165,8 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     return () => {
       gone = true;
       surface.removeEventListener("webglcontextlost", lost);
+      surface.removeEventListener("pointerdown", grab); surface.removeEventListener("pointermove", drag);
+      surface.removeEventListener("pointerup", drop); surface.removeEventListener("pointercancel", drop);
       near.disconnect(); inView.disconnect(); sizes.disconnect();
       removeEventListener("pointermove", lean);
       stage.current?.dispose();

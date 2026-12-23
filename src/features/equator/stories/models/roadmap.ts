@@ -22,7 +22,7 @@ const merged = (o: THREE.Object3D, keep: (color: string) => boolean) => {
   const parts: THREE.BufferGeometry[] = [];
   o.updateMatrixWorld(true);
   o.traverse((m) => {
-    if (!(m instanceof THREE.Mesh) || !keep("#" + (m.material as THREE.MeshStandardMaterial).color.getHexString())) return;
+    if (!(m instanceof THREE.Mesh) || !keep("#" + (m.material as THREE.MeshLambertMaterial).color.getHexString())) return;
     const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()) as THREE.BufferGeometry;
     Object.keys(g.attributes).forEach((k) => { if (k !== "position" && k !== "normal") g.deleteAttribute(k); });
     parts.push(g.applyMatrix4(m.matrixWorld));
@@ -320,7 +320,7 @@ function ross(home = false): Model {
   const lid = roof(); lid.position.y = level(FLOORS); add(lid);
   const logo = mark(), stand = group([MID - 0.3, 0, -0.2], box(4.4, 0.12, 0.9, C.paper, [0, 0, 0], 0.03), logo); logo.scale.setScalar(1.05); logo.position.y = 2.06; logo.rotation.y = home ? 0.2 : 0.18;
   add(stand);
-  const plan = outline(), ink = plan.dashes.material as THREE.MeshStandardMaterial, gold = new THREE.Color(C.gold), blue = new THREE.Color("#2f5d7d");
+  const plan = outline(), ink = plan.dashes.material as THREE.MeshLambertMaterial, gold = new THREE.Color(C.gold), blue = new THREE.Color("#2f5d7d");
   add(plan.dashes);
 
   // The elevator, with two people on their way up.

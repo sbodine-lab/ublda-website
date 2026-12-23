@@ -4,13 +4,24 @@ Each `/speakers/<id>` page tells the person's story in parts. A 3D model stands 
 
 - Words: `src/features/equator/stories/copy.ts`. `line` opens each part in larger type, in 30 words or fewer. `more` is the rest and everyone sees it.
 - Models: `stories/models/<id>.ts`. A key in `models` matches a `key` in the words. `backdrop` is the view behind the portrait.
-- Pieces for models: `models/kit.ts`. Drawing: `models/engine.ts`. Page behavior: `Story.tsx`, which works for any story.
+- Pieces for models: import them all from `models/kit.ts`. Shapes and paint are in `base.ts`, figures in `people.ts`, and trees, lamps, furniture, light and air in `props.ts`.
+- Drawing: `models/engine.ts`. Page behavior: `Story.tsx`, which works for any story.
 
 ## Add or change a part
 
 1. Edit the words, then the model.
 2. Look at it with `npx vite --port 5199`.
 3. Remake the still pictures with `node --experimental-strip-types scripts/story-pictures/make.mjs <id>`. They stand in when motion is off, the window is short or 3D is unavailable.
+
+## Making a model
+
+- **People.** `person` stands, `sitter` sits, `rider` uses a wheelchair. Give each a `pose` and a `seed`. They face the viewer, except riders, who face right. `walker` and `roller` move: call `pose`, `walk` or `roll` in `update`, and put things in their `hands`. Big crowds use `crowdShapes` with `many`.
+- **Cost.** `fuse(group)` turns everything that stands still into one drawing. Hold on to pieces that move and mark them `userData.apart`. Aim for under 100 drawings and 100,000 triangles for a model, and never more than 150 and 200,000. `node scripts/story-pictures/measure.mjs <id>` counts them.
+- **Arriving.** Each child of `root` folds up by itself, from left to right. `enter(piece, how, wait)` changes how and when.
+- **Light.** `update` gets `light`, which is daylight again on every frame. Dim `sun` and `sky` for dusk or a dark hall, move the sun with `from`, or stand the one `lamp` somewhere. `glows` and `beam` cost one drawing each.
+- **Shadows.** Return false from `update` on frames when nothing that casts a shadow moved.
+- **New kinds of surface** need a line in `specks()` in `engine.ts`, or the page stops to compile them in the middle of a scroll.
+- **Glitches.** `node scripts/story-pictures/film.mjs <id> <folder> <key:progress:option> <key:progress:option>` films the way from one view to the next.
 
 ## Rules
 

@@ -1,0 +1,27 @@
+<!doctype html>
+<title>Story film</title>
+<canvas id="c" style="width:700px;height:620px"></canvas>
+<script type="module">
+  /* The real stage with its clock stepped by hand. */
+  let queue = [], clock = 0;
+  window.requestAnimationFrame = (f) => queue.push(f);
+  window.cancelAnimationFrame = () => { queue = []; };
+  const { createStage } = await import("/src/features/equator/stories/models/engine.ts");
+  await import("/src/features/equator/club.css");
+  const { models } = await import(`/src/features/equator/stories/models/${new URLSearchParams(location.search).get("id")}.ts`);
+  await document.fonts.load("500 20px ClubSans");
+  const canvas = document.getElementById("c"), stage = createStage(canvas, models);
+  stage.resize(700, 620, { left: 60, top: 20, size: 580 }, 1);
+  for (const key of Object.keys(models)) await stage.warm(key);
+  window.stage = stage;
+  window.tick = (ms) => { clock += ms; const now = queue; queue = []; now.forEach((f) => f(clock)); };
+  window.snap = (ground) => {
+    const flat = document.createElement("canvas"), c = flat.getContext("2d");
+    flat.width = 700; flat.height = 620;
+    c.fillStyle = ground; c.fillRect(0, 0, 700, 620);
+    window.tick(0);
+    c.drawImage(canvas, 0, 0);
+    return flat.toDataURL("image/jpeg", 0.9);
+  };
+  window.ready = true;
+</script>

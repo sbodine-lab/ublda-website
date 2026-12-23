@@ -143,7 +143,7 @@ function stadium(): Model {
   add(2, 56, 0.14, 0.36, 11); add(2, 24, 0.86, 0.905, 9);
   add(2, 36, 0.65, 0.85, 7); add(2, 36, 0.65, 0.85, 11);
   const dots = many(new THREE.SphereGeometry(0.072, 14, 10), seats.length, C.gold);
-  (dots.material as THREE.MeshStandardMaterial).emissive.set("#ff9d1a"); (dots.material as THREE.MeshStandardMaterial).emissiveIntensity = 0.3;
+  (dots.material as THREE.MeshLambertMaterial).emissive.set("#ff9d1a"); (dots.material as THREE.MeshLambertMaterial).emissiveIntensity = 0.3;
   let last = -1;
   const all = group([0, 0, 0], ...range(ROWS).map(stand), wall, turf, field, dots, tower(-(rim.x + 0.6)), tower(rim.x + 0.6));
   all.userData.first = true;
@@ -244,7 +244,7 @@ function court(): Model {
     views: [{ eye: [-7, 8.4, 24], at: [0, 2.7, -0.6] }, { eye: [2.4, 5.6, 18.4], at: [0.9, 2.7, -1.2] }],
     alive: true,
     update({ time, p }: { time: number; p: number }) {
-      waves.forEach((w, i) => { const t = ((time * 0.22 + i / 4) % 1); w.scale.setScalar(0.5 + t * 2.4); (w.material as THREE.MeshStandardMaterial).opacity = Math.sin(t * Math.PI) * ease(p, 0.1, 0.35); });
+      waves.forEach((w, i) => { const t = ((time * 0.22 + i / 4) % 1); w.scale.setScalar(0.5 + t * 2.4); (w.material as THREE.MeshLambertMaterial).opacity = Math.sin(t * Math.PI) * ease(p, 0.1, 0.35); });
     },
   };
 }
