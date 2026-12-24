@@ -31,14 +31,18 @@ export function findPlace(root: HTMLElement) {
   let held: Element | null = null;
   // Backdrops, hidden copies, what stays put beside a story and photos on their
   // way out from behind a title say nothing about the place.
-  root.querySelectorAll(":is(main, footer) :not(.club-film *, .end-view *, .ross-layer *, .sr-only, .story-stage, .story-stage *, .playing .board-shots *)").forEach((el) => {
+  root.querySelectorAll(":is(main, footer) :not(.club-film *, .end-view *, .ross-layer *, .sr-only, .eq-sr-only, .story-stage, .story-stage *, .playing .board-shots *)").forEach((el) => {
     if (el.childElementCount) return;
     const { top, height, width } = el.getBoundingClientRect();
-    const away = Math.abs(top + height / 2 - middle);
-    if (away >= nearest || !width || away > middle - above || !el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true })) return;
-    nearest = away;
+    const off = Math.abs(top + height / 2 - middle);
+    if (!width || off > middle - above) return;
     // Animated letters come and go. The paragraph around them stays.
-    held = el.closest("h1, h2, h3, p, li, a, button, section, footer");
+    const words = el.closest("h1, h2, h3, p, li, a, button");
+    // Words hold a place better than a picture, which may be swapped or resized.
+    const away = words ? off : off + innerHeight;
+    if (away >= nearest || !el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true })) return;
+    nearest = away;
+    held = words ?? el.closest("section, footer");
   });
   if (!held) return;
   const it = held as Element;
@@ -64,7 +68,8 @@ export function returnTo({ it, down, at }: NonNullable<ReturnType<typeof findPla
 /** Scroll scenes change height when motion stops or starts. Returns a function
     that puts the reader back where they were. */
 export function holdPlace(root: HTMLElement) {
-  const place = findPlace(root);
+  // The top of a page is still the top.
+  const place = scrollY > 1 ? findPlace(root) : undefined;
   return () => {
     if (place) returnTo(place);
   };

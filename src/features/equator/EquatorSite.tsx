@@ -38,11 +38,18 @@ export default function EquatorSite() {
     }
   });
   const motionPaused = paused || systemMotion;
+  const turned = useRef({ from: 0, to: 0, view: "" });
   const toggleMotion = () => {
     const next = !paused;
+    const from = scrollY;
+    const view = () => [pathname, innerWidth, document.documentElement.scrollHeight].join();
+    // Pause, then Play without moving in between, gives back the same view.
+    const back = turned.current.view === view() && Math.abs(turned.current.to - from) < 2;
     const putBack = holdPlace(root.current!);
     flushSync(() => setPaused(next));
-    putBack();
+    if (back) scrollTo({ top: turned.current.from, behavior: "instant" });
+    else putBack();
+    turned.current = { from, to: scrollY, view: view() };
     try {
       localStorage.setItem("ublda-motion-paused", String(next));
     } catch {
