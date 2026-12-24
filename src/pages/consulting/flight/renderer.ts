@@ -1,5 +1,5 @@
 import { BEHIND, DETAIL, FRONT, LIGHT, MARCH, OVER, QUAD, SETTLE, SHAPE } from "./shaders";
-import { breath, build } from "../webgl";
+import { breath, build, noCard, release } from "../webgl";
 import { FLOOR, METRE, PAPER, ROSS, TOWER, opening, tilt, type Shot } from "./path";
 
 /** A place on the screen in CSS pixels: left, top, width and height. */
@@ -33,8 +33,9 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
     powerPreference: "high-performance",
     failIfMajorPerformanceCaveat: !(window as { softClouds?: boolean }).softClouds,
   });
-  if (!gl) throw new Error("no graphics card");
+  if (!gl) throw noCard;
   const check = () => {
+    if (gone()) release(gl);
     if (gone() || gl.isContextLost()) throw new Error("left");
   };
 
@@ -145,15 +146,17 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
   let was: { eye: number[]; look: number[]; lens: number } | undefined;
 
   return {
-    /** The screen in CSS pixels, how finely to draw it and how finely the clouds. */
+    /** The screen in CSS pixels, how finely to draw it and how finely the clouds.
+        True when that emptied the canvas. */
     resize(width: number, height: number, ratio: number, cloudRatio: number) {
       sharp = ratio;
       const next = [Math.round(width * ratio), Math.round(height * ratio)];
-      if (next[0] !== screen[0] || next[1] !== screen[1]) {
+      const cleared = next[0] !== screen[0] || next[1] !== screen[1];
+      if (cleared) {
         [canvas.width, canvas.height] = screen = next;
       }
       const [w, h] = [Math.max(2, Math.round(width * cloudRatio)), Math.max(2, Math.round(height * cloudRatio))];
-      if (w === fresh.size[0] && h === fresh.size[1]) return;
+      if (w === fresh.size[0] && h === fresh.size[1]) return cleared;
       fresh.wrap(w, h);
       place.wrap(w, h, true);
       const fuller = deep ? Math.min(ratio / cloudRatio, 1.6) : 1;
@@ -164,6 +167,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
       gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("no room to draw");
       was = undefined;
+      return cleared;
     },
     photograph(given: Photograph) {
       picture(4, given.sky, false);

@@ -24,5 +24,3 @@ export const teamPhoto = (name: string) =>
 
 /** BLDA, the MBA club. */
 export const BLDA_URL = "https://mbablda.org/";
-/** Zach Damon’s documentary, free on the Ann Arbor District Library’s site. */
-export const FILM_URL = "https://aadl.org/resiliencerevealed";

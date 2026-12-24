@@ -1,24 +1,36 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { useMotionPaused } from "../../../features/equator/motionPreference";
 import { savingData } from "../../../lib/network";
 import { spring } from "../flight/follow";
+import { noCard, pacer } from "../webgl";
 import type { Seats } from "./renderer";
+
+// A phone on its side has no room for the scene.
+const low = "(max-height:539px)";
+const subscribe = (tell: () => void) => {
+  const media = matchMedia(low);
+  media.addEventListener("change", tell);
+  return () => media.removeEventListener("change", tell);
+};
+/** Without a graphics card, other pages start with the picture. */
+let weak = false;
 
 /** The question Arc asked, as chairs: one class around a lectern in Denver, and
     then an audience set out in the shape of the country. */
 export function ArcQuestion({ link = false }: { link?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const paused = useMotionPaused();
-  const [failed, setFailed] = useState(false);
-  const still = paused || failed;
+  const [failed, setFailed] = useState(weak);
+  const short = useSyncExternalStore(subscribe, () => matchMedia(low).matches, () => false);
+  const still = paused || failed || short;
   useEffect(() => {
     if (still) return;
     const el = canvas.current!;
     const stage = el.parentElement!, scene = stage.parentElement!, title = stage.querySelector("h2")!;
     const narrow = matchMedia("(max-width:767px)");
-    if (savingData() || matchMedia("(forced-colors:active), (max-height:539px)").matches) {
+    if (savingData() || matchMedia("(forced-colors:active)").matches) {
       setFailed(true);
       return;
     }
@@ -26,7 +38,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
     let gone = false;
     let shown = -1;
     let fine = 1;
-    let slow = 0;
+    const pace = pacer(26);
     const camera = spring(11);
     const size = () => {
       if (!seats) return;
@@ -37,22 +49,21 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
       shown = -1;
     };
     const tick = (_: number, ms: number) => {
-      if (!seats || seats.lost()) return;
+      if (!seats) return pace.rest(ms);
+      if (seats.lost()) return;
       const { top, height } = scene.getBoundingClientRect();
       const way = height - stage.offsetHeight;
       const at = camera.to(-top, Math.min(ms, 60) / 1000);
       // It holds for a moment once the whole country is there.
       const progress = Math.min(1, Math.max(0, at / way / 0.88));
-      if (Math.abs(progress - shown) < 0.00005) return;
-      shown = progress;
-      seats.draw(progress);
-      el.dataset.live = "";
-      slow = ms > 26 && ms < 250 ? slow + 1 : Math.max(0, slow - 0.5);
-      if (slow > 18 && fine > 0.45) {
-        slow = 0;
+      if (Math.abs(progress - shown) < 0.00005) return pace.rest(ms);
+      if (pace.behind(ms) && fine > 0.45) {
         fine *= 0.75;
         size();
       }
+      shown = progress;
+      seats.draw(progress);
+      el.dataset.live = "";
     };
     let seen = false;
     const watch = new IntersectionObserver((entries) => {
@@ -74,12 +85,18 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
         if (gone) return;
         seats = await createSeats(el, narrow.matches, () => gone);
         size();
-      } catch {
+      } catch (error) {
+        weak ||= error === noCard;
         if (!gone) setFailed(true);
       }
     };
     watch.observe(scene);
-    const sizing = new ResizeObserver(size);
+    const sizing = new ResizeObserver(() => {
+      const was = shown;
+      size();
+      // A canvas that changes size is empty, so it is drawn again before anyone sees it.
+      if (seats && was >= 0) seats.draw((shown = was));
+    });
     sizing.observe(stage);
     sizing.observe(title);
     const lost = () => setFailed(true);

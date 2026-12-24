@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
-import { PageHeading } from "./Editions";
+import { PageHeading } from "./PageHeading";
 
 /* The privacy policy. It has to match what the site really does, so change it
    in the same pull request as any form field, stored preference, outside

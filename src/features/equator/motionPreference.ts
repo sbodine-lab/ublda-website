@@ -11,25 +11,15 @@ const subscribe = (callback: () => void) => {
 };
 export const useDeviceReducedMotion = () => useSyncExternalStore(subscribe, () => matchMedia(query).matches, () => false);
 
-// Touch and short layouts use a native sticky art shelf with flowing copy.
-// Subscribe for rotation so desktop pinning never traps enlarged phone text.
-const compactQuery = "(max-width: 768px), (max-height: 750px), (pointer: coarse)";
-const subscribeCompact = (callback: () => void) => {
-  const media = matchMedia(compactQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-};
-export const useCompactMotion = () => useSyncExternalStore(subscribeCompact, () => matchMedia(compactQuery).matches, () => false);
-
 /** What is in the middle of the screen, how far down it that is and where on
     the screen. Its height can change, and so can the screen's. */
 export function findPlace(root: HTMLElement) {
   const middle = innerHeight / 2;
   let nearest = Infinity;
   let held: Element | null = null;
-  // Backdrops, hidden copies and what stays put beside a story
-  // say nothing about the place.
-  root.querySelectorAll(":is(main, footer) :not(.club-film *, .end-view *, .sr-only, .story-stage, .story-stage *)").forEach((el) => {
+  // Backdrops, hidden copies, what stays put beside a story and photos on their
+  // way out from behind a title say nothing about the place.
+  root.querySelectorAll(":is(main, footer) :not(.club-film *, .end-view *, .sr-only, .story-stage, .story-stage *, .playing .board-shots *)").forEach((el) => {
     if (el.childElementCount) return;
     const { top, height, width } = el.getBoundingClientRect();
     const away = Math.abs(top + height / 2 - middle);

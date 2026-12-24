@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FooterLinks } from "../../features/equator/FooterLinks";
 import { CONSULTING_APPLICATIONS_OPEN } from "../../lib/siteForms";
@@ -9,6 +10,9 @@ import { useFlightStatus } from "./flight/status";
 export function ConsultingFooter() {
   const { pathname } = useLocation();
   const status = useFlightStatus();
+  // The picture fades once the view behind it is drawn, and then it goes.
+  const [faded, setFaded] = useState(false);
+  if (faded && status !== "drawn") setFaded(false);
   // The contact page is already the form for proposing a project.
   const contact = pathname === "/consulting/contact";
   return (
@@ -16,8 +20,8 @@ export function ConsultingFooter() {
       <Flight />
       <footer className="club-end consulting-end" data-sky={status}>
         <div className="end-view">
-          {status !== "drawn" && (
-            <picture>
+          {!faded && (
+            <picture onTransitionEnd={() => setFaded(status === "drawn")}>
               <source media="(max-width:767px)" type="image/avif" srcSet="/consulting/ross-above-mobile.avif" />
               <source media="(max-width:767px)" srcSet="/consulting/ross-above-mobile.webp" />
               <source type="image/avif" srcSet="/consulting/ross-above.avif" />

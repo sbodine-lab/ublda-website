@@ -73,7 +73,7 @@
 .eq-site .res-heard button { background: #faf9f6; }
 .eq-site :is(.res-heard button, .res-read, .res-plan-head button):hover { background: #0a3658; color: #faf9f6; }
 /* The narrowest phones need the room for words. Clearing them brings it back. */
-@media (max-width: 379px) { .res-speak[data-state="idle"] .res-clear + .res-mic { display: none !important; } }
+@media (max-width: 379px) { .res-speak[data-state="idle"] .res-field:not([data-long]) .res-clear + .res-mic { display: none !important; } }
 
 /* Reading aloud */
 .res-card .res-read { margin-top: 12px; }
@@ -163,8 +163,9 @@
 .res-rows, .res-asks, .res-names, .res-urgent ul { list-style: none; margin: 0; padding: 0; }
 .res-rows li { display: flex; align-items: center; gap: 24px; border-top: 1px solid #0a365826; }
 .eq-site .res-rows li > a:first-child { flex: 1; min-width: 0; display: grid; gap: 4px; padding: 18px 0; color: #0a3658; text-decoration: none; }
-.res-name { font: 400 1.25rem/1.25 var(--serif); }
-.res-name svg { display: inline-block; width: 16px; height: 16px; margin-left: 8px; vertical-align: -2px; transition: transform .25s; }
+/* The arrow sits in the padding, so it never drops to a line of its own. */
+.res-name { padding-right: 24px; font: 400 1.25rem/1.25 var(--serif); }
+.res-name svg { display: inline-block; width: 16px; height: 16px; margin: 0 -24px 0 8px; vertical-align: -2px; transition: transform .25s; }
 .res-summary { max-width: 70ch; font-size: 1rem; line-height: 1.45; color: #1f4560; }
 .eq-site .res-rows a:hover .res-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .eq-site .res-phone {
@@ -256,6 +257,8 @@
   .res-field { min-height: 66px; padding: 6px 6px 6px 22px; }
   .res-field textarea { font-size: 1.25rem; min-height: 52px; }
   .eq-site .res-field .res-go { width: 52px; height: 52px; }
+  .res-field[data-long] { flex-wrap: wrap; justify-content: flex-end; border-radius: 30px; }
+  .res-field[data-long] textarea { flex: 1 0 100%; padding-right: 16px; }
   .res-results { margin-bottom: 48px; }
   .res-card { padding: 28px 22px; border-radius: 22px; }
   .eq-site .res-card .res-lead { font-size: 1.125rem; }

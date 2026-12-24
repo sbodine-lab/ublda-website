@@ -30,10 +30,16 @@ export function MemberCard({ id, values, done = false, since, gradient }: Member
 
   useEffect(() => {
     let left = false;
+    const stop = () => {
+      left = true;
+      drawn.current?.dispose();
+      drawn.current = null;
+    };
     const { drawing, still } = now.current;
-    // Without WebGL the plain gradient underneath stays.
+    // Without WebGL the plain gradient underneath stays. It comes back if a
+    // phone short of memory takes the drawing away.
     import("./cardGradient")
-      .then(({ drawCard }) => (left ? null : drawCard(art.current!, words.current!, JSON.parse(drawing), still)))
+      .then(({ drawCard }) => (left ? null : drawCard(art.current!, words.current!, JSON.parse(drawing), still, stop)))
       .then((card) => {
         if (!card) return;
         if (left) return card.dispose();
@@ -43,11 +49,7 @@ export function MemberCard({ id, values, done = false, since, gradient }: Member
         if (now.current.drawing !== drawing) card.change(JSON.parse(now.current.drawing));
       })
       .catch(() => {});
-    return () => {
-      left = true;
-      drawn.current?.dispose();
-      drawn.current = null;
-    };
+    return stop;
   }, [drawn]);
   useEffect(() => {
     now.current.still = still;

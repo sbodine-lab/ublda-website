@@ -7,7 +7,7 @@ on:
     branches: [main]
   schedule:
     # Just after midnight on Monday in Ann Arbor, so the drawn pages carry the
-    # new week's "Did you know?" facts.
+    # new week's "Did you know?" facts and opportunities.
     - cron: '10 5 * * 1'
   workflow_dispatch:
 
@@ -28,6 +28,8 @@ jobs:
       pages: read # configure-pages reads the site's address.
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:

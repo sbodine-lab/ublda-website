@@ -6,6 +6,7 @@ import { useMotionPaused } from "./motionPreference";
 import { past } from "./pastEvents";
 import type { Stage } from "./stories/models/engine";
 import type { push } from "./stories/models/events";
+import { useSaver } from "./webgl";
 import "./event-swirl.css";
 
 const rows = past.map((row) => ({ ...row, event: events.find((e) => e.id === row.id)! }));
@@ -14,12 +15,13 @@ const ARRIVE = 4200;
 /** Every past event circling the club's mark. Picking one brings it forward
     with a link to its story, and a sideways drag turns the ring. That is not the
     stage's own `pull`, which turns the camera a little and springs back: this
-    ring goes all the way around and keeps its speed. With motion off, still
-    pictures stand in. */
+    ring goes all the way around and keeps its speed. With motion off or Data
+    Saver on, still pictures stand in. */
 export function EventSwirl() {
   const paused = useMotionPaused();
   const [failed, setFailed] = useState(false);
-  const still = paused || failed;
+  const saver = useSaver();
+  const still = paused || saver || failed;
   const [pick, setPick] = useState(0);
   const [touched, setTouched] = useState(false);
   const [drawn, setDrawn] = useState(false);

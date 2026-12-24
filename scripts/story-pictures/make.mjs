@@ -12,6 +12,8 @@ import { stories } from "../../src/features/equator/stories/copy.ts";
 import { PICKS } from "../../src/features/equator/stories/picks.ts";
 
 const only = process.argv[2];
+/* Most scenes are clearest near their end. In these the camera has moved past part of the scene by then. */
+const best = { "damon/fair": 0.6, "wathore/path": 0.45, "december-panel/opening": 0.5 };
 const events = Object.values(recaps).map((r) => [r.id, r.parts]);
 // The opening of /events is one model, with a view of everything and one of each event.
 events.push(["events", [{ key: "swirl", at: 1, choices: { options: [null, ...past] } }]]);
@@ -49,7 +51,7 @@ await Promise.all([...Object.entries(stories), ...events, ["roadmap", roadmap]].
   }
   for (const beat of beats) {
     if (beat.choices) for (let i = 0; i < beat.choices.options.length; i++) await save(`${beat.key}-${i}`, beat.key, beat.at ?? 0.8, i);
-    else await save(beat.key, beat.key, beat.key === "fair" ? 0.6 : 0.85, 0);
+    else await save(beat.key, beat.key, best[`${id}/${beat.key}`] ?? 0.85, 0);
   }
 }));
 await browser.close();

@@ -62,7 +62,7 @@ export function Welcome({ values, note, children }: { values: Values; note: stri
   return (
     <div className="welcome" ref={card}>
       <div className="welcome-words">
-        <p className="welcome-title" ref={title} tabIndex={-1}>
+        <p className="welcome-title" role="heading" aria-level={2} ref={title} tabIndex={-1}>
           Welcome, <strong>{nameWords(name)[0]}</strong>
         </p>
         <p>{note}</p>

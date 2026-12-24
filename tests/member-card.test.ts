@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { shader } from '../src/features/equator/cardGradient.ts'
-import { majorColors, memberLook, years } from '../src/features/equator/cardLooks.ts'
-import { siteForms } from '../src/lib/siteForms.ts'
+import { majorColors, memberLook } from '../src/features/equator/cardLooks.ts'
+import { siteForms, years } from '../src/lib/siteForms.ts'
 
 test('a new version of the gradient still takes our three changes', () => {
   assert.match(shader, /uniform mediump vec3 u_calm;\nuniform mediump float u_phase;\nuniform mediump float u_sway;\nvoid main/)
@@ -13,7 +13,6 @@ test('a new version of the gradient still takes our three changes', () => {
 
 test('every year and major changes the card, and the same answers always give the same one', () => {
   const options = (name: string) => siteForms.membership.fields.find((f) => f.name === name)!.options!
-  assert.deepEqual(options('year'), years)
   assert.deepEqual(Object.keys(majorColors).sort(), [...options('major')].sort())
   const name = 'Test Person'
   const start = JSON.stringify(memberLook({ name }))

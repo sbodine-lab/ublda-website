@@ -19,17 +19,26 @@ function arrived(link: HTMLLinkElement) {
 }
 
 /** The site's full styles. The file itself only carries the ones its page needs.
-    One that failed is asked for again. */
+    They load without applying yet, so the page isn't styled and laid out again
+    just before it is replaced. One that failed is asked for again. */
 function fullStyles() {
   const missing = [...document.querySelectorAll<HTMLLinkElement>('link[data-late], link[rel="stylesheet"]')].filter((link) => !arrived(link))
   return Promise.all(missing.map((link) => new Promise<void>((done, fail) => {
     const styles = link.cloneNode() as HTMLLinkElement
+    if ('late' in styles.dataset) styles.media = LATER
     delete styles.dataset.late
     styles.rel = 'stylesheet'
     styles.onload = () => done()
     styles.onerror = () => fail(new Error('Unable to load module styles'))
     link.replaceWith(styles)
   })))
+}
+const LATER = 'not all'
+
+/** Puts the full styles in the place of the page's first ones. */
+function applyStyles() {
+  for (const { media } of [...document.styleSheets]) if (media.mediaText === LATER) media.mediaText = 'all'
+  document.getElementById('first-styles')?.remove()
 }
 
 /** Brings the code and the styles. On a connection that drops it keeps trying,
@@ -41,7 +50,7 @@ async function ready() {
       await fullStyles()
       return
     } catch (error) {
-      if (reloadIfOutdated(error)) return new Promise<void>(() => {})
+      if (await reloadIfOutdated(error)) return new Promise<void>(() => {})
       await new Promise((done) => setTimeout(done, Math.min(wait, 30_000)))
     }
   }
@@ -59,6 +68,10 @@ const touched = (field: Field) => {
   if (field instanceof HTMLSelectElement) return field.selectedIndex > 0
   return isTick(field) ? (field as HTMLInputElement).checked !== (field as HTMLInputElement).defaultChecked : field.value !== field.defaultValue
 }
+
+/** Rows in a new order every visit and pictures that stay put beside a story.
+    They don't say how far down the page someone is. */
+const UNFIXED = '.club-deck, .board-shots, .year-media, .story-stage'
 
 /** Remembers what the reader was doing. The address can ask for a different
     form or list than the one in the file, so each part is found again by what it
@@ -81,9 +94,9 @@ function remember(root: HTMLElement) {
   const tapped = window.tapped && root.contains(window.tapped) ? mark(window.tapped) : undefined
   const folds = all<HTMLDetailsElement>('details').map((it) => ({ find: mark(it), open: it.open }))
   const fields = all<Field>('input, textarea, select').filter(touched).map((it) => ({ find: mark(it), value: it.value }))
-  const place = scrollY > 0 ? all('main :is(h1, h2, h3, p:not(.sr-only), img, a[href])').find((it) => {
+  const place = scrollY > 0 ? all(':is(main, footer) :is(h1, h2, h3, p:not(.sr-only), img, a[href])').find((it) => {
     const { top } = it.getBoundingClientRect()
-    return top > 0 && top < innerHeight && it.checkVisibility?.() !== false
+    return top > 0 && top < innerHeight && !it.closest(UNFIXED) && it.checkVisibility?.() !== false
   }) : undefined
   const placed = place && { find: mark(place), top: place.getBoundingClientRect().top }
   const shown = performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? performance.now()
@@ -91,7 +104,9 @@ function remember(root: HTMLElement) {
   return () => {
     for (const { find, open } of folds) {
       const fold = find()
-      if (fold && fold.open !== open) fold.open = open
+      // A link to a closed list opens it, and in the file it is still closed.
+      const asked = fold?.open && location.hash === `#${fold.id}`
+      if (fold && fold.open !== open && !asked) fold.open = open
     }
     for (const { find, value } of fields) {
       const field = find()
@@ -124,8 +139,8 @@ export async function takeOver(root: HTMLElement, app: ReactNode) {
   await ready()
   const carryOn = remember(root)
   firstLook.seen = true
+  applyStyles() // First, so the page measures itself once and in its own styles.
   flushSync(() => createRoot(root).render(app))
-  document.getElementById('first-styles')?.remove()
   delete document.documentElement.dataset.still
   carryOn()
   firstLook.seen = false

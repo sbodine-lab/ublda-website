@@ -92,7 +92,10 @@ export function JoinPage() {
     // folded choice still clear of the menu.
     const upright = innerHeight > innerWidth;
     const room = upright ? 156 : 96;
-    if (top < room - 12 || top > innerHeight * (upright ? 0.25 : 0.4)) scrollBy({ top: top - room, behavior: still ? "instant" : "smooth" });
+    // A phone on its side can't fit the title and the first field.
+    const { bottom } = way.querySelector("input")?.getBoundingClientRect() ?? { bottom: 0 };
+    const by = Math.max(top < room - 12 || top > innerHeight * (upright ? 0.25 : 0.4) ? top - room : 0, bottom + 24 - innerHeight);
+    if (by) scrollBy({ top: by, behavior: still ? "instant" : "smooth" });
   };
 
   return (

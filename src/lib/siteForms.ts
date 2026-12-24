@@ -1,10 +1,12 @@
 /** The site's own forms. Entries go to a private Google Sheet through the
     Apps Script in google-apps-script.js. Setup: docs/forms.md. */
 
+import { RUSH } from './recruiting.ts'
+
 /** The deployed web app address (ends in /exec). It only adds rows. */
 export const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXo2DmEvW3u2ahKebIVag3JnDL3y1T0ga2KPR0E4oLYkwk-FbRi0h9ReTekN9oPrlHOg/exec'
 
-export type FieldKind = 'text' | 'email' | 'url' | 'select' | 'choice' | 'textarea'
+export type FieldKind = 'text' | 'email' | 'url' | 'choice' | 'textarea'
 export type Field = {
   name: string
   label: string
@@ -35,7 +37,7 @@ export type SiteFormSpec = {
   next: [label: string, to: string][]
 }
 
-const years = ['First-year', 'Sophomore', 'Junior', 'Senior']
+export const years = ['First-year', 'Sophomore', 'Junior', 'Senior']
 const year: Field = { name: 'year', label: 'Year', kind: 'choice', required: true, options: years }
 const majors = ['Business', 'Computer Science', 'Economics', 'Psychology', 'Engineering', 'Information', 'Data Science', 'Neuroscience', 'Biology', 'Political Science', 'Undecided']
 const name: Field = { name: 'name', label: 'Full name', required: true, autoComplete: 'name', half: true }
@@ -44,7 +46,9 @@ const email: Field = { name: 'email', label: 'Email', kind: 'email', required: t
 
 /** Set to true when Winter 2027 applications open. The form then asks the
     application questions instead of collecting names for the reminder. */
-export const CONSULTING_APPLICATIONS_OPEN = false
+const APPLICATIONS: boolean = false
+/** Applications end with rush, when the pages say it is over. */
+export const CONSULTING_APPLICATIONS_OPEN = APPLICATIONS && Date.now() < RUSH.over
 
 const consultingQuestions: Field[] = CONSULTING_APPLICATIONS_OPEN
   ? [
@@ -148,8 +152,9 @@ export function tidy(values: Values): Values {
   return out
 }
 
-/** The form already shows "@umich.edu" beside the box. */
-export const bareUniqname = (v: string) => v.replace(/^\s*(\S+)@umich\.edu\s*$/i, '$1')
+/** The form already shows "@umich.edu" beside the box. Pasting can bring a
+    whole address, with a "mailto:" or the person's name in front. */
+export const bareUniqname = (v: string) => v.replace(/^.*?([^\s<:]+)@umich\.edu[>.,;\s]*$/i, '$1')
 
 /** The words of a name that have a letter in them, unless none do. */
 export function nameWords(name: string): string[] {
@@ -172,7 +177,7 @@ export function checkForm(spec: SiteFormSpec, values: Values): Record<string, st
   for (const f of spec.fields) {
     const v = (values[f.name] ?? '').trim()
     if (!v) {
-      if (f.required) errors[f.name] = f.kind === 'choice' || f.kind === 'select' ? 'Choose one.' : `Enter your ${f.name === 'message' ? 'message' : f.label.toLowerCase()}.`
+      if (f.required) errors[f.name] = f.kind === 'choice' ? 'Choose one.' : `Enter your ${f.name === 'message' ? 'message' : f.label.toLowerCase()}.`
       if (f.required && f.kind === 'textarea') errors[f.name] = 'This one needs an answer.'
       continue
     }

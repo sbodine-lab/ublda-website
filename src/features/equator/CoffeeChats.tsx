@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { CONSULTANTS, type Consultant } from "../../lib/consultingTeam";
+import { alreadySeen, orderSeen } from "../../lib/firstLook";
 import { mixed } from "../../lib/mixed";
 import { board, teamPhoto, type Member } from "./content";
 import { useMotionPaused } from "./motionPreference";
@@ -13,17 +14,21 @@ import "./coffeeChats.css";
 export function CoffeeChats() {
   const uid = useId();
   const row = useRef<HTMLUListElement>(null);
-  const [people] = useState(() => mixed<Member | Consultant>(board, CONSULTANTS));
+  const [people] = useState(() => orderSeen(mixed<Member | Consultant>(board, CONSULTANTS), ".chat-seats", ({ email }) => email));
   const [here, setHere] = useState(false);
   const [end, setEnd] = useState<"start" | "end" | "">("start");
   const paused = useMotionPaused();
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const table = row.current!;
+    const arrive = () => setHere(true);
+    // People who were on screen before the code arrived don't sit down again.
+    if (alreadySeen(table)) return arrive();
     const watch = new IntersectionObserver((seen) => {
       if (!seen.at(-1)!.isIntersecting) return;
-      setHere(true);
+      arrive();
       watch.disconnect();
     }, { rootMargin: "0px 0px -25%" });
-    watch.observe(row.current!);
+    watch.observe(table);
     return () => watch.disconnect();
   }, []);
   const look = () => {

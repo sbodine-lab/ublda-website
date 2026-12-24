@@ -183,7 +183,6 @@ html:has(#first-styles) .club-opening .club-film,
     transform 0.8s,
     filter 0.65s,
     opacity 0.65s;
-  animation: none;
 }
 .club-track article[aria-hidden="false"] {
   opacity: 1;
@@ -211,7 +210,6 @@ html:has(#first-styles) .club-opening .club-film,
   .club-deck {
     --unit: min(74vw, 394px);
     --g: 18px;
-    margin-top: 104px;
   }
 }
 .eq-site[data-motion-paused="false"] .club-opening .club-why > div:before {
@@ -293,18 +291,6 @@ html:has(#first-styles) .club-opening .club-film,
     font-size: min(4.2vw, 2rem);
   }
 }
-/* Tight crops from the same set used in the chapters. */
-#club-menu img {
-  object-fit: cover;
-  background: #f6f2e6;
-  flex-shrink: 0;
-}
-#club-menu img {
-  transition: transform 0.4s;
-}
-#club-menu a:is(:hover, :focus-visible) img {
-  transform: scale(0.93);
-}
 .club-talks {
   position: relative;
   isolation: isolate;
@@ -336,12 +322,6 @@ html:has(#first-styles) .club-opening .club-film,
   82% {
     transform: translate(-9px, -7px);
   }
-}
-
-#club-menu img {
-  padding: 0;
-  object-fit: cover;
-
 }
 
 /* Speaker deck hover, after traced.life: the next portraits sharpen when the

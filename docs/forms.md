@@ -30,7 +30,7 @@ The web app address is public by design. Anyone who has it can add a row, as wit
 
 ## Opening consulting applications
 
-Set `CONSULTING_APPLICATIONS_OPEN` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions and `/join` calls it the consulting application. Entries keep going to the Consulting tab. Check the wording of the questions first, along with the "not open yet" lines in `src/pages/Consulting.tsx`.
+Set `APPLICATIONS` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions and `/join` calls it the consulting application. It goes back to the interest form by itself once rush is over (`RUSH.over` in `src/lib/recruiting.ts`). Entries keep going to the Consulting tab. Check the wording of the questions first. The "not open yet" lines in `src/pages/Consulting.tsx` change with the switch. The privacy policy doesn't, so add the new questions to `src/features/equator/Privacy.tsx`.
 
 ## Coffee chats
 

@@ -33,8 +33,9 @@ export type CardGradient = { picture: (clear: number) => HTMLCanvasElement; chan
 const ease = (k: number) => 1 - (1 - k) ** 3;
 const mix = (from: number, to: number, k: number) => from + (to - from) * k;
 
-/** Draws in `root`. The colour keeps clear of `words`, however many lines they take. */
-export async function drawCard(root: HTMLElement, words: HTMLElement, first: Look, still: boolean): Promise<CardGradient> {
+/** Draws in `root`. The colour keeps clear of `words`, however many lines they take.
+    `onLost` is called if the device takes the drawing away. */
+export async function drawCard(root: HTMLElement, words: HTMLElement, first: Look, still: boolean, onLost: () => void): Promise<CardGradient> {
   const grain = getShaderNoiseTexture()!;
   await grain.decode();
   let { shape, grown } = first;
@@ -73,6 +74,7 @@ export async function drawCard(root: HTMLElement, words: HTMLElement, first: Loo
     u_worldHeight: 0,
     ...now(),
   }, undefined, still ? 0 : 1, 0, 3);
+  mount.canvasElement.addEventListener("webglcontextlost", onLost);
   const resized = new ResizeObserver(() => mount.setUniforms(now()));
   resized.observe(root);
   resized.observe(words);

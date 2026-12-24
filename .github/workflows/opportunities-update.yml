@@ -44,8 +44,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          others=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' | grep -vxE 'src/features/equator/opportunities\.json|scripts/opportunities/proof\.json' || true)
-          if [ -z "$others" ]; then echo "listings_only=true" >> "$GITHUB_OUTPUT"; else echo "listings_only=false" >> "$GITHUB_OUTPUT"; fi
+          # On its own line, so the job stops when GitHub doesn't answer. In a pipe
+          # that would read as "nothing else changed" and publish the change.
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          others=$(grep -vxE 'src/features/equator/opportunities\.json|scripts/opportunities/proof\.json' <<< "$files" || true)
+          if [ -n "$files" ] && [ -z "$others" ]; then echo "listings_only=true" >> "$GITHUB_OUTPUT"; else echo "listings_only=false" >> "$GITHUB_OUTPUT"; fi
       - run: npm ci
         working-directory: base
       - name: Confirm every change on the program's own page
@@ -75,6 +78,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The same step the deploy runs. A change that can't be drawn must not merge itself.
+      - run: node --experimental-strip-types scripts/prepare-github-pages.mjs
 
   comment:
     needs: facts

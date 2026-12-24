@@ -14,17 +14,17 @@
 .guided[data-form="consulting"] .guided-head { padding-bottom: var(--in); }
 .guided[data-form="consulting"] .guided-body:not(.guided-done) { grid-area: 1 / 2; padding: calc(var(--in) + 4px) var(--in) var(--in) 0; }
 .guided[data-form="consulting"] .guided-done { grid-column: 1 / -1; }
-.guided-top { display: flex; align-items: center; gap: 14px; min-height: 44px; margin-bottom: 12px; }
+.guided-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 44px; margin-bottom: 12px; }
 .eq-site .edition .guided-top p { margin: 0; color: inherit; font-size: 1rem; }
-.eq-site .guided-top button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -12px; padding: 0 12px; border: 0; background: none; color: inherit; font: 1rem/1 ClubSans, Arial, sans-serif; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.eq-site .guided-top button { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; margin-left: -12px; padding: 0 12px; border: 0; background: none; color: inherit; font: 1rem/1 ClubSans, Arial, sans-serif; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 .guided-top svg { width: 18px; }
 .eq-site .edition .guided-body h3 { margin: 0 0 20px; color: inherit; font: 400 clamp(1.625rem, 2.4vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.025em; }
 .guided-fields { display: grid; gap: 26px 28px; }
 .guided-answer { min-width: 0; }
 .guided-label { display: block; margin-bottom: 0; color: inherit; font: 400 1rem/1.3 ClubSans, Arial, sans-serif; }
-.guided-box { display: flex; align-items: center; gap: 10px; min-height: 54px; border-bottom: 1px solid var(--rule); color: inherit; transition: border-color .2s, box-shadow .2s; }
+.guided-box { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 54px; border-bottom: 1px solid var(--rule); color: inherit; transition: border-color .2s, box-shadow .2s; }
 .guided-box > span { flex: none; font-size: 1.125rem; }
-.eq-site .guided-answer input { flex: 1; min-width: 0; width: 100%; min-height: 52px; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 400 1.375rem/1.25 ClubSans, Arial, sans-serif; outline: none; }
+.eq-site .guided-answer input { flex: 1 1 5em; min-width: 0; min-height: 52px; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 400 1.375rem/1.25 ClubSans, Arial, sans-serif; outline: none; }
 .eq-site .guided-answer textarea { width: 100%; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 12px; background: #fff; color: #0a3658; font: 1.125rem/1.45 ClubSans, Arial, sans-serif; }
 .guided-box:focus-within { border-color: currentColor; box-shadow: 0 2px 0 currentColor; }
 .eq-site .guided-answer textarea:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
@@ -51,7 +51,7 @@
 .eq-site .guided .sform-problem:empty { display: none; }
 .guided-done { grid-row: 1 / -1; justify-content: center; }
 .eq-site .edition .guided-done h2 { margin: 0 0 14px; color: inherit; font: 400 clamp(2.5rem, 5vw, 4.25rem)/1.02 var(--serif); letter-spacing: -.035em; overflow-wrap: anywhere; outline: none; }
-.eq-site .edition .guided-done > p { margin: 0; color: inherit; font-size: 1.25rem; line-height: 1.4; }
+.eq-site .edition .guided-done > p { text-wrap: pretty; margin: 0; color: inherit; font-size: 1.25rem; line-height: 1.4; }
 .guided-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 34px 0 0; padding: 0; list-style: none; }
 .guided-links li { margin: 0; }
 .eq-site .edition .guided-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 40px; background: #dcefeb; color: var(--navy); font: 1rem/1.2 ClubSans, Arial, sans-serif; text-decoration: none; }
@@ -69,6 +69,12 @@
 @media (prefers-reduced-motion: reduce) { .guided * { transition: none !important; } }
 @keyframes guided-in { from { opacity: 0; transform: translateY(18px); } }
 
+/* Room for the card before it comes, so nothing moves with the first letter or
+   from one question to the next. */
+@media (min-width: 768px) {
+  .guided[data-form="membership"], .guided-stage { min-height: max(516px, 460px + 2 * var(--in)); }
+  .guided-stage { align-self: start; }
+}
 @media (min-width: 1100px) {
   .guided[data-form="consulting"] .guided-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .guided[data-form="consulting"] .guided-answer:not([data-field="name"], [data-field="uniqname"]) { grid-column: 1 / -1; }
@@ -78,11 +84,14 @@
   .guided-head { min-height: 128px; }
   .guided-stage { grid-area: 1 / 1; place-items: center stretch; padding: 12px 12px 0; }
   .guided[data-form="membership"][data-begun="true"] .guided-head { opacity: 0; }
+  /* Its link can't take the cursor behind the card. */
+  .guided[data-form="membership"][data-begun="true"] .guided-head p { visibility: hidden; }
   .guided[data-form="consulting"] .guided-head { min-height: 0; padding-bottom: 0; }
   .guided[data-form="consulting"] .guided-body:not(.guided-done) { grid-area: 2 / 1; padding: 24px var(--in) var(--in); }
   .guided-body { padding-top: 20px; }
   .guided-fields { gap: 18px; }
-  .eq-site .guided-options button { flex: 1 1 40%; padding: 8px 10px; overflow-wrap: normal; }
+  .guided-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(7rem, 40%)), 1fr)); }
+  .eq-site .guided-options button { padding: 8px; overflow-wrap: normal; }
   .eq-site .guided-next { align-self: stretch; margin-top: 22px; padding: 0 16px; }
   .guided-done { grid-row: 2; }
 }
@@ -92,5 +101,6 @@
   .guided-options button { scroll-margin-top: 220px; }
 }
 @media (forced-colors: active) {
-  .guided-next, .guided-options button[aria-pressed="true"] { border: 2px solid Highlight; }
+  .eq-site .guided-next, .eq-site .guided-done .guided-links a { border: 1px solid ButtonText; }
+  .eq-site .guided-options button[aria-pressed="true"] { border: 3px solid Highlight; }
 }

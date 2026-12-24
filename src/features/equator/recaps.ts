@@ -77,7 +77,7 @@ export const recaps: Record<string, Recap> = {
         key: "dinner", stop: "Dinner", when: "7:00 PM", ground: "sand",
         title: "Questions over dinner",
         line: "Dinner opened the floor to students. They kept talking about internships, disclosing a disability and making campus more accessible.",
-        picture: "Students pass salad and bread from hand to hand at a long table while it gets dark outside. A guide dog lies beside its handler's chair.",
+        picture: "Students pass salad and bread from hand to hand at a long table while it gets dark outside. A guide dog lies beside its handler’s chair.",
       },
     ],
     next: ["Find an internship or scholarship", "/opportunities"],

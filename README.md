@@ -80,7 +80,7 @@ To undo a bad change, open its pull request on GitHub, choose Revert and merge t
 1. Write the component in `src/features/equator/` and add it to `PAGES` in `pages.ts`.
 2. Add its address to `src/lib/publicRoutes.ts`.
 3. Add its title to `src/lib/pageTitles.ts` and its description to `src/lib/routeMeta.ts`.
-4. Add it to `STATIC_ROUTES` and `PAGE_FILES` in `scripts/prepare-github-pages.mjs`.
+4. Add it to `PAGE_FILES` in `scripts/prepare-github-pages.mjs`, so its code is preloaded.
 5. Import its stylesheet in `styles.ts`, above `equator.css`. All the stylesheets load together and later ones adjust earlier ones, so the order matters.
 6. Link to it from `menuPages.ts` or from another page.
 
@@ -93,14 +93,14 @@ On a slow phone network the site's code takes seconds to arrive. So `scripts/pre
 This only works if a page can be drawn without a browser:
 
 - While a component draws, don't read `window`, `document`, `matchMedia` or storage. Read them in an effect, or with `useSyncExternalStore` and a value for the server.
-- Something that depends on the time or on chance can differ from the file. It changes when the code arrives, so keep it away from the first screen. The sky is the exception: `sky/opening.ts` picks the right one before anything shows.
+- Something that depends on the time or on chance can differ from the file. It changes when the code arrives, so keep it away from the first screen. The sky and the picks on `/opportunities` are the exceptions: their pages hold every version, and `sky/opening.ts` and `catalogOpening.ts` keep the right one before anything shows.
 - An arrival animation on the first screen should skip parts that are `alreadySeen` (`src/lib/firstLook.ts`), or it plays twice.
 
 If a page can't be drawn, the build stops and names it. `npm run dev` doesn't use any of this, so check a new page with the commands under "To see the site exactly as it is published".
 
 ## Switches
 
-- `CONSULTING_APPLICATIONS_OPEN` in `src/lib/siteForms.ts` turns the consulting interest form into the application. See `docs/forms.md`.
+- `APPLICATIONS` in `src/lib/siteForms.ts` turns the consulting interest form into the application. See `docs/forms.md`.
 - `FILM_READY` in `src/features/equator/Home.tsx` shows the club film on the home page once there is one.
 
 ## Look at one version of a changing picture

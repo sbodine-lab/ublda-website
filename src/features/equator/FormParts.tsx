@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 const FALLBACK = "snaber@umich.edu";
 export const TRAP = "leave-empty";
 
@@ -14,9 +16,14 @@ export function FormTrap() {
   );
 }
 
+/** Why a form didn't send. It comes into view under the button. */
 export function FormProblem({ problem }: { problem: string }) {
+  const line = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (problem) line.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [problem]);
   return (
-    <p className="sform-problem" role="alert">
+    <p className="sform-problem" role="alert" ref={line}>
       {problem && (
         <>
           {problem} {problem.includes("busy") ? "Try again in a few minutes or email" : "Try again or email"} <a href={`mailto:${FALLBACK}`}>{FALLBACK}</a>.

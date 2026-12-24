@@ -215,3 +215,38 @@
   .eq-site:not([data-motion-paused="true"]) .is-turned > li > button { animation: cat-turn .5s both; }
   @keyframes cat-turn { from { opacity: 0; } }
 }
+
+/* Cards settle and photos drift inside their frames as they scroll into view.
+   The browser moves them by itself, so none of it waits for or slows the code. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .cat-mosaic ul, .cat-soon ol, .cat-um ul, .cat-logos ul { view-timeline: --cards; }
+    .cat-mosaic .is-photo, .cat-lead { view-timeline: --photo; }
+    .eq-site:not([data-motion-paused="true"]) .cat-frame img { animation: cat-drift linear both; animation-timeline: --photo; }
+    @media (min-width: 901px) {
+      /* Neighbouring cards rise a few pixels apart, enough to notice and no more. */
+      .eq-site:not([data-motion-paused="true"]) :is(.cat-mosaic li:not(.is-photo), .cat-soon li, .cat-um li:nth-child(even), .cat-logos li) { animation: cat-settle linear both; animation-timeline: --cards; animation-range: var(--in); }
+      .eq-site:not([data-motion-paused="true"]) .cat-sums > div > div { animation: cat-settle linear both; animation-timeline: view(); animation-range: cover 0% cover 65vh; }
+      .cat-mosaic li { --from: 0 14px; --in: entry-crossing 0% entry-crossing calc(50% + 35vh); }
+      .cat-mosaic :is(.is-sum, .is-logo) { --in: cover 0% cover 65vh; }
+      .cat-mosaic :is(.is-logo, .is-tint) { --from: 0 24px; }
+      .cat-mosaic :is(.is-read, .is-wide) { --from: 0 19px; }
+      .cat-soon li { --from: 0 10px; --in: entry-crossing 0% entry-crossing calc(50% + 45vh); }
+      .cat-soon li:nth-child(3n + 2) { --from: 0 18px; }
+      .cat-soon li:nth-child(3n) { --from: 0 26px; }
+      .cat-um li { --from: 0 20px; --in: entry-crossing 0% entry-crossing calc(50% + 50vh); }
+      .cat-sums > div > div { --from: 0 12px; }
+      .cat-sums > div > div + div { --from: 0 28px; }
+      /* Rows of logos ease toward each other. */
+      .cat-logos li { --from: 20px 0; --in: cover 0% cover 60vh; }
+    }
+    @media (min-width: 1101px) { .cat-logos li:is(:nth-child(8n + 5), :nth-child(8n + 6), :nth-child(8n + 7), :nth-child(8n)) { --from: -20px 0; } }
+    @media (min-width: 901px) and (max-width: 1100px) { .cat-logos li:is(:nth-child(6n + 4), :nth-child(6n + 5), :nth-child(6n)) { --from: -20px 0; } }
+    @media (max-width: 900px) {
+      /* One column on a phone: each card settles into place on its own. */
+      .eq-site:not([data-motion-paused="true"]) :is(.cat-mosaic li:not(.is-photo), .cat-soon li, .cat-um li, .cat-sums > div > div, .cat-logos li) { --from: 0 14px; animation: cat-settle linear both; animation-timeline: view(); animation-range: cover 0% cover 25vh; }
+    }
+  }
+}
+@keyframes cat-settle { from { translate: var(--from); } }
+@keyframes cat-drift { from { translate: 0 -2.5%; } to { translate: 0 2.5%; } }

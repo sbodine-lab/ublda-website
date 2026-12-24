@@ -28,6 +28,9 @@ the clouds below drift apart over Ross.
   it a second Ross shows through the gaps.
 - Test on real hardware. Software drawing hides seams and pauses that show on a
   real graphics card.
+- Pausing motion, turning the screen and losing the graphics card each start
+  over on a new canvas, so the old one gives back its memory.
+- A canvas that changes size is empty. Draw it again in the same step.
 - Nothing is drawn while the page's own colour covers the sky.
 
 The Arc University question is `src/pages/consulting/arc/`. The chairs are laid

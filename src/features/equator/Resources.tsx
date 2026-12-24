@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Plus, Search, X } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { PageHeading } from "./Editions";
+import { PageHeading } from "./PageHeading";
 import { resources } from "./resourceList";
 import { alongside, alsoFor, ask, COMMON, CRISIS, entryKey, guides, planFor, type Entry } from "./resourceGuides";
 import { Actions, GuideCard, GuideList, More, NeedList, OfficeCard, Urgent } from "./ResourceCards";
@@ -28,6 +28,9 @@ const readSaved = (): Saved => {
 
 // The two emails that used to live here, and the guides that replace them.
 const MOVED: Record<string, string> = { "professor-letter": "letter-ignored", "recruiter-interview": "tell-a-recruiter" };
+
+/** Letters the box holds. Enough for the longest recording Speak allows. */
+const LONGEST = 800;
 
 /** What was typed, short enough to repeat in a heading. */
 const quoted = (q: string) => `“${q.length > 60 ? `${q.slice(0, 59).trimEnd()}…` : q}”`;
@@ -108,12 +111,16 @@ export function Resources() {
     showAnswer();
   };
 
-  // The box grows with the sentence, so all of it stays readable.
+  // The box grows with the sentence, so all of it stays readable. On a phone a
+  // long one gets the whole width, with the buttons under it.
   useLayoutEffect(() => {
     const box = input.current;
     if (!box) return;
     const fit = () => {
+      const field = box.parentElement!;
       box.style.height = "auto";
+      field.removeAttribute("data-long");
+      field.toggleAttribute("data-long", box.scrollHeight > 4.5 * parseFloat(getComputedStyle(box).lineHeight));
       box.style.height = `${box.scrollHeight}px`;
     };
     fit();
@@ -148,7 +155,7 @@ export function Resources() {
           <label htmlFor={fieldId}>What’s going on?</label>
           <Speak
             onText={(said) => {
-              search(said.slice(0, 400), "");
+              search(said.slice(0, LONGEST), "");
               showAnswer();
             }}
           >
@@ -158,7 +165,7 @@ export function Resources() {
                   id={fieldId}
                   ref={input}
                   rows={1}
-                  maxLength={400}
+                  maxLength={LONGEST}
                   enterKeyHint="search"
                   value={query}
                   onChange={(e) => search(e.target.value.replace(/\n/g, " "))}

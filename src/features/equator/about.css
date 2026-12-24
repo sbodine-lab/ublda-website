@@ -74,6 +74,8 @@
   .ab-glass, .ab-photo { border-radius: 18px; }
   .eq-site .edition .ab-open p { width: 100%; font-size: min(7.6vw, 2.125rem); }
   .ab-start { padding-top: 28px; }
+  /* "undergraduates" is 6.6 times as wide as the type is tall and stays whole. */
+  .eq-site .edition .ab-start > p { font-size: min(var(--t-display), calc((100vw - 72px) / 6.65)); }
   .ab-club { margin-inline: -14px; }
   .eq-site .edition .ab-club img { width: 100%; }
   .ab-wide .ab-photo { height: auto; aspect-ratio: 1.6; }

@@ -51,6 +51,8 @@
 /* Each part's words arrive once. */
 .story:not(.is-flow) .story-text > * { transition:opacity .7s var(--late,0s),transform .9s var(--late,0s) cubic-bezier(.2,.7,.2,1); }
 .story:not(.is-flow) section[data-seen="false"] .story-text > :not(.eq-sr-only) { opacity:0; transform:translateY(36px); }
+/* Without JavaScript nothing marks a step as seen, so its words are always there. */
+@media (scripting: none) { .story.story:not(.is-flow) section[data-seen] .story-text > * { opacity:1; transform:none; } }
 .story-text > h2 { --late:.08s; }
 .story-text > .story-line { --late:.18s; }
 .story-text > :is(.story-choices, .story-link, .story-more) { --late:.3s; }
@@ -75,9 +77,13 @@
 .is-flow .story-words { margin:0; pointer-events:auto; }
 .is-flow .story-words > section { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:clamp(24px,5vw,96px); align-items:center; min-height:0; padding-block:clamp(32px,4vw,64px); scroll-margin-top:64px; }
 .is-flow .story-text { position:static; width:100%; }
-.eq-site .edition .is-flow .story-words img { width:100%; max-width:760px; height:auto; border-radius:0; justify-self:center; }
+.eq-site .edition .is-flow .story-words img { width:100%; max-width:760px; height:auto; border-radius:28px; justify-self:center; }
 .is-flow *, .is-flow *::before { transition:none !important; animation:none !important; }
 
+@media (min-width:768px) {
+  /* The words get a third of the window, so on tablets the headings are smaller to stay on two lines. */
+  .eq-site .edition .story:not(.is-flow) h2 { font-size:max(2.25rem,min(var(--t-title),6.6svh,4.9vw)); }
+}
 @media (max-width:767px) {
   .story:not(.is-flow) .story-stage { z-index:2; height:56svh; background-color:var(--ground); transition:background-color .8s cubic-bezier(.4,0,.2,1); }
   .story:not(.is-flow) .story-words { margin-top:0; }
@@ -93,6 +99,8 @@
   .story:not(.is-flow) .story-rail ol:is(::before, ::after) { top:21px; }
   .is-flow .story-words > section { grid-template-columns:minmax(0,1fr); padding-inline:20px; }
   .is-flow .story-rail ol { grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); row-gap:8px; }
+  /* Five or six stops stand three to a row, so none is left alone on the second. */
+  .is-flow .story-rail ol:has(> :nth-child(5)):not(:has(> :nth-child(7))) { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .is-flow .story-rail ol::before { display:none; }
 }
 @media (forced-colors:active) {

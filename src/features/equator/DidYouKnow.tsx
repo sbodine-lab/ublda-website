@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowUpRight, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PageHeading } from "./Editions";
+import { PageHeading } from "./PageHeading";
 import { thisWeeksPicks } from "./didYouKnow";
+import { LastWord } from "./LastWord";
 import { ReadAloud } from "./ReadAloud";
 import { useDay } from "./useDay";
 import { openInPlace } from "./openInPlace";
@@ -28,7 +29,7 @@ export function DidYouKnow() {
               <h3>{k.fact}</h3>
               <div>
                 <p>{k.detail}</p>
-                <a href={k.url}>{k.link}<ArrowUpRight aria-hidden="true" /></a>
+                <a href={k.url}><LastWord of={k.link}><ArrowUpRight aria-hidden="true" /></LastWord></a>
               </div>
             </li>
           ))}
@@ -43,7 +44,7 @@ export function DidYouKnow() {
                 <summary onClick={openInPlace}><h3>{k.fact}</h3><Plus aria-hidden="true" /></summary>
                 <div className="dyk-more">
                   <p>{k.detail}</p>
-                  <a href={k.url}>{k.link}<ArrowUpRight aria-hidden="true" /></a>
+                  <a href={k.url}><LastWord of={k.link}><ArrowUpRight aria-hidden="true" /></LastWord></a>
                 </div>
               </details>
             ))}

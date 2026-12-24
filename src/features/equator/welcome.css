@@ -2,7 +2,7 @@
 .welcome { --side:clamp(24px,3.2vw,56px); position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:32px; width:100%; border-radius:28px; background:#dcefeb; color:#0a3658; overflow:hidden; overflow:clip; scroll-margin:96px 0 24px; }
 .welcome-words { align-self:start; padding:52px 0 0 var(--lead,var(--side)); }
 .eq-site .welcome p { margin:0; max-width:none; color:inherit; font:400 1.125rem/1.4 ClubSans,sans-serif; }
-.eq-site .welcome .welcome-title { margin-bottom:10px; font:400 clamp(2.25rem,5vw,4rem)/1 var(--serif); letter-spacing:-.03em; outline:0; overflow-wrap:anywhere; }
+.eq-site .welcome .welcome-title { margin-bottom:10px; font:400 clamp(min(2.25rem,13vw),5vw,4rem)/1 var(--serif); letter-spacing:-.03em; outline:0; overflow-wrap:anywhere; }
 .eq-site .welcome strong { font-weight:400; }
 .eq-site .welcome-save { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:54px; margin-top:28px; padding:0 30px; border:0; border-radius:28px; background:#0a3658; color:#fff; font:400 1.0625rem/1.2 ClubSans,Arial,sans-serif; cursor:pointer; transition:background .25s; }
 .eq-site .welcome-save:hover { background:#1a5651; }
@@ -29,10 +29,12 @@
   .welcome-card .mcard { width:min(280px,100%); margin-inline:auto; }
   .eq-site .welcome-save { order:2; margin:28px 20px 0; }
   .eq-site .welcome p[role="status"] { order:3; }
-  .eq-site .edition .welcome .guided-links { order:4; justify-content:center; margin-top:10px; }
+  .eq-site .edition .welcome .guided-links { order:4; justify-content:center; margin:10px 20px 0; }
   .welcome-scene { grid-area:auto; order:5; }
   .welcome-scene svg { left:50%; }
 }
+/* The card's last line needs this much. */
+@media (max-width:359px) { .welcome-card { padding-inline:12px; } }
 @media (prefers-reduced-motion:no-preference) {
   .eq-site:not([data-motion-paused="true"]) :is(.welcome) {
     & :is(p,ul,.welcome-save) { animation:welcome-fade .5s backwards; }
@@ -58,3 +60,4 @@
 }
 @keyframes welcome-hop { 45% { transform:translateY(-34px); } }
 @keyframes welcome-hop-big { 45% { transform:translateY(-70px); } }
+@media (forced-colors:active) { .eq-site .welcome-save { border:1px solid ButtonText; } .welcome-card .mcard { border:1px solid CanvasText; } }

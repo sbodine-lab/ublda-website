@@ -4,6 +4,7 @@ import { tidy } from "./heard";
 
 const RATE = 16_000;
 const LONGEST = 45_000;
+const unstarted = "Your microphone didn’t start. Try again or type instead.";
 
 const never = () => () => {};
 const works = () =>
@@ -71,7 +72,7 @@ export function Speak({ onText, children }: { onText: (text: string) => void; ch
       const { name } = e as DOMException;
       return end(name === "NotAllowedError" ? "Your microphone is blocked. Allow it in your browser settings to speak."
         : name === "NotFoundError" ? "No microphone found."
-        : "Your microphone didn’t start. Try again or type instead.");
+        : unstarted);
     }
     const release = () => stream.getTracks().forEach((t) => t.stop());
     if (mine !== turn.current) return release();
@@ -90,7 +91,14 @@ export function Speak({ onText, children }: { onText: (text: string) => void; ch
     }
 
     const parts: Blob[] = [];
-    const recorder = new MediaRecorder(stream);
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream);
+      recorder.start();
+    } catch {
+      release();
+      return end(unstarted);
+    }
     const timer = setTimeout(() => recorder.state === "recording" && recorder.stop(), LONGEST);
     recorder.ondataavailable = (e) => e.data.size && parts.push(e.data);
     recorder.onstop = async () => {
@@ -124,7 +132,6 @@ export function Speak({ onText, children }: { onText: (text: string) => void; ch
       if (recorder.state === "recording") recorder.stop();
       release();
     };
-    recorder.start();
     setState("listening");
   };
 

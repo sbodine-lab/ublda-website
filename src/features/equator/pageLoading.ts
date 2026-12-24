@@ -3,7 +3,6 @@ import { slowNetwork } from "../../lib/network";
 
 type Page<Props extends object> = ComponentType<Props> & { load: () => Promise<boolean> };
 
-const loads: (() => Promise<unknown>)[] = [];
 /** A page whose code arrives when someone first opens it. */
 export function page<Props extends object = object>(load: () => Promise<ComponentType<Props>>): Page<Props> {
   let ready: ComponentType<Props> | undefined;
@@ -15,7 +14,6 @@ export function page<Props extends object = object>(load: () => Promise<Componen
       loading = undefined;
       return false;
     });
-  loads.push(ahead);
   // Unlike React.lazy, a page that has already arrived draws without a wait.
   function Page(props: Props) {
     if (!ready) wait(fetch());
@@ -42,12 +40,12 @@ function wait(arrival: Promise<unknown>) {
 
 /** Fetches the other pages once this one is done, so links open at once. They
     come one at a time in quiet moments, so nothing on screen stutters. */
-export function fetchRest() {
+export function fetchRest(pages: { load: () => Promise<unknown> }[]) {
   let timer = 0;
   let stopped = false;
   const next = (i: number) => {
-    if (stopped || i === loads.length) return;
-    const load = () => void loads[i]().then(() => next(i + 1));
+    if (stopped || i === pages.length) return;
+    const load = () => void pages[i].load().then(() => next(i + 1));
     if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 2000 });
     else timer = setTimeout(load, 120);
   };

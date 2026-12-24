@@ -180,12 +180,6 @@
 #club-menu a:is(:focus-visible, :hover) {
   background: white;
 }
-#club-menu img {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-  object-fit: cover;
-}
 .club-controls button {
   display: grid;
   place-items: center;
@@ -218,18 +212,6 @@
   display: grid;
   align-content: center;
   padding: 54px 0 0 var(--align);
-}
-.club-row > span,
-.eq-site .club-why h2 {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid;
-  border-radius: 99px;
-  padding: 7px 14px;
-  letter-spacing: 0.09em;
-  font: 0.875rem/1 monospace;
-  letter-spacing: 0.09em;
-  white-space: nowrap;
 }
 .eq-site a.club-btn {
   font: 1rem/1.2 ClubSans, Arial, sans-serif;
@@ -271,9 +253,6 @@
   grid-template-columns: 18vw min(62vw, 767px);
   padding: 19vh var(--edge) 12vh;
 }
-.eq-site .club-why h2 {
-  justify-self: start;
-}
 .eq-site .club-why p {
   font: 400 clamp(1.875rem, 3vw, 2.875rem)/1.07 var(--serif);
   letter-spacing: -0.03em;
@@ -285,6 +264,8 @@
   background: linear-gradient(#faf9f6, #d9ebe6 23%);
   padding: 120px var(--edge) 28px;
   border-radius: 0 0 68px 68px;
+  /* Photos that lie loose past the edge don't make the page wider on a phone. */
+  overflow-x: clip;
 }
 .club-row {
   display: grid;
@@ -306,15 +287,7 @@
   text-decoration-thickness: 2px;
 }
 .club-deck {
-  display: flex;
-  gap: 3vw;
-  overflow: hidden;
-  align-items: center;
   margin: 96px calc(-1 * var(--edge)) 0 8vw;
-}
-.club-deck article {
-  flex: 0 0 min(32vw, 480px);
-  animation: appear 0.45s ease;
 }
 @keyframes appear {
   from {
@@ -373,7 +346,7 @@
 .eq-site[data-motion-paused="true"] .club-why {
   min-height: 0;
 }
-.eq-site:not(:has(.club-hero)) :is(h1, h2) {
+.eq-site[data-home="false"] :is(h1, h2) {
   font-family: var(--serif);
   font-weight: 400;
 }
@@ -464,11 +437,7 @@
     margin-top: 18px;
   }
   .club-deck {
-    margin: 56px calc(-1 * var(--edge)) 0 0;
-    gap: 16px;
-  }
-  .club-deck article {
-    flex-basis: min(86%, 420px);
+    margin: 104px calc(-1 * var(--edge)) 0 0;
   }
   .club-controls {
     margin: 24px 0 125px;
@@ -515,11 +484,11 @@
 }
 
 @media (max-width: 767px) {
-  .eq-site:has(.club-hero) main :is(a, button) {
+  .eq-site[data-home="true"] main :is(a, button) {
     scroll-margin-bottom: 110px;
   }
 }
-.eq-site:not(:has(.club-hero)) {
+.eq-site[data-home="false"] {
   font-family: ClubSans, Arial, sans-serif;
 }
 
