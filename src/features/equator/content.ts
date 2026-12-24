@@ -18,6 +18,9 @@ export const board: Member[] = [
   { name: 'Andrew Sackett', role: 'VP of Events & Programming', initials: 'AS', linkedin: 'https://www.linkedin.com/in/andrew-sackett-a1a5662bb/', email: 'andsack@umich.edu' },
 ]
 
+/** Companies write to Solomon. Sam asked for this Dec 24 2026. */
+export const companyContact = board.find(({ name }) => name === 'Solomon DeYoung')!
+
 /** The headshot for anyone on the team page. `size` is one of its smaller copies. */
 export const teamPhoto = (name: string, size = "") =>
   `/team/${size}${name.toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-")}.webp`;

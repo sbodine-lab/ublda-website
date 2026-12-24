@@ -1,6 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_PROMPTS, CONTACT_TOPICS } from "../../lib/siteForms";
+import { companyContact } from "./content";
+import { EmailText } from "./EmailText";
 import { PageHeading } from "./PageHeading";
 import { SiteForm } from "./SiteForm";
 
@@ -35,6 +37,7 @@ export function Contact() {
             <li>
               <strong>Bring us a project or an event</strong>
               <Link to="/partnerships">Corporate relations</Link>
+              <a href={`mailto:${companyContact.email}`}><EmailText of={companyContact.email} /></a>
             </li>
             <li>
               <strong>Become a member</strong>

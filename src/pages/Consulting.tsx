@@ -90,7 +90,7 @@ function Overview() {
     <section className="program-doors" aria-label="Who we work with">
       <div>
         <h2>For organizations</h2>
-        <p>Disability-forward organizations can bring us any business question. Other companies can ask us how to make their workplace or products more accessible. A team of undergraduates under student project managers works through it with the organization and recommends what to do.</p>
+        <p>Disability-forward organizations can bring us any business question. Other companies can ask us how to make their workplace or products more accessible. A team of undergraduates under student project managers works through it with the organization and recommends what to do. Projects are pro bono and run for one semester.</p>
         <Link className="club-btn is-navy" to="/consulting/contact">Propose a project</Link>
       </div>
       <div>
@@ -108,7 +108,7 @@ function Practice() {
     <section className="report-grid">
       <h2>Who we work with</h2>
       <div>
-        <p>UBLDA Consulting is the club’s student team. It works with disability-forward organizations and with companies that want to be more accessible to employees and customers.</p>
+        <p>UBLDA Consulting is the club’s student team. It works with disability-forward organizations and with companies that want to be more accessible to employees and customers. Projects are pro bono and run for one semester.</p>
         <p><Link className="club-btn is-navy" to="/consulting/contact">Propose a project</Link></p>
       </div>
     </section>
