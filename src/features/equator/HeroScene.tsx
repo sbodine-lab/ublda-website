@@ -11,6 +11,7 @@ import { plates } from "./sky/plates";
 import { shootingStars, stillness } from "./sky/stillness";
 import { UPRIGHT } from "./sky/upright";
 import { awaitingWeather, useSky, watchWeather } from "./sky/useSky";
+import { goPlain } from "./webgl";
 import "./court.css";
 import "./heroDay.css";
 
@@ -117,6 +118,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       failIfMajorPerformanceCaveat: true,
     });
     drawing.current = gl;
+    if (!gl) goPlain();
     if (!gl || gl.isContextLost()) return;
     const program = compile(gl, shader);
     const parallel = gl.getExtension("KHR_parallel_shader_compile");
@@ -363,7 +365,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
             resize();
             paint();
             last = 0;
-            if (tooSlow.current > 1) return;
+            if (tooSlow.current > 1) return goPlain();
             // Something else may have kept the device busy, so it gets one more chance.
             cancelAnimationFrame(request);
             rest = window.setTimeout(function again() {

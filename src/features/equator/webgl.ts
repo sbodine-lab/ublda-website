@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { savingData } from "../../lib/network";
 
+/** Marks the site for falls.css: this device has no graphics card, or a weak one. */
+export const goPlain = () => void (document.documentElement.dataset.plain = "");
+
 let found: "nothing" | "card" | "processor" | undefined;
 /** What this device draws 3D with. Most browsers refuse a processor when asked
     to, and the others give its name. */
@@ -13,6 +16,7 @@ const look = () => {
     const name = String(gl?.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
     found = !gl ? "nothing" : card && !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name) ? "card" : "processor";
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    if (found !== "card") goPlain();
   }
   return found;
 };
