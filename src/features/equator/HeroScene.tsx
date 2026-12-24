@@ -3,7 +3,9 @@ import { sparing } from "../../lib/network";
 import { type Art, gallery } from "./art";
 import { type Scene, SCENES, type Shader } from "./heroScenes";
 import { useMotionPaused } from "./motionPreference";
-import { groundOf } from "./sky/ground";
+import { useFading } from "./sky/changing";
+import { Falls } from "./sky/Falls";
+import { groundOf, weatherOf, WEATHERED } from "./sky/ground";
 import { between, type Light } from "./sky/light";
 import { plates } from "./sky/plates";
 import { shootingStars, stillness } from "./sky/stillness";
@@ -38,11 +40,12 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   const paused = useMotionPaused();
   const sky = useSky(outdoors, night);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const picture = useRef<HTMLImageElement>(null);
   const drawing = useRef<WebGL2RenderingContext>(null);
   // Kept between pauses, so the building carries on from where it stopped.
   const clock = useRef(start);
   // How often this device fell behind. After the second time the picture stops
-  // moving and is only drawn again for a new sky.
+  // moving and is only drawn again for a new sky. Rain and snow go on in Falls.tsx.
   const tooSlow = useRef(0);
   const held = useRef(paused);
   const light = useRef(sky?.light);
@@ -137,6 +140,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     // the start and doesn't arrive over a clear sky.
     const patience = performance.now() + 1200;
     let shown: Light | undefined;
+    let halted = false;
     // The wind carries the clouds, so their path adds up over time.
     let drift = clock.current * 1.6;
     const idle = stillness();
@@ -256,11 +260,13 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
           "uUpright",
           "uDive",
           "uAge",
+          "uHalted",
           "uPath",
         ])
           at[name] = gl.getUniformLocation(program, name);
         gl.uniform1f(gl.getUniformLocation(program, "uDay"), day);
         gl.uniform1f(at.uAge, -1);
+        gl.uniform1f(at.uHalted, 0);
         ready = true;
         deep = scrolled();
         resize();
@@ -302,6 +308,12 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
           gl.uniform1f(at.uLate, late);
         }
       }
+      const stopped = tooSlow.current > 1 && !held.current;
+      if (stopped !== halted) {
+        halted = stopped;
+        gl.uniform1f(at.uHalted, halted ? 1 : 0);
+        last = 0;
+      }
       if (holding()) {
         // Paused, or motion is turned down: one picture of this sky.
         cancelAnimationFrame(request);
@@ -310,6 +322,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         if (settle(0) || hung !== before || !last) {
           gl.uniform1f(at.uAge, -1);
           paint();
+          if (halted) el.dataset.frozen = "";
+          else delete el.dataset.frozen;
           el.dataset.live = "true";
         }
         last = now;
@@ -459,6 +473,9 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   const ground = sky && groundOf(sky.light);
   const dressed = ground === "snow" || (ground === "spring" && leaves) ? `-${ground}` : "";
   const name = still + (sky && sky.hour !== "night" ? `-${sky.hour}` : "") + dressed;
+  const weather = sky && ground && WEATHERED.includes(still) ? weatherOf(sky.light, ground) : "fair";
+  const under = name + (weather === "fair" ? "" : `-${weather}`);
+  useFading(picture, under);
   return (
     <div
       className="club-film"
@@ -469,14 +486,15 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       <picture>
         <source
           media={UPRIGHT}
-          srcSet={`/film/${name}-portrait.avif`}
+          srcSet={`/film/${under}-portrait.avif`}
           type="image/avif"
         />
         <source media={UPRIGHT} srcSet={`/film/${name}-portrait.jpg`} />
-        <source srcSet={`/film/${name}.avif`} type="image/avif" />
-        <img src={`/film/${name}.jpg`} alt="" fetchPriority="high" />
+        <source srcSet={`/film/${under}.avif`} type="image/avif" />
+        <img ref={picture} src={`/film/${name}.jpg`} alt="" fetchPriority="high" />
       </picture>
       <canvas ref={canvas} data-dive={dive ? "" : undefined} />
+      {outdoors && <Falls over={canvas} light={sky?.light} />}
       <div className="film-glass" />
       <div className="film-color" />
     </div>

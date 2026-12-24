@@ -4,6 +4,8 @@
     its own distance and in its own light, as weather.ts does. */
 export const FALLING = `
 uniform float uRain, uSnow, uWind;
+// 1 where sky/falls.ts lets the rain and snow fall over a picture that has stopped.
+uniform float uHalted;
 // How thick the snow falls. A picture with little open air can ask for more.
 #ifndef SNOWFALL
 #define SNOWFALL uSnow
@@ -23,6 +25,7 @@ float roll(vec2 cell, float id) { vec3 q = fract((cell.xyx + id * 17.3) * .1031)
 // and each draws a short thin line while the shutter is open. blown is how far
 // the wind has carried the gusts, in metres.
 float rainSheet(int i, vec2 p, float px, float blown) {
+  if (uHalted > .5) return 0.;
   float id = float(i) + 1., lane = .36 - .06 * float(i), gap = 2.9 - .3 * float(i);
   // Gusts lean it over a little and thin it out behind them.
   p.x += p.y * (.02 + .17 * uWind + .03 * (1. + uWind) * sin(uTime * .23 + id * .8));
@@ -43,6 +46,7 @@ const vec2 TURN[6] = vec2[6](vec2(.2675, .9636), vec2(-.8569, .5155), vec2(-.725
 // One sheet of snow, the same way. blown is how far the wind has carried it, in
 // metres. Flakes sink at about 1 m a second, sway, and turn as they go.
 float snowSheet(int i, vec2 p, float px, float blown) {
+  if (uHalted > .5) return 0.;
   float id = float(i) + 1., cell = i == 0 ? .24 : i == 1 ? .19 : i == 2 ? .16 : i == 3 ? .15 : i == 4 ? .18 : .27;
   float pace = .85 + .09 * id, blow = .25 + 4.8 * uWind;
   p += vec2(-blown * (.9 + .06 * id), uTime * pace);

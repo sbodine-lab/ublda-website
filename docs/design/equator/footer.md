@@ -42,8 +42,12 @@ All pages share it. Only the words change. The consulting pages have their own
 - Names with `-upright` are the middle of the same pictures, smaller, for phones.
 - `still-*` are pictures of the finished scene. Make them again after any change
   to the scene: run `npx vite --port 5199`, then `python3
-  scripts/end-stills/make.py` and again with `snow` and the four hours.
-  The ones with `-snow` are for snow on the ground.
+  scripts/end-stills/make.py` and again with `snow` and the four hours,
+  with `rain grey` and with `snow grey`. The ones with `-snow` are for snow on
+  the ground, those with `-rain` and `-grey` for that weather.
+- `glass*` is the part of the stills that is clear glass, from
+  `scripts/end-stills/glass.py`. Rain and snow fall behind it (see "Weather
+  without the live drawing" in `ross-court.md`).
 
 What makes it look like a photograph is mostly small: wood grain with satin
 varnish, dust and old drops on the glass, light that spills from bright panes over

@@ -50,7 +50,8 @@ export function Privacy() {
             remembers paused animation, saved opportunities, event RSVPs, your
             place on a page and which club photos and featured opportunities you
             have seen. That stays on your device. So does anything you type in the
-            resources search. Answers you haven’t sent stay in the open tab until you
+            resources search. It also keeps some of the site’s own files, so the
+            next page opens faster. Answers you haven’t sent stay in the open tab until you
             close or reload it.
           </p>
           <p>
@@ -67,8 +68,9 @@ export function Privacy() {
           </p>
           <p>
             The picture of Ross shows the hour and the weather in Ann Arbor. Your
-            browser asks Open-Meteo for that weather. If it sends Do Not Track or
-            Global Privacy Control, it doesn’t ask.
+            browser asks Open-Meteo for that weather and remembers the answer for
+            half an hour. If it sends Do Not Track or Global Privacy Control, it
+            doesn’t ask.
           </p>
           <p>
             GitHub hosts the site, Google runs our forms and visit counts and

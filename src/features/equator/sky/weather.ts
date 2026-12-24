@@ -31,19 +31,59 @@ export function weatherFrom(now: Record<string, unknown> | undefined): Weather |
   };
 }
 
-/** Asks for the weather in Ann Arbor. What visitors are told about it is on
-    /privacy, so change the two together. */
-export async function fetchWeather(): Promise<Weather | null> {
+// The answer is kept for half an hour, in the browser and in the window for
+// browsers that keep nothing.
+const KEY = "ublda-weather";
+export const FRESH = 30 * 60_000;
+type Kept = { at: number; now: Record<string, unknown> };
+declare global {
+  interface Window {
+    weatherKept?: Kept;
+    weatherAsked?: Promise<Weather | null>;
+  }
+}
+const refuses = () => {
   const browser = navigator as Navigator & { globalPrivacyControl?: boolean };
-  if (browser.doNotTrack === "1" || browser.globalPrivacyControl) return null;
+  return browser.doNotTrack === "1" || !!browser.globalPrivacyControl;
+};
+
+/** The weather this browser asked for less than half an hour ago, and when. */
+export function recallWeather(): { at: number; weather: Weather } | undefined {
+  try {
+    const kept = window.weatherKept ?? (JSON.parse(localStorage.getItem(KEY) ?? "null") as Kept | null);
+    const age = Date.now() - Number(kept?.at);
+    const weather = age >= 0 && age < FRESH && !refuses() ? weatherFrom(kept!.now) : null;
+    return weather ? { at: kept!.at, weather } : undefined;
+  } catch {
+    return undefined; // Browser storage is off, or the page is being written at build.
+  }
+}
+
+async function ask(): Promise<Weather | null> {
+  if (refuses()) return null;
   try {
     const answer = await fetch(
       `https://api.open-meteo.com/v1/forecast?latitude=${ANN_ARBOR.latitude}&longitude=${ANN_ARBOR.longitude}` +
         "&current=weather_code,cloud_cover,wind_speed_10m,snow_depth",
-      { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(8000) },
+      { credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout?.(8000) },
     );
-    return answer.ok ? weatherFrom((await answer.json()).current) : null;
+    const now = answer.ok ? (await answer.json()).current : undefined;
+    const weather = weatherFrom(now);
+    if (weather) {
+      window.weatherKept = { at: Date.now(), now };
+      try {
+        localStorage.setItem(KEY, JSON.stringify(window.weatherKept));
+      } catch { /* The window has it. */ }
+    }
+    return weather;
   } catch {
     return null; // The hour alone still decides the light.
   }
+}
+
+/** Asks for the weather in Ann Arbor, once at a time: sky/opening.ts may have
+    asked before the site's code arrived. What visitors are told about it is on
+    /privacy, so change the two together. */
+export function fetchWeather() {
+  return (window.weatherAsked ??= ask().finally(() => delete window.weatherAsked));
 }

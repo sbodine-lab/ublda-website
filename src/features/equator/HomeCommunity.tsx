@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMotionPaused } from "./motionPreference";
 import type { Stage } from "./stories/models/engine";
-import { watchLoss } from "./webgl";
+import { useSaver, watchLoss } from "./webgl";
 import "./community.css";
 
 /** How long the building takes to go up, however fast the page is scrolled. */
@@ -20,14 +20,15 @@ const quiet = () => new Promise<void>((done) => {
 });
 
 /** A paper model of Ross that goes up one floor at a time, once, while it is on
-    screen. With motion off, a picture of the finished building stands in. */
+    screen. With motion off or Data Saver on, a picture of the finished building stands in. */
 function Building() {
   const paused = useMotionPaused();
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [finished, setFinished] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const still = paused || failed;
+  const saver = useSaver();
+  const still = paused || failed || saver;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const built = useRef(0);
