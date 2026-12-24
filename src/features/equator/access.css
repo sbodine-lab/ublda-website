@@ -97,6 +97,8 @@
   .eq-site, .eq-site * { color: #000 !important; background: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
   .eq-site :is(.scene, .scene-screen, .club-opening, .club-why, .scene-opening) { height: auto !important; min-height: 0 !important; position: static !important; }
   .eq-site .scene-panel { position: static !important; }
+  /* These stand in the middle by a move, which paper leaves out. */
+  .eq-site .cutout .cutout-person img { left: 0 !important; width: 100% !important; }
   /* Pictures that sit behind the words, and the dots inside the choice pills. */
   .eq-site :is(.ab-view, .scene-cover, .end-view, .sform-choices input) { display: none !important; }
   .eq-site * { text-shadow: none !important; }

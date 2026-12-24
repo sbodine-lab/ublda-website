@@ -61,6 +61,8 @@
   .collage :is(.collage-half, .collage-col) { gap:clamp(56px,13.5vw,128px); }
 }
 @media (min-width:1000px) and (max-width:1200px) { .eq-site .edition .collage h1 { font-size:min(var(--t-display),6.2vw); } }
+/* With the browser's text made larger the title would reach the next portrait. */
+@media (min-width:1201px) { .eq-site .edition .collage h1 { font-size:min(var(--t-display),6.5vw); } }
 @media (max-width:359px) { .collage-name strong { font-size:1.1875rem; } }
 
 /* Home page tile: edge to edge blocks. */

@@ -39,6 +39,7 @@ export function EndScene() {
     const lost = (event: Event) => {
       event.preventDefault();
       delete el.dataset.live;
+      delete el.dataset.frozen;
     };
     const found = () => setRestored((count) => count + 1);
     sight.observe(el);

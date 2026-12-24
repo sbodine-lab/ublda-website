@@ -16,11 +16,11 @@ export const movedTo = (pathname: string) => MOVED[pathname]
     : undefined)
 const others = new Set(['/consulting', '/admin', '/unsubscribe', '/table', ...Object.keys(MOVED)])
 
-/** The address a page is kept under, for one typed in capitals, with a slash at
-    the end or with the full stop of the sentence it was in. An address we don't
+/** The address a page is kept under, for one typed in capitals, with a slash or
+    index.html at the end or with the full stop of the sentence it was in. An address we don't
     know stays as it is. */
 export function canonicalPublicPath(pathname: string): string {
-  const candidate = pathname.replace(/[/.,;:!?)]+$/, '').toLowerCase() || '/'
+  const candidate = pathname.replace(/\/index\.html$/i, '').replace(/[/.,;:!?)]+$/, '').toLowerCase() || '/'
   if (candidate.startsWith('/advisory/')) return '/advisory'
   return clubPaths.has(candidate) || others.has(candidate) || candidate.startsWith('/consulting/') ? candidate : pathname
 }
