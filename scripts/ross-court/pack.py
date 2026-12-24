@@ -25,6 +25,7 @@ SHAPES = {
     "-portrait": dict(unit=1000, left=-0.72, right=0.56, strip=0, light=105, lamps=75, mask=125),
 }
 LOW, HIGH = -0.54, 0.46
+POST, WAY_POST = -0.135, 0.29  # the glass corner in the first view and half way in
 TREE = (-0.08, 0.66, -0.54, 0.46)
 LIGHTS = {"sky": 1.0, "am": 1.0, "day": 1.0, "pm": 1.0, "lamps": LAMPS}
 
@@ -66,6 +67,26 @@ def sealed(view):
     return view
 
 
+def glowing(light, end, soft):
+    """Lamps behind the frosted side as a soft glow. Sharp, the columns and frames
+    before them cut them into white splinters. end is the column where that side
+    stops. All of it also gets an even color, which small files keep free of spots."""
+    from scipy import ndimage as nd
+
+    side = light[:, :end]
+    bright = side.mean(-1)
+    half = nd.grey_opening(bright[::2, ::2], (30, 30))
+    base = resized(nd.gaussian_filter(half, 4), side.shape[1], side.shape[0])
+    lamp = nd.binary_dilation((bright > 0.3) & (bright > 2 * base), iterations=8)
+    plain = bright + (np.minimum(bright, base * 1.15) - bright) * nd.gaussian_filter(lamp.astype(np.float32), 3)
+    glow = plain + nd.gaussian_filter(bright - plain, soft)
+    blur = lambda a: resized(nd.gaussian_filter(a[::4, ::4], 12), side.shape[1], side.shape[0])
+    weight = blur(plain) + 1e-5
+    color = np.stack([blur(np.minimum(side[..., i], 0.3)) for i in range(3)], -1)
+    color /= np.maximum(color.mean(-1, keepdims=True), 1e-5)
+    return np.concatenate([glow[..., None] * np.where(weight[..., None] > 2e-4, color, 1), light[:, end:]], 1)
+
+
 def mirrored(view):
     """How much open sky the glass mirrors, without the hair lines where the sky
     shines through the seams of the walls across the court."""
@@ -97,6 +118,11 @@ def save(path, picture, most, exact=False):
 def pack(renders, out, state, only=("", "-portrait")):
     read = lambda name: {k: v.astype(np.float32) for k, v in np.load(f"{renders}/{state}{name}.npz").items()}
     court, left, oak = sealed(read("")), read("-left"), read("-oak")
+    court["lamps"] = glowing(court["lamps"], round((POST - SHAPES[""]["left"]) * 1600), 8)
+    if state == "snow":
+        # Half of the snow has blown off the twigs.
+        bare = np.load(f"{renders}/bare-oak.npz")
+        oak = {k: (v + bare[k].astype(np.float32)) / 2 for k, v in oak.items()}
     # The oak also shows faintly in the glass behind it. That part belongs to the court.
     from scipy import ndimage as nd
 
@@ -142,6 +168,8 @@ def pack_ways(renders, out, state):
     """The view from half way on top and the one right before the glass below it."""
     read = lambda name: {k: v.astype(np.float32) for k, v in np.load(f"{renders}/{name}.npz").items()}
     views = [sealed(read(f"{state}-way")), sealed(read("wall"))]
+    views[0]["lamps"] = glowing(views[0]["lamps"], round((WAY_POST + 0.66) * 1100), 11)
+    views[1]["lamps"] = glowing(views[1]["lamps"], views[1]["lamps"].shape[1], 20)
     mirrors = [mirrored(read(f"{state}-way-m")), mirrored(read("wall-m"))]
     full = views[0]["alpha"].shape[1] / (0.60 + 0.66)
     for end, s in WAYS.items():

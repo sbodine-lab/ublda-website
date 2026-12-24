@@ -221,6 +221,8 @@ Dot from(int camera, vec3 p, int what, float near, out float ok) {
   Dot c;
   if (camera == 0) c = fromOpening(q, level);
   else c = onTheWay(camera, q, level);
+  // The sky between the branches the clear end mirrors is soft. Sharp, it looks like cobbles.
+  if (what == END) c.shine = mix(c.shine, camera == 0 ? fromOpening(q, level + 4.).shine : onTheWay(camera, q, level + 3.6).shine, .85);
   return c;
 }
 
@@ -296,7 +298,7 @@ vec3 court(vec3 o, vec3 d, float px) {
   if (solid < 1.) {
     vec3 back = sky(d);
     // Round sunrise and sunset the air is rosy low down on every side.
-    back *= mix(vec3(1.), vec3(1.42, 1.04, .84), smoothstep(.16, .0, abs(uFrom.y - .02)) * exp(-max(v.y, 0.) * 2.4));
+    back *= mix(vec3(1.), vec3(1.42, 1.04, .84), smoothstep(.16, .0, abs(uFrom.y - .02)) * exp(-max(v.y, 0.) * 1.3));
     back = mix(vec3(dot(back, vec3(.2126, .7152, .0722))), back, 1. - .15 * uDay);
     if (uMoon.z > 0. || uAge >= 0.) {
       vec2 m = vec2(dot(d, RIGHT), d.y) * LENS.x / dot(d, AHEAD);
