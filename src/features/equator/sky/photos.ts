@@ -48,8 +48,8 @@ export const PHOTOS: Photo[] = [
   },
   { // High wisps in the last warm light.
     file: "sky-sunset",
-    low: [0.98, 0.966, 0.889], high: [0.306, 0.382, 0.468], sure: 3.4,
-    lit: [0.974, 0.736, 0.502], shade: [0.337, 0.301, 0.306],
+    low: [0.98, 0.967, 0.89], high: [0.307, 0.382, 0.468], sure: 3.4,
+    lit: [0.974, 0.737, 0.502], shade: [0.337, 0.301, 0.307],
     from: "flamingo_pan",
   },
   { // A field of small clouds around a low sun, for a cloudy sunrise or sunset.

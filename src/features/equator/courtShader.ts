@@ -97,6 +97,8 @@ const float LOWER = 3.85, HALL = 8.65;                                     // fl
 // The middle of the photographed clouds is the middle of the view.
 #define SKY_AHEAD vec2(.786, .618)
 #define SKY_HAND -1.
+// On wide screens the best clouds are just above the picture.
+#define SKY_NEAR (uAcross > 0. && uAcross < 100. ? 1. : .8)
 // Right before the lens a flake would be a white blot on the building.
 #define SNOW_UP_TO 5
 #define COLUMNS_SHOWN
