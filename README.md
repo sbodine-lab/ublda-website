@@ -73,6 +73,7 @@ To undo a bad change, open its pull request on GitHub, choose Revert and merge t
 | Form questions | `src/lib/siteForms.ts`. Read `docs/forms.md` first. |
 | Page titles | `src/lib/pageTitles.ts` |
 | Descriptions in search results and link previews | `src/lib/routeMeta.ts` |
+| Pictures in link previews | `scripts/share-cards/make.mjs` draws them. Run it after adding a speaker or a recap. |
 | Menu | `src/features/equator/menuPages.ts` |
 
 ## Add a page

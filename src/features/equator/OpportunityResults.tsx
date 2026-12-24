@@ -8,22 +8,8 @@ import {
 import { Mark } from "./OpportunityLogo";
 import type { Featured } from "./opportunityPicks";
 import { download, nearing, type View } from "./opportunityView";
-import { matcher, norm, searchable, type Searchable } from "./search";
-
-const texts = new Map<Opportunity, { title: Searchable; all: Searchable }>();
-/** The words a listing can be found by, worked out at the first search. */
-function wordsOf(o: Opportunity) {
-  let words = texts.get(o);
-  if (!words) {
-    const title = [o.name, o.org, o.hook, o.type].filter(Boolean).join(" ");
-    words = {
-      title: searchable(title),
-      all: searchable([title, o.summary, o.writeup, o.get, o.who, ...o.fields, o.note, o.tags, o.pay, o.place, o.only, o.when].filter(Boolean).join(" ")),
-    };
-    texts.set(o, words);
-  }
-  return words;
-}
+import { wordsOf } from "./opportunityWords";
+import { matcher, norm } from "./search";
 
 /** Cards carry the first clause of the date line; the write-up has all of it. */
 function cardDate(o: Opportunity) {

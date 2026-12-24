@@ -599,7 +599,7 @@ export const guides: Guide[] = [
         links: [{ label: "File a federal complaint", url: "https://www.ed.gov/laws-and-policy/civil-rights-laws/file-complaint" }],
       },
     ],
-    find: "lawyer, attorney, legal, sue, suing, lawsuit, discrimination, discriminated, discriminate, harassment, harassed, retaliation, unfair, unfairly, rights, violated, complaint, ada, civil rights, report professor, legal action, bullied, bullying, ableism, ableist, made fun, professor made fun, mocked, professor harassed, professor harassment",
+    find: "lawyer, attorney, legal, sue, suing, lawsuit, discrimination, discriminated, discriminate, discriminating, harassment, harassed, retaliation, unfair, unfairly, rights, violated, complaint, ada, civil rights, report professor, legal action, bullied, bullying, ableism, ableist, made fun, professor made fun, mocked, professor harassed, professor harassment",
     next: ["letter-ignored", "ssd-said-no", "talk-to-someone"],
     also: ["Disability Equity Office", "OCR: Rights of Students with Disabilities in College"],
     sources: [
@@ -648,6 +648,10 @@ export const guides: Guide[] = [
     ],
     steps: [
       { text: "Registered with SSD? Apply for its scholarships. You need a FAFSA on file and winter applications open in early January." },
+      {
+        text: "Look through our list of scholarships and grants for students with disabilities, from U-M and elsewhere.",
+        links: [{ label: "See scholarships", url: "/opportunities?who=disability&in=Scholarships%20and%20grants" }],
+      },
       {
         text: "Ask the Dean of Students for emergency funding for a medical bill insurance won’t cover, rent, food or emergency travel. It doesn’t pay tuition.",
         links: [{ label: "Dean of Students", phone: "734-764-7420" }],

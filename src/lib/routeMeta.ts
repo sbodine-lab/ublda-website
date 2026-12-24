@@ -7,9 +7,6 @@ import { PAGE_TITLES } from './pageTitles.ts'
 
 export const SITE_ORIGIN = 'https://ublda.org'
 
-const CLUB_IMAGE = '/og/ublda.png'
-const CONSULTING_IMAGE = '/og/ublda-consulting.png'
-
 export type RouteMeta = {
   title: string
   description: string
@@ -19,8 +16,22 @@ export type RouteMeta = {
   noindex?: boolean
 }
 
-const CLUB_IMAGE_ALT = 'UBLDA logo beside Undergraduate Business Leaders for Diverse Abilities, a student organization affiliated with Michigan Ross'
-const CONSULTING_IMAGE_ALT = 'UBLDA Consulting logo beside the words Student consulting on disability and business'
+/** Pictures drawn by scripts/share-cards/make.mjs. Every other page uses the club's
+    or UBLDA Consulting's own. */
+const CARDS: Record<string, [file: string, alt: string]> = {
+  '': ['home', 'Making business work for everyone. Undergraduate Business Leaders for Diverse Abilities at Michigan Ross, beside the UBLDA logo'],
+  consulting: ['consulting', 'Student consulting at Michigan Ross, beside the UBLDA Consulting logo'],
+  'consulting/work': ['consulting-work', 'Could Arc University reach a national audience? A map of the United States made of chairs, with Colorado in red'],
+  roadmap: ['roadmap', 'Where we’re going. A paper model of the Ross building with students on every floor and the UBLDA logo on its roof'],
+  'events/december-panel': ['event-december-panel', 'Disability, Business & Opportunity, December 3, 2026. A drawing of students at a long dinner table'],
+  'events/arc-thrift': ['event-arc-thrift', 'Lloyd Lewis, April 16, 2026. A drawing of a Ross classroom watching three big screens'],
+  'events/nestidd': ['event-nestidd', 'Andrew Parker, March 11, 2026. A drawing of a Ross classroom watching two big screens'],
+}
+const cardFor = (route: string): [file: string, alt: string] => {
+  const speaker = /^speakers\/(.+)/.exec(route)?.[1]
+  if (speaker) return [`speaker-${speaker}`, `Portrait of ${PAGE_TITLES[route].split(' | ')[0]} beside their name and role`]
+  return CARDS[route] ?? CARDS[route.startsWith('consulting') ? 'consulting' : '']
+}
 
 /** Keys are paths without the leading slash; '' is the home page. Titles are in pageTitles.ts. */
 const DESCRIPTIONS: Record<string, string> = {
@@ -90,12 +101,7 @@ const DESCRIPTIONS: Record<string, string> = {
 
 export const ROUTE_META: Record<string, RouteMeta> = Object.fromEntries(
   Object.entries(DESCRIPTIONS).map(([route, description]) => {
-    const consulting = route.startsWith('consulting')
-    return [route, {
-      title: PAGE_TITLES[route],
-      description,
-      image: consulting ? CONSULTING_IMAGE : CLUB_IMAGE,
-      imageAlt: consulting ? CONSULTING_IMAGE_ALT : CLUB_IMAGE_ALT,
-    }]
+    const [file, imageAlt] = cardFor(route)
+    return [route, { title: PAGE_TITLES[route], description, image: `/og/${file}.jpg`, imageAlt }]
   }),
 )

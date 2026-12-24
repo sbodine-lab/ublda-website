@@ -10,7 +10,7 @@ import { BLDA_URL } from "./content";
 import { markFormOpened, useRsvpRecord } from "../../lib/rsvpStatus";
 
 // Meet the Clubs is a student fair, so it has no listing of its own. The empty
-// state names it until the second day ends.
+// state names it until the second day ends, in the same columns as a past event.
 
 function EventDate({ event }: { event: ClubEvent }) {
   return (
@@ -105,7 +105,18 @@ export function UpcomingEvents({ preview = false }: { preview?: boolean }) {
         {preview && <Link className="eq-text-link" to="/events">All events<ArrowUpRight size={22} aria-hidden="true" /></Link>}
       </div>
       {upcoming.map(event => <UpcomingEvent key={event.id} event={event} preview={preview} />)}
-      {!upcoming.length && <div className="eq-events-empty"><p>{now < MEET_THE_CLUBS.over ? `Find us at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}. ${MEET_THE_CLUBS.ourDay}.` : "Members get the next invitation by email."}</p><Link className="club-btn is-navy" to="/join">Join UBLDA</Link></div>}
+      {!upcoming.length && (now < MEET_THE_CLUBS.over ? (
+        <div className="eq-fair">
+          <p className="eq-fair-date">{MEET_THE_CLUBS.dates}</p>
+          <div>
+            <h3>{MEET_THE_CLUBS.name}</h3>
+            <p>Ask us about membership or consulting at the Ross BBA winter club fair. {MEET_THE_CLUBS.ourDay}.</p>
+            <Link className="club-btn is-navy" to="/join">Join UBLDA</Link>
+          </div>
+        </div>
+      ) : (
+        <div className="eq-events-empty"><p>Members get the next invitation by email.</p><Link className="club-btn is-navy" to="/join">Join UBLDA</Link></div>
+      ))}
     </section>
   );
 }
