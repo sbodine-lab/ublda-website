@@ -54,7 +54,7 @@
 
 @media (max-width:999px) {
   .collage { grid-template-columns:1fr 1fr; column-gap:16px; padding:92px var(--edge,24px) 56px; }
-  .eq-site .edition .collage h1 { grid-area:1/1/2/3; padding:12px 0 36px; font-size:clamp(2.75rem,13vw,6rem); }
+  .eq-site .edition .collage h1 { grid-area:1/1/2/3; padding:12px 0 max(36px,6vw); font-size:clamp(2.75rem,13vw,6rem); }
   .collage-half { display:flex; flex-direction:column; }
   .collage .collage-col { padding-top:0; }
   /* The heads rise further out of bigger shapes. */

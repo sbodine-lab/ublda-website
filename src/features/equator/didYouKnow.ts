@@ -3,7 +3,7 @@ import { daysUntil, week } from "./calendarDay.ts";
 // Lesser-known U-M disability resources. Four lead the page each week and the
 // rest wait below. To add one, read its official page first, then put it
 // anywhere in the list. Checked on 2026-12-22.
-export type Known = {
+type Known = {
   id: string;
   fact: string;
   detail: string;

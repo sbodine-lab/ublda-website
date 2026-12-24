@@ -18,10 +18,9 @@ function ExternalRedirect({ to }: { to: string }) {
   return null
 }
 
-/** Plain ground in the color of the page to come (--opening, set for each page
-    by scripts/prepare-github-pages.mjs), for the few pages without words in their file. */
+/** Plain ground, for the few pages without words in their file. */
 function PageFallback() {
-  return <main id="main-content" style={{ minHeight: '100vh', background: 'var(--opening, transparent)' }} />
+  return <main id="main-content" style={{ minHeight: '100vh' }} />
 }
 
 export default function App() {

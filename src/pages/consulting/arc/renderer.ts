@@ -1,4 +1,4 @@
-import { breath, build } from "../webgl";
+import { breath, build, noCard, release } from "../webgl";
 import { STRIDE, chair, stage, type Mesh } from "./chair";
 import { DENVER, NARROW, WIDE } from "./seats";
 
@@ -205,8 +205,9 @@ export async function createSeats(canvas: HTMLCanvasElement, small: boolean, gon
     preserveDrawingBuffer: still,
     failIfMajorPerformanceCaveat: !still && !(window as { softClouds?: boolean }).softClouds,
   });
-  if (!gl) throw new Error("no graphics card");
+  if (!gl) throw noCard;
   const check = () => {
+    if (gone()) release(gl);
     if (gone() || gl.isContextLost()) throw new Error("left");
   };
   const rest = async () => {

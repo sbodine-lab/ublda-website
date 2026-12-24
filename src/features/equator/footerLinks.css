@@ -51,6 +51,11 @@
   .end-base { grid-template-columns: 1fr auto auto; gap: 12px 40px; }
   .end-base small:first-child { grid-column: auto; padding: 0; }
 }
+/* Tablets held upright: the club's line gets its own row instead of four short ones. */
+@media (min-width: 48em) and (max-width: 56em) {
+  .end-base { grid-template-columns: 1fr auto; row-gap: 4px; }
+  .end-base small:first-child { grid-column: 1 / -1; }
+}
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
   .club-directory { margin: 0 16px; }
 }

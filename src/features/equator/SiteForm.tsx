@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Check } from "lucide-react";
 import { drafts } from "../../lib/drafts";
-import { CONTACT_PROMPTS, PARTNER_PROMPTS, checkForm, countWords, siteForms, tidy, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
+import { CONTACT_PROMPTS, PARTNER_PROMPTS, checkForm, siteForms, tidy, type Field, type SiteFormId, type Values } from "../../lib/siteForms";
 import { showField, useSend } from "./useSend";
 import { FormProblem, FormTrap, TRAP } from "./FormParts";
 import "./siteForm.css";
@@ -94,7 +94,6 @@ export function SiteForm({ id, preset: given, fixed, onDone }: { id: SiteFormId;
 }
 
 function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: string; error?: string; preset?: string; clear: () => void; onPick?: (value: string) => void }) {
-  const [words, setWords] = useState(0);
   const kind = f.kind ?? "text";
   const about = [f.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   const label = (
@@ -133,17 +132,11 @@ function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: stri
     <div className={f.half ? "sform-field is-half" : "sform-field"}>
       <label htmlFor={id}>{label}</label>
       {kind === "textarea" ? (
-        <textarea {...shared} rows={f.words ? 7 : 4} onChange={(e) => { setWords(countWords(e.target.value)); clear(); }} />
-      ) : kind === "select" ? (
-        <select {...shared} onChange={clear}>
-          <option value="" disabled>Choose</option>
-          {f.options!.map((o) => <option key={o}>{o}</option>)}
-        </select>
+        <textarea {...shared} rows={4} onChange={clear} />
       ) : (
         <input {...shared} type={kind} maxLength={kind === "url" ? 400 : 200} onChange={clear}
           autoCapitalize={kind === "text" ? "words" : "none"} autoCorrect="off" />
       )}
-      {f.words && <span className="sform-hint">{words} of {f.words} words</span>}
       {notes}
     </div>
   );

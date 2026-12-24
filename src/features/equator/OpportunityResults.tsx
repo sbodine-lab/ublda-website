@@ -1,24 +1,29 @@
 import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, CalendarPlus } from "lucide-react";
 import { useMotionPaused } from "./motionPreference";
-import { Agenda, AtMichigan, Catalog, Deadlines, Employers, FieldIndex, FullIndex, Mosaic, Sums } from "./OpportunityCatalog";
+import { Agenda, AtMichigan, Deadlines, Employers, FieldIndex, FullIndex, Mosaic, Sums } from "./OpportunityCatalog";
 import {
   byDate, calendarDates, eventDates, forDisabled, forEveryone, nextDate, notOpen, opportunities, passed, whenLabel, whoLabel, type Opportunity,
 } from "./opportunityList";
 import { Mark } from "./OpportunityLogo";
+import type { Featured } from "./opportunityPicks";
 import { download, nearing, type View } from "./opportunityView";
-import { matcher, norm, searchable } from "./search";
+import { matcher, norm, searchable, type Searchable } from "./search";
 
-/** The words each listing can be found by. */
-const text = new Map(
-  opportunities.map((o) => {
+const texts = new Map<Opportunity, { title: Searchable; all: Searchable }>();
+/** The words a listing can be found by, worked out at the first search. */
+function wordsOf(o: Opportunity) {
+  let words = texts.get(o);
+  if (!words) {
     const title = [o.name, o.org, o.hook, o.type].filter(Boolean).join(" ");
-    return [o.id, {
+    words = {
       title: searchable(title),
-      all: searchable([title, o.summary, o.writeup, o.get, o.who, ...o.fields, o.note, o.tags, o.pay, o.place, o.only].filter(Boolean).join(" ")),
-    }];
-  }),
-);
+      all: searchable([title, o.summary, o.writeup, o.get, o.who, ...o.fields, o.note, o.tags, o.pay, o.place, o.only, o.when].filter(Boolean).join(" ")),
+    };
+    texts.set(o, words);
+  }
+  return words;
+}
 
 /** Cards carry the first clause of the date line; the write-up has all of it. */
 function cardDate(o: Opportunity) {
@@ -39,13 +44,14 @@ function SaveButton({ o, saved, onToggle }: { o: Opportunity; saved: boolean; on
 /** What fits the search and filters, or the opening catalog. Kept apart from the
     search box so a letter never waits for a hundred cards. */
 export const Found = memo(function Found({
-  q, field, type, who, michigan, open, paid, browsing, shortlist, saved, results, turn, onTurn, show, go, clear, onToggle,
+  q, field, type, who, michigan, open, paid, browsing, shortlist, saved, results, turn, featured, onTurn, show, go, clear, onToggle,
 }: View & {
   browsing: boolean;
   shortlist: string[] | null;
   saved: string[];
   results: React.RefObject<HTMLDivElement | null>;
   turn: number;
+  featured: Featured;
   onTurn: () => void;
   show: (o: Opportunity) => void;
   go: (part: Partial<View>) => void;
@@ -60,21 +66,22 @@ export const Found = memo(function Found({
     (!open || !notOpen(o)) &&
     (!paid || Boolean(o.pay)) &&
     (!who || (who === "everyone" ? forEveryone(o) : forDisabled(o))) &&
-    (!match || match(text.get(o.id)!.all));
+    (!match || match(wordsOf(o).all));
   // Listings named for what was typed come before ones that only mention it.
   const phrase = norm(q);
   const named = (o: Opportunity) => {
-    const { title } = text.get(o.id)!;
-    return !match || title.text.includes(phrase) ? 0 : match(title) ? 1 : 2;
+    if (!match) return 0;
+    const { title } = wordsOf(o);
+    return title.text.includes(phrase) ? 0 : match(title) ? 1 : 2;
   };
   const soonest = byDate();
-  const fits = opportunities.filter(matches).sort((a, b) => named(a) - named(b) || soonest(a, b));
+  const fits = browsing ? [] : opportunities.filter(matches).sort((a, b) => named(a) - named(b) || soonest(a, b));
   const found = field ? fits.filter((o) => o.fields.includes(field)) : fits;
   const focused = found.filter((o) => !o.general);
   const general = found.filter((o) => o.general);
   // Most scholarships take any major, so a field also shows what is open to all.
   const anyField = field ? fits.filter((o) => o.fields.length === 0) : [];
-  const none = found.length + anyField.length === 0;
+  const none = !browsing && found.length + anyField.length === 0;
   const counted = `${found.length ? `${found.length} result${found.length === 1 ? "" : "s"}` : "No matches"}${field ? ` in ${field}` : ""}`;
   const datedSaves = shortlist ? [...found, ...anyField].filter((o) => saved.includes(o.id) && calendarDates(o).length > 0) : [];
   const openField = (e: React.MouseEvent, f: string) => {
@@ -114,16 +121,16 @@ export const Found = memo(function Found({
         )}
       </div>
       {browsing ? (
-        <Catalog>
-          <Mosaic show={show} turn={turn} onTurn={onTurn} />
+        <div className="opps-catalog">
+          <Mosaic show={show} tiles={featured.tiles} onTurn={onTurn} />
           <FieldIndex href={(f) => `/opportunities?field=${encodeURIComponent(f)}`} open={openField} />
           <Deadlines show={show} />
           <AtMichigan show={show} turn={turn} all={() => go({ michigan: true })} />
           <Sums show={show} turn={turn} all={(w) => go(w === "everyone" ? { paid: true, who: w } : { type: "Scholarships and grants", who: w })} />
-          <Agenda show={show} turn={turn} all={() => go({ type: "Events" })} />
+          <Agenda show={show} lead={featured.lead} all={() => go({ type: "Events" })} />
           <Employers show={show} turn={turn} all={() => go({ who: "disability" })} />
           <FullIndex order={byDate()} show={show} all={(t) => go({ type: t })} />
-        </Catalog>
+        </div>
       ) : (
         <div ref={results}>
           {focused.length > 0 && <Shelf title="Disability and accessibility" wrap named>{focused.map(card)}</Shelf>}

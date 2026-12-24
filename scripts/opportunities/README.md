@@ -49,7 +49,7 @@ A `photo` has to pass all of these:
 
 Never use stock photos, AI images, photos copied from a program's website or photos where an identifiable minor is the subject.
 
-To add one, download the largest original and run `python3 scripts/opportunities/photo.py original.jpg <id>`. It refuses a photo that is too small or too soft, saves it uncropped in up to three widths and prints `src`, `width` and `height`. Then look at it on the page at laptop and phone size and set `focus` so faces stay in frame.
+To add one, download the largest original and run `python3 scripts/opportunities/photo.py original.jpg <id>`. It refuses a photo that is too small or too soft, saves it uncropped in up to five widths and prints `src`, `width` and `height`. Then look at it on the page at laptop and phone size and set `focus` so faces stay in frame.
 
 The `photo` object also has `alt`, `credit`, `license`, `licenseUrl`, `url` (the page it came from) and `caption` (event and year). In `alt`, describe what is visible without guessing at anyone's identity or disability. Add the credit to "Opportunities photos" in `public/prints/credits.txt`. When you remove a photo, delete its files and its credit.
 

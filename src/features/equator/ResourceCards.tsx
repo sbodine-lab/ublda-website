@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { daysUntil } from "./calendarDay";
 import { CRISIS, entryKey, guides, type Contact, type Entry, type Guide } from "./resourceGuides";
 import { resources, type Resource } from "./resourceList";
+import { LastWord } from "./LastWord";
 import { ReadAloud } from "./ReadAloud";
 import { NEEDS, officeActions, tel, type Saved } from "./resourceView";
 
@@ -79,7 +80,7 @@ export function Row({ entry, state }: { entry: Entry; state: Saved }) {
     return (
       <li>
         <Link to={`/resources#${entry.guide.id}`} state={state}>
-          <span className="res-name">{entry.guide.title}<ArrowRight aria-hidden="true" /></span>
+          <span className="res-name"><LastWord of={entry.guide.title}><ArrowRight aria-hidden="true" /></LastWord></span>
           <span className="res-summary">{entry.guide.answer}</span>
         </Link>
       </li>
@@ -88,7 +89,7 @@ export function Row({ entry, state }: { entry: Entry; state: Saved }) {
   return (
     <li>
       <a href={r.url}>
-        <span className="res-name">{r.name}<ArrowUpRight aria-hidden="true" /></span>
+        <span className="res-name"><LastWord of={r.name}><ArrowUpRight aria-hidden="true" /></LastWord></span>
         <span className="res-summary">{r.summary}</span>
       </a>
       {r.phone && <a className="res-phone" href={tel(r.phone)} aria-label={`Call ${r.name}, ${r.phone}`}>{r.phone}</a>}

@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PageHeading } from "./Editions";
+import { PageHeading } from "./PageHeading";
 
 /** Mistyped addresses and links to pages that are gone. */
 export function NotFound() {

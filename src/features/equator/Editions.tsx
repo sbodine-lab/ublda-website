@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SiteForm } from "./SiteForm";
 import { board } from "./content";
+import { PageHeading } from "./PageHeading";
 import { TeamGrid } from "./TeamGrid";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
 import { CONTACT_PROMPTS, CONTACT_TOPICS } from "../../lib/siteForms";
@@ -64,21 +64,6 @@ export function Scene() {
         </article>
       </div>
     </section>
-  );
-}
-
-export function PageHeading({
-  children,
-  aside,
-}: {
-  children: ReactNode;
-  aside?: ReactNode;
-}) {
-  return (
-    <div className="edition-title">
-      <h1>{children}</h1>
-      {aside && <p>{aside}</p>}
-    </div>
   );
 }
 

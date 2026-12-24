@@ -5,7 +5,8 @@ import { GuidedForm } from '../features/equator/GuidedForm'
 import { RecruitingTimeline } from '../features/equator/Recruiting'
 import '../features/equator/join.css'
 import '../features/equator/consulting.css'
-import { Scene, Roster, PageHeading } from "../features/equator/Editions"
+import { Scene, Roster } from "../features/equator/Editions"
+import { PageHeading } from "../features/equator/PageHeading"
 import { LEADERS } from '../lib/consultingTeam'
 import { RUSH } from '../lib/recruiting'
 import { CONSULTING_APPLICATIONS_OPEN } from '../lib/siteForms'
@@ -26,11 +27,11 @@ const pages = {
 }
 type Page = keyof typeof pages
 const form = CONSULTING_APPLICATIONS_OPEN ? 'Consulting application' : 'Consulting interest form'
+const useRushOver = () => useClock(RUSH.over) >= RUSH.over
 /** Where recruiting stands, in a sentence. It changes when applications open
     and once rush is over. */
 function useApplications() {
-  const over = useClock(RUSH.over) >= RUSH.over
-  if (over) return 'Rush is over for this winter.'
+  if (useRushOver()) return 'Rush is over for this winter.'
   return CONSULTING_APPLICATIONS_OPEN ? 'Winter 2027 applications are open.' : 'Winter 2027 applications are not open yet.'
 }
 const links = [
@@ -39,10 +40,11 @@ const links = [
 ]
 
 function Projects() {
+  const over = useRushOver()
   return <>
     <ArcQuestion />
     <figure className="program-guest">
-      <img src="/guests/lewis.webp" width="960" height="1200" alt="" />
+      <img src="/guests/lewis-900.webp" srcSet="/guests/lewis-900.webp 900w, /guests/lewis.webp 1280w" sizes="(max-width: 767px) 300px, 42vw" width="900" height="1125" alt="" loading="lazy" decoding="async" />
       <figcaption>
         <h3>Lloyd Lewis</h3>
         <p>In April 2026, Arc’s president and CEO joined students at Michigan Ross by video to discuss employment in retail. The conversation led to our first consulting project.</p>
@@ -73,7 +75,7 @@ function Projects() {
         <h2>Winter 2027</h2>
         <div>
           <p>{client}</p>
-          <p><Link to="/consulting/apply">See the recruiting timeline</Link></p>
+          <p><Link to="/consulting/apply">{over ? 'Read about recruitment' : 'See the recruiting timeline'}</Link></p>
         </div>
       </section>
     </div>

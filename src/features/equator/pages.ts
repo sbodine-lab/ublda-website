@@ -37,6 +37,9 @@ const PAGES = {
 };
 const NotFound = at(() => import("./NotFound").then((m) => m.NotFound));
 
+/** Every page a visitor can go to next, for fetchRest. */
+export const everyPage = [...Object.values(PAGES), Consulting, SpeakerPage, EventRecap, NotFound];
+
 /** The page for an address. */
 export function pageAt(path: string) {
   if (/^\/consulting(\/|$)/.test(path)) return Consulting;

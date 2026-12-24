@@ -1,7 +1,8 @@
 import { ArrowUpRight, Plus } from "lucide-react";
-import { PageHeading } from "./Editions";
+import { PageHeading } from "./PageHeading";
 import { BLDA_URL } from "./content";
 import { campusOrgGroups } from "./campusOrgs";
+import { LastWord } from "./LastWord";
 import { openInPlace } from "./openInPlace";
 import "./community.css";
 
@@ -37,8 +38,7 @@ export function Community() {
                   <li key={url}>
                     <a href={url}>
                       <strong>
-                        {name.slice(0, name.lastIndexOf(" ") + 1)}
-                        <span>{name.slice(name.lastIndexOf(" ") + 1)}<ArrowUpRight aria-hidden="true" /></span>
+                        <LastWord of={name}><ArrowUpRight aria-hidden="true" /></LastWord>
                       </strong>
                       <span>{summary}</span>
                     </a>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { Link, useNavigationType } from "react-router-dom";
+import { orderSeen } from "../../lib/firstLook";
 import { mixed } from "../../lib/mixed";
 import { guests } from "./guests";
 import { useMotionPaused } from "./motionPreference";
@@ -19,24 +20,28 @@ let last: { order: typeof guests; index: number; stopped: boolean } | undefined;
 export function Conversations() {
   // The first page of a visit counts as a move back too, but has nothing kept.
   const [kept] = useState(useNavigationType() === "POP" ? last : undefined);
-  const [order] = useState(() => kept?.order ?? mixed(guests));
+  const [order] = useState(() => kept?.order ?? orderSeen(mixed(guests), ".club-track", ([, img]) => `/guests/${img}-`));
   const [index, setIndex] = useState(kept?.index ?? 0);
   /** How many cards keep their place on the left while the row moves on. */
   const [behind, setBehind] = useState(1);
   const [moved, setMoved] = useState(false);
   const [stopped, setStopped] = useState(kept?.stopped ?? false);
-  const [busy, setBusy] = useState(false);
+  const [pointedAt, setPointedAt] = useState(false);
+  const [tabbedInto, setTabbedInto] = useState(false);
   const [inView, setInView] = useState(false);
   const still = useMotionPaused();
   const deck = useRef<HTMLDivElement>(null);
   const front = ((index % n) + n) % n;
   useEffect(() => { last = { order, index, stopped }; }, [order, index, stopped]);
   useEffect(() => {
-    const watch = new IntersectionObserver((seen) => setInView(seen.at(-1)!.isIntersecting), { threshold: 0.5 });
+    // In view while it crosses the middle of the screen. A share of the row
+    // itself would never be reached on a phone held sideways, where it is taller
+    // than the screen.
+    const watch = new IntersectionObserver((seen) => setInView(seen.at(-1)!.isIntersecting), { rootMargin: "-50% 0px" });
     watch.observe(deck.current!);
     return () => watch.disconnect();
   }, []);
-  const running = inView && !still && !stopped && !busy;
+  const running = inView && !still && !stopped && !pointedAt && !tabbedInto;
   useEffect(() => {
     if (!running) return;
     const timer = setTimeout(() => {
@@ -73,10 +78,10 @@ export function Conversations() {
       <div
         className="club-deck"
         ref={deck}
-        onPointerEnter={(e) => e.pointerType === "mouse" && setBusy(true)}
-        onPointerLeave={(e) => e.pointerType === "mouse" && setBusy(false)}
-        onFocus={(e) => e.target.matches(":focus-visible") && setBusy(true)}
-        onBlur={() => setBusy(false)}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setPointedAt(true)}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setPointedAt(false)}
+        onFocus={(e) => e.target.matches(":focus-visible") && setTabbedInto(true)}
+        onBlur={() => setTabbedInto(false)}
         onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
           const across = touch.current.x - e.changedTouches[0].clientX;

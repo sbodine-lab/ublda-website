@@ -16,7 +16,7 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MotionPreference, holdPlace, useDeviceReducedMotion } from "./motionPreference";
 import { fetchOnIntent, fetchRest } from "./pageLoading";
-import { ConsultingFooter, EventPromo, pageAt } from "./pages";
+import { ConsultingFooter, EventPromo, everyPage, pageAt } from "./pages";
 import { scrollScenes } from "./scrollScenes";
 import { useArrive } from "./useArrive";
 import { useTurn } from "./useTurn";
@@ -104,7 +104,7 @@ export default function EquatorSite() {
   }, []);
   useArrive(root, motionPaused);
   useTurn(root);
-  useEffect(() => fetchRest(), []);
+  useEffect(() => fetchRest(everyPage), []);
   useEffect(() => fetchOnIntent((path) => void pageAt(path).load()), []);
   return (
     <MotionPreference value={motionPaused}>
@@ -112,7 +112,7 @@ export default function EquatorSite() {
         ref={root}
         className="eq-site"
         data-header-tone="teal"
-        data-nav-visible={!home}
+        data-home={home}
         data-motion-paused={motionPaused}
       >
         <a

@@ -79,6 +79,7 @@
 .eq-site .opps .opps-toggles button[aria-pressed="true"] { background: #0a3658; border-color: #0a3658; color: #faf9f6; }
 .opps-toggles svg { width: 16px; height: 16px; }
 .opps-tabs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 22px; border-bottom: 1px solid #0a365822; }
+@media (min-width: 1260px) and (max-width: 1360px) { .opps-tabs { column-gap: 15px; } }
 .eq-site .opps .opps-tabs button {
   flex: none; min-width: 44px; min-height: 48px; padding: 0; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none;
   color: #1f4560; font-size: 0.9375rem; text-align: left; white-space: nowrap;
@@ -189,6 +190,8 @@
   .eq-site .opps .opps-close { margin: -14px -8px -30px 0; }
   .opps-sheet dl div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
+/* Large text on a phone. */
+@media (max-width: 18em) { .opps-whom { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
   .opps-sheet[open] { animation: none; }
 }

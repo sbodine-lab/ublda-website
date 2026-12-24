@@ -11,7 +11,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
-WIDTHS = {1200: 78, 2400: 68, 3200: 60}  # WebP quality for each of photoWidths in opportunityList.ts
+WIDTHS = {1200: 78, 1600: 75, 2000: 71, 2400: 68, 3200: 60}  # WebP quality for each of photoWidths in opportunityList.ts
 MIN_WIDTH, MIN_HEIGHT = 2400, 1300
 MIN_DETAIL = 2.0  # a small photo that was enlarged, or one out of focus, scores lower
 

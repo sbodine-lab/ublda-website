@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { PageHeading } from "./Editions";
+import { PageHeading } from "./PageHeading";
 
 /* The accessibility statement. Follows the W3C template: the standard, how it
    was checked, what is not yet known and how to report a barrier. Update the

@@ -24,6 +24,8 @@ export function climb(root: HTMLElement, scenes: Scenes) {
       onUpdate: () => {
         panelsIn.forEach((animation, i) => {
           if (timeline.progress() * panels.length >= i + 0.72) animation.timeScale(1).play();
+          // A jump to the top finds no words of the sky over the title.
+          else if (timeline.progress() < 0.2) animation.pause(0);
           else animation.timeScale(2.4).reverse();
         });
       },
@@ -37,7 +39,16 @@ export function climb(root: HTMLElement, scenes: Scenes) {
       .to({}, { duration: 0 }, 1);
     follow.timeline = timeline;
     follow.measure?.();
+    // The words stay put while the page moves, so a reader who had them in front
+    // of them is taken to where they show.
+    const find = (event: Event) => {
+      const i = panels.findIndex((panel) => panel.contains(event.target as Node));
+      const from = scene.getBoundingClientRect().top + scrollY;
+      if (i >= 0) scrollTo({ top: from + ((i + 0.9) / panels.length) * (scene.offsetHeight - innerHeight), behavior: "instant" });
+    };
+    scene.addEventListener("find", find);
     return () => {
+      scene.removeEventListener("find", find);
       follow.timeline = undefined;
       scene.classList.remove("playing");
       follow.measure?.();

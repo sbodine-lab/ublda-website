@@ -44,6 +44,8 @@
 
 .tb-head {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
 }
@@ -111,6 +113,8 @@
 }
 
 .tb-card__title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(1.6rem, 4vh, 2.8rem);
@@ -175,11 +179,17 @@
   }
 
   .tb-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tb-qrwrap {
     height: min(70vw, 320px);
     flex: none;
   }
+}
+
+/* On paper the cards keep their colours. The picture and the button stay behind. */
+@media print {
+  .tb-card { break-inside: avoid; border: 1px solid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tb-bg, .tb-fullscreen { display: none; }
 }

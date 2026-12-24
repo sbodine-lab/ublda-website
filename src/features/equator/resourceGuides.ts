@@ -77,7 +77,7 @@ export const guides: Guide[] = [
         links: [{ label: "All urgent care options", url: "https://uhc.umich.edu/emergencyurgent-care" }],
       },
     ],
-    find: "crisis, emergency, urgent, panic, panic attack, ambulance, hospital, danger, suicidal, suicide, 988, 911, psychiatric, overdose, alcohol poisoning, passed out, unconscious, heart attack",
+    find: "crisis, emergency, urgent, panic, panic attack, ambulance, hospital, danger, suicidal, suicide, 988, 911, psychiatric, overdose, alcohol poisoning, passed out, unconscious, heart attack, psychosis, psychotic, hearing voices, hallucinating, hallucinations, manic",
     also: ["Sexual Assault Prevention and Awareness Center (SAPAC)", "Campus Safety Non-Emergency Line (DPSS)"],
     sources: [
       "https://uhc.umich.edu/emergencyurgent-care",
@@ -108,7 +108,7 @@ export const guides: Guide[] = [
       },
     ],
     note: "Start now. Accommodations do not reach back to earlier exams or assignments.",
-    find: "accommodation, register, registration, new, diagnosed, diagnosis, just diagnosed, documentation, paperwork, iep, 504, ssd, chronic, illness, disability services, get accommodation, freshman, transfer, late, migraine, epilepsy, seizure, diabetes, crohns, lupus, cancer, long covid, condition, disability, disabled, attendance, absent, absence, missing class, missed class, attend remotely, flexible attendance, remote class, online class, extension, deadline extension, extension assignment, late work, narcolepsy, sleep disorder, pots, arthritis, asthma, ibs, ibd, colitis, fibromyalgia, endometriosis, tourettes, tic, cerebral palsy, multiple sclerosis, schizophrenia, doctor letter, doctor note, retroactive",
+    find: "accommodation, register, registration, new, diagnosed, diagnosis, just diagnosed, documentation, paperwork, iep, 504, ssd, chronic, illness, disability services, get accommodation, freshman, transfer, late, migraine, epilepsy, seizure, diabetes, crohns, lupus, cancer, long covid, condition, disability, disabled, attendance, absent, absence, missing class, missed class, attend remotely, flexible attendance, remote class, online class, extension, deadline extension, extension assignment, late work, narcolepsy, sleep disorder, pots, arthritis, asthma, ibs, ibd, colitis, fibromyalgia, endometriosis, tourettes, tic, cerebral palsy, multiple sclerosis, schizophrenia, doctor letter, doctor note, retroactive, acomodation, diabetic, epileptic, colorblind, color blind, prosthetic, amputee",
     next: ["exam-time", "club-event-access", "evaluation-cost", "disability-costs"],
     also: ["Services for Students with Disabilities (SSD)", "Accommodate (SSD student portal)", "Academic Support and Access Partnerships (ASAP)"],
     sources: [
@@ -178,7 +178,7 @@ export const guides: Guide[] = [
       },
     ],
     note: "SSD recommends at least one week of notice for testing accommodations and more for finals.",
-    find: "doctor, nurse, injury, injured, hurt, broke, broken, leg, arm, ankle, wrist, hand, foot, knee, back, bone, fracture, sprain, concussion, surgery, operation, crutches, cast, temporary, accident, broke leg, broken leg, broken arm, broke arm, broken wrist, fell, flu, covid, fever, mono, strep",
+    find: "doctor, nurse, injury, injured, hurt, broke, broken, leg, arm, ankle, wrist, hand, foot, knee, back, bone, fracture, sprain, concussion, surgery, operation, crutches, cast, temporary, accident, broke leg, broken leg, broken arm, broke arm, broken wrist, fell, flu, covid, fever, mono, strep, cut finger, cut hand, cut arm, cut leg, stitches, bleeding",
     next: ["exam-time", "ride-on-crutches", "elevator-out", "accessible-parking"],
     also: ["Paratransit (Logistics, Transportation & Parking)"],
     sources: [
@@ -305,7 +305,7 @@ export const guides: Guide[] = [
       },
       { text: "In a crisis, use CAPS or call or text 988.", links: [{ label: "988", phone: "988" }, { label: "988", text: "988" }] },
     ],
-    find: "anxious, anxiety, test anxiety, exam anxiety, exam stress, finals stress, anxiety before finals, anxious about exams, anxiety before exam, stress, stressed, overwhelmed, depressed, depression, sad, lonely, struggling, burnout, burned out, therapy, therapist, counseling, counselor, mental health, mental, caps, uwill, talk to someone, cant cope, ptsd, trauma, ocd, bipolar, eating disorder, grief, anorexia, bulimia, alone, isolated, homesick, scared, afraid, breakdown, burnt out, insomnia, alcohol, drinking, drugs, addiction, addicted, died, death, passed away",
+    find: "anxious, anxiety, test anxiety, exam anxiety, exam stress, finals stress, anxiety before finals, anxious about exams, anxiety before exam, stress, stressed, overwhelmed, depressed, depression, sad, lonely, struggling, burnout, burned out, therapy, therapist, counseling, counselor, mental health, mental, caps, uwill, talk to someone, cant cope, ptsd, trauma, ocd, bipolar, eating disorder, grief, anorexia, bulimia, alone, isolated, homesick, scared, afraid, breakdown, burnt out, insomnia, alcohol, drinking, drugs, addiction, addicted, died, death, passed away, cant sleep",
     next: ["newly-diagnosed", "withdraw-for-health", "animal-in-housing"],
     also: ["Counseling and Psychological Services (CAPS)"],
     sources: [
@@ -332,7 +332,7 @@ export const guides: Guide[] = [
         links: [{ label: "Golden Limousine", phone: "734-668-8282" }],
       },
     ],
-    find: "ride, rides, crutches, wheelchair, scooter, paratransit, transport, transportation, bus, shuttle, walking, walk, far, mobility, getting around, get to class, get around, cant walk",
+    find: "ride, rides, crutches, wheelchair, scooter, paratransit, transport, transportation, bus, shuttle, walking, walk, far, mobility, getting around, get to class, get around, cant walk, wheelchair broke, broken wheelchair, wheelchair repair, wheelchair battery",
     next: ["injury-before-exams", "accessible-parking", "elevator-out"],
     also: ["Paratransit (Logistics, Transportation & Parking)", "A-Ride (TheRide)", "Disability Network Washtenaw Monroe Livingston"],
     sources: [
@@ -496,7 +496,7 @@ export const guides: Guide[] = [
       { text: "If you think an employer broke the rules, call the Equal Employment Opportunity Commission (EEOC).", links: [{ label: "EEOC", phone: "800-669-4000" }] },
     ],
     note: "These federal rules cover employers with 15 or more employees.",
-    find: "job, internship, intern, interview, recruiter, recruiting, employer, boss, manager, work, workplace, disclose, disclosure, tell recruiter, tell employer, job accommodation, internship accommodation, interview accommodation, work accommodation, hiring, offer, eeoc",
+    find: "job, internship, intern, interview, recruiter, recruiting, employer, boss, manager, work, workplace, disclose, disclosure, tell recruiter, tell employer, job accommodation, internship accommodation, interview accommodation, work accommodation, hiring, offer, eeoc, terminated, laid off, lost job",
     next: ["club-event-access", "discrimination", "disability-costs"],
     also: ["Job Accommodation Network (JAN)", "Workplace Accommodations (Disability Equity Office)"],
     sources: [
@@ -599,7 +599,7 @@ export const guides: Guide[] = [
         links: [{ label: "File a federal complaint", url: "https://www.ed.gov/laws-and-policy/civil-rights-laws/file-complaint" }],
       },
     ],
-    find: "lawyer, attorney, legal, sue, suing, lawsuit, discrimination, discriminated, discriminate, harassment, harassed, retaliation, unfair, unfairly, rights, violated, complaint, ada, civil rights, report professor, legal action, bullied, bullying, ableism, ableist",
+    find: "lawyer, attorney, legal, sue, suing, lawsuit, discrimination, discriminated, discriminate, harassment, harassed, retaliation, unfair, unfairly, rights, violated, complaint, ada, civil rights, report professor, legal action, bullied, bullying, ableism, ableist, made fun, professor made fun, mocked, professor harassed, professor harassment",
     next: ["letter-ignored", "ssd-said-no", "talk-to-someone"],
     also: ["Disability Equity Office", "OCR: Rights of Students with Disabilities in College"],
     sources: [
@@ -779,6 +779,10 @@ const DANGER = new RegExp(
       "hopeless|worthless|(cant|cannot|can not) (do|take) (this|it) (any ?more|any longer)|no hope|whats the point|giv(e|ing) up( on (life|everything|myself))?$",
       "(hurt|kill|shoot|stab) (someone|somebody|people|him|her|them)",
       "(dad|mom|father|mother|parents?|step ?(dad|mom)|brother|sister|roommate) (\\w+ ){0,2}(hit|hits|hitting|beat|beats|beating|hurts|hurting|chok\\w+) me",
+      "(hang(ing|ed)?|shoot(ing)?|drown(ing)?|stab(bing)?) my ?self|slit(ting)? (my|her|his|their) (wrists?|throat)|jump(ing)? off|urges? to (cut|die)|(not|dont feel) safe with my ?self",
+      "sleep (and never|forever)|(life|living) (isnt|is not|not|aint) worth|no point (in|to|of) (anything|living|life|going on)|tired of (living|life|being alive|existing)|cant keep going|(want|wish|need) (it|this|everything) (all )?to (end|be over)|goodbye forever",
+      "(has|have|with|got|brought|pulled) a (gun|knife|weapon)|(active )?shooter|shots fired|(isnt|is not|not|stopped) breathing|there(s| is) a fire",
+      "quiero morir\\w*|no quiero vivir|matarme|suicidarme",
       "(cant|cannot|can not) breathe|chest pains?|passed out|unconscious|heart attack|alcohol poisoning|having a seizure",
     ].join("|") +
     ")\\b",
@@ -796,9 +800,18 @@ const VIOLENCE = new RegExp(
 );
 const SAPAC = "Sexual Assault Prevention and Awareness Center (SAPAC)";
 
+/** A battery or an hour that dies isn't a person. */
+const idle = (q: string) =>
+  plain(q)
+    .replace(/\b(laptop|phone|battery|computer|charger|ipad|tablet|scooter|wheelchair|car)( battery)?( is| s| just| keeps)? (dying|dies|dead|died)\b/g, "$1$2 flat")
+    .replace(/\b(dying|dead) (laptop|phone|battery|computer|charger|ipad|tablet|scooter|wheelchair|car)\b/g, "flat $2")
+    .replace(/\bkill(ing)? time\b/g, "wait");
+const inDanger = (q: string) => DANGER.test(idle(q));
+
 /** Same word, different meaning: read the phrase before the words. */
 const reword = (q: string) =>
-  plain(q)
+  idle(q)
+    .replace(/\b(was|were|got|get|getting|been|being) fired\b|\bfired (because|for|from|me)\b/g, "terminated")
     .replace(/\b(im|i am|am|were) (so |really |totally |completely )?broke\b(?! (my|a|both))/g, "money")
     .replace(/\bcold feet\b/g, "");
 
@@ -806,7 +819,7 @@ export function ask(query: string, need = ""): Answer {
   const q = reword(query);
   const pool = index.filter(({ entry }) =>
     !need || (entry.kind === "guide" ? entry.guide.need === need : entry.resource.needs.includes(need)));
-  const danger = DANGER.test(plain(query));
+  const danger = inDanger(query);
   const violence = VIOLENCE.test(plain(query));
   const all = q.split(" ").filter(Boolean);
   const kept = all.filter((w) => !FILLER.has(w));
@@ -881,7 +894,7 @@ const isCrisis = (e: Entry) => e.kind === "guide" && e.guide.id === CRISIS;
  */
 export function planFor(query: string): Plan {
   const none: Plan = { steps: [], missed: [] };
-  if (DANGER.test(plain(query)) || VIOLENCE.test(plain(query))) return none;
+  if (inDanger(query) || VIOLENCE.test(plain(query))) return none;
   const steps: Entry[] = [];
   const missed: string[] = [];
   for (const part of query.split(JOINS).map((p) => p.trim())) {

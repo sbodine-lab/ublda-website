@@ -40,8 +40,10 @@
 .eq-site .sform > button[aria-disabled="true"] { cursor: progress; opacity: .7; }
 .eq-site .sform .sform-problem { margin: 0; line-height: 1.45; color: #a3261b; font-size: 1rem; }
 .eq-site .sform .sform-problem:empty { display: none; }
+.sform-problem { scroll-margin-bottom: 24px; }
 .sform-problem a { text-decoration: underline; }
-.sform-done { color: var(--navy); padding: 12px 0; outline: none; scroll-margin-top: 96px; }
+.sform-done { color: var(--navy); padding: 12px 0; scroll-margin-top: 96px; }
+.eq-site .sform-done:focus { outline: none; }
 .sform-done > svg { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: #b0d9cf; }
 .eq-site .edition .sform-done h2 { font: 400 var(--t-item)/1.1 var(--serif); letter-spacing: -.02em; margin: 18px 0 14px; }
 .eq-site .sform-done p { font-size: 1rem; line-height: 1.45; max-width: 46ch; margin: 0 0 16px; }
@@ -55,6 +57,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .eq-site .sform * { transition: none; } }
 @media (forced-colors: active) {
+  .eq-site .sform > button { border: 1px solid ButtonText; }
   .sform-choices input:checked + span { outline: 3px solid Highlight; }
   .eq-site .sform :is(input, textarea):focus-visible { outline: 2px solid Highlight; outline-offset: 4px; }
 }

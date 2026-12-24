@@ -5,20 +5,17 @@ const WELCOME_TITLE = 'Welcome back 👋'
 const GREETING_MS = 2000
 
 /**
- * Flashes a greeting in the tab title on the way out and on the way back. Both
- * greetings are brief: the title the page was wearing beforehand is what comes
- * back, so pages that set their own title (the Decision Center) survive the
- * round trip. Browsers clamp timers in hidden tabs to about one tick a second,
- * so the goodbye can linger a moment longer than the welcome. Nobody is looking
- * at a tab they just left.
+ * Flashes a greeting in the tab title of /table on the way out and on the way
+ * back, then puts the page's own title back. Browsers clamp timers in hidden
+ * tabs to about one tick a second, so the goodbye can linger a moment longer
+ * than the welcome. Nobody is looking at a tab they just left.
  *
  * Only someone who actually left gets welcomed back: a page that loads in a
  * background or unfocused tab becomes visible through this same event, and
  * greeting that arrival would welcome back a first-time visitor.
  */
-export function useTabEasterEgg(enabled = true) {
+export function useTabEasterEgg() {
   useEffect(() => {
-    if (!enabled) return
     let pageTitle = document.title
     let timeout: ReturnType<typeof setTimeout> | undefined
     let hasLeft = false
@@ -51,5 +48,5 @@ export function useTabEasterEgg(enabled = true) {
       clearTimeout(timeout)
       if (isGreeting(document.title)) document.title = pageTitle
     }
-  }, [enabled])
+  }, [])
 }

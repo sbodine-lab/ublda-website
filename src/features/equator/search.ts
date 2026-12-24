@@ -32,17 +32,20 @@ const GROUPS: string[][] = [
   ["withdraw", "withdrawal", "withdrawing", "time off", "medical leave"],
   ["finance", "banking", "investment", "bank", "wall street"],
   ["consulting", "strategy", "big four"],
-  ["startup", "founder", "entrepreneur", "entrepreneurship", "accelerator", "pitch", "venture"],
+  ["startup", "start up", "founder", "entrepreneur", "entrepreneurship", "accelerator", "pitch", "venture"],
   ["government", "federal", "policy", "congress", "washington", "dc", "public service"],
   ["remote", "virtual", "online"],
   ["healthcare", "health care"],
   ["umich", "u m"],
+  ["nyc", "new york"],
+  ["a11y", "accessibility"],
   ["jpmorganchase", "jp morgan", "j p morgan", "chase"],
   ["paid", "stipend", "salary", "wage"],
   ["freshman", "freshmen", "first-year", "sophomore", "junior", "senior", "undergraduate", "undergrad"],
 ];
 
 const STOP = new Set(("i im my me a an the to for of or and need needs help with have got is am are be in on at by how do can get want find any some that who " +
+  "this these there it its from about as please im ive id would like looking look just really what where which when dont doesnt " +
   "student students program programs opportunity opportunities").split(" "));
 
 /** Lower case, no accents or punctuation, and "$5,000" as 5000. */

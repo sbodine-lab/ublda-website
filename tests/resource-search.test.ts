@@ -62,6 +62,29 @@ test('several needs in one sentence become a plan', () => {
     assert.deepEqual(plan(q), [], q)
 })
 
+test('danger is heard in other words, and in things that die it is not', () => {
+  for (const q of ['I might hang myself', 'slit my wrists', 'jump off a bridge', 'I’m not safe with myself', 'I want to sleep and never wake up', 'life isn’t worth it', 'no point in anything',
+    'tired of living', 'can’t keep going', 'I just want it to end', 'he has a gun', 'active shooter', 'my friend isn’t breathing', 'there’s a fire', 'quiero morir', 'hearing voices'])
+    assert.equal(best(q), CRISIS, q)
+  assert.equal(best('my wheelchair battery is dying'), 'ride-on-crutches')
+  for (const q of ['dying laptop battery', 'my phone is dead', 'kill time between classes']) assert.notEqual(best(q), CRISIS, q)
+})
+
+test('words with two meanings and near spellings find their guide', () => {
+  const cases: [string, string][] = [
+    ['I was fired because of my disability', 'tell-a-recruiter'],
+    ['acomodation', 'newly-diagnosed'],
+    ['type 1 diabetic', 'newly-diagnosed'],
+    ['colorblind', 'newly-diagnosed'],
+    ['cut my finger', 'injury-before-exams'],
+    ['harassed by my professor', 'discrimination'],
+    ['my professor made fun of my disability', 'discrimination'],
+    ['my wheelchair broke', 'ride-on-crutches'],
+    ['fire drill', 'Evacuation If You Cannot Use Stairs (DPSS)'],
+  ]
+  assert.deepEqual(cases.map(([q]) => [q, best(q)]), cases)
+})
+
 test('a plan names what it could not cover', () => {
   assert.deepEqual(planFor('I broke my leg and need parking and my violin recital flopped').missed, ['my violin recital flopped'])
 })

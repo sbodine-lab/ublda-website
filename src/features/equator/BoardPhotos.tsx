@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import { orderSeen } from "../../lib/firstLook";
 import { mixed } from "../../lib/mixed";
 import "./boardPhotos.css";
 
@@ -40,7 +41,7 @@ function Shot({ photo, sizes, lazy = true }: { photo: Photo; sizes: string; lazy
     its place in boardPhotos.css and scrollScenes.ts moves the photos into it. */
 export function BoardPhotos() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [photos] = useState(() => mixed(PHOTOS));
+  const [photos] = useState(() => orderSeen(mixed(PHOTOS), ".board-shots", ({ id }) => `/moments/${id}-`));
   const [open, setOpen] = useState<number | null>(null);
   const step = (by: number) =>
     setOpen((i) => (i === null ? i : (i + by + photos.length) % photos.length));

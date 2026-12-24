@@ -36,7 +36,7 @@ for (const [width, height] of [[390, 664], [820, 1180], [1440, 900]]) {
     HTMLCanvasElement.prototype.getContext = function (kind, ...more) { return /webgl/.test(kind) ? null : get.call(this, kind, ...more) }
     // Swaps the site's stylesheet for another one in the same place.
     window.wear = async (css) => {
-      const link = [...document.querySelectorAll('link[rel=stylesheet]')].find((it) => /EquatorSite/.test(it.href))
+      const link = [...document.querySelectorAll('link[rel=stylesheet]')].find((it) => /\/site-/.test(it.href))
       link.disabled = true
       if (!window.worn) { window.worn = document.createElement('style'); link.after(window.worn) }
       window.worn.textContent = css
@@ -52,6 +52,8 @@ for (const [width, height] of [[390, 664], [820, 1180], [1440, 900]]) {
   for (const address of PAGES) {
     await page.goto(base + address, { timeout: 60_000 })
     await page.locator('h1').first().waitFor({ state: 'attached' })
+    // A ready-made page shows with a few styles of its own until the code arrives.
+    await page.locator('#first-styles').waitFor({ state: 'detached' })
     const found = await page.evaluate(async ([before, after]) => {
       // Draw everything once, so nothing arrives between the two looks.
       scrollTo(0, document.documentElement.scrollHeight)

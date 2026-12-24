@@ -1,4 +1,4 @@
-import { initials as initialsOf, type Values } from "../../lib/siteForms.ts";
+import { initials as initialsOf, years, type Values } from "../../lib/siteForms.ts";
 
 const [mint, teal, navy, gold, sand, green, olive] = ["#b0d9cf", "#67b8b3", "#0a3658", "#d2a54b", "#f0dcb1", "#1a5651", "#8d8839"];
 
@@ -7,7 +7,6 @@ const [mint, teal, navy, gold, sand, green, olive] = ["#b0d9cf", "#67b8b3", "#0a
 export type Look = { ground: string; shape: Shape; grown: number; colors: string[] };
 export type Shape = "corners" | "wave" | "arch" | "circle";
 
-export const years = ["First-year", "Sophomore", "Junior", "Senior"];
 /** A member's card grows with each year until it comes full circle. */
 const shapes: Shape[] = ["corners", "wave", "arch", "circle"];
 /** A name alone starts in these. The deep colours arrive with a major. */

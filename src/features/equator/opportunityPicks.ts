@@ -1,6 +1,6 @@
 import data from "./opportunityPicks.json" with { type: "json" };
 import { week } from "./calendarDay.ts";
-import { byDate, eventDates, forDisabled, forEveryone, nextDate, notOpen, opportunities, passed, type Opportunity } from "./opportunityList.ts";
+import { byDate, eventDates, forDisabled, forEveryone, inPerson, nextDate, notOpen, opportunities, passed, type Opportunity } from "./opportunityList.ts";
 
 // Hand-picked lists for the opening view of /opportunities, kept as ids in
 // opportunityPicks.json. Anything past its date drops out by itself. Every week
@@ -10,7 +10,7 @@ import { byDate, eventDates, forDisabled, forEveryone, nextDate, notOpen, opport
 //
 // `turn` counts visits. The same turn always gives the same page.
 
-export type Tile = { look: string; ids: string[]; big?: Record<string, [sum: string, text: string]> };
+type Tile = { look: string; ids: string[]; big?: Record<string, [sum: string, text: string]> };
 export const picks = data as unknown as {
   mosaic: Tile[];
   atMichigan: string[];
@@ -35,21 +35,21 @@ type Rule = (o: Opportunity) => boolean;
 /** Starts a list further along and brings what it passed over round to the end. */
 const from = <T>(list: T[], start: number) => list.map((_, i) => list[(i + start) % list.length]);
 
-/** What is open or about to open, when there is any. */
-function ready(live: Opportunity[], now: Date) {
+/** What is open or about to open, when that is enough to fill a section. */
+function ready(live: Opportunity[], now: Date, enough = 1) {
   const open = live.filter((o) => !notOpen(o, now) || nextDate(o, now));
-  return open.length ? open : live;
+  return open.length >= enough ? open : [...open, ...live.filter((o) => !open.includes(o))];
 }
 
 /** Listings that fit a rule, open ones first. */
 const matching = (rule: Rule, now: Date, skip: Set<string>) =>
   opportunities.filter((o) => !o.general && !skip.has(o.id) && !passed(o, now) && rule(o)).sort(byDate(now));
 
-/** As many as the list has, followed by others that fit the rule on later turns. */
-function dealt(ids: string[], rule: Rule, now: Date, turn: number) {
-  const all = [...pick(ids, now), ...matching(rule, now, new Set(ids))];
-  return from(all, all.length > ids.length ? turn * ids.length : 0).slice(0, ids.length);
-}
+/** The picks, then others that fit the rule. */
+const inLine = (ids: string[], rule: Rule, now: Date) => [...pick(ids, now), ...matching(rule, now, new Set(ids))];
+
+/** As many as there is room for, and the ones after them on later turns. */
+const dealt = (line: Opportunity[], room: number, turn: number) => from(line, line.length > room ? turn * room : 0).slice(0, room);
 
 /** "$4,000 stipend" gives "$4,000". Ranges and pools give nothing. */
 export function figure(o: Opportunity): string | undefined {
@@ -106,14 +106,29 @@ export function mosaic(now = new Date(), turn = 0) {
   });
 }
 
-export const atMichigan = (now = new Date(), turn = 0) => dealt(picks.atMichigan, (o) => Boolean(o.michigan), now, turn);
+/** The mosaic and the photo beside Go in person, which is never the one above. */
+export function feature(turn: number, now = new Date()) {
+  const tiles = mosaic(now, turn);
+  const above = tiles.find((t) => t.look === "photo")?.o;
+  const withPhoto = inPerson(now).filter((o) => o.photo && o !== above);
+  return { tiles, lead: withPhoto[turn % withPhoto.length] as Opportunity | undefined };
+}
+export type Featured = ReturnType<typeof feature>;
+
+/** The picks come first here even while they are closed, since UBLDA's own program is one. */
+export const atMichigan = (now = new Date(), turn = 0) =>
+  dealt(inLine(picks.atMichigan, (o) => Boolean(o.michigan), now), picks.atMichigan.length, turn);
 
 /** Those with a logo, since the section is a wall of them. The ones at Michigan have their own section. */
-export const programs = (now = new Date(), turn = 0) =>
-  dealt(picks.programs, (o) => forDisabled(o) && !o.michigan && Boolean(o.hook && o.logo) && ["Internships and jobs", "Fellowships and mentoring"].includes(o.type), now, turn);
+export function programs(now = new Date(), turn = 0) {
+  const room = picks.programs.length;
+  const careers: Rule = (o) => forDisabled(o) && !o.michigan && Boolean(o.hook && o.logo) && ["Internships and jobs", "Fellowships and mentoring"].includes(o.type);
+  return dealt(ready(inLine(picks.programs, careers, now), now, room), room, turn);
+}
 
 export function sums(who: "everyone" | "disability", now = new Date(), turn = 0) {
   const listed = new Map(picks.sums[who]);
   const fits = who === "everyone" ? forEveryone : forDisabled;
-  return dealt([...listed.keys()], (o) => fits(o) && Boolean(figure(o)), now, turn).map((o) => ({ o, sum: listed.get(o.id) ?? figure(o)! }));
+  const line = inLine([...listed.keys()], (o) => fits(o) && Boolean(figure(o)), now);
+  return dealt(ready(line, now, listed.size), listed.size, turn).map((o) => ({ o, sum: listed.get(o.id) ?? figure(o)! }));
 }

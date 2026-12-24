@@ -21,12 +21,6 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-/* The page's own color while its code arrives, instead of a pale flash. */
-#root:empty {
-  min-height: 100vh;
-  background: var(--opening, transparent);
-}
-
 body {
   font-family: var(--font-body);
   font-size: var(--type-md);

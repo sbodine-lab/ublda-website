@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { atMichigan, figure, hands, mosaic, pick, picks, programs, sums, weekDates } from '../src/features/equator/opportunityPicks.ts'
+import { atMichigan, feature, figure, hands, mosaic, pick, picks, programs, sums, weekDates } from '../src/features/equator/opportunityPicks.ts'
+import { keepTurn, nextTurn, TURNS } from '../src/features/equator/catalogTurn.ts'
 import { daysUntil, today } from '../src/features/equator/calendarDay.ts'
 import {
-  allOpportunities, applyBy, byDate, calendarDates, calendarFile, closingSoon, countdown, current, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
-  nextDate, notOpen, oldTypes, opportunities, photoFiles, readSaved, types, whenLabel, whoLabel, writeSaved, type Opportunity,
+  allOpportunities, applyBy, beyondFrame, byDate, calendarDates, calendarFile, closingSoon, countdown, current, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
+  nextDate, notOpen, oldTypes, opportunities, passed, photoFiles, readSaved, types, whenLabel, whoLabel, writeSaved, type Opportunity,
 } from '../src/features/equator/opportunityList.ts'
 
 /** A time in Ann Arbor, whatever clock this machine keeps. */
@@ -127,6 +128,59 @@ test('each visit shows other picks from the same week, and each section keeps it
     for (const list of [atMichigan(now, turn), programs(now, turn), sums('disability', now, turn).map(r => r.o)]) assert.equal(new Set(list).size, list.length)
   }
   assert.equal(shown.size, inWeek.length)
+})
+
+test('the photo beside Go in person is never the one in the mosaic', () => {
+  for (let week = 0; week < 26; week++) for (let turn = 0; turn < 12; turn++) {
+    const { tiles, lead } = feature(turn, new Date(now.getTime() + week * 604_800_000))
+    if (lead) assert.ok(!tiles.some(t => t.look === 'photo' && t.o === lead), `${lead.id}, week ${week}, turn ${turn}`)
+  }
+})
+
+test('a closed program is not featured for its pay or its employer while enough others are open', () => {
+  const shut = (o: Opportunity, t: Date) => notOpen(o, t) && !nextDate(o, t)
+  const saved = structuredClone(picks)
+  const open = opportunities.filter(o => forDisabled(o) && !shut(o, now) && figure(o)).slice(0, 2)
+  const closed = opportunities.find(o => forDisabled(o) && shut(o, now) && !passed(o, now) && figure(o))
+  if (!closed || open.length < 2) return // The listings of the day have no such case.
+  try {
+    picks.sums.disability = [[closed.id, '$1'], [open[0].id, '$2']]
+    for (let turn = 0; turn < 6; turn++) assert.ok(!sums('disability', now, turn).some(r => r.o === closed))
+  } finally {
+    Object.assign(picks, saved)
+  }
+})
+
+test('every visit to the opening view moves on, and coming back does not', () => {
+  const g = globalThis as { sessionStorage?: unknown }
+  const store: Record<string, string> = {}
+  let visit = 'navigate'
+  Object.defineProperty(g, 'sessionStorage', { configurable: true, value: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v } } })
+  const entries = performance.getEntriesByType
+  performance.getEntriesByType = () => [{ type: visit }] as unknown as PerformanceEntryList
+  try {
+    const first = nextTurn()
+    assert.ok(first >= 0 && first < TURNS)
+    keepTurn(TURNS - 1)
+    assert.equal(nextTurn(), 0)
+    keepTurn(20)
+    assert.notEqual(nextTurn(), 20)
+    visit = 'back_forward'
+    assert.equal(nextTurn(), 20)
+    Object.defineProperty(g, 'sessionStorage', { configurable: true, get: () => { throw new Error('blocked') } })
+    keepTurn(3)
+    assert.ok(nextTurn() < TURNS)
+  } finally {
+    performance.getEntriesByType = entries
+    delete g.sessionStorage
+  }
+})
+
+test('a photo is asked for at the width it is drawn, with what its frame crops', () => {
+  assert.equal(beyondFrame({ width: 3000, height: 2000 }), 1)
+  assert.equal(beyondFrame({ width: 3200, height: 1800 }).toFixed(3), '1.185')
+  assert.equal(beyondFrame({ width: 3000, height: 2000 }, 1.14), 1.14)
+  assert.equal(beyondFrame({ width: 2000, height: 3000 }, 1.14), 1)
 })
 
 test('the opening view refills when picks run out', () => {

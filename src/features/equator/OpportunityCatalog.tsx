@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
 import {
+  beyondFrame,
   closingSoon,
   countdown,
   eventDates,
@@ -17,8 +18,7 @@ import {
 } from "./opportunityList";
 import { Logo } from "./OpportunityLogo";
 import { OpportunityPhoto } from "./OpportunityPhoto";
-import { atMichigan, mosaic, programs, sums, weekDates } from "./opportunityPicks";
-import { useCatalogMotion } from "./catalogMotion";
+import { atMichigan, programs, sums, weekDates, type Featured } from "./opportunityPicks";
 
 // The opening view of /opportunities. Each section is laid out for what it
 // holds: a mosaic, an index of careers, dates, a course list, sums and logos.
@@ -26,20 +26,20 @@ import { useCatalogMotion } from "./catalogMotion";
 // without editing it. Every mosaic pick is open to students without a disability.
 
 type Show = (o: Opportunity) => void;
+type Photo = NonNullable<Opportunity["photo"]>;
 const sumTitles = { everyone: "No disability required", disability: "For students with disabilities" };
 
-/** Holds the sections and moves them on scroll. */
-export function Catalog({ children }: { children: ReactNode }) {
-  const root = useRef<HTMLDivElement>(null);
-  useCatalogMotion(root, true);
-  return <div ref={root}>{children}</div>;
-}
+/** The sizes for a photo that drifts (.cat-frame img). On a phone its frame is as
+    wide as the page, and 2% less keeps the many just over 390 px on the smallest file. */
+const sizes = (photo: Photo, wide: (beyond: number) => string) => {
+  const beyond = beyondFrame(photo, 1.14);
+  return `(max-width: 900px) calc((100vw - 40px) * ${(0.98 * beyond).toFixed(3)}), ${wide(beyond)}`;
+};
 
 const due = (o: Opportunity) => nextDate(o) || (o.starts ? [eventDates(o), o.place].filter(Boolean).join(", ") : "");
 
-export function Mosaic({ show, turn, onTurn }: { show: Show; turn: number; onTurn: () => void }) {
+export function Mosaic({ show, tiles, onTurn }: { show: Show; tiles: Featured["tiles"]; onTurn: () => void }) {
   const [asked, setAsked] = useState(false);
-  const tiles = mosaic(undefined, turn);
   const another = () => {
     setAsked(true);
     onTurn();
@@ -56,7 +56,7 @@ export function Mosaic({ show, turn, onTurn }: { show: Show; turn: number; onTur
             <li key={look} className={`is-${look}`}>
               <button type="button" key={o.id} onClick={() => show(o)}>
                 {look === "photo" && o.photo && (
-                  <span className="cat-frame"><OpportunityPhoto photo={o.photo} sizes="(max-width: 900px) 135vw, 62vw" /></span>
+                  <span className="cat-frame"><OpportunityPhoto photo={o.photo} sizes={sizes(o.photo, (beyond) => `max(57vw, ${Math.round(710 * beyond)}px)`)} /></span>
                 )}
                 {(look === "logo" || look === "wide" || look === "tint") && <Logo o={o} box={0} />}
                 {big && <span className="cat-big">{big[0]}</span>}
@@ -182,16 +182,8 @@ export function Sums({ show, turn, all }: { show: Show; turn: number; all: (who:
   );
 }
 
-/** The photo beside Go in person, never the one already in the mosaic. */
-function leadEvent(events: Opportunity[], turn: number) {
-  const above = mosaic(undefined, turn).find((t) => t.look === "photo")?.o.id;
-  const withPhoto = events.filter((o) => o.photo && o.id !== above);
-  return withPhoto[turn % withPhoto.length];
-}
-
-export function Agenda({ show, turn, all }: { show: Show; turn: number; all: () => void }) {
+export function Agenda({ show, lead, all }: { show: Show; lead: Featured["lead"]; all: () => void }) {
   const events = useMemo(() => inPerson(), []);
-  const lead = leadEvent(events, turn);
   const rest = events.filter((o) => o !== lead).slice(0, 7);
   if (!events.length) return null;
   return (
@@ -199,7 +191,7 @@ export function Agenda({ show, turn, all }: { show: Show; turn: number; all: () 
       <h2 id="cat-agenda-h">Go in person</h2>
       {lead?.photo && (
         <button type="button" className="cat-lead" onClick={() => show(lead)}>
-          <span className="cat-frame"><OpportunityPhoto photo={lead.photo} sizes="(max-width: 900px) 135vw, 72vw" lazy /></span>
+          <span className="cat-frame"><OpportunityPhoto photo={lead.photo} sizes={sizes(lead.photo, (beyond) => `${Math.round(55 * beyond)}vw`)} lazy /></span>
           <span className="cat-hook">{lead.hook}</span>
           <span className="cat-name">{lead.name}</span>
           <span className="cat-due">{eventDates(lead)}, {lead.place}</span>
@@ -279,11 +271,11 @@ export function FullIndex({ order, show, all }: { order: (a: Opportunity, b: Opp
 }
 
 /** Photos on the opening view carry their credit here and in the write-up. */
-export function PhotoCredits({ turn }: { turn: number }) {
-  const used = [mosaic(undefined, turn).find((t) => t.look === "photo")?.o, leadEvent(inPerson(), turn)].filter((o) => o !== undefined);
+export function PhotoCredits({ tiles, lead }: Featured) {
+  const used = [tiles.find((t) => t.look === "photo")?.o, lead].filter((o) => o !== undefined);
   if (!used.length) return null;
   return (
-    <span>
+    <span className="cat-credits">
       Photos:{" "}
       {used.map((o, i) => (
         <span key={o.id}>

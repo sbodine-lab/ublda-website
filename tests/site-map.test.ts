@@ -5,7 +5,8 @@ import test from 'node:test'
 import { menuPages } from '../src/features/equator/menuPages.ts'
 import { recaps } from '../src/features/equator/recaps.ts'
 import { speakers } from '../src/features/equator/speakerProfiles.ts'
-import { isClubPath } from '../src/lib/publicRoutes.ts'
+import { isClubPath, MOVED } from '../src/lib/publicRoutes.ts'
+import { PUBLISHED_ROUTES } from '../src/lib/publishedRoutes.ts'
 import { ROUTE_META } from '../src/lib/routeMeta.ts'
 
 // A page is listed in several files (see "Add a page" in README.md). One that is
@@ -32,10 +33,18 @@ test('every page that can be opened has a title and link preview', () => {
   for (const it of listed) assert.ok(ROUTE_META[it.slice(1)], `${it} is not in src/lib/routeMeta.ts`)
 })
 
-test('every page gets a file of its own, so a shared link does not answer 404', () => {
-  const routes = between(read('scripts/prepare-github-pages.mjs'), 'const STATIC_ROUTES = [', '\n]')
-  for (const it of paths.filter((p) => p !== '/')) {
-    assert.ok(routes.includes(`'${it.slice(1)}'`), `${it} is not in STATIC_ROUTES in scripts/prepare-github-pages.mjs`)
+test('every page and every old address gets a file of its own, so a shared link does not answer 404', () => {
+  assert.equal(new Set(PUBLISHED_ROUTES).size, PUBLISHED_ROUTES.length)
+  const files = new Set(PUBLISHED_ROUTES.map((route) => `/${route}`))
+  for (const it of paths.filter((p) => p !== '/')) assert.ok(files.has(it), it)
+  for (const it of Object.keys(MOVED)) assert.ok(files.has(it.replace(/\.html$/, '')), it)
+})
+
+test('the code of every page is preloaded from its file', () => {
+  const list = between(read('scripts/prepare-github-pages.mjs'), 'const PAGE_FILES = {', '\n}')
+  for (const it of club) {
+    if (it === '/' || recaps[it] || it.startsWith('/speakers/')) continue
+    assert.match(list, new RegExp(`['\\s]${it.slice(1)}'?: `), `${it} is not in PAGE_FILES in scripts/prepare-github-pages.mjs`)
   }
 })
 

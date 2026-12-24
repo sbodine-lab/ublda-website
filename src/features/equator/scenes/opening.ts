@@ -79,11 +79,6 @@ export function opening(root: HTMLElement, scenes: Scenes) {
           },
         });
         read
-          .from(
-            ".club-why h2",
-            { opacity: 0, y: 32, filter: "blur(12px)", duration: 1 },
-            0.2,
-          )
           .to(
             story.words,
             { opacity: 1, y: 0, stagger: { amount: 0.6 }, duration: 0.5 },

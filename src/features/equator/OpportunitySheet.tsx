@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Bookmark, CalendarPlus, Check, Link2, X } from "lucide-react";
-import { calendarDates, notOpen, shortDate, whenLabel, whoLabel, type Opportunity } from "./opportunityList";
+import { beyondFrame, calendarDates, notOpen, shortDate, whenLabel, whoLabel, type Opportunity } from "./opportunityList";
 import { Mark } from "./OpportunityLogo";
 import { OpportunityPhoto } from "./OpportunityPhoto";
 import { download, nearing } from "./opportunityView";
@@ -65,7 +65,7 @@ export function Writeup({
           </button>
           {o.photo && (
             <figure className="opps-photo">
-              <OpportunityPhoto photo={o.photo} alt={o.photo.alt} sizes="(max-width: 640px) 120vw, 690px" />
+              <OpportunityPhoto photo={o.photo} alt={o.photo.alt} sizes={`calc(min(580px, 100vw - 32px) * ${beyondFrame(o.photo).toFixed(3)})`} />
               <figcaption>
                 {o.photo.caption} <a href={o.photo.url}>Photo: {o.photo.credit}</a>,{" "}
                 <a href={o.photo.licenseUrl}>{o.photo.license}</a>

@@ -26,7 +26,7 @@ const nights = [
     to: "/events/arc-thrift",
   },
   {
-    title: "Andrew Parker, Nestidd",
+    title: "Andrew\u00a0Parker, Nestidd",
     date: "March 11, 2026",
     text: "Parker walked students through starting a company that provides housing for people with intellectual and developmental disabilities.",
     to: "/events/nestidd",

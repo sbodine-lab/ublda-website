@@ -1,20 +1,22 @@
-import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Search } from "lucide-react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
-import { PageHeading } from "./Editions";
+import { PageHeading } from "./PageHeading";
+import { keepTurn, openingTurn } from "./catalogTurn";
 import { PhotoCredits } from "./OpportunityCatalog";
 import { fields, readSaved, types, writeSaved, type Opportunity } from "./opportunityList";
+import { feature } from "./opportunityPicks";
 import { Found } from "./OpportunityResults";
 import { Writeup } from "./OpportunitySheet";
 import { everything, inHash, inSaved, readView, whoOptions, type View } from "./opportunityView";
 import { useMotionPaused } from "./motionPreference";
 import { writeParams } from "./search";
+import { findPlace, keepPlace } from "./useArrive";
 import { useDay } from "./useDay";
 import "./opportunities.css";
 import "./opportunityCatalog.css";
 
-/** Counts visits, for the picks. The first starts anywhere, so a reload changes
-    them too. Readers who come Back get what they left. */
+/** Counts visits, for the picks. Readers who come Back get what they left. */
 let lastTurn: number | undefined;
 
 // The opening view is a catalog (OpportunityCatalog.tsx). Searching or picking a
@@ -25,9 +27,14 @@ export function Opportunities() {
   const day = useDay();
   const { key } = useLocation();
   const back = useNavigationType() === "POP";
-  const [turn, setTurn] = useState(() => (lastTurn === undefined ? Math.floor(Math.random() * 12) : lastTurn + (back ? 0 : 1)));
+  const [turn, setTurn] = useState(() => (lastTurn === undefined ? openingTurn() : lastTurn + (back ? 0 : 1)));
   const another = useCallback(() => setTurn((was) => was + 1), []);
-  useEffect(() => { lastTurn = turn; }, [turn]);
+  useEffect(() => {
+    lastTurn = turn;
+    keepTurn(turn);
+  }, [turn]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new day has other picks
+  const featured = useMemo(() => feature(turn), [turn, day]);
   const [view, setView] = useState(readView);
   const { q: query, field, type, who, michigan } = view;
   const change = useCallback((part: Partial<View>) => setView((was) => ({ ...was, ...part })), []);
@@ -55,7 +62,10 @@ export function Opportunities() {
   const browsing = !narrowed && !shortlist;
   useEffect(() => {
     const yes = (on: boolean) => (on ? "1" : "");
+    const was = location.search;
     writeParams({ q, field, in: type, um: yes(michigan), open: yes(view.open), paid: yes(view.paid), who }, { saved: Boolean(shortlist) });
+    // After Back the address is right already, and the page has yet to move.
+    if (location.search !== was) keepPlace();
   }, [q, field, type, michigan, view.open, view.paid, who, shortlist]);
   // On a phone the careers and types slide, so bring the chosen ones into view.
   useEffect(() => {
@@ -83,7 +93,7 @@ export function Opportunities() {
   const go = useCallback((part: Partial<View>) => {
     // The catalog keeps its place and the list gets a key of its own, so Back
     // finds the first one again.
-    history.replaceState({ ...history.state, top: Math.round(scrollY) }, "");
+    keepPlace();
     history.pushState({ key: Date.now().toString(36) }, "", location.pathname);
     change(part);
     requestAnimationFrame(() => {
@@ -92,16 +102,13 @@ export function Opportunities() {
     });
   }, [change]);
   useEffect(() => {
+    const here = location.pathname;
     const read = () => setOpen(inHash());
     const back = () => {
       setView(readView());
       setShortlist((was) => (inSaved() ? (was ?? readSaved()) : null));
       read();
-      const top = history.state?.top;
-      if (top === undefined) return;
-      // Used once. Closing a listing later on must not move the page.
-      history.replaceState({ ...history.state, top: undefined }, "");
-      requestAnimationFrame(() => scrollTo({ top, behavior: "instant" }));
+      if (location.pathname === here) requestAnimationFrame(findPlace);
     };
     window.addEventListener("popstate", back);
     window.addEventListener("hashchange", read);
@@ -114,14 +121,16 @@ export function Opportunities() {
   // Opening adds a history entry so the browser's Back button closes the
   // write-up. Closing it here takes that entry away again.
   const show = useCallback((o: Opportunity) => {
+    keepPlace();
     history.pushState({ saved: inSaved(), sheet: true }, "", `#${o.id}`);
     setOpen(o);
   }, []);
   const close = () => {
     setOpen(null);
     if (!open || location.hash !== `#${open.id}`) return;
-    if ((history.state as { sheet?: boolean } | null)?.sheet) history.back();
-    else history.replaceState(history.state, "", location.pathname + location.search);
+    if ((history.state as { sheet?: boolean } | null)?.sheet) return history.back();
+    history.replaceState(history.state, "", location.pathname + location.search);
+    keepPlace();
   };
 
   return (
@@ -181,11 +190,11 @@ export function Opportunities() {
         )}
       </div>
       {/* A new day starts the lists over, so nothing is a day behind. */}
-      <Found key={day} {...view} q={q} browsing={browsing} shortlist={shortlist} saved={saved} results={results} turn={turn} onTurn={another} show={show} go={go} clear={clear} onToggle={toggleSaved} />
+      <Found key={day} {...view} q={q} browsing={browsing} shortlist={shortlist} saved={saved} results={results} turn={turn} featured={featured} onTurn={another} show={show} go={go} clear={clear} onToggle={toggleSaved} />
       <p className="opps-suggest">
         <Link to="/contact?topic=opportunity#write">Suggest an opportunity</Link>
         <span>Program logos don’t mean a partnership with UBLDA.</span>
-        {browsing && <PhotoCredits turn={turn} />}
+        {browsing && <PhotoCredits {...featured} />}
       </p>
       <Writeup o={open} saved={open ? saved.includes(open.id) : false} onSave={toggleSaved} onClose={close} />
     </div>

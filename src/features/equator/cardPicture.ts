@@ -17,13 +17,13 @@ const load = async (src: string) => {
   return image;
 };
 
-/** Two lines at most, broken between words where it can be. */
+/** Two lines at most, broken between words or after a hyphen, as on the page. */
 function lines(pen: CanvasRenderingContext2D, words: string, room: number) {
   const out = [""];
-  for (const word of words.split(/\s+/)) {
-    const longer = `${out[out.length - 1]} ${word}`.trim();
+  for (const word of words.replace(/\s+/g, " ").match(/\s*[^\s-]*-*/g)!) {
+    const longer = (out[out.length - 1] + word).trimStart();
     if (pen.measureText(longer).width <= room || !out[out.length - 1]) out[out.length - 1] = longer;
-    else out.push(word);
+    else out.push(word.trimStart());
   }
   const kept = out.slice(0, 2);
   return kept.map((line, i) => {

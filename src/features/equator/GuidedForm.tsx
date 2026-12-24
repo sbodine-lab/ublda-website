@@ -120,7 +120,7 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
       </Welcome>
     );
   return (
-    <div className="guided" data-form={id} data-begun={begun} data-done={state === "done"}>
+    <div className="guided" data-form={id} data-begun={begun}>
       {state !== "done" && (
         <div className="guided-head">
           <h2 id={`${uid}-h`}>{title}</h2>
@@ -157,7 +157,7 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
           {step.title && <h3 id={`${uid}-q`}>{step.title}{!fields[0].required && " (optional)"}</h3>}
           <div className="guided-fields" key={at}>
             {fields.map((f) => (
-              <Answer key={f.name} f={f} id={`${uid}-${f.name}`} title={step.title && `${uid}-q`} value={values[f.name] ?? ""} error={errors[f.name]} set={(value) => set(f.name, value)} />
+              <Answer key={f.name} f={f} id={`${uid}-${f.name}`} title={step.title && `${uid}-q`} value={values[f.name] ?? ""} error={errors[f.name]} sending={state === "sending"} set={(value) => set(f.name, value)} />
             ))}
           </div>
           <FormTrap />
@@ -172,18 +172,22 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
   );
 }
 
-function Answer({ f, id, title, value, error, set }: { f: Field; id: string; title?: string; value: string; error?: string; set: (value: string) => void }) {
+/** Answers hold still while they are sent, so a card shows what the club got. */
+function Answer({ f, id, title, value, error, sending, set }: { f: Field; id: string; title?: string; value: string; error?: string; sending: boolean; set: (value: string) => void }) {
   const about = [f.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
-  const shared = { id, name: f.name, value, required: f.required, autoComplete: f.autoComplete, "aria-invalid": error ? true : undefined, "aria-describedby": about };
+  const shared = { id, name: f.name, value, required: f.required, readOnly: sending, autoComplete: f.autoComplete, "aria-invalid": error ? true : undefined, "aria-describedby": about };
   const uniqname = f.name === "uniqname";
   /** Whether the box beside the choices is open. */
   const [typing, setTyping] = useState(() => !!f.other && !!value && !f.options!.includes(value));
   const typed = useRef<HTMLInputElement>(null);
   const type = () => {
+    if (sending) return;
     if (!typing) set("");
     // Focus inside the tap itself, or phones keep the keyboard closed.
     flushSync(() => setTyping(true));
     typed.current?.focus();
+    // The box pushes the button down, often past the edge of the screen.
+    typed.current?.form?.querySelector(".guided-next")?.scrollIntoView({ block: "nearest", behavior: "instant" });
   };
   return (
     <div className="guided-answer" data-field={f.name}>
@@ -192,7 +196,7 @@ function Answer({ f, id, title, value, error, set }: { f: Field; id: string; tit
           {!title && <span className="guided-label" id={`${id}-label`}>{f.label}</span>}
           <div className="guided-options" role="group" aria-labelledby={title ?? `${id}-label`} data-options={f.name}>
             {f.options!.map((o) => (
-              <button key={o} type="button" aria-pressed={!typing && value === o} aria-describedby={about} onClick={() => { setTyping(false); set(o); }}>
+              <button key={o} type="button" aria-pressed={!typing && value === o} aria-describedby={about} onClick={() => { if (sending) return; setTyping(false); set(o); }}>
                 {o}
               </button>
             ))}

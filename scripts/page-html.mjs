@@ -18,6 +18,9 @@ export function standAlone(html) {
   return html
     // The browser finds the pictures by itself, in the order they are drawn.
     .replace(/<link rel="preload"[^>]*>/g, '')
+    // The words of a story and the people at the coffee table wait for the code to
+    // see them scroll in. Until it is here, they are all there.
+    .replace(/data-(seen|here)="false"/g, 'data-$1="true"')
     // A form sent now would put the answers in the address. This keeps it from
     // going anywhere, and without names there would be nothing to send.
     .replace(/<form\b/g, '<form method="dialog"')

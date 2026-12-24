@@ -43,13 +43,15 @@ async function load() {
 const whole = (values: number[], dims: number[]) => new ort.Tensor("int64", BigInt64Array.from(values.map(BigInt)), dims);
 
 async function write(sound: Float32Array, { encoder, decoder, tokens }: Awaited<ReturnType<typeof load>>) {
+  // Both halves take one mark per sample of sound. The decoder keeps every
+  // 384th, so marks per frame it heard would fail on anything over 9 seconds.
+  const mask = new ort.Tensor("int64", new BigInt64Array(sound.length).fill(1n), [1, sound.length]);
   const heard = (await encoder.run({
     input_values: new ort.Tensor("float32", sound, [1, sound.length]),
-    attention_mask: new ort.Tensor("int64", new BigInt64Array(sound.length).fill(1n), [1, sound.length]),
+    attention_mask: mask,
   })).last_hidden_state;
   const kept = decoder.inputNames.filter((n) => n.startsWith("past_key_values"));
   const past: Record<string, ort.Tensor> = Object.fromEntries(kept.map((n) => [n, new ort.Tensor("float32", new Float32Array(0), [1, 8, 0, 36])]));
-  const mask = whole(Array(heard.dims[1]).fill(1), [1, heard.dims[1]]);
   const said: number[] = [];
   // People say up to about six tokens a second. More than that is a loop.
   const most = Math.ceil((sound.length / RATE) * 6.5) + 4;

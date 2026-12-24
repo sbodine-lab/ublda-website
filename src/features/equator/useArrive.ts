@@ -12,6 +12,22 @@ try {
   /* Storage is blocked or unreadable. Back still works within this visit. */
 }
 
+/** The entry on screen. While a page is on its way the address is already the
+    next one, so scrolling the old page must not count for it. */
+let shown = "";
+/** Say so when a page changes its own address, or its place would be lost. */
+export function keepPlace() {
+  shown = place();
+  kept.set(shown, Math.round(scrollY));
+}
+/** Back or Forward between two addresses the page made itself. The router never
+    saw them, so it may not notice the move. */
+export function findPlace() {
+  shown = place();
+  const top = kept.get(shown);
+  if (top !== undefined) scrollTo({ top, behavior: "instant" });
+}
+
 /** Where the page should be after each move. Links go to the top or their
     target. Back, Forward and Reload return to where the reader was, which
     browsers do unreliably on pages that draw themselves. */
@@ -22,9 +38,6 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
   const opening = useRef(location);
   const previousKey = useRef(key);
   const previousPathname = useRef(pathname);
-  // The entry on screen. While a page is on its way the address is already the
-  // next one, so scrolling the old page must not count for it.
-  const shown = useRef("");
   const smooth = useEffectEvent(() => (still ? ("instant" as const) : ("smooth" as const)));
 
   useLayoutEffect(() => {
@@ -32,7 +45,7 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
     ScrollTrigger.clearScrollMemory("manual");
     const onScroll = () => {
       const at = place();
-      if (at !== shown.current) return;
+      if (at !== shown) return;
       kept.delete(at);
       kept.set(at, Math.round(scrollY));
     };
@@ -57,10 +70,10 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
     const samePage = moved && previousPathname.current === pathname;
     previousKey.current = key;
     previousPathname.current = pathname;
-    shown.current = place();
+    shown = place();
     const visit = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
     const fresh = location === opening.current && (!visit || visit.type === "navigate");
-    const top = type === "POP" && !fresh ? kept.get(shown.current) : undefined;
+    const top = type === "POP" && !fresh ? kept.get(shown) : undefined;
     let id = hash.slice(1);
     try {
       id = decodeURIComponent(id);

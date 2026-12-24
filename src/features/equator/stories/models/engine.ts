@@ -463,7 +463,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       }));
       renderer.dispose();
       // Browsers allow about 16 drawings at once, so give this one back.
-      if (!renderer.domElement.isConnected) renderer.forceContextLoss();
+      if (!renderer.domElement.isConnected && !renderer.getContext().isContextLost()) renderer.forceContextLoss();
     },
   };
 }

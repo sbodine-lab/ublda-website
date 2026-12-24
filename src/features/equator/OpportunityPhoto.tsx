@@ -1,6 +1,7 @@
 import { photoFiles, type Opportunity } from "./opportunityList";
 
-/** A listing's photo. `sizes` is how wide the whole photo is drawn, with any part the frame crops off. */
+/** A listing's photo. `sizes` is how wide the whole photo is drawn, with any
+    part its frame crops off (see `beyondFrame`). */
 export function OpportunityPhoto({ photo, sizes, alt = "", lazy }: { photo: NonNullable<Opportunity["photo"]>; sizes: string; alt?: string; lazy?: boolean }) {
   return (
     <img

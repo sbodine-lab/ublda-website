@@ -1,27 +1,34 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
-import { savingData } from "../../../lib/network";
+import { firstLook } from "../../../lib/firstLook";
 import { reloadIfOutdated } from "../../../lib/outdated";
-import { useMotionPaused } from "../motionPreference";
-import { useWebGL } from "../webgl";
+import { holdPlace, useMotionPaused } from "../motionPreference";
+import { useSaver, useWebGL } from "../webgl";
 import type { Beat } from "./copy";
 import type { Stage } from "./models/engine";
 import type { Models } from "./models/kit";
 import { packPicks } from "./picks";
+import { useSamePart } from "./useSamePart";
 import "./stories.css";
+
+/** With pictures the story is much shorter, so this puts the reader back where they were. */
+function keepPlace(change: () => void) {
+  const putBack = holdPlace(document.body);
+  flushSync(change);
+  putBack();
+}
 
 // Too short to hold a model beside the words, as when a page is zoomed in.
 const shortQuery = "(max-height:560px)";
 const subscribeShort = (callback: () => void) => {
   const media = matchMedia(shortQuery);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
+  const change = () => keepPlace(callback);
+  media.addEventListener("change", change);
+  return () => media.removeEventListener("change", change);
 };
 const useShort = () => useSyncExternalStore(subscribeShort, () => matchMedia(shortQuery).matches, () => false);
-// Someone saving data gets the pictures, which are a tenth of the size.
-const never = () => () => {};
-const useSaver = () => useSyncExternalStore(never, savingData, () => false);
 const isPhone = () => matchMedia("(max-width:767px)").matches;
 /** Keeps U-M on one line. */
 const unbroken = (text: string) => text.split(/(U-M)/).map((part, i) => (i % 2 ? <span className="story-name" key={i}>{part}</span> : part));
@@ -82,6 +89,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   const [covered, setCovered] = useState(true);
   const flow = paused || short || saver || !webgl || failed;
   const sections = useRef<(HTMLElement | null)[]>([]);
+  useSamePart();
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -109,6 +117,8 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     else stage.current?.show("world", (i + p) / all.length, packPicks(all.filter((b) => b.choices).map((b) => chosen[b.key] ?? 0)));
   }, [world]);
 
+  // Words that were being read before the code arrived don't arrive again.
+  useLayoutEffect(() => { if (firstLook.seen && !flow) follow(); }, [flow, follow]);
   useEffect(() => {
     if (flow) return;
     let frame = 0;
@@ -150,7 +160,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
         if (gone) return;
       } catch (error) {
         // The models didn't load, or 3D stopped working.
-        if (!gone && !reloadIfOutdated(error)) setFailed(true);
+        if (!gone && !(await reloadIfOutdated(error))) keepPlace(() => setFailed(true));
         return;
       }
       setReady(true);
@@ -159,7 +169,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       fit();
       follow();
     };
-    const lost = () => setFailed(true); // the pictures take over
+    const lost = () => keepPlace(() => setFailed(true)); // the pictures take over
     surface.addEventListener("webglcontextlost", lost);
     surface.addEventListener("pointerdown", grab); surface.addEventListener("pointermove", drag);
     surface.addEventListener("pointerup", drop); surface.addEventListener("pointercancel", drop);

@@ -17,13 +17,14 @@
 //
 // Usage: node --experimental-strip-types scripts/prepare-github-pages.mjs  (run after `npm run build`)
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'vite'
-import { AREAS, RESEARCH } from '../src/pages/consulting/research.ts'
+import { PUBLISHED_ROUTES } from '../src/lib/publishedRoutes.ts'
 import { REMOVAL_FORM_URL } from '../src/lib/forms.ts'
 import { movedTo } from '../src/lib/publicRoutes.ts'
+import { TURNS } from '../src/features/equator/catalogTurn.ts'
 import { ROUTE_META, SITE_ORIGIN } from '../src/lib/routeMeta.ts'
 import { structuredData } from '../src/lib/structuredData.ts'
 import { VISITORS_URL } from '../src/lib/visitCounts.ts'
@@ -39,56 +40,6 @@ if (!existsSync(indexPath)) {
 }
 
 const CUSTOM_DOMAIN = 'ublda.org'
-
-// Routes from src/App.tsx. Any other path is still served through 404.html.
-const STATIC_ROUTES = [
-  'about',
-  'roadmap',
-  'events',
-  'partnerships',
-  'resources',
-  'resources/did-you-know',
-  'opportunities',
-  'events/december-panel',
-  'events/arc-thrift',
-  'events/nestidd',
-
-  'speakers',
-  'speakers/page',
-  'speakers/bernstein',
-  'speakers/joshi',
-  'speakers/damon',
-  'speakers/wathore',
-  'speakers/lewis',
-  'speakers/parker',
-  'team',
-  'join',
-  'links',
-  'contact',
-  'accessibility',
-  'privacy',
-  'community',
-  'apply',
-  'advisory',
-  'admin',
-  'unsubscribe',
-  'consulting',
-  'consulting/apply',
-  'consulting/practice',
-  'consulting/leadership',
-  'consulting/work',
-  'consulting/team',
-  'consulting/services',
-  'consulting/insights',
-  'consulting/partners',
-  'consulting/contact',
-  'table',
-]
-const ROUTES = [
-  ...STATIC_ROUTES,
-  ...AREAS.map((area) => `consulting/services/${area.id}`),
-  ...RESEARCH.map((item) => `consulting/insights/${item.id}`),
-]
 
 const vercelConfig = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8'))
 const globalHeaders = vercelConfig.headers?.find((rule) => rule.source === '/(.*)')?.headers ?? []
@@ -164,7 +115,7 @@ const filesFor = (source) => {
 const preloadsFor = ({ files, sheets }) => [
   ...PAGE_FONTS.map((font) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" />`),
   ...files.map((file) => `<link rel="modulepreload" crossorigin fetchpriority="low" href="/${file}" />`),
-  ...sheets.map((css) => `<link rel="preload" as="style" crossorigin fetchpriority="low" href="/${css}" />`),
+  ...sheets.map((css) => `<link rel="preload" as="style" crossorigin fetchpriority="low" data-late href="/${css}" />`),
 ].join('\n    ')
 const escapeText = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const urlFor = (route) => `${SITE_ORIGIN}/${route}`
@@ -201,16 +152,19 @@ const withMeta = (source, route) => {
 // The page drawn without a browser. An error here names the page and what it asked for.
 // Reading window, matchMedia, storage or the time while a component draws is the usual cause:
 // move it into an effect, or give useSyncExternalStore a value for the server.
-const drawing = path.join(root, 'node_modules', '.cache', 'prerender')
+const cache = path.join(root, 'node_modules', '.cache')
+mkdirSync(cache, { recursive: true })
+const drawing = mkdtempSync(path.join(cache, 'prerender-')) // Its own, so two builds at once don't mix.
+process.on('exit', () => rmSync(drawing, { recursive: true, force: true }))
 await build({
   root,
   logLevel: 'warn',
   build: { ssr: 'src/prerender.tsx', outDir: drawing, emptyOutDir: true, copyPublicDir: false, manifest: false },
 })
 const { render } = await import(pathToFileURL(path.join(drawing, 'prerender.js')).href)
-const draw = async (route, sky) => {
+const draw = async (route, sky, turn = 0) => {
   try {
-    return standAlone(await render(`/${route}?sky=${sky}-fair`))
+    return standAlone(await render(`/${route}?sky=${sky}-fair&turn=${turn}`))
   } catch (error) {
     console.error(`/${route} could not be drawn at build. See "Pages drawn at build" in README.md.`)
     throw error
@@ -231,25 +185,37 @@ const inline = async (entry) => {
 }
 const early = await inline('src/lib/early.ts')
 const opening = await inline('src/features/equator/sky/opening.ts')
+const catalog = await inline('src/features/equator/catalogOpening.ts')
 
 // The opening and the footer stand under the sky over Ross, so each is
 // written for every sky it can have, without snow. sky/opening.ts keeps the right one.
 const SKIES = ['night', 'dawn', 'sunrise', 'day', 'sunset', 'dusk']
-const wordsFor = async (route) => {
-  const drawn = []
-  for (const sky of SKIES) drawn.push(await draw(route, sky)) // One at a time, see src/prerender.tsx.
-  let [words] = drawn
-  for (const part of ['club-end', 'club-opening', 'joinup-open']) {
-    const parts = drawn.map((it) => {
+// /opportunities shows other picks on every visit, so it is written for several
+// visits in the same way, and catalogOpening.ts keeps one.
+const PICKS = ['cat-mosaic', 'cat-um', 'cat-sums', 'cat-agenda', 'cat-logos', 'cat-credits']
+
+/** Swaps each part that differs between these drawings for all of its versions, with the script that keeps one. */
+const withEach = (words, drawn, parts, label, script) => {
+  for (const part of parts) {
+    const versions = drawn.map((it) => {
       const at = find(it, part)
       return at && it.slice(at.start, at.end)
     })
-    if (parts.every((it) => it === parts[0])) continue
+    if (versions.every((it) => it === versions[0])) continue
     const { start, end } = find(words, part)
-    const all = SKIES.map((sky, i) => `<template data-sky="${sky}">${parts[i]}</template>`).join('')
-    words = words.slice(0, start) + all + opening.tag + `<noscript>${parts[0]}</noscript>` + words.slice(end)
+    const all = versions.map((it, i) => `<template${label(i)}>${it ?? ''}</template>`).join('')
+    words = words.slice(0, start) + all + script.tag + `<noscript>${versions[0]}</noscript>` + words.slice(end)
   }
   return words
+}
+const wordsFor = async (route) => {
+  const skies = []
+  for (const sky of SKIES) skies.push(await draw(route, sky)) // One at a time, see src/prerender.tsx.
+  const words = withEach(skies[0], skies, ['club-end', 'club-opening', 'joinup-open'], (i) => ` data-sky="${SKIES[i]}"`, opening)
+  if (route !== 'opportunities') return words
+  const visits = []
+  for (let turn = 0; turn < TURNS; turn++) visits.push(await draw(route, SKIES[0], turn))
+  return withEach(words, visits, PICKS, () => '', catalog)
 }
 
 const REST = /<noscript>[\s\S]*<\/noscript>/
@@ -273,7 +239,7 @@ const htmlFor = async (route, like = route) => {
     .replace('</head>', () => `  ${preloadsFor({ files, sheets })}\n    <style id="first-styles">${styles}</style>\n    ${early.tag}\n  </head>`)
     .replace(REST, () => `<noscript>${all.map((file) => `<link rel="stylesheet" href="/${file}" />`).join('')}${NOTE}</noscript>`)
     .replace('<div id="root"></div>', () => `<div id="root">${words}</div>`)
-  const hashes = [early.hash, ...(words.includes(opening.tag) ? [opening.hash] : [])]
+  const hashes = [early, opening, catalog].filter(({ tag }) => page.includes(tag)).map(({ hash }) => hash)
   return page.replace("script-src 'self'", () => `script-src 'self' ${hashes.join(' ')}`)
 }
 /** For addresses that only lead somewhere else. */
@@ -287,7 +253,7 @@ for (const source of new Set([SHELL, club('EventRecap'), ...Object.values(PAGE_F
 }
 
 const pages = { '404': await htmlFor('404') }
-for (const route of ['', ...ROUTES]) {
+for (const route of ['', ...PUBLISHED_ROUTES]) {
   const moved = movedTo(`/${route}`)?.slice(1)
   pages[route || 'index'] = LEADS[route] ? leadTo(route, ...LEADS[route]) : await htmlFor(route, moved)
 }
@@ -299,19 +265,13 @@ for (const [name, page] of Object.entries(pages)) {
 // If a route is also a folder (for example /consulting, which has public/consulting/ assets),
 // GitHub Pages may redirect /consulting to /consulting/. Give that folder an index.html too;
 // the app then drops the trailing slash on its own.
-for (const route of ROUTES) {
+for (const route of PUBLISHED_ROUTES) {
   const folder = path.join(dist, route)
   if (existsSync(folder) && statSync(folder).isDirectory() && !existsSync(path.join(folder, 'index.html'))) {
     writeFileSync(path.join(folder, 'index.html'), pages[route])
   }
 }
 
-for (const route of Object.keys(ROUTE_META)) {
-  if (route && !ROUTES.includes(route)) {
-    console.error(`src/lib/routeMeta.ts lists /${route}, which is not in ROUTES.`)
-    process.exit(1)
-  }
-}
 const sitemapUrls = Object.entries(ROUTE_META)
   .filter(([, meta]) => !meta.noindex)
   .map(([route]) => `  <url><loc>${urlFor(route)}</loc></url>`)
@@ -328,4 +288,4 @@ if (!existsSync(cnamePath) || readFileSync(cnamePath, 'utf8').trim() !== CUSTOM_
 }
 writeFileSync(path.join(dist, '.nojekyll'), '')
 
-console.log(`GitHub Pages files ready: 404.html, ${ROUTES.length} route pages, sitemap.xml (${sitemapUrls.length} URLs), CNAME (${CUSTOM_DOMAIN}).`)
+console.log(`GitHub Pages files ready: 404.html, ${PUBLISHED_ROUTES.length} route pages, sitemap.xml (${sitemapUrls.length} URLs), CNAME (${CUSTOM_DOMAIN}).`)

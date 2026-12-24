@@ -70,10 +70,15 @@ export type Opportunity = {
   checked: string;
 };
 
-/** The featured photo is up to 1,000 px wide on a laptop and twice that in screen pixels. */
-export const photoWidths = [1200, 2400, 3200];
+/** Close enough together that every screen, from a phone to a large monitor, gets
+    one sharp at the size it draws and not much more. */
+const photoWidths = [1200, 1600, 2000, 2400, 3200];
 export const photoFiles = ({ src, width }: Pick<NonNullable<Opportunity["photo"]>, "src" | "width">) =>
   photoWidths.filter((w) => w <= width).map((w) => [src.replace(`-${width}.webp`, `-${w}.webp`), w] as const);
+/** How many times wider than its 3 by 2 frame a photo is drawn. `taller` is how
+    much higher than the frame it is, for the photos that drift. */
+export const beyondFrame = ({ width, height }: Pick<NonNullable<Opportunity["photo"]>, "width" | "height">, taller = 1) =>
+  Math.max(1, (taller * width) / height / 1.5);
 
 /** Every entry on file, including ones that have passed. The page uses `opportunities`. */
 export const allOpportunities = data.map((entry) =>
@@ -132,7 +137,6 @@ export const oldTypes: Record<string, string> = {
 };
 
 const DAY = 86_400_000;
-const midnight = (iso: string) => new Date(iso + "T00:00:00");
 
 /** A date to apply or register by. Some entries only carry the day an event starts. */
 export const applyBy = (o: Opportunity) => (o.deadline && o.deadline !== o.starts ? o.deadline : undefined);
@@ -255,7 +259,7 @@ export const inPerson = (now = new Date(), list = opportunities) =>
     .sort((a, b) => a.starts!.localeCompare(b.starts!));
 
 /** Listings stay up for a week after they close, then leave the page without an edit. */
-export const LINGER = 7;
+const LINGER = 7;
 export const current = (list: Opportunity[], now = new Date()) =>
   list.filter((o) => {
     const by = closed(o, now) && applyBy(o);
@@ -293,8 +297,8 @@ export function byDate(now = new Date()) {
   return (a: Opportunity, b: Opportunity) => key(a).localeCompare(key(b));
 }
 
-export const shortDate = (iso: string) =>
-  midnight(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const monthAndDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+export const shortDate = (iso: string) => monthAndDay.format(Date.parse(iso));
 
 /** "Feb 1 to 4", "Mar 30 to Apr 4" or "May 20". */
 export function eventDates(o: Pick<Opportunity, "dates" | "starts" | "ends">) {

@@ -24,6 +24,12 @@ test('old addresses still lead somewhere', () => {
   for (const to of Object.values(MOVED)) assert.equal(MOVED[to], undefined, `${to} moves twice`)
 })
 
+test('a link that took the punctuation around it still opens', () => {
+  assert.equal(canonicalPublicPath('/join),'), '/join')
+  assert.equal(canonicalPublicPath('/consulting/apply/.'), '/consulting/apply')
+  assert.equal(canonicalPublicPath('/nowhere.'), '/nowhere.')
+})
+
 test('unrelated routes and case-sensitive identifiers remain untouched', () => {
   for (const path of ['/brand', '/brand/', '/workspace/', '/auth/callback/', '/d/CaseSensitiveToken/', '/about-us/', '/consulting-private/']) {
     assert.equal(canonicalPublicPath(path), path)

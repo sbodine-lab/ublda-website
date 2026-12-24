@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { holdPlace, useMotionPaused } from "../../../features/equator/motionPreference";
 import { sparing } from "../../../lib/network";
+import { noCard, pacer } from "../webgl";
 import { follow, placeOn, spring, type Page } from "./follow";
 import { isUpright, shot } from "./path";
 import type { Flight as Drawing, Frame, Ground } from "./renderer";
@@ -11,6 +12,8 @@ import { setFlightStatus } from "./status";
 
 /** Settings that ask for the pictures instead. */
 const plain = () => sparing() || matchMedia("(forced-colors: active)").matches;
+/** Drawing has failed for good, so other pages start with the pictures. */
+let weak = false;
 const isPhone = () => matchMedia("(max-width:767px)").matches;
 
 /** Where the opening's photograph sits, and the calm blue behind its words. */
@@ -52,7 +55,7 @@ export function Flight() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const el = canvas.current!;
-    if (paused) {
+    if (paused || weak) {
       setFlightStatus("still");
       return;
     }
@@ -66,10 +69,13 @@ export function Flight() {
     let last: number | undefined;
     let shown = "";
     let quiet = 0;
-    // How finely the clouds are drawn, and the screen's own pace to hold it against.
+    // How finely the clouds are drawn.
     let soft = isPhone() ? 0.6 : 0.55;
-    let pace = 0;
-    let slow = 0;
+    const pace = pacer(11.6);
+    // The gap over Ross is made for a wide screen or an upright one.
+    let upright: boolean | undefined;
+    let turning = 0;
+    let turned = false;
     const camera = spring(13);
 
     // The photograph the page is showing, and the one on the graphics card.
@@ -100,13 +106,14 @@ export function Flight() {
       shown = "";
     };
     const size = () => {
-      if (!drawing) return;
+      if (!drawing) return false;
       const { clientWidth: w, clientHeight: h } = el;
       const most = isPhone() ? 2_600_000 : 5_200_000;
-      drawing.resize(w, h, Math.min(devicePixelRatio, 2, Math.sqrt(most / (w * h))), soft);
+      const cleared = drawing.resize(w, h, Math.min(devicePixelRatio, 2, Math.sqrt(most / (w * h))), soft);
       const photo = onThePage();
       if (photo) drawing.reframe(photo);
       shown = "";
+      return cleared;
     };
     const measure = () => {
       const scene = document.querySelector<HTMLElement>(".scene-program.playing");
@@ -139,7 +146,8 @@ export function Flight() {
       try {
         if (plain()) throw new Error("pictures are enough");
         const { createFlight } = await import("./renderer");
-        drawing = await createFlight(el, isPhone(), isUpright(el.clientWidth / el.clientHeight), () => gone);
+        upright = isUpright(el.clientWidth / el.clientHeight);
+        drawing = await createFlight(el, isPhone(), upright, () => gone);
         size();
         await dress();
         // The thickest cloud is the slowest view, so it decides how fine they can be.
@@ -148,8 +156,10 @@ export function Flight() {
         soft = Math.min(0.75, Math.max(0.38, soft * Math.sqrt(6 / cost)));
         size();
         ready = true;
-      } catch {
-        if (!gone) giveUp();
+      } catch (error) {
+        if (gone) return;
+        weak = error === noCard;
+        giveUp();
       }
     };
 
@@ -167,10 +177,14 @@ export function Flight() {
       // A little past the opening, so it is there before it comes back into view.
       const climbing = page.climbTo !== undefined && at < page.climbTo + page.screen * 1.4;
       const here = ready && drawing && !drawing.lost() && (climbing ? dressed : place.land > 0 && drawing.hasGround());
+      // The clouds are worked out again for a turned screen, unseen if it can be.
+      if (turned && (!here || !climbing)) {
+        turned = false;
+        setAttempt((n) => n + 1);
+      }
       if (!here || document.hidden) {
         delete el.dataset.live;
-        if (ms > 4 && ms < 45) pace = pace ? pace + (ms - pace) * 0.05 : ms;
-        slow = 0;
+        pace.rest(ms);
         return;
       }
       clock += Math.min(ms, 60) / 1000;
@@ -181,19 +195,20 @@ export function Flight() {
       shown = key;
       if (quiet > 0 && place.climb === 0) return;
       if (quiet > 30 && quiet % 2) return;
-      if (quiet === 0 && ms < 250) {
-        slow = ms > Math.max(pace, 8) * 1.45 ? slow + 1 : Math.max(0, slow - 0.6);
-        if (slow > 14) {
-          // Give the smaller size time to show what it can do.
-          slow = -40;
+      if (quiet === 0 && pace.behind(ms)) {
+        if (soft > 0.26) {
           soft *= 0.78;
-          if (soft < 0.2) return giveUp();
           size();
+        } else if (pace.lately() > 40) {
+          weak = true;
+          return giveUp();
         }
       }
       drawing!.draw(shot(place, el.width / el.height), clock);
-      if (el.dataset.live === undefined) setFlightStatus("drawn");
-      el.dataset.live = climbing ? "sky" : "ground";
+      const view = climbing ? "sky" : "ground";
+      if (el.dataset.live === view) return;
+      setFlightStatus("drawn");
+      el.dataset.live = view;
     };
 
     follow.measure = () => {
@@ -204,8 +219,13 @@ export function Flight() {
     gsap.ticker.add(tick);
     const sizing = new ResizeObserver(() => {
       measure();
-      size();
+      // A canvas that changes size is empty, so it is drawn again before anyone sees it.
+      if (size() && el.dataset.live) drawing!.draw(shot(placeOn(page, camera.to(scrollY, 0)), el.width / el.height), clock);
       dress();
+      clearTimeout(turning);
+      turning = window.setTimeout(() => {
+        turned = upright !== undefined && isUpright(el.clientWidth / el.clientHeight) !== upright;
+      }, 250);
     });
     sizing.observe(el);
     sizing.observe(document.body);
@@ -218,7 +238,11 @@ export function Flight() {
     };
     if (document.readyState === "complete") settled();
     else addEventListener("load", settled, { once: true });
-    const lost = (event: Event) => event.preventDefault();
+    // The pictures stand in until the card is back.
+    const lost = (event: Event) => {
+      event.preventDefault();
+      if (drawing) setFlightStatus("waiting");
+    };
     const found = () => setAttempt((n) => n + 1);
     el.addEventListener("webglcontextlost", lost);
     el.addEventListener("webglcontextrestored", found);
@@ -227,6 +251,7 @@ export function Flight() {
       follow.measure = undefined;
       gsap.ticker.remove(tick);
       clearTimeout(idle);
+      clearTimeout(turning);
       sizing.disconnect();
       removeEventListener("load", settled);
       el.removeEventListener("webglcontextlost", lost);
@@ -239,5 +264,6 @@ export function Flight() {
     };
   }, [paused, attempt]);
   useEffect(() => follow.measure?.(), [pathname]);
-  return <canvas ref={canvas} className="flight" aria-hidden="true" />;
+  // A new canvas each time, so what the last one kept on the graphics card goes.
+  return <canvas key={`${paused} ${attempt}`} ref={canvas} className="flight" aria-hidden="true" />;
 }
