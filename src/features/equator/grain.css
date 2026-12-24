@@ -13,13 +13,11 @@
   -webkit-backdrop-filter: blur(40px) saturate(1.4);
   backdrop-filter: blur(40px) saturate(1.4);
 }
-.eq-site .club-film .film-glass::before,
-.eq-site .scene-cover::after {
+.eq-site .club-film .film-glass::before {
   background-image: var(--grain);
   background-size: 200px 200px;
   opacity: .24;
 }
-.eq-site .scene-program .scene-cover::after { opacity: .14; }
 @media (max-width: 767px) {
   .eq-site .club-film .film-glass {
     background: linear-gradient(#06192b4d, #06192b80 55%, #06192bb3);
@@ -139,9 +137,9 @@
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity .8s;
 }
-.club-film canvas[data-live] { opacity: 1; }
+/* It fades in but never out: a drawing the browser has dropped is white. */
+.club-film canvas[data-live] { opacity: 1; transition: opacity .8s; }
 .club-film picture { display: block; height: 100%; }
 .club-film picture, .club-film canvas { transform-origin: var(--focus) 50%; }
 .club-film img { object-position: var(--focus) 50%; }

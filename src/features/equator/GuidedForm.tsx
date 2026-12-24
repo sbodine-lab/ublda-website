@@ -18,8 +18,9 @@ type GuidedFormProps = {
   note: ReactNode;
   start?: Values;
   onChange?: (values: Values) => void;
-  sent?: boolean;
-  onSent?: () => void;
+  /** What this form was sent with, once it has been. */
+  sent?: Values;
+  onSent?: (values: Values) => void;
 };
 
 /** Both forms ask who someone is, so they share one set of unsent answers. */
@@ -36,12 +37,15 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
   const done = useRef<HTMLHeadingElement>(null);
   /** The field to go to after a move between screens. */
   const moved = useRef<string | null>(null);
+  /** When it moved. The second half of a double click, or of a held Enter,
+      would press what has just come under it. */
+  const movedAt = useRef(-1000);
   const paused = useMotionPaused();
-  const [values, setValues] = useState<Values>(() => ({ ...start, ...drafts.get(DRAFT) }));
+  const [values, setValues] = useState<Values>(() => sent ?? { ...start, ...drafts.get(DRAFT) });
   const [begun, setBegun] = useState(() => Object.values(values).some(Boolean));
   const [at, setAt] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const { state, problem, send, clearProblem } = useSend(id, { draft: DRAFT, sent, onSent });
+  const { state, problem, send, clearProblem } = useSend(id, { draft: DRAFT, sent: !!sent, onSent: () => onSent?.(values) });
   const step = steps[at];
   const fields = step.fields.map((name) => spec.fields.find((f) => f.name === name)!);
   const last = at === steps.length - 1;
@@ -65,6 +69,7 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
 
   const go = (to: number, field = steps[to].fields[0]) => {
     moved.current = field;
+    movedAt.current = performance.now();
     setAt(to);
   };
   const set = (name: string, value: string) => {
@@ -141,7 +146,12 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
           {links}
         </div>
       ) : (
-        <form className="guided-body" ref={root} onSubmit={submit} noValidate aria-labelledby={`${uid}-h`}>
+        <form className="guided-body" ref={root} onSubmit={submit} noValidate aria-labelledby={`${uid}-h`}
+          onClickCapture={(e) => {
+            if (e.timeStamp - movedAt.current > 400) return;
+            e.preventDefault();
+            e.stopPropagation();
+          }}>
           {steps.length > 1 && (
             <div className="guided-top">
               {at > 0 && (

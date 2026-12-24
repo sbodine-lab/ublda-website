@@ -409,6 +409,8 @@ uniform float calming;
 uniform vec4 plot; // the picture's middle and size on the ground
 uniform float floor_;
 out vec4 color;
+// In a straight line, as the page's own gradients go.
+float evenly(float from, float to, float x) { return clamp((x - from) / (to - from), 0.0, 1.0); }
 void main() {
   vec2 px = gl_FragCoord.xy;
   vec3 ray = normalize(sight(px));
@@ -421,11 +423,12 @@ void main() {
     vec2 at = (w / lens * screen.y + screen) * 0.5;
     vec2 uv = (at - frame.xy) / frame.zw;
     uv = (uv - vec2(0.46, 0.78)) / scale_ + vec2(0.46, 0.78);
-    float inside = 1.0 - smoothstep(0.8, 1.0, uv.y);
+    // Its top turns to plain blue as more than it has comes into view.
+    float inside = 1.0 - smoothstep(0.8, 1.0, uv.y) * smoothstep(0.0, 0.1, tilt);
     vec3 sky = texture(photo, vec2(clamp(uv.x, 0.002, 0.998), 1.0 - clamp(uv.y, 0.002, 0.998))).rgb;
     for (int i = 0; i < 2; i++) if (calm[i].z > 0.0) {
       float d = length((px - calm[i].xy) / calm[i].zw);
-      sky = mix(sky, vec3(0.125, 0.404, 0.725), calming * (1.0 - smoothstep(0.42, 1.0, d)) * 0.9);
+      sky = mix(sky, vec3(0.125, 0.404, 0.725), calming * mix(0.9, 0.65, evenly(0.43, 0.68, d)) * (1.0 - evenly(0.68, 1.0, d)));
     }
     c = mix(c, mix(vec3(0.17, 0.44, 0.77), sky, inside), photographed);
   }
@@ -445,7 +448,9 @@ void main() {
       dark += smoothstep(0.42, 0.72, textureLod(clouds, vec3(s / ${SPAN}.0, up / ${TOP}), 0.0).r);
     }
     land *= mix(vec3(1.0), vec3(0.62, 0.68, 0.78), 1.0 - exp(-dark * 0.9));
-    float far = 1.0 - exp(-max(0.0, t - 3.0) * 0.16 - length(past) * 1.4 - 2.6 * exp(-dot(fork, fork) * 7.0));
+    // East of the picture that would be Ross again, so it closes in sooner there.
+    float again = max(0.0, uv.x - 1.0) * plot.z;
+    float far = 1.0 - exp(-max(0.0, t - 3.0) * 0.16 - length(past) * 1.4 - again * again * 10.0 - 2.6 * exp(-dot(fork, fork) * 7.0));
     c = mix(c, mix(land, air * vec3(1.03, 1.01, 1.0), far), grounded);
   }
   color = vec4(c, 1.0);

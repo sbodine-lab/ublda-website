@@ -172,7 +172,7 @@ function* suit(): Making {
     () => [group([-0.4, 0, 0], rail(2.35, RAIL - 0.03, BACK), bar(4.6, C.navy, 0, 0.45, BACK, 0.03)), ...range(5).map((i) => shoes(bright[(i * 5 + 1) % 8], [-2.3, -1.6, -0.9, 0.7, 1.4][i], 0.03, BACK + 0.2))],
     () => [put(counter(2.7, 1.6, 0.72, folded(4, -0.75, 3), group([0.1, 0, 0.25], rod(0.13, 0.11, 0.26, C.honey), ...range(4).map((i) => turn(rod(0.012, 0.012, 0.3, bright[i * 2], [i * 0.04 - 0.06, 0.14, 0]), 0, 0, 0.3 - i * 0.2)))), -2.75, 0, 1.6)],
     // A looking glass on its own feet.
-    () => [put(all(B(1, 2.9, 0.09, OAK, 0, 0.12, 0, 0.03), B(0.8, 2.66, 0.04, SKY, 0, 0.24, 0.04), ...[-0.15, 0.1].map((x, i) => shape([[x, 1.5], [x + 0.09 - i * 0.05, 1.5], [x + 0.39 - i * 0.05, 2.5], [x + 0.3, 2.5]], C.paper, 0, 0, 0.065, 0.005)), both((s) => B(0.1, 0.12, 0.8, OAK, s * 0.42, 0, 0))), 4.35, 0, 0.35, -0.75)]], (list, i) => enter(fuse(group([0, FLOOR, 0], ...list())), "stands", i * 0.07));
+    () => [put(all(B(1, 2.9, 0.09, OAK, 0, 0.12, 0, 0.03), B(0.8, 2.66, 0.04, SKY, 0, 0.24, 0.04), ...[-0.15, 0.1].map((x, i) => shape([[x, 1.5], [x + 0.09 - i * 0.05, 1.5], [x + 0.39 - i * 0.05, 2.5], [x + 0.3, 2.5]], C.paper, 0, 0, 0.065, 0.005)), both((s) => B(0.1, 0.12, 0.8, OAK, s * 0.42, 0, 0))), 4.35, 0, 0.35, -0.75)]], (list, i) => enter(fuse(group([0, FLOOR, 0], ...list())), "stands", 0.1 + i * 0.07));
   const boards = fuse(all(slab(10.4, 7.8, C.navy, [0, 0, 0], 0.1), planks(10.27, 7.5), B(4.7, 0.03, 2.3, C.paper, 1.3, FLOOR, 1.75), B(4.4, 0.045, 2, LAKE, 1.3, FLOOR, 1.75)));
   const words = [plate("Arc Thrift", 0.62, C.pine, -1.35, 5.3, -3.5, C.paper, C.gold), plate("Fitting room", 0.36, C.paper, booth, 3.62 + FLOOR, -1.68)];
   yield;
@@ -225,14 +225,14 @@ function* shirt(): Making {
   const site = (i: number, ...on: Thing[]) => group([i * WIDE, 0, 0], ...on), ground = (color: string, d = 7.6, z = 0) => all(slab(10.4, d, C.navy, [0, 0, z], 0.1), B(10.2, 0.06, d - 0.2, color, 0, 0.1, z));
 
   /* Donate: the back door of a store, with a truck that came to unload. */
-  const brick = (w: number, h: number, x: number, y: number, z: number, seed: number) => all(B(w, h, 0.2, BRICK, x, y, z), ...range(Math.round(w * h * 1.6)).map((i) => B(0.36, 0.15, 0.03, ["#a35a40", "#c4775a", "#a8604a"][i % 3], x + (Math.floor(noise(i, seed) * (w / 0.42 - 0.2)) + 0.6) * 0.42 - w / 2, y + 0.1 + Math.floor(noise(i, seed + 1) * (h / 0.2 - 1)) * 0.2, z + 0.1)));
+  const brick = (w: number, h: number, x: number, y: number, z: number, seed: number) => all(B(w, h, 0.2, BRICK, x, y, z), ...range(Math.round(w * h * 1.6)).map((i) => B(0.36, 0.15, 0.03, ["#a35a40", "#c4775a", "#a8604a"][i % 3], x + (Math.floor(noise(i, seed) * Math.floor(w / 0.42)) + 0.5) * 0.42 - (Math.floor(w / 0.42) * 0.42) / 2, y + 0.1 + Math.floor(noise(i, seed + 1) * (h / 0.2 - 1)) * 0.2, z + 0.1)));
   const carton = (w: number, x: number, y: number, z: number, ry = 0) => put(all(B(w, w * 0.7, w * 0.8, TAN, 0, 0, 0, 0.02), B(w * 0.16, w * 0.71, w * 0.81, "#cfa66e", 0, 0)), x, y, z, ry);
   const yard = yield* each([
     () => [brick(1.1, 5, -4.55, 0, -1.6, 1), brick(1, 5, 0.1, 0, -1.6, 4), brick(3.6, 1.55, -2.2, 3.45, -1.6, 7), B(5.9, 0.2, 0.44, C.navy, -2.2, 5, -1.58, 0.03), both((s) => B(0.14, 3.45, 0.3, C.navy, -2.2 + s * 1.87, 0, -1.55)), B(3.7, 0.34, 0.36, C.navy, -2.2, 3.3, -1.5, 0.05)],
     () => [B(4.2, 3.6, 0.1, "#e3cf9f", -2.2, 0, -3.5), B(4.2, 0.02, 2, "#8d7a5a", -2.2, 0, -2.6), both((s) => B(0.1, 3.6, 1.9, "#d8c391", -2.2 + s * 2.05, 0, -2.6)), ...[1.25, 2.4].map((y) => B(3.8, 0.08, 0.7, OAK, -2.2, y, -3.1)), ...[-3.9, -2.2, -0.5].map((x) => B(0.08, 3.2, 0.6, OAK, x, 0, -3.1)),
       ...range(9).map((i) => carton(0.6 + noise(i, 3) * 0.2, -3.45 + (i % 3) * 1.15 + noise(i, 5) * 0.1, [0, 1.33, 2.48][Math.floor(i / 3)], -3.05, noise(i, 2) * 0.3 - 0.15)), group([-1.4, 1.33, -3.05], lamp(BRICK, 0.35, 0.8)), group([-3.2, 2.48, -3.05], pot(C.teal, 0.35))],
     // A box truck from behind, with its door rolled up.
-    () => [put(all(both((s) => put(turn(all(rod(0.42, 0.42, 0.34, C.deep, [0, -0.17, 0], 22), rod(0.2, 0.2, 0.36, STONE, [0, -0.18, 0], 14)), 0, 0, Math.PI / 2), s * 1.12, 0.42, -0.9)), B(2.7, 0.2, 3.5, C.deep, 0, 0.6, -1.6), B(2.7, 2.7, 0.08, C.paper, 0, 0.8, -3.3), both((s) => all(B(0.1, 2.7, 3.4, C.paper, s * 1.33, 0.8, -1.6), B(0.02, 0.34, 3.3, C.teal, s * 1.39, 1.3, -1.6), B(0.14, 2.86, 0.14, C.navy, s * 1.31, 0.72, 0.06), B(0.18, 0.3, 0.1, "#b0402f", s * 1.1, 0.44, 0.14, 0.03))), B(2.76, 0.12, 3.5, C.paper, 0, 3.5, -1.6), B(2.76, 0.34, 0.2, C.navy, 0, 3.36, 0.04), B(2.5, 0.16, 0.24, STONE, 0, 0.4, 0.2), B(2.3, 1.4, 1, C.teal, 0, 0.5, -3.9, 0.2),
+    () => [put(all(both((s) => put(turn(all(rod(0.42, 0.42, 0.34, C.deep, [0, -0.17, 0], 22), rod(0.2, 0.2, 0.36, STONE, [0, -0.18, 0], 14)), 0, 0, Math.PI / 2), s * 1.12, 0.42, -0.9)), B(2.7, 0.2, 3.5, C.deep, 0, 0.6, -1.6), B(2.7, 2.7, 0.08, C.paper, 0, 0.8, -3.3), both((s) => all(B(0.1, 2.7, 3.4, C.paper, s * 1.33, 0.8, -1.6), B(0.02, 0.34, 3.3, C.teal, s * 1.39, 1.3, -1.6), B(0.16, 2.86, 0.16, C.navy, s * 1.32, 0.72, 0.06), B(0.18, 0.3, 0.1, "#b0402f", s * 1.1, 0.44, 0.14, 0.03))), B(2.76, 0.12, 3.5, C.paper, 0, 3.5, -1.6), B(2.8, 0.34, 0.22, C.navy, 0, 3.36, 0.06), B(2.5, 0.16, 0.24, STONE, 0, 0.4, 0.2), B(2.3, 1.4, 1, C.teal, 0, 0.5, -3.9, 0.2),
       carton(0.85, -0.75, 0.8, -0.7), carton(0.7, -0.72, 1.4, -0.75, 0.2), carton(0.8, 0.8, 0.8, -1.6), carton(0.75, 0.78, 1.36, -1.6, -0.2), group([0.25, 0.8, -0.65], lamp(C.gold, 0.1, 1.15)), group([0.85, 0.8, -0.6], trunk(BRICK, 0, 0, 0.7)), group([-0.7, 1.9, -0.75], books(4, -0.2, 6))), 3.15, 0, -0.5, -0.24)],
     () => [group([-3.3, 0, 0.4], rail(1.05, RAIL - 0.03, 0), bar(2, C.navy, 0, 0.5, 0, 0.03), ...[[3, -0.75], [6, -0.45], [1, -0.12]].map(([i, x]) => put(garment(i, H), x, RAIL, 0, -0.9))), carton(0.9, -1.05, 0, -0.35, 0.1), carton(0.7, -4.6, 0, 1.6, 0.3), group([-4.62, 0.49, 1.6], pot(C.gold, 0)), put(size(bush(LEAF, 1), 1.5), 4.75, 0, 2.2), ...range(7).map((i) => B(0.03, 0.012, 3.3, STONE, -4.4 + i * 1.5, -0.002, 1.9))]], (list) => fuse(group([0, FLOOR, 0], ...list())));
   const donate = site(0, fuse(ground("#c3cfc2", 7.8, -0.1)), ...yard, plate("Donations", 0.62, C.gold, -2.2, 4.12, -1.36));
@@ -454,7 +454,7 @@ function* pay(): Making {
       ...[-1.2, 0.36, 1.24].map((x) => B(0.1, 2.3, 0.16, C.navy, x, 0.38, 0.06)), B(1.6, 0.1, 0.3, C.navy, -0.42, 0.34, 0.1), B(2.5, 0.2, 0.3, C.navy, 0.02, 2.56, 0.12), B(1.5, 2.1, 0.04, "#46616b", -0.42, 0.42, 0.04),
       B(0.8, 2.12, 0.06, C.pine, 0.8, 0.38, 0.05), B(0.54, 1, 0.05, SKY, 0.8, 1.32, 0.07), B(0.44, 0.1, 0.05, C.gold, 0.8, 1.06, 0.08), ball(0.045, C.gold, [0.5, 1.2, 0.12]), B(0.8, 0.03, 0.45, BRICK, 0.8, 0, 0.5))],
     () => [group([homes[0][0], FLOOR, FRONT], home(2.2, LAKE, C.navy, 1, homes[0][1], [0.62, 0.6], [-0.5, 0.5], 0))], () => [group([homes[1][0], FLOOR, FRONT], home(2.2, C.honey, BRICK, 0.8, homes[1][1], [0.62, 0.6], [-0.5, 0.5], 1))], () => [group([homes[2][0], FLOOR, FRONT], home(3, "#c4775a", C.navy, 1.15, homes[2][1], [0.78, 0.95], [-0.95, 0, 0.95], 2))],
-    () => [put(lamppost(3), -2.55, FLOOR, 1.35), group([-4.95, FLOOR, 0.35], rod(0.28, 0.2, 0.4, BRICK), bush(LEAF, 1.25).translateY(0.34)), put(tree(LEAF, 2.9), -4.3, FLOOR, -3.2), group([0.05, FLOOR, 0.1], rod(0.2, 0.15, 0.3, C.navy), bush("#6f9a5c", 0.85).translateY(0.26)), put(bench(OAK, 1.6), -4.1, FLOOR, 1.5, 0.1)]], (list, i) => enter(fuse(all(...list())), "stands", i * 0.07));
+    () => [put(lamppost(3), -2.55, FLOOR, 1.35), group([-4.95, FLOOR, 0.35], rod(0.28, 0.2, 0.4, BRICK), bush(LEAF, 1.25).translateY(0.34)), put(tree(LEAF, 2.9), -4.3, FLOOR, -3.2), group([0.05, FLOOR, 0.1], rod(0.2, 0.15, 0.3, C.navy), bush("#6f9a5c", 0.85).translateY(0.26)), put(bench(OAK, 1.6), -4.1, FLOOR, 1.5, 0.1)]], (list, i) => enter(fuse(all(...list())), "stands", 0.1 + i * 0.07));
   const shutter = many(new THREE.BoxGeometry(1.5, 0.2, 0.07), 11, (i) => (i % 2 ? C.olive : "#9c964a")), closed = group([-4.2, 2.18, FRONT + 0.26], plate("Closed", 0.42, C.gold, 0, -0.68, 0), both((s) => turn(B(0.02, 0.26, 0.02, C.navy, s * 0.42, -0.24), 0, 0, s * 0.15))), name = plate("Arc Thrift", 0.5, C.pine, -3.78, 3.55, FRONT + 0.12, C.paper);
   yield;
   /** A pay slip with its share in large figures and as a bar. */
@@ -466,7 +466,7 @@ function* pay(): Making {
   const doors = homes.map(([x, [at, w], i]) => ({ i, leaf: group([x + at - w / 2, FLOOR + 0.02, FRONT - 0.04], fuse(all(B(w, DOOR - 0.02, 0.09, [C.gold, C.pine, C.teal][i], w / 2, 0, 0, 0.02), B(w * 0.55, 0.8, 0.11, SKY, w / 2, 1.95), ...[0.3, 1.1].map((y) => B(w * 0.6, 0.62, 0.11, [C.honey, "#246b62", LAKE][i], w / 2, y)), ball(0.05, C.navy, [w * 0.88, 1.45, 0.08])))) }));
   const shine = glows(12, "#ffcf78", 0.9);
   yield;
-  const root = all(street, ...pieces, ...doors.map(({ leaf }, i) => enter(leaf, "stands", 0.07 + i * 0.07)), ...[shutter, closed, name, shine, ...people.flatMap(({ who, slip }) => [who, slip])].map((o) => enter(o, "whole", 0.4)));
+  const root = all(street, ...pieces, ...doors.map(({ leaf }, i) => enter(leaf, "stands", 0.17 + i * 0.07)), ...[shutter, closed, name, shine, ...people.flatMap(({ who, slip }) => [who, slip])].map((o) => enter(o, "whole", 0.4)));
   yield;
   return {
     root,
@@ -529,7 +529,7 @@ function* caps(): Making {
     () => [B(3.74, 4.4, 0.16, CREAM, -3.41, FLOOR, -3.3), B(3.74, 1.3, 0.1, C.teal, -3.41, FLOOR, -3.2), B(3.74, 0.09, 0.16, C.navy, -3.41, FLOOR + 1.3, -3.18), B(3.8, 0.18, 0.34, C.navy, -3.44, FLOOR + 4.4, -3.26, 0.03), picture(0.95, 0.75, C.mint, C.navy, -4.45, 2.15, -3.18), picture(0.95, 0.75, C.honey, C.pine, -3.35, 2.15, -3.18), picture(0.7, 0.9, C.sand, LAKE, -2.35, 2.05, -3.18), tall(-4.9, -2.5), tall(-2.3, -2.5)],
     () => [-1.05, 0.3, 1.65].map((x, i) => group([x, FLOOR, 1.12], rod(0.17, 0.12, 0.24, BRICK), ...range(7).map((k) => orb(0.085, Math.cos(k * 2.4) * 0.12, 0.3 + noise(k, i) * 0.13, Math.sin(k * 2.4) * 0.12, k % 3 ? [C.gold, C.paper, BRICK][k % 3] : LEAF)))),
     // Families in the front seats.
-    () => family], (list, i) => enter(fuse(all(...list())), "stands", i * 0.06));
+    () => family], (list, i) => enter(fuse(all(...list())), "stands", 0.08 + i * 0.06));
   const banner = plate("Arc University", 0.8, C.gold, -3.5, 3.35, -3.16, C.navy, C.navy);
   yield;
 
@@ -551,7 +551,7 @@ function* caps(): Making {
   /** Moves on from `part` by a step and a turn. */
   const joint = (x: number, y: number, a: number, b: number, c: number, order: THREE.EulerOrder = "XYZ") => part.multiply(bit.makeRotationFromEuler(spin.set(a, b, c, order)).setPosition(x, y, 0));
   const floor = fuse(all(slab(10.8, 7.6, C.navy, [0, 0, 0], 0.12), B(10.6, 0.05, 7.4, "#79b5a0", 0, 0.11, 0), B(0.6, 0.012, 1.5, "#7d9a8c", -4.96, 0.158, -0.2)));
-  const root = all(floor, ...pieces, enter(banner, "stands", 0.25), enter(boss, "stands", 0.3), enter(star, "stands", 0.3), enter(guest, "whole", 0.3), ...crowd.map((m) => enter(m, "whole", 0.25)));
+  const root = all(floor, ...pieces, enter(banner, "stands", 0.4), enter(boss, "stands", 0.3), enter(star, "stands", 0.3), enter(guest, "whole", 0.3), ...crowd.map((m) => enter(m, "whole", 0.25)));
   yield;
   const crosses = stroll(H, [0, 0, 3.3, -0.25, -0.5], [0.08, 0.28, 2.2, 0.2, -0.85]);
   return {

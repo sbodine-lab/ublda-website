@@ -2,7 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { Bookmark, Search } from "lucide-react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { PageHeading } from "./PageHeading";
-import { keepTurn, openingTurn } from "./catalogTurn";
+import { keepTurn, openingTurn, TURNS } from "./catalogTurn";
 import { PhotoCredits } from "./OpportunityCatalog";
 import { fields, readSaved, types, writeSaved, type Opportunity } from "./opportunityList";
 import { feature } from "./opportunityPicks";
@@ -18,6 +18,8 @@ import "./opportunityCatalog.css";
 
 /** Counts visits, for the picks. Readers who come Back get what they left. */
 let lastTurn: number | undefined;
+/** Only turns the page's file holds too, so Back from a program finds the same picks. */
+const after = (turn: number) => (turn + 1) % TURNS;
 
 // The opening view is a catalog (OpportunityCatalog.tsx). Searching or picking a
 // filter swaps it for a grid of cards. Every item opens our own short write-up
@@ -27,8 +29,8 @@ export function Opportunities() {
   const day = useDay();
   const { key } = useLocation();
   const back = useNavigationType() === "POP";
-  const [turn, setTurn] = useState(() => (lastTurn === undefined ? openingTurn() : lastTurn + (back ? 0 : 1)));
-  const another = useCallback(() => setTurn((was) => was + 1), []);
+  const [turn, setTurn] = useState(() => (lastTurn === undefined ? openingTurn() : back ? lastTurn : after(lastTurn)));
+  const another = useCallback(() => setTurn(after), []);
   useEffect(() => {
     lastTurn = turn;
     keepTurn(turn);
@@ -53,7 +55,7 @@ export function Opportunities() {
     setView(readView());
     setShortlist((was) => (inSaved() ? (was ?? readSaved()) : null));
     setOpen(inHash());
-    if (!back) setTurn(turn + 1);
+    if (!back) setTurn(after(turn));
   }
 
   // Letters show up at once; the results follow when a slow phone catches up.
@@ -123,6 +125,8 @@ export function Opportunities() {
   const show = useCallback((o: Opportunity) => {
     keepPlace();
     history.pushState({ saved: inSaved(), sheet: true }, "", `#${o.id}`);
+    // Forward and Reload bring the page behind it back to the same place too.
+    keepPlace();
     setOpen(o);
   }, []);
   const close = () => {

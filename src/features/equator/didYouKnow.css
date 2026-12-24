@@ -42,6 +42,10 @@
 .dyk-picks[data-look="3"] li:nth-child(3) { background: #cfe2ee; }
 .dyk-picks[data-look="3"] li:nth-child(4) { background: #f4dfae; }
 
+/* The line being read aloud stays dark on the mark, and the mark shows on the yellow card. */
+.eq-site .resources .dyk-picks li [data-reading] { color: #0a3658; }
+.eq-site .resources .dyk-picks[data-look="2"] li:nth-child(1) [data-reading] { background-color: #faf9f6; box-shadow: 0 0 0 6px #faf9f6; }
+
 /* The way in from the resources page */
 .eq-site .resources .dyk-link {
   display: grid; grid-template-columns: minmax(180px, 22vw) minmax(0, 1fr) auto; align-items: center; gap: 24px; margin-top: 80px; padding: 44px 36px;

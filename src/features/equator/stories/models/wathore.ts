@@ -151,7 +151,7 @@ function* path(): Making {
   walks.forEach(({ one, on }) => { if (on < 2) [temple, city][on].add(one); });
   const H = 0.62, hero = wathore(H);
   yield;
-  const root = group([0, 0, 0], street, group([0, 0, 0], cores, sides), temple, city, top, group([0, 0, 0], ...stands, walks[2].one, stop), bus, hero);
+  const root = group([0, 0, 0], enter(street, "ground"), enter(group([0, 0, 0], cores, sides), "stands", 0.05), temple, city, top, group([0, 0, 0], ...stands, walks[2].one, stop), bus, hero);
   // Each walk ends at an edge and each jump lands at the start of the next walk.
   const steps: [number, number][][] = [[[-0.4, 0.1], [0.45, 1.25]], [[-0.8, 1.15], [0.8, 1.25]], [[-1.05, 1.2], [-0.15, 1.3]]], jumps = [0.2, 0.52], place = (k: number, end: number) => { const [x, y, z] = isles[k], [a, b] = steps[k][end]; return [x + a, y, z + b]; };
   return {
@@ -284,7 +284,7 @@ function* ross(): Making {
     return { ...act, held, stuck };
   });
   yield;
-  const root = group([0, 0, 0], floor, wall, side, view, board, pinned, group([0, 0, 0], ...acts.map((a) => a.stuck)), group([0, 0, 0], things, mac, visit, seat, writer), group([0, 0, 0], wheels, tall, host), group([0, 0, 0], asker, friend));
+  const root = group([0, 0, 0], floor, group([0, 0, 0], wall, board, pinned, ...acts.map((a) => a.stuck)), group([0, 0, 0], side, view), group([0, 0, 0], things, mac, visit, seat, writer), group([0, 0, 0], wheels, tall, host), group([0, 0, 0], asker, friend));
   return {
     root,
     views: [{ eye: [-3.8, 7.2, 17.6], at: [-0.3, 2.05, 0] }, { eye: [3, 6.8, 17.4], at: [0.05, 2.05, 0] }],
@@ -355,7 +355,11 @@ function* blda(): Making {
     ...[[W + 0.2, 0.1, Y - 0.1], [W + 0.2, 0.1, Y + T]].map(([w, h, y]) => cube(w, h, 0.12, "#2b3338", [X, y, WALL + 0.05])), ...[-1, 1].map((s) => cube(0.1, T, 0.12, "#2b3338", [X + s * (W / 2 + 0.05), Y, WALL + 0.05])));
   yield;
   const carpet = flat(sheet(9.3, 5.6, (c) => { range(420).forEach((i) => { c.fillStyle = ["#2a6a68", "#214f56", "#d98b3d", "#3f7f6d", "#c9653f", "#1d4a50"][Math.floor(noise(i, 3) ** 1.6 * 6)]; c.globalAlpha = 0.55; c.beginPath(); c.ellipse(noise(i) * 9.3, noise(i, 2) * 5.6, 0.12 + noise(i, 4) * 0.36, 0.03 + noise(i, 5) * 0.07, 0.35, 0, 7); c.fill(); }); }, [0, 0, 0], "#245a5e"), [0, F + 0.012, 2.55]);
-  carpet.geometry.dispose(); carpet.geometry = new THREE.PlaneGeometry(9.3, 5.6).translate(0, 2.8, 0); carpet.rotation.x = -PI / 2; carpet.castShadow = false;
+  carpet.geometry.dispose();
+  // Its front corners are round, like those of the ground under it.
+  const pile = new THREE.ShapeGeometry(new THREE.Shape().moveTo(-4.65, 5.6).lineTo(-4.65, 1.05).absarc(-3.6, 1.05, 1.05, PI, PI * 1.5).absarc(3.6, 1.05, 1.05, PI * 1.5, 0).lineTo(4.65, 5.6)), on = pile.attributes.position;
+  range(on.count).forEach((i) => pile.attributes.uv.setXY(i, on.getX(i) / 9.3 + 0.5, on.getY(i) / 5.6));
+  carpet.geometry = pile; carpet.rotation.x = -PI / 2; carpet.castShadow = false;
   // The stage is 1 step up and its ramp climbs 1 in 12.
   const S = 0.16, FOOT = 0.02, TOP = 1.94, slope = Math.atan(S / (TOP - FOOT));
   const stage = still([0, F, 0], cube(2.8, S, 1.5, OAK, [3.34, 0, -2.18]), ...range(6).map((i) => cube(2.78, 0.006, 0.014, BARK, [3.34, S, -2.8 + i * 0.25])), cube(2.8, 0.05, 0.03, C.gold, [3.34, S - 0.06, -1.42]), cut((s) => { s.moveTo(FOOT, 0); s.lineTo(TOP, 0); s.lineTo(TOP, S); s.lineTo(FOOT, 0.004); s.closePath(); }, 0.92, OAK, [0, 0, -2.42], 0),
@@ -426,7 +430,7 @@ function* blda(): Making {
     { who: 11, thing: computer, hold: [0, 0.72, 0.4], at: [TX + 0.12, TT, TZ - 0.14], yaw: 0, reach: { armL: [0.95, 0.02, 0.5], armR: [0.95, 0.02, 0.5], back: [0.15] }, from: -0.7 },
   ];
   yield;
-  const root = group([0, 0, 0], enter(things, "ground"), carpet, wall, stage, group([0, 0, 0], study, sara, tag, off), group([0, 0, 0], banner, spool), group([0, 0, 0], cloth, stool), cup, frame, computer, group([0, 0, 0], ...crew));
+  const root = group([0, 0, 0], enter(things, "ground"), carpet, group([0, 0, 0], wall, banner, spool), stage, group([0, 0, 0], study, sara, tag, off), group([0, 0, 0], cloth, stool), cup, frame, computer, group([0, 0, 0], ...crew));
   const looks: V3[] = [[TX, 1, TZ + 1], [-3.05, 1.6, -2.6], [2.8, 1.2, -2.2], [X, 2.1, WALL]], hall: [number, number][] = [[-3, -3.6], [-4.25, -3.6], [-4.25, -2.5]], carried: Pose = { armL: [0.85, -0.02, 0.8, 0.12], armR: [0.85, -0.02, 0.8, 0.12] };
   const spot = new THREE.Vector3();
   let year = 0;
@@ -565,7 +569,7 @@ function* conference(): Making {
   viewer.position.set(DX + Math.sin(turnTo) * 0.72, F, DZ + Math.cos(turnTo) * 0.72); viewer.rotation.y = turnTo - PI;
   yield;
   const spots = [-0.3, 1].map((x) => beam([x, F + 3.36, WALL + 0.92], [x + 0.1, F + S, -2.15], 0.62, "#ffeebc", 0.34, 0.09)), shine = glows(1, "#ffcf70", 0.9);
-  const root = group([0, 0, 0], enter(hall, "ground"), stage, casing, board, seats, group([0, 0, 0], ...crowd, rider), group([0, 0, 0], speaker, signer, guest), quiet, group([0, 0, 0], plate, shade, chair, rest), enter(house, "ground"), group([0, 0, 0], mac, viewer), ...spots, shine);
+  const root = group([0, 0, 0], enter(hall, "ground"), stage, casing, board, seats, group([0, 0, 0], ...crowd, rider), group([0, 0, 0], speaker, signer, guest), group([0, 0, 0], quiet, plate), group([0, 0, 0], shade, chair, rest), enter(house, "ground"), group([0, 0, 0], mac, viewer), ...spots, shine);
   rest.add(phones);
   const signs = [[0.75, 0.22, 1.5, 0.55], [1.05, 0.5, 1.25, -0.25], [0.55, 0.65, 1.95, -0.55], [0.8, 0.75, 0.9, -0.3], [0.6, 0.2, 1.25, 0.6]];
   const lamps: V3[] = [[0.75, F + 2.9, -1.3], [1.3, F + 2.5, -0.5], [4.1, F + 1.9, -1.1], [-4.1, F + 1.8, 0.2]];

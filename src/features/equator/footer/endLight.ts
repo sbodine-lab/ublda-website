@@ -96,7 +96,8 @@ export function roomLight(light: Light, sun: Sun, moon: Moon) {
   // sets. It is never seen while it is still in the east.
   const across = Math.min(1, Math.max(0, (moon.bearing - 165) / 135));
   const climb = Math.min(1, Math.max(0, moon.height / 60)) ** 0.7;
-  const night = height < -4;
+  // The glow in the west has to be gone before the light comes from the moon.
+  const night = height < -10;
   return {
     uHorizon: horizon,
     uZenith: zenith,

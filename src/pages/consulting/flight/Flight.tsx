@@ -83,7 +83,7 @@ export function Flight() {
     let dressing = "";
     const dress = async () => {
       const photo = onThePage();
-      const source = photo?.building.currentSrc;
+      const source = photo?.building.currentSrc && photo.sky.currentSrc + photo.building.currentSrc;
       if (!drawing || !photo || !source || dressing === source) return;
       dressing = source;
       await Promise.all([photo.sky.decode(), photo.building.decode()]);
@@ -213,6 +213,8 @@ export function Flight() {
 
     follow.measure = () => {
       measure();
+      // The next page starts where it is, not on the way there from this one.
+      camera.set(scrollY);
       dress();
     };
     measure();
@@ -229,6 +231,11 @@ export function Flight() {
     });
     sizing.observe(el);
     sizing.observe(document.body);
+    // A turned or zoomed screen fetches the photograph again in another size.
+    const arrived = ({ target }: Event) => {
+      if ((target as Element).closest?.(".ross-layer")) dress();
+    };
+    document.addEventListener("load", arrived, true);
     // The clouds are worked out once the first view is up and all is quiet.
     let idle = 0;
     const settled = () => {
@@ -241,6 +248,8 @@ export function Flight() {
     // The pictures stand in until the card is back.
     const lost = (event: Event) => {
       event.preventDefault();
+      // What this one drew with does not come back with the card.
+      ready = false;
       if (drawing) setFlightStatus("waiting");
     };
     const found = () => setAttempt((n) => n + 1);
@@ -253,6 +262,7 @@ export function Flight() {
       clearTimeout(idle);
       clearTimeout(turning);
       sizing.disconnect();
+      document.removeEventListener("load", arrived, true);
       removeEventListener("load", settled);
       el.removeEventListener("webglcontextlost", lost);
       el.removeEventListener("webglcontextrestored", found);

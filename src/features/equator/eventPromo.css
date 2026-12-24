@@ -1,6 +1,19 @@
 /* Countdown bar and RSVP popup for the featured event. */
 
 .eq-site { padding-bottom: var(--eq-promo-h, 0px); }
+/* On upright screens the home page's opening words stand at the bottom, where
+   the bar would cover the buttons. They make room as it rises. */
+@media (max-width: 767px) and (orientation: portrait), (max-aspect-ratio: 11/10) {
+  .eq-site .club-opening .club-hero { transition: padding-bottom .5s .3s cubic-bezier(.2, .8, .2, 1); }
+  .eq-site:has(.eq-promo-bar) .club-opening .club-hero { padding-bottom: calc(var(--eq-promo-h, 0px) + 20px); }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .eq-site:has(.eq-promo-bar) .club-opening .film-glass {
+    --foot: calc(100svh - var(--eq-promo-h, 0px) - var(--wipe));
+    -webkit-mask-image: linear-gradient(#0000 calc(var(--foot) - 20.5rem), #000 calc(var(--foot) - 14rem));
+    mask-image: linear-gradient(#0000 calc(var(--foot) - 20.5rem), #000 calc(var(--foot) - 14rem));
+  }
+}
 
 .eq-promo-bar {
   position: fixed;

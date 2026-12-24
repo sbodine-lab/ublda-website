@@ -12,7 +12,7 @@
 .story { position:relative; margin-top:clamp(40px,6vw,96px); transition:background-color .8s cubic-bezier(.4,0,.2,1),color .4s; }
 
 .story-stage { position:sticky; top:0; height:100svh; overflow:hidden; }
-.story-stage canvas { position:absolute; inset:0; width:100%; height:100%; mask-image:linear-gradient(90deg,transparent 35.5%,#000 40%); touch-action:pan-y; cursor:grab; }
+.story-stage canvas { position:absolute; inset:0; width:100%; height:100%; mask-image:linear-gradient(90deg,transparent 35.5%,#000 40%); touch-action:pan-y pinch-zoom; cursor:grab; }
 .story-stage canvas[data-held] { cursor:grabbing; }
 /* The still picture, where the model will stand, on a slow connection. */
 .eq-site .edition .story-wait { position:absolute; top:68px; right:0; width:60%; height:calc(100% - 142px); max-width:none; max-height:none; object-fit:contain; border-radius:0; transform:scale(1.2); transition:opacity .5s; animation:story-wait .5s .9s backwards; }
@@ -96,7 +96,7 @@
   .story:not(.is-flow) .story-rail a > span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   /* The dots sit in the middle of what a finger can press. */
   .story:not(.is-flow) .story-rail a { min-height:44px; padding-top:15px; }
-  .story:not(.is-flow) .story-rail ol:is(::before, ::after) { top:21px; }
+  .story:not(.is-flow) .story-rail ol::before, .story:not(.is-flow) .story-rail ol::after { top:21px; }
   .is-flow .story-words > section { grid-template-columns:minmax(0,1fr); padding-inline:20px; }
   .is-flow .story-rail ol { grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); row-gap:8px; }
   /* Five or six stops stand three to a row, so none is left alone on the second. */

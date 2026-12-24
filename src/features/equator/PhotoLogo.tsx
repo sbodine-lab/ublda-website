@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import cut from "./photoLogo.json";
@@ -71,7 +71,8 @@ function scatter(el: HTMLElement) {
       piece.lastElementChild!.animate([{ clipPath: RECTANGLE }, { clipPath: RECTANGLE, offset: 0.2 }, { clipPath: PIECES[i].clip }], timing),
     ];
   });
-  turns.push(el.querySelector(".plogo-mark")!.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+  // It ends at the mark's own opacity, which is lower while a photo is open.
+  turns.push(el.querySelector(".plogo-mark")!.animate({ opacity: 0, offset: 0 }, timing));
   turns.forEach((one) => one.pause());
   return turns;
 }
@@ -91,7 +92,8 @@ export function PhotoLogo() {
   const still = useDeviceReducedMotion() || paused;
   const stage = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const [leaving, setLeaving] = useState<number | null>(null);
+  /** Photos on their way back to their pieces. Quick steps leave more than one. */
+  const [leaving, setLeaving] = useState<number[]>([]);
 
   // Someone who was here before keeps the short build for the whole visit.
   const [returning] = useState(() => !import.meta.env.SSR && readSeen(MIXES.length).length > 0);
@@ -185,7 +187,7 @@ export function PhotoLogo() {
   }, [still, returning]);
 
   const show = (next: number | null) => {
-    setLeaving(still ? null : open);
+    setLeaving(still || open === null ? leaving.filter((i) => i !== next) : [...leaving, open].filter((i) => i !== next));
     setOpen(next);
   };
   const close = () => {
@@ -196,8 +198,20 @@ export function PhotoLogo() {
   const step = (by: number) => show((open! + by + photos.length) % photos.length);
 
   const opened = open !== null;
+  // A piece can be picked while half the logo is off the screen. The photo and
+  // its controls come into view, clear of the menu and the event banner.
+  const comeIntoView = useEffectEvent(() => {
+    const el = stage.current!;
+    const banner = document.querySelector<HTMLElement>(".eq-promo-bar")?.offsetHeight ?? 0;
+    const below = el.querySelector(".plogo-controls")!.getBoundingClientRect().bottom + 16 - (innerHeight - banner);
+    const above = el.getBoundingClientRect().top + el.querySelector<HTMLElement>(".plogo-photo")!.offsetTop - 72;
+    const by = below > 0 ? below : Math.max(below, Math.min(0, above));
+    if (by) scrollBy({ top: by, behavior: still ? "instant" : "smooth" });
+  });
   useEffect(() => {
-    if (opened) stage.current!.querySelector<HTMLElement>(".plogo-controls button")!.focus({ preventScroll: true });
+    if (!opened) return;
+    stage.current!.querySelector<HTMLElement>(".plogo-controls button")!.focus({ preventScroll: true });
+    comeIntoView();
   }, [opened]);
   useEffect(() => {
     if (!opened) return;
@@ -248,8 +262,11 @@ export function PhotoLogo() {
           </li>
         ))}
       </ul>
-      {leaving !== null && leaving !== open && <Opened key={`${leaving} out`} photo={photos[leaving]} still={still} out onGone={() => setLeaving(null)} />}
-      <div aria-live="polite">{open !== null && <Opened key={open} photo={photos[open]} still={still} />}</div>
+      <div aria-live="polite">
+        {[...leaving, ...(open === null ? [] : [open])].map((i) => (
+          <Opened key={i} photo={photos[i]} still={still} out={i !== open} onGone={() => setLeaving((rest) => rest.filter((it) => it !== i))} />
+        ))}
+      </div>
       {opened && (
         <div className="plogo-controls" role="group" aria-label="Club photos">
           <button type="button" aria-label="Previous photo" onClick={() => step(-1)}>
@@ -267,33 +284,49 @@ export function PhotoLogo() {
   );
 }
 
-/** A whole photo in front of the logo. It grows out of its piece and folds back into it. */
-function Opened({ photo, still, out, onGone }: { photo: Photo; still: boolean; out?: boolean; onGone?: () => void }) {
+/** Milliseconds a photo takes to open, and how much faster it goes back. */
+const OPENING = 680;
+const BACK = -OPENING / 520;
+
+/** A whole photo in front of the logo. It grows out of its piece and folds back
+    into it, from wherever it is when someone changes their mind halfway. */
+function Opened({ photo, still, out, onGone }: { photo: Photo; still: boolean; out: boolean; onGone: () => void }) {
   const figure = useRef<HTMLElement>(null);
+  const turns = useRef<Animation[]>([]);
   const [x, y, w, h] = photo.box;
   const [left, top, width, height] = photo.full;
   const [across, down] = photo.size;
 
   useLayoutEffect(() => {
-    if (still) return;
+    if (still) return out ? onGone() : undefined;
     const el = figure.current!;
-    const box = el.parentElement!.closest<HTMLElement>(".plogo")!.getBoundingClientRect();
-    const now = el.getBoundingClientRect();
-    const scale = (((w / 100) * width) / 100) * (box.width / now.width);
-    const fromX = box.left + ((x + (left * w) / 100) / 100) * box.width - now.left;
-    const fromY = box.top + ((y + (top * h) / 100) / 100) * box.height - now.top;
-    const frame = el.querySelector<HTMLElement>(".plogo-frame")!;
-    const timing = { duration: out ? 520 : 680, easing: EASE, direction: out ? ("reverse" as const) : ("normal" as const), fill: "both" as const };
-    const all = [
-      el.animate([{ transform: `translate(${fromX}px, ${fromY}px) scale(${scale})` }, { transform: "none" }], timing),
-      frame.animate([{ clipPath: pieceInPhoto(photo) }, { clipPath: RECTANGLE }], timing),
-      el.querySelector(".plogo-shade")!.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], timing),
-    ];
-    if (out) all[0].onfinish = () => onGone!();
-    return () => all.forEach((one) => one.cancel());
-    // One run for each photo shown.
+    // Measured again on the way back, as the window may have changed since.
+    const { offsetWidth: logo } = el.closest<HTMLElement>(".plogo")!;
+    const scale = ((w * width) / 1e4) * (logo / el.offsetWidth);
+    const fromX = ((x + (left * w) / 100) / 100) * logo - el.offsetLeft;
+    const fromY = ((y + (top * h) / 100) / 100) * logo - el.offsetTop;
+    const path = [{ transform: `translate(${fromX}px, ${fromY}px) scale(${scale})` }, { transform: "none" }];
+    if (turns.current.length) (turns.current[0].effect as KeyframeEffect).setKeyframes(path);
+    else {
+      const timing = { duration: OPENING, easing: EASE, fill: "both" as const };
+      turns.current = [
+        el.animate(path, timing),
+        el.querySelector(".plogo-frame")!.animate([{ clipPath: pieceInPhoto(photo) }, { clipPath: RECTANGLE }], timing),
+        el.querySelector(".plogo-shade")!.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], timing),
+      ];
+      if (out) turns.current.forEach((one) => (one.currentTime = OPENING));
+    }
+    turns.current.forEach((one) => {
+      one.playbackRate = out ? BACK : 1;
+      one.play();
+    });
+    turns.current[0].onfinish = out ? onGone : null;
+    // One run each time it opens or goes back.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [out]);
+  useEffect(() => {
+    if (still) turns.current.forEach((one) => one.finish());
+  }, [still]);
 
   return (
     <figure className="plogo-photo" ref={figure} aria-hidden={out} style={{ "--ratio": across / down } as CSSProperties}>

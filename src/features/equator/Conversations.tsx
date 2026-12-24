@@ -52,12 +52,18 @@ export function Conversations() {
     return () => clearTimeout(timer);
   }, [running, index]);
   const go = (to: number) => {
+    const row = deck.current!.firstElementChild as HTMLElement;
+    // Quick steps leave cards behind that are still on their way out. They keep
+    // their place too, as long as enough are left to fill the row.
+    const moving = row.getAnimations().length > 0;
+    const inRow = Math.ceil((deck.current!.clientWidth - parseFloat(getComputedStyle(deck.current!).paddingLeft)) / (row.clientWidth + parseFloat(getComputedStyle(row).columnGap)));
     setStopped(true);
     setMoved(true);
-    setBehind(Math.max(1, to - index));
+    setBehind(Math.max(1, to - index, moving ? Math.min(behind + to - index, n - inRow) : 0));
     setIndex(to);
   };
-  const touch = useRef({ x: 0, y: 0 });
+  /** Where a finger came down. Two fingers zoom, so they never count as a swipe. */
+  const touch = useRef<{ x: number; y: number }>(undefined);
   return (
     <section
       className="club-talks"
@@ -82,8 +88,9 @@ export function Conversations() {
         onPointerLeave={(e) => e.pointerType === "mouse" && setPointedAt(false)}
         onFocus={(e) => e.target.matches(":focus-visible") && setTabbedInto(true)}
         onBlur={() => setTabbedInto(false)}
-        onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+        onTouchStart={(e) => (touch.current = e.touches.length > 1 ? undefined : { x: e.touches[0].clientX, y: e.touches[0].clientY })}
         onTouchEnd={(e) => {
+          if (!touch.current) return;
           const across = touch.current.x - e.changedTouches[0].clientX;
           const down = touch.current.y - e.changedTouches[0].clientY;
           // A scroll that drifts sideways is not a swipe.

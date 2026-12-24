@@ -111,6 +111,18 @@ export function Resources() {
     showAnswer();
   };
 
+  // Kept with the page, so coming back from a guide finds the list still open.
+  const unfold = (more: boolean) => {
+    if (more === Boolean(saved.more)) return;
+    const next = { ...saved, more };
+    setSaved(next);
+    try {
+      history.replaceState({ ...history.state, usr: next }, "");
+    } catch {
+      // Safari and Firefox refuse after a burst of changes. The list still opens.
+    }
+  };
+
   // The box grows with the sentence, so all of it stays readable. On a phone a
   // long one gets the whole width, with the buttons under it.
   useLayoutEffect(() => {
@@ -272,7 +284,7 @@ export function Resources() {
             <h2 id="answers-h">Common situations</h2>
             <div>
               <GuideList list={common} />
-              <details className="res-fold">
+              <details className="res-fold" open={saved.more} onToggle={(e) => unfold(e.currentTarget.open)}>
                 <summary>More situations<Plus aria-hidden="true" /></summary>
                 <GuideList list={others} />
               </details>

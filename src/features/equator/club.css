@@ -287,7 +287,8 @@
   text-decoration-thickness: 2px;
 }
 .club-deck {
-  margin: 96px calc(-1 * var(--edge)) 0 8vw;
+  --out: 4vw;
+  margin: 96px calc(-1 * var(--edge)) -22px calc(8vw - var(--out));
 }
 @keyframes appear {
   from {
@@ -437,7 +438,8 @@
     margin-top: 18px;
   }
   .club-deck {
-    margin: 104px calc(-1 * var(--edge)) 0 0;
+    --out: var(--edge);
+    margin: 104px calc(-1 * var(--edge)) -22px;
   }
   .club-controls {
     margin: 24px 0 125px;

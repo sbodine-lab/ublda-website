@@ -375,10 +375,13 @@
 .playing.scene-program { height: 370svh; }
 .playing .scene-screen { position: sticky; top: 0; height: 100svh; }
 .playing .ross-layer img { will-change: transform; }
-@media (max-width: 767px) {
+/* One under the other on a phone, and on a tablet with enlarged text. */
+@media (max-width: 767px), (max-width: 47.99em) {
   .scene-opening { padding-block: max(104px, 4.5rem) 90px; }
   .eq-site .scene-program h1 { flex-direction: column; align-items: center; justify-content: space-around; gap: 14px; font-size: 1.75rem; line-height: 1.75rem; text-align: center; }
   .scene-opening span + span { text-align: center; }
+}
+@media (max-width: 767px) {
   .scene-program .ross-layer img { inset: 0; width: 100%; height: 100%; object-position: 50% 12%; }
   .ross-calm { background: radial-gradient(130% 170px at 50% 176px, #2067b9e6 50%, #2067b9a6 72%, #2067b900); }
   .scene-panel { min-height: auto; margin: 16px 24px; padding: 84px 4px 40px; border-radius: 25px; }

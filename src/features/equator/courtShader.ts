@@ -212,14 +212,16 @@ Dot from(int camera, vec3 p, int what, float near, out float ok) {
   vec3 r = p - EYES[camera];
   vec2 q = shot(camera, r);
   // Over a roof the camera may have seen the building where there is only what
-  // lies behind it by now. The nearest of that is right above.
-  if (what == OUT) for (int i = 0; i < 6; i++) {
+  // lies behind it by now. The nearest of that is right above. Where the
+  // building goes on further up, this camera has nothing to say.
+  bool hidden = what == OUT;
+  if (hidden) for (int i = 0; i < 6; i++) {
     int first;
     face(EYES[camera], FORWARD[camera] * LENSES[camera].x + SIDEWAYS[camera] * (q.x + LENSES[camera].y) + vec3(0., q.y + LENSES[camera].z, 0.), first);
-    if (first == OUT || first == FLOOR) break;
+    if (first == OUT || first == FLOOR) { hidden = false; break; }
     q.y += .012;
   }
-  ok = camera == 0 ? 1. : shows(q);
+  ok = camera == 0 ? 1. : hidden ? 0. : shows(q);
   // From half way, higher up, the glass box hides much of what is under it, and its rim a little more.
   int before;
   if (camera == 1 && what != OUT && p.y < LOW && face(EYES[1], r + vec3(0., .3, 0.), before) < .985) ok = 0.;

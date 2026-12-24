@@ -77,6 +77,8 @@ export const FRAGMENT = `#version 300 es
 precision highp float;
 // The panes cover half of the picture, so the rest has to show the snow.
 #define SNOWFALL min(uSnow * 2.4 + .06, 1.)
+// Right before the lens a flake would be a white blot on the building.
+#define SNOW_UP_TO 5
 uniform vec2 uRes;
 uniform float uTime, uTouch, uFog, uSettled;
 uniform vec3 uSunlight, uShade;                                 // light of the sun and of the open sky

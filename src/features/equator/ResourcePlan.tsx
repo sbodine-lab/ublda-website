@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Check, Copy, Plus, X } from "lucide-react";
 import { entryKey, SSD_FORM, type Contact, type Entry } from "./resourceGuides";
 import { Actions, GuideSteps } from "./ResourceCards";
+import { Whole } from "./LastWord";
 import { ReadAloud } from "./ReadAloud";
 import { officeActions, title } from "./resourceView";
 
@@ -32,7 +33,7 @@ export function PlanCard({ steps, missed, onRemove }: { steps: Entry[]; missed: 
       <div className="res-plan-head">
         <h2 id="plan-h" tabIndex={-1}>Your {steps.length}-step plan</h2>
         <div className="res-plan-tools">
-        <ReadAloud />
+        <ReadAloud of={text} />
         <button type="button" onClick={copy}>
           {done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           <span aria-live="polite">{done ? "Copied" : "Copy plan"}</span>
@@ -45,7 +46,7 @@ export function PlanCard({ steps, missed, onRemove }: { steps: Entry[]; missed: 
           <li key={entryKey(e)}>
             <div className="res-step">
               <h3 id={`step-${entryKey(e)}`} tabIndex={-1}>{title(e)}</h3>
-              <p>{answerOf(e)}</p>
+              <p><Whole text={answerOf(e)} /></p>
               <Actions list={actionsOf(e)} />
               {e.kind === "guide" && (
                 <details className="res-fold">

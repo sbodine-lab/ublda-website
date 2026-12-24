@@ -47,17 +47,17 @@ function* fair(): Making {
   const art = (i: number, w: number, h: number, at: V3) => group(at, ...boxes([w + 0.12, h + 0.12, 0.05, WALNUT, 0, -0.06], [w, h, 0.05, cloth[(i * 3 + 5) % 7], 0, 0, 0.015], [w, h * 0.35, 0.05, cloth[(i * 2 + 2) % 7], 0, 0, 0.03]), disc(w * 0.23, 0.05, cloth[(i + 1) % 7], [w * (noise(i) - 0.5) * 0.5, h * 0.65, 0.03]));
   const tent = (x: number, z: number, a: string, b: string, ...goods: THREE.Object3D[]) => still(group([x, 0.2, z],
     ...[-1.2, 1.2].flatMap((px) => [0.95, -0.95].map((pz) => rod(0.045, 0.045, 2.35, C.deep, [px, 0, pz]))),
-    ...range(6).flatMap((k) => { const c = k % 2 ? C.paper : a, q = -1.125 + k * 0.45; return [...[1, -1].map((s) => turn(box(0.45, 0.06, 1.35, c, [q, 2.66, s * 0.57], 0), 0, s / 2)), box(0.45, 0.2, 0.05, c, [q, 2.2, 1.18], 0), disc(0.225, 0.05, c, [q, 2.2, 1.18])]; }),
+    ...range(6).flatMap((k) => { const c = k % 2 ? C.paper : a, q = -1.125 + k * 0.45; return [...[1, -1].map((s) => turn(box(0.45, 0.06, 1.35, c, [q, 2.66, s * 0.57], 0), 0, s / 2)), box(0.45, 0.2, 0.05, c, [q, 2.2, 1.18], 0), disc(0.225, 0.046, c, [q, 2.2, 1.18])]; }),
     ...boxes([2.36, 1.85, 0.04, "#efe3c2", 0, 0.35, -0.9], [2.2, 0.8, 0.62, b, 0, 0, 0.42], [2.3, 0.06, 0.74, WOOD, 0, 0.8, 0.42]), ...goods));
   // Mobiles turn in the wind.
   const mobiles = [-0.6, 0.5].map((x, i) => apart(quiet(still(...boxes([0.02, 0.5, 0.02, C.deep, 0, -0.5], [1, 0.025, 0.025, C.deep, 0, -0.5]), ...range(3).flatMap((k) => [box(0.02, 0.4, 0.02, C.deep, [k * 0.5 - 0.5, -0.9, 0], 0), disc(0.15 + k * 0.03, 0.03, cloth[(i + k * 2) % 4], [k * 0.5 - 0.5, -1, 0])])).translateX(x).translateY(2.6).translateZ(0.6))));
   yield;
   const rope = cord([[-5.5, 4.8, -3.5], [-2.7, 4.4, -3.5], [0, 4.5, -3.5], [2.7, 4.4, -3.5], [5.5, 4.8, -3.5]], 0.014, C.deep);
   yield;
-  // Tied to the corner of a tent.
-  const balloons = quiet(still(...range(5).flatMap((i) => { const at: V3 = [cos(i * 2.4) * 0.34, 1.9 + noise(i, 3) * 0.6, sin(i * 2.4) * 0.3]; return [ball(0.25, cloth[i % 4], at), stick([0, 0, 0], at, 0.009, C.deep)]; })));
+  // Tied to the front corner of a tent, clear of its roof.
+  const balloons = quiet(still(...range(5).flatMap((i) => { const at: V3 = [cos(i * 2.4) * 0.34, 1.5 + noise(i, 3) * 0.6, sin(i * 2.4) * 0.3]; return [ball(0.25, cloth[i % 4], at), stick([0, 0, 0], at, 0.009, C.deep)]; })));
   yield;
-  balloons.position.set(5.32, 1.75, -1.1);
+  balloons.position.set(5.5, 2.24, -0.9);
 
   // The photographer's camera, on legs as tall as a chin.
   const flash = bulb("#fff4d4"), way = 1.62, LENS = [-1.72, 1.72, 2.05] as const;
@@ -239,7 +239,8 @@ function* space(): Making {
     cut((q) => { q.absarc(0, 0, 3.98, 0, PI * 2); const h = new THREE.Path(); h.absarc(0, 0, 2.75, 0, PI * 2, true); q.holes.push(h); }, 0.12, "#e6e0cf", [0, Y, -2.55], 0), hoop(2.78, 0.13, C.navy, [0, Y, -2.48]), hoop(2.98, 0.045, C.gold, [0, Y, -2.47]),
     ...around(6, 3.4, (i) => i > 3 ? [] : [box(0.8, 0.5, 0.16, C.navy, [0, -0.25, -2.44]), box(0.68, 0.38, 0.06, cloth[i], [0, -0.19, -2.365], 0)]), box(4.7, 0.16, 3.5, C.navy, [0, D - 0.16, -0.65], 0.03));
   yield;
-  const base = still(box(5.6, 1.08, 4.4, C.navy, [0, 0, -0.6], 0.08), box(6, 0.15, 4.8, C.gold, [0, 0, -0.6], 0.06), rod(0.05, 0.08, 0.8, C.navy, [1.2, Y + 4.2, -1.6]), turn(rod(0.46, 0.1, 0.2, C.paper, [1.2, Y + 5, -1.6]), 0, 0.7, -0.4));
+  const base = still(box(5.6, 1.08, 4.4, C.navy, [0, 0, -0.6], 0.08), box(6, 0.15, 4.8, C.gold, [0, 0, -0.6], 0.06));
+  const antenna = still(rod(0.05, 0.08, 0.8, C.navy, [1.2, Y + 4.2, -1.6]), turn(rod(0.46, 0.1, 0.2, C.paper, [1.2, Y + 5, -1.6]), 0, 0.7, -0.4));
   const night = quiet(disc(4.02, 0.08, C.deep, [0, Y, -4.05], 64));
   // The Earth, painted with soft made-up clouds over land.
   const map = picture(4, 2, (c) => {
@@ -247,7 +248,11 @@ function* space(): Making {
     range(120).forEach((i) => { const cloud = i > 80, near = i % 5; c.fillStyle = cloud ? "#f7fbf6" : i % 3 ? "#7fae7b" : "#d9c48a"; c.beginPath(); c.ellipse(near * 0.75 + 0.2 + noise(i) * 0.6, cloud ? noise(i, 2) * 2 : 0.3 + noise(near, 3) + noise(i, 4) * 0.5, 0.1 + noise(i, 5) * 0.2, cloud ? 0.03 : 0.12, cloud ? 0 : i, 0, 7); c.fill(); });
   }, [0, 0, 0]).material as THREE.MeshLambertMaterial;
   yield;
-  const earth = quiet(solid(new THREE.SphereGeometry(2.7, 48, 32), map)), globe = turn(group([0.5, Y - 2.45, -3.2], earth), 0, 0, 0.35); globe.scale.z = 0.22; earth.receiveShadow = night.receiveShadow = false;
+  const earth = quiet(solid(new THREE.SphereGeometry(2.7, 48, 32).rotateZ(0.35), map)), globe = group([0.5, Y - 2.45, -3.2], earth); globe.scale.z = 0.22;
+  // It stays inside the hull, so the land turns by moving its paint.
+  const at = earth.geometry.attributes.position, land = map.map!; land.wrapS = THREE.RepeatWrapping;
+  range(at.count).forEach((i) => { const x = at.getX(i) + 0.5, y = at.getY(i) - 2.45, fit = Math.min(1, 3.85 / Math.hypot(x, y)); at.setXY(i, x * fit - 0.5, y * fit + 2.45); });
+  earth.receiveShadow = night.receiveShadow = false;
 
   const suit = (color: string, skin: string, h: number, hair: Hair, tint = "#3b2416") => walker(color, skin, h, { hair, tint, legs: color, shoes: C.navy, seed: 1 }), body = suit(C.gold, C.sand, S, "short", DAMON.tint);
   yield;
@@ -262,7 +267,7 @@ function* space(): Making {
   yield;
   const sky = glows(64, "#fff3d0"), dawn = glows(2, "#ffd27a"), ray = beam([1.9, Y + 0.1, -2.3], [-1.7, D, 1.6], 1.7, "#ffd99a", 0.4, 0.2), star = quiet(ball(0.27, bulb("#fff1cf", 1))), fresh = news(), [from, to, way, ahead, UPWARD] = [0, 0, 0, 0, 1].map((y) => new THREE.Vector3(0, y, 0)), aside = new THREE.Quaternion(), lean = new THREE.Euler();
   range(64).forEach((i) => { const r = Math.sqrt(noise(i)) * 3.7; sky.set(i, cos(i * 2.4) * r, Y + sin(i * 2.4) * r, -3.96, 0.9, 0.05 + noise(i, 2) ** 3 * 0.14); });
-  const root = group([0, 0, 0], base, enter(group([0, 0, 0], hull, night, globe, star, sky, quiet(still(...around(14, 3.75, (i) => (i === 3 || i === 4 ? [box(0.34, 0.08, 3, "#fffbe8", [0, 0.1, -0.9], 0)] : []))))), "whole"), ...flyers, tied, tether, ...loose, drops, ray, dawn);
+  const root = group([0, 0, 0], enter(base, "stands", 0), enter(group([0, 0, 0], hull, antenna, night, globe, star, sky, quiet(still(...around(14, 3.75, (i) => (i === 3 || i === 4 ? [box(0.34, 0.08, 3, "#fffbe8", [0, 0.1, -0.9], 0)] : []))))), "whole", 0.12), ...flyers, tied, tether, ...loose, drops, ray, dawn);
   yield;
   return {
     root,
@@ -286,7 +291,7 @@ function* space(): Making {
       loose.forEach((o, i) => { const t = rise(i * 2); o.position.set(mix([-1.3, -1.75, 1.1][i], [0.5, -2.75, 1.4][i], t), mix(D + (i ? 0.2 : 0.05), Y - [2.6, 0.2, 1][i], t) + bob(i), mix(0.3, i === 1 ? 0.3 : 1, t)); o.rotation.set(t * 1.3 - (i ? 0 : PI / 2), p * t, t * (0.3 + p)); });
       drops.place((o, i) => { const t = ease(p, 0.3 + i * 0.03, 0.5 + i * 0.03), r = (0.15 + i * 0.13) * t, w = sin(time * 2.2 + i * 2) * 0.12; o.position.set(-2.6 + cos(i * 2.4) * r + t * 0.3, Y - 0.1 + sin(i * 2.4) * r + noise(i, 3) * t * 0.6, 0.3 + t * 0.6); o.scale.set(1 + w, 1 - w, 1).multiplyScalar(t * (0.35 + noise(i, 4))); });
       // Sunrise.
-      const up = Y - 0.9 + sun * 0.95; earth.rotation.y = p * 1.6 + time * 0.03; dawn.power(sun); ray.power(sun); [1.9, 0.8].forEach((r, i) => dawn.set(i, 1.95, up, -3.93, 1, r)); star.position.set(1.95, up, -3.93); star.visible = sun > 0; map.color.setScalar(1 - sun * 0.4);
+      const up = Y - 0.9 + sun * 0.95; land.offset.x = -(p * 1.6 + time * 0.03) / (PI * 2); dawn.power(sun); ray.power(sun); [1.9, 0.8].forEach((r, i) => dawn.set(i, 1.95, up, -3.93, 1, r)); star.position.set(1.95, up, -3.93); star.visible = sun > 0; map.color.setScalar(1 - sun * 0.4);
       return fresh(p) || Math.floor(time * 15) % 2 === 0;
     },
   };
@@ -435,7 +440,7 @@ function* reel(): Making {
   // 2025. The ball goes up, over and in.
   const RUST = "#c9772c", X = 0.92, Y = 1.5, guard = put(roller(C.navy, "#6a4227", C.deep, 0.76, { hair: "short", seed: 21 }), 0.12, T, -0.12, 2.75), ace = put(roller(C.gold, "#dcb27c", C.navy, 0.8, { hair: "bun", seed: 20 }), -0.78, T, 0.52, 0.12), shot = still(ball(0.115, RUST), hoop(0.115, 0.005, C.deep)), fans = crowd(9, "sit", UP);
   fans.place((o, i) => { const k = i % 3; o.position.set(-0.95 + k * 0.17 + Math.floor(i / 3) * 0.6, T + 0.05 + k * 0.2, -0.68 - k * 0.2); o.scale.setScalar(0.58); });
-  const court: Act = { moves: [ace, guard, shot, fans], set: stage("#dfb573", ...boxes([0.03, 0.012, 1.3, C.paper, 0.72, T, 0.05], [0.62, 0.012, 0.6, BRICK, 1.05, T, 0.05], ...range(3).map((k): [number, number, number, string, number, number, number] => [2.1 - k * 0.34, 0.2, 0.22, k % 2 ? SLATE : C.navy, -0.1, T + k * 0.2, -0.74 - k * 0.2]), [0.035, 0.6, 0.86, C.paper, 1.1, 1.38, 0.05], [0.05, 0.26, 0.34, BRICK, 1.1, 1.48, 0.05], [0.06, 0.2, 0.28, C.paper, 1.1, 1.51, 0.05]), turn(hoop(0.62, 0.014, C.paper, [0.72, T, 0.05], PI), PI / 2, -PI / 2),
+  const court: Act = { moves: [ace, guard, shot, fans], set: stage("#dfb573", ...boxes([0.03, 0.012, 1.3, C.paper, 0.72, T, 0.05], [0.62, 0.012, 0.6, BRICK, 1.05, T, 0.05], ...range(3).map((k): [number, number, number, string, number, number, number] => [2.1 - k * 0.34, 0.2, 0.22, k % 2 ? SLATE : C.navy, -0.1, T + k * 0.2, -0.74 - k * 0.2]), [0.035, 0.6, 0.86, C.paper, 1.1, 1.38, 0.05], [0.05, 0.26, 0.34, BRICK, 1.1, 1.48, 0.05], [0.06, 0.2, 0.28, C.paper, 1.1, 1.51, 0.05]), turn(group([0.72, T, 0.05], turn(hoop(0.62, 0.014, C.paper, [0, 0, 0], PI), 0, -PI / 2)), PI / 2),
       stick([1.36, T, 0.05], [1.3, 1.35, 0.05], 0.045, C.navy), stick([1.3, 1.3, 0.05], [1.12, 1.62, 0.05], 0.03, C.navy), turn(hoop(0.15, 0.016, RUST, [X, Y, 0.05]), 0, PI / 2), ...range(9).map((i) => stick([X + sin(i * 0.7) * 0.145, Y, 0.05 + cos(i * 0.7) * 0.145], [X + sin(i * 0.7 + 0.5) * 0.08, Y - 0.25, 0.05 + cos(i * 0.7 + 0.5) * 0.08], 0.006, "#fffdf6"))),
     go(_, time) {
       // Held, thrown, through the net and back on a bounce.

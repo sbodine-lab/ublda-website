@@ -26,6 +26,8 @@ the clouds below drift apart over Ross.
   pictures.
 - The ground picture is mirrored past its edges, so haze closes in there. Without
   it a second Ross shows through the gaps.
+- At the top of the page the drawing has to match the photograph and its CSS
+  exactly. Change the blue behind the title in `.ross-calm` and `BEHIND` together.
 - Test on real hardware. Software drawing hides seams and pauses that show on a
   real graphics card.
 - Pausing motion, turning the screen and losing the graphics card each start
@@ -43,7 +45,8 @@ chair faces Denver, and some places are left open and marked for wheelchairs.
   top of `studio-src/ross-above/render.py`. Keep the OpenStreetMap credit in
   `public/consulting/photos.txt`.
 - `ross-above*`, `title-sky*` and `arc-seats*` are stills of the same scenes, for
-  paused motion, Save-Data and devices without a graphics card. Make them again
+  paused motion, Save-Data and devices without a graphics card. Phones, upright
+  tablets and wide screens each have their own `ross-above*`. Make them again
   with `studio-src/consulting-stills.mjs` after changing the drawing code.
 - `ross-split-*` is the courtyard photograph in two layers, made by
   `scripts/images/split-ross-sky.py`.

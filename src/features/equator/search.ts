@@ -3,12 +3,12 @@
 // terms, or when it is one letter off (so "accomodation" still finds things).
 
 const GROUPS: string[][] = [
-  ["adhd", "add", "attention", "focus", "neurodivergent", "neuro divergent", "neurodiversity", "executive function"],
-  ["autism", "autistic", "asd", "aspergers", "neurodivergent", "neuro divergent", "neurodiversity"],
+  ["adhd", "add", "attention", "focus", "neurodivergent", "neuro divergent", "neurodiversity", "neurodiverse", "executive function"],
+  ["autism", "autistic", "asd", "aspergers", "neurodivergent", "neuro divergent", "neurodiversity", "neurodiverse"],
   ["dyslexia", "learning disability", "reading", "print", "audiobook", "text-to-speech"],
   ["blind", "low vision", "vision", "visual", "screen reader", "braille", "magnification"],
   ["deaf", "hard of hearing", "hearing", "asl", "sign language", "interpreter", "cart", "caption", "captioning"],
-  ["wheelchair", "mobility", "crutches", "paratransit", "ramp", "elevator", "accessible parking", "stairs"],
+  ["wheelchair", "wheel chair", "mobility", "crutches", "paratransit", "ramp", "elevator", "accessible parking", "stairs"],
   ["injury", "injured", "broken", "broke", "leg", "arm", "ankle", "wrist", "foot", "knee", "concussion", "surgery", "temporary", "crutches", "sprain", "sprained"],
   ["anxiety", "depression", "mental health", "therapy", "therapist", "counseling", "counselor", "caps", "stress"],
   ["crisis", "emergency", "urgent", "suicide", "988", "right now"],
@@ -38,10 +38,13 @@ const GROUPS: string[][] = [
   ["healthcare", "health care"],
   ["umich", "u m"],
   ["nyc", "new york"],
+  ["nonprofit", "non profit"],
+  ["lime connect", "limeconnect"],
+  ["nextgen", "next gen"],
   ["a11y", "accessibility"],
   ["jpmorganchase", "jp morgan", "j p morgan", "chase"],
   ["paid", "stipend", "salary", "wage"],
-  ["freshman", "freshmen", "first-year", "sophomore", "junior", "senior", "undergraduate", "undergrad"],
+  ["freshman", "freshmen", "first-year", "sophomore", "junior", "senior", "undergraduate", "undergrad", "bba"],
 ];
 
 const STOP = new Set(("i im my me a an the to for of or and need needs help with have got is am are be in on at by how do can get want find any some that who " +
@@ -74,8 +77,9 @@ export function oneOff(a: string, b: string) {
 const single = (word: string) => (word.length < 4 || /(ss|us|is)$/.test(word) ? word : word.replace(/ies$/, "y").replace(/s$/, ""));
 
 function related(word: string) {
-  const out = new Set([word, single(word)]);
-  for (const g of TERMS) if (g.some((t) => t === word || (word.length > 3 && t.startsWith(word)))) g.forEach((t) => out.add(t));
+  const one = single(word);
+  const out = new Set([word, one]);
+  for (const g of TERMS) if (g.some((t) => t === one || t === word || (word.length > 3 && t.startsWith(word)))) g.forEach((t) => out.add(t));
   return [...out];
 }
 
@@ -92,7 +96,7 @@ export function matcher(query: string): ((text: Searchable) => boolean) | null {
     terms.some((t) => (t.includes(" ") ? text.includes(t) : has.has(t) || has.has(`${t}s`))) ||
     (terms[0].length > 3 && words.some((w) => w.startsWith(terms[0])));
   return (item) =>
-    (wholeGroup.length > 2 && hit(item, wholeGroup)) ||
+    ((q.includes(" ") ? wholeGroup.length > 1 : wholeGroup.length > 2) && hit(item, wholeGroup)) ||
     asked.every(
       (alts) =>
         hit(item, alts) ||

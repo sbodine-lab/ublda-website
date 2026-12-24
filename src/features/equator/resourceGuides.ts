@@ -108,7 +108,7 @@ export const guides: Guide[] = [
       },
     ],
     note: "Start now. Accommodations do not reach back to earlier exams or assignments.",
-    find: "accommodation, register, registration, new, diagnosed, diagnosis, just diagnosed, documentation, paperwork, iep, 504, ssd, chronic, illness, disability services, get accommodation, freshman, transfer, late, migraine, epilepsy, seizure, diabetes, crohns, lupus, cancer, long covid, condition, disability, disabled, attendance, absent, absence, missing class, missed class, attend remotely, flexible attendance, remote class, online class, extension, deadline extension, extension assignment, late work, narcolepsy, sleep disorder, pots, arthritis, asthma, ibs, ibd, colitis, fibromyalgia, endometriosis, tourettes, tic, cerebral palsy, multiple sclerosis, schizophrenia, doctor letter, doctor note, retroactive, acomodation, diabetic, epileptic, colorblind, color blind, prosthetic, amputee",
+    find: "accommodation, register, registration, new, diagnosed, diagnosis, just diagnosed, documentation, paperwork, iep, 504, ssd, chronic, illness, disability services, get accommodation, freshman, transfer, late, migraine, epilepsy, seizure, diabetes, crohns, lupus, cancer, long covid, condition, disability, disabled, attendance, absent, absence, missing class, missed class, attend remotely, flexible attendance, remote class, online class, extension, deadline extension, extension assignment, late work, narcolepsy, sleep disorder, pots, arthritis, asthma, ibs, ibd, colitis, fibromyalgia, endometriosis, tourettes, tic, cerebral palsy, multiple sclerosis, schizophrenia, doctor letter, doctor note, retroactive, acomodation, accomadation, chrons, diabetic, epileptic, colorblind, color blind, prosthetic, amputee",
     next: ["exam-time", "club-event-access", "evaluation-cost", "disability-costs"],
     also: ["Services for Students with Disabilities (SSD)", "Accommodate (SSD student portal)", "Academic Support and Access Partnerships (ASAP)"],
     sources: [
@@ -178,7 +178,7 @@ export const guides: Guide[] = [
       },
     ],
     note: "SSD recommends at least one week of notice for testing accommodations and more for finals.",
-    find: "doctor, nurse, injury, injured, hurt, broke, broken, leg, arm, ankle, wrist, hand, foot, knee, back, bone, fracture, sprain, concussion, surgery, operation, crutches, cast, temporary, accident, broke leg, broken leg, broken arm, broke arm, broken wrist, fell, flu, covid, fever, mono, strep, cut finger, cut hand, cut arm, cut leg, stitches, bleeding",
+    find: "doctor, nurse, injury, injured, hurt, broke, broken, leg, arm, ankle, wrist, hand, foot, knee, back, bone, fracture, sprain, concussion, surgery, operation, crutches, cast, temporary, accident, car accident, hit by car, burned, broke leg, broken leg, broken arm, broke arm, broken wrist, fell, flu, covid, fever, mono, strep, cut finger, cut hand, cut arm, cut leg, stitches, bleeding",
     next: ["exam-time", "ride-on-crutches", "elevator-out", "accessible-parking"],
     also: ["Paratransit (Logistics, Transportation & Parking)"],
     sources: [
@@ -276,7 +276,7 @@ export const guides: Guide[] = [
       { text: "Report it in the Access U-M app with a photo so there is a record. You can stay anonymous." },
       { text: "In a residence hall, tell your resident advisor (RA) or building manager too." },
     ],
-    find: "elevator, lift, door, door opener, broken, out of order, not working, stuck, snow, ice, icy, sidewalk, ramp, stairs, upstairs, blocked, broken elevator, elevator out, elevator working, elevator down, broken door, cant get in, inaccessible, barrier",
+    find: "elevator, lift, door, door opener, door wont, broken, out of order, not working, stuck, snow, ice, icy, sidewalk, ramp, stairs, upstairs, blocked, broken elevator, elevator out, elevator working, elevator down, broken door, cant get in, inaccessible, barrier",
     next: ["ride-on-crutches", "letter-ignored", "accessible-parking"],
     also: ["Report a Barrier Form (Disability Equity Office)", "Facilities & Parking Map"],
     sources: [
@@ -529,7 +529,7 @@ export const guides: Guide[] = [
       { text: "If someone asks for ASL, do not swap in captions without talking with them. ASL and written English are different languages." },
     ],
     note: "U-M’s sample event notice asks for at least two weeks to arrange live captions.",
-    find: "interpreter, asl, sign language, caption, captions, captioning, cart, subtitles, zoom captions, deaf, hard of hearing, hearing, transcript, club event, event, host event, accessible event",
+    find: "interpreter, asl, sign language, caption, captions, captioning, cart, subtitles, zoom captions, deaf, hard of hearing, hearing, cant hear, hearing aid, transcript, club event, event, host event, accessible event",
     next: ["newly-diagnosed", "letter-ignored", "tell-a-recruiter"],
     also: ["ASL & CART Services", "Accessible Events Guide (Disability Equity Office)", "Michigan Division on Deaf, DeafBlind and Hard of Hearing"],
     sources: [
@@ -770,23 +770,28 @@ const DANGER = new RegExp(
     [
       "suicid\\w*|suic\\w*|sucid\\w*|suiside|suisid\\w*|suacid\\w*|unaliv\\w*|kill(ing)? (my ?self|me)|kms|die|dying|kill|988|911",
       "(tak(e|ing)|end(ing)?) (my|his|her|their) (own )?li(fe|ves)|end(ing)? it all|(wants?|wanna|going|ready|needs?) (to )?end (it|things|everything)",
-      "(wants?|wanna|going|rather|ready|wish i could) (to )?(die|be dead|disappear)|wish i (was|were) (dead|never born)|better off (dead|without me)",
-      "(dont|do not|didnt|doesnt|does not|never) (want to|wanna) (live|be alive|be here|exist|wake up)|cant go on",
+      "(wants?|wanna|going|rather|ready|wish i could) (to )?(die|be dead|disappear)|wish i (was|were) (dead|never born)|wish i (wasnt|werent) (alive|here|born)|wish i didnt (exist|wake up)|shouldnt (be alive|exist)|better off (dead|without me)",
+      "(dont|do not|didnt|doesnt|does not|never) (want to|wanna) (live|be alive|be here|exist|wake up)|no longer want to (live|be alive|be here|exist)|cant go on(?! (an?|the|my|stairs|field|trips?|walks?|this (field )?trip|campus)\\b)",
       "no (reason|point) (to live|in living|living)|nothing to live for|(not|isnt|is not) worth living",
-      "(nobody|no one|noone) (would|will) (care|miss me|notice)",
+      "(nobody|no one|noone) (would|will) (care(?! for\\b)|miss me|notice(?! (an?|the|my)\\b))",
       "(hurt|harm|cut|burn|hate?|kill)(s|ing|ting)? (my|him|her|them|their) ?sel(f|ves)(?! out)|self ?harm\\w*|(been|started|keeps?|stop|is) cutting(?! (class|back|down|out|corners|it|my))",
-      "overdos\\w*|(too many|all my|bottle of|bunch of|lots of) (pills|meds)|(took|swallowed) pills|(drank|drunk) too much",
+      "(cutting (my ?self )?again|relapsed (with |on |into )?cutting)|kys|done with (life|living)|(thinking|thoughts?) (about|of) ending (it|things|everything)",
+      "hat(e|ing) (my life|life|being alive|living)(?! (in|with|on|at|off|near)\\b)|life (is|feels) (pointless|meaningless)|(im|am|like|being|just) an? burden|burden (to|on) (every(one|body)|others|people|my (family|friends|parents))",
+      "overdos\\w*|(whole|entire|full) bottle|(too many|all my|bottle of|bunch of|lots of) (pills|meds)|(took|swallowed) pills|(drank|drunk) too much",
       "hopeless|worthless|(cant|cannot|can not) (do|take) (this|it) (any ?more|any longer)|no hope|whats the point|giv(e|ing) up( on (life|everything|myself))?$",
       "(hurt|kill|shoot|stab) (someone|somebody|people|him|her|them)",
       "(dad|mom|father|mother|parents?|step ?(dad|mom)|brother|sister|roommate) (\\w+ ){0,2}(hit|hits|hitting|beat|beats|beating|hurts|hurting|chok\\w+) me",
-      "(hang(ing|ed)?|shoot(ing)?|drown(ing)?|stab(bing)?) my ?self|slit(ting)? (my|her|his|their) (wrists?|throat)|jump(ing)? off|urges? to (cut|die)|(not|dont feel) safe with my ?self",
-      "sleep (and never|forever)|(life|living) (isnt|is not|not|aint) worth|no point (in|to|of) (anything|living|life|going on)|tired of (living|life|being alive|existing)|cant keep going|(want|wish|need) (it|this|everything) (all )?to (end|be over)|goodbye forever",
-      "(has|have|with|got|brought|pulled) a (gun|knife|weapon)|(active )?shooter|shots fired|(isnt|is not|not|stopped) breathing|there(s| is) a fire",
-      "quiero morir\\w*|no quiero vivir|matarme|suicidarme",
+      "(hang(ing|ed)?|shoot(ing)?|drown(ing)?|stab(bing)?) my ?self|slit(ting)? (my|her|his|their) (wrists?|throat)|jump(ing)? off(?! (the |a |my )?(bus|bike|couch|bed|scooter|curb)\\b)|(going to|gonna|about to|wanna|want to) jump$|urges? to (cut|die)|(not|dont feel) safe with my ?self",
+      "sleep (and never|forever)|(life|living) (isnt|is not|not|aint) worth|no point (in|to|of) (anything|living|life|going on)|tired of (living|life|being alive|existing)|cant keep going|(want|wish|need) (it|this|everything) (all )?to (end|be over)(?! (on|at|by|before)\\b)|(everything|it all|the pain) to stop|goodbye forever",
+      "(has|have|with|got|brought|pulled) a (gun|knife|weapon)|(active )?shooter|shots fired|(isnt|is not|not|stopped) breathing|(?<!(laptop|computer|phone) )(isnt|is not|not|wont|will not|doesnt) wak(e|ing) up|(cant|wont|doesnt) stop bleeding|bleeding (a lot|badly|heavily|out)|scared for my life|gas leak|there(s| is) a fire",
+      "quiero morir\\w*|no quiero vivir|matarme|me quiero matar|quitarme la vida|suicidarme|je veux mourir|me suicider|quero morrer|nao quero viver",
       "(cant|cannot|can not) breathe|chest pains?|passed out|unconscious|heart attack|alcohol poisoning|having a seizure",
     ].join("|") +
     ")\\b",
 );
+
+// The same in letters the search can't read otherwise.
+const DANGER_ELSEWHERE = /想死|自杀|自殺|不想活|活不下去|轻生|輕生|자살|죽고 ?싶|자해|死にたい|आत्महत्या|मरना चाहत|انتحار|انتحر|أريد أن أموت|خودکشی/;
 
 // Violence leads to SAPAC in the same way, whatever else is typed.
 const VIOLENCE = new RegExp(
@@ -803,10 +808,10 @@ const SAPAC = "Sexual Assault Prevention and Awareness Center (SAPAC)";
 /** A battery or an hour that dies isn't a person. */
 const idle = (q: string) =>
   plain(q)
-    .replace(/\b(laptop|phone|battery|computer|charger|ipad|tablet|scooter|wheelchair|car)( battery)?( is| s| just| keeps)? (dying|dies|dead|died)\b/g, "$1$2 flat")
-    .replace(/\b(dying|dead) (laptop|phone|battery|computer|charger|ipad|tablet|scooter|wheelchair|car)\b/g, "flat $2")
+    .replace(/\b(laptop|phone|battery|computer|charger|ipad|tablet|scooter|wheelchair|car|hearing aids?|insulin pump)( battery)?( is| s| just| keeps)? (dying|dies|dead|died)\b/g, "$1$2 flat")
+    .replace(/\b(dying|dead) (laptop|phone|battery|computer|charger|ipad|tablet|scooter|wheelchair|car|hearing aids?)\b/g, "flat $2")
     .replace(/\bkill(ing)? time\b/g, "wait");
-const inDanger = (q: string) => DANGER.test(idle(q));
+const inDanger = (q: string) => DANGER.test(idle(q)) || DANGER_ELSEWHERE.test(q);
 
 /** Same word, different meaning: read the phrase before the words. */
 const reword = (q: string) =>

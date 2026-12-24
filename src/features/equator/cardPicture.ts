@@ -17,22 +17,30 @@ const load = async (src: string) => {
   return image;
 };
 
-/** Two lines at most, broken between words or after a hyphen, as on the page. */
-function lines(pen: CanvasRenderingContext2D, words: string, room: number) {
+/** Two lines at most, broken between words or after a hyphen, as on the page.
+    A word too long for a line of its own breaks where the line is full. */
+export function lines(pen: Pick<CanvasRenderingContext2D, "measureText">, words: string, room: number) {
+  const fits = (text: string) => pen.measureText(text).width <= room;
   const out = [""];
-  for (const word of words.replace(/\s+/g, " ").match(/\s*[^\s-]*-*/g)!) {
+  for (const word of words.replace(/\s+/g, " ").match(/\s*[^\s-]+-*|\s*-+/g) ?? []) {
     const longer = (out[out.length - 1] + word).trimStart();
-    if (pen.measureText(longer).width <= room || !out[out.length - 1]) out[out.length - 1] = longer;
-    else out.push(word.trimStart());
+    if (fits(longer)) {
+      out[out.length - 1] = longer;
+      continue;
+    }
+    if (out[out.length - 1]) out.push("");
+    for (const letter of whole(word.trimStart())) {
+      if (out[out.length - 1] && !fits(out[out.length - 1] + letter)) out.push("");
+      out[out.length - 1] += letter;
+    }
   }
-  const kept = out.slice(0, 2);
-  return kept.map((line, i) => {
-    const cut = i === 1 && out.length > 2;
-    let text = line;
-    while (text && pen.measureText(text + (cut || text !== line ? "…" : "")).width > room) text = [...text].slice(0, -1).join("").trimEnd();
-    return text + (cut || text !== line ? "…" : "");
-  });
+  if (out.length < 3) return out;
+  const last = whole(out[1]);
+  while (last.length && !fits(last.join("").trimEnd() + "…")) last.pop();
+  return [out[0], last.join("").trimEnd() + "…"];
 }
+/** Letters with their accents and emoji in one piece. */
+const whole = (text: string) => ("Segmenter" in Intl ? [...new Intl.Segmenter().segment(text)].map((it) => it.segment) : [...text]);
 
 export async function cardPicture({ name, studies, since, long, look, gradient }: Card): Promise<File> {
   const sheet = document.createElement("canvas");

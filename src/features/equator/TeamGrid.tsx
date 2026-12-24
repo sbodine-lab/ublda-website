@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
 import { teamPhoto } from "./content";
@@ -46,20 +46,19 @@ const lastSpace = (name: string) => name.lastIndexOf(" ") + 1;
 
 export function TeamGrid({ people }: { people: TeamPerson[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Selecting text and letting go outside the profile is not a press outside it.
+  const pressed = useRef<EventTarget>(null);
   const [open, setOpen] = useState<number | null>(null);
   const withProfile = people.filter(({ name }) => teamProfiles[name]);
   const show = (name: string) => {
     // The card's contents have to exist before it opens, so focus lands inside.
     flushSync(() => setOpen(withProfile.findIndex((p) => p.name === name)));
     dialog.current?.showModal();
-    // Keep the page behind the profile from scrolling.
-    document.documentElement.style.overflow = "hidden";
   };
   const step = (by: number) => {
     setOpen((i) => (i === null ? i : (i + by + withProfile.length) % withProfile.length));
     if (dialog.current) dialog.current.scrollTop = 0;
   };
-  useEffect(() => () => void (document.documentElement.style.overflow = ""), []);
 
   return (
     <>
@@ -104,11 +103,10 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
         aria-labelledby="team-profile-h"
         onClose={() => {
           // The event arrives late, so someone else's profile may be open by now.
-          if (dialog.current?.open) return;
-          setOpen(null);
-          document.documentElement.style.overflow = "";
+          if (!dialog.current?.open) setOpen(null);
         }}
-        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+        onPointerDown={(e) => { pressed.current = e.target; }}
+        onClick={(e) => e.target === e.currentTarget && pressed.current === e.currentTarget && dialog.current?.close()}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") step(-1);
           if (e.key === "ArrowRight") step(1);

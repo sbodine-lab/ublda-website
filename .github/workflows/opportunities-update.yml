@@ -116,4 +116,9 @@ jobs:
         run: |
           gh pr merge "$NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$HEAD"
           # A merge made by a workflow does not start other workflows, so start the deploy.
-          gh workflow run deploy-pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+          # Asked more than once, or a merged change would wait for Monday's deploy.
+          for wait in 10 30 0; do
+            gh workflow run deploy-pages.yml --repo "$GITHUB_REPOSITORY" --ref main && exit 0
+            sleep "$wait"
+          done
+          exit 1

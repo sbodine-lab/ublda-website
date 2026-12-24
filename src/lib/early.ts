@@ -9,6 +9,11 @@ addEventListener('click', ({ target }) => {
   if (button) window.tapped = button.type === 'submit' ? undefined : button
 }, { capture: true })
 
+// Marks the lists someone opens or closes, for takeOver.ts too.
+addEventListener('toggle', ({ target }) => {
+  if (target instanceof HTMLDetailsElement) target.dataset.turned = ''
+}, { capture: true })
+
 // The site's code itself didn't arrive, because an update replaced it or the
 // connection dropped. Asks again until the site answers.
 const again = async () => {

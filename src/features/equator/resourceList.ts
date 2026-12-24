@@ -211,7 +211,7 @@ export const resources: Resource[] = [
   {
     "category": "Learning and technology",
     "name": "Adaptive Software & Hardware",
-    "find": "screen reader, jaws, nvda, zoomtext, magnifier, software, text to speech, blind, vision",
+    "find": "screen reader, jaws, nvda, zoomtext, magnifier, software, text to speech, blind, vision, cant see",
     "summary": "Find the screen readers, magnifiers and text-to-speech tools on campus computers and the ones you can download.",
     "url": "https://accessibility.umich.edu/contact-services/assistive-tech-support/software-hardware",
     "needs": []

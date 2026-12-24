@@ -12,20 +12,29 @@ import {
   updateRsvp,
   useRsvpRecord,
 } from "../../lib/rsvpStatus";
+import { onReturn } from "../../lib/useClock";
 import "./eventPromo.css";
 
 const INVITE_DELAY_MS = 2500;
 const CONFIRM_DELAY_MS = 1200;
+const DAY = 24 * 60 * 60 * 1000;
 
 /* ---- Time helpers ------------------------------------------------------- */
 
+/** The time, read again each time the countdown shows something else. That is
+    every second on the last day and every minute before it. */
 function useTicker(target: number) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    // Seconds only matter in the final hour; otherwise a slow tick is enough.
-    const step = target - now < 60 * 60 * 1000 ? 1000 : 15_000;
-    const id = window.setTimeout(() => setNow(Date.now()), step);
-    return () => window.clearTimeout(id);
+    const left = target - now;
+    if (left <= 0) return;
+    const look = () => setNow(Date.now());
+    const id = window.setTimeout(look, (left % (left < DAY ? 1000 : 60_000)) + 1);
+    const stop = onReturn(look);
+    return () => {
+      window.clearTimeout(id);
+      stop();
+    };
   }, [now, target]);
   return now;
 }
@@ -46,10 +55,10 @@ function countdownSentence(ms: number) {
   const m = Math.floor((s % 3600) / 60);
   if (d > 0) return `Starts in ${d} ${d === 1 ? "day" : "days"} and ${h} ${h === 1 ? "hour" : "hours"}`;
   if (h > 0) return `Starts in ${h} ${h === 1 ? "hour" : "hours"} and ${m} ${m === 1 ? "minute" : "minutes"}`;
-  return `Starts in ${Math.max(1, m)} ${m === 1 ? "minute" : "minutes"}`;
+  return `Starts in ${Math.max(1, m)} ${m <= 1 ? "minute" : "minutes"}`;
 }
 
-/** "Thu, Dec 3" and "6–7:30 PM ET" in the event's own timezone. */
+/** "Thu, Dec 3" and "6–7:30 PM ET" in the event's own timezone. The time stays on one line. */
 function eventWhen(event: ClubEvent) {
   const timeZone = event.timezone || "America/Detroit";
   const start = new Date(event.startsAt!);
@@ -58,7 +67,7 @@ function eventWhen(event: ClubEvent) {
   const clock = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "");
   const [a, b] = [clock(start), clock(end)];
   const sameHalf = a.slice(-2) === b.slice(-2);
-  const time = `${sameHalf ? a.slice(0, -3) : a}–${b} ET`;
+  const time = `${sameHalf ? a.slice(0, -3) : a}–${b} ET`.replaceAll(" ", "\u00a0");
   return { day, time };
 }
 

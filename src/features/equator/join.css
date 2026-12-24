@@ -71,6 +71,10 @@
 .eq-site .joinup-open.is-day { --deep: 241 246 250; --words: var(--navy); background: rgb(var(--deep)); }
 .eq-site .joinup-open.is-day:is(.at-sunrise, .at-sunset) { --deep: 252 243 238; }
 .eq-site .joinup-open.is-day .club-film::after { background: linear-gradient(90deg, rgb(var(--deep) / .72), rgb(var(--deep) / 0) 52%); opacity: 1; }
+/* Rain at sunrise and sunset is dark, so the mist reaches past the end of the title. */
+@media (min-width: 768px) and (min-aspect-ratio: 11/10) {
+  .eq-site .joinup-open.is-day:is(.at-sunrise, .at-sunset) .club-film::after { background: linear-gradient(90deg, rgb(var(--deep) / .74), rgb(var(--deep) / .6) 30%, rgb(var(--deep) / 0) 58%); }
+}
 
 /* Upright, the title lies on the building, so the picture darkens behind it. */
 @media (max-width: 767px), (max-aspect-ratio: 11/10) {
@@ -120,3 +124,5 @@
 @media (prefers-reduced-transparency: reduce) { .joinup-way { --glass: #eef6f4; } .joinup-way[data-way="consulting"] { --glass: #04203a; } }
 @keyframes joinup-in { from { opacity: 0; } }
 @media (forced-colors: active) { .joinup-way, .joinup-offer button, .joinup-form > .guided { border: 1px solid ButtonText; } }
+/* On paper the words are black, so the mist behind them goes too. */
+@media print { .joinup-ways::before, .joinup-back { display: none; } }

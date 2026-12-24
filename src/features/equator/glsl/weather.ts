@@ -4,9 +4,6 @@
 
 /** Needs NOISE, SKY, FALLING, and uTime, uDive, uDay, uFog, uLamps, uShade, uSunlight and uSettled. */
 export const WEATHER = `
-#ifndef SNOW_UP_TO
-#define SNOW_UP_TO SNOWS                    // a drawing can leave the nearest sheets out
-#endif
 const vec3 WARM = vec3(1., .67, .38);       // what the lit rooms throw out
 
 // ---------------------------------------------------------------- the air

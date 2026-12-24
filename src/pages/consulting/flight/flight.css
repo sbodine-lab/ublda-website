@@ -20,9 +20,4 @@
 .eq-site:has(> .flight[data-live="sky"]) .scene-program .scene-cover { visibility: hidden; opacity: 0; }
 .consulting-end[data-sky="drawn"] picture { display: block; height: 100%; opacity: 0; transition: opacity .5s; }
 .eq-site .consulting-end[data-sky="drawn"] .end-view img { position: sticky; inset: 0 0 auto; height: 100svh; }
-/* On paper the photograph comes first and the words follow it. */
-@media print {
-  .flight { display: none; }
-  .scene-program .scene-cover { position: relative; height: 50vh; visibility: visible; }
-  .eq-site .scene-program .scene-opening h1 { text-shadow: none; }
-}
+@media print { .flight { display: none; } }

@@ -131,6 +131,8 @@
 .opps-sheet::backdrop { background: #061a2b80; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .opps-sheet[open] { animation: opps-in .35s cubic-bezier(.2,.7,.2,1); }
 @keyframes opps-in { from { opacity: 0; transform: translateY(16px); } }
+.eq-site:not([data-motion-paused="true"]) .opps-sheet[open]::backdrop { animation: opps-dim .35s ease-out; }
+@keyframes opps-dim { from { opacity: 0; } }
 .opps-sheet article { position: relative; padding: 36px 36px 28px; display: grid; justify-items: start; }
 .eq-site .opps .opps-close { position: sticky; top: 16px; justify-self: end; z-index: 4; width: 44px; height: 44px; margin: -16px -16px -28px 0; padding: 0; border-radius: 50%; border: 1px solid #0a365822; background: #fff; color: #0a3658; display: grid; place-items: center; }
 .opps-close svg { width: 18px; height: 18px; }
@@ -191,9 +193,12 @@
   .opps-sheet dl div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 /* Large text on a phone. */
+/* With very large text there is room for fewer columns, so words stay whole. */
+@media (min-width: 768px) and (max-width: 45em) { .is-wrap .opps-track { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 16em) { .opps-track { grid-auto-columns: 86%; } .is-wrap .opps-track { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 18em) { .opps-whom { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) {
-  .opps-sheet[open] { animation: none; }
+  .opps-sheet[open], .eq-site .opps-sheet[open]::backdrop { animation: none !important; }
 }
 
 /* Whole words in the narrowest cards. */

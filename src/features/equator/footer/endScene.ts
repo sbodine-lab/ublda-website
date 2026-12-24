@@ -1,9 +1,10 @@
 // Draws the room at the end of every page. EndScene.tsx loads this once a reader
 // gets near, and shows a still until the first frame is ready.
 import { gallery } from "../art";
-import { between, type Light } from "../sky/light";
+import { between, type Light, mix } from "../sky/light";
 import { wanted } from "../sky/overhead";
 import { plates } from "../sky/plates";
+import type { Sun } from "../sky/sun";
 import { shootingStars, stillness } from "../sky/stillness";
 import { awaitingWeather, type Sky } from "../sky/useSky";
 import { inStrips } from "../strips";
@@ -87,6 +88,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   let pinned = false; // The picture stays while the card slides over it.
   let round = 0; // The card's corners.
   let light: Light | undefined;
+  let sun: Sun | undefined;
   let lit: Sky | undefined;
   // The still waits a moment for the weather, so rain or snow is there from the
   // start and doesn't arrive over a clear sky.
@@ -275,6 +277,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     const part = (y: number) => Math.min(1, Math.max(0, y / tall));
     return { box, over, now: part(box.bottom - over.top), most: pinned ? part(end - over.top) : 0 };
   };
+  /** Answers whether the sky changed. */
   const settle = (step: number) => {
     const { sky } = state();
     const held = holding();
@@ -283,12 +286,15 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       if (typeof value === "number") set(name, value);
       else gl.uniform3fv(gl.getUniformLocation(program, name), value);
     }
-    if (light === sky.light && lit === sky && !change) return;
+    if (light === sky.light && lit === sky && !change) return false;
     // After hours in the background the sky has moved on, so it is simply there.
     const near = lit && Math.abs(lit.sun.height - sky.sun.height) < 4;
-    light = light && !held && near ? between(light, sky.light, 1 - Math.exp(-step * 1.1)) : sky.light;
+    const k = light && !held && near ? 1 - Math.exp(-step * 1.1) : 1;
+    light = light && k < 1 ? between(light, sky.light, k) : sky.light;
+    // The sun goes with it, or its light in the room would jump every minute.
+    sun = sun && light !== sky.light ? { height: mix(sun.height, sky.sun.height, k), bearing: mix(sun.bearing, sky.sun.bearing, k) } : sky.sun;
     lit = sky;
-    for (const [key, value] of [...Object.entries(light), ...Object.entries(roomLight(light, sky.sun, sky.moon))]) {
+    for (const [key, value] of [...Object.entries(light), ...Object.entries(roomLight(light, sun, sky.moon))]) {
       const name = key[0] === "u" ? key : "u" + key[0].toUpperCase() + key.slice(1);
       if (typeof value === "number") set(name, value);
       else set(name, ...value);
@@ -296,6 +302,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     set("uCover", clouds.within(light.cover));
     set("uInk", sky.bright ? 1 : 0);
     set("uTurned", outside().turned);
+    return true;
   };
   const paint = (step: number, { box, over, now, most } = covered()) => {
     gl.useProgram(program);
@@ -363,10 +370,13 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (!prepared()) return;
     const { sky } = state();
     if (holding()) {
-      settle(0);
-      set("uAge", -1);
-      paint(0);
-      show();
+      // While other clouds are on their way it stays as it is.
+      if (settle(0) || !last) {
+        set("uAge", -1);
+        paint(0);
+        show();
+      }
+      last = now;
       // Clouds of another kind may still be on their way.
       if (clouds.settled(sky.hour, sky.light.cover)) cancelAnimationFrame(request);
       return;
@@ -395,6 +405,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
         quality = 1;
         resize();
         paint(0, card);
+        last = 0;
         gaveUp?.();
         return;
       }
@@ -443,6 +454,12 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   const size = new ResizeObserver(() => {
     if (!ready || gl.isContextLost()) return;
     resize();
+    if (live && lacking().room) {
+      // Turned on its side a window shows more than a phone has loaded. The still is there at once until it has.
+      if (missing) return giveUp();
+      live = false;
+      delete el.dataset.live;
+    }
     if (live) paint(0);
     run();
   });

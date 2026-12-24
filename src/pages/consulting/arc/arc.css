@@ -14,8 +14,9 @@
   text-align: center;
   text-wrap: balance;
 }
-.arc-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
-.arc-stage canvas[data-live] { opacity: 1; }
+.arc-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+/* Fades in, but goes at once: a drawing the browser drops turns white. */
+.arc-stage canvas[data-live] { opacity: 1; transition: opacity .5s; }
 .arc-ask {
   display: grid;
   grid-template-columns: max-content minmax(0, 36em);

@@ -4,6 +4,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { atMichigan, feature, figure, hands, mosaic, pick, picks, programs, sums, weekDates } from '../src/features/equator/opportunityPicks.ts'
 import { keepTurn, nextTurn, TURNS } from '../src/features/equator/catalogTurn.ts'
+import { matcher, searchable } from '../src/features/equator/search.ts'
 import { daysUntil, today } from '../src/features/equator/calendarDay.ts'
 import {
   allOpportunities, applyBy, beyondFrame, byDate, calendarDates, calendarFile, closingSoon, countdown, current, eventDates, fields, forDisabled, forEveryone, inPerson, niches,
@@ -347,4 +348,13 @@ test('a listing leaves the page a week after its deadline or last day', () => {
   assert.ok(on({ deadline: '2027-01-15' }, 15) && on({ deadline: '2027-01-15' }, 22) && !on({ deadline: '2027-01-15' }, 23))
   assert.ok(on({ starts: '2027-01-10', ends: '2027-01-12' }, 19) && !on({ starts: '2027-01-10', ends: '2027-01-12' }, 20))
   assert.ok(on({ when: 'Rolling' }, 31))
+})
+
+test('a search finds a listing however a word is written', () => {
+  const finds = (query: string, text: string) => matcher(query)!(searchable(text))
+  for (const [typed, text] of [
+    ['banks', 'Internships in finance'], ['non-profit', 'A nonprofit in Washington'], ['neurodiverse', 'For neurodivergent people'],
+    ['next gen', 'NextGen Leaders'], ['limeconnect', 'Lime Connect Fellowship'], ['health care', 'Healthcare internships'], ['bba', 'For undergraduates'],
+  ]) assert.ok(finds(typed, text), typed)
+  assert.ok(!finds('health care', 'Student health'))
 })

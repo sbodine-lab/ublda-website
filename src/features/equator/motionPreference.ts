@@ -11,22 +11,34 @@ const subscribe = (callback: () => void) => {
 };
 export const useDeviceReducedMotion = () => useSyncExternalStore(subscribe, () => matchMedia(query).matches, () => false);
 
+/** On phones a story's 3D stands over the top of the screen while the words go
+    by below it. */
+const standing = ".story:not(.is-flow)";
+const onPhone = () => matchMedia("(max-width:767px)").matches;
+/** How far down the screen that 3D reaches. */
+function covered(root: HTMLElement) {
+  if (!onPhone()) return 0;
+  const stages = [...root.querySelectorAll(standing + " > .story-stage")].map((el) => el.getBoundingClientRect());
+  return Math.max(0, ...stages.filter(({ top }) => top <= 1).map(({ bottom }) => bottom));
+}
+
 /** What is in the middle of the screen, how far down it that is and where on
     the screen. Its height can change, and so can the screen's. */
 export function findPlace(root: HTMLElement) {
-  const middle = innerHeight / 2;
+  const above = covered(root);
+  const middle = (above + innerHeight) / 2;
   let nearest = Infinity;
   let held: Element | null = null;
   // Backdrops, hidden copies, what stays put beside a story and photos on their
   // way out from behind a title say nothing about the place.
-  root.querySelectorAll(":is(main, footer) :not(.club-film *, .end-view *, .sr-only, .story-stage, .story-stage *, .playing .board-shots *)").forEach((el) => {
+  root.querySelectorAll(":is(main, footer) :not(.club-film *, .end-view *, .ross-layer *, .sr-only, .story-stage, .story-stage *, .playing .board-shots *)").forEach((el) => {
     if (el.childElementCount) return;
     const { top, height, width } = el.getBoundingClientRect();
     const away = Math.abs(top + height / 2 - middle);
-    if (away >= nearest || !width || away > middle || !el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true })) return;
+    if (away >= nearest || !width || away > middle - above || !el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true })) return;
     nearest = away;
     // Animated letters come and go. The paragraph around them stays.
-    held = el.closest("h1, h2, h3, p, li, section, footer");
+    held = el.closest("h1, h2, h3, p, li, a, button, section, footer");
   });
   if (!held) return;
   const it = held as Element;
@@ -39,7 +51,12 @@ export function findPlace(root: HTMLElement) {
 export function returnTo({ it, down, at }: NonNullable<ReturnType<typeof findPlace>>) {
   if (!it.isConnected) return;
   const { top, height } = it.getBoundingClientRect();
-  scrollBy({ top: top + down * height - at * innerHeight, behavior: "instant" });
+  const stage = onPhone() && it.closest(".story-words") && it.closest(standing)?.querySelector<HTMLElement>(".story-stage")?.offsetHeight || 0;
+  // Out from behind the 3D, if it is what came back.
+  const to = at * innerHeight > stage ? at * innerHeight : (stage + innerHeight) / 2;
+  const off = top + down * height - to;
+  // Even an empty scroll would stop one that is under way.
+  if (Math.abs(off) >= 1) scrollBy({ top: off, behavior: "instant" });
   // In a scene that stays put, scrolling moves other things than this one.
   it.dispatchEvent(new Event("find", { bubbles: true }));
 }

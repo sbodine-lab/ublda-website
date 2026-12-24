@@ -124,7 +124,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     let ready = false;
     let visible = true;
     let last = 0;
-    let quality = tooSlow.current ? 0.64 : 1;
+    let quality = tooSlow.current === 1 ? 0.64 : 1;
     let slow = 0;
     let began = 0;
     let rest = 0;
@@ -168,11 +168,14 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(at.uRes, el.width, el.height);
       // An upright drawing lines up with the still under it, which the page places.
-      gl.uniform2f(at.uStill, picture.offsetTop * scale, picture.offsetHeight * scale);
+      // Unlike offsetTop these keep the parts of a pixel.
+      const place = getComputedStyle(picture);
+      gl.uniform2f(at.uStill, (parseFloat(place.top) || 0) * scale, (parseFloat(place.height) || h) * scale);
       gl.uniform1i(at.uUpright, upright.matches ? 1 : 0);
       fine = samples[quality < 1 ? 2 : sharp >= 1.25 ? 1 : 0];
       gl.uniform1i(at.uSamples, fine);
     };
+    const shut = () => glass.style.getPropertyValue("--wipe") === "100%";
     // How far scrolling has taken the camera in, from 0 to 1.
     const scrolled = () => {
       if (!dive || holding()) return 0;
@@ -184,16 +187,17 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       return part(-box.top, el.clientHeight * dive * (upright.matches ? 0.75 : 1));
     };
     // The sky changes slowly when the weather arrives or the hour moves on.
+    // Answers whether it did.
     const settle = (step: number) => {
       const next = light.current;
-      if (!next) return;
+      if (!next) return false;
       const change = clouds?.turn(hour.current, next.cover, holding() ? undefined : step);
       for (const [name, value] of Object.entries(change ?? {})) {
         const place = (at[name] ??= gl.getUniformLocation(program, name));
         if (typeof value === "number") gl.uniform1f(place, value);
         else gl.uniform3fv(place, value);
       }
-      if (shown === next && !change) return;
+      if (shown === next && !change) return false;
       // After hours in the background the moon has moved on, so it is simply there.
       const leapt = !!shown && Math.hypot(next.moon[0] - shown.moon[0], next.moon[1] - shown.moon[1]) > 0.04;
       shown = shown && !holding() && !leapt ? between(shown, next, 1 - Math.exp(-step * 1.1)) : next;
@@ -204,6 +208,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         else if (typeof value === "number") gl.uniform1f(place, value);
         else gl.uniform3f(place, ...value);
       }
+      return true;
     };
     const paint = () => {
       gl.uniform1f(at.uDive, deep);
@@ -280,6 +285,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       const here = states.every((state) => state === "here");
       if (hung === undefined && (busy || !here)) return;
       const wanted = listed(pictures);
+      const before = hung;
       if (wanted !== hung && here && (hung === undefined || holding() || deep < 0.02)) {
         // Snow has settled or the sun has moved on.
         if (el.dataset.live && !holding()) dissolve();
@@ -300,10 +306,13 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         // Paused, or motion is turned down: one picture of this sky.
         cancelAnimationFrame(request);
         deep = 0;
-        settle(0);
-        gl.uniform1f(at.uAge, -1);
-        paint();
-        el.dataset.live = "true";
+        // While others are on their way it stays as it is.
+        if (settle(0) || hung !== before || !last) {
+          gl.uniform1f(at.uAge, -1);
+          paint();
+          el.dataset.live = "true";
+        }
+        last = now;
         // Other clouds or pictures may still be on their way.
         if ((clouds && !clouds.settled(hour.current, light.current!.cover)) || (wanted !== hung && !states.includes("missing"))) request = requestAnimationFrame(draw);
         return;
@@ -321,7 +330,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       const pace = still > 300 ? 2 : 1;
       if (last && !gliding && passed < FRAME * pace - 4) return;
       // Behind closed glass nobody can tell that it has stopped.
-      if (last && !gliding && glass.style.getPropertyValue("--wipe") === "100%") return;
+      if (last && !gliding && shut()) return;
       // A device that cannot keep up gets fewer pixels, then a picture that doesn't move.
       // One without a graphics card shows it in a few frames.
       const crawling = passed > 180;
@@ -339,10 +348,16 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
             quality = 1;
             resize();
             paint();
+            last = 0;
             if (tooSlow.current > 1) return;
             // Something else may have kept the device busy, so it gets one more chance.
             cancelAnimationFrame(request);
-            rest = window.setTimeout(() => {
+            rest = window.setTimeout(function again() {
+              // Half way in, the camera would rush after the scroll.
+              if (visible && !shut() && scrolled() > 0.02) {
+                rest = window.setTimeout(again, 500);
+                return;
+              }
               rest = 0;
               began = 0;
               quality = 0.64;
@@ -413,10 +428,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       if (hung !== undefined && listed(needs()) === hung) return paint();
       // Turned on its side a screen may need other pictures. The still is there at once until they are.
       hung = undefined;
-      el.style.transition = "none";
       stop();
-      void el.offsetWidth;
-      el.style.transition = "";
       run();
     });
     const sight = new IntersectionObserver((entries) => {

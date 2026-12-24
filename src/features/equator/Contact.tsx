@@ -9,14 +9,15 @@ const topicFor: Record<string, string> = {
 };
 
 export function Contact() {
-  const { search } = useLocation();
+  const { search, key } = useLocation();
   const topic = topicFor[new URLSearchParams(search).get("topic") ?? ""] ?? "";
   return (
     <div className="report">
       <PageHeading>{CONTACT_PROMPTS[topic]?.title ?? "Contact UBLDA"}</PageHeading>
       <section className="report-grid write contact" id="write" aria-label="Write to us">
         <div className="sform-card">
-          <SiteForm key={topic} id="contact" fixed={topic ? { topic } : undefined} />
+          {/* Choosing Contact again after sending starts a new one. */}
+          <SiteForm key={topic + key} id="contact" fixed={topic ? { topic } : undefined} />
         </div>
         <div>
           <ul className="desk">

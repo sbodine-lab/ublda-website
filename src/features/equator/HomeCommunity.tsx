@@ -23,6 +23,8 @@ const quiet = () => new Promise<void>((done) => {
 function Building() {
   const paused = useMotionPaused();
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [finished, setFinished] = useState(false);
   const still = paused || failed;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -42,6 +44,7 @@ function Building() {
       built.current = Math.min(1, built.current + (last ? Math.min(now - last, 50) : 0) / BUILD);
       last = now;
       stage?.show("home", built.current, 0);
+      if (built.current === 1) setFinished(true);
       frame = inSight && built.current < 1 ? requestAnimationFrame(build) : 0;
     };
     const go = () => { if (stage && inSight && !frame) { last = 0; frame = requestAnimationFrame(build); } };
@@ -63,6 +66,7 @@ function Building() {
       sizes.observe(holder);
       fit();
       go();
+      setReady(true);
     };
     const sizes = new ResizeObserver(fit);
     const lost = () => setFailed(true); // the picture takes over
@@ -76,12 +80,16 @@ function Building() {
       surface.removeEventListener("webglcontextlost", lost);
       near.disconnect(); inView.disconnect(); sizes.disconnect();
       stage?.dispose();
+      setReady(false);
     };
   }, [still]);
+  // Once it stands, the picture also fills in while the model is made again.
+  const picture = still || (finished && !ready);
 
   return (
     <div className="growing-art" ref={box} role="img" aria-label="A paper model of the Ross building goes up one floor at a time. Each floor fills with people and the UBLDA mark lands on the roof.">
-      {still ? <img src="/stories/roadmap/home.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async" /> : <canvas ref={canvas} />}
+      {picture && <img src="/stories/roadmap/home.webp" alt="" width="1200" height="1200" loading="lazy" decoding="async" />}
+      {!still && <canvas ref={canvas} />}
     </div>
   );
 }

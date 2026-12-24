@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Bookmark, CalendarPlus } from "lucide-react";
 import { useMotionPaused } from "./motionPreference";
 import { Agenda, AtMichigan, Deadlines, Employers, FieldIndex, FullIndex, Mosaic, Sums } from "./OpportunityCatalog";
 import {
-  byDate, calendarDates, eventDates, forDisabled, forEveryone, nextDate, notOpen, opportunities, passed, whenLabel, whoLabel, type Opportunity,
+  byDate, calendarDates, eventDates, forDisabled, forEveryone, forMoney, nextDate, notOpen, opportunities, passed, whenLabel, whoLabel, type Opportunity,
 } from "./opportunityList";
 import { Mark } from "./OpportunityLogo";
 import type { Featured } from "./opportunityPicks";
@@ -64,7 +64,7 @@ export const Found = memo(function Found({
     (!type || o.type === type) &&
     (!michigan || o.michigan) &&
     (!open || !notOpen(o)) &&
-    (!paid || Boolean(o.pay)) &&
+    (!paid || forMoney(o)) &&
     (!who || (who === "everyone" ? forEveryone(o) : forDisabled(o))) &&
     (!match || match(wordsOf(o).all));
   // Listings named for what was typed come before ones that only mention it.
@@ -144,7 +144,7 @@ export const Found = memo(function Found({
           <p>
             {shortlist && saved.length === 0
               ? "Press the bookmark on any card to keep it here."
-              : `Nothing${q ? ` for “${q}”` : ""}${shortlist ? " in your saved list" : ""}${field ? ` in ${field}` : ""}${type ? ` under ${type}` : ""}${michigan ? " at Michigan" : ""}${paid ? " with listed pay or funding" : ""}${who === "everyone" ? " without a disability requirement" : who ? " for people with disabilities" : ""}${open ? " is open now" : ""}.`}
+              : `Nothing${q ? ` for “${q}”` : ""}${shortlist ? " in your saved list" : ""}${field ? ` in ${field}` : ""}${type ? ` under ${type}` : ""}${michigan ? " at Michigan" : ""}${paid ? " with pay or funding" : ""}${who === "everyone" ? " without a disability requirement" : who ? " for people with disabilities" : ""}${open ? " is open now" : ""}.`}
           </p>
           <button type="button" className="opps-more" onClick={clear}>
             {shortlist && saved.length === 0 ? "Show all opportunities" : "Clear filters"}

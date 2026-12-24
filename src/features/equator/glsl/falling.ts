@@ -8,6 +8,10 @@ uniform float uRain, uSnow, uWind;
 #ifndef SNOWFALL
 #define SNOWFALL uSnow
 #endif
+// A picture can leave the nearest sheets of snow out.
+#ifndef SNOW_UP_TO
+#define SNOW_UP_TO SNOWS
+#endif
 // Rain and snow hang in upright sheets of air, so many metres away, the farthest first.
 const int RAINS = 3, SNOWS = 6;
 const float RAIN_AT[3] = float[3](26., 15., 8.5), SNOW_AT[6] = float[6](25., 15., 8.8, 4.8, 2.4, 1.);
@@ -71,7 +75,7 @@ float snowSheet(int i, vec2 p, float px, float blown) {
 float falling(vec2 p) {
   float a = 0., px = fwidth(p.y);
   if (uRain > 0.) for (int i = 0; i < RAINS; i++) { float m = RAIN_AT[i] / 1.6; a = max(a, .85 * rainSheet(i, p * m, px * m, uTime * (1.2 + 7. * uWind))); }
-  if (uSnow > 0.) for (int i = 0; i < SNOWS; i++) { float m = SNOW_AT[i] / 1.6; a = max(a, .9 * snowSheet(i, p * m, px * m, uTime * (.25 + 4.8 * uWind))); }
+  if (uSnow > 0.) for (int i = 0; i < SNOW_UP_TO; i++) { float m = SNOW_AT[i] / 1.6; a = max(a, .9 * snowSheet(i, p * m, px * m, uTime * (.25 + 4.8 * uWind))); }
   return a;
 }
 `;

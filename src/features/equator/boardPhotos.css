@@ -23,7 +23,7 @@
 .eq-site .board-photos.playing .board-title h2 { font-size: calc(5.4 * var(--u)); }
 .playing .board-title a { pointer-events: auto; }
 .playing .board-shots { display: block; margin: 0; padding: 0; }
-.playing .board-shots li { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * var(--u)); margin: calc(var(--w) * var(--u) / -3) 0 0 calc(var(--w) * var(--u) / -2); opacity: 0; will-change: transform; }
+.playing .board-shots li { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * var(--u)); margin: calc(var(--w) * var(--u) / -3) 0 0 calc(var(--w) * var(--u) / -2); opacity: 0; pointer-events: none; will-change: transform; }
 .playing .board-shots li:is(:hover, :focus-within) { z-index: 1; }
 .eq-site .playing .board-shots button { rotate: var(--tilt); box-shadow: 0 14px 34px #0a365826; }
 .slot-0 { --x: 38%; --y: 23.5%; --w: 26; --tilt: 1.5deg; }
