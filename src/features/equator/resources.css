@@ -97,7 +97,7 @@
 .res-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .eq-site .res-actions a {
   display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px; min-height: 52px; padding: 10px 26px;
-  border: 1px solid #0a3658; border-radius: 99px; color: #0a3658; font-size: 1.0625rem; line-height: 1.2; text-decoration: none;
+  border: 1px solid #0a3658; border-radius: 99px; color: #0a3658; font-size: 1.0625rem; line-height: 1.2; text-align: center; text-decoration: none;
   transition: background-color .2s, color .2s;
 }
 .eq-site .res-actions a:first-child { background: #0a3658; color: #faf9f6; }
@@ -106,7 +106,7 @@
 .res-steps ul { list-style: none; margin: 0; padding: 0; }
 .res-steps li { padding: 16px 0; border-top: 1px solid #0a365833; }
 .res-steps li:first-child { padding-top: 0; border-top: 0; }
-.res-steps li > span { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.res-ways { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .eq-site .res-steps a {
   display: inline-block; min-height: 44px; padding: 9px 0; box-sizing: border-box; color: #0a3658;
   text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px;
@@ -282,4 +282,10 @@
   .res-urgent li span { flex: 1 1 7rem; }
   .res-group { padding-top: 56px; gap: 12px; }
   .res-asks, .res-names { grid-template-columns: minmax(0, 1fr); columns: 1; }
+}
+/* With very large text on a phone, a step's words use the whole card. */
+@media (max-width: 18em) {
+  .eq-site .res-actions a { padding-inline: 14px; }
+  .eq-site .res-step > :is(p, .res-actions, .res-fold) { margin-left: -52px; }
+  .res-plan ol > li:not(:last-child)::after { content: none; }
 }

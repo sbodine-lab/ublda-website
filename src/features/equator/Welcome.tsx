@@ -14,9 +14,10 @@ const GROUND = 330;
 const tones = ["#d2a54b", "#67b8b3", "#8d8839", "#0a3658"];
 const bands = ["#d2a54b", "#67b8b3", "#b0d9cf", "#faf9f6"];
 const PAIR = 252;
-// Two people to a pair, reaching for each other, on both sides of the mark.
+// Two people to a pair, reaching for each other, on both sides of the mark. They
+// reach the edges of the widest screens, and the mark stands left of the middle.
 const crowd = [-1, 1].flatMap((side) =>
-  [0, 1, 2, 3].flatMap((n) =>
+  Array.from({ length: side < 0 ? 6 : 11 }, (_, n) => n).flatMap((n) =>
     [0, 1].map((half) => {
       const left = side < 0 ? 452 - PAIR * (n + 1) : 748 + PAIR * n;
       const steps = n * 2 + (side < 0 ? 1 - half : half) + 1;
@@ -103,7 +104,7 @@ export function Welcome({ values, note, children }: { values: Values; note: stri
             </g>
           </g>
           {bands.map((tone, i) => (
-            <rect key={tone} className="welcome-band" style={{ "--d": i } as CSSProperties} x="-1800" y={GROUND + i * 12.5} width="4800" height="13" fill={tone} />
+            <rect key={tone} className="welcome-band" style={{ "--d": i } as CSSProperties} x="-1800" y={GROUND + i * 12.5} width="5600" height="13" fill={tone} />
           ))}
         </svg>
       </div>

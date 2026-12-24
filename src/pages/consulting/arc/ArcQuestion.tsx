@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
+import { flushSync } from "react-dom";
 import gsap from "gsap";
-import { useMotionPaused } from "../../../features/equator/motionPreference";
+import { holdPlace, useMotionPaused } from "../../../features/equator/motionPreference";
 import { savingData } from "../../../lib/network";
 import { spring } from "../flight/follow";
 import { noCard, pacer } from "../webgl";
@@ -36,6 +37,12 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
     }
     let seats: Seats | undefined;
     let gone = false;
+    // The picture is shorter than the scene.
+    const giveUp = () => {
+      const putBack = holdPlace(document.body);
+      flushSync(() => setFailed(true));
+      putBack();
+    };
     let shown = -1;
     let fine = 1;
     const pace = pacer(26);
@@ -73,6 +80,8 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
       seen = here;
       if (seen) {
         load();
+        // Someone who comes back finds it as it is there, not on its way.
+        camera.set(-scene.getBoundingClientRect().top);
         gsap.ticker.add(tick);
       } else gsap.ticker.remove(tick);
     }, { rootMargin: "60% 0px" });
@@ -87,7 +96,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
         size();
       } catch (error) {
         weak ||= error === noCard;
-        if (!gone) setFailed(true);
+        if (!gone) giveUp();
       }
     };
     watch.observe(scene);
@@ -99,14 +108,13 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
     });
     sizing.observe(stage);
     sizing.observe(title);
-    const lost = () => setFailed(true);
-    el.addEventListener("webglcontextlost", lost);
+    el.addEventListener("webglcontextlost", giveUp);
     return () => {
       gone = true;
       watch.disconnect();
       sizing.disconnect();
       gsap.ticker.remove(tick);
-      el.removeEventListener("webglcontextlost", lost);
+      el.removeEventListener("webglcontextlost", giveUp);
       delete el.dataset.live;
       // Development mounts twice on one canvas, which has to keep its context.
       setTimeout(() => {

@@ -45,7 +45,7 @@
   .eq-site .club-explore > button { padding: 0 2px; }
 }
 /* The narrow screen on the outside of a folding phone. */
-@media (max-width: 319px) { .eq-site .club-head nav { --edge: 4px; padding-inline: 8px 4px; } }
+@media (max-width: 319px) { .eq-site .club-head nav { inset-inline: 4px; padding-inline: 8px 4px; } }
 /* At 400% zoom a laptop shows a few lines at a time, so the menu scrolls away. */
 @media (max-height: 260px) { .club-head { position: absolute; } }
 .eq-site .opps-mark { overflow-wrap: anywhere; }
@@ -67,7 +67,7 @@
   .eq-site .club-evidence { background: #04203a; }
   .eq-site .scene-program .scene-opening { background: linear-gradient(#04203a, #04203acc 40%, transparent 70%); }
   .eq-site :is(.edition-title, .journal, .club-talks)::before,
-  .eq-site :is(.edition-title, .journal, .club-talks, .scene-cover)::after,
+  .eq-site :is(.edition-title, .journal, .club-talks)::after,
   .eq-site :is(.club-evidence, .scene-panel, .guest-gallery)::before { display: none; }
   .eq-site :is(p, li, dd) a:not([class*="btn"], [class*="button"]) { text-decoration: underline; }
   .eq-site :is(.sform, .resources, .opps) :is(input, select, textarea, button) { border-color: #04203a; }

@@ -5,6 +5,12 @@ import { Mark } from "./OpportunityLogo";
 import { OpportunityPhoto } from "./OpportunityPhoto";
 import { download, nearing } from "./opportunityView";
 
+/** What you get often has the pay in it, in the same words or with the same amounts. */
+const says = (get = "", pay: string) => {
+  const amounts = pay.match(/\$[\d,]+/g) ?? [pay];
+  return amounts.every((amount) => new RegExp(`${amount.replace("$", "\\$")}(?!,?\\d)`).test(get));
+};
+
 /** One listing in our own words, with buttons out to the program. */
 export function Writeup({
   o,
@@ -20,11 +26,15 @@ export function Writeup({
   const dialog = useRef<HTMLDialogElement>(null);
   // Selecting text and letting go outside the sheet is not a press outside it.
   const pressed = useRef<EventTarget>(null);
+  const shownAt = useRef(0);
   const dismiss = () => dialog.current?.close();
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
-    if (o && !el.open) el.showModal();
+    if (o && !el.open) {
+      el.showModal();
+      shownAt.current = performance.now();
+    }
     if (!o && el.open) el.close();
     // Keep the page behind the write-up from scrolling.
     const page = document.documentElement.style;
@@ -41,7 +51,7 @@ export function Writeup({
     ? ([
         ["Field", o.fields.join(", ")],
         ["Who", o.who],
-        ["Pay", o.pay && !o.get?.includes(o.pay) ? o.pay : undefined],
+        ["Pay", o.pay && !says(o.get, o.pay) ? o.pay : undefined],
         ["What you get", o.get],
         ["When", [whenLabel(o), nearing(o)].filter(Boolean).join(". ")],
         ["Good to know", o.note],
@@ -56,6 +66,12 @@ export function Writeup({
       aria-labelledby="opps-sheet-h"
       onClose={onClose}
       onPointerDown={(e) => { pressed.current = e.target; }}
+      onClickCapture={(e) => {
+        // The second half of a double click on a tile must not close this or follow a link in it.
+        if (e.detail === 0 || performance.now() - shownAt.current > 400) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
       onClick={(e) => e.target === e.currentTarget && pressed.current === e.currentTarget && dismiss()}
     >
       {o && (

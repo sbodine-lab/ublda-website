@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Pause, Play } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Brand } from "./Brand";
@@ -22,8 +23,23 @@ export function Header({
   const [hover, setHover] = useState(false);
   const expanded = open || hover;
   const [moved, setMoved] = useState(false);
+  /** Until the page has been drawn once in its place, the bar takes its own
+      without gliding there. */
+  const [arriving, setArriving] = useState(true);
   const menu = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const pointer = useRef<{ x?: number; y?: number }>({});
+  /** The page moved the menu under a pointer that rests. */
+  const resting = useRef(false);
+  useLayoutEffect(() => {
+    let frame = 0;
+    // useArrive scrolls the page to its place right after this.
+    queueMicrotask(() => {
+      flushSync(() => setMoved(window.scrollY > 50));
+      frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => setArriving(false))));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   useEffect(() => {
     const scroll = () => setMoved(window.scrollY > 50);
     const escape = (e: KeyboardEvent) => {
@@ -36,20 +52,24 @@ export function Header({
         setHover(false);
       }
     };
-    scroll();
+    const follow = ({ screenX: x, screenY: y }: PointerEvent) => { pointer.current = { x, y }; };
     window.addEventListener("scroll", scroll, { passive: true });
+    document.addEventListener("pointermove", follow, { passive: true });
     document.addEventListener("pointerdown", close);
     document.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("scroll", scroll);
+      document.removeEventListener("pointermove", follow);
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", escape);
     };
   }, []);
+  const travelled = ({ screenX, screenY }: { screenX: number; screenY: number }) =>
+    screenX !== pointer.current.x || screenY !== pointer.current.y;
   return (
     <header
       className={
-        "club-head" + (!moved ? " at-top" : "") + (home ? " on-home" : "")
+        "club-head" + (!moved ? " at-top" : "") + (home ? " on-home" : "") + (arriving ? " is-arriving" : "")
       }
     >
       <nav aria-label="Main">
@@ -62,6 +82,12 @@ export function Header({
           className="club-explore"
           ref={menu}
           onPointerEnter={(e) => {
+            resting.current = !travelled(e);
+            if (e.pointerType === "mouse" && !resting.current) setHover(true);
+          }}
+          onPointerMove={(e) => {
+            if (!resting.current || !travelled(e)) return;
+            resting.current = false;
             if (e.pointerType === "mouse") setHover(true);
           }}
           onPointerLeave={(e) => {

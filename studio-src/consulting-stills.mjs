@@ -21,6 +21,7 @@ await page.route('**/stills', (route) => route.fulfill({ contentType: 'text/html
 const SKIES = [
   { name: 'ross-above', size: [1920, 1800], aspect: 1.6, tall: 1.5, land: 1, keep: [0, 1500] },
   { name: 'ross-above-mobile', size: [780, 2194], aspect: 0.462, tall: 1.3, land: 0.72, keep: [253, 1941] },
+  { name: 'ross-above-tablet', size: [1536, 2662], aspect: 0.75, tall: 1.3, land: 0.72, keep: [307, 2355] },
   { name: 'title-sky', size: [2200, 860], aspect: 1.6, tall: 0.78, climb: 0.92, tip: -0.05 },
   { name: 'title-sky-mobile', size: [780, 900], aspect: 1.6, tall: 0.9, climb: 0.92, tip: -0.04 },
 ]

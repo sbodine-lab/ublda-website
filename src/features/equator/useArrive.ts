@@ -28,6 +28,10 @@ export function findPlace() {
   if (top !== undefined) scrollTo({ top, behavior: "instant" });
 }
 
+let waiting: (() => void)[] = [];
+/** Settles once the next page is drawn and in its place. */
+export const nextArrival = () => new Promise<void>((done) => waiting.push(done));
+
 /** Where the page should be after each move. Links go to the top or their
     target. Back, Forward and Reload return to where the reader was, which
     browsers do unreliably on pages that draw themselves. */
@@ -66,6 +70,17 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
   }, []);
 
   useLayoutEffect(() => {
+    // A second click on a link whose page is still on its way would put that
+    // page in the history twice, and Back would seem to do nothing.
+    const again = (e: MouseEvent) => {
+      if (window.location.pathname === pathname || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if ((e.target as Element).closest<HTMLAnchorElement>("a[href]")?.href === window.location.href) e.preventDefault();
+    };
+    document.addEventListener("click", again, { capture: true });
+    return () => document.removeEventListener("click", again, { capture: true });
+  }, [pathname]);
+
+  useLayoutEffect(() => {
     const moved = previousKey.current !== key;
     const samePage = moved && previousPathname.current === pathname;
     previousKey.current = key;
@@ -93,6 +108,8 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
       : hash && samePage ? undefined
       : () => window.scrollTo({ top: 0, left: 0, behavior });
     go?.();
+    waiting.forEach((done) => done());
+    waiting = [];
     if (target && (hash || moved) && !(type === "POP" && samePage)) {
       const heading = id && id !== "main-content" ? target.querySelector<HTMLElement>("h1, h2, h3") || target : target;
       heading.setAttribute("tabindex", "-1");
@@ -101,9 +118,9 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
     if (!go || behavior === "smooth") return;
     // Type that is still on its way can move the target. Follow it, unless the
     // reader has taken over by then.
-    const waiting = new AbortController();
-    const { signal } = waiting;
-    const stop = () => waiting.abort();
+    const follow = new AbortController();
+    const { signal } = follow;
+    const stop = () => follow.abort();
     for (const input of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(input, stop, { signal, passive: true });
     void document.fonts.ready.then(() =>
       requestAnimationFrame(() => {

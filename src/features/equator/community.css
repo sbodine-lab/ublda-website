@@ -14,7 +14,8 @@
 .growing > div:first-child { position: relative; z-index: 1; width: min(100%, 33vw); }
 .growing-art { position: absolute; inset: 0; display: flex; justify-content: flex-end; align-items: flex-end; }
 .growing-art canvas { width: 100%; height: 100%; }
-.eq-site .growing-art img { width: 60%; height: 100%; max-width: none; border-radius: 0; object-fit: contain; object-position: 50% 100%; }
+.growing-art img + canvas { position: absolute; inset: 0; }
+.eq-site .growing-art img { width: 60%; height: 100%; max-width: none; border-radius: 0; object-fit: contain; object-position: 50% 100%; transform: scale(1.2); transform-origin: 50% 60%; } /* As large as the model it stands in for. */
 .eq-site .growing h2 { font-size: var(--t-display); line-height: .96; }
 .eq-site :is(.growing, .commons) .club-btn { background: #0a3658; color: #faf9f6; }
 .eq-site :is(.growing, .commons) .club-btn:hover { background: #1a5651; }

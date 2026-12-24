@@ -4,11 +4,12 @@ import { beam, glows } from "./props";
 
 export type Place = { left: number; top: number; size: number };
 /** One piece of a model on its hinge. `foot` is where it stands, measured from
-    the piece itself, so it can fold up from wherever it has moved to. */
-type Part = { o: THREE.Object3D; hinge: THREE.Group; foot: THREE.Vector3; wait: number; kind: "whole" | "ground" | "stands" | "drop" | "grow"; still: boolean };
+    the piece itself, so it can fold up from wherever it has moved to. `fold` is
+    how much it leans back while it does. */
+type Part = { o: THREE.Object3D; hinge: THREE.Group; foot: THREE.Vector3; wait: number; kind: "whole" | "ground" | "stands" | "rise" | "drop" | "grow"; fold: number; still: boolean };
 /** A number on its way somewhere, and how fast it is going. */
 type Going = { at: number; speed: number };
-type Held = { model: Model; warm: boolean; picks: THREE.Object3D[]; parts: Part[]; shown: number; p: Going; options: Going[]; step: Going; light: Light };
+type Held = { model: Model; warm: boolean; picks: THREE.Object3D[]; parts: Part[]; shown: number; p: Going; pick: number; options: Going[]; step: Going; light: Light };
 
 /** Missing from the types. */
 type Compiled = THREE.WebGLProgram & { isReady: () => boolean };
@@ -118,20 +119,25 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     const parts = pieces.map((o, i): Part => {
       bounds.setFromObject(o);
       if (bounds.isEmpty()) bounds.set(o.position, o.position);
-      const wide = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z), flat = bounds.max.y - bounds.min.y < 0.45 && wide > 4;
+      // Low and wide is ground. A row of books up on a wall is not.
+      const wide = Math.max(bounds.max.x - bounds.min.x, bounds.max.z - bounds.min.z), flat = bounds.max.y - bounds.min.y < 0.45 && bounds.min.y < 1 && wide > 4;
       const kind: Part["kind"] = o.userData.first ? "whole" : o.userData.enter ?? (flat ? "ground" : "stands"), hinge = new THREE.Group();
       hinge.matrixAutoUpdate = false;
       hinge.add(o);
       model.root.add(hinge);
       bounds.getCenter(at);
-      if (kind === "whole") at.copy(o.position); else if (kind !== "grow") at.y = bounds.min.y;
-      if (kind === "stands") at.z = bounds.min.z;
+      // What comes first grows from one point, or a window would float over its wall.
+      if (o.userData.first) at.set(0, 0, 0); else if (kind === "whole") at.copy(o.position); else if (kind !== "grow") at.y = bounds.min.y;
+      // A deep piece, such as a whole street, comes straight up. On a hinge its
+      // front would swing through the air and then dip under the ground.
+      const fold = kind === "stands" ? clamp((4 - bounds.max.z + bounds.min.z) / 1.5) : 0;
+      at.z = mix(at.z, bounds.min.z, fold);
       return {
-        o, hinge, kind, still: false, foot: at.clone().sub(o.position),
-        wait: o.userData.wait ?? (kind === "whole" || kind === "ground" ? 0 : 0.12 + 0.38 * ((xs[i] - low) / (high - low || 1))),
+        o, hinge, kind, fold, still: false, foot: at.clone().sub(o.position),
+        wait: o.userData.wait ?? (kind === "whole" || kind === "ground" ? 0 : 0.2 + 0.3 * ((xs[i] - low) / (high - low || 1))),
       };
     });
-    h = { model, picks, parts, warm: false, shown: 0, p: settle(0), options: [], step: settle(0), light: daylight() };
+    h = { model, picks, parts, warm: false, shown: 0, p: settle(0), pick: 0, options: [], step: settle(0), light: daylight() };
     // Off the stage, a model costs nothing at all.
     held.set(key, h);
     return h;
@@ -193,7 +199,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     if (s <= 0.002) return false;
     let folding = false;
     for (const part of h.parts) {
-      const { hinge, o, kind } = part, t = clamp((s - part.wait) / 0.5);
+      const { hinge, o, kind, fold } = part, t = clamp((s - part.wait) / 0.5);
       if (t === 1 && part.still) continue;
       folding = true;
       part.still = t === 1;
@@ -201,19 +207,19 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       if (t === 1) hinge.matrix.identity();
       else {
         // Ground unrolls, and pieces fold up along their back edge as in a pop-up book.
-        const soft = smooth(t), up = kind === "stands" || kind === "grow" ? spring(t) : soft;
-        const wide = kind === "ground" || kind === "grow" ? up : mix(kind === "whole" ? 0.7 : 0.55, 1, soft);
+        const soft = smooth(t), up = kind === "stands" || kind === "rise" || kind === "grow" ? spring(t) : soft;
+        const wide = kind === "ground" || kind === "grow" ? up : mix(kind === "whole" ? 0.7 : kind === "drop" ? 0.55 : 1 - 0.45 * fold, 1, soft);
         const tall = kind === "ground" ? smooth(clamp(t * 3)) : kind === "drop" ? wide : up;
         foot.copy(part.foot).add(o.position);
         hinge.matrix.makeTranslation(foot);
-        if (kind === "stands") hinge.matrix.multiply(turned.makeRotationX(-1.15 * (1 - up)));
+        if (fold) hinge.matrix.multiply(turned.makeRotationX(-1.15 * fold * (1 - up)));
         if (kind === "drop") hinge.matrix.multiply(turned.makeTranslation(0, (1 - t) ** 2 * 5, 0));
         hinge.matrix.multiply(turned.makeScale(Math.max(wide, 0.0001), Math.max(tall, 0.0001), Math.max(wide, 0.0001))).multiply(turned.makeTranslation(-foot.x, -foot.y, -foot.z));
       }
       hinge.matrixWorldNeedsUpdate = true;
     }
     Object.assign(h.light, DAY); h.light.from = [-9, 17, 11]; h.light.lamp.power = 0;
-    const f: Frame = { p: h.p.at, time, dt, pick, step: h.step.at, on: (i) => h.options[i]?.at ?? 0, light: h.light, mouse: { x: lean.x, y: lean.y } };
+    const f: Frame = { p: h.p.at, time, dt, pick: h.pick, step: h.step.at, on: (i) => h.options[i]?.at ?? 0, light: h.light, mouse: { x: lean.x, y: lean.y } };
     const cast = h.model.update?.(f);
     return folding || (h.model.update !== undefined && cast !== false);
   }
@@ -253,6 +259,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
         moving = true;
       }
       if (on) {
+        h.pick = pick;
         go(h.p, goal, 10);
         go(h.step, pick, 6.5);
         for (let i = 0; i < 8; i++) go(h.options[i] ??= settle(i === pick ? 1 : 0), i === pick ? 1 : 0, 7.5);
@@ -373,10 +380,13 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     if (gone || h.shown > 0) return;
     held.forEach((o) => seat(o, o === h));
     h.parts.forEach((part) => { part.hinge.visible = true; part.hinge.matrix.identity(); part.still = false; });
+    // What is on its way out stays in the same place while this one gets ready.
+    const was = { at: camera.position.clone(), turn: camera.quaternion.clone() };
     const [start] = h.model.look ? [h.model.look(0)] : h.model.views;
     camera.position.fromArray(start.eye);
     camera.lookAt(c.fromArray(start.at));
     dot();
+    camera.position.copy(was.at); camera.quaternion.copy(was.turn);
     held.forEach((o) => pose(o));
     if (!view.ready) { renderer.clear(); return; }
     step(0);

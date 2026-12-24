@@ -345,8 +345,9 @@ function* team(): Making {
   // The other mountains are paper, a shade paler than the sky.
   const ranges = calm(still(...[[-4.6, 3.3, 3.1], [-1.2, 4.6, 3.6], [2.0, 3.6, 3.2], [5.2, 4.3, 3.0]].flatMap(([x, h, w], i) => [cut(polygon([[-w / 2, 0], [-w * 0.2, h * 0.62], [-w * 0.1, h * 0.6], [0, h], [w * 0.16, h * 0.7], [w * 0.24, h * 0.62], [w / 2, 0]]), 0.03, i % 2 ? "#1a4a7a" : "#1f5486", [x, 0, -5.2 - (i % 2) * 0.12], 0), cut(polygon([[-w * 0.1, h * 0.6], [0, h], [w * 0.16, h * 0.7], [w * 0.05, h * 0.74], [0, h * 0.66], [-w * 0.05, h * 0.72]]), 0.03, "#6f9ccc", [x, 0, -5.16 - (i % 2) * 0.12], 0)])));
   yield;
-  const base = still(plate(blob(6.35, 4.95, 2, 0, 0.1), 0.2, "#dce6ee"), put(-2.75, 0.2, 3.75, tent(C.gold, C.navy), 0.3), put(0.75, 0.2, 3.95, tent("#c4513a", C.navy), -0.25), put(1.6, 0.2, 3.7, tent(C.teal, C.navy), -0.5),
-    // Snow steps to the summit, and the groomed track that comes round the back.
+  const base = still(plate(blob(6.35, 4.95, 2, 0, 0.1), 0.2, "#dce6ee"), put(-2.75, 0.2, 3.75, tent(C.gold, C.navy), 0.3), put(0.75, 0.2, 3.95, tent("#c4513a", C.navy), -0.25), put(1.6, 0.2, 3.7, tent(C.teal, C.navy), -0.5));
+  // Snow steps to the summit, and the groomed track that comes round the back.
+  const stairs = still(
     ...range(16).map((i) => { const t = (i + 1.8) / 17.2, a = STEPS.getPointAt(t), b = STEPS.getTangentAt(t); return put(a.x, a.y - 0.2, a.z, brick(0.32 + noise(i) * 0.05, 0.2, 0.22, "#e6edf2"), Math.atan2(b.x, b.z) + (noise(i, 2) - 0.5) * 0.3); }),
     ...range(2).map((i) => brick(0.09, 0.008, 3.2, "#cbd8e4", [0.72 + i * 0.4, LEDGE, -1.75])));
   yield;
@@ -360,7 +361,7 @@ function* team(): Making {
   /** Down or up in height where the plank lies. */
   const deck = (x: number) => LEDGE + LIFT * clamp((x - 1.6) * 8) * clamp((3.1 - x) * 8);
   let before = -1;
-  const root = group([0, 0, 0], enter(base, "ground"), enter(ranges, "stands", 0), enter(group([0, 0, 0], snow, first, second, third, fourth), "stands", 0.08), enter(firs, "stands", 0.3), ...[stuck, sure, bearer, roped, climber, driver, reach, plank].map((o) => enter(o, "whole", 0.45)));
+  const root = group([0, 0, 0], enter(base, "ground"), enter(ranges, "stands", 0), enter(group([0, 0, 0], snow, stairs, first, second, third, fourth), "stands", 0.08), enter(firs, "stands", 0.3), ...[stuck, sure, bearer, roped, climber, driver, reach, plank].map((o) => enter(o, "whole", 0.45)));
   yield;
   return {
     root,
@@ -612,7 +613,7 @@ function* netflix(): Making {
   paper.castShadow = false;
   let shown = -1, written = "";
   const stool = put(-0.3, F, -0.66, chair("#94613a", 1.13), 0);
-  const root = group([0, 0, 0], enter(set, "stands", 0), enter(canvas, "stands", 0.1), enter(rack, "stands", 0.2), enter(screens, "stands", 0.2), enter(stand2, "stands", 0.35), ...reels.map((r) => enter(r, "whole", 0.4)), ...desks.map((d) => enter(d, "whole", 0.3)), enter(stool, "whole", 0.3), enter(easel, "stands", 0.35), enter(check, "whole", 0.35), ...crew.map(({ m }) => enter(m, "whole", 0.3)), enter(rows, "stands", 0.3), ...crowd.map((c) => enter(c, "stands", 0.3)), enter(guest, "stands", 0.3), enter(ray, "whole", 0.45), enter(lights, "whole", 0.45), enter(paper, "whole", 0.4));
+  const root = group([0, 0, 0], enter(set, "stands", 0), enter(canvas, "stands", 0.1), enter(rack, "stands", 0.2), enter(screens, "stands", 0.2), enter(stand2, "stands", 0.35), ...reels.map((r) => enter(r, "whole", 0.4)), ...desks.map((d) => enter(d, "whole", 0.3)), enter(stool, "whole", 0.3), enter(easel, "stands", 0.35), enter(check, "whole", 0.35), ...crew.map(({ m }) => enter(m, "whole", 0.3)), enter(group([0, 0, 0], rows, ...crowd), "stands", 0.3), enter(guest, "stands", 0.3), enter(ray, "whole", 0.45), enter(lights, "whole", 0.45), enter(paper, "whole", 0.4));
   yield;
   return {
     root,
@@ -631,7 +632,7 @@ function* netflix(): Making {
       const roll = ease(join3, 0, 0.55);
       [[0, -0.05, 0, 0, -0.05], [-5.15, -1.1, 0.5, -DW, -0.05], [5.15, -1.1, -0.5, DW, -0.05]].forEach(([x, z, a, x1, z1], i) => { desks[i].position.set(mix(x, x1, roll), F, mix(z, z1, roll)); desks[i].rotation.y = mix(a, 0, roll); });
       const gather = ease(join3, 0.12, 0.95), take = ease(join3, 0.3, 1), lift = Math.sin(Math.PI * take) * 0.12;
-      check.position.set(mix(3.15, 0, take), F + mix(0.66, 0.025, take) + lift, mix(1.08, 1.42, take)); check.rotation.set(mix(-0.1, 0, take), mix(-0.2, 0, take), 0);
+      check.position.set(mix(3.15, 0, take), F + mix(0.66, 0.025, take) + lift, mix(1.08, 1.42, take) + lift * 3); check.rotation.set(mix(-0.1, 0, take), mix(-0.2, 0, take), 0);
       for (const { m, i, at, route, first, end } of crew) {
         const t = clamp(gather * 1.12 - (at % 3) * 0.05), r = route(t), much = t > 0 && t < 1 ? bump(t, -0.05, 1.05) : 0, stand = i === 0 ? ease(t, 0, 0.12) : 1, sway = Math.sin(time * 1.6 + i * 1.7);
         m.position.set(r.x, F, r.z);
@@ -725,7 +726,7 @@ function* students(): Making {
   teacher.hands.R.add(stick); stick.rotation.x = Math.PI - 0.1; teacher.position.set(0, 0.17, BZ + 1.05);
   const WHEN = [0.1, 0.36, 0.62], STOPS = [-1.72, 1.7, 4.75];
   let last = -1;
-  const root = group([0, 0, 0], enter(hall, "stands", 0.02), ...screens.map((s) => enter(s, "stands", 0.1)), enter(title, "stands", 0.1), enter(bodies, "whole", 0.25), enter(heads, "whole", 0.25), ...hair.map(({ m }) => enter(m, "whole", 0.25)), enter(arms, "whole", 0.25), teacher);
+  const root = group([0, 0, 0], enter(group([0, 0, 0], hall, title), "stands", 0.02), ...screens.map((s) => enter(s, "stands", 0.1)), enter(bodies, "whole", 0.25), enter(heads, "whole", 0.25), ...hair.map(({ m }) => enter(m, "whole", 0.25)), enter(arms, "whole", 0.25), teacher);
   yield;
   return {
     root,

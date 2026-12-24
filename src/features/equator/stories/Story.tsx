@@ -145,13 +145,14 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     const lean = (e: PointerEvent) => { if (e.pointerType === "mouse") stage.current?.lean(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); };
     /* Dragging sideways turns the model. A finger moving up or down still scrolls. */
     let grabbed: number | null = null;
-    const grab = (e: PointerEvent) => { if (e.button || !stage.current) return; grabbed = e.clientX; surface.setPointerCapture(e.pointerId); surface.dataset.held = "true"; };
-    const drag = (e: PointerEvent) => { if (grabbed !== null) stage.current?.pull((grabbed - e.clientX) / Math.min(innerWidth, 700)); };
-    const drop = () => { grabbed = null; delete surface.dataset.held; stage.current?.pull(null); };
+    // A second finger is a pinch, not another hand on the model.
+    const grab = (e: PointerEvent) => { if (e.button || !e.isPrimary || !stage.current) return; grabbed = e.clientX; surface.setPointerCapture(e.pointerId); surface.dataset.held = "true"; };
+    const drag = (e: PointerEvent) => { if (grabbed !== null && e.isPrimary) stage.current?.pull((grabbed - e.clientX) / Math.min(innerWidth, 700)); };
+    const drop = (e: PointerEvent) => { if (!e.isPrimary) return; grabbed = null; delete surface.dataset.held; stage.current?.pull(null); };
     const start = async () => {
       started = true;
       try {
-        const [{ createStage }, { models }] = await Promise.all([import("./models/engine"), load(), document.fonts.load("500 20px ClubSans")]);
+        const [{ createStage }, { models }] = await Promise.all([import("./models/engine"), load(), document.fonts.load("500 20px ClubSans").catch(() => [])]);
         if (gone) return;
         const made = createStage(surface, models);
         stage.current = made;

@@ -49,7 +49,7 @@ export function* stadium(): Generator<void, Place> {
   yield;
 
   // Fans on the benches, in quieter colors than the people on the deck
-  const back = rows.flatMap(([y, from], k) => range(12).map((i) => ({ x: i * 0.6 - 4.12 + (k % 2) * 0.28 + noise(i, k) * 0.1, y: y + 0.045, z: from + 0.26, i: i + k * 12 }))).filter((s) => noise(s.i, 9) > 0.07);
+  const back = rows.flatMap(([y, from], k) => range(12).map((i) => ({ x: i * 0.58 - 4.12 + (k % 2) * 0.28 + noise(i, k) * 0.1, y: y + 0.045, z: from + 0.26, i: i + k * 12 }))).filter((s) => noise(s.i, 9) > 0.07);
   const { top, legs, skin, hair } = crowdShapes("sit", { pose: { armL: [0.55, 0.1, 1.2, 0.5], armR: [0.55, 0.1, 1.2, 0.5] } }), of = (list: string[], k: number) => (i: number) => list[floor(noise(i, k) * list.length)];
   const fans = [many(top, back.length, of(["#1d4a6d", "#2c638c", "#3d6f90", "#c49a4a", "#1d4a6d", "#8fa9b5", "#2c638c"], 3)), many(legs, back.length, of([C.deep, "#3f3a2c", "#4a5a66"], 4)), many(skin, back.length, of(SKIN, 5)), many(hair, back.length, of(["#2a1a12", "#1c1714", "#6b4426", "#8f6234"], 6))];
   /** Everyone behind stands half up, in a wave from one side to the other. */

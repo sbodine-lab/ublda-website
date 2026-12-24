@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { daysUntil } from "./calendarDay";
 import { CRISIS, entryKey, guides, type Contact, type Entry, type Guide } from "./resourceGuides";
 import { resources, type Resource } from "./resourceList";
-import { LastWord } from "./LastWord";
+import { LastWord, Whole } from "./LastWord";
 import { ReadAloud } from "./ReadAloud";
 import { NEEDS, officeActions, tel, type Saved } from "./resourceView";
 
@@ -33,12 +33,12 @@ export function Actions({ list }: { list: Contact[] }) {
 export function GuideSteps({ guide }: { guide: Guide }) {
   return (
     <div className="res-steps">
-      {guide.note && !(guide.noteUntil && daysUntil(guide.noteUntil) < 0) && <p className="res-note">{guide.note}</p>}
+      {guide.note && !(guide.noteUntil && daysUntil(guide.noteUntil) < 0) && <p className="res-note"><Whole text={guide.note} /></p>}
       <ul>
         {guide.steps.map((s) => (
           <li key={s.text}>
-            {s.text}
-            {s.links && <span>{s.links.map((l) => <Reach key={l.label} to={l} />)}</span>}
+            <Whole text={s.text} />
+            {s.links && <span className="res-ways">{s.links.map((l) => <Reach key={l.label} to={l} />)}</span>}
           </li>
         ))}
       </ul>
@@ -52,9 +52,9 @@ export function GuideCard({ guide }: { guide: Guide }) {
     <article className="res-card" id={guide.id}>
       <div>
         <h2 tabIndex={-1}>{guide.title}</h2>
-        <p className="res-lead">{guide.answer}</p>
+        <p className="res-lead"><Whole text={guide.answer} /></p>
         <Actions list={guide.actions} />
-        <ReadAloud />
+        <ReadAloud of={guide.id} />
       </div>
       <GuideSteps guide={guide} />
     </article>
@@ -66,10 +66,10 @@ export function OfficeCard({ resource: r }: { resource: Resource }) {
     <article className="res-card is-office">
       <div>
         <h2 tabIndex={-1}>{r.name}</h2>
-        <p className="res-lead">{r.summary}</p>
-        {r.where && <p>{r.where}</p>}
+        <p className="res-lead"><Whole text={r.summary} /></p>
+        {r.where && <p><Whole text={r.where} /></p>}
         <Actions list={officeActions(r)} />
-        <ReadAloud />
+        <ReadAloud of={r.name} />
       </div>
     </article>
   );
@@ -81,7 +81,7 @@ export function Row({ entry, state }: { entry: Entry; state: Saved }) {
       <li>
         <Link to={`/resources#${entry.guide.id}`} state={state}>
           <span className="res-name"><LastWord of={entry.guide.title}><ArrowRight aria-hidden="true" /></LastWord></span>
-          <span className="res-summary">{entry.guide.answer}</span>
+          <span className="res-summary"><Whole text={entry.guide.answer} /></span>
         </Link>
       </li>
     );
@@ -90,7 +90,7 @@ export function Row({ entry, state }: { entry: Entry; state: Saved }) {
     <li>
       <a href={r.url}>
         <span className="res-name"><LastWord of={r.name}><ArrowUpRight aria-hidden="true" /></LastWord></span>
-        <span className="res-summary">{r.summary}</span>
+        <span className="res-summary"><Whole text={r.summary} /></span>
       </a>
       {r.phone && <a className="res-phone" href={tel(r.phone)} aria-label={`Call ${r.name}, ${r.phone}`}>{r.phone}</a>}
     </li>
@@ -140,7 +140,7 @@ export function Urgent() {
       <div>
       <ul>
         <li><a href="tel:911">911</a><span>If anyone is in danger</span></li>
-        <li><a href="tel:7347648312">734-764-8312</a><span>U-M counseling (CAPS), day or night. Press{"\u00a0"}0</span></li>
+        <li><a href="tel:7347648312">734-764-8312</a><span>U-{"\u2060"}M counseling (CAPS), day or night. Press{"\u00a0"}0</span></li>
         <li><a href="tel:988">988</a><span>Crisis line, day or night</span></li>
       </ul>
       <div className="res-urgent-more">

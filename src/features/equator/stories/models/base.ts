@@ -255,10 +255,11 @@ export function sign(text: string, h = 0.7, ink: string = C.navy, back: string =
 /** A pile of coins. */
 export const coins = (n: number, r = 0.32) => group([0, 0, 0], ...range(n).map((i) => rod(r, r, 0.1, i % 2 ? C.gold : C.honey, [noise(i) * 0.04, i * 0.115, noise(i, 2) * 0.04])));
 /** How a piece comes onto the stage. Pieces standing on the ground fold up like
-    a pop-up book by themselves and wide flat ones unroll. `whole` rises in one
-    piece, `drop` comes down from above and `grow` swells from its own middle.
+    a pop-up book by themselves, unless they are too deep to, and wide flat ones
+    unroll. `rise` comes straight up, `whole` rises in one piece, `drop` comes
+    down from above and `grow` swells from its own middle.
     `wait` from 0 to 0.5 says when, or they go from left to right. */
-export const enter = <T extends THREE.Object3D>(o: T, how: "whole" | "ground" | "stands" | "drop" | "grow", wait?: number) => { o.userData.enter = how; o.userData.wait = wait; return o; };
+export const enter = <T extends THREE.Object3D>(o: T, how: "whole" | "ground" | "stands" | "rise" | "drop" | "grow", wait?: number) => { o.userData.enter = how; o.userData.wait = wait; return o; };
 /** Low ground for a model to stand on. */
 export const slab = (w: number, d: number, color: Color, at: V3 = [0, 0, 0], h = 0.24) => box(w, h, d, color, at, 0.08);
 

@@ -71,8 +71,8 @@ export function MemberCard({ id, values, done = false, since, gradient }: Member
       <div className="mcard-words" ref={words}>
         <strong data-empty={!name} data-long={isLong(name)}>{name || "Your name"}</strong>
         <span className="mcard-studies" data-empty={!studies(values).length}>
-          {year && <i>{year}{major && ","} </i>}
-          {major && <i>{major}</i>}
+          {year && <i>{year}</i>}
+          {major && <i>{year && ", "}{major}</i>}
           {!year && !major && "Year and major"}
         </span>
         {since ? <span>{since}</span> : !consulting && <span data-empty={!uniqname}>{uniqname || "uniqname"}@umich.edu</span>}

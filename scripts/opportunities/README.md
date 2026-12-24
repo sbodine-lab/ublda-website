@@ -21,7 +21,7 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 
 ## Featured picks
 
-`src/features/equator/opportunityPicks.json` holds the lists for the opening view, as ids. Past entries drop out by themselves. Every Monday each mosaic tile gets a new hand of up to three open picks and every visit shows another one, so a longer list of `ids` means more variety. The other sections move through everything that fits them, visit by visit. An id can be in one tile only. Picks that are removed from the listings are skipped, and a section that runs short refills by rule (`opportunityPicks.ts`). `npm test` checks that every pick fits its tile and the eligibility of its section. In `sums`, text before a `|` is a small label above the figure.
+`src/features/equator/opportunityPicks.json` holds the lists for the opening view, as ids. Past entries drop out by themselves. Every Monday each mosaic tile gets a new hand of up to five open picks and every visit shows another one, so a longer list of `ids` means more variety. The other sections move through everything that fits them, visit by visit. An id can be in one tile only. Picks that are removed from the listings are skipped, and a section that runs short refills by rule (`opportunityPicks.ts`). `npm test` checks that every pick fits its tile and the eligibility of its section. In `sums`, text before a `|` is a small label above the figure.
 
 - `mosaic`: open to students without a disability and about disability or accessibility. `photo` needs a `photo` (see Photos), `logo`, `tint` and `wide` need a logo or `mark` that works on white and `sum` needs an entry in `big` or a single amount in `pay`.
 - `atMichigan`, `programs` (only for people with disabilities) and `sums`.

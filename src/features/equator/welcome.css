@@ -41,7 +41,7 @@
     & .welcome-band { transform-origin:-1800px 0; animation:welcome-band .8s calc(var(--d) * 70ms) cubic-bezier(.6,0,.15,1) backwards; }
     & .welcome-one { animation:welcome-rise .6s calc(.25s + var(--d) * 60ms) cubic-bezier(.2,.9,.25,1.1) backwards, welcome-hop .55s calc(2.35s + var(--d) * 80ms) cubic-bezier(.3,0,.4,1); }
     & .welcome-friend { animation:welcome-rise-big .6s .3s cubic-bezier(.2,.9,.25,1.1) backwards; }
-    & .welcome-you { transform-origin:600px 716px; animation:welcome-drop .75s 1.15s backwards; }
+    & .welcome-you { transform-origin:600px 716px; animation:welcome-drop .75s 1.15s backwards, welcome-fade .15s 1.15s backwards; }
     & .welcome-a { transform-box:fill-box; transform-origin:50% 100%; animation:welcome-grow .5s 1.75s cubic-bezier(.2,.9,.25,1.15) backwards; }
     & .welcome-over { animation:welcome-fade .3s 2s backwards; }
     & .welcome-jump { animation:welcome-hop-big .6s 2.3s cubic-bezier(.3,0,.4,1); }
@@ -50,7 +50,7 @@
 @keyframes welcome-fade { from { opacity:0; } }
 @keyframes welcome-band { from { transform:scaleX(0); } }
 @keyframes welcome-rise { from { transform:translateY(260px); } }
-@keyframes welcome-rise-big { from { transform:translateY(480px); } }
+@keyframes welcome-rise-big { from { transform:translateY(560px); } }
 @keyframes welcome-grow { from { transform:scaleY(0); } }
 @keyframes welcome-drop {
   from { transform:translateY(-760px); animation-timing-function:cubic-bezier(.5,0,.9,.6); }
@@ -61,3 +61,4 @@
 @keyframes welcome-hop { 45% { transform:translateY(-34px); } }
 @keyframes welcome-hop-big { 45% { transform:translateY(-70px); } }
 @media (forced-colors:active) { .eq-site .welcome-save { border:1px solid ButtonText; } .welcome-card .mcard { border:1px solid CanvasText; } }
+@media print { .welcome-scene { display:none; } .welcome-card .mcard { border:1px solid #000; } }

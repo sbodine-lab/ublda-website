@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Mail } from "lucide-react";
 import { board } from "./content";
+import { EmailText } from "./EmailText";
 import { MEET_THE_CLUBS, RECRUITING_EMAIL, RUSH, recruitingSteps } from "../../lib/recruiting";
 import { useClock } from "../../lib/useClock";
 import "./recruiting.css";
@@ -62,7 +63,7 @@ export function RecruitingTimeline() {
           For recruiting questions, reach out to {contact.name}, {contact.role}.
         </p>
         <a href={`mailto:${RECRUITING_EMAIL}`}>
-          <Mail aria-hidden="true" /> {RECRUITING_EMAIL}
+          <Mail aria-hidden="true" /> <EmailText of={RECRUITING_EMAIL} />
         </a>
       </div>
     </section>

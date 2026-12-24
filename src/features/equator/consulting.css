@@ -17,11 +17,11 @@
 .eq-site .edition .program-nav { justify-content: flex-start; gap: 8px; padding: 0 var(--edge) clamp(40px, 5vw, 72px); }
 .eq-site .edition .scene + .program-nav { justify-content: center; padding-top: 48px; }
 
-.program-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 var(--edge); }
+.program-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 16px; padding: 0 var(--edge); }
 .program-doors > div { display: flex; flex-direction: column; align-items: flex-start; min-height: min(400px, 48svh); padding: clamp(24px, 3.2vw, 56px); border-radius: 24px; background: #fff; }
 .eq-site .edition .program-doors h2 { margin: 0 0 16px; }
 .eq-site .edition .program-doors p { margin: 0 0 32px; max-width: 44ch; font-size: 1.125rem; line-height: 1.5; }
-.eq-site .program-doors .club-btn { margin-top: auto; padding: 0 32px; }
+.eq-site .program-doors .club-btn { min-width: min(100%, 210px); margin-top: auto; padding: 0 32px; }
 
 .eq-site .edition .arc-study ul { margin: 0 0 40px; padding: 0; list-style: none; }
 .eq-site .edition .arc-study li { margin: 0; padding: 0 0 clamp(20px, 2.4vw, 36px); max-width: 17em; font: 400 var(--t-title)/1.06 var(--serif); letter-spacing: -.025em; text-wrap: balance; }

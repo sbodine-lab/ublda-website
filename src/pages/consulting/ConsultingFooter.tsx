@@ -24,6 +24,8 @@ export function ConsultingFooter() {
             <picture onTransitionEnd={() => setFaded(status === "drawn")}>
               <source media="(max-width:767px)" type="image/avif" srcSet="/consulting/ross-above-mobile.avif" />
               <source media="(max-width:767px)" srcSet="/consulting/ross-above-mobile.webp" />
+              <source media="(max-aspect-ratio: 11/10)" type="image/avif" srcSet="/consulting/ross-above-tablet.avif" />
+              <source media="(max-aspect-ratio: 11/10)" srcSet="/consulting/ross-above-tablet.webp" />
               <source type="image/avif" srcSet="/consulting/ross-above.avif" />
               <img src="/consulting/ross-above.webp" alt="" width={1920} height={1500} loading="lazy" decoding="async" />
             </picture>

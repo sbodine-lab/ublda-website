@@ -92,7 +92,7 @@ function remember(root: HTMLElement) {
   const active = document.activeElement
   const focused = active && active !== document.body && root.contains(active) ? mark(active as HTMLElement) : undefined
   const tapped = window.tapped && root.contains(window.tapped) ? mark(window.tapped) : undefined
-  const folds = all<HTMLDetailsElement>('details').map((it) => ({ find: mark(it), open: it.open }))
+  const folds = all<HTMLDetailsElement>('details[data-turned]').map((it) => ({ find: mark(it), open: it.open }))
   const fields = all<Field>('input, textarea, select').filter(touched).map((it) => ({ find: mark(it), value: it.value }))
   const place = scrollY > 0 ? all(':is(main, footer) :is(h1, h2, h3, p:not(.sr-only), img, a[href])').find((it) => {
     const { top } = it.getBoundingClientRect()
@@ -104,9 +104,7 @@ function remember(root: HTMLElement) {
   return () => {
     for (const { find, open } of folds) {
       const fold = find()
-      // A link to a closed list opens it, and in the file it is still closed.
-      const asked = fold?.open && location.hash === `#${fold.id}`
-      if (fold && fold.open !== open && !asked) fold.open = open
+      if (fold) fold.open = open
     }
     for (const { find, value } of fields) {
       const field = find()

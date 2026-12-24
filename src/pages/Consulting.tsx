@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, useLocation } from 'react-router-dom'
 import { SiteForm } from '../features/equator/SiteForm'
+import { EmailText } from '../features/equator/EmailText'
 import { GuidedForm } from '../features/equator/GuidedForm'
 import { RecruitingTimeline } from '../features/equator/Recruiting'
 import '../features/equator/join.css'
@@ -94,7 +95,7 @@ function Overview() {
       </div>
       <div>
         <h2>For students</h2>
-        <p>As an analyst you research a client’s question and present a recommendation with your team. Any U-M undergraduate can apply. {applications}</p>
+        <p>As an analyst you research a client’s question and present a recommendation with your team. Any U-{'\u2060'}M undergraduate can apply. {applications}</p>
         <Link className="club-btn is-navy" to="/consulting/apply">{form}</Link>
       </div>
     </section>
@@ -150,16 +151,17 @@ function Recruitment() {
 }
 
 function Contact() {
+  const { key } = useLocation()
   return <section className="report-grid write contact">
     <div className="sform-card">
       <h2>Propose a project</h2>
-      <SiteForm id="partner" fixed={{ way: 'Propose a consulting project' }} />
+      <SiteForm key={key} id="partner" fixed={{ way: 'Propose a consulting project' }} />
     </div>
     <ul className="desk" aria-label="Project managers">
       {LEADERS.map(({ name, role, email }) => <li key={email}>
         <strong>{name}</strong>
         {role}
-        <a href={`mailto:${email}`}>{email}</a>
+        <a href={`mailto:${email}`}><EmailText of={email} /></a>
       </li>)}
     </ul>
   </section>

@@ -62,6 +62,17 @@ test('the sun sets in this window and never rises in it', () => {
   assert.ok(noon.uWest[1] > 10 * light(-20, 265).uWest[1])
 })
 
+test('the afterglow stays in the west until it is gone', () => {
+  const moon = moonAt(0, 42.28, -83.74)
+  // What the glow adds to the sky over the sunset, a minute of dusk at a time.
+  const glow = (height: number) => {
+    const sun = { height, bearing: 307 }
+    const { uGlow, uFrom } = roomLight(lightOf(sun, FAIR), sun, moon)
+    return uGlow[0] * Math.max(0, uFrom[2]) ** 4
+  }
+  for (let height = -3.2; height > -14; height -= 0.16) assert.ok(Math.abs(glow(height) - glow(height - 0.16)) < 0.06, `${height}`)
+})
+
 test('the trees follow the year and snow on the ground', () => {
   const on = (month: number, day: number, settled = 0) => townOf({ season: seasonOf(Date.UTC(2026, month - 1, day)), settled })
   assert.equal(on(1, 15).town, 'bare')

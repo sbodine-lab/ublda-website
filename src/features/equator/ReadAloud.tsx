@@ -32,14 +32,15 @@ const spoken = (text: string) =>
 const BLOCKS = "h2, h3, p, .res-actions a, .res-steps li";
 
 /** Reads the card or section it sits in, marking the part being read. Starts
-    only when pressed, so it never talks over a screen reader on its own. */
-export function ReadAloud({ within = ".res-card, .res-plan" }: { within?: string }) {
+    only when pressed, so it never talks over a screen reader on its own. It
+    stops when `of`, what the card shows, changes under it. */
+export function ReadAloud({ of, within = ".res-card, .res-plan" }: { of: string | number; within?: string }) {
   const can = useSyncExternalStore(onVoices, hasVoice, () => false);
   const [reading, setReading] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const halt = useRef<(() => void) | null>(null);
 
-  useEffect(() => () => halt.current?.(), []);
+  useEffect(() => () => halt.current?.(), [of]);
   useEffect(() => {
     if (!reading) return;
     const off = new AbortController();

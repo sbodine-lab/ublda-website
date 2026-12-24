@@ -227,14 +227,15 @@ export function whenLabel(o: Opportunity, now = new Date()) {
 /** The one date that matters now, in a few words. Empty when none is posted. */
 export function nextDate(o: Opportunity, now = new Date()) {
   const by = dueBy(o, now);
-  if (o.opens && daysUntil(o.opens, now) > 0) return `Opens ${shortDate(o.opens)}`;
-  if (by && !notOpen(o, now)) return `${o.type === "Events" ? "Register" : "Apply"} by ${shortDate(by)}`;
+  const event = o.type === "Events";
+  if (o.opens && daysUntil(o.opens, now) > 0) return `${event ? "Registration opens" : "Opens"} ${shortDate(o.opens)}`;
+  if (by && !notOpen(o, now)) return `${event ? "Register" : "Apply"} by ${shortDate(by)}`;
   return "";
 }
 
 /** Not taking applications right now: closed, not yet open or dates unknown. */
 export function notOpen(o: Opportunity, now = new Date()) {
-  if (passed(o, now) || /not open yet/i.test(o.when)) return true;
+  if (passed(o, now) || /not (?:open|posted) yet/i.test(o.when)) return true;
   const from = opening(o);
   if (from && daysUntil(from, now) > 0) return true;
   if (o.starts || dueBy(o, now)) return false;
@@ -271,6 +272,8 @@ export const opportunities = current(allOpportunities);
 
 /** Students without a disability can take part. */
 export const forEveryone = (o: Opportunity) => o.open === "Everyone" || o.open === "U-M students";
+/** Every scholarship is money, also when its amount isn't posted. */
+export const forMoney = (o: Opportunity) => Boolean(o.pay) || o.type === "Scholarships and grants";
 /** Only for people with disabilities, or a group named in `only`. */
 export const forDisabled = (o: Opportunity) => o.open === "Disabled students" || o.open === "Specific disability";
 

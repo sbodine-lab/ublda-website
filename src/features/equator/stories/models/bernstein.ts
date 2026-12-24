@@ -138,7 +138,7 @@ function* buses(): Making {
   yield;
   let was = -1;
   yield;
-  const root = all(lay(soft(10.7, 0.1, 9.4, navy, [0.1, -0.04, -0.4]), ...[2.96, -3.75].map((z) => box(10.5, 0.12, 2.4, STONE, [0.1, 0.04, z])), ...range(7).map((i) => box(0.8, 0.02, 0.08, sand, [i * 1.57 - 4.6, 0.055, -1.1]))), city, enter(bus, "whole"), enter(taxi, "whole"), enter(rider, "whole", 0.3), shine);
+  const root = all(lay(soft(10.7, 0.1, 9.4, navy, [0.1, -0.04, -0.4]), ...[2.96, -3.75].map((z) => box(10.5, 0.12, 2.4, STONE, [0.1, 0.04, z])), ...range(7).map((i) => box(0.8, 0.02, 0.08, sand, [i * 1.57 - 4.6, 0.055, -1.1]))), city, enter(bus, "whole", 0.15), enter(taxi, "whole", 0.15), enter(rider, "whole", 0.3), shine);
   yield;
   root.add(...LAMPS.map((at) => group(at, lamppost(2.3))), ...[-4.2, 5.1].map((x) => group([x, 0.14, -2.75], tree(pine, 1.1))), turn(group([-3.6, 0.16, 3.4], bench(WOOD, 1.6)), 0.35));
   yield;
@@ -364,7 +364,7 @@ function* park(): Making {
     root.add(group([x, 0.14, z], tree([pine, BRICK, teal, olive][i % 4], 0.8 + noise(i) * 0.4)));
     if (i % 3 === 1) yield;
   }
-  const fans = [extra([-2.95, 0.14, 4.2], 2.2, 1, "wave", 1.05), extra([-2.3, 0.14, 4.3], 2.5, 7, "clap", 1.03)];
+  const fans = [extra([-2.98, 0.14, 4.35], 2.2, 1, "wave", 1.05), extra([-2.32, 0.14, 4.42], 2.5, 7, "clap", 1.03)];
   yield;
   root.add(enter(join(bridge, ...fans, ...spots.flatMap(([x, z]) => [rod(0.024, 0.05, 0.7, deep, [x, 0.14, z], 6), ball(0.115, paper, [x, 0.86, z])])), "whole", 0.3));
   yield;
@@ -413,9 +413,9 @@ function* court(): Making {
   const lamps = glows(10, AMBER, 0.7), drop = beam([hx, 6.6, hz + 0.5], [hx, 1.6, hz + 0.45], 1.25, LIT, 0.5, 0.12);
   const shafts = [0, 2, 4].map((i) => beam([BAYS[i], 5.1, -4.4], [BAYS[i] + 2.6, 0.2, 2.6], 0.85, PALE, 0.6, 0.3));
   const root = all(enter(lay(plate(10.5, 0.16, 9.7, "#7d5a30", [0, 0, -0.2]), box(1.6, 0.02, 5.6, gold, [0, 0.155, 1.9]), box(1.45, 0.02, 5.5, "#8f3f35", [0, 0.17, 1.9]), box(10.6, 0.3, 3.5, pine, [0, 0.16, -2.75])), "ground"),
-      enter(all(hall, ...BAYS.map((x) => plain(cut(arch(0.36, 1.15), 0.03, glass, [x, 3.85, -4.54], 0)))), "stands", 0.1), enter(all(drop, ...shafts), "whole", 0.5), lamps);
+      enter(all(hall, ...BAYS.map((x) => plain(cut(arch(0.36, 1.15), 0.03, glass, [x, 3.85, -4.54], 0)))), "stands", 0.18), enter(all(drop, ...shafts), "whole", 0.5), lamps);
   yield;
-  root.add(enter(lay(...bench), "stands", 0.2));
+  root.add(enter(lay(...bench), "stands", 0.26));
   yield;
   const listening: THREE.Object3D[] = [];
   for (const i of range(10)) {

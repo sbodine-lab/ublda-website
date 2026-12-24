@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { shader } from '../src/features/equator/cardGradient.ts'
 import { majorColors, memberLook } from '../src/features/equator/cardLooks.ts'
+import { lines } from '../src/features/equator/cardPicture.ts'
 import { siteForms, years } from '../src/lib/siteForms.ts'
 
 test('a new version of the gradient still takes our three changes', () => {
@@ -30,4 +31,14 @@ test('a card has five brand colours for any answer, and typing on keeps them', (
       assert.ok(colors.every((c) => brand.includes(c)), `${name} ${major}`)
     }
   assert.deepEqual(memberLook({ major: 'H' }), memberLook({ major: 'History of Art' }))
+})
+
+test('a name keeps all of its letters in the saved picture while two lines can hold them', () => {
+  const pen = { measureText: (text: string) => ({ width: [...text].length }) as TextMetrics }
+  assert.deepEqual(lines(pen, 'Zoë', 10), ['Zoë'])
+  assert.deepEqual(lines(pen, 'Zoë  O’Brien-Núñez', 12), ['Zoë O’Brien-', 'Núñez'])
+  assert.deepEqual(lines(pen, 'Wolfeschlegelstein', 10), ['Wolfeschle', 'gelstein'])
+  assert.deepEqual(lines(pen, 'Li Wolfeschlegelstein', 10), ['Li', 'Wolfeschl…'])
+  assert.deepEqual(lines(pen, 'Mary Ann Elizabeth Smith', 10), ['Mary Ann', 'Elizabeth…'])
+  assert.deepEqual(lines(pen, '', 10), [''])
 })

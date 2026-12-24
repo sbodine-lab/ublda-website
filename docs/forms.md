@@ -21,7 +21,7 @@ Joining is the only way to sign up. Rows in the Membership tab marked "Email lis
 - `src/features/equator/Welcome.tsx` is what a new member sees. Their card stays on the page and "Save your card" makes a picture of it with `cardPicture.ts`. The picture is drawn in the browser and nothing is sent. The consulting form has no card, because sending it only shows interest.
 - `src/features/equator/SiteForm.tsx` draws the partner and contact forms. A link such as `/contact?topic=speaker` skips the topic question.
 - `src/features/equator/useSend.ts` sends every form. It gives up after a minute without an answer.
-- `src/lib/drafts.ts` keeps unsent answers while the tab stays open, so leaving a form and coming back loses nothing. A sent form is forgotten. Nothing is saved on the device.
+- `src/lib/drafts.ts` keeps unsent answers while the tab stays open, so leaving a form and coming back loses nothing. A sent form is forgotten. Someone who leaves while a form sends finds out how it went when they come back (`useSend.ts`). Nothing is saved on the device.
 - The hidden field in `FormParts.tsx` catches bots. A browser can fill it for a real person, so the page empties it and asks them to press the button again.
 - `src/lib/recruiting.ts` holds the recruiting timeline and the Meet the Clubs dates.
 - `google-apps-script.js` is a copy of the script attached to the Sheet. It checks each entry again and adds one row. It never returns anything from the Sheet.

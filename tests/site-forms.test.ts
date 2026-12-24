@@ -170,7 +170,8 @@ test('an answer that is too long is turned down on the page and in the script, n
 })
 
 test('pasted addresses and names with accents, quotes or emoji come out right', () => {
-  for (const email of [' zoe@example.com ', 'mailto:zoe@example.com', 'Zoë O <zoe@example.com>', 'zoe@example.com.']) assert.equal(tidy({ email }).email, 'zoe@example.com')
+  assert.equal(tidy({ uniqname: '\u202atesters\u200b\u202c' }).uniqname, 'testers')
+  for (const email of [' zoe@example.com ', '\u202azoe@example.com\u202c', 'mailto:zoe@example.com', 'Zoë O <zoe@example.com>', 'zoe@example.com.']) assert.equal(tidy({ email }).email, 'zoe@example.com')
   assert.equal(tidy({ resume: 'docs.google.com/document/d/1' }).resume, 'https://docs.google.com/document/d/1')
   assert.equal(tidy({ resume: 'https://example.com/a' }).resume, 'https://example.com/a')
   for (const [name, letters, first] of [['Zoë O’Brien-Núñez 🎉', 'ZO', 'Zoë'], ['🎉 Zoë', 'Z', 'Zoë'], ['“D’Angelo” (Dee) Smith', 'DS', '“D’Angelo”'], ['E\u0301lodie', 'E\u0301', 'E\u0301lodie'], ['🎉', '🎉', '🎉'], ['', '', undefined]] as const) {

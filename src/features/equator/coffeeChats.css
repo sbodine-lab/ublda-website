@@ -54,6 +54,8 @@
 @keyframes chat-steam { from { transform: translateY(5px); } to { transform: translateY(-5px); } }
 
 @media (min-width: 768px) { .chat-card br { display: none; } }
+/* The longest name stays on one line like the others. */
+@media (min-width: 768px) and (max-width: 1399px) { .chat-card strong { font-size: 1.25rem; } }
 @media (max-width: 767px) {
   .chats { --side: var(--edge, 20px); }
   .chats-top p { margin-left: 0 !important; }

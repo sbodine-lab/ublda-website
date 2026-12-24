@@ -30,7 +30,7 @@ export function SiteForm({ id, preset: given, fixed, onDone }: { id: SiteFormId;
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const { state, problem, send, clearProblem } = useSend(id, { draft });
+  const { state, problem, send, clearProblem } = useSend(id, { draft, about: `${draft} ${fixed?.way ?? ""}` });
   const told = useEffectEvent(() => onDone?.());
   useEffect(() => {
     if (state !== "done") return;
@@ -79,7 +79,7 @@ export function SiteForm({ id, preset: given, fixed, onDone }: { id: SiteFormId;
       if (name !== TRAP) drafts.set(draft, { ...drafts.get(draft), [name]: value });
     }}>
       {spec.fields.map((f) => (
-        <FormField key={f.name} f={f} id={`${uid}-${f.name}`} error={errors[f.name]} preset={preset[f.name]}
+        <FormField key={f.name} f={f} id={`${uid}-${f.name}`} error={errors[f.name]} preset={preset[f.name]} sending={state === "sending"}
           onPick={f.name === "topic" ? setTopic : undefined}
           clear={() => errors[f.name] && setErrors((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== f.name)))} />
       ))}
@@ -93,7 +93,8 @@ export function SiteForm({ id, preset: given, fixed, onDone }: { id: SiteFormId;
   );
 }
 
-function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: string; error?: string; preset?: string; clear: () => void; onPick?: (value: string) => void }) {
+/** Words hold still while they are sent, so none typed then are lost. */
+function FormField({ f, id, error, preset, sending, clear, onPick }: { f: Field; id: string; error?: string; preset?: string; sending: boolean; clear: () => void; onPick?: (value: string) => void }) {
   const kind = f.kind ?? "text";
   const about = [f.hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   const label = (
@@ -125,7 +126,7 @@ function FormField({ f, id, error, preset, clear, onPick }: { f: Field; id: stri
       </fieldset>
     );
   const shared = {
-    id, name: f.name, required: f.required, defaultValue: preset ?? "", "aria-invalid": error ? true : undefined,
+    id, name: f.name, required: f.required, defaultValue: preset ?? "", readOnly: sending, "aria-invalid": error ? true : undefined,
     "aria-describedby": about, autoComplete: f.autoComplete,
   };
   return (

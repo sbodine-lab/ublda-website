@@ -250,8 +250,11 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
         take("over", { drawn: kept.unit, screen, strength: shot.clouds });
         fill();
       }
+      // As the camera turns up, the top of the photograph draws in. It grows
+      // enough that its sides stay past the edges of the screen.
+      const grow = Math.max(1 + turned * 0.5, width / frame[2] / Math.max(0.4, Math.cos(turned) - shot.lens * Math.sin(turned)));
       take("front", {
-        ...view, screen, building: 5, frame, tilt: turned, built: photograph ? shot.building : 0, drop_: shot.lens * (turned * 1.06 + shot.fall), grow: 1 + turned * 0.5,
+        ...view, screen, building: 5, frame, tilt: turned, built: photograph ? shot.building : 0, drop_: shot.lens * (turned * 1.06 + shot.fall), grow,
         clock: clock % 60, paper: PAPER, mist: [0.9, 0.94, 0.975], misty: shot.fade * 0.7, page: shot.page, detail: 1, eye,
       });
       fill();

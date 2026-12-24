@@ -273,7 +273,7 @@ function* opening(): Making {
   const level = new THREE.Quaternion();
   let odd = 0;
   return {
-    root: stage(still, town, name, board, garden, plan, ...[...crew, page].map((c) => group(O, c)), halo),
+    root: stage(still, enter(group(O, town, name, board), "stands", 0.16), enter(group(O, garden, plan, halo), "stands", 0.26), ...[...crew, page].map((c, i) => enter(group(O, c), "stands", 0.32 + i * 0.03))),
     ...model,
     update({ p, time, dt, light }) {
       const dusk = ease(p, 0, 0.7), talk = ease(p, 0.68, 0.78);
@@ -423,7 +423,7 @@ function* topics(): Making {
   };
   const enterShop = new THREE.CatmullRomCurve3([[-0.2, 1.9], [0.75, 1.35], [1.02, 0.55], [1.12, -0.1], [1.4, -0.42]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, "centripetal"), at = new THREE.Vector3(), way = new THREE.Vector3(), seen: number[] = [];
   return {
-    root: stage(block, ...rooms.map((o) => group(O, o)), group(O, ...labels), group(O, ...cast), halo),
+    root: stage(block, ...[[4], [2, 3], [0, 1]].flatMap((ones, i) => [enter(group(O, ...ones.map((k) => rooms[k]), ...(i ? [] : labels)), "rise", 0.1 + i * 0.1), enter(group(O, ...cast.filter((who) => ones.includes(who.room))), "rise", 0.2 + i * 0.1)]), enter(halo, "whole", 0.45)),
     views: [view, view], look, alive: true,
     update({ p, time, on, light }) {
       const lit = range(5).map(on), sum = lit.reduce((a, b) => a + b, 0) || 1, best = max(...lit);
@@ -592,7 +592,7 @@ function* dinner(): Making {
   const { model } = swing([-0.5, 0.36, 21.5, -0.1, 1.75, -0.2], [-0.22, 0.42, 20.8, 0.05, 1.75, -0.2], [0.2, 0.31, 20, 0.2, 1.8, -0.1]);
   let odd = 0;
   return {
-    root: stage(group(O, back, ...panes, bulbs), group(O, feast, glasses, flames), dog, ...guests, bowl, basket, group(O, halos)),
+    root: stage(group(O, back, ...panes, bulbs), enter(group(O, feast, glasses, flames), "stands", 0.06), dog, ...guests, bowl, basket, group(O, halos)),
     ...model,
     update({ p, time, dt, light }) {
       const night = ease(p, 0.05, 0.6), flicker = sin(time * 7) * 0.02 + sin(time * 11.3) * 0.015;

@@ -210,9 +210,9 @@
 }
 @media (prefers-reduced-motion: reduce) { .eq-site .opps .cat-fields a, .opps [class^="cat-"] button, .opps [class^="cat-"] button * { transition: none; } }
 
-/* New picks fade in where the last ones were. */
+/* New picks fade in where the last ones were. The tiles themselves stay, so the page never blinks. */
 @media (prefers-reduced-motion: no-preference) {
-  .eq-site:not([data-motion-paused="true"]) .is-turned > li > button { animation: cat-turn .5s both; }
+  .eq-site:not([data-motion-paused="true"]) .is-turned > li > button > * { animation: cat-turn .5s both; }
   @keyframes cat-turn { from { opacity: 0; } }
 }
 

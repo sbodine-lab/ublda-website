@@ -33,13 +33,13 @@ export function JoinPage() {
   const [open, setOpen] = useState<{ key: string; program: Program | null }>({ key, program: linked });
   // Answers carry over when someone switches between the two.
   const [answers, setAnswers] = useState<Values>({});
-  const [sent, setSent] = useState<Program[]>([]);
+  const [sent, setSent] = useState<Partial<Record<Program, Values>>>({});
   // A link to this page opens the form it asks for. Join in the menu asks for
   // neither, so the next person at a shared laptop starts with empty forms.
   if (open.key !== key) {
     setOpen({ key, program: hash ? open.program : linked });
-    if (!hash && !linked && sent.length) {
-      setSent([]);
+    if (!hash && !linked && Object.keys(sent).length) {
+      setSent({});
       setAnswers({});
     }
   }
@@ -109,7 +109,7 @@ export function JoinPage() {
               <span className="joinup-back" aria-hidden="true" />
               {open.program === id ? (
                 <GuidedForm id={id} {...form} start={answers} onChange={setAnswers}
-                  sent={sent.includes(id)} onSent={() => setSent((all) => [...all, id])} />
+                  sent={sent[id]} onSent={(values) => setSent((all) => ({ ...all, [id]: values }))} />
               ) : (
                 <div className="joinup-offer">
                   <div>

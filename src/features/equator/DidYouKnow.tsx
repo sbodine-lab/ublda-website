@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowUpRight, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PageHeading } from "./PageHeading";
 import { thisWeeksPicks } from "./didYouKnow";
-import { LastWord } from "./LastWord";
+import { LastWord, Whole } from "./LastWord";
 import { ReadAloud } from "./ReadAloud";
 import { useDay } from "./useDay";
 import { openInPlace } from "./openInPlace";
@@ -21,14 +21,14 @@ export function DidYouKnow() {
       <section className="dyk-now" aria-labelledby="week-h">
         <div className="dyk-week">
           <h2 id="week-h">Week of {since}</h2>
-          <ReadAloud within="section" />
+          <ReadAloud of={week} within="section" />
         </div>
         <ul className="dyk-picks" data-look={week % 4} key={week}>
           {picks.map((k) => (
             <li key={k.id}>
               <h3>{k.fact}</h3>
               <div>
-                <p>{k.detail}</p>
+                <p><Whole text={k.detail} /></p>
                 <a href={k.url}><LastWord of={k.link}><ArrowUpRight aria-hidden="true" /></LastWord></a>
               </div>
             </li>
@@ -43,7 +43,7 @@ export function DidYouKnow() {
               <details key={k.id} className="res-fold" name="earlier">
                 <summary onClick={openInPlace}><h3>{k.fact}</h3><Plus aria-hidden="true" /></summary>
                 <div className="dyk-more">
-                  <p>{k.detail}</p>
+                  <p><Whole text={k.detail} /></p>
                   <a href={k.url}><LastWord of={k.link}><ArrowUpRight aria-hidden="true" /></LastWord></a>
                 </div>
               </details>

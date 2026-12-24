@@ -50,6 +50,7 @@
 .eq-site .guided .sform-problem a { color: inherit; }
 .eq-site .guided .sform-problem:empty { display: none; }
 .guided-done { grid-row: 1 / -1; justify-content: center; }
+.guided .guided-body.guided-done { padding-top: var(--in); }
 .eq-site .edition .guided-done h2 { margin: 0 0 14px; color: inherit; font: 400 clamp(2.5rem, 5vw, 4.25rem)/1.02 var(--serif); letter-spacing: -.035em; overflow-wrap: anywhere; outline: none; }
 .eq-site .edition .guided-done > p { text-wrap: pretty; margin: 0; color: inherit; font-size: 1.25rem; line-height: 1.4; }
 .guided-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 34px 0 0; padding: 0; list-style: none; }
@@ -63,7 +64,7 @@
 
 /* Motion runs unless the device or the Pause button says otherwise. */
 @media (prefers-reduced-motion: no-preference) {
-  .eq-site:not([data-motion-paused="true"]) .guided :is(.guided-head, .guided-body) { animation: guided-in .5s .12s cubic-bezier(.2,.8,.2,1) backwards; }
+  .eq-site:not([data-motion-paused="true"]) .guided :is(.guided-head, .guided-body) { animation: guided-in .5s .24s cubic-bezier(.2,.8,.2,1) backwards; }
 }
 .eq-site[data-motion-paused="true"] .guided * { transition: none; }
 @media (prefers-reduced-motion: reduce) { .guided * { transition: none !important; } }
@@ -95,8 +96,9 @@
   .eq-site .guided-next { align-self: stretch; margin-top: 22px; padding: 0 16px; }
   .guided-done { grid-row: 2; }
 }
-/* The card stays in view on phones while someone picks from a long list. */
-@media (max-width: 767px) and (min-height: 600px) {
+/* The card stays in view on phones while someone picks from a long list. In rems,
+   since large text or a very narrow phone puts the menu on two lines over it. */
+@media (max-width: 767px) and (min-width: 18.75rem) and (min-height: 37.5rem) {
   .guided-stage { grid-area: 1 / 1 / -1 / 1; align-self: start; position: sticky; top: 50px; z-index: 1; }
   .guided-options button { scroll-margin-top: 220px; }
 }

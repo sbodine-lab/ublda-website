@@ -156,14 +156,14 @@ export const aide = (skin: string, hair: Hair, more: Look = {}) => { const o = w
 function* lease(): Making {
   const tiles = "bj 206 3 300 280 21 0|bw 206 200 3 280 24 -151" + range(9).map((i) => `|ba 206 0.8 0.8 280 ${40 + i * 21} -149`).join("") + range(10).map((i) => `|ba 0.8 196 0.8 ${187 + i * 21} 24 -149|be 0.6 0.4 300 ${187 + i * 21} 24 0`).join("") + range(14).map((i) => `|be 206 0.4 0.6 280 24 ${-140 + i * 21}`).join("");
   // Floors with an opening for the stairs, walls and the color of every room
-  const rooms = cuts("bn 810 20 350 0 0 0|bc 780 450 10 0 20 -160|bcm 12 450 320 384 20 0|bf 750 3 310 0 19 0|bf 466 13 318 -157 232 0|bf 214 13 318 279 232 0|bf 96 13 90 124 232 113|bn 780 18 320 0 456 0|bc 8 212 238 78 20 -36|bc 8 212 238 172 20 -36|bc 8 212 238 -96 245 -36|bc 8 212 238 172 245 -36|bs 452 208 3 -154 22 -153|bw 452 7 3 -154 22 -151|bc 90 430 3 125 22 -153|be 284 211 3 -242 245 -153|bs 170 211 3 -11 245 -153|bb 208 211 3 280 245 -153");
+  const rooms = cuts("bn 810 20 350 0 0 0|bc 780 450 10 0 20 -160|bcm 12 450 320 384 20 0|bf 750 3 310 0 19 0|bf 460 13 318 -154 232 0|bf 214 13 318 279 232 0|bf 96 13 90 124 232 113|bn 780 18 320 0 456 0|bc 8 212 238 78 20 -36|bc 8 212 238 172 20 -36|bc 8 212 238 -96 245 -36|bc 8 212 238 172 245 -36|bs 452 208 3 -154 22 -153|bw 452 7 3 -154 22 -151|bc 90 430 3 125 22 -153|be 284 211 3 -242 245 -153|bs 170 211 3 -11 245 -153|bb 208 211 3 280 245 -153");
   yield;
   const stairs = range(11).map((i) => group([0, 0, 0], ...[cuts(`bw 86 ${(i + 1) * 20.3 - 3} 20.5 125 22 ${90 - i * 20.5}|bo 86 3 23 125 ${19 + (i + 1) * 20.3} ${91 - i * 20.5}`)]));
   const shell = still("cw 42 5 0 550 153|cj 33 5 0 550 155|bw 3 66 5 0 517 159|bw 66 3 5 0 549 159|bb 60 150 60 -200 560 -70|bs 72 12 72 -200 700 -70"
     // The ramp climbs one unit for every eleven along. A stoop by the front door
     + "|ba 58 20 118 -421 0 60|on 2 2 86 -395 20 4 2 -52|on 2 2 76 -505 11 4 2 -58|on 2 2 68 -615 1 4 2 -55|on 2 2 86 -395 20 116 2 -52|on 2 2 76 -505 11 116|on 2 2 68 -615 1 116|sn -395 105 4 -447 105 4|sn -447 105 4 -620 88 4|sn -395 105 116 -447 105 116|sn -447 105 116 -620 88 116|sn -395 66 4 -447 66 4|sn -447 66 4 -620 50 4|sn -395 66 116 -447 66 116|sn -447 66 116 -620 50 116|bg 5 178 76 -391 20 60|bw 5 186 5 -391 20 20 2 0 0 80|dn 3 -395 98 86"
-    + "|bs 108 19 72 135 0 212|ba 180 3 134 167 0 315|ba 316 3 84 415 0 340", rooms, ...stairs, cuts(tiles),
-    roof([[-4.45, 4.42], [0, 6.85], [4.45, 4.42]], 3.66, "n", -0.12), plate([[-3.85, 4.72], [3.85, 4.72], [0, 6.66]], 3.1, "c"), put(plate([[0, 0], [1.75, 0], [1.75, 0.2]], 1.18, "a"), -6.25, 0, 0.6));
+    + "|bs 108 19 72 135 0 212|ba 180 3 134 167 0 315|ba 320 3 84 413 0 340", rooms, ...stairs, cuts(tiles),
+    roof([[-4.45, 4.42], [0, 6.85], [4.45, 4.42]], 3.66, "n", -0.12), plate([[-3.85, 4.72], [3.85, 4.72], [0, 6.76]], 3.1, "c"), put(plate([[0, 0], [1.75, 0], [1.75, 0.2]], 1.18, "a"), -6.25, 0, 0.6));
   yield;
   const bed = (x: number, ink: string, top: string) => `b${ink} 95 26 170 ${x} 245 -64|b${ink} 97 78 8 ${x} 245 -146|bw 88 12 162 ${x} 270 -62|bw 60 14 34 ${x} 280 -122|b${top} 97 14 104 ${x} 271 -30|`;
   const life = still(bed(-328, "o", "t") + bed(322, "n", "g")
@@ -197,7 +197,7 @@ function* lease(): Making {
   yield;
   const ladder = still("bam 5 500 6 23 0 0" + range(15).map((i) => `|ba 44 3.4 5 0 ${24 + i * 32} 0`).join("")), LEAN = 0.2;
   ladder.rotation.set(-LEAN, Math.PI / 2, 0, "YXZ"); ladder.position.set(5.46, 0, 0.75);
-  const kit = still("br 46 20 24 -452 0 196|bk 30 3 3 -452 25 196|bk 3 6 3 -466 20 196 2 28|bf 190 5 12 -500 0 244 1|bf 170 5 12 -506 5 246");
+  const kit = still("br 46 20 24 -476 0 222|bk 30 3 3 -476 25 222|bk 3 6 3 -490 20 222 2 28|bf 190 5 12 -500 0 244 1|bf 170 5 12 -506 5 246");
   // Medicaid: someone from the state with a letter
   const messenger = walker(C.navy, C.sand, 1, { hair: "bob", tint: INK.k, legs: INK.z }), letter = sheet(0.5, 0.34, (c) => {
     c.strokeStyle = "#c9c2ae"; c.lineWidth = 0.008; c.beginPath(); c.moveTo(0, 0); c.lineTo(0.25, 0.13); c.lineTo(0.5, 0); c.stroke();
@@ -210,7 +210,7 @@ function* lease(): Making {
   // The front, eight panels that fold like a screen. Each is drawn from its left edge.
   const glass = (y: number) => `|bw 64 115 3 48.7 ${y} 3|bj 52 105 3 48.7 ${y + 5} 4|be 13 111 2 8.7 ${y + 2} 3 2 80|bw 2.5 105 3 48.7 ${y + 5} 4.6|bw 52 2.5 3 48.7 ${y + 57} 4.6`;
   const panels = yield* each(range(8), (i) => still("bc 97.5 437 5 48.7 0 0|ba 97.5 1.4 2 48.7 14 2.2 21 0 20" + (i % 5 === 1 ? "" : glass(272)) + (i === 5 ? "|bw 78 172 3 48.7 0 3|bn 64 164 3 48.7 0 4.4|dg 3.5 72 82 7" : [1, 3, 6].includes(i) ? "" : glass(62))));
-  const root = group([-0.1, 0, 0], still("oj 640 640 2 0 -3 40|dl 19 -120 9 206 6 -44|dl 16 282 8 206 3 40"), put(tree(C.pine, 1.9), 5.2, 0, -2.4), ...[shell, ...panels].map((o) => enter(o, "stands", 0.1)), life, cook, player, diner, eater, helper, lead, parker, carpenter, roofer, ladder, kit, messenger);
+  const root = group([-0.1, 0, 0], still("oj 640 640 2 0 -3 40|dl 19 -120 9 206 6 -44|dl 16 282 8 206 3 40"), put(tree(C.pine, 1.9), 5.2, 0, -2.4), ...[shell, ...panels].map((o) => enter(o, "stands", 0.1)), life, cook, player, diner, eater, helper, lead, parker, carpenter, enter(roofer, "whole", 0.4), enter(ladder, "stands", 0.15), kit, messenger);
   const built = calmly(1.7), paid = calmly(1.9), eyes: [View, View][] = [[{ eye: [-7, 7, 22.5], at: [0, 3.3, 0] }, { eye: [3, 6, 23], at: [0, 3.3, 0] }], [{ eye: [-4.6, 4.4, 14.6], at: [-1, 1.75, 0] }, { eye: [0.6, 4.2, 15], at: [-1, 1.75, 0] }], [{ eye: [-1, 3.6, 14], at: [1.5, 1.6, 1] }, { eye: [3.4, 3.4, 13.6], at: [1.4, 1.6, 1] }]];
   const model: Model = {
     root, views: [{ eye: [0, 0, 0], at: [0, 0, 0] }, { eye: [0, 0, 0], at: [0, 0, 0] }], alive: true,
@@ -218,7 +218,7 @@ function* lease(): Making {
       const blend = follow(model, eyes, on);
       light.from = [-5, 10, 15]; light.lamp.at = blend((i) => ([[-1, 1.7, 1], [-1.4, 1.7, 0.9], [1.6, 1.9, 2.9]] as V3[])[i]); light.lamp.power = 2 + 3 * on(1);
       const open = ease(p, 0.02, 0.26), a = open * 1.45, c = 0.975 * Math.cos(a);
-      panels.forEach((o, i) => { const left = i < 4, k = left ? i : 7 - i, x = 3.9 + (4 * c + 0.03) * open - k * c, back = k % 2 > 0 === left; put(o, left ? -x : x - c, 0.2, 1.76 + (back ? 0.975 * Math.sin(a) : 0), back ? a : -a); });
+      panels.forEach((o, i) => { const left = i < 4, k = left ? i : 7 - i, x = 3.9 + 0.5 * open - k * c, back = k % 2 > 0 === left; put(o, left ? -x : x - c, 0.2, 1.76 + (back ? 0.975 * Math.sin(a) : 0), back ? a : -a); });
       // At home
       const stir = time * 2.6, beat = Math.sin(time * 4.4);
       put(cook, -2.92, 0.22, -0.72, -0.75).pose({ armL: [0.72, 0.1, 0.95, 0.5], armR: [0.9 + Math.sin(stir) * 0.07, 0.02 + Math.cos(stir) * 0.07, 0.9, 0.3], head: [0.32, 0, 0.1] });
@@ -260,10 +260,12 @@ export function march(o: Mover, p: number, stops: Stop[], idle: Pose, arms: Pose
    the front steps and sets a ramp down in their place, movers carry in an
    armchair and all three go home. */
 function* stairs(): Making {
-  const old = still("bn 384 6 310 -390 0 -35|bc 364 464 12 -390 6 -180|bc 12 464 300 -570 6 -35|bc 12 214 300 -210 256 -35|bc 12 250 90 -210 6 -140|bf 344 2 290 -390 6 -35|bf 344 14 190 -390 256 -84|bf 78 14 100 -523 256 61|bj 344 250 3 -390 6 -172|bs 344 200 3 -390 270 -172|bb 46 110 46 -270 510 -90"
+  const old = still("bn 384 6 310 -390 0 -35|bc 364 464 12 -390 6 -180|bc 12 464 300 -570 6 -35|bc 12 214 300 -210 256 -35|bc 12 250 90 -210 6 -140|bf 344 2 290 -390 6 -35|bf 344 14 190 -390 256 -84|bf 78 14 100 -523 256 61|bj 344 250 3 -390 6 -172|bs 344 200 3 -390 270 -172"
     + "|bo 88 26 150 -506 270 -92 3 112|bw 56 26 26 -506 290 -140 3 112|bt 85 20 104 -506 288 -62 3 112|bo 88 66 8 -506 270 -166 3 112|bi 26 34 3 -450 372 -169|be 30 26 3 -338 376 -169|sn -484 270 8 -484 332 8 12 24.6|sn -486 332 8 -216 332 8|sn -272 28 108 -272 92 108 6 -42 48.4|sn -258 78 108 -486 342 108"
     + "|bw 60 74 4 -520 110 -170|by 50 64 4 -520 115 -168|bw 3 64 4 -520 115 -166|bo 34 44 3 -292 130 -170|bh 24 34 3 -292 135 -168|bo 38 40 32 -372 8 -150|ow 9 14 17 -372 64 -150|on 2 5 16 -372 48 -150",
-    ...range(12).map((i) => box(0.195, i * 0.22 + 0.175, 1, INK[i % 2 ? "r" : "b"], [-2.72 - i * 0.19, 0.06, 0.62], 0)), roof([[-6.12, 4.5], [-3.9, 6], [-1.68, 4.5]], 3.4, "n", -0.35), plate([[-5.7, 4.7], [-2.1, 4.7], [-3.9, 5.87]], 0.12, "c", -1.86));
+    ...range(12).map((i) => box(0.195, i * 0.22 + 0.175, 1, INK[i % 2 ? "r" : "b"], [-2.72 - i * 0.19, 0.06, 0.62], 0)), roof([[-6.12, 4.5], [-3.9, 6], [-1.68, 4.5]], 3.4, "n", -0.35), plate([[-5.7, 4.7], [-2.1, 4.7], [-3.9, 5.87]], 0.12, "c", -1.86),
+    // The chimney ends inside the slope of the roof, so none of it shows from below.
+    plate([[-2.93, 5.28], [-2.47, 4.97], [-2.47, 6.2], [-2.93, 6.2]], 0.46, "b", -0.9));
   yield;
   const house = yield* home(1.75, 2, 3, true, "w", "t", [[5, 0, 100, 160], [-104, 58, 98, 98, 1], [116, 62, 72, 88]], "ba 358 20 238 0 -20 -114|bt 14 98 4 -164 58 2|bt 14 98 4 -44 58 2|bt 14 88 4 67 62 2 2 99|bb 42 95 42 -100 250 -190|bo 96 16 18 -104 36 13|bo 78 16 18 116 40 13|dr 8 -142 56 15 7 12|dg 8 84 60 15 6 11",
     "bh 336 196 3 0 0 -106|bf 336 1.5 104 0 -1 -54|ot 46 46 1 -84 0 -54|be 46 34 3 -104 118 -103|bs 36 24 1 -104 123 -101|bo 40 44 30 128 0 -84|dl 14 128 62 -84 2 6 14|ow 11 18 20 -42 116 -92|oo 2 5 116 -42 0 -92|bb 26 34 3 116 116 -103", () => [], roof([[-1, 1.7], [0.05, 2.24], [1.1, 1.7]], 0.7, "t", 0.32));
@@ -286,7 +288,7 @@ function* stairs(): Making {
   yield;
   return {
     root,
-    views: [{ eye: [-6, 6, 21], at: [-0.3, 2.35, 0] }, { eye: [3.2, 4.8, 19.6], at: [0.3, 2.1, 0] }],
+    views: [{ eye: [-6.4, 6.4, 22.6], at: [-0.3, 2.35, 0] }, { eye: [3.4, 5.3, 22.4], at: [-0.25, 2.1, 0] }],
     alive: true,
     update({ p, time, light }) {
       const open = ease(p, 0.44, 0.52);
@@ -308,7 +310,7 @@ function* stairs(): Making {
       three.forEach((o, i) => {
         const far = [1, 0.885, 0.735][i], part = ease(p, 0.57 + i * 0.05, 0.86 + i * 0.045), t = part * far, last = ease(p, 0.84 + i * 0.045, 0.92 + i * 0.045), go = during(part), first = 1 - ease(t, 0, 0.16), look: Pose["head"] = [-0.34 * first + Math.sin(time * 1.3) * 0.02, 0, 0];
         way.getPointAt(t, o.position); way.getTangentAt(t, ahead);
-        o.position.x += first * [0.62, 0, 0.88][i]; o.position.z += first * [-0.5, 0.05, 0.62][i];
+        o.position.x += first * [0.62, 0, -0.65][i]; o.position.z += first * [-0.5, 0.05, 0.9][i];
         const along = Math.atan2(ahead.x, ahead.z), hands: Pose = i ? { armL: [0.5, 0.04, 0.5], armR: [0.5, 0.04, 0.5] } : {};
         if (i === 1) { o.rotation.y = veer(veer(Math.PI, along - UP, 1 - first), -UP, last); o.roll(t * 6, go); if (!go) o.pose({ ...pushing(0, 0), head: look }); }
         else { o.rotation.y = veer(veer(-1.6, along, 1 - first), i ? 0.55 : -0.35, last); o.pose(between({ ...poses[i ? "stand" : "relaxed"], ...hands, head: look }, walking(t * 6 / STRIDE, 0.8, hands), go)); }
@@ -410,7 +412,7 @@ function* garden(): Making {
   const bed = (x: number, z: number, w: number) => `|bo ${w} 17 112 ${x} 5 ${z} 3 0 19|bk ${w - 12} 1 100 ${x} 61 ${z}|bf 10 60 10 ${x - w / 2} 5 ${z - 53} 2 0 0 106|bf 10 60 10 ${x + w / 2} 5 ${z - 53} 2 0 0 106`;
   yield;
   // One smooth path from the door past every bed to the table
-  const yard = floor("bl 1130 24 760 0 -19 0|ba 752 2.5 150 -166 4 115|ba 340 2.5 280 380 4 135|ba 122 2.5 175 271 4 -92" + bed(-360, -25, 270) + bed(-20, -25, 260) + bed(-330, 272, 370)
+  const yard = floor("bl 1130 24 760 0 -19 0|ba 756 2.5 150 -164 4 115|ba 340 2.5 280 380 4 135|ba 122 2.5 175 271 4 -92" + bed(-360, -25, 270) + bed(-20, -25, 260) + bed(-330, 272, 370)
     + "|bo 196 20 74 436 5 -112|bk 186 1 64 436 25 -112|bh 20 88 5 -550 5 -362 31 20|bo 612 7 4 -249 55 -357|bo 612 7 4 -249 24 -357|ow 3.5 4.5 185 -480 5 -215 2 320|bn 320 1.5 1.5 -320 184 -215|bw 74 92 1.5 -424 92 -215|bg 46 58 1.5 -352 126 -215|bt 24 74 1.5 -200 110 -215 2 11", put(plate([[-0.18, 0], [0.18, 0], [0.18, 0.38], [0.34, 0.28], [0.42, 0.42], [0.16, 0.6], [-0.16, 0.6], [-0.42, 0.42], [-0.34, 0.28], [-0.18, 0.38]], 0.015, "i"), -2.72, 1.24, -2.158));
   yield;
   const house = yield* home(2.15, 2.05, 3.15, true, "w", "n", [[-20, 0, 98, 164], [-138, 80, 84, 88], [120, 76, 116, 90, 1]], "bn 440 5 4 0 -1 6|bt 14 88 4 -188 80 2 2 99|bt 14 90 4 54 76 2 2 132|dg 12 -20 188 10|oo 30 26 68 -188 0 34|ok 31 31 4 -188 14 34 3 0 22|ok 31 31 3 -188 67 34|bw 7 128 7 -206 68 9|bb 42 100 42 110 262 -170",

@@ -1,6 +1,5 @@
 /* Opening sequence. One sticky film layer behind two independent tracks. */
 .club-film:after,
-.scene-cover:after,
 .club-talks:before {
   content: "";
   position: absolute;
@@ -133,6 +132,9 @@ html:has(#first-styles) .club-opening .club-film,
       left 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
       top 0.55s;
   }
+  .club-head.is-arriving nav {
+    transition: none;
+  }
   .club-head nav {
     gap: clamp(10px, 1.5vw, 23px);
   }
@@ -156,6 +158,11 @@ html:has(#first-styles) .club-opening .club-film,
   --g: 3vw;
   display: block;
   overflow: clip;
+  /* Whoever leaves fades out beside the row and whoever comes in fades in above
+     the buttons. A plain edge cut them in two in the middle of the page. */
+  padding: 0 0 22px var(--out);
+  mask-image: linear-gradient(to right, transparent, #000 var(--out)), linear-gradient(to top, transparent, #000 22px);
+  mask-composite: intersect;
   touch-action: pan-y pinch-zoom;
 }
 .club-track {
@@ -373,7 +380,6 @@ html:has(#first-styles) .club-opening .club-film,
    fifth opacity sits on the frosted pane and on the other dark photo and
    video surfaces, so they read as film and not as flat gradients. */
 .club-film .film-glass::before,
-.scene-cover::after,
 .club-talks::before {
   content: "";
   position: absolute;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import postcss, { type Plugin } from 'postcss'
 import { hoverWithPointer, viewportUnits } from '../scripts/deviceCss.ts'
@@ -28,4 +29,9 @@ test('rules that already ask, or that also cover keyboard focus, stay as written
     'a:is(:focus-visible, :hover) { color: red }',
     'a:not(:hover) { color: red }',
   ]) same(hoverWithPointer, css, css)
+})
+
+test('no ::before or ::after inside :is() or :where(), where browsers drop it', () => {
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.css'))
+  for (const file of files) assert.doesNotMatch(readFileSync(`src/${file}`, 'utf8'), /:(is|where)\([^)]*::/, file)
 })

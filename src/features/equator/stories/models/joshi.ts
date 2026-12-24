@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { C, STRIDE, armchair, ball, between, box, chair, clamp, cut, dye, each, ease, fuse, glows, group, hoop, many, mix, noise, paint, person, polygon, poses, range, rod, seated, sheet, sitter, solid, turn, walker, walking, size, sign, boxShape, type Look, type Making, type Models, type Mover, type Pose, type V3 } from "./kit";
+import { C, STRIDE, armchair, ball, between, box, chair, clamp, cut, dye, each, ease, enter, fuse, glows, group, hoop, many, mix, noise, paint, person, polygon, poses, range, rod, seated, sheet, sitter, solid, turn, walker, walking, size, sign, boxShape, type Look, type Making, type Models, type Mover, type Pose, type V3 } from "./kit";
 import { land } from "./land";
 
 const BRICK = "#b5674a", WOOD = "#8a5a34", OAK = "#a8763b", BARK = "#6b4426", TAN = "#dcb27c", LEAF = "#5f8f63", SAGE = "#5c9a94", BLUE = "#2f6186", STEEL = "#9fb2b8", INK = "#1d3a4d", SNOW = "#fffdf6", WALL = "#efe8d8", GLASS = "#cfe6e6", GLOW = "#ffd98a";
@@ -271,7 +271,7 @@ function* raters(): Making {
   yield;
   const chemist = someone(SNOW, UMBER, { hair: "bun", tint: HAIR, legs: C.navy, cut: "coat" }, 1), full = set(flask(0, 0, 0, "#5fa8a0")), tube = set(rod(0.03, 0.03, 0.2, "#d2694f", [0, -0.08, 0], 10), rod(0.032, 0.032, 0.09, GLASS, [0, 0.12, 0], 10));
   put(chemist, -0.3, F, -0.68); track(chemist, "L", "R");
-  const root = group([0, 0, 0], first(shell), first(ground), first(scene), shelf, chart, lab, chemist, full, tube, ...crew.flatMap(({ who, card }) => [who, card]));
+  const root = group([0, 0, 0], first(shell), first(ground), first(scene), shelf, chart, lab, chemist, full, tube, ...crew.map(({ x, who, card }) => enter(group([0, 0, 0], who, card), "stands", 0.35 + x * 0.05)));
   yield;
   const NOTE: Pose = { armL: [0.75, 0.05, 1.15, 0.45] }, HOLD: Pose = { armL: [0.78, 0.18, 0.86, 0.1], armR: [0.78, 0.18, 0.86, 0.1] };
   return {
@@ -351,7 +351,7 @@ function* disclose(): Making {
   chart.rotation.x = -0.9; doctor.hands.L.add(chart);
   yield;
   const dims = [dimmer(clinic, clinicFloor, care, views[0], ruler, ...paintings, drawing, child, parent, doctor), dimmer(office, officeFloor, work, views[1], adult, boss)];
-  const root = group([0, 0, 0], ...[clinic, office, clinicFloor, officeFloor, ...views, ruler].map(first), care, work, ...paintings, drawing, child, parent, doctor, adult, boss, glow);
+  const root = group([0, 0, 0], ...[clinic, office, clinicFloor, officeFloor, ...views, ruler].map(first), enter(care, "stands", 0.1), enter(work, "stands", 0.1), ...paintings, drawing, child, parent, doctor, adult, boss, glow);
   yield;
   return {
     root,
@@ -414,7 +414,7 @@ function* ceo(): Making {
   const key = set(hoop(0.04, 0.011, "#d9a93f"), block(0.018, 0.13, 0.014, "#d9a93f", 0, -0.17), ...[-0.165, -0.125].map((y) => block(0.045, 0.018, 0.014, "#d9a93f", 0.02, y)));
   const carton = set(block(0.56, 0.36, 0.4, "#c59a66"), block(0.5, 0.02, 0.34, "#8f6a42", 0, 0.35), plant(-0.12, 0.3, 0, 0.42, BRICK), turn(block(0.2, 0.26, 0.03, OAK, 0.14, 0.28, 0.02), 0.3, -0.15), block(0.14, 0.05, 0.42, "#a57d4d", 0, 0.2));
   const away = trail([2.44, 1.75], [2.8, 0.8], [3.2, -0.6], [DOOR, -1.5], [DOOR, -2.15]), at = new THREE.Vector3();
-  const root = group([0, 0, 0], ...[shell, ground, city, screen].map(first), plumbing, furniture, picture, bars, plan, door, ladder, bucket, puddle, drops, she, he, ...board, key, carton);
+  const root = group([0, 0, 0], ...[shell, ground, city, screen].map(first), plumbing, enter(furniture, "stands", 0.1), picture, bars, plan, door, ladder, bucket, puddle, drops, she, he, ...board, key, carton);
   yield;
   // The last three bars are the years after the handover.
   const LEVEL = [[0.42, 0.5, 0.6, 0.7, 0.8, 0.9], [0.42, 0.5, 0.53, 0.62, 0.74, 0.86], [0.7, 0.48, 0.28, 0.24, 0.5, 0.78]];
@@ -483,7 +483,7 @@ function* dance(): Making {
   yield;
   // The desk by the window, with everything in its place.
   const DESK: V3 = [-2.4, F, 0.55], T = F + TOP;
-  const bay = set(put(desk(1.95, 0.95, OAK, WOOD), ...DESK), block(1.7, 0.36, 0.03, WOOD, DESK[0], F + 0.38, DESK[2] + 0.38), turn(group([-3.07, T, 0.62], block(0.3, 0.02, 0.2, C.deep), block(0.05, 0.2, 0.04, C.deep), box(0.82, 0.52, 0.045, C.deep, [0, 0.14, 0.02], 0.02)), 1.0), ...range(4).map((i) => block(0.02, 0.012, 0.2, [BRICK, BLUE, LEAF, C.honey][i], -1.67 + i * 0.05, T, 0.78)), rod(0.07, 0.07, 0.14, SAGE, [-1.63, T, 0.36]), block(0.03, 0.012, 0.6, C.honey, -1.88, T, 0.55), mug(-2.85, T, 0.28, C.teal), put(chair(C.teal, H), -0.87, F, 0.25, -1.45), plant(-3.65, F, 2.3, 1.15), shelves(-3.5, F, -2.5, 0.8, 2, WOOD),
+  const bay = set(put(desk(1.95, 0.95, OAK, WOOD), ...DESK), block(1.7, 0.36, 0.03, WOOD, DESK[0], F + 0.38, DESK[2] + 0.38), turn(group([-3.07, T, 0.62], block(0.3, 0.02, 0.2, C.deep), block(0.05, 0.2, 0.04, C.deep), box(0.82, 0.52, 0.045, C.deep, [0, 0.14, 0.02], 0.02)), 1.0), ...range(4).map((i) => block(0.02, 0.012, 0.2, [BRICK, BLUE, LEAF, C.honey][i], -1.67 + i * 0.05, T, 0.78)), rod(0.07, 0.07, 0.14, SAGE, [-1.63, T, 0.36]), block(0.03, 0.012, 0.6, C.honey, -1.88, T, 0.55), mug(-2.85, T, 0.28, C.teal), put(chair(C.teal, H), -0.87, F, 0.25, -1.45), plant(-3.36, F, 2.15, 0.9), shelves(-3.5, F, -2.5, 0.8, 2, WOOD),
     // A lamp on an arm that swings out from between the windows.
     block(0.06, 0.4, 0.2, INK, SIDE + 0.03, LAMP[1] - 0.05, 0.08), turn(rod(0.022, 0.022, LAMP[0] - SIDE, INK, [SIDE, LAMP[1] + 0.25, 0.08], 8), 0, 0, -Math.PI / 2), rod(0.012, 0.012, 0.16, INK, [LAMP[0], LAMP[1] + 0.1, LAMP[2]], 6));
   const office = set(swivel(BLUE));
@@ -507,7 +507,8 @@ function* dance(): Making {
     () => someone(C.teal, EBONY, { hair: "short", legs: "#8a7a5c" }, 1.04), () => someone(C.navy, C.sand, { hair: "short", tint: "#8d8f8c", legs: "#6e8a93", glasses: true }, 1.06), () => someone(C.pine, AMBER, { hair: "wrap", tint: C.honey, legs: C.deep }, 0.97)
   ], (make) => make());
   yield;
-  const own = set(mug(0, -0.05, 0.05, SNOW)), pencil = set(turn(block(0.018, 0.2, 0.018, C.honey, 0, -0.1, 0.03), 0, -0.6)), marker = set(block(0.03, 0.16, 0.03, C.navy, 0, -0.06, 0.03)); pal.hands.R.add(set(mug(0, -0.05, 0.05, SNOW))); self.hands.R.add(own, pencil); mate.hands.R.add(marker);
+  // A mug is upright while its hand rests on the table, and tips as it is raised.
+  const cup = () => turn(group([0, 0, 0], set(mug(0, -0.05, 0.05, SNOW))), -0.29, 1.424, 0.415), own = cup(), pencil = set(turn(block(0.018, 0.2, 0.018, C.honey, 0, -0.1, 0.03), 0, -0.6)), marker = set(block(0.03, 0.16, 0.03, C.navy, 0, -0.06, 0.03)); pal.hands.R.add(cup()); self.hands.R.add(own, pencil); mate.hands.R.add(marker);
   const lamp = glows(2, "#ffffff", 0.9), warm = new THREE.Color();
   const [seatL, seatA, seatB, seatC] = chairs, HOME: [number, number] = [-2.4, -0.18], VISIT: [number, number] = [-0.94, 0.24];
   const toLunch = trail(HOME, [-1.9, -0.8], [-0.2, -0.7], [0.05, 0.9], [0.6, 0.95], [0.66, -1], [1.2, -1.42], [seatL[0], seatL[1]]), toDesk = trail([seatB[0], seatB[1]], [3.4, 0.9], [2.3, 1.65], [0.2, 1.6], [-0.5, 0.95], VISIT), toBoard = trail([seatC[0], seatC[1]], [0.8, 0.9], [0.1, 0.95], [-0.3, -0.6], [-1.0, -1.65], [-1.74, -2.12]);

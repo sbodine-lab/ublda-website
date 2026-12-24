@@ -1,8 +1,8 @@
 import type { Resource } from "./resourceList";
 import type { Contact, Entry } from "./resourceGuides";
 
-/** What someone has searched for, picked and taken off their plan. */
-export type Saved = { q?: string; need?: string; added?: string[]; removed?: string[] };
+/** What someone has searched for, picked and taken off their plan, and whether More situations is open. */
+export type Saved = { q?: string; need?: string; added?: string[]; removed?: string[]; more?: boolean };
 
 // Filters that older shared links carry as ?need=.
 export const NEEDS: Record<string, string> = {

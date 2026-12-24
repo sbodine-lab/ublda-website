@@ -4,7 +4,7 @@ import { byDate, eventDates, forDisabled, forEveryone, inPerson, nextDate, notOp
 
 // Hand-picked lists for the opening view of /opportunities, kept as ids in
 // opportunityPicks.json. Anything past its date drops out by itself. Every week
-// each mosaic tile gets a new hand of up to three listings, and every visit
+// each mosaic tile gets a new hand of up to five listings, and every visit
 // shows another one of them. The other sections move on with each visit too.
 // Lists fill up from opportunities.json by rule.
 //

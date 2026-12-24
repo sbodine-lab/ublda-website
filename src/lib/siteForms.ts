@@ -146,6 +146,8 @@ export const countWords = (text: string) => (text.trim() ? text.trim().split(/\s
     or the rest of a U-M address. */
 export function tidy(values: Values): Values {
   const out = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim()]))
+  // Contact cards and web pages put marks nobody can see around an address.
+  for (const key of ['uniqname', 'email', 'resume']) if (out[key]) out[key] = out[key].replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').trim()
   if (out.uniqname) out.uniqname = bareUniqname(out.uniqname).toLowerCase()
   if (out.email) out.email = out.email.replace(/^.*<([^<>]+)>$/, '$1').replace(/^mailto:/i, '').replace(/[.,;]+$/, '')
   if (/^[^\s/:@]+\.[^\s:@]+$/.test(out.resume ?? '')) out.resume = `https://${out.resume}`

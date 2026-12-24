@@ -64,16 +64,25 @@ test('several needs in one sentence become a plan', () => {
 
 test('danger is heard in other words, and in things that die it is not', () => {
   for (const q of ['I might hang myself', 'slit my wrists', 'jump off a bridge', 'I’m not safe with myself', 'I want to sleep and never wake up', 'life isn’t worth it', 'no point in anything',
-    'tired of living', 'can’t keep going', 'I just want it to end', 'he has a gun', 'active shooter', 'my friend isn’t breathing', 'there’s a fire', 'quiero morir', 'hearing voices'])
+    'tired of living', 'can’t keep going', 'I just want it to end', 'he has a gun', 'active shooter', 'my friend isn’t breathing', 'there’s a fire', 'quiero morir', 'hearing voices',
+    'kys', 'I hate my life', 'life is pointless', 'I’m a burden to my family', 'thinking about ending it', 'I wish I wasn’t alive', 'I no longer want to live', 'my friend won’t wake up',
+    'I took a whole bottle of tylenol', 'I can’t stop bleeding', 'me quiero matar', '我想死', '죽고 싶어'])
     assert.equal(best(q), CRISIS, q)
   assert.equal(best('my wheelchair battery is dying'), 'ride-on-crutches')
-  for (const q of ['dying laptop battery', 'my phone is dead', 'kill time between classes']) assert.notEqual(best(q), CRISIS, q)
+  for (const q of ['dying laptop battery', 'my phone is dead', 'kill time between classes', 'my hearing aid died', 'I can’t go on the field trip', 'I want it to end on time',
+    'jumping off the bus hurts', 'nobody would notice my captions are wrong', 'I hate living in my dorm', 'my laptop won’t wake up']) assert.notEqual(best(q), CRISIS, q)
 })
 
 test('words with two meanings and near spellings find their guide', () => {
   const cases: [string, string][] = [
     ['I was fired because of my disability', 'tell-a-recruiter'],
     ['acomodation', 'newly-diagnosed'],
+    ['accomadations', 'newly-diagnosed'],
+    ['chron’s', 'newly-diagnosed'],
+    ['the door won’t open', 'elevator-out'],
+    ['I got hit by a car', 'injury-before-exams'],
+    ['I can’t see the board', 'Adaptive Software & Hardware'],
+    ['I can’t hear the lecture', 'club-event-access'],
     ['type 1 diabetic', 'newly-diagnosed'],
     ['colorblind', 'newly-diagnosed'],
     ['cut my finger', 'injury-before-exams'],
