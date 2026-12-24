@@ -23,8 +23,8 @@ export function courtPictures(light: Light): Art[] {
     { name: "uBySun", file: sun ? file(sun) : "court/dark", shrinks: true },
     { name: "uMask", file: file("mask"), shrinks: true, grey: true },
     { name: "uPeople", file: "people", shrinks: true },
+    { name: "uRooms", file: "rooms", shrinks: true },
     // Only the way in needs these, so nothing waits for them.
-    { name: "uRooms", file: "rooms", shrinks: true, late: true },
     { name: "uWaySky", file: file("way-sky"), shrinks: true, late: true },
     { name: "uWayLamps", file: file("way-lamps"), shrinks: true, late: true },
     { name: "uWaySun", file: sun ? file(`way-${sun}`) : "court/dark", shrinks: true, late: true },

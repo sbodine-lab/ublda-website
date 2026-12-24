@@ -67,6 +67,15 @@ def twigs(light, land, up, name):
     return nd.binary_closing(land, iterations=8) | land
 
 
+def without_birds(light, up):
+    """Small dark specks high in the sky, filled from the sky around them."""
+    bright = luma(light)
+    bird = (nd.grey_closing(bright, (21, 21)) > bright * 1.18) & (up > 15)[:, None]
+    bird = nd.binary_dilation(bird, iterations=6)
+    seen = nd.gaussian_filter((~bird).astype(np.float32), 8)[..., None]
+    return np.where(bird[..., None], blur(light * ~bird[..., None], 8) / np.maximum(seen, 1e-3), light)
+
+
 def behind_trees(off, land, up):
     """The sky on either side of a tree, mirrored behind it."""
     wide = off.shape[1]
@@ -126,6 +135,8 @@ def photograph(folder, name, known):
     light = window(os.path.join(folder, it["of"] + ".hdr"), it["facing"])
     if it.get("moonlit"):
         light = without_stars(light)
+    if name == "sunset":
+        light = without_birds(light, grid(light.shape[:2])[0])
     tall, wide = light.shape[:2]
     up, _ = grid((tall, wide))
     land = np.zeros((tall, wide), bool)

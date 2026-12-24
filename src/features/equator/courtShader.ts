@@ -1,5 +1,6 @@
-/* The courtyard of the Ross School of Business from the Garden Walk, for the
-   opening of the home page. The court was modelled in metres from photographs,
+/* The glass corner of the Ross School of Business from the Garden Walk, for the
+   opening of the home page. The ground is never in the picture, so the building
+   looks taller. The court was modelled in metres from photographs,
    plans and a laser scan and rendered in Blender Cycles (see
    docs/design/equator/ross-court.md), once for each light it can stand in: an
    even white sky, the sun in the morning, at midday and in the afternoon, and
@@ -29,15 +30,15 @@ export { courtPictures as ART } from "./courtPictures";
     afford more of them than one that works everything out. */
 export const MOST_PIXELS = 4_200_000;
 
-// The three cameras of the renders: on the walk, half way in and at the glass. A
+// The three cameras of the renders: where the page opens, half way in and at the glass. A
 // direction is FORWARD * lens + SIDEWAYS * (q.x + shift) + up * (q.y + shift),
 // with q a place on the picture plane.
 const PLANE = `
-const vec3 EYE = vec3(-28.1, 0., -10.84), AHEAD = vec3(.61289, 0., .79017), RIGHT = vec3(-.79017, 0., .61289), LENS = vec3(.95, -.373, .33);
-const vec3 EYES[3] = vec3[3](EYE, vec3(-9.55, 5.15, -8.17), vec3(9., 10.3, -5.5));
+const vec3 EYE = vec3(-16., 0., -10.), AHEAD = vec3(.61289, 0., .79017), RIGHT = vec3(-.79017, 0., .61289), LENS = vec3(1.11, -.278, .723);
+const vec3 EYES[3] = vec3[3](EYE, vec3(-3.5, 5.15, -7.75), vec3(9., 10.3, -5.5));
 const vec3 FORWARD[3] = vec3[3](AHEAD, vec3(.49227, 0., .87044), vec3(.09983, 0., .99500));
 const vec3 SIDEWAYS[3] = vec3[3](RIGHT, vec3(-.87044, 0., .49227), vec3(-.99500, 0., .09983));
-const vec3 LENSES[3] = vec3[3](LENS, vec3(.976, -.276, .165), vec3(1.05, 0., 0.));
+const vec3 LENSES[3] = vec3[3](LENS, vec3(1.094, -.206, .361), vec3(1.05, 0., 0.));
 `;
 
 export const VERTEX = `#version 300 es
@@ -63,9 +64,11 @@ void main() {
   lens = mix(LENS, vec3(1.05, 0., 0.), vec3(turn, turn, go));
   // Upright, court.css puts Ross on top of the words. The still it sizes shows 2.5 of the picture plane.
   float size = uUpright ? uStill.y / 2.5 : max(uRes.y, uRes.x * .4286);
-  frame = vec3(uUpright ? vec2(.5 * uRes.x, uRes.y - uStill.x - 1.05 * size) : vec2(.75, .5) * uRes, size);
+  frame = vec3(uUpright ? vec2(.5 * uRes.x + .08 * size, uRes.y - uStill.x - 1.05 * size) : vec2(.75, .5) * uRes, size);
   // The moon comes up behind the terracotta and the oak and crosses over the glass corner.
-  float high = min((uRes.y - frame.y) / size - .09, .60), x = mix(.17, -.13, uMoon.x);
+  // On upright screens the menu is right above the corner, so there it stays beside it.
+  float high = min((uRes.y - frame.y) / size - (uUpright ? .165 : .105), .60);
+  float x = uUpright ? mix(.24, .13, uMoon.x) : mix(.17, -.13, uMoon.x);
   moon = vec3(vec2(x, mix(.12, high, uMoon.y)) + LENS.yz, uUpright ? .019 : .0165);
   // One light drifts across the wall. It dims when the pointer brings its own.
   lamp = vec4(-5., 9. + 3. * sin(s * 2.3 + 1.), 7. + 7. * sin(s * 3.1 + .6), (1. - .65 * uTouch) * uLamps * uLamps);
@@ -91,15 +94,18 @@ flat in vec3 eye, ahead, right, frame, lens;
 flat in vec4 lamp, torch;
 out vec4 color;
 
-const float LOW = 2.8, TOP = 17.2, LONG = 43., DEEP = 3.15, ROOF = 16.2;   // the glass box and the terracotta roof
+const float TOP = 17.2, LONG = 43., DEEP = 3.15, ROOF = 16.2;   // the glass box and the terracotta roof
 const float LOWER = 3.85, HALL = 8.65;                                     // floors: a room below, and the study hall up to the glass roof
-const float EARTH = -2.05;                                                 // the lawn and the paths
 // The middle of the photographed clouds is the middle of the view.
-#define SKY_AHEAD vec2(.859, .511)
+#define SKY_AHEAD vec2(.786, .618)
 #define SKY_HAND -1.
+// On wide screens the best clouds are just above the picture.
+#define SKY_NEAR (uAcross > 0. && uAcross < 100. ? 1. : .8)
 // Right before the lens a flake would be a white blot on the building.
 #define SNOW_UP_TO 5
 #define COLUMNS_SHOWN
+// A few people who take their time.
+#define QUIET
 ${PLANE}${NOISE}${SKY}${MOON}${STAR}${FALLING}${WEATHER}${PEOPLE}${PASSERS}${ROOMS}${TONE}
 // How much sun gets past the roofs across the courtyard, which step up and
 // down. Low sun only clears them for the top of the wall, and the edge of the
@@ -124,16 +130,16 @@ float windowAt(float z, out float past) {
 
 // ---------------------------------------------------------------- the pictures
 
-// Those from the walk hold the court on top and the oak below it at half the
+// Those from the opening hold the court on top and the oak below it at half the
 // size. Wide ones begin with a narrow strip that is squeezed, for what lies far
 // to the left behind the words. Their mask has three grey pictures above each
 // other: what hides the sky, what the oak hides, and how much open sky the glass
 // mirrors. Those for the way in hold the view from half way on top and the one
 // at the end below it, and their mask has the same in its red and its green.
-const vec2 COURT = vec2(-.66, -.56), COURT_TALL = vec2(-.64, -.56), TREE = vec2(-.26, -.56);
+const vec2 COURT = vec2(-.72, -.54), COURT_TALL = vec2(-.72, -.54), TREE = vec2(-.08, -.54);
 const float UNIT = 1600., UNIT_TALL = 1000., STRIP = 160.;
-const vec2 WIDE = vec2(2240., 2320.), TALL = vec2(1280., 1450.), MASK = vec2(2240., 3872.), MASK_TALL = vec2(1280., 2420.);
-const vec2 WAY = vec2(-.66, -.5), WAY_TALL = vec2(-.5, -.5), WAY_WIDE = vec2(1386., 1100.), WAY_HIGH = vec2(800., 1040.);
+const vec2 WIDE = vec2(2336., 2400.), TALL = vec2(1280., 1500.), MASK = vec2(2336., 4000.), MASK_TALL = vec2(1280., 2500.);
+const vec2 WAY = vec2(-.66, -.72), WAY_END = vec2(-.66, -.5), WAY_TALL = vec2(-.5, -.5), WAY_WIDE = vec2(1386., 1342.), WAY_HIGH = vec2(800., 1040.);
 const float WAY_UNIT = 1100., WAY_UNIT_TALL = 800.;
 const float LAMPS = 1.5;                                        // what a full dot stands for in the pictures of the lamps
 
@@ -147,26 +153,28 @@ vec2 shot(int from, vec3 r) { return vec2(dot(r, SIDEWAYS[from]), r.y) / max(dot
 
 Dot blend(Dot a, Dot b, float k) { return Dot(mix(a.sky, b.sky, k), mix(a.sun, b.sun, k), mix(a.lamps, b.lamps, k), mix(a.solid, b.solid, k), mix(a.shine, b.shine, k)); }
 
-Dot fromWalk(vec2 q, float level) {
-  // Below its edge lie only the words. The ground goes on there as its mirror image, out of focus.
+Dot fromOpening(vec2 q, float level) {
+  // Below its edge lie only the words. The building goes on there as its mirror image, out of focus.
   float below = COURT.y - q.y;
   if (below > 0.) { q.y = COURT.y + .11 * (1. - exp(-below / .11)); level = max(level, min(1. + 14. * below, 5.)); }
   vec2 at = uUpright ? (q - COURT_TALL) * UNIT_TALL : vec2(q.x < COURT.x ? (q.x - COURT.x) * STRIP / .70 + STRIP : (q.x - COURT.x) * UNIT + STRIP, (q.y - COURT.y) * UNIT);
   // Past its left edge, far behind the words on the widest screens, it goes on in a soft mirror.
   if (at.x < 0.) { level = max(level, min(-at.x * .06, 3.5)); at.x = -at.x; }
-  at = clamp(at, vec2(.5 * exp2(level)), (uUpright ? vec2(1280., 960.) : vec2(2240., 1536.)) - .5 * exp2(level));
-  vec2 uv = (at + vec2(0., uUpright ? 490. : 784.)) / (uUpright ? TALL : WIDE);
+  at = clamp(at, vec2(.5 * exp2(level)), (uUpright ? vec2(1280., 1000.) : vec2(2336., 1600.)) - .5 * exp2(level));
+  vec2 uv = (at + vec2(0., uUpright ? 500. : 800.)) / (uUpright ? TALL : WIDE);
   // Only twigs reach its top, and above it is open sky.
   return Dot(light(uBySky, uv, level), light(uBySun, uv, level), light(uByLamps, uv, level) * LAMPS,
-    mask(at + vec2(0., uUpright ? 1460. : 2336.), level) * smoothstep(.395, .355, q.y), mask(at * .5, max(level - 1., 0.)));
+    mask(at + vec2(0., uUpright ? 1500. : 2400.), level) * smoothstep(.455, .415, q.y), mask(at * .5, max(level - 1., 0.)));
 }
-// How much the pictures for the way in have to say about this place. They fade out at their edges.
-float shows(vec2 q) {
-  vec2 low = q - (uUpright ? WAY_TALL : WAY), high = (uUpright ? vec2(.5, .8) : vec2(.60, .5)) - q;
+// Where one of the pictures for the way in begins on its picture plane.
+vec2 corner(int from) { return uUpright ? WAY_TALL : from == 1 ? WAY : WAY_END; }
+// How much it has to say about this place. They fade out at their edges.
+float shows(int from, vec2 q) {
+  vec2 low = q - corner(from), high = (uUpright ? WAY_HIGH / WAY_UNIT_TALL : WAY_WIDE / WAY_UNIT) - low;
   return clamp((min(min(low.x, low.y), min(high.x, high.y)) - .002) / .05, 0., 1.);
 }
 Dot onTheWay(int from, vec2 q, float level) {
-  vec2 size = uUpright ? WAY_HIGH : WAY_WIDE, at = clamp((q - (uUpright ? WAY_TALL : WAY)) * (uUpright ? WAY_UNIT_TALL : WAY_UNIT), vec2(.5 * exp2(level)), size - .5 * exp2(level));
+  vec2 size = uUpright ? WAY_HIGH : WAY_WIDE, at = clamp((q - corner(from)) * (uUpright ? WAY_UNIT_TALL : WAY_UNIT), vec2(.5 * exp2(level)), size - .5 * exp2(level));
   vec2 uv = (at + vec2(0., from == 1 ? size.y : 0.)) / (size * vec2(1., 2.)), masks = textureLod(uWayMask, uv, level).rg;
   return Dot(light(uWaySky, uv, level), light(uWaySun, uv, level), light(uWayLamps, uv, level) * LAMPS, masks.x, masks.y);
 }
@@ -174,36 +182,21 @@ Dot onTheWay(int from, vec2 q, float level) {
 // ---------------------------------------------------------------- the shapes under them
 
 // The big shapes of the court. The pictures are laid over them, so they move as
-// the building would when the camera does. OUT is whatever lies beyond the court.
-const int OUT = 0, CLAY_WALL = 1, END = 2, SIDE = 3, UNDER = 4, STREET = 5, STREET_SIDE = 6, TERRACE = 7, FLOOR = 8;
+// the building would when the camera does. OUT is whatever lies beyond them.
+// What is under the glass box never shows, so the shapes just go on down.
+const int OUT = 0, CLAY_WALL = 1, END = 2, SIDE = 3;
 float face(vec3 o, vec3 d, out int what) {
   float t = 1e4, s = (.15 - o.x) / d.x;
   what = OUT;
   // Each goes on a little over its roof, for the coping, the rail and the snow.
   vec3 p = o + d * s;
-  if (s > 0. && p.z > DEEP && p.z < 35. && p.y > 2.5 && p.y < ROOF + .75) { t = s; what = CLAY_WALL; }
+  if (s > 0. && p.z > DEEP && p.z < 35. && p.y < ROOF + .75) { t = s; what = CLAY_WALL; }
   s = -o.x / d.x;
   p = o + d * s;
-  if (s > 0. && s < t && p.z > 0. && p.z < DEEP + .1 && p.y > LOW && p.y < TOP + .35) { t = s; what = END; }
+  if (s > 0. && s < t && p.z > 0. && p.z < DEEP + .1 && p.y < TOP + .35) { t = s; what = END; }
   s = -o.z / d.z;
   p = o + d * s;
-  if (s > 0. && s < t && p.x > 0. && p.x < LONG && p.y > LOW && p.y < TOP + .35) { t = s; what = SIDE; }
-  if (d.y > .16) return t;
-  s = (LOW - o.y) / d.y;
-  p = o + d * s;
-  if (s > 0. && s < t && p.x > 0. && p.x < LONG && p.z > 0. && p.z < 3.5) { t = s; what = UNDER; }
-  // It goes up behind the terracotta a little, or a ray could slip through between them.
-  s = (.45 - o.x) / d.x;
-  p = o + d * s;
-  if (s > 0. && s < t && p.z > 3.42 && p.z < 35. && p.y > EARTH && p.y < 2.7) { t = s; what = STREET; }
-  s = (3.42 - o.z) / d.z;
-  p = o + d * s;
-  if (s > 0. && s < t && p.x > .45 && p.x < LONG && p.y > EARTH && p.y < LOW) { t = s; what = STREET_SIDE; }
-  s = (.34 - o.z) / d.z;
-  p = o + d * s;
-  if (s > 0. && s < t && p.x > 1.2 && p.x < 30. && p.y > EARTH && p.y < -.53) { t = s; what = TERRACE; }
-  s = (EARTH - o.y) / d.y;
-  if (s > 0. && s < t) { t = s; what = FLOOR; }
+  if (s > 0. && s < t && p.x > 0. && p.x < LONG && p.y < TOP + .35) { t = s; what = SIDE; }
   return t;
 }
 
@@ -218,18 +211,18 @@ Dot from(int camera, vec3 p, int what, float near, out float ok) {
   if (hidden) for (int i = 0; i < 6; i++) {
     int first;
     face(EYES[camera], FORWARD[camera] * LENSES[camera].x + SIDEWAYS[camera] * (q.x + LENSES[camera].y) + vec3(0., q.y + LENSES[camera].z, 0.), first);
-    if (first == OUT || first == FLOOR) { hidden = false; break; }
+    if (first == OUT) { hidden = false; break; }
     q.y += .012;
   }
-  ok = camera == 0 ? 1. : hidden ? 0. : shows(q);
-  // From half way, higher up, the glass box hides much of what is under it, and its rim a little more.
-  int before;
-  if (camera == 1 && what != OUT && p.y < LOW && face(EYES[1], r + vec3(0., .3, 0.), before) < .985) ok = 0.;
+  // On the way in the view reaches further down than the first picture does.
+  ok = camera == 0 ? smoothstep(-.540, -.505, q.y) : hidden ? 0. : shows(camera, q);
   float unit = camera == 0 ? (uUpright ? UNIT_TALL : UNIT) : uUpright ? WAY_UNIT_TALL : WAY_UNIT;
   float level = max(log2(unit / frame.z * near / length(r)) - .25, 0.);
   Dot c;
-  if (camera == 0) c = fromWalk(q, level);
+  if (camera == 0) c = fromOpening(q, level);
   else c = onTheWay(camera, q, level);
+  // The sky between the branches the clear end mirrors is soft. Sharp, it looks like cobbles.
+  if (what == END) c.shine = mix(c.shine, camera == 0 ? fromOpening(q, level + 4.).shine : onTheWay(camera, q, level + 3.6).shine, .85);
   return c;
 }
 
@@ -251,19 +244,19 @@ vec3 lit(Dot c, float sun, float lamps) {
 float seenFrom(float slant) { return min(1. + .42 * abs(slant), 3.2); }
 
 // Tables, the people at them and people going by behind the frosted side, as
-// shadows on it: how much light they take at p, where the ray d meets the glass.
-float shadows(vec3 p, vec3 d, float pixel, float close) {
+// shadows on it: how much light they take at p, where the ray d meets the glass,
+// away metres from the eye.
+float shadows(vec3 p, vec3 d, float pixel, float away) {
   if (p.y < LOWER || p.y > TOP) return 0.;
   bool hall = p.y > HALL;
   float base = hall ? HALL : LOWER, soft = max(.032 + .035 * (length(d) / max(d.z, .15) - 1.), pixel);
   // Facing the glass you look right in. From down the courtyard only what is near it shows.
   vec2 slope = d.xy / max(d.z, .05) * mix(.15, 1., smoothstep(.35, .9, uDive));
   float dark = passers(p.xy - vec2(0., base), slope, seenFrom(d.x / d.z), base, soft);
-  if (close > 0.) {
-    vec2 q = p.xy + slope * .9 - vec2(0., base);
-    float deep = max(-q.y, 0.);
-    if (q.y < 2.) dark = max(dark, .93 * close * hallTables(vec2(q.x, base + abs(q.y)), max(soft, .04) + min(deep, .04) + .12 * deep));
-  }
+  vec2 q = p.xy + slope * .9 - vec2(0., base);
+  // From afar the tables are only a hint. They come out as you get close.
+  float deep = max(-q.y, 0.), close = smoothstep(24., 8., away);
+  if (q.y < 2.) dark = max(dark, mix(.30, .80, close) * hallTables(vec2(q.x, base + abs(q.y)), max(soft, mix(.13, .05, close)) + min(deep, .04) + .12 * deep));
   // The slab between the two rooms hides whatever is behind it.
   return dark * (1. - (hall ? smoothstep(.10, .0, p.y - HALL) : max(smoothstep(.55, .42, HALL - p.y), smoothstep(.08, .0, p.y - LOWER))));
 }
@@ -273,9 +266,8 @@ vec3 court(vec3 o, vec3 d, float px) {
   int what;
   vec3 v = normalize(d), c = vec3(0.);
   float t = face(o, d, what);
-  // The walls round the court stand on its ground.
-  float edge = min((35. - o.z) / max(d.z, .01), (45.7 - o.x) / max(d.x, .01));
-  if (what == OUT || what == FLOOR && t > edge) { t = edge; what = OUT; }
+  // Past them stand the walls round the court.
+  if (what == OUT) t = min((35. - o.z) / max(d.z, .01), (45.7 - o.x) / max(d.x, .01));
   vec3 p = o + d * t;
   float pixel = t * px, wet = min(uRain * 2., 1.);
   // Close by, rain on the glass bends what is behind it.
@@ -283,7 +275,7 @@ vec3 court(vec3 o, vec3 d, float px) {
   vec2 bent = vec2(0.);
   if (uRain > 0. && what == SIDE && pixel < .012) {
     drop = beads(p.xy, pixel);
-    bent = vec2((threads(p.xy, pixel * .7) - .3) * wet * .05 * smoothstep(.012, .006, pixel) - drop.x * .16, -drop.y * .16);
+    bent = vec2((threads(p.xy, pixel * .7) - .3) * wet * .05 * smoothstep(.012, .006, pixel) - drop.x * .16, -drop.y * .16) * smoothstep(.010, .005, pixel);
   }
 
   // The way in goes from one picture to the next.
@@ -306,12 +298,12 @@ vec3 court(vec3 o, vec3 d, float px) {
   if (solid < 1.) {
     vec3 back = sky(d);
     // Round sunrise and sunset the air is rosy low down on every side.
-    back *= mix(vec3(1.), vec3(1.42, 1.04, .84), smoothstep(.16, .0, abs(uFrom.y - .02)) * exp(-max(v.y, 0.) * 2.4));
+    back *= mix(vec3(1.), vec3(1.42, 1.04, .84), smoothstep(.16, .0, abs(uFrom.y - .02)) * exp(-max(v.y, 0.) * 1.3));
     back = mix(vec3(dot(back, vec3(.2126, .7152, .0722))), back, 1. - .15 * uDay);
     if (uMoon.z > 0. || uAge >= 0.) {
       vec2 m = vec2(dot(d, RIGHT), d.y) * LENS.x / dot(d, AHEAD);
       if (uMoon.z > 0.) back += moonlight(m, 1. / frame.z);
-      if (uAge >= 0.) back += shootingStar(m - vec2(.507, -.36), 1. / frame.z) * (1. - veil);
+      if (uAge >= 0.) back += shootingStar(m - LENS.yz + vec2(-.88, .69), 1. / frame.z) * (1. - veil);
     }
     c = back * (1. - solid);
   }
@@ -321,43 +313,30 @@ vec3 court(vec3 o, vec3 d, float px) {
     vec3 near = torch.xyz - p;
     float by = torch.w * exp(-dot(near, near) * .035);
     if (what == SIDE) {
-      dark = shadows(at, d, pixel, a == 1 ? 1. : k);
+      dark = shadows(at, d, pixel, t * length(d));
       lamps = mood(floor((p.x - 2.33) / 7.4) + (p.y > HALL ? 40. : 20.)) * (1. + 1.2 * by);
-    } else if (what == STREET || what == STREET_SIDE) {
-      float slant = what == STREET ? d.z / d.x : d.x / d.z;
-      dark = passers((what == STREET ? p.zy : p.xy) + vec2(0., .65), vec2(slant, 0.) * .5, seenFrom(slant), 3.1, max(.03, pixel)) * step(-.6, p.y);
-      // They walk behind the red pier, never across it.
-      dark *= smoothstep(2.4, 1.7, is.sky.r / max(is.sky.b, .001));
-      lamps = 1. + .8 * by;
     } else if (what == CLAY_WALL) {
       float past, bay = windowAt(p.z, past);
       if (bay > -.5 && past < 1.1) lamps = mood(bay * 3. + step(8.3, p.y)) * (1. + .8 * by);
     } else if (what == END) lamps = mood(p.y > HALL ? 7.3 : 9.1) * (1. + .8 * by);
     // High sun on the frosted glass is silver.
     if (what == SIDE) is.sun *= mix(vec3(1.), vec3(.76, .86, 1.), smoothstep(.10, .35, uFrom.y) * uDay);
-    // Out in the snow the lamps' light fades and turns cold away from the building.
-    float cold = what == FLOOR ? uSettled * (1. - uDay) : 0.;
-    if (cold > 0.) lamps *= 1. - .40 * cold * smoothstep(7., 22., length(p.xz - vec2(2., 3.)));
     vec3 l = lit(is, sun, lamps) * (1. - dark * mix(.93, .66, uDay));
-    if (cold > 0.) l *= mix(vec3(1.), vec3(.84, .96, 1.22), cold);
     // The lights that drift and follow the pointer.
-    if (what > OUT && what < FLOOR) for (int i = 0; i < 2; i++) {
+    if (what != OUT) for (int i = 0; i < 2; i++) {
       vec4 one = i == 0 ? lamp : torch;
       if (one.w < .01) continue;
       vec3 to = one.xyz - p;
-      float away = dot(to, to), facing = max(what == SIDE || what == STREET_SIDE ? -to.z : -to.x, 0.) / sqrt(away);
+      float away = dot(to, to), facing = max(what == SIDE ? -to.z : -to.x, 0.) / sqrt(away);
       l += is.sky * mix(vec3(1.5, 1., .55), vec3(2.2, 1.7, 1.1), uDay) * (i == 0 ? 2.2 : 5.) * one.w * facing / (4. + away);
     }
-    // Glass mirrors the sky that is over it now.
-    if (what > OUT && what != UNDER && what < FLOOR && is.shine > .012)
-      l += sky(reflect(v, what == SIDE || what == STREET_SIDE ? vec3(0., 0., -1.) : vec3(-1., 0., 0.))) * is.shine * mix(1.4, 1., uDay);
+    // Glass mirrors the sky that is over it now. The sun itself is only a soft glow in it.
+    if (what != OUT && is.shine > .012)
+      l += min(sky(reflect(v, what == SIDE ? vec3(0., 0., -1.) : vec3(-1., 0., 0.))), 1.5) * is.shine * mix(1.4, 1., uDay);
     // People at the clear end are shadows without a color too, whatever the glass mirrors.
     if (what == END && p.y > HALL && p.y < HALL + 2.4) { float grey = dot(l, vec3(.2126, .7152, .0722)); l = mix(vec3(grey) * .7, l, smoothstep(.06, .22, grey)); }
     if (uRain > 0.) {
-      if (what == CLAY_WALL) l *= mix(vec3(1.), vec3(.74, .68, .66), wet * step(LOW, p.y));
-      // The walk, the path along the building and the terrace are stone. The rest is grass and ivy.
-      else if (what == FLOOR && (p.z < -6.4 || p.x > -2.7 && (p.x < .4 || p.z > -1.3))) l = wetStone(l, p, v, pixel);
-      else if (what == FLOOR) l *= 1. - .25 * wet;
+      if (what == CLAY_WALL) l *= mix(vec3(1.), vec3(.74, .68, .66), wet);
       if (drop.z > 0.) {
         // A drop is dark round its rim. It catches the sky at the top and gathers what it sees at the bottom.
         float rim = dot(drop.xy, drop.xy);
@@ -378,18 +357,18 @@ vec3 court(vec3 o, vec3 d, float px) {
   if (t > .5) {
     vec2 q = shot(0, o + d * t - EYE);
     // Its twigs stir a little, more in the wind and further out.
-    float loose = smoothstep(-.12, .30, q.y) + .5 * smoothstep(.10, .40, abs(q.x - .36));
-    q += loose * (.0007 + .0022 * uWind) * vec2(sin(uTime * 1.1 + q.x * 9. + q.y * 5.) + .6 * sin(uTime * 2.3 + q.y * 23. + q.x * 17.), .5 * sin(uTime * 1.4 + q.x * 15.));
+    float loose = smoothstep(-.12, .30, q.y) + .5 * smoothstep(.10, .40, abs(q.x - .86));
+    q += loose * (.0010 + .0032 * uWind) * vec2(sin(uTime * 1.1 + q.x * 9. + q.y * 5.) + .6 * sin(uTime * 2.3 + q.y * 23. + q.x * 17.), .5 * sin(uTime * 1.4 + q.x * 15.));
     vec2 g = q - TREE;
-    if (g.x > .001 && g.x < .919 && g.y > .001 && g.y < .979) {
-      float unit = uUpright ? UNIT_TALL : UNIT, level = max(log2(unit / frame.z * t / 24.3) - .25, 0.);
+    if (g.x > .001 && g.x < .739 && g.y > .001 && g.y < .999) {
+      float unit = uUpright ? UNIT_TALL : UNIT, level = max(log2(unit / frame.z * t / 16.2) - .25, 0.);
       // Thin twigs are only partly in a dot, and would fade away against a bright sky.
-      float cover = 1. - pow(1. - clamp(1.02 * mask(g * unit + vec2(0., uUpright ? 480. : 768.), level) - .02, 0., 1.), 1.7);
+      float cover = 1. - pow(1. - clamp(1.02 * mask(g * unit + vec2(0., uUpright ? 500. : 800.), level) - .02, 0., 1.), 1.7);
       if (cover > 0.) {
         vec2 uv = g * unit * .5 / (uUpright ? TALL : WIDE);
         level = max(level - 1., 0.);
         Dot tree = Dot(light(uBySky, uv, level), light(uBySun, uv, level), light(uByLamps, uv, level) * LAMPS, 1., 0.);
-        vec3 oak = mix(vec3(1.), vec3(.88, .97, 1.14), uSettled * (1. - uDay)) * lit(tree, mix(1., smoothstep(-2.5, 2.5, q.y * 24. + 8. - uShadow), smoothstep(.24, .14, uFrom.y)), 1.) * mix(1., .72, wet * step(uSettled, .3));
+        vec3 oak = mix(vec3(1.), vec3(.88, .97, 1.14), uSettled * (1. - uDay)) * lit(tree, mix(1., smoothstep(-2.5, 2.5, q.y * 14.6 + 10.5 - uShadow), smoothstep(.24, .14, uFrom.y)), 1.) * mix(1., .72, wet * step(uSettled, .3));
         // The small trees stand nearer than the oak does, always before what is behind them.
         if (thick) { float to = min(t * length(d), .9 * far); oak = mix(oak, airColor(v.y), haze(to, o.y + .5 * v.y * to)); }
         // Right before the lens it would be a blur, so it is gone by then.

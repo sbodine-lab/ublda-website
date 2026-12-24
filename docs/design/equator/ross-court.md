@@ -1,9 +1,12 @@
 # Ross at the top of the home page
 
-The home page opens in the courtyard of the Ross School of Business, on the
-Garden Walk east of the big oak. It shows the hour, the weather and the season in
-Ann Arbor right now. Scrolling glides to the frosted glass, where people sit and
-walk as shadows.
+The home page opens on the glass corner of the Ross School of Business, seen from
+the courtyard. It shows the hour, the weather and the season in Ann Arbor right
+now. Scrolling glides to the frosted glass, where people sit and walk as shadows.
+
+Never show the ground. No grass, path or step may be in the picture, at rest or
+on the way in, so the building looks taller than it is. The people are few, slow
+and soft (`QUIET` in `glsl/passers.ts` and `glsl/rooms.ts`).
 
 It should look like a photograph and match the real building. The court was
 modelled in metres from published photographs, floor plans, U.S. Geological
@@ -12,7 +15,7 @@ logo or sign may appear in it.
 
 ## How it is drawn
 
-- Blender Cycles rendered the court from three places: the walk, half way in and
+- Blender Cycles rendered the court from three places: the opening view, half way in and
   right at the glass. Each place has one picture for each light on its own: an even
   white sky (`sky`), the sun in the morning, at midday and in the afternoon (`am`,
   `day`, `pm`) and the lamps (`lamps`). `mask` says where the open sky is and how
@@ -47,8 +50,9 @@ The cameras are written down twice, in the render script and at `PLANE` in
 Add `?sky=` to the address, for example `?sky=sunset-snow`, `?sky=night-rain` or
 `?sky=day-spring`. The words are in `sky/overhead.ts`.
 
-The drawing before this one, seen from closer by, is still there at
-`?hero=glass`. To open on it again, change `OPENING` in `heroScenes.ts`.
+The drawing before this one is still there at `?hero=glass`. To open on it again,
+change `OPENING` in `heroScenes.ts`. For a day this picture stood further back and
+showed the whole court with its ground. That version is commit ac7aa67.
 
 ## Weather without the live drawing
 

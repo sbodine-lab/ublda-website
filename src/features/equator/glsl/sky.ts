@@ -7,13 +7,17 @@
     72 for upright screens, from the horizon up to 60 degrees. Past its edges it
     goes on in a mirror. A drawing says which way the middle of the picture is
     with SKY_AHEAD (x and z) before this, and puts it left to right with a
-    SKY_HAND of 1 or -1. */
+    SKY_HAND of 1 or -1. A SKY_NEAR under 1 brings clouds from higher up down
+    into the picture, for a view that sees little of the sky. */
 export const SKY = `
 #ifndef SKY_AHEAD
 #define SKY_AHEAD vec2(0., 1.)
 #endif
 #ifndef SKY_HAND
 #define SKY_HAND 1.
+#endif
+#ifndef SKY_NEAR
+#define SKY_NEAR 1.
 #endif
 uniform vec3 uZenith, uHorizon, uGlow, uBright, uDim;           // sky overhead, low down and round the sun, clouds lit and shaded
 uniform vec3 uFrom;                                             // the way to the sun, or to the moon at night
@@ -65,7 +69,7 @@ vec3 sky(vec3 d) {
   // horizon. A photograph can't go on for ever: after a while another part of it
   // takes over, further back. Each part of the sky does that at its own time and
   // slowly, so it looks like clouds that melt away and form.
-  vec2 p = vec2(dot(v.xz, vec2(SKY_AHEAD.y, -SKY_AHEAD.x)) * SKY_HAND, dot(v.xz, SKY_AHEAD)) / (h + CURVE);
+  vec2 p = vec2(dot(v.xz, vec2(SKY_AHEAD.y, -SKY_AHEAD.x)) * SKY_HAND, dot(v.xz, SKY_AHEAD)) / (h + CURVE) * SKY_NEAR;
   float turn = .5 + (uDrift - 35.) / 600. + .11 * sin(p.x * 2.3 + 1.7) * cos(p.y * 1.4 + .4), one = fract(turn), two = fract(turn + .5);
   const vec2 WIND = vec2(1., -.12);
   vec2 a = seenAt(p - WIND * (one - .5), floor(turn)), b = seenAt(p - WIND * (two - .5), floor(turn + .5) + .5);

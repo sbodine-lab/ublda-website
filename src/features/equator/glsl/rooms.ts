@@ -60,8 +60,8 @@ vec3 hallWall(vec2 xy, float soft) {
 // How much of the view is covered by what stands beside the glass, about .9 m
 // in: the tables, the students at them and the columns, which let some light by.
 // Up to head height they are kept at 80 dots to the metre. Above that every bay is alike.
-// The lower room has the same tables the other way round. One read when sharp,
-// else two.
+// The lower room has the same tables the other way round. A scene that defines
+// QUIET has a third of them. One read when sharp, else two.
 float hallTables(vec2 xy, float soft) {
   // Nobody sits quite still. The columns do. A picture that has them already can define COLUMNS_SHOWN.
   float post = abs(fract((xy.x - HALL_START) / HALL_BAY + .5) - .5) * HALL_BAY;
@@ -73,6 +73,12 @@ float hallTables(vec2 xy, float soft) {
   float a = low ? dots(TABLES, vec2((xy.y - 8.55) / 2.2, fract(along)), clamp(log2(soft * 45.), 0., 3.)).a
     : dots(POSTS, vec2((xy.y - 10.55) / 6.7, fract(along * 6. + .5)), clamp(log2(soft * 22.), 0., 3.)).a;
   if (wide > 0.) a = mix(a, dots(NEAR_SOFT, vec2((xy.y - 8.55) / 8.7, fract(along)), 0.).a, wide);
+#ifdef QUIET
+  // Three of the nine tables stay. The others are cut in the gaps between them.
+  float seat = fract(along) * HALL_LONG;
+  vec3 from = vec3(-1., 5.54, 13.), to = vec3(1.86, 7.40, 14.86), kept = smoothstep(from - .04, from + .04, vec3(seat)) * smoothstep(to + .04, to - .04, vec3(seat));
+  if (low) a *= kept.x + kept.y + kept.z;
+#endif
 #ifdef COLUMNS_SHOWN
   if (low) return a;
 #endif

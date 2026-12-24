@@ -21,11 +21,12 @@ SPEED = int(os.environ.get("SPEED", 4))  # 8 is quick and a little worse
 # Dots for one unit of the picture plane, the part of it each shape shows, the
 # squeezed strip on the left, and the most kilobytes for each picture.
 SHAPES = {
-    "": dict(unit=1600, left=-0.66, right=0.64, strip=160, light=260, lamps=170, mask=330),
-    "-portrait": dict(unit=1000, left=-0.64, right=0.64, strip=0, light=105, lamps=75, mask=125),
+    "": dict(unit=1600, left=-0.72, right=0.64, strip=160, light=260, lamps=170, mask=330),
+    "-portrait": dict(unit=1000, left=-0.72, right=0.56, strip=0, light=105, lamps=75, mask=125),
 }
-LOW, HIGH, HORIZON = -0.56, 0.40, -0.33
-TREE = (-0.26, 0.66, -0.56, 0.42)
+LOW, HIGH = -0.54, 0.46
+POST, WAY_POST = -0.135, 0.29  # the glass corner in the first view and half way in
+TREE = (-0.08, 0.66, -0.54, 0.46)
 LIGHTS = {"sky": 1.0, "am": 1.0, "day": 1.0, "pm": 1.0, "lamps": LAMPS}
 
 
@@ -38,14 +39,14 @@ def resized(a, wide, tall):
     return np.maximum(np.stack(done, -1).reshape((tall, wide) + a.shape[2:]), 0)
 
 
-def spread(color, alpha):
+def spread(color, alpha, blurs=(0, 1.2, 3, 8, 24)):
     """The color of the oak without what is behind it, carried on past its edge
     so that nothing dark or bright bleeds in between the twigs."""
     from scipy import ndimage as nd
 
     sum_, weight = color.copy(), alpha.copy()
     done, got = np.zeros_like(color), np.zeros_like(alpha)
-    for blur in (0, 1.2, 3, 8, 24):
+    for blur in blurs:
         c = np.stack([nd.gaussian_filter(sum_[..., i], blur) for i in range(3)], -1) if blur else sum_
         w = nd.gaussian_filter(weight, blur) if blur else weight
         take = np.clip(w / 0.25, 0, 1) * (1 - got)
@@ -54,18 +55,36 @@ def spread(color, alpha):
     return done / np.maximum(got, 1e-4)[..., None]
 
 
-def grounded(view):
-    """Fills what is open below the horizon, where the ground of the model ends."""
-    rows = view["alpha"].shape[0]
-    first = round(rows * (HIGH - HORIZON) / (HIGH - LOW)) + 1
-    alpha = view["alpha"][first:].copy()
-    if alpha.min() < 1:
-        hole = alpha[..., None]
-        for name in LIGHTS:
-            low = view[name][first:]
-            view[name][first:] = low + (1 - hole) * spread(low, alpha)
-        view["alpha"][first:] = 1
+def sealed(view):
+    """Closes the hair lines where the sky shines through the seams of the walls."""
+    from scipy import ndimage as nd
+
+    alpha = view["alpha"]
+    closed = nd.grey_closing(alpha, 7)
+    for name in LIGHTS:
+        view[name] += (closed - alpha)[..., None] * spread(view[name], alpha, (0, 1.2, 3))
+    view["alpha"] = closed
     return view
+
+
+def glowing(light, end, soft):
+    """Lamps behind the frosted side as a soft glow. Sharp, the columns and frames
+    before them cut them into white splinters. end is the column where that side
+    stops. All of it also gets an even color, which small files keep free of spots."""
+    from scipy import ndimage as nd
+
+    side = light[:, :end]
+    bright = side.mean(-1)
+    half = nd.grey_opening(bright[::2, ::2], (30, 30))
+    base = resized(nd.gaussian_filter(half, 4), side.shape[1], side.shape[0])
+    lamp = nd.binary_dilation((bright > 0.3) & (bright > 2 * base), iterations=8)
+    plain = bright + (np.minimum(bright, base * 1.15) - bright) * nd.gaussian_filter(lamp.astype(np.float32), 3)
+    glow = plain + nd.gaussian_filter(bright - plain, soft)
+    blur = lambda a: resized(nd.gaussian_filter(a[::4, ::4], 12), side.shape[1], side.shape[0])
+    weight = blur(plain) + 1e-5
+    color = np.stack([blur(np.minimum(side[..., i], 0.3)) for i in range(3)], -1)
+    color /= np.maximum(color.mean(-1, keepdims=True), 1e-5)
+    return np.concatenate([glow[..., None] * np.where(weight[..., None] > 2e-4, color, 1), light[:, end:]], 1)
 
 
 def mirrored(view):
@@ -98,23 +117,28 @@ def save(path, picture, most, exact=False):
 
 def pack(renders, out, state, only=("", "-portrait")):
     read = lambda name: {k: v.astype(np.float32) for k, v in np.load(f"{renders}/{state}{name}.npz").items()}
-    court, left, oak = grounded(read("")), grounded(read("-left")), read("-oak")
+    court, left, oak = sealed(read("")), read("-left"), read("-oak")
+    court["lamps"] = glowing(court["lamps"], round((POST - SHAPES[""]["left"]) * 1600), 8)
+    if state == "snow":
+        # Half of the snow has blown off the twigs.
+        bare = np.load(f"{renders}/bare-oak.npz")
+        oak = {k: (v + bare[k].astype(np.float32)) / 2 for k, v in oak.items()}
     # The oak also shows faintly in the glass behind it. That part belongs to the court.
     from scipy import ndimage as nd
 
     oak["alpha"][nd.maximum_filter(oak["alpha"], 9) < 0.3] = 0
     mirror, mirror_left = mirrored(read("-m")), mirrored(read("-left-m"))
-    full = court["alpha"].shape[1] / (0.64 + 0.66)
+    full = court["alpha"].shape[1] / (0.64 + 0.72)
     leaves = {k: spread(oak[k], oak["alpha"]) for k in LIGHTS}
     for end in only:
         s = SHAPES[end]
         unit, strip = s["unit"], s["strip"]
         wide, tall = round((s["right"] - s["left"]) * unit), round((HIGH - LOW) * unit)
-        skip = round((s["left"] + 0.66) * full)
+        part = slice(round((s["left"] + 0.72) * full), round((s["right"] + 0.72) * full))
 
         def whole(a, b):
             """The court with the strip that is squeezed on its left."""
-            a = resized(a[:, skip:], wide, tall)
+            a = resized(a[:, part], wide, tall)
             return np.concatenate([resized(b, strip, tall), a], 1) if strip else a
 
         tree_wide, tree_tall = round((TREE[1] - TREE[0]) * unit), round((TREE[3] - TREE[2]) * unit)
@@ -133,31 +157,33 @@ def pack(renders, out, state, only=("", "-portrait")):
         save(f"{out}/{state}-mask{end}.avif", (masks * 255 + 0.5).astype(np.uint8), s["mask"])
 
 
-# The pictures for the way in: dots for one unit, the part they show, kilobytes.
+# The pictures for the way in: dots for one unit, the part that the first and the last show, kilobytes.
 WAYS = {
-    "": dict(unit=1100, part=(-0.66, 0.60, -0.5, 0.5), light=130, lamps=95, mask=60),
-    "-portrait": dict(unit=800, part=(-0.5, 0.5, -0.5, 0.8), light=70, lamps=50, mask=30),
+    "": dict(unit=1100, parts=[(-0.66, 0.60, -0.72, 0.5), (-0.66, 0.60, -0.5, 0.72)], light=145, lamps=105, mask=65),
+    "-portrait": dict(unit=800, parts=[(-0.5, 0.5, -0.5, 0.8)] * 2, light=70, lamps=50, mask=30),
 }
 
 
 def pack_ways(renders, out, state):
     """The view from half way on top and the one right before the glass below it."""
     read = lambda name: {k: v.astype(np.float32) for k, v in np.load(f"{renders}/{name}.npz").items()}
-    views = [read(f"{state}-way"), read("wall")]
+    views = [sealed(read(f"{state}-way")), sealed(read("wall"))]
+    views[0]["lamps"] = glowing(views[0]["lamps"], round((WAY_POST + 0.66) * 1100), 11)
+    views[1]["lamps"] = glowing(views[1]["lamps"], views[1]["lamps"].shape[1], 20)
     mirrors = [mirrored(read(f"{state}-way-m")), mirrored(read("wall-m"))]
     full = views[0]["alpha"].shape[1] / (0.60 + 0.66)
     for end, s in WAYS.items():
-        x0, x1, y0, y1 = s["part"]
-        wide, tall = round((x1 - x0) * s["unit"]), round((y1 - y0) * s["unit"])
 
-        def cut(a):
-            rows = slice(round((0.8 - y1) * full), round((0.8 - y0) * full))
-            return resized(a[rows, round((x0 + 0.66) * full) : round((x1 + 0.66) * full)], wide, tall)
+        def cut(pictures):
+            done = []
+            for a, (x0, x1, y0, y1) in zip(pictures, s["parts"]):
+                rows, columns = slice(round((0.8 - y1) * full), round((0.8 - y0) * full)), slice(round((x0 + 0.66) * full), round((x1 + 0.66) * full))
+                done.append(resized(a[rows, columns], round((x1 - x0) * s["unit"]), round((y1 - y0) * s["unit"])))
+            return np.concatenate(done)
 
         for name, scale in LIGHTS.items():
-            both = np.concatenate([cut(v[name]) for v in views])
-            save(f"{out}/{state}-way-{name}{end}.avif", stored(both, scale), s["lamps" if name == "lamps" else "light"])
-        solid, shine = (np.concatenate([cut(a) for a in rows]) for rows in ([v["alpha"] for v in views], mirrors))
+            save(f"{out}/{state}-way-{name}{end}.avif", stored(cut([v[name] for v in views]), scale), s["lamps" if name == "lamps" else "light"])
+        solid, shine = cut([v["alpha"] for v in views]), cut(mirrors)
         masks = np.clip(np.stack([solid, shine, np.zeros_like(solid)], -1), 0, 1)
         save(f"{out}/{state}-way-mask{end}.avif", (masks * 255 + 0.5).astype(np.uint8), s["mask"], exact=True)
 

@@ -1,8 +1,9 @@
 /* Upright, Ross stands right above the words of the home page and as large as
    the room there allows. One --size is the height of the picture plane that
-   courtShader.ts works with, and the still shows 1.28 by 2.5 of it. */
+   courtShader.ts works with, and the still shows 1.28 by 2.5 of it. The middle of
+   the still lies .08 to the left of the middle of that plane. */
 @media (max-aspect-ratio: 11/10) {
-  .club-film[data-scene="court"] { --words: 25.5rem; --size: clamp(78vw, (100svh - var(--words) - 4.5rem) / .83, 120vw); }
+  .club-film[data-scene="court"] { --words: 25.5rem; --size: clamp(78vw, (100svh - var(--words) - 4.5rem) / .83, 150vw); }
   .club-film[data-scene="court"] img {
     position: absolute;
     top: calc(100svh - var(--words) - 1.49 * var(--size));
