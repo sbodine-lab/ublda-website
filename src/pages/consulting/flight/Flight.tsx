@@ -3,17 +3,21 @@ import { flushSync } from "react-dom";
 import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { holdPlace, useMotionPaused } from "../../../features/equator/motionPreference";
-import { sparing } from "../../../lib/network";
+import { byHand } from "../../../features/equator/webgl";
+import { savingData } from "../../../lib/network";
 import { noCard, pacer } from "../webgl";
 import { follow, placeOn, spring, type Page } from "./follow";
 import { isUpright, shot } from "./path";
 import type { Flight as Drawing, Frame, Ground } from "./renderer";
 import { setFlightStatus } from "./status";
 
-/** Settings that ask for the pictures instead. */
-const plain = () => sparing() || matchMedia("(forced-colors: active)").matches;
+/** Settings that ask for the pictures instead. A slow line doesn't: the sky is
+    20 KB of code and is worked out on the device. */
+const plain = () => savingData() || matchMedia("(forced-colors: active)").matches;
 /** Drawing has failed for good, so other pages start with the pictures. */
 let weak = false;
+/** The largest dots the clouds are drawn in. */
+const COARSE = 0.26;
 const isPhone = () => matchMedia("(max-width:767px)").matches;
 
 /** Where the opening's photograph sits, and the calm blue behind its words. */
@@ -55,6 +59,17 @@ export function Flight() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const el = canvas.current!;
+    // The page's own pictures step aside for a view that is drawn. flight.css
+    // reads it from the site, because browsers from before 2023 have no :has.
+    const site = el.parentElement!;
+    site.dataset.flight = "";
+    const show = (view?: "sky" | "ground") => {
+      if (el.dataset.live === view) return;
+      if (view) el.dataset.live = view;
+      else delete el.dataset.live;
+      // The next page may have no sky, and the last frame can come after it does.
+      if (el.isConnected) site.dataset.flight = view ?? "";
+    };
     if (paused || weak) {
       setFlightStatus("still");
       return;
@@ -71,6 +86,8 @@ export function Flight() {
     let quiet = 0;
     // How finely the clouds are drawn.
     let soft = isPhone() ? 0.6 : 0.55;
+    // And how finely everything else, as a share of the screen.
+    let fine = 1;
     const pace = pacer(11.6);
     // The gap over Ross is made for a wide screen or an upright one.
     let upright: boolean | undefined;
@@ -91,8 +108,11 @@ export function Flight() {
         createImageBitmap(photo.sky),
         createImageBitmap(photo.building, { premultiplyAlpha: "premultiply" }),
       ]);
+      if (!gone && dressing === source) drawing?.photograph({ sky, building, frame: photo.frame, calm: photo.calm });
+      // The graphics card has its own copy, and these are 10 MB each.
+      sky.close();
+      building.close();
       if (gone || dressing !== source) return;
-      drawing.photograph({ sky, building, frame: photo.frame, calm: photo.calm });
       dressed = source;
       shown = "";
       size();
@@ -103,13 +123,14 @@ export function Flight() {
       landing = true;
       const ground = await loadGround(isPhone());
       if (ground && !gone) drawing?.ground(ground);
+      ground?.picture.close();
       shown = "";
     };
     const size = () => {
       if (!drawing) return false;
       const { clientWidth: w, clientHeight: h } = el;
       const most = isPhone() ? 2_600_000 : 5_200_000;
-      const cleared = drawing.resize(w, h, Math.min(devicePixelRatio, 2, Math.sqrt(most / (w * h))), soft);
+      const cleared = drawing.resize(w, h, Math.min(devicePixelRatio, 2, Math.sqrt(most / (w * h))) * fine, soft);
       const photo = onThePage();
       if (photo) drawing.reframe(photo);
       shown = "";
@@ -134,7 +155,7 @@ export function Flight() {
       drawing?.end();
       drawing = undefined;
       ready = false;
-      delete el.dataset.live;
+      show();
       // The footer is shorter without it.
       const putBack = holdPlace(document.body);
       flushSync(() => setFlightStatus("still"));
@@ -144,7 +165,9 @@ export function Flight() {
       if (asked || gone) return;
       asked = true;
       try {
-        if (plain()) throw new Error("pictures are enough");
+        // A processor would need a tenth of a second for each view. The courtyard's
+        // own photograph climbs just as far with it and never stutters.
+        if (plain() || (byHand() && !(window as { softClouds?: boolean }).softClouds)) throw new Error("pictures are enough");
         const { createFlight } = await import("./renderer");
         upright = isUpright(el.clientWidth / el.clientHeight);
         drawing = await createFlight(el, isPhone(), upright, () => gone);
@@ -152,8 +175,9 @@ export function Flight() {
         await dress();
         // The thickest cloud is the slowest view, so it decides how fine they can be.
         const cost = await drawing.cost(shot({ climb: 0.5, leave: 0, land: 0, rise: 0 }, el.width / el.height));
-        if (cost > 90 && !(window as { softClouds?: boolean }).softClouds) throw new Error("too slow");
-        soft = Math.min(0.75, Math.max(0.38, soft * Math.sqrt(6 / cost)));
+        if (cost > 240 && !(window as { softClouds?: boolean }).softClouds) throw new Error("too slow");
+        soft = Math.min(0.75, Math.max(cost > 60 ? COARSE : 0.38, soft * Math.sqrt(6 / cost)));
+        if (cost > 90) fine = 0.75;
         size();
         ready = true;
       } catch (error) {
@@ -183,7 +207,7 @@ export function Flight() {
         setAttempt((n) => n + 1);
       }
       if (!here || document.hidden) {
-        delete el.dataset.live;
+        show();
         pace.rest(ms);
         return;
       }
@@ -193,22 +217,25 @@ export function Flight() {
       const key = at.toFixed(1);
       quiet = key === shown ? quiet + 1 : 0;
       shown = key;
+      // At rest the page's own photograph is sharper than a drawing in few dots.
+      if (fine < 1 && place.climb === 0) return show();
       if (quiet > 0 && place.climb === 0) return;
       if (quiet > 30 && quiet % 2) return;
       if (quiet === 0 && pace.behind(ms)) {
-        if (soft > 0.26) {
-          soft *= 0.78;
+        if (soft > COARSE) {
+          soft = Math.max(COARSE, soft * 0.78);
           size();
-        } else if (pace.lately() > 40) {
+        } else if (fine > 0.5) {
+          fine *= 0.75;
+          size();
+        } else if (pace.lately() > 80) {
           weak = true;
           return giveUp();
         }
       }
       drawing!.draw(shot(place, el.width / el.height), clock);
-      const view = climbing ? "sky" : "ground";
-      if (el.dataset.live === view) return;
       setFlightStatus("drawn");
-      el.dataset.live = view;
+      show(climbing ? "sky" : "ground");
     };
 
     follow.measure = () => {
@@ -266,7 +293,7 @@ export function Flight() {
       removeEventListener("load", settled);
       el.removeEventListener("webglcontextlost", lost);
       el.removeEventListener("webglcontextrestored", found);
-      delete el.dataset.live;
+      show();
       // Development mounts twice on one canvas, which has to keep its context.
       setTimeout(() => {
         if (!el.isConnected) drawing?.end();

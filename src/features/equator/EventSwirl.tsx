@@ -8,7 +8,7 @@ import { useMotionPaused } from "./motionPreference";
 import { past } from "./pastEvents";
 import type { Stage } from "./stories/models/engine";
 import type { push } from "./stories/models/events";
-import { useSaver } from "./webgl";
+import { useSaver, watchLoss } from "./webgl";
 import "./event-swirl.css";
 
 const rows = past.map((row) => {
@@ -38,6 +38,9 @@ export function EventSwirl() {
   const [pick, setPick] = useState(0);
   const [touched, setTouched] = useState(false);
   const [drawn, setDrawn] = useState(false);
+  /** The browser has taken the drawing away for now. */
+  const [dropped, setDropped] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null);
@@ -54,7 +57,7 @@ export function EventSwirl() {
   useEffect(() => {
     if (still) return;
     const holder = box.current!, surface = canvas.current!;
-    let gone = false, frame = 0;
+    let gone = false, lost = false, frame = 0;
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder, wide = w > 899;
       // On small screens the canvas goes on behind the title and under the
@@ -68,8 +71,11 @@ export function EventSwirl() {
     const inView = new IntersectionObserver((seen) => stage.current?.watch(seen.at(-1)!.isIntersecting));
     // Leaning would turn the camera against the drag, so it waits.
     const lean = (e: globalThis.PointerEvent) => { if (e.pointerType === "mouse" && !ring.current?.held) stage.current?.lean(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); };
-    const lost = () => setFailed(true); // the pictures take over
-    surface.addEventListener("webglcontextlost", lost);
+    const unwatch = watchLoss(surface, {
+      lost: () => { lost = true; setDropped(true); setDrawn(false); stage.current?.watch(false); },
+      found: () => setAttempt((n) => n + 1),
+      over: () => setFailed(true), // the pictures take over
+    });
     void (async () => {
       try {
         const [{ createStage }, { models, push }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/events")]);
@@ -80,13 +86,14 @@ export function EventSwirl() {
         await made.warm("swirl");
         if (gone) return;
       } catch {
-        if (!gone) setFailed(true); // no WebGL, or the models didn't load
+        if (!gone && !lost) setFailed(true); // no WebGL, or the models didn't load
         return;
       }
       sizes.observe(holder); inView.observe(holder);
       addEventListener("pointermove", lean, { passive: true });
       fit();
       setDrawn(true);
+      setDropped(false);
       // They come up once. After a pause they are already there. The clock starts
       // on the second frame, because the first one can be slow to draw.
       const from = far.current;
@@ -101,7 +108,7 @@ export function EventSwirl() {
     })();
     return () => {
       gone = true;
-      surface.removeEventListener("webglcontextlost", lost);
+      unwatch();
       cancelAnimationFrame(frame);
       sizes.disconnect(); inView.disconnect();
       removeEventListener("pointermove", lean);
@@ -109,7 +116,7 @@ export function EventSwirl() {
       stage.current = ring.current = null;
       setDrawn(false);
     };
-  }, [still, show]);
+  }, [still, show, attempt]);
 
   const under = (e: { clientX: number; clientY: number }) => {
     const r = canvas.current!.getBoundingClientRect();
@@ -125,6 +132,7 @@ export function EventSwirl() {
       if (d.turning) ring.current.by += (e.clientX - d.x) / (Math.min(surface.clientWidth, surface.clientHeight) * 0.4);
       else surface.setPointerCapture(e.pointerId);
       d.turning = ring.current.held = true;
+      stage.current?.stir();
       d.x = e.clientX;
     }
     if (e.pointerType !== "mouse") return;
@@ -145,9 +153,8 @@ export function EventSwirl() {
   return (
     <section className="swirl" aria-labelledby="swirl-title" data-dark={current?.dark} style={{ "--ground": current?.ground ?? "#ead69f" } as CSSProperties}>
       <div className="swirl-stage" ref={box} aria-hidden="true">
-        {still
-          ? <img src={`/stories/events/swirl-${pick}.webp`} alt="" width="1200" height="1000" decoding="async" />
-          : <canvas ref={canvas} data-drawn={drawn} onClick={tap} onPointerDown={press} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onPointerLeave={release} />}
+        {(still || dropped) && <img src={`/stories/events/swirl-${pick}.webp`} alt="" width="1200" height="1000" decoding="async" />}
+        {!still && <canvas ref={canvas} data-drawn={drawn} onClick={tap} onPointerDown={press} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onPointerLeave={release} />}
       </div>
       <div className="swirl-top">
         <h1 id="swirl-title">Events at <br />Michigan Ross</h1>

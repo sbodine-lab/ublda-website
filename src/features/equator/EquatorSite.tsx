@@ -120,6 +120,7 @@ export default function EquatorSite() {
         className="eq-site"
         data-header-tone="teal"
         data-home={home}
+        data-flight={consulting ? "" : undefined}
         data-motion-paused={motionPaused}
       >
         <a

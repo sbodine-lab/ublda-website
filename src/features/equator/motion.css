@@ -74,22 +74,23 @@
   }
 }
 /* Until the site's code arrives nothing moves with the scroll, so the story
-   waits below the opening (scripts/prepare-github-pages.mjs). */
-html:has(#first-styles) .eq-site .club-first {
+   waits below the opening (scripts/prepare-github-pages.mjs). Without scripts only
+   :has can tell, and browsers from before 2023 only know the mark from early.ts. */
+:is(html[data-first], html:has(#first-styles)) .eq-site .club-first {
   height: auto;
   margin-bottom: 0;
 }
-html:has(#first-styles) .eq-site .club-why {
+:is(html[data-first], html:has(#first-styles)) .eq-site .club-why {
   min-height: 0;
   pointer-events: auto;
   background: #0a3658;
 }
-html:has(#first-styles) .eq-site .is-day .club-why {
+:is(html[data-first], html:has(#first-styles)) .eq-site .is-day .club-why {
   background: var(--solid);
 }
 /* Where the words scroll away the picture goes with them, so they never leave
    the glass behind them. */
-html:has(#first-styles) .club-opening .club-film,
+:is(html[data-first], html:has(#first-styles)) .club-opening .club-film,
 .eq-site[data-motion-paused="true"] .club-opening .club-film {
   position: relative;
 }

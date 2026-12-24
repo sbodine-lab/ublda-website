@@ -6,15 +6,10 @@ export const PACES = { short: { move: 1300, spread: 600 }, full: { move: 1700, s
 /** Screens scrolled in a second that count as moving on. */
 const BRISK = 0.9;
 
-/** Whoever moves on, has been here before or has a slow device gets the short build. */
-export function paceFor({ speed, returning, slow }: { speed: number; returning: boolean; slow: boolean }): Pace {
-  return speed >= BRISK || returning || slow ? "short" : "full";
-}
-
-type Hints = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
-/** A device or connection that says it is slow. Browsers that don't say count as fast. */
-export function isSlow({ deviceMemory = 8, hardwareConcurrency = 8, connection }: Partial<Hints> = navigator) {
-  return deviceMemory <= 2 || hardwareConcurrency <= 2 || Boolean(connection?.saveData) || /2g|3g/.test(connection?.effectiveType ?? "");
+/** Whoever moves on or has been here before gets the short build. A slow device
+    gets the same as any other. */
+export function paceFor({ speed, returning }: { speed: number; returning: boolean }): Pace {
+  return speed >= BRISK || returning ? "short" : "full";
 }
 
 /** Follows the scroll. `speed` is in screens a second, over about the last fifth of one. */

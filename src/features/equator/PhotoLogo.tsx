@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import cut from "./photoLogo.json";
 import { nextMix, readSeen, writeSeen } from "./photoMixes";
-import { followScroll, isSlow, PACES, paceFor } from "./photoPace";
+import { followScroll, PACES, paceFor } from "./photoPace";
 import "./photoLogo.css";
 
 /* The UBLDA mark in 23 pieces, each filled with a club photo. `box` is where
@@ -119,7 +119,7 @@ export function PhotoLogo() {
     };
     const play = () => {
       settle();
-      const pace = paceFor({ speed: scroll.speed(), returning, slow: isSlow() });
+      const pace = paceFor({ speed: scroll.speed(), returning });
       scroll.stop();
       const { move, spread } = PACES[pace];
       // The photos nearest to where the reader comes from go first.

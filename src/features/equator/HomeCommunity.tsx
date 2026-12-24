@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMotionPaused } from "./motionPreference";
 import type { Stage } from "./stories/models/engine";
+import { watchLoss } from "./webgl";
 import "./community.css";
 
 /** How long the building takes to go up, however fast the page is scrolled. */
@@ -25,6 +26,7 @@ function Building() {
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const still = paused || failed;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -33,7 +35,7 @@ function Building() {
   useEffect(() => {
     if (still) return;
     const holder = box.current!, surface = canvas.current!;
-    let stage: Stage | undefined, gone = false, started = false, inSight = false, frame = 0, last = 0;
+    let stage: Stage | undefined, gone = false, dropped = false, started = false, inSight = false, frame = 0, last = 0;
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder, wide = w > 899;
       const left = wide ? w * 0.4 : 0, size = Math.min((w - left) * (wide ? 0.98 : 1.04), h);
@@ -60,7 +62,7 @@ function Building() {
         await made.warm("home");
         if (gone) return;
       } catch {
-        if (!gone) setFailed(true); // no WebGL, or the model didn't load
+        if (!gone && !dropped) setFailed(true); // no WebGL, or the model didn't load
         return;
       }
       sizes.observe(holder);
@@ -69,20 +71,23 @@ function Building() {
       setReady(true);
     };
     const sizes = new ResizeObserver(fit);
-    const lost = () => setFailed(true); // the picture takes over
-    surface.addEventListener("webglcontextlost", lost);
+    const unwatch = watchLoss(surface, {
+      lost: () => { dropped = true; stage?.watch(false); setReady(false); },
+      found: () => setAttempt((n) => n + 1),
+      over: () => setFailed(true), // the picture takes over
+    });
     const near = new IntersectionObserver((seen) => { if (seen.at(-1)!.isIntersecting && !started) void start(); }, { rootMargin: "2400px 0px" });
     const inView = new IntersectionObserver((seen) => { inSight = seen.at(-1)!.isIntersecting; stage?.watch(inSight); go(); }, { threshold: 0.3 });
     near.observe(holder); inView.observe(holder);
     return () => {
       gone = true;
       cancelAnimationFrame(frame);
-      surface.removeEventListener("webglcontextlost", lost);
+      unwatch();
       near.disconnect(); inView.disconnect(); sizes.disconnect();
       stage?.dispose();
       setReady(false);
     };
-  }, [still]);
+  }, [still, attempt]);
   // Once it stands, the picture also fills in while the model is made again.
   const picture = still || (finished && !ready);
 

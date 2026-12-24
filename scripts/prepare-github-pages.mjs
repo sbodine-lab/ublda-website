@@ -112,11 +112,13 @@ const filesFor = (source) => {
   return { files: [...files], sheets: [...sheets] }
 }
 // The words come first. Everything here waits its turn behind them and their fonts.
-const preloadsFor = ({ files, sheets }) => [
+const preloadsFor = (files) => [
   ...PAGE_FONTS.map((font) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" />`),
   ...files.map((file) => `<link rel="modulepreload" crossorigin fetchpriority="low" href="/${file}" />`),
-  ...sheets.map((css) => `<link rel="preload" as="style" crossorigin fetchpriority="low" data-late href="/${css}" />`),
 ].join('\n    ')
+// The full styles stand after the words. Chrome never ranks a stylesheet below the
+// picture at the top of a page, so they are asked for after it.
+const lateStyles = (sheets) => sheets.map((css) => `\n    <link rel="preload" as="style" crossorigin fetchpriority="low" data-late href="/${css}" />`).join('')
 const escapeText = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const urlFor = (route) => `${SITE_ORIGIN}/${route}`
 // Swap the shell's default title, description and share tags for the route's own.
@@ -235,10 +237,12 @@ const htmlFor = async (route, like = route) => {
   const styles = firstStyles(words, all.map((file) => readFileSync(path.join(dist, file), 'utf8')))
   // The styles this page needs are in it. The full files come with the code (src/lib/takeOver.ts).
   page = page
-    .replace(STYLESHEET, `<link rel="preload" as="style" fetchpriority="low" data-late$1href="/$2"$3>`)
-    .replace('</head>', () => `  ${preloadsFor({ files, sheets })}\n    <style id="first-styles">${styles}</style>\n    ${early.tag}\n  </head>`)
+    .replace(STYLESHEET, '')
+    .replace(/<link rel="modulepreload"[^>]*>\s*/g, '') // They come back below, in their turn.
+    .replace('<script type="module"', '$& fetchpriority="low"')
+    .replace('</head>', () => `  ${preloadsFor(files)}\n    <style id="first-styles">${styles}</style>\n    ${early.tag}\n  </head>`)
     .replace(REST, () => `<noscript>${all.map((file) => `<link rel="stylesheet" href="/${file}" />`).join('')}${NOTE}</noscript>`)
-    .replace('<div id="root"></div>', () => `<div id="root">${words}</div>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${words}</div>${lateStyles(all)}`)
   const hashes = [early, opening, catalog].filter(({ tag }) => page.includes(tag)).map(({ hash }) => hash)
   return page.replace("script-src 'self'", () => `script-src 'self' ${hashes.join(' ')}`)
 }

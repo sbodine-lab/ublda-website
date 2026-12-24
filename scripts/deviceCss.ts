@@ -1,6 +1,6 @@
-import type { Container, Document, Plugin } from 'postcss'
+import type { Container, Document, Plugin, Rule } from 'postcss'
 
-/* Two gaps between devices, closed for every stylesheet when the site is built. */
+/* Gaps between devices, closed for every stylesheet when the site is built. */
 
 /* Chrome and Samsung Internet from before late 2022 don't know svh, dvh or lvh.
    They drop the whole declaration, so a pinned scene loses its height and the
@@ -26,6 +26,22 @@ export const viewportUnits: Plugin = {
       parent.after(known)
       decl.value = plain(value)
     })
+  },
+}
+
+/* Safari 15 doesn't know clip, so what a section cuts off lay over the ones after
+   it. Hidden does the same there, but nothing inside stays put any more while
+   the page scrolls, so the sections with something that does are left out. */
+const HOLDS = /\.(ab|ab-scene|recap|club-opening|club-book)$/
+
+export const clipOrHide: Plugin = {
+  postcssPlugin: 'clip-or-hide',
+  Declaration(decl) {
+    if (!/^overflow(-[xy])?$/.test(decl.prop) || decl.value !== 'clip') return
+    const { parent } = decl
+    if (parent?.type !== 'rule' || (parent as Rule).selectors.some((it) => HOLDS.test(it))) return
+    const before = decl.prev()
+    if (before?.type !== 'decl' || before.prop !== decl.prop) decl.cloneBefore({ value: 'hidden' })
   },
 }
 

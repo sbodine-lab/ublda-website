@@ -22,6 +22,14 @@ function covered(root: HTMLElement) {
   return Math.max(0, ...stages.filter(({ top }) => top <= 1).map(({ bottom }) => bottom));
 }
 
+/** Safari before 17.4, Chrome 104 and Firefox 105 can't say it themselves. */
+const visible = (el: Element) => {
+  if (el.checkVisibility) return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  if (getComputedStyle(el).visibility !== "visible") return false;
+  for (let up: Element | null = el; up; up = up.parentElement) if (getComputedStyle(up).opacity === "0") return false;
+  return true;
+};
+
 /** What is in the middle of the screen, how far down it that is and where on
     the screen. Its height can change, and so can the screen's. */
 export function findPlace(root: HTMLElement) {
@@ -40,7 +48,7 @@ export function findPlace(root: HTMLElement) {
     const words = el.closest("h1, h2, h3, p, li, a, button");
     // Words hold a place better than a picture, which may be swapped or resized.
     const away = words ? off : off + innerHeight;
-    if (away >= nearest || !el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true })) return;
+    if (away >= nearest || !visible(el)) return;
     nearest = away;
     held = words ?? el.closest("section, footer");
   });

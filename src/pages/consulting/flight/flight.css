@@ -13,11 +13,11 @@
   visibility: hidden;
 }
 .flight[data-live] { visibility: visible; }
-.eq-site:has(> .flight) { isolation: isolate; background: #f6f6f4; }
-.eq-site:has(> .flight) :is(main.edition, .scene-program, .ledger, .consulting-end) { background: none; }
+.eq-site[data-flight] { isolation: isolate; background: #f6f6f4; }
+.eq-site[data-flight] :is(main.edition, .scene-program, .ledger, .consulting-end) { background: none; }
 /* The same view as pictures, for the first moment and where it can't be drawn. */
 .scene-program .scene-cover { transition: opacity .3s, visibility 0s .3s; }
-.eq-site:has(> .flight[data-live="sky"]) .scene-program .scene-cover { visibility: hidden; opacity: 0; }
+.eq-site[data-flight="sky"] .scene-program .scene-cover { visibility: hidden; opacity: 0; }
 .consulting-end[data-sky="drawn"] picture { display: block; height: 100%; opacity: 0; transition: opacity .5s; }
 .eq-site .consulting-end[data-sky="drawn"] .end-view img { position: sticky; inset: 0 0 auto; height: 100svh; }
 @media print { .flight { display: none; } }

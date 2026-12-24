@@ -30,7 +30,13 @@ function fullStyles() {
     styles.rel = 'stylesheet'
     styles.onload = () => done()
     styles.onerror = () => fail(new Error('Unable to load module styles'))
-    link.replaceWith(styles)
+    // They stand after the words. In the head they keep their order, before any
+    // that a page brings later.
+    if (link.parentElement === document.head) link.replaceWith(styles)
+    else {
+      document.head.append(styles)
+      link.remove()
+    }
   })))
 }
 const LATER = 'not all'
@@ -39,12 +45,13 @@ const LATER = 'not all'
 function applyStyles() {
   for (const { media } of [...document.styleSheets]) if (media.mediaText === LATER) media.mediaText = 'all'
   document.getElementById('first-styles')?.remove()
+  delete document.documentElement.dataset.first
 }
 
 /** Brings the code and the styles. On a connection that drops it keeps trying,
     and the words stay up for reading meanwhile. */
 async function ready() {
-  for (let wait = 2000; ; wait *= 2) {
+  for (let wait = 1000; ; wait *= 2) {
     try {
       await Promise.all([fullStyles(), loadPage(location.pathname)])
       await fullStyles()

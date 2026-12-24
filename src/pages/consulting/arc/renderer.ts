@@ -198,13 +198,7 @@ export type Seats = Awaited<ReturnType<typeof createSeats>>;
 
 /** Sets the chairs out in small steps, so the page stays free to scroll. */
 export async function createSeats(canvas: HTMLCanvasElement, small: boolean, gone = () => false, still = false) {
-  const gl = canvas.getContext("webgl2", {
-    alpha: true,
-    antialias: true,
-    powerPreference: "low-power",
-    preserveDrawingBuffer: still,
-    failIfMajorPerformanceCaveat: !still && !(window as { softClouds?: boolean }).softClouds,
-  });
+  const gl = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still });
   if (!gl) throw noCard;
   const check = () => {
     if (gone()) release(gl);
@@ -216,7 +210,12 @@ export async function createSeats(canvas: HTMLCanvasElement, small: boolean, gon
     check();
   };
   const { picture, soft, paint, solid } = await build(gl, { picture: [PICTURE, FLAT], soft: [SHADOW, SOFT], paint: [MARK, PAINT], solid: [SOLID, LIT] }, check);
-  const at = (program: WebGLProgram, name: string) => gl.getUniformLocation(program, name);
+  const spots = new Map<WebGLProgram, Record<string, WebGLUniformLocation | null>>();
+  const at = (program: WebGLProgram, name: string) => {
+    if (!spots.has(program)) spots.set(program, {});
+    const known = spots.get(program)!;
+    return (known[name] ??= gl.getUniformLocation(program, name));
+  };
 
   const { seats: places, x, z, noise } = layOut(small);
   const seats = places.filter((s) => !s.open), spaces = places.filter((s) => s.open);
