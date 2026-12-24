@@ -3,7 +3,7 @@ import { FAIR, type Light, lightOf, seasonOf } from "./light";
 import { type Moon, moonAt, nextMoon } from "./moon";
 import { ANN_ARBOR, type Hour, overhead, TREES, wanted, WEATHERS } from "./overhead";
 import type { Sun } from "./sun";
-import { fetchWeather } from "./weather";
+import { FRESH, fetchWeather, recallWeather } from "./weather";
 import { inWinter } from "./winterBreak";
 
 export type Sky = {
@@ -32,6 +32,7 @@ let dark: { of: Sky; sky: Sky } | undefined;
 let weather = FAIR;
 let asked = 0;
 let waiting = false;
+let missed = false; // The last answer never came.
 let seen = 0; // How many pictures of the sky the reader is near.
 const watchers = new Set<() => void>();
 
@@ -39,15 +40,21 @@ function look(): Sky {
   const { sun, hour, bright, chosen } = overhead();
   const made = wanted().find((word) => Object.hasOwn(WEATHERS, word));
   if (chosen || made) weather = { ...FAIR, ...(made && WEATHERS[made]) };
-  else if (seen && Date.now() - asked > 30 * MINUTE) {
-    asked = Date.now();
-    waiting = true;
-    void fetchWeather().then((now) => {
-      waiting = false;
-      if (!now) return;
-      weather = now;
-      update();
-    });
+  else {
+    const kept = asked ? undefined : recallWeather();
+    if (kept) ({ at: asked, weather } = kept);
+    if (seen && Date.now() - asked > FRESH) {
+      asked = Date.now();
+      waiting = true;
+      void fetchWeather().then((now) => {
+        waiting = false;
+        missed = !now;
+        // Without an answer it asks again in a few minutes.
+        if (!now) return void (asked -= FRESH - 3 * MINUTE);
+        weather = now;
+        update();
+      });
+    }
   }
   const moon = moonOver();
   const trees = wanted().find((word) => Object.hasOwn(TREES, word));
@@ -64,10 +71,15 @@ let timer = 0;
 const wake = () => {
   if (!document.hidden) update();
 };
+const reconnect = () => {
+  if (missed) asked = 1; // Long ago, so it asks at once.
+  wake();
+};
 function subscribe(tell: () => void) {
   if (!watchers.size) {
     timer = window.setInterval(wake, MINUTE);
     document.addEventListener("visibilitychange", wake);
+    addEventListener("online", reconnect);
   }
   watchers.add(tell);
   return () => {
@@ -75,6 +87,7 @@ function subscribe(tell: () => void) {
     if (watchers.size) return;
     clearInterval(timer);
     document.removeEventListener("visibilitychange", wake);
+    removeEventListener("online", reconnect);
   };
 }
 const none = () => () => {};

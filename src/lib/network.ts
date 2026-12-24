@@ -5,8 +5,8 @@ const connection = (): Connection => (navigator as Navigator & { connection?: Co
 /** Data Saver is on. */
 export const savingData = () => !!connection().saveData
 
-/** A still should stand in for a large drawing: Data Saver is on or the line is slow. */
-export const sparing = () => savingData() || /[23]g/.test(connection().effectiveType ?? '')
+/** A still should stand in for a large drawing: Data Saver is on or the line hardly works. */
+export const sparing = () => savingData() || /2g/.test(connection().effectiveType ?? '')
 
 /** True where downloading ahead would get in the way. Where the browser doesn't
     say, it goes by how long this page took. */

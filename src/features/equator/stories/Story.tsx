@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { firstLook } from "../../../lib/firstLook";
 import { reloadIfOutdated } from "../../../lib/outdated";
 import { holdPlace, useMotionPaused } from "../motionPreference";
+import { quietly } from "../pageLoading";
 import { useSaver, useWebGL, watchLoss } from "../webgl";
 import type { Beat } from "./copy";
 import type { Stage } from "./models/engine";
@@ -153,7 +154,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     const start = async () => {
       started = true;
       try {
-        const [{ createStage }, { models }] = await Promise.all([import("./models/engine"), load(), document.fonts.load("500 20px ClubSans").catch(() => [])]);
+        const [{ createStage }, { models }] = await Promise.all([quietly(() => import("./models/engine")), quietly(load), document.fonts.load("500 20px ClubSans").catch(() => [])]);
         if (gone) return;
         const made = createStage(surface, models);
         stage.current = made;

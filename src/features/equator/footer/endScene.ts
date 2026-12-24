@@ -81,7 +81,8 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   let last = 0;
   let quality = 1;
   let slow = 0;
-  let tired = false; // Too slow to move, so one picture of each new sky.
+  let tired = false; // Too slow to move, so one picture of each new sky. Rain and snow go on in Falls.tsx.
+  let halted = false;
   let drift = 32 + clock * 1.6;
   let risen = -1;
   let sharp = 1;
@@ -346,6 +347,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       gl.useProgram(program);
       UNITS.forEach((name, i) => gl.uniform1i(gl.getUniformLocation(program, name), OURS + i));
       set("uAge", -1);
+      set("uHalted", 0);
       ready = true;
       resize();
     }
@@ -369,11 +371,19 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     request = requestAnimationFrame(draw);
     if (!prepared()) return;
     const { sky } = state();
+    const stopped = tired && !state().held;
+    if (stopped !== halted) {
+      halted = stopped;
+      set("uHalted", halted ? 1 : 0);
+      last = 0;
+    }
     if (holding()) {
       // While other clouds are on their way it stays as it is.
       if (settle(0) || !last) {
         set("uAge", -1);
         paint(0);
+        if (halted) el.dataset.frozen = "";
+        else delete el.dataset.frozen;
         show();
       }
       last = now;

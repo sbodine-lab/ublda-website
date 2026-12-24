@@ -22,6 +22,16 @@ export function page<Props extends object = object>(load: () => Promise<Componen
   return Object.assign(Page, { load: ahead });
 }
 
+/** Asks for code behind the pictures the reader is waiting for (quietAhead in vite.config.ts). */
+export function quietly<T>(ask: () => T): T {
+  window.ahead = true;
+  try {
+    return ask();
+  } finally {
+    window.ahead = false;
+  }
+}
+
 let waits = 0;
 const waiting = new WeakSet<Promise<unknown>>();
 /** Marks the document while a page someone opened is still on its way. The line
@@ -39,17 +49,15 @@ function wait(arrival: Promise<unknown>) {
 }
 
 /** Fetches the other pages once this one is done, so links open at once. They
-    come one at a time in quiet moments, so nothing on screen stutters, and
-    behind any picture the reader is waiting for (quietAhead in vite.config.ts). */
+    come one at a time in quiet moments, so nothing on screen stutters, and behind
+    the pictures. */
 export function fetchRest(pages: { load: () => Promise<unknown> }[]) {
   let timer = 0;
   let stopped = false;
   const next = (i: number) => {
     if (stopped || i === pages.length) return;
     const load = () => {
-      window.ahead = true;
-      void pages[i].load().then(() => next(i + 1));
-      window.ahead = false;
+      void quietly(pages[i].load).then(() => next(i + 1));
     };
     if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 2000 });
     else timer = setTimeout(load, 120);

@@ -3,9 +3,10 @@ import { existsSync } from 'node:fs'
 import test from 'node:test'
 import { courtPictures } from '../src/features/equator/courtPictures.ts'
 import { SCENES } from '../src/features/equator/heroScenes.ts'
+import { groundOf, WEATHERED, weatherOf } from '../src/features/equator/sky/ground.ts'
 import { FAIR, between, lightOf, seasonOf } from '../src/features/equator/sky/light.ts'
 import { moonAt } from '../src/features/equator/sky/moon.ts'
-import { ANN_ARBOR, hourOf } from '../src/features/equator/sky/overhead.ts'
+import { ANN_ARBOR, hourOf, WEATHERS } from '../src/features/equator/sky/overhead.ts'
 import { photoFor, PHOTOS } from '../src/features/equator/sky/photos.ts'
 import { plates } from '../src/features/equator/sky/plates.ts'
 import { shootingStars } from '../src/features/equator/sky/stillness.ts'
@@ -48,6 +49,23 @@ test('every scene under the sky has its stills, with and without snow', () => {
         for (const ground of leaves ? ['', '-snow', '-spring'] : ['', '-snow'])
           for (const end of ['.avif', '.jpg', '-portrait.avif', '-portrait.jpg'])
             assert.ok(existsSync(`public/film/${still}${hour}${ground}${end}`), `${still}${hour}${ground}${end}`)
+})
+
+test('rain, snow and a grey sky have stills in every hour and shape', () => {
+  for (const still of WEATHERED) {
+    const { leaves } = Object.values(SCENES).find((it) => it.still === still) ?? {}
+    for (const hour of still === 'end/still' ? ['-night', '-sunrise', '-day', '-sunset'] : ['', '-sunrise', '-day', '-sunset'])
+      for (const under of ['-rain', '-grey', '-snow-grey', ...(leaves ? ['-spring-rain', '-spring-grey'] : [])])
+        for (const end of ['.avif', '-portrait.avif'])
+          assert.ok(existsSync(`public/film/${still}${hour}${under}${end}`), `${still}${hour}${under}${end}`)
+  }
+  const kind = (name: string) => {
+    const now = { ...FAIR, ...WEATHERS[name] }
+    return weatherOf(now, groundOf({ ...now, season: 0 }))
+  }
+  assert.deepEqual(['fair', 'winter', 'clear', 'cloud', 'rain', 'snow', 'fog'].map(kind), ['fair', 'fair', 'fair', 'grey', 'rain', 'grey', 'grey'])
+  // Rain on snow that is still lying shows the snow.
+  assert.equal(weatherOf({ ...FAIR, rain: 0.6, cover: 1 }, 'snow'), 'grey')
 })
 
 test('the courtyard has its pictures for every light, season and shape', () => {

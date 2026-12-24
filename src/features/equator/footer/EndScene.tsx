@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { sparing } from "../../../lib/network";
 import { useMotionPaused } from "../motionPreference";
+import { useFading } from "../sky/changing";
+import { Falls } from "../sky/Falls";
+import { weatherOf } from "../sky/ground";
 import { useSky, watchWeather } from "../sky/useSky";
 import type { State } from "./endScene";
 import { FOLDER, UPRIGHT } from "./endView";
@@ -11,6 +14,7 @@ export function EndScene() {
   const paused = useMotionPaused();
   const sky = useSky(true);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const picture = useRef<HTMLImageElement>(null);
   const state = useRef<State>(undefined);
   const wake = useRef<() => void>(undefined);
   // Nothing loads until the reader is about a screen away.
@@ -73,17 +77,21 @@ export function EndScene() {
 
   // The words are white until the sun is nearly up, so they need the dark still.
   const still = near && sky ? `${FOLDER}still-${sky.bright ? sky.hour : "night"}${sky.light.settled > 0.5 ? "-snow" : ""}` : undefined;
+  const weather = sky ? weatherOf(sky.light, sky.light.settled > 0.5 ? "snow" : "bare") : "fair";
+  const under = still && still + (weather === "fair" ? "" : `-${weather}`);
+  useFading(picture, under);
   return (
     <div className="end-scene" data-still={plain || paused ? "" : undefined} aria-hidden="true">
       {still && (
         <picture>
-          <source media={UPRIGHT} srcSet={`${still}-portrait.avif`} type="image/avif" />
+          <source media={UPRIGHT} srcSet={`${under}-portrait.avif`} type="image/avif" />
           <source media={UPRIGHT} srcSet={`${still}-portrait.jpg`} />
-          <source srcSet={`${still}.avif`} type="image/avif" />
-          <img src={`${still}.jpg`} alt="" decoding="async" />
+          <source srcSet={`${under}.avif`} type="image/avif" />
+          <img ref={picture} src={`${still}.jpg`} alt="" decoding="async" />
         </picture>
       )}
       <canvas ref={canvas} />
+      {near && <Falls over={canvas} light={sky?.light} />}
     </div>
   );
 }

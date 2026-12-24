@@ -37,7 +37,7 @@ the notes there say, then:
 
 1. `python scripts/ross-court/pack.py renders public/film/court bare snow spring`
 2. `npx vite --port 5199`, then `python scripts/ross-court/stills.py` for the
-   stills `public/film/court*`. Do this after any change to the shader or the sky too.
+   stills `public/film/court*` and `ross-join*`. Do this after any change to the shader or the sky too.
 
 The cameras are written down twice, in the render script and at `PLANE` in
 `courtShader.ts`. They must agree.
@@ -49,3 +49,17 @@ Add `?sky=` to the address, for example `?sky=sunset-snow`, `?sky=night-rain` or
 
 The drawing before this one, seen from closer by, is still there at
 `?hero=glass`. To open on it again, change `OPENING` in `heroScenes.ts`.
+
+## Weather without the live drawing
+
+Everyone sees the weather over Ann Arbor, also while the drawing is on its way,
+with Data Saver on, without a graphics card or on a device that can't keep up.
+
+- `sky/opening.ts` asks for the weather while the page's code still loads. The
+  answer is kept for half an hour (`sky/weather.ts`). Without one the hour alone
+  sets the light, and the site asks again after three minutes or once the
+  connection is back.
+- Scenes listed in `WEATHERED` (`sky/ground.ts`) have stills for rain and for a
+  grey sky, without any drops or flakes in them.
+- `sky/falls.ts` lets rain, snow and fog fall over the still, or over a drawing
+  that has stopped. It is a small 2D canvas and stops when the drawing runs.
