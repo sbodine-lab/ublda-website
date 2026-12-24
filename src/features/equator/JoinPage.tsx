@@ -158,11 +158,13 @@ export function JoinPage() {
 
 const next = [
   ["Why join UBLDA?", "/#why-join"],
+  ["Talk to a member", "/#coffee"],
   ["Come to our events", "/events"],
   ["See our consulting work", "/consulting/work"],
 ];
 
 const questions: [question: string, answer: ReactNode][] = [
+  ["What do members do?", "Members get invitations to our events by email and can help pick our next speaker. If you want to work with a client, rush for consulting too."],
   ["Do I need to have a disability to join?", "No. UBLDA is for students with and without disabilities."],
   [
     "Can graduate students join?",

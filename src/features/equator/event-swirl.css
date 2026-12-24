@@ -9,7 +9,9 @@
 /* As big and in the same place as the 3D. */
 .eq-site .edition .swirl .swirl-stage img { position:absolute; right:-8%; top:calc(50% - 6px); width:80%; height:calc((100% - 150px) * 1.29); max-width:none; object-fit:contain; border-radius:0; translate:0 -50%; }
 .eq-site .edition .swirl h1 { width:min(100%,46vw); margin:0; color:inherit; font:400 var(--t-display)/.94 var(--serif); letter-spacing:-.045em; }
-.swirl h1 { grid-row:1; }
+.swirl-top { grid-row:1; }
+.swirl-next { margin-top:20px; }
+.eq-site .swirl .swirl-next a { display:inline-block; padding:10px 0; color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.25em; text-wrap:balance; pointer-events:auto; }
 .swirl-words { grid-row:2; display:grid; align-items:start; align-content:start; width:min(100%,30vw); min-width:320px; margin-top:28px; }
 .swirl-words > * { grid-area:1/1; visibility:hidden; opacity:0; translate:0 16px; }
 .swirl-words > [data-on="true"] { visibility:visible; opacity:1; translate:0; pointer-events:auto; transition:opacity .5s .2s,translate .7s .2s cubic-bezier(.2,.7,.2,1); }

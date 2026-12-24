@@ -19,6 +19,7 @@ export function Reach({ to }: { to: Contact }) {
       </a>
     );
   if (to.email) return <a href={`mailto:${to.email}`}>Email {to.label}</a>;
+  if (to.url?.startsWith("/")) return <Link to={to.url}>{to.label}</Link>;
   return <a href={to.url}>{to.label}</a>;
 }
 

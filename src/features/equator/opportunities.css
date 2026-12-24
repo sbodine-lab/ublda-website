@@ -181,9 +181,9 @@
   .eq-site .opps .opps-whom button { min-height: 52px; padding: 4px 8px; line-height: 1.2; text-wrap: balance; }
   .eq-site .opps .opps-whom button:first-child { padding-inline: 18px; }
   .eq-site .opps .opps-fields button { flex: none; min-height: 46px; padding: 0 16px; font-size: 1.125rem; }
-  .opps-toggles, .opps-fields, .opps-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--edge, 24px)); padding: 4px var(--edge, 24px); scrollbar-width: none; }
+  .opps-fields, .opps-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--edge, 24px)); padding: 4px var(--edge, 24px); scrollbar-width: none; }
   .opps-fields { gap: 8px; }
-  .opps-toggles::-webkit-scrollbar, .opps-fields::-webkit-scrollbar, .opps-tabs::-webkit-scrollbar { display: none; }
+  .opps-fields::-webkit-scrollbar, .opps-tabs::-webkit-scrollbar { display: none; }
   .opps-tabs { gap: 0 24px; padding-block: 0; }
   .eq-site .opps .opps-tabs button { margin-bottom: 0; }
   .opps-sheet article { padding: 28px 22px 24px; }

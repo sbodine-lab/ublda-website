@@ -4,6 +4,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { atMichigan, feature, figure, hands, mosaic, pick, picks, programs, sums, weekDates } from '../src/features/equator/opportunityPicks.ts'
 import { keepTurn, nextTurn, TURNS } from '../src/features/equator/catalogTurn.ts'
+import { wordsOf } from '../src/features/equator/opportunityWords.ts'
 import { matcher, searchable } from '../src/features/equator/search.ts'
 import { daysUntil, today } from '../src/features/equator/calendarDay.ts'
 import {
@@ -357,4 +358,13 @@ test('a search finds a listing however a word is written', () => {
     ['next gen', 'NextGen Leaders'], ['limeconnect', 'Lime Connect Fellowship'], ['health care', 'Healthcare internships'], ['bba', 'For undergraduates'],
   ]) assert.ok(finds(typed, text), typed)
   assert.ok(!finds('health care', 'Student health'))
+})
+
+test('the general words for money and disability find scholarships', () => {
+  const found = (q: string) => opportunities.filter(o => matcher(q)!(wordsOf(o).all))
+  const aid = opportunities.filter(o => o.type === 'Scholarships and grants' && forDisabled(o))
+  for (const q of ['financial aid', 'scholarships for disabled students', 'scholarships for students with disabilities']) {
+    const hits = found(q)
+    assert.ok(aid.filter(o => hits.includes(o)).length > aid.length * 0.8, `${q}: ${hits.length}`)
+  }
 })

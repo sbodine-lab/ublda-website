@@ -16,7 +16,7 @@ const GROUPS: string[][] = [
   ["exam", "exams", "test", "testing", "extra time", "extended time", "quiet room", "midterm", "final"],
   ["notes", "note-taking", "notetaking", "recording", "lecture", "genio", "read&write"],
   ["housing", "dorm", "residence", "lease", "landlord", "apartment"],
-  ["money", "funding", "scholarship", "scholarships", "grant", "grants", "emergency funding"],
+  ["money", "funding", "scholarship", "scholarships", "grant", "grants", "emergency funding", "financial aid", "tuition", "paying"],
   ["benefits", "ssi", "medicaid", "social security"],
   ["food", "groceries", "pantry", "allergy", "allergies", "diet", "celiac", "dining"],
   ["job", "jobs", "career", "careers", "internship", "internships", "employer", "recruiting"],

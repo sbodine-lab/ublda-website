@@ -46,7 +46,7 @@ export function CoffeeChats() {
     row.current!.scrollBy({ left: way * row.current!.clientWidth * 0.75, behavior: paused ? "instant" : "smooth" });
 
   return (
-    <section className="chats" aria-labelledby={`${uid}-h`} data-here={here}>
+    <section className="chats" id="coffee" aria-labelledby={`${uid}-h`} data-here={here}>
       <div className="chats-top">
         <h2 id={`${uid}-h`}>Let’s get coffee</h2>
         <p>Send anyone an email or connect with them on LinkedIn.</p>

@@ -26,7 +26,7 @@ export const PAGE_TITLES: Record<string, string> = {
   contact: 'Contact UBLDA',
   privacy: 'Privacy | UBLDA',
   accessibility: 'Accessibility | UBLDA',
-  consulting: 'UBLDA Consulting',
+  consulting: 'UBLDA Consulting | Student consulting at Michigan Ross',
   'consulting/practice': 'About | UBLDA Consulting',
   'consulting/work': 'Projects | UBLDA Consulting',
   'consulting/team': 'Team | UBLDA Consulting',

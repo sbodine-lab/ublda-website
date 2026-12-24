@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { events } from "../../lib/events";
+import { events, EVENT_BOUNDARIES, isPastEvent } from "../../lib/events";
+import { MEET_THE_CLUBS } from "../../lib/recruiting";
+import { useClock } from "../../lib/useClock";
 import { useMotionPaused } from "./motionPreference";
 import { past } from "./pastEvents";
 import type { Stage } from "./stories/models/engine";
@@ -14,6 +16,14 @@ const rows = past.map((row) => {
   return { ...row, event, to: event.recap?.to ?? `/events#${row.id}`, link: event.recap ? "Read the recap" : "Event details" };
 });
 const ARRIVE = 4200;
+
+/** What someone can still come to, ahead of the past events. */
+function NextUp() {
+  const now = useClock(...EVENT_BOUNDARIES, MEET_THE_CLUBS.over);
+  const event = events.filter((e) => !isPastEvent(e, now)).sort((a, b) => a.isoDate.localeCompare(b.isoDate))[0];
+  const next = event ? [event.shortTitle ?? event.title, event.date] : now < MEET_THE_CLUBS.over ? [MEET_THE_CLUBS.name, MEET_THE_CLUBS.dates] : null;
+  return next && <p className="swirl-next"><Link to="#upcoming-events">Next is {next[0]}, {next[1]}</Link></p>;
+}
 
 /** Every past event circling the club's mark. Picking one brings it forward
     with a link to its story, and a sideways drag turns the ring. That is not the
@@ -139,7 +149,10 @@ export function EventSwirl() {
           ? <img src={`/stories/events/swirl-${pick}.webp`} alt="" width="1200" height="1000" decoding="async" />
           : <canvas ref={canvas} data-drawn={drawn} onClick={tap} onPointerDown={press} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onPointerLeave={release} />}
       </div>
-      <h1 id="swirl-title">Events at <br />Michigan Ross</h1>
+      <div className="swirl-top">
+        <h1 id="swirl-title">Events at <br />Michigan Ross</h1>
+        <NextUp />
+      </div>
       <div className="swirl-picks" role="group" aria-label="Past events">
         {["All events", ...rows.map((r) => r.label)].map((label, i) => (
           <button key={label} type="button" aria-pressed={pick === i} onClick={() => choose(i)}>{label}</button>

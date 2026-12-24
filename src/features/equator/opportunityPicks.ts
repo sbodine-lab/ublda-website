@@ -126,9 +126,10 @@ export function programs(now = new Date(), turn = 0) {
   return dealt(ready(inLine(picks.programs, careers, now), now, room), room, turn);
 }
 
+/** Closed programs only show here when hardly anything is open. */
 export function sums(who: "everyone" | "disability", now = new Date(), turn = 0) {
   const listed = new Map(picks.sums[who]);
   const fits = who === "everyone" ? forEveryone : forDisabled;
   const line = inLine([...listed.keys()], (o) => fits(o) && Boolean(figure(o)), now);
-  return dealt(ready(line, now, listed.size), listed.size, turn).map((o) => ({ o, sum: listed.get(o.id) ?? figure(o)! }));
+  return dealt(ready(line, now, Math.min(2, listed.size)), listed.size, turn).map((o) => ({ o, sum: listed.get(o.id) ?? figure(o)! }));
 }

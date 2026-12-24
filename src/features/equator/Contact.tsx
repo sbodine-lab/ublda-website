@@ -29,6 +29,10 @@ export function Contact() {
             )}
             {!topic && <>
             <li>
+              <strong>Talk to a member</strong>
+              <Link to="/#coffee">Email one of us</Link>
+            </li>
+            <li>
               <strong>Bring us a project or an event</strong>
               <Link to="/partnerships">Corporate relations</Link>
             </li>

@@ -95,7 +95,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       { title: 'What’s your major?', fields: ['major'] },
     ],
     submit: 'Join UBLDA',
-    doneTitle: 'You’re a member.',
+    doneTitle: 'You’re a member. Look for our next event in your U-M email.',
     next: [['Browse opportunities', '/opportunities'], ['See our events', '/events']],
   },
   consulting: {
