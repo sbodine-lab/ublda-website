@@ -6,10 +6,11 @@ import { reloadIfOutdated } from './outdated'
 document.documentElement.dataset.first = ''
 
 // Keeps the last button someone pressed, so the press isn't lost. takeOver.ts
-// acts on it. Sending a form always waits.
+// acts on it. Sending a form always waits. A button outside a form also calls
+// itself "submit" when nothing else is said.
 addEventListener('click', ({ target }) => {
   const button = (target as Element).closest?.('button')
-  if (button) window.tapped = button.type === 'submit' ? undefined : button
+  if (button) window.tapped = button.form && button.type === 'submit' ? undefined : button
 }, { capture: true })
 
 // Marks the lists someone opens or closes, for takeOver.ts too.

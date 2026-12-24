@@ -665,7 +665,7 @@ export const guides: Guide[] = [
         links: [{ label: "Disability Benefits 101", url: "https://mi.db101.org/" }],
       },
     ],
-    find: "money, scholarship, financial aid, tuition, pay for school, fafsa, rent, bills, medical bill, afford, funding, emergency funding, emergency money, grant, loan, financial help, evicted, insurance, uninsured, coverage, health insurance, food, groceries, hungry, cost, expensive, pay, homeless, meds, prescription, afford meds",
+    find: "money, scholarship, financial aid, tuition, pay for school, fafsa, rent, bills, medical bill, afford, funding, emergency funding, emergency money, grant, loan, financial help, evicted, insurance, uninsured, coverage, health insurance, food, groceries, hungry, cost, expensive, pay, homeless, meds, prescription, afford meds, pay hearing, pay hearing aid, afford hearing, afford hearing aid, hearing cost, hearing aid cost, pay wheelchair, wheelchair money, afford wheelchair, wheelchair cost, buy wheelchair",
     next: ["evaluation-cost", "newly-diagnosed", "withdraw-for-health"],
     also: ["Disability Scholarships (Student Accessibility)", "MiABLE", "SSA Student Earned Income Exclusion", "Freedom to Work (Michigan Medicaid)"],
     sources: [

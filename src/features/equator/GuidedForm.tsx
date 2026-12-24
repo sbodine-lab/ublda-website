@@ -45,7 +45,15 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
   const [begun, setBegun] = useState(() => Object.values(values).some(Boolean));
   const [at, setAt] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const { state, problem, send, clearProblem } = useSend(id, { draft: DRAFT, sent: !!sent, onSent: () => onSent?.(values) });
+  const { state, problem, send, clearProblem } = useSend(id, {
+    draft: DRAFT,
+    sent: !!sent,
+    onSent: (values) => {
+      // Someone back from another page has an empty form until now.
+      setValues(values);
+      onSent?.(values);
+    },
+  });
   const step = steps[at];
   const fields = step.fields.map((name) => spec.fields.find((f) => f.name === name)!);
   const last = at === steps.length - 1;

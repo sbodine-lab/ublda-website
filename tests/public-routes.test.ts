@@ -9,6 +9,8 @@ test('public URL variants reach the current club design', () => {
     assert.ok(isClubPath(canonicalPublicPath(`${path}/`)))
   }
   assert.equal(canonicalPublicPath('/'), '/')
+  assert.equal(canonicalPublicPath('/index.html'), '/')
+  assert.equal(canonicalPublicPath('/about/index.html'), '/about')
 })
 
 test('consulting URL variants retain their destination', () => {

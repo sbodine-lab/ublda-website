@@ -183,6 +183,8 @@ export function falls(el: HTMLCanvasElement, drawing: HTMLCanvasElement, read: (
     }
   };
   const draw = (now: number) => {
+    // Someone has just left the page. Without a size there would be no end of flakes.
+    if (!drawing.clientHeight) return;
     const fall = read();
     const { light, held } = fall ?? {};
     if (!light || !(light.rain + light.snow + light.fog > 0.02)) return void delete el.dataset.live;

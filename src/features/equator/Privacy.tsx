@@ -104,7 +104,7 @@ export function Privacy() {
         <h2>Changes</h2>
         <div>
           <p>
-            In effect since <time dateTime="2026-12-23">December 23, 2026</time>.
+            In effect since <time dateTime="2026-12-24">December 24, 2026</time>.
             If this policy changes, we will update this page and the date.
           </p>
         </div>

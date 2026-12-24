@@ -13,13 +13,13 @@ type Options = {
   about?: string;
   /** The page already saw this one sent. */
   sent?: boolean;
-  onSent?: () => void;
+  onSent?: (values: Values) => void;
 };
 
 /** How a try went. `fields` are the ones the Sheet turned down. */
-type Outcome = { ok: true } | { ok: false; problem: string; fields: string[] };
-/** The last try of each form, until it is saved. Someone who leaves while it
-    sends and comes back finds out how it went. */
+type Outcome = { ok: true; values: Values } | { ok: false; problem: string; fields: string[] };
+/** The last try of each form, until its answer has been seen. Someone who leaves
+    while it sends and comes back finds out how it went. */
 const tries = new Map<string, Promise<Outcome>>();
 
 /** Sends the answers once the form has been open for as long as the Sheet asks. */
@@ -30,7 +30,7 @@ async function attempt(id: SiteFormId, values: Values, opened: number): Promise<
     if (early > 0) await new Promise((r) => setTimeout(r, early));
     const seconds = Math.max(3, Math.round((performance.now() - opened) / 1000));
     const { ok, error = "That didn’t send.", fields = [] } = await sendForm(id, tidy(values), seconds);
-    return ok ? { ok } : { ok, problem: error, fields };
+    return ok ? { ok, values } : { ok, problem: error, fields };
   } catch {
     return { ok: false, problem: navigator.onLine ? UNSENT : "You’re offline. Your answers are still here.", fields: [] };
   }
@@ -42,6 +42,7 @@ export function useSend(id: SiteFormId, { draft, about = draft, sent, onSent }: 
   const key = `${id} ${about}`;
   const opened = useRef(0);
   const busy = useRef(false);
+  const here = useRef(false);
   const [state, setState] = useState<"idle" | "sending" | "done" | "failed">(sent ? "done" : tries.has(key) ? "sending" : "idle");
   const [problem, setProblem] = useState("");
 
@@ -52,7 +53,8 @@ export function useSend(id: SiteFormId, { draft, about = draft, sent, onSent }: 
     const result = await outcome;
     busy.current = false;
     if (result.ok) {
-      onSent?.();
+      if (here.current) tries.delete(key);
+      onSent?.(result.values);
       return void setState("done");
     }
     setState("failed");
@@ -62,14 +64,17 @@ export function useSend(id: SiteFormId, { draft, about = draft, sent, onSent }: 
     setProblem(problem.replace("didn't", "didn’t").replace(/ Please try again.*$/, ""));
   }
   const resume = useEffectEvent(() => {
-    const earlier = sent ? undefined : tries.get(key);
+    if (sent) tries.delete(key);
+    const earlier = tries.get(key);
     // Which answers were turned down is not kept, so this says it once for all.
     if (earlier) void follow(earlier).then((fields) => fields && setProblem(UNSENT));
   });
   // Not the time of day, which jumps when a device corrects its clock.
   useEffect(() => {
     opened.current = performance.now();
+    here.current = true;
     resume();
+    return () => { here.current = false; };
   }, []);
 
   async function send(values: Values, form: HTMLFormElement): Promise<Record<string, string> | undefined> {
@@ -88,7 +93,6 @@ export function useSend(id: SiteFormId, { draft, about = draft, sent, onSent }: 
         countForm(id);
         // Someone may have started another form with the same answers since.
         if (drafts.get(draft) === unsent) drafts.delete(draft);
-        tries.delete(key);
       }
       return result;
     });

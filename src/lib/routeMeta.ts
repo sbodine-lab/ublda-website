@@ -86,7 +86,7 @@ const DESCRIPTIONS: Record<string, string> = {
   'events/nestidd':
     'Ross alum Andrew Parker joined UBLDA’s first fireside chat by video to talk about building a housing company for people with disabilities.',
   consulting:
-    'Michigan Ross students work with disability-forward organizations and companies that want to be more accessible to employees and customers.',
+    'U-M undergraduates work with disability-forward organizations and companies that want to be more accessible to employees and customers.',
   'consulting/practice':
     'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and companies that want to be more accessible.',
   'consulting/work':
