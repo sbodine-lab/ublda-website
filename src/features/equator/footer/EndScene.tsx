@@ -17,7 +17,7 @@ export function EndScene() {
   const [near, setNear] = useState(false);
   const [close, setClose] = useState(false);
   const [restored, setRestored] = useState(0);
-  // Nothing will be drawn, so the still scrolls with the page.
+  // Nothing will move, so the picture scrolls with the page.
   const [plain, setPlain] = useState(false);
 
   useEffect(() => {
@@ -71,7 +71,8 @@ export function EndScene() {
     };
   }, [near, restored]);
 
-  const still = near && sky ? `${FOLDER}still-${sky.hour}${sky.light.settled > 0.5 ? "-snow" : ""}` : undefined;
+  // The words are white until the sun is nearly up, so they need the dark still.
+  const still = near && sky ? `${FOLDER}still-${sky.bright ? sky.hour : "night"}${sky.light.settled > 0.5 ? "-snow" : ""}` : undefined;
   return (
     <div className="end-scene" data-still={plain || paused ? "" : undefined} aria-hidden="true">
       {still && (

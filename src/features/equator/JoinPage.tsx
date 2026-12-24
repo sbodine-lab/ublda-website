@@ -48,7 +48,7 @@ export function JoinPage() {
   const picked = useRef(-1000);
   const root = useRef<HTMLDivElement>(null);
 
-  const rush = now < RUSH.over ? `Rush runs ${RUSH.starts} to ${RUSH.ends}.` : "Rush is over for this winter.";
+  const rush = now < RUSH.over ? `Rush runs ${RUSH.starts} to ${RUSH.ends}.` : "Applications are closed.";
   const programs: { id: Program; title: string; line: ReactNode; act: string; form: { title: string; note: ReactNode } }[] = [
     {
       id: "membership",

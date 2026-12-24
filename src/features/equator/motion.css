@@ -278,7 +278,7 @@ html:has(#first-styles) .club-opening .club-film,
 }
 @media (max-height: 599px) and (orientation: landscape) {
   .eq-site .club-hero h1 {
-    font-size: min(4.6vw, 2.25rem);
+    font-size: max(1.5rem, min(4.6vw, 2.25rem));
     max-width: none;
   }
 }
@@ -288,7 +288,7 @@ html:has(#first-styles) .club-opening .club-film,
     padding-top: 80px;
   }
   .eq-site .club-hero h1 {
-    font-size: min(4.2vw, 2rem);
+    font-size: max(1.5rem, min(4.2vw, 2rem));
   }
 }
 .club-talks {

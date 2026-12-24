@@ -31,7 +31,7 @@ const useRushOver = () => useClock(RUSH.over) >= RUSH.over
 /** Where recruiting stands, in a sentence. It changes when applications open
     and once rush is over. */
 function useApplications() {
-  if (useRushOver()) return 'Rush is over for this winter.'
+  if (useRushOver()) return 'Applications are closed.'
   return CONSULTING_APPLICATIONS_OPEN ? 'Winter 2027 applications are open.' : 'Winter 2027 applications are not open yet.'
 }
 const links = [

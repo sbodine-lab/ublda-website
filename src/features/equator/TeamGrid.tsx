@@ -18,7 +18,7 @@ const initials = (name: string) =>
     .map((part) => part[0])
     .join("");
 
-function Portrait({ name }: { name: string }) {
+function Portrait({ name, sizes }: { name: string; sizes: string }) {
   // A missing photo leaves the person's initials in the same frame.
   const [missing, setMissing] = useState(false);
   return (
@@ -28,6 +28,8 @@ function Portrait({ name }: { name: string }) {
       ) : (
         <img
           src={teamPhoto(name)}
+          srcSet={`${teamPhoto(name, "medium/")} 400w, ${teamPhoto(name)} 800w`}
+          sizes={sizes}
           width="800"
           height="800"
           loading="lazy"
@@ -66,7 +68,7 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
           const known = !!teamProfiles[name];
           const body = (
             <>
-              <Portrait name={name} />
+              <Portrait name={name} sizes="(max-width: 767px) 33vw, 210px" />
               <strong>
                 {name.slice(0, lastSpace(name))}
                 <span className="team-last">
@@ -117,7 +119,7 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
             <button type="button" className="team-close" aria-label="Close" onClick={() => dialog.current?.close()}>
               <X aria-hidden="true" />
             </button>
-            <Portrait key={withProfile[open].name} name={withProfile[open].name} />
+            <Portrait key={withProfile[open].name} name={withProfile[open].name} sizes="(max-width: 767px) 100vw, 520px" />
             <div className="team-story">
               <div aria-live="polite">
                 <Story person={withProfile[open]} />

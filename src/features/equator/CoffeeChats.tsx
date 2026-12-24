@@ -63,7 +63,7 @@ export function CoffeeChats() {
         {people.map(({ name, role, linkedin, email }, i) => (
           <li key={name} onFocus={follow} style={{ "--i": Math.min(i, 8) } as CSSProperties}>
             <span className="chat-person" aria-hidden="true">
-              <img src={teamPhoto(name)} alt="" width="800" height="800" loading="lazy" decoding="async" />
+              <img src={teamPhoto(name)} srcSet={`${teamPhoto(name, "medium/")} 400w, ${teamPhoto(name)} 800w`} sizes="(max-width: 767px) 50vw, 18vw" alt="" width="800" height="800" loading="lazy" decoding="async" />
               <Cup />
             </span>
             <div className="chat-card">

@@ -46,7 +46,7 @@ const nextFrame = () => new Promise(requestAnimationFrame);
 type Options = {
   /** Seconds that have already passed in the picture. */
   clock?: number;
-  /** Called when the drawing has stopped for good and the still is back. */
+  /** Called when nothing moves any more: the still is back, or one picture of this sky stays. */
   gaveUp?: () => void;
 };
 
@@ -80,6 +80,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   let last = 0;
   let quality = 1;
   let slow = 0;
+  let tired = false; // Too slow to move, so one picture of each new sky.
   let drift = 32 + clock * 1.6;
   let risen = -1;
   let sharp = 1;
@@ -90,6 +91,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   // The still waits a moment for the weather, so rain or snow is there from the
   // start and doesn't arrive over a clear sky.
   const patience = performance.now() + 1200;
+  const holding = () => tired || state().held;
   const idle = stillness();
   const falling = shootingStars();
   let glass: ReturnType<typeof mist> | undefined;
@@ -274,7 +276,8 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     return { box, over, now: part(box.bottom - over.top), most: pinned ? part(end - over.top) : 0 };
   };
   const settle = (step: number) => {
-    const { sky, held } = state();
+    const { sky } = state();
+    const held = holding();
     const change = clouds.turn(sky.hour, sky.light.cover, held ? undefined : step);
     for (const [name, value] of Object.entries(change ?? {})) {
       if (typeof value === "number") set(name, value);
@@ -358,8 +361,8 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (gl.isContextLost()) return;
     request = requestAnimationFrame(draw);
     if (!prepared()) return;
-    const { held, sky } = state();
-    if (held) {
+    const { sky } = state();
+    if (holding()) {
       settle(0);
       set("uAge", -1);
       paint(0);
@@ -379,16 +382,20 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     // A page left open for minutes draws half as often.
     const pace = still > 300 ? 2 : 1;
     if (last && !gliding && passed < FRAME * pace - 4) return;
-    // A device that can't keep up gets fewer pixels, then the still. One without
-    // a graphics card shows it in a few frames.
+    // A device that can't keep up gets fewer pixels, then a picture that doesn't
+    // move. One without a graphics card shows it in a few frames.
     const crawling = passed > 180;
     slow = last && passed > 45 * pace ? slow + (crawling ? 4 : 1) : Math.max(0, slow - 1);
     if (slow > 12) {
       slow = 0;
       quality *= crawling ? 0.5 : 0.8;
-      // Under the card the still would be a jump, so that waits for the card to leave.
+      // Under the card it would be a jump, so that waits for the card to leave.
       if (quality < 0.5 && risen < 0.02) {
-        giveUp();
+        tired = true;
+        quality = 1;
+        resize();
+        paint(0, card);
+        gaveUp?.();
         return;
       }
       quality = Math.max(quality, 0.5);
@@ -424,7 +431,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (event.pointerType !== "mouse") return;
     pointer.toX = (event.clientX / innerWidth) * 2 - 1;
     pointer.toY = 1 - (event.clientY / innerHeight) * 2;
-    if (!view || !light || state().held || !(light.rain + light.snow)) return;
+    if (!view || !light || holding() || !(light.rain + light.snow)) return;
     const box = el.getBoundingClientRect();
     glass ??= mist();
     glass.wipe(

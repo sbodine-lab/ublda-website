@@ -18,9 +18,9 @@ export const board: Member[] = [
   { name: 'Andrew Sackett', role: 'VP of Events & Programming', initials: 'AS', linkedin: 'https://www.linkedin.com/in/andrew-sackett-a1a5662bb/', email: 'andsack@umich.edu' },
 ]
 
-/** The headshot for anyone on the team page. */
-export const teamPhoto = (name: string) =>
-  `/team/${name.toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-")}.webp`;
+/** The headshot for anyone on the team page. `size` is one of its smaller copies. */
+export const teamPhoto = (name: string, size = "") =>
+  `/team/${size}${name.toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-")}.webp`;
 
 /** BLDA, the MBA club. */
 export const BLDA_URL = "https://mbablda.org/";
