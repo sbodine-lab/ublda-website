@@ -62,7 +62,7 @@ const DESCRIPTIONS: Record<string, string> = {
   team:
     'Meet the executive board and consulting team of UBLDA, Michigan Ross’s undergraduate club for disability in business.',
   join:
-    'U-M undergraduates in any major can join, with or without a disability. Membership has no application.',
+    'U-M undergraduates in any major can join, with or without a disability. Membership has no dues and no application.',
   partnerships:
     'Recruit members of UBLDA at Michigan Ross, speak with students, sponsor or co-host an event or propose a consulting project.',
   resources:

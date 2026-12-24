@@ -3,6 +3,8 @@ import { flushSync } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { PARTNER_WAYS, type Values } from "../../lib/siteForms";
+import { companyContact } from "./content";
+import { EmailText } from "./EmailText";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import { SiteForm } from "./SiteForm";
 import "./partnerships.css";
@@ -48,6 +50,10 @@ export function Partnerships() {
       <div className="edition-title">
         <h1>Corporate relations</h1>
         <p>Work with Michigan students who care about disability in business.</p>
+        <address>
+          {companyContact.name}, {companyContact.role}
+          <a href={`mailto:${companyContact.email}`}><EmailText of={companyContact.email} /></a>
+        </address>
       </div>
       <ul className="rel-ways" ref={list} onInput={({ target }) => {
         const { name, value } = target as HTMLInputElement;

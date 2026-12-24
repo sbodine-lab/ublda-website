@@ -53,7 +53,7 @@ export function JoinPage() {
     {
       id: "membership",
       title: "General membership",
-      line: <>Open to all undergraduates. <br />No rush and no application.</>,
+      line: <>Open to all undergraduates. <br />No dues, rush or application.</>,
       act: "Join now",
       form: { title: "General membership", note: <>For undergraduates. Graduate students can come to every event and join our <a href={EMAIL_LIST}>email list</a>.</> },
     },

@@ -6,6 +6,8 @@
 .eq-site .edition .relate .edition-title { position: sticky; top: 130px; display: block; padding: 0; }
 .eq-site .edition .relate h1 { margin: 0; font-size: var(--t-title); letter-spacing: -.03em; color: var(--navy); }
 .eq-site .relate .edition-title p { margin: 28px 0 0; max-width: 26ch; font-size: clamp(1.125rem, 1.35vw, 1.375rem); line-height: 1.4; text-wrap: pretty; }
+.eq-site .relate address { margin: 28px 0 0; max-width: 26em; font-size: 1.0625rem; font-style: normal; line-height: 1.4; text-wrap: balance; }
+.eq-site .relate address a { display: block; width: fit-content; padding: 8px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 
 .rel-ways { margin: 0; padding: 0; list-style: none; border-top: 1px solid #0a36583d; }
 .eq-site .edition .rel-ways li { margin: 0; border-bottom: 1px solid #0a36583d; }
