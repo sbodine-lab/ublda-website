@@ -39,13 +39,18 @@ function wait(arrival: Promise<unknown>) {
 }
 
 /** Fetches the other pages once this one is done, so links open at once. They
-    come one at a time in quiet moments, so nothing on screen stutters. */
+    come one at a time in quiet moments, so nothing on screen stutters, and
+    behind any picture the reader is waiting for (quietAhead in vite.config.ts). */
 export function fetchRest(pages: { load: () => Promise<unknown> }[]) {
   let timer = 0;
   let stopped = false;
   const next = (i: number) => {
     if (stopped || i === pages.length) return;
-    const load = () => void pages[i].load().then(() => next(i + 1));
+    const load = () => {
+      window.ahead = true;
+      void pages[i].load().then(() => next(i + 1));
+      window.ahead = false;
+    };
     if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 2000 });
     else timer = setTimeout(load, 120);
   };

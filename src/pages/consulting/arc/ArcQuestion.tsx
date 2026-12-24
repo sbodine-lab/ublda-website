@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { holdPlace, useMotionPaused } from "../../../features/equator/motionPreference";
+import { byHand, watchLoss } from "../../../features/equator/webgl";
 import { savingData } from "../../../lib/network";
 import { spring } from "../flight/follow";
 import { noCard, pacer } from "../webgl";
@@ -15,7 +16,7 @@ const subscribe = (tell: () => void) => {
   media.addEventListener("change", tell);
   return () => media.removeEventListener("change", tell);
 };
-/** Without a graphics card, other pages start with the picture. */
+/** Without WebGL, other pages start with the picture. */
 let weak = false;
 
 /** The question Arc asked, as chairs: one class around a lectern in Denver, and
@@ -26,6 +27,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
   const [failed, setFailed] = useState(weak);
   const short = useSyncExternalStore(subscribe, () => matchMedia(low).matches, () => false);
   const still = paused || failed || short;
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (still) return;
     const el = canvas.current!;
@@ -44,7 +46,8 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
       putBack();
     };
     let shown = -1;
-    let fine = 1;
+    // Without a graphics card it starts with as few dots as a slow one ends up with.
+    let fine = byHand() ? 0.56 : 1;
     const pace = pacer(26);
     const camera = spring(11);
     const size = () => {
@@ -86,6 +89,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
       } else gsap.ticker.remove(tick);
     }, { rootMargin: "60% 0px" });
     let asked = false;
+    let dropped = false;
     const load = async () => {
       if (asked) return;
       asked = true;
@@ -96,7 +100,8 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
         size();
       } catch (error) {
         weak ||= error === noCard;
-        if (!gone) giveUp();
+        // A drawing that was taken away halfway comes back by itself.
+        if (!gone && !dropped) giveUp();
       }
     };
     watch.observe(scene);
@@ -108,20 +113,24 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
     });
     sizing.observe(stage);
     sizing.observe(title);
-    el.addEventListener("webglcontextlost", giveUp);
+    const unwatch = watchLoss(el, {
+      lost: () => { dropped = true; delete el.dataset.live; },
+      found: () => setAttempt((n) => n + 1),
+      over: giveUp,
+    });
     return () => {
       gone = true;
       watch.disconnect();
       sizing.disconnect();
       gsap.ticker.remove(tick);
-      el.removeEventListener("webglcontextlost", giveUp);
+      unwatch();
       delete el.dataset.live;
       // Development mounts twice on one canvas, which has to keep its context.
       setTimeout(() => {
         if (!el.isConnected) seats?.end();
       });
     };
-  }, [still]);
+  }, [still, attempt]);
   return (
     <section className="program-arc" aria-labelledby="arc-title" data-still={still}>
       <div className="arc-scene">

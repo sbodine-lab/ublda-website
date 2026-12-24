@@ -5,6 +5,7 @@ import { orderSeen } from "../../lib/firstLook";
 import { mixed } from "../../lib/mixed";
 import { guests } from "./guests";
 import { useMotionPaused } from "./motionPreference";
+import { copies } from "./photoSizes";
 
 /** How long each speaker stays in front, in milliseconds. */
 const STAY = 6000;
@@ -119,6 +120,8 @@ export function Conversations() {
                       loading={inView ? "eager" : "lazy"}
                       decoding="async"
                       src={"/guests/" + img + "-900.webp"}
+                      srcSet={copies("/guests/" + img + "-900.webp")}
+                      sizes="(max-width: 767px) 68vw, min(31vw, 442px)"
                       alt=""
                     />
                   </div>

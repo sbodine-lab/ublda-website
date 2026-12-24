@@ -15,7 +15,7 @@ export class PageError extends Component<{ children: ReactNode; inside?: boolean
   componentDidCatch(error: unknown) {
     // Without the site around it nothing answers Back and Forward.
     if (!this.props.inside) addEventListener('popstate', () => window.location.reload())
-    void reloadIfOutdated(error)
+    void reloadIfOutdated(error, true)
   }
 
   render() {

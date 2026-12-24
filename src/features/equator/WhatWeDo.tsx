@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { CareerBoard } from "./CareerBoard";
 import { NetworkTiles } from "./NetworkTiles";
+import { copies } from "./photoSizes";
 import { SpeakerTiles } from "./SpeakerCollage";
 
 const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string; art?: ReactNode }[] = [
@@ -42,7 +43,7 @@ export function WhatWeDo() {
             <Link to={to}>
               {art ?? (
                 <span className="work-photo">
-                  <img src={image} alt={alt} loading="lazy" decoding="async" />
+                  <img src={image} srcSet={copies(image)} sizes="(max-width: 767px) 94vw, 32vw" alt={alt} loading="lazy" decoding="async" />
                 </span>
               )}
               <h3>{title}</h3>

@@ -15,6 +15,8 @@
 .mcard-words [data-empty="true"] { color: var(--soft); }
 .mcard-check { position: absolute; right: -18px; top: -18px; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #1a5651; color: #fff; scale: 0; }
 .mcard-check svg { width: 30px; height: 30px; stroke-dasharray: 30; stroke-dashoffset: 30; }
+/* Chrome 103 and Samsung Internet 19 would show the check from the start. */
+@supports not (scale: 0) { .mcard:not([data-done="true"]) .mcard-check { opacity: 0; } }
 .mcard[data-done="true"] { rotate: 0deg; }
 .mcard[data-done="true"] .mcard-check { scale: 1; }
 .mcard[data-done="true"] .mcard-check svg { stroke-dashoffset: 0; }

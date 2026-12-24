@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { MorphLink } from "./MorphLink";
 import { Nestidd } from "./Nestidd";
+import { copies } from "./photoSizes";
 import { SpeakerCollage } from "./SpeakerCollage";
 import { speakers, type Profile } from "./speakerProfiles";
 import { SpeakerStory } from "./stories/SpeakerStory";
@@ -91,13 +92,13 @@ export function SpeakerPage({ id }: { id: string }) {
           <p className="speaker-role">{person.fullRole ?? person.role}</p>
           <p className="speaker-lead">{person.lead ?? person.short}</p>
         </div>
-        <img className="speaker-portrait" key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={photo(id + "-900")} alt="" width="900" height="1125" fetchPriority="high" />
+        <img className="speaker-portrait" key={id} data-morph style={{ viewTransitionName: "speaker-photo" }} src={photo(id + "-900")} srcSet={copies(photo(id + "-900"))} sizes="(max-width: 900px) min(90vw, 520px), calc((min(100svh, 960px) - 136px) * .8)" alt="" width="900" height="1125" fetchPriority="high" />
       </header>
       <SpeakerStory key={id} id={id} name={person.name} />
       <section className="speaker-night" aria-labelledby="night-title">
         <div>
           <h2 id="night-title">At UBLDA</h2>
-          {night.image && <img src={night.image} alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />}
+          {night.image && <img src={night.image} srcSet={copies(night.image)} sizes="min(90vw, 440px)" alt={night.alt} width={night.width} height={night.height} loading="lazy" decoding="async" />}
         </div>
         <div>
           <p>{person.atUblda}</p>

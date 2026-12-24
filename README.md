@@ -99,9 +99,17 @@ This only works if a page can be drawn without a browser:
 
 If a page can't be drawn, the build stops and names it. `npm run dev` doesn't use any of this, so check a new page with the commands under "To see the site exactly as it is published".
 
+## Slow and dropped connections
+
+- **Order:** words, fonts and the picture at the top come first, then the code. Pages fetched ahead wait behind everything else (`quietAhead` in `vite.config.ts`).
+- **Lost files:** `src/lib/early.ts` asks again for code and pictures that didn't arrive. `src/lib/outdated.ts` reloads a page only when an update took its code away.
+- **Second visits:** GitHub Pages makes browsers fetch every file again after each update. So `src/lib/keepFiles.ts` keeps the code and fonts on the device and `public/sw.js` hands them back. Pages and pictures always come from the network. To turn it off for everyone, set `KEEP` to `false` in `keepFiles.ts` and publish. Leave `public/sw.js` where it is.
+- **New photos:** one that is shown well below its full size gets a smaller copy. Add it to `scripts/images/smaller.py` and `src/features/equator/photoSizes.ts`.
+
 ## Switches
 
 - `APPLICATIONS` in `src/lib/siteForms.ts` turns the consulting interest form into the application. See `docs/forms.md`.
+- `KEEP` in `src/lib/keepFiles.ts` keeps the code and fonts on the visitor's device. See "Slow and dropped connections".
 - `FILM_READY` in `src/features/equator/Home.tsx` shows the club film on the home page once there is one.
 
 ## Look at one version of a changing picture

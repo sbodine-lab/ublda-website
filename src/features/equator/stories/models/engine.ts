@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { clamp, ease, mix, dye, many, paint, quickShadows, type Frame, type Light, type Making, type Model, type Models, type View } from "./base";
 import { beam, glows } from "./props";
+import { byHand } from "../../webgl";
 
 export type Place = { left: number; top: number; size: number };
 /** One piece of a model on its hinge. `foot` is where it stands, measured from
@@ -36,6 +37,12 @@ const UP = new THREE.Vector3(0, 1, 0);
 const SUN = 2.55, SKY = 1.7;
 /** Units the shadows reach from the middle. */
 const REACH = 13;
+/** As many dots as a 4K screen has. A 5K one asks for twice that, and the
+    memory for it, without looking sharper. */
+const MOST_PIXELS = 8_300_000;
+/** Milliseconds between frames while a model only stirs. A screen that shows 120
+    a second gets 60 of them, and a page nobody has touched for minutes 30. */
+const STIR = 10, REST = 24, AWAY = 300_000;
 /** Runs a job once the browser has a moment. Safari has no idle callback. */
 const whenIdle = (job: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(job, { timeout: 1500 }) : setTimeout(job, 60));
 
@@ -62,9 +69,13 @@ function specks() {
 /** Draws one model at a time on a clear canvas, so it stands on the page's own
     colour. Nothing is drawn while nothing moves. */
 export function createStage(canvas: HTMLCanvasElement, models: Models, { still = false } = {}) {
+  // A processor starts about where a slow graphics card ends up. The edges stay
+  // smooth: without that the logo on /events is a staircase.
+  const slowly = !still && byHand();
+  const wish: WebGLContextAttributes = { alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still };
   // Asking for it here first keeps three.js from filling the console on a computer without 3D.
-  if (!canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still })) throw new Error("No 3D on this computer");
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power", preserveDrawingBuffer: still });
+  if (!canvas.getContext("webgl2", wish)) throw new Error("No 3D on this computer");
+  const renderer = new THREE.WebGLRenderer({ canvas, ...wish });
   renderer.setClearColor(0, 0);
   // Asking for errors makes the page wait for the graphics card.
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
@@ -77,7 +88,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   scene.add(sky, lamp);
   const sun = new THREE.DirectionalLight(DAY.warm, SUN);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(slowly ? 1024 : 2048);
   sun.shadow.radius = 5;
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -REACH, right: REACH, top: REACH, bottom: -REACH, near: 1, far: 50 });
@@ -224,7 +235,9 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     return folding || (h.model.update !== undefined && cast !== false);
   }
 
-  let odd = false, playing: Held | undefined;
+  let playing: Held | undefined;
+  /** Frames since the shadows were drawn, how many a slow device keeps them for, and whether they are behind. */
+  let age = 0, keep = slowly ? 3 : 1, stale = false;
   function step(dt: number) {
     let moving = false, cast = false, alive = false;
     const near = (v: number, to: number, k: number) => {
@@ -290,15 +303,21 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       camera.lookAt(view.at);
       const turning = light(view.at, current.light, still || !view.ready ? 1 : 1 - Math.exp(-dt * 5));
       // A model that only stirs keeps each shadow for two frames.
-      odd = !odd;
-      if (still || !view.ready || turning || (cast && (moving || odd))) renderer.shadowMap.needsUpdate = true;
+      age++;
+      stale ||= turning || cast;
+      if (still || !view.ready || (stale && (age >= (moving || turning ? keep : keep * 2) || !(moving || alive)))) {
+        renderer.shadowMap.needsUpdate = true;
+        age = 0;
+        stale = false;
+      }
       view.ready = true;
     }
+    busy = moving;
     return moving || alive;
   }
 
   /* On a slow device, draw fewer pixels instead of fewer frames. */
-  let slow = 0, pace = 16, before = Infinity, ceiling = Infinity, settled = false, area = { width: 0, height: 0 };
+  let slow = 0, pace = 16, before = Infinity, ceiling = slowly ? 0.75 : Infinity, settled = false, area = { width: 0, height: 0 };
   function coarse() {
     if (sun.shadow.mapSize.x <= 1024) return;
     sun.shadow.mapSize.set(1024, 1024);
@@ -313,23 +332,29 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
   }
   function relax(ms: number) {
     if (settled) return;
-    // One long frame is a hiccup. A run of them is a slow device.
-    slow = ms > 26 ? slow + 1 : Math.max(0, slow - 2);
+    // One long frame is a hiccup. A run of them is a slow device, and very long
+    // ones say so sooner.
+    slow = ms > (slowly ? 80 : 26) ? slow + (ms > 100 ? 4 : 1) : Math.max(0, slow - 2);
     pace += (Math.min(ms, 100) - pace) * 0.2;
     if (slow < 14) return;
     slow = 0;
     const sharp = renderer.getPixelRatio();
-    // Phones that save power hold 30 frames a second whatever is drawn.
-    if (pace > before * 0.85) { settled = true; sharpen(sharp / 0.75); return; }
-    if (sharp <= 0.75) { settled = true; return; }
+    // Phones that save power hold 30 frames a second whatever is drawn. A slower
+    // one spends its time on shapes, and the shadows draw every shape again.
+    if (pace > before * 0.85) { settled = true; if (pace > 40) keep = 3; sharpen(sharp / 0.75); return; }
+    if (sharp <= 0.64) { settled = true; keep = 3; return; }
     before = pace;
     coarse();
     sharpen(sharp * 0.75);
   }
 
+  /** Something moves faster than a model does by itself, and when someone last did anything. */
+  let busy = true, stirred = performance.now();
   function loop(now: number) {
     frame = 0;
-    if (last) relax(now - last);
+    const gap = busy ? 0 : slowly ? 60 : now - stirred > AWAY ? REST : STIR;
+    if (last && now - last < gap) return wake();
+    if (last && gap <= STIR) relax(now - last);
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0.016;
     last = now;
     const moving = step(dt);
@@ -337,6 +362,8 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     if (moving && seen) wake(); else last = 0;
   }
   function wake() { if (!frame && !still && seen) frame = requestAnimationFrame(loop); }
+  /** Someone did something, so the next frame doesn't wait. */
+  function stir() { stirred = performance.now(); busy = true; wake(); }
 
   /* The first time a model is drawn, the browser compiles its materials and
      sends its shapes to the graphics card. Doing that ahead of time, on a
@@ -415,7 +442,7 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
     /** The square of the canvas that the model should fill. */
     resize(width: number, height: number, place: Place, ratio = Math.min(devicePixelRatio, 2)) {
       area = { width, height };
-      renderer.setPixelRatio(Math.min(ratio, ceiling));
+      renderer.setPixelRatio(Math.min(ratio, ceiling, Math.sqrt(MOST_PIXELS / (width * height || 1))));
       // A model this small can't show more shadow than this.
       if (!still && place.size * ratio < 900) coarse();
       renderer.setSize(width, height, false);
@@ -429,14 +456,16 @@ export function createStage(canvas: HTMLCanvasElement, models: Models, { still =
       touched = performance.now();
       if (next !== key && key && view.ready) { left.eye.copy(view.eye); left.at.copy(view.at); glide = 0; }
       key = next; goal = progress; pick = option;
-      wake();
+      stir();
     },
     warm,
     /** Gets models ready one at a time while the reader is still, the first ones first. */
     prepare(keys: string[]) { queue = keys; prepare(); },
-    lean(x: number, y: number) { lean.tx = x; lean.ty = y; wake(); },
+    lean(x: number, y: number) { lean.tx = x; lean.ty = y; stir(); },
     /** Turns the model by hand. It swings back when let go. */
-    pull(by: number | null) { pulled.held = by !== null; pulled.to = by === null ? 0 : 0.7 * Math.tanh(by / 0.7); wake(); },
+    pull(by: number | null) { pulled.held = by !== null; pulled.to = by === null ? 0 : 0.7 * Math.tanh(by / 0.7); stir(); },
+    /** For a model that is moved by hand from outside. */
+    stir,
     watch(on: boolean) { seen = on; if (on) wake(); },
     /** Which piece is under a point on the canvas, by the `pick` in its userData. */
     hit(x: number, y: number) {

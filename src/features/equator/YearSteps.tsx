@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { MEET_THE_CLUBS } from "../../lib/recruiting";
 import { useClock } from "../../lib/useClock";
 import { guests } from "./guests";
+import { copies, covering } from "./photoSizes";
 
 // Dates and facts follow the club's own records (areas/events, areas/consulting).
 const yearImages = [
@@ -47,6 +48,8 @@ export function YearSteps() {
           <img
             key={src}
             src={src}
+            srcSet={copies(src)}
+            sizes={covering(src, "48.5vw", 11 / 9)}
             alt={alt}
             loading="lazy"
             decoding="async"
@@ -57,7 +60,7 @@ export function YearSteps() {
       <ol ref={list}>
         {steps.map(([date, title, body, id, url, label, speakers], i) => (
           <li key={title} id={id} className={i === active ? "on" : ""}>
-            <img src={yearImages[i][0]} alt={yearImages[i][1]} loading="lazy" decoding="async" />
+            <img src={yearImages[i][0]} srcSet={copies(yearImages[i][0])} sizes={covering(yearImages[i][0], "(100vw - 40px)", 3 / 2)} alt={yearImages[i][1]} loading="lazy" decoding="async" />
             <time>{date}</time>
             <h3>{url ? <Link to={url}>{title}</Link> : title}</h3>
             <p>{body}</p>

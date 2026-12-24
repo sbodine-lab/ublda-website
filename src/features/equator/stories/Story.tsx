@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { firstLook } from "../../../lib/firstLook";
 import { reloadIfOutdated } from "../../../lib/outdated";
 import { holdPlace, useMotionPaused } from "../motionPreference";
-import { useSaver, useWebGL } from "../webgl";
+import { useSaver, useWebGL, watchLoss } from "../webgl";
 import type { Beat } from "./copy";
 import type { Stage } from "./models/engine";
 import type { Models } from "./models/kit";
@@ -87,6 +87,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const [covered, setCovered] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const flow = paused || short || saver || !webgl || failed;
   const sections = useRef<(HTMLElement | null)[]>([]);
   useSamePart();
@@ -134,7 +135,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
   useEffect(() => {
     if (flow) return;
     const holder = box.current!, surface = canvas.current!;
-    let gone = false, started = false, inSight = false, wait = 0;
+    let gone = false, dropped = false, started = false, inSight = false, wait = 0;
     const fit = () => {
       const { clientWidth: w, clientHeight: h } = holder;
       const top = 68, bottom = 74, phone = isPhone();
@@ -161,7 +162,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
         if (gone) return;
       } catch (error) {
         // The models didn't load, or 3D stopped working.
-        if (!gone && !(await reloadIfOutdated(error))) keepPlace(() => setFailed(true));
+        if (!gone && !dropped && !(await reloadIfOutdated(error))) keepPlace(() => setFailed(true));
         return;
       }
       setReady(true);
@@ -170,8 +171,12 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       fit();
       follow();
     };
-    const lost = () => keepPlace(() => setFailed(true)); // the pictures take over
-    surface.addEventListener("webglcontextlost", lost);
+    const unwatch = watchLoss(surface, {
+      // A picture of this part stands in until the model is back.
+      lost: () => { dropped = true; clearTimeout(wait); stage.current?.watch(false); setCovered(true); setReady(false); },
+      found: () => setAttempt((n) => n + 1),
+      over: () => keepPlace(() => setFailed(true)), // the pictures take over
+    });
     surface.addEventListener("pointerdown", grab); surface.addEventListener("pointermove", drag);
     surface.addEventListener("pointerup", drop); surface.addEventListener("pointercancel", drop);
     const near = new IntersectionObserver((seen) => { if (seen.at(-1)!.isIntersecting && !started) void start(); }, { rootMargin: "900px 0px" });
@@ -181,7 +186,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     return () => {
       gone = true;
       clearTimeout(wait);
-      surface.removeEventListener("webglcontextlost", lost);
+      unwatch();
       surface.removeEventListener("pointerdown", grab); surface.removeEventListener("pointermove", drag);
       surface.removeEventListener("pointerup", drop); surface.removeEventListener("pointercancel", drop);
       near.disconnect(); inView.disconnect(); sizes.disconnect();
@@ -191,7 +196,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       setReady(false);
       setCovered(true);
     };
-  }, [flow, load, follow, world]);
+  }, [flow, load, follow, world, attempt]);
 
   // Get the other models ready while the reader is still, the next one first.
   useEffect(() => {
@@ -229,7 +234,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
       {flow && opening}
       <div className="story-stage" ref={box}>
         {/* On a slow connection a picture stands here until the model does. */}
-        {!flow && covered && <img className="story-wait" data-gone={ready} src={world ? `${pictures}/start.webp` : picture(current)} alt="" width="1200" height="1000" loading="lazy" decoding="async" fetchPriority="low" />}
+        {!flow && covered && <img className="story-wait" data-gone={ready} src={world ? `${pictures}/start.webp` : picture(current)} alt="" width="1200" height="1000" loading="lazy" decoding="async" fetchPriority={world ? "high" : "low"} />}
         {!flow && <canvas ref={canvas} aria-hidden="true" />}
         <nav className="story-rail" aria-label="Timeline">
           <ol style={{ "--at": active, "--stops": beats.length } as CSSProperties}>

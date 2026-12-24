@@ -27,7 +27,7 @@ const opening = (
       </p>
       <p>Each floor is a goal. We’re on the ground floor.</p>
     </div>
-    <img src="/stories/roadmap/home.webp" alt="" width="1200" height="1200" />
+    <img src="/stories/roadmap/home.webp" alt="" width="1200" height="1200" loading="lazy" />
   </header>
 );
 

@@ -110,7 +110,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
   };
   let photograph: Placed | undefined;
-  let ground: Ground | undefined;
+  let ground: Pick<Ground, "covers"> | undefined;
 
   // Clouds are drawn smaller than the screen. Where the card can keep fine
   // shades, each frame then refines the ones before it.
@@ -172,7 +172,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
     photograph(given: Photograph) {
       picture(4, given.sky, false);
       picture(5, given.building, true);
-      photograph = given;
+      photograph = { frame: given.frame, calm: given.calm };
     },
     /** Where the photograph sits, after the window changes. */
     reframe(placed: Placed) {
@@ -180,7 +180,7 @@ export async function createFlight(canvas: HTMLCanvasElement, small: boolean, up
     },
     ground(given: Ground) {
       picture(6, given.picture, false, gl.MIRRORED_REPEAT);
-      ground = given;
+      ground = { covers: given.covers };
     },
     hasGround: () => !!ground,
     draw(shot: Shot, clock: number) {

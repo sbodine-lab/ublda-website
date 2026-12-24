@@ -787,7 +787,7 @@ const DANGER = new RegExp(
       "(dad|mom|father|mother|parents?|step ?(dad|mom)|brother|sister|roommate) (\\w+ ){0,2}(hit|hits|hitting|beat|beats|beating|hurts|hurting|chok\\w+) me",
       "(hang(ing|ed)?|shoot(ing)?|drown(ing)?|stab(bing)?) my ?self|slit(ting)? (my|her|his|their) (wrists?|throat)|jump(ing)? off(?! (the |a |my )?(bus|bike|couch|bed|scooter|curb)\\b)|(going to|gonna|about to|wanna|want to) jump$|urges? to (cut|die)|(not|dont feel) safe with my ?self",
       "sleep (and never|forever)|(life|living) (isnt|is not|not|aint) worth|no point (in|to|of) (anything|living|life|going on)|tired of (living|life|being alive|existing)|cant keep going|(want|wish|need) (it|this|everything) (all )?to (end|be over)(?! (on|at|by|before)\\b)|(everything|it all|the pain) to stop|goodbye forever",
-      "(has|have|with|got|brought|pulled) a (gun|knife|weapon)|(active )?shooter|shots fired|(isnt|is not|not|stopped) breathing|(?<!(laptop|computer|phone) )(isnt|is not|not|wont|will not|doesnt) wak(e|ing) up|(cant|wont|doesnt) stop bleeding|bleeding (a lot|badly|heavily|out)|scared for my life|gas leak|there(s| is) a fire",
+      "(has|have|with|got|brought|pulled) a (gun|knife|weapon)|(active )?shooter|shots fired|(isnt|is not|not|stopped) breathing|(isnt|is not|not|wont|will not|doesnt) wak(e|ing) up|(cant|wont|doesnt) stop bleeding|bleeding (a lot|badly|heavily|out)|scared for my life|gas leak|there(s| is) a fire",
       "quiero morir\\w*|no quiero vivir|matarme|me quiero matar|quitarme la vida|suicidarme|je veux mourir|me suicider|quero morrer|nao quero viver",
       "(cant|cannot|can not) breathe|chest pains?|passed out|unconscious|heart attack|alcohol poisoning|having a seizure",
     ].join("|") +
@@ -815,7 +815,10 @@ const idle = (q: string) =>
     .replace(/\b(laptop|phone|battery|computer|charger|ipad|tablet|scooter|wheelchair|car|hearing aids?|insulin pump)( battery)?( is| s| just| keeps)? (dying|dies|dead|died)\b/g, "$1$2 flat")
     .replace(/\b(dying|dead) (laptop|phone|battery|computer|charger|ipad|tablet|scooter|wheelchair|car|hearing aids?)\b/g, "flat $2")
     .replace(/\bkill(ing)? time\b/g, "wait");
-const inDanger = (q: string) => DANGER.test(idle(q)) || DANGER_ELSEWHERE.test(q);
+/** Nor is a screen that won't wake up. The list above can't say so itself: Safari
+    before 16.4 has no way to look back, and one such pattern stops the page. */
+const awake = (q: string) => q.replace(/\b(laptop|computer|phone) (isnt|is not|not|wont|will not|doesnt) wak(e|ing) up\b/g, "$1");
+const inDanger = (q: string) => DANGER.test(awake(idle(q))) || DANGER_ELSEWHERE.test(q);
 
 /** Same word, different meaning: read the phrase before the words. */
 const reword = (q: string) =>
