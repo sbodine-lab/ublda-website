@@ -192,9 +192,10 @@ float face(vec3 o, vec3 d, out int what) {
   s = (LOW - o.y) / d.y;
   p = o + d * s;
   if (s > 0. && s < t && p.x > 0. && p.x < LONG && p.z > 0. && p.z < 3.5) { t = s; what = UNDER; }
+  // It goes up behind the terracotta a little, or a ray could slip through between them.
   s = (.45 - o.x) / d.x;
   p = o + d * s;
-  if (s > 0. && s < t && p.z > 3.42 && p.z < 35. && p.y > EARTH && p.y < 2.5) { t = s; what = STREET; }
+  if (s > 0. && s < t && p.z > 3.42 && p.z < 35. && p.y > EARTH && p.y < 2.7) { t = s; what = STREET; }
   s = (3.42 - o.z) / d.z;
   p = o + d * s;
   if (s > 0. && s < t && p.x > .45 && p.x < LONG && p.y > EARTH && p.y < LOW) { t = s; what = STREET_SIDE; }
@@ -219,6 +220,9 @@ Dot from(int camera, vec3 p, int what, float near, out float ok) {
     q.y += .012;
   }
   ok = camera == 0 ? 1. : shows(q);
+  // From half way, higher up, the glass box hides much of what is under it, and its rim a little more.
+  int before;
+  if (camera == 1 && what != OUT && p.y < LOW && face(EYES[1], r + vec3(0., .3, 0.), before) < .985) ok = 0.;
   float unit = camera == 0 ? (uUpright ? UNIT_TALL : UNIT) : uUpright ? WAY_UNIT_TALL : WAY_UNIT;
   float level = max(log2(unit / frame.z * near / length(r)) - .25, 0.);
   Dot c;
@@ -320,6 +324,8 @@ vec3 court(vec3 o, vec3 d, float px) {
     } else if (what == STREET || what == STREET_SIDE) {
       float slant = what == STREET ? d.z / d.x : d.x / d.z;
       dark = passers((what == STREET ? p.zy : p.xy) + vec2(0., .65), vec2(slant, 0.) * .5, seenFrom(slant), 3.1, max(.03, pixel)) * step(-.6, p.y);
+      // They walk behind the red pier, never across it.
+      dark *= smoothstep(2.4, 1.7, is.sky.r / max(is.sky.b, .001));
       lamps = 1. + .8 * by;
     } else if (what == CLAY_WALL) {
       float past, bay = windowAt(p.z, past);
