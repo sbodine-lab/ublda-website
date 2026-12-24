@@ -39,3 +39,7 @@
   .consulting-end[data-sky="still"] .end-words::before { inset: 4svh -10vw auto; }
   .consulting-end .end-words::before { inset: 48svh -10vw auto; width: auto; height: 44svh; }
 }
+@media print {
+  .consulting-end .end-view { display: none; }
+  .eq-site .consulting-end, .eq-site .consulting-end[data-sky="still"], .consulting-end .end-words { min-height: 0; padding-top: 24px; }
+}

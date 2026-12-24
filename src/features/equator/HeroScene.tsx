@@ -41,7 +41,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   const drawing = useRef<WebGL2RenderingContext>(null);
   // Kept between pauses, so the building carries on from where it stopped.
   const clock = useRef(start);
-  // How often this device fell behind. After the second time the still stays.
+  // How often this device fell behind. After the second time the picture stops
+  // moving and is only drawn again for a new sky.
   const tooSlow = useRef(0);
   const held = useRef(paused);
   const light = useRef(sky?.light);
@@ -103,7 +104,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el || !shader || tooSlow.current > 1 || (shader.ART && sparing())) return;
+    if (!el || !shader || (shader.ART && sparing())) return;
     // Without a graphics card the still picture stays.
     const gl = el.getContext("webgl2", {
       alpha: false,
@@ -131,6 +132,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     let deep = -1;
     let touch = 0;
     let touching = false;
+    const holding = () => held.current || tooSlow.current > 1;
     // The still waits a moment for the weather, so rain or snow is there from
     // the start and doesn't arrive over a clear sky.
     const patience = performance.now() + 1200;
@@ -173,7 +175,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     };
     // How far scrolling has taken the camera in, from 0 to 1.
     const scrolled = () => {
-      if (!dive || held.current) return 0;
+      if (!dive || holding()) return 0;
       const part = (way: number, of: number) => Math.min(1, Math.max(0, way / Math.max(1, of)));
       const box = el.closest(".club-opening, .ab-scene, .joinup-open")?.getBoundingClientRect();
       if (!box) return 0;
@@ -185,7 +187,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const settle = (step: number) => {
       const next = light.current;
       if (!next) return;
-      const change = clouds?.turn(hour.current, next.cover, held.current ? undefined : step);
+      const change = clouds?.turn(hour.current, next.cover, holding() ? undefined : step);
       for (const [name, value] of Object.entries(change ?? {})) {
         const place = (at[name] ??= gl.getUniformLocation(program, name));
         if (typeof value === "number") gl.uniform1f(place, value);
@@ -194,7 +196,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       if (shown === next && !change) return;
       // After hours in the background the moon has moved on, so it is simply there.
       const leapt = !!shown && Math.hypot(next.moon[0] - shown.moon[0], next.moon[1] - shown.moon[1]) > 0.04;
-      shown = shown && !held.current && !leapt ? between(shown, next, 1 - Math.exp(-step * 1.1)) : next;
+      shown = shown && !holding() && !leapt ? between(shown, next, 1 - Math.exp(-step * 1.1)) : next;
       for (const [key, value] of Object.entries(shown)) {
         const name = "u" + key[0].toUpperCase() + key.slice(1);
         const place = (at[name] ??= gl.getUniformLocation(program, name));
@@ -278,15 +280,15 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       const here = states.every((state) => state === "here");
       if (hung === undefined && (busy || !here)) return;
       const wanted = listed(pictures);
-      if (wanted !== hung && here && (hung === undefined || held.current || deep < 0.02)) {
+      if (wanted !== hung && here && (hung === undefined || holding() || deep < 0.02)) {
         // Snow has settled or the sun has moved on.
-        if (el.dataset.live && !held.current) dissolve();
+        if (el.dataset.live && !holding()) dissolve();
         early.forEach(art.show);
         hung = wanted;
         gl.uniform1f(at.uLate, (late = 0));
         for (const file of sent) if (!pictures.some((it) => it.file === file) && art.forget(file)) sent.delete(file);
       }
-      if (late < 1 && wanted === hung && !held.current) {
+      if (late < 1 && wanted === hung && !holding()) {
         const rest = pictures.filter((it) => it.late);
         if (send(rest).every((state) => state === "here")) {
           if (!late) rest.forEach(art.show);
@@ -294,7 +296,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
           gl.uniform1f(at.uLate, late);
         }
       }
-      if (held.current) {
+      if (holding()) {
         // Paused, or motion is turned down: one picture of this sky.
         cancelAnimationFrame(request);
         deep = 0;
@@ -320,7 +322,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       if (last && !gliding && passed < FRAME * pace - 4) return;
       // Behind closed glass nobody can tell that it has stopped.
       if (last && !gliding && glass.style.getPropertyValue("--wipe") === "100%") return;
-      // A device that cannot keep up gets fewer pixels, then the still picture.
+      // A device that cannot keep up gets fewer pixels, then a picture that doesn't move.
       // One without a graphics card shows it in a few frames.
       const crawling = passed > 180;
       // The first moments don't count: the page is still loading and the card
@@ -331,19 +333,24 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         quality *= crawling ? 0.5 : 0.8;
         slow = 0;
         if (quality < 0.6) {
-          // Close up, the still would be a jump back, so that waits for the top.
+          // Close up, that would be a jump back, so it waits for the top.
           if (deep < 0.02) {
             tooSlow.current += 1;
-            stop();
+            quality = 1;
+            resize();
+            paint();
+            if (tooSlow.current > 1) return;
             // Something else may have kept the device busy, so it gets one more chance.
-            if (tooSlow.current === 1)
-              rest = window.setTimeout(() => {
-                rest = 0;
-                began = 0;
-                quality = 0.64;
-                resize();
-                run();
-              }, 10_000);
+            cancelAnimationFrame(request);
+            rest = window.setTimeout(() => {
+              rest = 0;
+              began = 0;
+              quality = 0.64;
+              if (gl.isContextLost()) return;
+              resize();
+              paint();
+              run();
+            }, 10_000);
             return;
           }
           quality = 0.6;
@@ -380,7 +387,6 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       last = 0;
       if (
         !rest &&
-        tooSlow.current < 2 &&
         !gl.isContextLost() &&
         visible &&
         !document.hidden

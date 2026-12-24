@@ -48,7 +48,8 @@ export function Privacy() {
           <p>
             This site has no cookies, ads or outside trackers. Your browser
             remembers paused animation, saved opportunities, event RSVPs, your
-            place on a page and which mixes of club photos you have seen. That stays on your device. So does anything you type in the
+            place on a page and which club photos and featured opportunities you
+            have seen. That stays on your device. So does anything you type in the
             resources search. Answers you haven’t sent stay in the open tab until you
             close or reload it.
           </p>
