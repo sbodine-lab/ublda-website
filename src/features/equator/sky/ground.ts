@@ -17,4 +17,4 @@ export function weatherOf({ cover, rain, snow, fog }: Pick<Weather, "cover" | "r
 }
 /** The scenes in public/film whose stills come in rain and under a grey sky,
     as AVIF only. Older browsers show the fair one. */
-export const WEATHERED = ["ross-join", "end/still"];
+export const WEATHERED = ["court", "ross-join", "end/still"];

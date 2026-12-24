@@ -30,3 +30,6 @@
     mask: url(/film/end/glass-portrait.webp) 61.5% 40% / cover no-repeat;
   }
 }
+/* Without a graphics card the menu is nearly solid. Blurring what falls behind it
+   would take more than everything else on the page. */
+html[data-plain] .eq-site .club-head nav { background: #f7f8f7f2; -webkit-backdrop-filter: none; backdrop-filter: none; }

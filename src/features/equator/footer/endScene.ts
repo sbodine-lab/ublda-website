@@ -8,6 +8,7 @@ import type { Sun } from "../sky/sun";
 import { shootingStars, stillness } from "../sky/stillness";
 import { awaitingWeather, type Sky } from "../sky/useSky";
 import { inStrips } from "../strips";
+import { goPlain } from "../webgl";
 import { roomLight, townOf } from "./endLight";
 import { FRAGMENT, PACK, VERTEX } from "./endShader";
 import { CITY, CITY_SCALE, CITY_SCALE_UPRIGHT, CITY_UPRIGHT, FOLDER, LEDGE, LEDGE_UPRIGHT, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
@@ -61,6 +62,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     powerPreference: "low-power",
     failIfMajorPerformanceCaveat: true,
   });
+  if (!gl) goPlain();
   if (!gl || gl.isContextLost()) return;
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const packer = link(gl, VERTEX, PACK);
@@ -412,6 +414,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       // Under the card it would be a jump, so that waits for the card to leave.
       if (quality < 0.5 && risen < 0.02) {
         tired = true;
+        goPlain();
         quality = 1;
         resize();
         paint(0, card);
