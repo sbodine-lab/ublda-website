@@ -1,5 +1,5 @@
 // Turns the hero's light into light for a room that looks west.
-import type { Light } from "../sky/light";
+import { type Light, mix } from "../sky/light.ts";
 import type { Moon } from "../sky/moon";
 import { rad, type Sun } from "../sky/sun.ts";
 
@@ -27,7 +27,6 @@ const PALE: { horizon: Color; zenith: Color } = { horizon: [0.52, 0.61, 0.79], z
 const DAWN: { horizon: Color; zenith: Color } = { horizon: [0.8, 0.56, 0.6], zenith: [0.2, 0.27, 0.46] };
 const DEEP: { horizon: Color; zenith: Color } = { horizon: [0.17, 0.2, 0.36], zenith: [0.012, 0.05, 0.18] };
 
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const step = (from: number, to: number, x: number) => {
   const k = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return k * k * (3 - 2 * k);

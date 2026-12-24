@@ -61,17 +61,10 @@ function UpcomingEvent({ event, preview }: { event: ClubEvent; preview: boolean 
   );
 }
 
-/* Each recap, with a still from its story to click on. */
-const recaps: Record<string, { to: string; still: string; ground: string }> = {
-  "disability-business-opportunity-panel": { to: "/events/december-panel", still: "/stories/december-panel/dinner.webp", ground: "#ead69f" },
-  "lloyd-lewis-arc-thrift": { to: "/events/arc-thrift", still: "/stories/arc-thrift/call.webp", ground: "#a5d6cf" },
-  "andrew-parker-nestidd": { to: "/events/nestidd", still: "/stories/nestidd/fireside.webp", ground: "#0a3658" },
-};
-
 function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) {
+  const { recap } = event;
   const { hash, key: locationKey } = useLocation();
   const detail = useRef<HTMLDetailsElement>(null);
-  const recap = recaps[event.id];
   useEffect(() => {
     if (!preview && hash === `#${event.id}` && detail.current) detail.current.open = true;
   }, [event.id, hash, preview, locationKey]);

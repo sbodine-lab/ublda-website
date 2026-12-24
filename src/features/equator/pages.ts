@@ -5,7 +5,6 @@ import { page } from "./pageLoading";
 /* Each page's code is its own file, so the first page opens sooner.
    scripts/prepare-github-pages.mjs preloads the right file from each page's HTML. */
 const at = page<{ path: string }>;
-const editions = () => import("./Editions");
 const speakers = () => import("./Speakers");
 const consulting = () => import("../../pages/Consulting");
 
@@ -23,7 +22,7 @@ const PAGES = {
   "/about": at(() => import("./About").then((m) => m.About)),
   "/accessibility": at(() => import("./Accessibility").then((m) => m.Accessibility)),
   "/community": at(() => import("./Community").then((m) => m.Community)),
-  "/contact": at(() => editions().then((m) => m.Contact)),
+  "/contact": at(() => import("./Contact").then((m) => m.Contact)),
   "/events": at(() => import("./EventsPage").then((m) => m.EventsPage)),
   "/join": at(() => import("./JoinPage").then((m) => m.JoinPage)),
   "/opportunities": at(() => import("./Opportunities").then((m) => m.Opportunities)),
@@ -33,7 +32,7 @@ const PAGES = {
   "/resources/did-you-know": at(() => import("./DidYouKnow").then((m) => m.DidYouKnow)),
   "/roadmap": at(() => import("./Roadmap").then((m) => m.Roadmap)),
   "/speakers": at(() => speakers().then((m) => m.Speakers)),
-  "/team": at(() => editions().then(({ Roster }) => () => createElement(Roster))),
+  "/team": at(() => import("./Roster").then(({ Roster }) => () => createElement(Roster))),
 };
 const NotFound = at(() => import("./NotFound").then((m) => m.NotFound));
 

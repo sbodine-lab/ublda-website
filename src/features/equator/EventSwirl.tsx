@@ -9,7 +9,10 @@ import type { push } from "./stories/models/events";
 import { useSaver } from "./webgl";
 import "./event-swirl.css";
 
-const rows = past.map((row) => ({ ...row, event: events.find((e) => e.id === row.id)! }));
+const rows = past.map((row) => {
+  const event = events.find((e) => e.id === row.id)!;
+  return { ...row, event, to: event.recap?.to ?? `/events#${row.id}`, link: event.recap ? "Read the recap" : "Event details" };
+});
 const ARRIVE = 4200;
 
 /** Every past event circling the club's mark. Picking one brings it forward

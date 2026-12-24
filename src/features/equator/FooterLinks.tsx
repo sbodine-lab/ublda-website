@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { REMOVAL_FORM_URL } from "../../lib/forms";
+import { INSTAGRAM, LINKEDIN } from "../../lib/social";
 import { Brand } from "./Brand";
 import { menuPages } from "./menuPages";
 
@@ -26,10 +27,10 @@ export function FooterLinks() {
           <p>Est. 2026</p>
         </div>
         <div className="end-social">
-          <a href="https://www.instagram.com/michiganublda/" aria-label="UBLDA on Instagram">
+          <a href={INSTAGRAM} aria-label="UBLDA on Instagram">
             <InstagramIcon />
           </a>
-          <a href="https://www.linkedin.com/company/ublda/" aria-label="UBLDA on LinkedIn">
+          <a href={LINKEDIN} aria-label="UBLDA on LinkedIn">
             <LinkedInIcon />
           </a>
         </div>

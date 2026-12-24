@@ -5,6 +5,7 @@ import { speakers } from '../features/equator/speakerProfiles.ts'
 import { events } from './events.ts'
 import { PAGE_TITLES } from './pageTitles.ts'
 import { ROUTE_META, SITE_ORIGIN } from './routeMeta.ts'
+import { INSTAGRAM, LINKEDIN } from './social.ts'
 
 const url = (route: string) => `${SITE_ORIGIN}/${route}`
 const plain = (text: string) => text.replaceAll('\u2060', '')
@@ -21,7 +22,7 @@ const club = {
     '@type': 'PostalAddress', streetAddress: '701 Tappan Avenue', addressLocality: 'Ann Arbor',
     addressRegion: 'MI', postalCode: '48109', addressCountry: 'US',
   },
-  sameAs: ['https://www.linkedin.com/company/ublda/', 'https://www.instagram.com/michiganublda/'],
+  sameAs: [LINKEDIN, INSTAGRAM],
 }
 const site = { '@type': 'WebSite', name: 'UBLDA', alternateName: club.alternateName, url: url(''), publisher: { '@id': CLUB['@id'] } }
 
@@ -30,17 +31,12 @@ const person = (id: string) => {
   return { '@type': 'Person', name, description: plain(fullRole ?? role), image: `${SITE_ORIGIN}/guests/${id}-900.webp`, url: url(`speakers/${id}`) }
 }
 
-/** Our own events. BLDA's are left to BLDA. */
-export const EVENT_PAGES: Record<string, { id: string; start: string; end: string }> = {
-  'events/december-panel': { id: 'disability-business-opportunity-panel', start: '2026-12-03T18:00:00-05:00', end: '2026-12-03T19:30:00-05:00' },
-  'events/arc-thrift': { id: 'lloyd-lewis-arc-thrift', start: '2026-04-16T18:00:00-04:00', end: '2026-04-16T19:00:00-04:00' },
-  'events/nestidd': { id: 'andrew-parker-nestidd', start: '2026-03-11T19:00:00-04:00', end: '2026-03-11T20:00:00-04:00' },
-}
+/** The page about each of our own events. BLDA's are left to BLDA. */
+export const EVENT_PAGES = Object.fromEntries(events.flatMap((event) => (event.recap ? [[event.recap.to.slice(1), event]] : [])))
 const event = (route: string) => {
-  const { id, start, end } = EVENT_PAGES[route]
-  const { title, location } = events.find((e) => e.id === id)!
+  const { title, location, startsAt, endsAt } = EVENT_PAGES[route]
   return {
-    '@type': 'Event', name: title, description: ROUTE_META[route].description, url: url(route), startDate: start, endDate: end,
+    '@type': 'Event', name: title, description: ROUTE_META[route].description, url: url(route), startDate: startsAt, endDate: endsAt,
     image: SITE_ORIGIN + ROUTE_META[route].image,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
