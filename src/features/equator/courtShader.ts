@@ -66,7 +66,9 @@ void main() {
   float size = uUpright ? uStill.y / 2.5 : max(uRes.y, uRes.x * .4286);
   frame = vec3(uUpright ? vec2(.5 * uRes.x + .08 * size, uRes.y - uStill.x - 1.05 * size) : vec2(.75, .5) * uRes, size);
   // The moon comes up behind the terracotta and the oak and crosses over the glass corner.
-  float high = min((uRes.y - frame.y) / size - .09, .60), x = mix(.17, -.13, uMoon.x);
+  // On upright screens the menu is right above the corner, so there it stays beside it.
+  float high = min((uRes.y - frame.y) / size - (uUpright ? .165 : .105), .60);
+  float x = uUpright ? mix(.24, .13, uMoon.x) : mix(.17, -.13, uMoon.x);
   moon = vec3(vec2(x, mix(.12, high, uMoon.y)) + LENS.yz, uUpright ? .019 : .0165);
   // One light drifts across the wall. It dims when the pointer brings its own.
   lamp = vec4(-5., 9. + 3. * sin(s * 2.3 + 1.), 7. + 7. * sin(s * 3.1 + .6), (1. - .65 * uTouch) * uLamps * uLamps);
