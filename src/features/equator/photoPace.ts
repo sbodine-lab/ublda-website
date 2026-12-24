@@ -1,16 +1,13 @@
 /* How the photo logo comes together, by how the visitor gets to it. */
-export type Pace = "none" | "short" | "full";
+export type Pace = "short" | "full";
 /** Milliseconds each photo takes to its place, and between the first and the last one leaving. */
-export const PACES = { short: { move: 520, spread: 180 }, full: { move: 950, spread: 650 } };
+export const PACES = { short: { move: 1300, spread: 600 }, full: { move: 1700, spread: 1000 } };
 
-/** Screens scrolled in a second that count as rushing by and as moving on. */
-export const RUSH = 2.5;
+/** Screens scrolled in a second that count as moving on. */
 const BRISK = 0.9;
 
-/** Whoever rushes by finds the logo finished. Whoever moves on, has been here
-    before or has a slow device gets the short build. */
+/** Whoever moves on, has been here before or has a slow device gets the short build. */
 export function paceFor({ speed, returning, slow }: { speed: number; returning: boolean; slow: boolean }): Pace {
-  if (speed >= RUSH) return "none";
   return speed >= BRISK || returning || slow ? "short" : "full";
 }
 

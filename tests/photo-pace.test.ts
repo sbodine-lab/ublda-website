@@ -6,13 +6,16 @@ test('the build follows how the visitor arrives', () => {
   const first = { returning: false, slow: false }
   assert.equal(paceFor({ speed: 0.3, ...first }), 'full')
   assert.equal(paceFor({ speed: 1.4, ...first }), 'short')
-  assert.equal(paceFor({ speed: 4, ...first }), 'none')
+  assert.equal(paceFor({ speed: 4, ...first }), 'short')
   assert.equal(paceFor({ speed: 0.3, returning: true, slow: false }), 'short')
   assert.equal(paceFor({ speed: 0.3, returning: false, slow: true }), 'short')
 })
 
-test('even the long build is over within two seconds', () => {
-  for (const { move, spread } of Object.values(PACES)) assert.ok(move + spread <= 2000)
+test('no build is snappy or slow', () => {
+  for (const { move, spread } of Object.values(PACES)) {
+    assert.ok(move >= 1200)
+    assert.ok(move + spread <= 3000)
+  }
 })
 
 test('only devices and connections that say so count as slow', () => {

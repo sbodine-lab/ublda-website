@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import cut from "./photoLogo.json";
 import { nextMix, readSeen, writeSeen } from "./photoMixes";
-import { followScroll, isSlow, PACES, paceFor, RUSH } from "./photoPace";
+import { followScroll, isSlow, PACES, paceFor } from "./photoPace";
 import "./photoLogo.css";
 
 /* The UBLDA mark in 23 pieces, each filled with a club photo. `box` is where
@@ -49,6 +49,8 @@ const pieceInPhoto = (photo: Photo) =>
 const whole = (id: string) => `/team/logo/set/${id}.webp`;
 const fetchWhole = (id: string) => void (new Image().src = whole(id));
 const EASE = "cubic-bezier(.45,0,.1,1)";
+/** Softer than EASE, so the photos drift to their places and settle. */
+const DRIFT = "cubic-bezier(.4,0,.4,1)";
 
 /** Lays the photos loose. Returns three paused animations for each photo and one
     for the mark that take them to their places. */
@@ -56,7 +58,7 @@ function scatter(el: HTMLElement) {
   const places = PIECES.map((_, i) => i).sort(() => Math.random() - 0.5);
   const across = 5;
   const down = Math.ceil(PIECES.length / across);
-  const timing = { duration: 1000, easing: EASE, fill: "backwards" as const };
+  const timing = { duration: 1000, easing: DRIFT, fill: "backwards" as const };
   const turns = [...el.querySelectorAll<HTMLElement>(".plogo-piece")].flatMap((piece, i) => {
     const [x, y, w, h] = PIECES[i].box;
     const place = places[i];
@@ -115,21 +117,10 @@ export function PhotoLogo() {
       el.dataset.state = "built";
       arrive.disconnect();
     };
-    const unfollow = () => {
-      removeEventListener("scroll", hurry);
-      scroll.stop();
-    };
-    // Whoever rushes on in the middle of it sees it finish at once.
-    const hurry = () => {
-      if (scroll.speed() >= RUSH) turns.forEach((one) => one.finish());
-    };
     const play = () => {
       settle();
       const pace = paceFor({ speed: scroll.speed(), returning, slow: isSlow() });
-      if (pace === "none") {
-        turns.forEach((one) => one.cancel());
-        return;
-      }
+      scroll.stop();
       const { move, spread } = PACES[pace];
       // The photos nearest to where the reader comes from go first.
       const { top, height } = el.getBoundingClientRect();
@@ -145,12 +136,10 @@ export function PhotoLogo() {
       if (pace === "full")
         turns.push(
           ...[...el.querySelectorAll<HTMLElement>(".plogo-piece")].map((piece, i) =>
-            piece.animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 600, delay: spread + move + 100 + PIECES[i].box[0] * 5, easing: "ease-in-out" }),
+            piece.animate([{ scale: 1 }, { scale: 1.05 }, { scale: 1 }], { duration: 1000, delay: spread + move + 100 + PIECES[i].box[0] * 5, easing: "ease-in-out" }),
           ),
         );
       turns.forEach((one) => one.play());
-      addEventListener("scroll", hurry, { passive: true });
-      void Promise.allSettled(turns.map((one) => one.finished)).then(unfollow);
     };
     const arrive = new IntersectionObserver(
       (seen) => {
@@ -181,7 +170,7 @@ export function PhotoLogo() {
       gone = true;
       load.disconnect();
       arrive.disconnect();
-      unfollow();
+      scroll.stop();
       turns.forEach((one) => one.cancel());
     };
   }, [still, returning]);
