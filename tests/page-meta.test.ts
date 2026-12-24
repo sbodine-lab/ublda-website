@@ -26,11 +26,12 @@ test('tabs use the same titles', () => {
 })
 
 test('facts for search engines match the site', () => {
-  for (const { id, start, end } of Object.values(EVENT_PAGES)) {
-    const event = events.find((e) => e.id === id)!
+  for (const event of Object.values(EVENT_PAGES)) assert.ok(event.startsAt && event.endsAt, event.id)
+  for (const { startsAt, endsAt, isoDate, time } of events) {
+    if (!startsAt || !endsAt) continue
     const clock = (at: string) => new Date(at).toLocaleTimeString('en-US', { timeZone: 'America/Detroit', hour: 'numeric', minute: '2-digit' }).replace('\u202f', ' ')
-    assert.equal(start.slice(0, 10), event.isoDate)
-    assert.equal(`${clock(start)} - ${clock(end)}`, event.time)
+    assert.equal(startsAt.slice(0, 10), isoDate)
+    assert.equal(`${clock(startsAt)} - ${clock(endsAt)}`, time)
   }
   for (const route of Object.keys(ROUTE_META)) {
     const text = JSON.stringify(structuredData(route))

@@ -5,7 +5,8 @@ import { GuidedForm } from '../features/equator/GuidedForm'
 import { RecruitingTimeline } from '../features/equator/Recruiting'
 import '../features/equator/join.css'
 import '../features/equator/consulting.css'
-import { Scene, Roster } from "../features/equator/Editions"
+import { Roster } from "../features/equator/Roster"
+import { Opening } from "./consulting/Opening"
 import { PageHeading } from "../features/equator/PageHeading"
 import { LEADERS } from '../lib/consultingTeam'
 import { RUSH } from '../lib/recruiting'
@@ -184,7 +185,7 @@ export default function Consulting() {
   }
   const Content = content[page]
   return <div className="program">
-    {page ? <PageHeading>{pages[page]}</PageHeading> : <Scene />}
+    {page ? <PageHeading>{pages[page]}</PageHeading> : <Opening />}
     <nav className="program-nav" aria-label="Consulting">
       {links.map(([label, path]) => <NavLink key={path} to={path} end>{label}</NavLink>)}
     </nav>

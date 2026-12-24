@@ -26,6 +26,8 @@ export interface ClubEvent {
   rsvpUrl?: string
   formatNote?: string
   timezone?: string
+  /** The page about it, with a still from its story to click on. */
+  recap?: { to: string; still: string; ground: string }
 }
 
 export const events: ClubEvent[] = [
@@ -55,10 +57,13 @@ export const events: ClubEvent[] = [
       'Open to every U-M student, whether or not you have a personal connection to disability. Food provided. Co-sponsored by the Michigan Ross Office of Community, Culture and Belonging.',
     location: 'Room R1210, Ross School of Business',
     rsvpUrl: 'https://forms.gle/FPsfLTchpQ5VecTCA',
+    recap: { to: '/events/december-panel', still: '/stories/december-panel/dinner.webp', ground: '#ead69f' },
   },
   {
     id: 'lloyd-lewis-arc-thrift',
     isoDate: '2026-04-16',
+    startsAt: '2026-04-16T18:00:00-04:00',
+    endsAt: '2026-04-16T19:00:00-04:00',
     date: 'April 16, 2026',
     month: 'Apr',
     day: '16',
@@ -67,11 +72,14 @@ export const events: ClubEvent[] = [
     description:
       'Lewis explained by video from Colorado how Arc’s stores employ hundreds of people with intellectual and developmental disabilities and help pay for disability advocacy. The talk led to our first consulting project.',
     location: 'Room R1240, Ross School of Business',
+    recap: { to: '/events/arc-thrift', still: '/stories/arc-thrift/call.webp', ground: '#a5d6cf' },
     past: true,
   },
   {
     id: 'andrew-parker-nestidd',
     isoDate: '2026-03-11',
+    startsAt: '2026-03-11T19:00:00-04:00',
+    endsAt: '2026-03-11T20:00:00-04:00',
     date: 'March 11, 2026',
     month: 'Mar',
     day: '11',
@@ -80,6 +88,7 @@ export const events: ClubEvent[] = [
     description:
       'Our first fireside chat. Ross BBA alum Andrew Parker talked about co-founding Nestidd, a company that buys, adapts and leases homes for people with intellectual and developmental disabilities.',
     location: 'Room B0560, Ross School of Business',
+    recap: { to: '/events/nestidd', still: '/stories/nestidd/fireside.webp', ground: '#0a3658' },
     past: true,
   },
   {
