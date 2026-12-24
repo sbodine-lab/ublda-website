@@ -8,6 +8,9 @@ import type { Light } from "./light";
 type Color = [number, number, number];
 type Sheet = {
   tile: CanvasPattern;
+  /** The size of the tile. */
+  w: number;
+  h: number;
   /** Pixels a second, down and with the wind. */
   down: number;
   along: number;
@@ -86,7 +89,7 @@ function rainSheet(on: CanvasRenderingContext2D, i: number, metre: number, { rai
       }
     }
   });
-  return { tile: pattern, down: (6 + 0.3 * i) * metre, along: 0, sway: 0, phase: i * 0.8 };
+  return { tile: pattern, w, h, down: (6 + 0.3 * i) * metre, along: 0, sway: 0, phase: i * 0.8 };
 }
 
 /** One sheet of snow, the same way. */
@@ -111,7 +114,7 @@ function snowSheet(on: CanvasRenderingContext2D, i: number, metre: number, { sno
         }
     }
   });
-  return { tile: pattern, down: (0.94 + 0.09 * i) * metre, along: (0.25 + 4.8 * wind) * metre, sway: 0.12 * metre, phase: i * 2.1 };
+  return { tile: pattern, w: size, h: size, down: (0.94 + 0.09 * i) * metre, along: (0.25 + 4.8 * wind) * metre, sway: 0.12 * metre, phase: i * 2.1 };
 }
 
 export type Fall = {
@@ -170,11 +173,11 @@ export function falls(el: HTMLCanvasElement, drawing: HTMLCanvasElement, read: (
       on.fillStyle = haze;
       on.fillRect(0, 0, w, h);
     }
-    for (const { tile: it, down, along, sway, phase } of sheets) {
+    for (const { tile: it, w: wide, h: tall, down, along, sway, phase } of sheets) {
       // Gusts lean the rain over a little.
       const lean = along ? 0 : 0.02 + 0.17 * light.wind + 0.03 * (1 + light.wind) * Math.sin(clock * 0.23 + phase);
-      const x = along * clock + sway * Math.sin(clock * 0.9 + phase);
-      it.setTransform(new DOMMatrix([1, 0, -lean, 1, x, down * clock]));
+      const x = (along * clock + sway * Math.sin(clock * 0.9 + phase)) % wide, y = (down * clock) % tall;
+      it.setTransform(new DOMMatrix([1, 0, lean, 1, x + lean * y, y]));
       on.fillStyle = it;
       on.fillRect(0, 0, w, h);
     }
@@ -200,33 +203,38 @@ export function falls(el: HTMLCanvasElement, drawing: HTMLCanvasElement, read: (
     paint(light);
     el.dataset.live = "";
   };
-  const wake = () => {
+  const leave = () => {
+    rest = 0;
     cancelAnimationFrame(request);
-    clearTimeout(rest);
-    last = 0;
-    if (!visible || document.hidden) return;
-    if (!covered()) {
-      resize();
-      request = requestAnimationFrame(draw);
-      return;
-    }
+    delete el.dataset.live;
+    sheets = [];
+    el.width = el.height = 1;
+    made = "";
+  };
+  const wake = () => {
+    const over = covered();
     // The drawing has its own rain now. This one goes on until it is out of sight.
-    if (!("live" in el.dataset)) return;
+    if (over && "live" in el.dataset) rest ||= window.setTimeout(leave, 1000);
+    if (!over) {
+      clearTimeout(rest);
+      rest = 0;
+    }
+    cancelAnimationFrame(request);
+    last = 0;
+    if (!visible || document.hidden || (over && !rest)) return;
+    if (!over) resize();
     request = requestAnimationFrame(draw);
-    rest = window.setTimeout(() => {
-      cancelAnimationFrame(request);
-      delete el.dataset.live;
-      sheets = [];
-      el.width = el.height = 1;
-      made = "";
-    }, 1000);
   };
   const size = new ResizeObserver(wake);
   const sight = new IntersectionObserver((entries) => {
     visible = entries[entries.length - 1].isIntersecting;
     wake();
   });
-  const change = new MutationObserver(wake);
+  // The drawing says that it is live again with every frame.
+  let was = covered();
+  const change = new MutationObserver(() => {
+    if (was !== (was = covered())) wake();
+  });
   size.observe(el);
   sight.observe(el);
   change.observe(drawing, { attributeFilter: ["data-live", "data-frozen"] });
