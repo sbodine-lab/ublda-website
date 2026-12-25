@@ -5,6 +5,7 @@ import { about, aboutTeam } from "./scenes/about";
 import { cards, collage, headings, reel } from "./scenes/arrivals";
 import { board } from "./scenes/board";
 import { climb } from "./scenes/climb";
+import { evening } from "./scenes/evening";
 import { opening } from "./scenes/opening";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -28,6 +29,7 @@ export function scrollScenes(root: HTMLElement) {
   about(root, scenes);
   aboutTeam(root, scenes);
   collage(root, scenes);
+  evening(root, scenes);
   reel(root);
   cards(root, scenes);
   // The headings are all further down, so splitting them into letters waits

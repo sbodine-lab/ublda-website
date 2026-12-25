@@ -64,7 +64,7 @@ Sam's rule: someone should understand every piece at a glance.
 `/events/december-panel`, `/events/arc-thrift` and `/events/nestidd` use the same stage. Words are in `src/features/equator/recaps.ts` and models in `stories/models/<event>.ts`. The three models share the kit in `stories/models/kit.ts`. `models/rooms.ts` is modeled on photos of Ross classrooms, which stay out of the repo. `models/stadium.ts` has the stadium stand and the airport gate, simpler than the ones on Justice Bernstein’s page. `press()` in `models/table.ts` cuts a whole scene into one mesh so it draws fast. The still-picture script takes the event's name too.
 
 - Nobody recorded the talks. Say what was discussed, never what someone answered, and don't give attendance.
-- The December panel ends in `PanelCollage.tsx`, a cut paper collage of its speakers. `scripts/panel-collage.py` draws the paper from the outlines of their headshots. Run it again after changing a headshot, a place or a color.
+- The December panel ends in `EveningPhotos.tsx`, a wall of real photos from the night. On wide screens `scenes/evening.ts` zooms in until the group photo fills the frame. Phones and Pause get a plain grid. Places are in `eveningPhotos.css`.
 - The Sign language class shows the ASL signs for “hello”, “thank you” and “I love you”. For the last one the index finger, little finger and thumb are out and the middle two are down.
 - Never weigh, price or rank a person in a scene.
 - The people on /events/arc-thrift are exactly 10, 300 and 600.
