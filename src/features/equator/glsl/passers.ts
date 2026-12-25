@@ -4,15 +4,15 @@
     moves along and up for each metre behind it. wide is how much wider than a
     picture from the side they look. Every seed has other people.
     soft is how far the glass smears them, in metres.
-    A scene that defines QUIET has about a quarter as many people. They stroll,
-    further from the glass, so they are softer. */
+    A scene that defines QUIET has about a fifth as many people. They stroll,
+    further from the glass, so they are soft and faint. */
 export const PASSERS = `
 #ifdef QUIET
 const int STREAMS = 2;
-const float PACE = .58, ROOM = 2.1, HAZY = .035;
+const float PACE = .52, ROOM = 2.4, HAZY = .045, DARK = .74;
 #else
 const int STREAMS = 4;
-const float PACE = 1., ROOM = 1., HAZY = 0.;
+const float PACE = 1., ROOM = 1., HAZY = 0., DARK = .93;
 #endif
 float passers(vec2 p, vec2 slope, float wide, float seed, float soft) {
   float left = 1.;
@@ -27,7 +27,7 @@ float passers(vec2 p, vec2 slope, float wide, float seed, float soft) {
     int who = i == 1 ? 4 + int(pick * 2.99) : i == 3 ? (pick < .4 ? 7 : pick < .7 ? 5 : 4) : int(pick * 3.99);
     if (abs(x) > PERSON[who].z + soft) continue;
     float deep = max(-at.y, 0.);
-    left = min(left, 1. - person(who, walked, vec2(x, abs(at.y)), max(soft, .05 + .022 * f + HAZY) + min(deep, .05) + .10 * deep) * (.93 - .10 * f));
+    left = min(left, 1. - person(who, walked, vec2(x, abs(at.y)), max(soft, .05 + .022 * f + HAZY) + min(deep, .05) + .10 * deep) * (DARK - .10 * f));
   }
   return 1. - left;
 }

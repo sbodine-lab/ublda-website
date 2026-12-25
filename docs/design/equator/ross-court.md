@@ -5,8 +5,12 @@ the courtyard. It shows the hour, the weather and the season in Ann Arbor right
 now. Scrolling glides to the frosted glass, where people sit and walk as shadows.
 
 Never show the ground. No grass, path or step may be in the picture, at rest or
-on the way in, so the building looks taller than it is. The people are few, slow
-and soft (`QUIET` in `glsl/passers.ts` and `glsl/rooms.ts`).
+on the way in, so the building looks taller than it is.
+
+People are only a hint: few, slow, soft and faint (`QUIET` in `glsl/passers.ts` and
+`glsl/rooms.ts`). Nobody stands sharp and dark behind the clear glass, where they
+look like figurines. The picture has one faint shadow of two people at a table
+there. The Join page follows the same rule (`walkers()` in `joinShader.ts`).
 
 It should look like a photograph and match the real building. The court was
 modelled in metres from published photographs, floor plans, U.S. Geological
