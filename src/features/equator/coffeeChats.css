@@ -6,8 +6,8 @@
 /* Keeps its distance from the footer if nothing comes after it. */
 .chats:last-child { padding-bottom: clamp(80px, 10vw, 160px); }
 .chats-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 48px; padding: 0 var(--side); }
-.chats-top p { margin-left: auto !important; }
-@media (min-width: 768px) and (max-width: 1200px) {
+.chats-top p { flex: 1 1 20rem; margin-left: auto !important; }
+@media (min-width: 768px) and (max-width: 1599px) {
   .eq-site .chats h2 { flex-basis: 100%; }
   .chats-top p { margin-left: 0 !important; }
   .chat-arrows { margin-left: auto; }
