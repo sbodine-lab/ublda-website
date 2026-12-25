@@ -276,7 +276,7 @@ export function Opportunities() {
       <PageHeading>Paid work, funding and networks.</PageHeading>
       {browsing && (
         <section className="opps-areas" ref={cards} aria-labelledby="opps-areas-h">
-          <h2 id="opps-areas-h">What do you want to go into?</h2>
+          <h2 id="opps-areas-h">Explore by career interest</h2>
           <ul>
             {areas.map(({ field: f, ids }) => (
               <li key={f}>

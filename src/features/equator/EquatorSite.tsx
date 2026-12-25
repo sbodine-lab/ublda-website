@@ -64,14 +64,14 @@ function EventsPage() {
       <div className="journal">
         <PageHeading>Events at Michigan Ross</PageHeading>
         <p>
-          Two fireside chats and a panel in 2026. All U-M students are welcome.
+          Hear from founders, employers and disability advocates at Ross. Stay after the talk to meet other U-M students.
         </p>
         <nav>
           <Link to="#upcoming-events">Upcoming</Link>
           <Link to="#past-events">Past events</Link>
           <Link to="/speakers">Speakers</Link>
         </nav>
-        <h2>Recaps</h2>
+        <h2>Past conversations</h2>
         <div className="journal-cards">
           {Object.entries(stories).map(([path, story]) => (
             <Link key={path} to={path}>
@@ -176,7 +176,7 @@ const stories: Record<string, Story> = {
     points: [
       ["Company", "Arc reports 40 locations in Colorado, New Mexico and Texas. About 600 of its employees have intellectual and developmental disabilities, according to Lewis."],
       ["Classes", "Since 2012 employees have attended Arc University. Subjects run from finance and transportation to photography and sign language."],
-      ["Question", "Could an online version of Arc University reach people across the country and cover its costs? Seven UBLDA analysts took it on in fall 2026."],
+      ["Question", "In fall 2026, seven UBLDA analysts studied whether Arc University could expand nationwide and cover its costs."],
     ],
     people: ["lewis"],
     photo: {
@@ -195,7 +195,7 @@ const stories: Record<string, Story> = {
       "Andrew Parker, a Ross BBA alum, joined our first fireside chat by video to talk about building a housing company for people with intellectual and developmental disabilities.",
     body: [
       "Parker worked in law and affordable housing before co-founding Nestidd in 2017.",
-      "The housing on offer was often poor or did not exist. Parker talked with students about turning that problem into a company.",
+      "He explained how Nestidd works with local agencies to find and renovate homes for people with disabilities.",
     ],
     heading: "Background",
     points: [

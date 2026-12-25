@@ -243,7 +243,7 @@ export const speakers: Profile[] = [
         "Arc reports $68 million spent on employing people with disabilities since 2005. Its volunteers teach the monthly Arc University classes, which have awarded 2,334 degrees so far.",
       ] },
     ],
-    atUblda: "Lewis explained how Arc employs hundreds of people with intellectual and developmental disabilities and how selling donated goods pays for disability advocacy. The conversation turned to Arc University and whether an online version could reach people across the country and cover its costs. That question became the first UBLDA Consulting project, with seven analysts in fall 2026.",
+    atUblda: "Lewis explained how Arc employs hundreds of people with intellectual and developmental disabilities and how selling donated goods pays for disability advocacy. That fall, seven UBLDA analysts studied whether Arc could expand its employee classes nationwide and cover the costs.",
     watch: { title: "Visible: The Story of Arc", url: "https://www.youtube.com/watch?v=eCq8Tlh8Rz8" },
     story: [
       "When Lewis took over in 2005, Arc Thrift had 17 struggling stores. He turned the company around within a year. Arc now reports 40 locations in Colorado, New Mexico and Texas, $156 million in annual revenue and $188 million given since 2005 to the Arc chapters that advocate for people with intellectual and developmental disabilities.",

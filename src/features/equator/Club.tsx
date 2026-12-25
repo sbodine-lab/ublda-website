@@ -181,7 +181,7 @@ const guests = [
     "Lloyd Lewis",
     "lewis",
     "CEO of Arc Thrift Stores",
-    "Lewis’s April talk on employment at Arc led to our first consulting project, about the classes Arc runs for its employees.",
+    "After Lewis spoke at Ross in April, our first consulting team studied how Arc could expand its employee classes.",
   ],
   [
     "Rashi Wathore",
@@ -334,9 +334,9 @@ function YearSteps() {
   );
 }
 const year: [string, string, string, string?, string?, string?][] = [
-  ["Mar 11", "A founder on building a company", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
+  ["Mar 11", "Building a housing business", "At our first fireside chat, Ross BBA alum Andrew Parker explained how he co-founded Nestidd to house people with intellectual and developmental disabilities.", "careers", "/events#andrew-parker-nestidd", "Event details"],
   ["April", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events"],
-  ["October", "Our first client, Arc Thrift Stores", "Our consulting team took on whether Arc University, the classes Arc runs for employees, could reach learners nationwide and cover its costs.", "consulting", "/consulting", "About UBLDA Consulting"],
+  ["October", "Our first client, Arc Thrift Stores", "We began studying what it would cost to expand Arc’s employee education program nationwide.", "consulting", "/consulting", "About UBLDA Consulting"],
   ["Dec 3", "A Michigan Supreme Court justice at Ross", "Professor Scott Page opened the evening. Justice Richard Bernstein, Professor Aparna Joshi, Zach Damon and Rashi Wathore then talked about disability and careers, and students stayed for dinner.", "recent-events", "/speakers", "Meet the speakers"],
   ["Jan 13", "Find us at Winterfest", "Meet us at the winter student fair and ask about membership or the consulting team.", "what-we-stand-for", "/join", "Join UBLDA"],
 ];
@@ -519,7 +519,7 @@ function FilmPlayer({
 const work: { title: string; text: string; link: string; to: string; image: string; alt: string }[] = [
   {
     title: "Speakers",
-    text: "We invite people whose work touches disability and business to talk with students. Our seven speakers in 2026 included a Michigan Supreme Court justice, a retail CEO, a company co-founder and two professors.",
+    text: "Our guests have included Andrew Parker, who spoke about housing for people with disabilities, and Justice Richard Bernstein, who fought for accessible seating at Michigan Stadium.",
     link: "Meet the speakers",
     to: "/speakers",
     image: "/events/panel-close.webp",
@@ -527,7 +527,7 @@ const work: { title: string; text: string; link: string; to: string; image: stri
   },
   {
     title: "Consulting",
-    text: "A team of undergraduates researches a question for a company or nonprofit and recommends what to do. The first one came out of our talk with Lloyd Lewis of Arc Thrift Stores.",
+    text: "Arc Thrift Stores wanted to reach learners nationwide. Seven UBLDA analysts compared the costs of live and recorded classes.",
     link: "See UBLDA Consulting",
     to: "/consulting",
     image: "/consulting/ross-sky-1600.webp",
@@ -535,7 +535,7 @@ const work: { title: string; text: string; link: string; to: string; image: stri
   },
   {
     title: "Careers and support",
-    text: "More than 100 internships, scholarships and conferences, plus a guide to disability resources at U-M.",
+    text: "Browse internships, scholarships and conferences by career interest. Our campus guide also helps you find disability resources at U-M.",
     link: "Browse opportunities",
     to: "/opportunities",
     image: "/events/students-listening.webp",
@@ -594,16 +594,14 @@ export function ClubHome() {
                 how we do business.
               </h1>
               <p className="hero-what">
-                We are Undergraduate Business Leaders for Diverse Abilities, a
-                student club at Michigan Ross. We bring speakers to campus and
-                run a student consulting team.
+                Join UBLDA at Michigan Ross to meet disability advocates, learn from founders and advise clients through student consulting. Open to all U-M students.
               </p>
               <div className="film-actions">
                 <Link className="club-btn" to="/join">
                   Join UBLDA
                 </Link>
                 <Link className="hero-second" to="/consulting">
-                  Work with our consulting team
+                  Explore consulting
                 </Link>
                 {FILM_READY && (
                 <button
@@ -620,13 +618,11 @@ export function ClubHome() {
         </div>
         <section className="club-why" id="our-story">
           <div id="intro">
-            <h2 className="sr-only">Why UBLDA?</h2>
+            <h2 className="sr-only">Why we’re here</h2>
             <div className="club-story-copy">
-              <p className="story-ask">Disability is a business question.</p>
+              <p className="story-ask">We’ll be on both sides of the interview.</p>
               <p>
-                Disability is part of how a business hires, sells and builds.
-                Business students will soon be making those decisions, so they
-                should understand it.
+                Today we’re applying for internships. Soon we’ll help decide who gets hired. At our December panel, Ross professor Aparna Joshi showed how unwritten rules can shape whose talent we recognize.
               </p>
             </div>
           </div>
@@ -663,7 +659,7 @@ export function ClubHome() {
         </section>
       </div>
       <section className="club-team" id="team">
-        <h2>Who should speak <em>at Ross next?</em></h2>
+        <h2>Help choose <em>our next speaker.</em></h2>
         <img loading="lazy" src="/guests/panel_group.webp" alt="Speakers and UBLDA members after the December panel at Ross" />
         <p>
           <Link to="/contact?topic=speaker#write">Suggest a speaker</Link>
@@ -746,7 +742,7 @@ export function Footer() {
         <h2>Join UBLDA</h2>
         {pathname === "/join" ? (
           <Link to="/join#sign-up" className="club-btn">
-            Go to the sign-up
+            Sign up for UBLDA
           </Link>
         ) : (
           <Link to="/join" className="club-btn">

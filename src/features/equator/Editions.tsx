@@ -13,20 +13,20 @@ export function Scene({ program = false }: { program?: boolean }) {
     ? [
         [
           "Our program",
-          "We research questions about disability for companies and nonprofits.",
-          "Undergraduates study how you hire, serve and build, then recommend what to do. Our first project is for Arc Thrift Stores and came out of a talk its CEO gave to our members in April.",
+          "We study how businesses can better serve people with disabilities.",
+          "For Arc Thrift Stores, our analysts compared the cost of teaching live classes with the cost of producing recorded lessons for a national audience.",
         ],
       ]
     : [
         [
           "What we do",
-          "We bring speakers to Ross and run a student consulting team.",
-          "One led to the other. After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with our members in April, he asked whether Arc University, the classes his employees take at work, could reach people across the country. Our analysts took up that question in fall 2026.",
+          "A talk at Ross led to our first project.",
+          "In April 2026, Arc Thrift Stores CEO Lloyd Lewis spoke with us about employment for people with disabilities. By fall, seven UBLDA analysts were studying whether Arc could offer its employee classes nationwide.",
         ],
         [
-          "Idea",
-          "What works for people with disabilities often works for everyone.",
-          "Curb cuts were built for wheelchair users. People with strollers, carts and suitcases use them too. Hiring, products and workplaces can work the same way, so we think business students should study them.",
+          "Accessible design",
+          "A ramp at the curb benefits more than wheelchair users.",
+          "The same slope helps people pushing strollers or pulling suitcases. We want future product teams to involve people with disabilities from the first design decision.",
           "The curb-cut effect: Angela Glover Blackwell, Stanford Social Innovation Review, 2017",
         ],
         [
@@ -71,7 +71,7 @@ export function Scene({ program = false }: { program?: boolean }) {
                 Consulting
               </span>
               <span>
-                A student consulting team
+                Disability and business
                 <br />
                 at Michigan Ross.
               </span>
@@ -80,9 +80,7 @@ export function Scene({ program = false }: { program?: boolean }) {
             <>
               <h1 className="eq-sr-only">About UBLDA</h1>
               <p>
-                UBLDA stands for Undergraduate Business Leaders for Diverse
-                Abilities. We are a student club at Michigan Ross for anyone
-                interested in disability and business.
+                Undergraduate Business Leaders for Diverse Abilities (UBLDA) is a Michigan Ross club for students across U-M interested in disability and business.
               </p>
             </>
           )}
@@ -238,14 +236,14 @@ export function Membership() {
   );
 }
 const programs = [
-  ["General membership", "Come to speaker events and club meetings. No application."],
-  ["Consulting program", "Research a question for a client. Winter 2027 applications are not open yet."],
+  ["General membership", "Join for free and get event invitations by email. No application or interview."],
+  ["Consulting program", "Analyst roles have a separate application for U-M undergraduates. Get an email when Winter 2027 applications open."],
 ];
 const ways: [title: string, copy: string][] = [
   ["Speak with students", "Walk students through a decision that changed how you hire or who you serve."],
-  ["Support an event", "Co-host a panel or workshop at Michigan Ross."],
-  ["Propose a consulting project", "Give our student consulting team a question to research."],
-  ["Recruit our members", "Tell students who care about access where they can work with you."],
+  ["Support an event", "Co-host a panel or workshop with UBLDA through your department, student group or company."],
+  ["Propose a consulting project", "Ask our analysts to compare options for making a product, workplace or program more accessible."],
+  ["Recruit our members", "Share internships and jobs, and tell students how to request accommodations during recruiting."],
 ];
 export function Partnerships() {
   const [way, setWay] = useState("");

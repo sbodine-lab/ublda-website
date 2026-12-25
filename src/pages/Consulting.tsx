@@ -7,11 +7,11 @@ import './consulting/Campus.css'
 
 const home = '/consulting'
 const recruitment = 'Winter 2027 recruitment'
-const client = 'Our next project begins in Winter 2027.'
-const team = 'Analysts work under student project managers from the first research to the final recommendation.'
+const client = 'We’re planning our next project for Winter 2027.'
+const team = 'You’ll work with other analysts and a student project manager to research the client’s question and present your recommendation.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
-  practice: ['About Us', 'UBLDA Consulting is the club’s student team. It takes questions from companies and nonprofits.', 'law-2'],
+  practice: ['About Us', 'Student analysts at Michigan Ross advise companies and nonprofits on disability and access.', 'law-2'],
   work: ['Projects', '', ''],
   team: ['Meet the Team', '', ''],
   apply: [recruitment, '', 'law-1'],
@@ -31,8 +31,8 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
   const Title = standalone ? 'h1' : 'h2'
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
-      <img className="arc-client" src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores"/><Title id="arc-title">Could Arc University reach a national audience?</Title>
-      <p>Arc Thrift Stores asked UBLDA to assess whether an online version of its employee education program could reach learners nationwide and cover its costs.</p>
+      <img className="arc-client" src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores"/><Title id="arc-title">The cost of expanding Arc University</Title>
+      <p>Arc Thrift Stores asked us to study whether its employee education program could reach learners nationwide and still cover its costs.</p>
     </div>
     <figure className="arc-portrait">
       <div className="portrait-frame">
@@ -47,7 +47,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
     </figure>
     <div className="uc-prose">
       <p>Arc Thrift Stores runs dozens of stores and sells donated goods to fund disability advocacy. About 600 of its employees have intellectual and developmental disabilities, according to president and CEO Lloyd Lewis.</p>
-      <p>Since 2012, many of those employees have attended Arc University, a monthly program of classes held at work. Topics range from finance and transportation to photography and sign language.</p>
+      <p>Arc University offers monthly classes on topics like managing money and using public transportation. Employees join by Zoom from classrooms at work.</p>
     </div>
     <a className="arc-book" href="https://arcthrift.com/university">
       <img src="/consulting/arc-graduates.webp" width="64" height="64" loading="lazy" alt="" style={{ objectFit: "cover" }} />
@@ -55,7 +55,7 @@ function ArcStory({ standalone = false }: { standalone?: boolean }) {
       <span aria-hidden="true">↗</span>
     </a>
     <div className="uc-prose">
-      <p>Seven UBLDA analysts took on the question in fall 2026. The project looks at how enrollment and funding would change the financial case for expansion and how the cost of live classes compares with recorded ones.</p>
+      <p>In fall 2026, seven UBLDA analysts compared the cost of teaching live classes with the cost of recording lessons. They studied how enrollment and funding would affect the program’s budget.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
@@ -76,12 +76,12 @@ function Offer() {
   return <section className="uc-doors" aria-label="Who we work with">
       <div>
         <h2>For organizations</h2>
-        <p>Bring us a decision about how you employ or serve people with disabilities. A team of undergraduates studies it under student project managers and recommends what to do.</p>
+        <p>Give our team a decision to investigate, such as how to make a hiring process more accessible. We’ll compare options and present a recommendation.</p>
         <Link className="uc-door" to="/consulting/contact">Propose a project</Link>
       </div>
       <div>
         <h2>For students</h2>
-        <p>As an analyst you research a client’s question and present a recommendation with your team. Any U-M undergraduate can apply. Winter 2027 applications are not open yet.</p>
+        <p>Work with a project manager and fellow analysts on a client’s business decision. Winter 2027 applications will be open to U-M undergraduates in every major.</p>
         <Link className="uc-door" to="/consulting/apply">Hear when applications open</Link>
       </div>
     </section>
@@ -99,14 +99,14 @@ function Content({ page }: { page: Page }) {
   if (page === 'team') return <Roster program />
   if (page === 'practice') return <section className="uc-overview">
     <h2>Our work</h2>
-    <p>A project might look at how a client hires, whether customers with disabilities can use what it sells or what it would cost to expand a program. The first one came out of our April talk with Lloyd Lewis of Arc Thrift Stores.</p>
+    <p>We work with companies and nonprofits on questions about hiring, product accessibility and employee programs. For Arc Thrift Stores, our analysts compared two ways to teach classes online.</p>
     <p>Our work is research and advice from students. It is not legal advice or an accessibility certification.</p>
     <Link to="/consulting/work">Read about the Arc Thrift project</Link>
   </section>
   if (page === 'work') return <Projects standalone />
   if (page === 'apply') return <section className="uc-body">
     <h2>Joining the team</h2>
-    <p>Applications for Winter 2027 are not open yet. When they open, every major and class year is welcome. Leave your name and we will email you.</p>
+    <p>U-M undergraduates of every major and class year can apply. Sign up below and we’ll email you when Winter 2027 applications open.</p>
     <div className="sform-card"><SiteForm id="consulting" /></div>
     <h3>Winter 2027</h3>
     <p>{client} {team}</p>
@@ -117,7 +117,7 @@ function Content({ page }: { page: Page }) {
   </section>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>Businesses and nonprofits are welcome. Tell us the decision, who it affects and when you need an answer.</p>
+    <p>Tell us what you’re deciding, who it affects and when you need an answer. We welcome projects from companies and nonprofits.</p>
     <div className="sform-card"><SiteForm id="partner" preset={{ way: 'Propose a consulting project' }} /></div>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
