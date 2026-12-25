@@ -15,7 +15,7 @@ const rows = past.map((row) => {
   const event = events.find((e) => e.id === row.id)!;
   return { ...row, event, to: event.recap?.to ?? `/events#${row.id}`, link: event.recap ? "Read the recap" : "Event details" };
 });
-const ARRIVE = 4200;
+const ARRIVE = 3400;
 
 /** What someone can still come to, ahead of the past events. */
 function NextUp() {
