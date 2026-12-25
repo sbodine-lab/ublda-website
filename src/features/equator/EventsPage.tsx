@@ -7,7 +7,7 @@ export function EventsPage() {
     <>
       <EventSwirl />
       <div className="journal swirl-after">
-        <p>All U-{"\u2060"}M students are welcome.</p>
+        <p>Meet founders, employers and disability advocates at Ross. All U-{"\u2060"}M students are welcome.</p>
         <nav aria-label="On this page">
           <Link to="#upcoming-events">Upcoming</Link>
           <Link to="#past-events">Past events</Link>

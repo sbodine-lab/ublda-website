@@ -8,14 +8,14 @@ import { SpeakerTiles } from "./SpeakerCollage";
 const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string; art?: ReactNode }[] = [
   {
     title: "Speakers",
-    text: "The seven people who spoke with us in 2026 work in business, law, film and research.",
+    text: "Our guests have discussed starting a housing company and fighting for accessible seating at Michigan Stadium.",
     art: <SpeakerTiles />,
     link: "Meet the speakers",
     to: "/speakers",
   },
   {
     title: "Consulting",
-    text: "Undergraduates work with disability-forward organizations and companies that want to be more accessible.",
+    text: "Seven student analysts studied what it would cost for Arc Thrift Stores to offer its employee classes nationwide.",
     link: "See UBLDA Consulting",
     to: "/consulting",
     image: "/consulting/ross-sky-1000.webp",

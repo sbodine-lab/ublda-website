@@ -59,8 +59,8 @@ export function Home() {
                 We are Undergraduate Business Leaders for Diverse Abilities,
                 Michigan Ross&rsquo;s undergraduate club for disability in business.{" "}
                 <span className="hero-wide">
-                  We build awareness and community through speakers, consulting
-                  and networking.
+                  Meet founders and disability advocates, talk with peers about
+                  hiring and work with clients through student consulting.
                 </span>
               </p>
               <div className="film-actions">
@@ -88,11 +88,11 @@ export function Home() {
           <div id="intro">
             <h2 className="sr-only">Why UBLDA?</h2>
             <div className="club-story-copy">
-              <p className="story-ask">Disability is a business question.</p>
+              <p className="story-ask">We’ll be on both sides of the interview.</p>
               <p>
-                People with disabilities start companies, lead teams and buy what
-                businesses sell. UBLDA is for students with and without
-                disabilities, and we build it as equals.
+                Today we’re applying for internships. Soon we’ll help decide who gets hired.
+                At UBLDA, students with and without disabilities examine the unwritten
+                rules that shape whose talent we recognize.
               </p>
               <p className="story-blda">
                 We are the undergraduate counterpart to{" "}
