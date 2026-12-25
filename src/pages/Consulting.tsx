@@ -1,13 +1,14 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Link, Navigate, NavLink, useLocation } from 'react-router-dom'
 import { CONTACT_MAILTO } from './consulting/content'
-import { CONSULTANTS, LEADERS } from '../lib/consultingTeam'
+import { Scene, Roster, PageHeading } from "../features/equator/Editions"
+import { LEADERS } from '../lib/consultingTeam'
 import './consulting/Campus.css'
 
 const home = '/consulting'
 const recruitment = 'Winter 2027 recruitment'
-const client = 'Our next engagement begins in Winter 2027.'
-const team = 'Student analysts work under the guidance of student project managers.'
+const client = 'We’re planning our next project for Winter 2027.'
+const team = 'As an analyst, you’ll work with a student project manager to research the client’s question, compare options and present your recommendation.'
 const pages = {
   '': ['UBLDA Consulting', recruitment, 'ross-courtyard'],
   practice: ['About Us', 'The student consulting practice of Undergraduate Business Leaders for Diverse Abilities at Michigan Ross.', 'law-2'],
@@ -19,85 +20,42 @@ const pages = {
 type Page = keyof typeof pages
 const links = [
   ['About', '/consulting/practice'], ['Projects', '/consulting/work'], ['Meet the Team', '/consulting/team'],
-  ['Recruitment', '/consulting/apply'], ['Contact', '/consulting/contact'], ['UBLDA', '/'],
+  ['Recruitment', '/consulting/apply'], ['Contact', '/consulting/contact'], ['Club home', '/'],
 ]
 
 function Navigation() {
   return links.map(([label, path]) => <NavLink key={path} to={path} end>{label}</NavLink>)
 }
 
-// Phones held upright only show a narrow slice of each wide cover photo, so they
-// get a 3:4 crop instead of the full desktop photo (about a fifth of the bytes).
-const phonePortrait = '(max-width: 700px) and (orientation: portrait)'
-
-function CampusImage({ photo, cover = false }: { photo: string, cover?: boolean }) {
-  const priority = cover ? 'high' : 'low'
-  if (photo === 'ross-courtyard') {
-    return <picture>
-      <source media={phonePortrait} srcSet="/consulting/ross-courtyard-mobile.webp" />
-      <img className="uc-photo" src="/consulting/ross-courtyard.webp" alt="" fetchPriority={priority} />
-    </picture>
-  }
-  const width = 3240
-  return <picture>
-    <source media={phonePortrait} srcSet={`/consulting/${photo}-mobile.webp`} />
-    <img className="uc-photo" alt="" fetchPriority={priority}
-      src={`/consulting/${photo}-${width}.webp`}
-      srcSet={`/consulting/${photo}-1440.webp 1440w, /consulting/${photo}-${width}.webp ${width}w`}
-      sizes="max(100vw, 135vh)" />
-  </picture>
-}
-
-function Wordmark() {
-  return <Link className="uc-brand" to={home} aria-label="UBLDA Consulting home">
-    <span><img src="/logo-mark.svg" width="40" height="40" alt="" draggable="false" /></span>
-    <span>UBLDA<small>CONSULTING</small></span>
-  </Link>
-}
-
-function Header() {
-  const [open, setOpen] = useState(false)
-  const toggle = useRef<HTMLButtonElement>(null)
-  return <header onKeyDown={e => {
-    if (e.key === 'Escape' && open) {
-      setOpen(false)
-      toggle.current?.focus()
-    }
-  }} onBlur={e => {
-    if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
-  }}>
-    <Wordmark />
-    <button ref={toggle} aria-expanded={open} aria-controls="uc-menu" aria-label="Menu"
-      onClick={() => setOpen(!open)}><span /></button>
-    <nav id="uc-menu" aria-label="Consulting" data-open={open} onClick={() => setOpen(false)}><Navigation /></nav>
-  </header>
-}
-
 function ArcStory({ standalone = false }: { standalone?: boolean }) {
   const Title = standalone ? 'h1' : 'h2'
   return <article className="uc-story" aria-labelledby="arc-title">
     <div className="uc-story-head">
-      <Title id="arc-title">Could Arc University bring its classes online?</Title>
-      <p>For more than a decade, Arc Thrift Stores has offered classes to its employees at work. In 2026, UBLDA took up the question of whether the program could reach learners nationwide.</p>
+      <img className="arc-client" src="/consulting/logos/arc-thrift.svg" alt="Arc Thrift Stores"/><Title id="arc-title">The cost of expanding Arc University</Title>
+      <p>Arc Thrift Stores asked us to study whether its employee education program could reach learners nationwide and still cover its costs.</p>
     </div>
-    <figure>
-      <img className="uc-portrait" src="/consulting/lewis-3600.webp"
-        srcSet="/consulting/lewis-1600.webp 1600w, /consulting/lewis-3600.webp 3600w"
-        sizes="100vw" width="3600" height="1500" loading={standalone ? 'eager' : 'lazy'}
-        alt="Lloyd Lewis in a navy suit and purple tie" />
-      <figcaption>Lloyd Lewis, president and CEO of Arc Thrift Stores. <span>Photo from Chicago Booth</span></figcaption>
+    <figure className="arc-portrait">
+      <div className="portrait-frame">
+        <img src="/guests/lewis.webp" width="960" height="1200" loading={standalone ? 'eager' : 'lazy'} alt="Lloyd Lewis" />
+      </div>
+      <figcaption>
+        <span className="folio">Arc Thrift Stores</span>
+        <h3>Lloyd Lewis</h3>
+        <p>In April 2026, students at Ross met Arc’s president and CEO by video. His question about employee education became the club’s first consulting project.</p>
+        <small>Photo from Chicago Booth</small>
+      </figcaption>
     </figure>
     <div className="uc-prose">
       <p>Arc Thrift Stores sells donated goods to fund disability advocacy and operates dozens of stores in Colorado and New Mexico. About 600 of its employees have intellectual and developmental disabilities, according to president and CEO Lloyd Lewis.</p>
-      <p>Since 2012, many of those employees have attended Arc University, a monthly program of classes held at work. Topics range from finance and transportation to photography and sign language.</p>
+      <p>Arc University offers monthly classes on topics like managing money and using public transportation. Employees join by Zoom from classrooms at work.</p>
     </div>
-    <figure className="uc-pair">
-      <img src="/consulting/arc-store-1400.webp" srcSet="/consulting/arc-store-1400.webp 1400w, /consulting/arc-store-2400.webp 2400w" sizes="(max-width: 660px) 92vw, min(46vw, 713px)" width="2400" height="1800" loading="lazy" decoding="async" alt="A smiling Arc Thrift employee hangs bagged toys on a store display" />
-      <img src="/consulting/arc-class.jpg" width="1600" height="1135" loading="lazy" decoding="async" alt="An instructor leads a class on social media safety" />
-      <figcaption>At work and in class at Arc Thrift. <span>Photos from <a href="https://arcthrift.com/working-with-a-purpose">Arc Thrift Stores</a></span></figcaption>
-    </figure>
+    <a className="arc-book" href="https://arcthrift.com/university">
+      <img src="/prints/education.svg" width="64" height="64" loading="lazy" alt="" />
+      Explore Arc University
+      <span aria-hidden="true">↗</span>
+    </a>
     <div className="uc-prose">
-      <p>Lewis asked whether the program could extend beyond Arc’s own stores. In fall 2026, a team of UBLDA analysts took on the business case for offering it online. The engagement concludes in December 2026.</p>
+      <p>In fall 2026, seven UBLDA analysts compared the cost of teaching live classes with the cost of recording lessons. They studied how enrollment and funding would affect the program’s budget.</p>
       <Link to="/consulting/team">Meet the Team</Link>
     </div>
   </article>
@@ -116,41 +74,23 @@ function Projects({ standalone = false }: { standalone?: boolean }) {
 
 function Overview() {
   return <>
-    <section className="uc-intro">
-      <p>UBLDA Consulting is the student consulting practice of Undergraduate Business Leaders for Diverse Abilities, a student organization affiliated with Michigan Ross.</p>
-      <div className="uc-actions"><Link to="/consulting/practice">About us</Link></div>
-    </section>
     <Projects />
   </>
 }
 
 function Content({ page }: { page: Page }) {
   if (!page) return <Overview />
-  if (page === 'team') return <section className="uc-team">
-    <h1>Meet the Team</h1>
-    <p>Fall 2026 · <Link to="/consulting/work">Arc Thrift Stores</Link></p>
-    <div>
-      <section>
-        <h2>Project Managers</h2>
-        <ul>{LEADERS.map(({ name, program }) => <li key={name}>{name} <i>{program}</i></li>)}</ul>
-      </section>
-      <section>
-        <h2>Analysts</h2>
-        <ul>{CONSULTANTS.map(({ name, program }) => <li key={name}>{name} <i>{program}</i></li>)}</ul>
-      </section>
-    </div>
-    <Link to="/consulting/apply">Winter 2027 recruitment</Link>
-  </section>
+  if (page === 'team') return <Roster program />
   if (page === 'practice') return <section className="uc-overview">
     <h2>Our work</h2>
-    <p>Engagements may address hiring, the workplace, customer experience or new programs.</p>
+    <p>Our student teams help companies and nonprofits assess hiring practices, identify barriers for customers with disabilities and estimate the cost of new programs.</p>
     <p>We provide research and recommendations. We do not provide legal advice or certify accessibility compliance.</p>
     <Link to="/consulting/work">Arc Thrift Stores</Link>
   </section>
   if (page === 'work') return <Projects standalone />
   if (page === 'apply') return <section className="uc-body">
     <h2>Joining the team</h2>
-    <p>U-M undergraduates of any major or class year may apply. Dates will be posted here when applications open.</p>
+    <p>U-M undergraduates of every major and class year can apply. Winter 2027 applications haven’t opened yet. Request an email when they do.</p>
     <a href="mailto:alexfors@umich.edu?subject=Winter%202027%20recruitment%20reminder&amp;body=Please%20email%20me%20when%20Winter%202027%20consulting%20applications%20open.">Request a reminder by email</a>
     <h3>Winter 2027</h3>
     <p>{client} {team}</p>
@@ -161,7 +101,7 @@ function Content({ page }: { page: Page }) {
   </section>
   return <section className="uc-body">
     <h2>Propose a project</h2>
-    <p>We welcome inquiries from businesses and nonprofits. Tell us about the decision your organization faces.</p>
+    <p>Tell us what you’re deciding, who it affects and when you need an answer. We welcome projects from companies and nonprofits.</p>
     <a href={CONTACT_MAILTO}>Contact UBLDA Consulting</a>
     <h3>Project managers</h3>
     {LEADERS.map(person => <div key={person.email}>
@@ -169,18 +109,6 @@ function Content({ page }: { page: Page }) {
       <a href={`mailto:${person.email}`}>{person.email}</a>
     </div>)}
   </section>
-}
-
-function Footer() {
-  return <footer>
-    <div>
-      <Wordmark />
-      <Navigation />
-      <div><Link to="/join">Join UBLDA</Link><a href={CONTACT_MAILTO}>Email us</a>
-        <a href="/consulting/photos.txt">Photo credits</a></div>
-    </div>
-    <div><span>A student organization affiliated with Michigan Ross · Ann Arbor, MI</span><span>© {new Date().getFullYear()} UBLDA Consulting</span></div>
-  </footer>
 }
 
 export default function Consulting() {
@@ -202,19 +130,13 @@ export default function Consulting() {
       : /^(services|partners|insights)(\/|$)/.test(slug) ? '/work' : ''
     return <Navigate to={home + destination} replace />
   }
-  const [title, subtitle, photo] = pages[page]
-  return <div className="uc-campus">
-    <Header key={page} />
-    <main id="main-content" tabIndex={-1}>
-      {photo && <section className="uc-cover">
-        <CampusImage photo={photo} cover />
-        <div className="uc-caption">
-          <h1>{title}</h1>
-          {page ? subtitle && <p>{subtitle}</p> : <div className="uc-actions"><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/apply">{subtitle}</Link></div>}
-        </div>
-      </section>}
+  const [title, subtitle] = pages[page]
+  return <>
+    {!page?<Scene program/>:page!=="work"&&page!=="team"?<PageHeading aside={subtitle}>{title}</PageHeading>:null}
+    <nav className="program-nav" aria-label="Consulting"><NavLink to={home} end>Consulting</NavLink><Navigation/></nav>
+    <div className="uc-campus">
       <Content page={page} />
-    </main>
-    <Footer />
-  </div>
+      <div className="scene-links"><Link to="/consulting/contact">Propose a project</Link><Link to="/consulting/apply">{recruitment}</Link><a href="/consulting/photos.txt">Photo credits</a></div>
+    </div>
+  </>
 }

@@ -26,12 +26,12 @@ const consulting = (title: string, description: string): RouteMeta => ({ title, 
 /** Keys are paths without the leading slash; '' is the home page. */
 export const ROUTE_META: Record<string, RouteMeta> = {
   '': club(
-    'UBLDA | Disability Inclusion at Michigan Ross',
-    'UBLDA is a Michigan Ross student club for disability, business and leadership, open to all U-M students. Hear from employers and advocates, build community and gain consulting experience.',
+    'UBLDA | Disability and Business at Michigan Ross',
+    'Join UBLDA at Michigan Ross to explore disability and business through speaker events and student consulting projects. All U-M students are welcome.',
   ),
   about: club(
     'About UBLDA',
-    'We build a community of U-M students who advocate for disability inclusion in business, and we connect them with recruiters, career opportunities and hands-on consulting experience.',
+    'Meet the Michigan Ross students behind UBLDA and learn how a talk with Arc Thrift Stores led to our first consulting project.',
   ),
   events: club(
     'Events | UBLDA',
@@ -64,19 +64,19 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   'events/nestidd': club(
     'Building Nestidd | UBLDA',
-    'Ross alum Andrew Parker returned to campus for UBLDA’s first fireside chat to talk about building a company around housing access.',
+    'Ross alum Andrew Parker joined UBLDA by video to discuss building a housing company for people with disabilities.',
   ),
   consulting: consulting(
     'UBLDA Consulting',
-    'The student-run consulting team of UBLDA at Michigan Ross. We work with businesses on accessibility and disability-related initiatives, and with nonprofits that support people with disabilities.',
+    'Student analysts at Michigan Ross advise companies and nonprofits on hiring, product accessibility and employee programs.',
   ),
   'consulting/practice': consulting(
     'About Us | UBLDA Consulting',
-    'We study access across workplaces, products, services and programs for companies and nonprofits alike.',
+    'Learn how UBLDA analysts compare options and estimate costs for companies and nonprofits.',
   ),
   'consulting/work': consulting(
     'Projects | UBLDA Consulting',
-    'In fall 2026, UBLDA analysts took on the business case for opening Arc Thrift Stores’ employee classes to adults across the country.',
+    'Seven UBLDA analysts studied whether Arc Thrift Stores could expand its employee classes nationwide and cover the costs.',
   ),
   'consulting/team': consulting(
     'Meet the Team | UBLDA Consulting',
@@ -84,7 +84,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
   ),
   'consulting/apply': consulting(
     'Recruitment | UBLDA Consulting',
-    'U-M undergraduates of any major or class year can apply to join a UBLDA Consulting project team.',
+    'U-M undergraduates of any major or class year can sign up for an email when Winter 2027 analyst applications open.',
   ),
   'consulting/contact': consulting(
     'Contact Us | UBLDA Consulting',

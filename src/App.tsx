@@ -14,7 +14,7 @@ const About = lazy(() => import('./pages/About'))
 const Events = lazy(() => import('./pages/Events'))
 const Team = lazy(() => import('./pages/Team'))
 const ShaderStudy = import.meta.env.DEV ? lazy(() => import('./pages/consulting/ShaderStudy')) : null
-const Consulting = lazy(() => import('./pages/Consulting'))
+
 const Join = lazy(() => import('./pages/Join'))
 const Links = lazy(() => import('./pages/Links'))
 
@@ -72,9 +72,9 @@ export default function App() {
   if (pathname !== location.pathname) {
     return <Navigate to={{ pathname, search: location.search, hash: location.hash }} replace />
   }
-  // The club design is scoped to public pages; Consulting keeps its own UI.
+  // Consulting shares the public site shell and motion preferences.
   if (pathname === '/unsubscribe') return <ExternalRedirect to={REMOVAL_FORM_URL} />
-  if (publicPage) {
+  if (publicPage || (consultingPage && pathname !== "/advisory" && !(ShaderStudy && pathname === "/consulting/shader-study"))) {
     return <Suspense fallback={<PageFallback />}><EquatorSite /></Suspense>
   }
   return (
@@ -94,7 +94,7 @@ export default function App() {
           <Route path="/events" element={<Events />} />
           <Route path="/team" element={<Team />} />
           {ShaderStudy && <Route path="/consulting/shader-study" element={<ShaderStudy />} />}
-          <Route path="/consulting/*" element={<Consulting />} />
+
           {/* The consulting arm used to live at /advisory; keep old links working. */}
           <Route path="/advisory" element={<Navigate to="/consulting" replace />} />
           <Route path="/join" element={<Join />} />
