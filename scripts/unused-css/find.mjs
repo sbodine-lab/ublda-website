@@ -35,7 +35,7 @@ const built = readdirSync(assets).filter((file) => file.endsWith('.js'))
 const site = path.join(root, 'src/features/equator')
 const sheets = [...new Set([
   ...[...readFileSync(path.join(site, 'styles.ts'), 'utf8').matchAll(/import "(.+?\.css)"/g)].map((m) => path.join(site, m[1])),
-  path.join(site, 'eveningPhotos.css'),
+  path.join(site, 'eveningPhoto.css'),
   path.join(root, 'src/styles/global.css'),
   path.join(root, 'src/pages/Table.css'),
 ])]

@@ -38,7 +38,7 @@ test('every recap part has a model, and every still picture has been made', () =
   }
 })
 
-test('the photos that end a recap have a description and every size', () => {
+test('the photo that ends a recap has a description and every size', () => {
   for (const { id, widths, width, alt } of Object.values(recaps).flatMap((r) => r.evening ?? [])) {
     assert.ok(alt, id)
     assert.equal(widths.at(-1), width, id)

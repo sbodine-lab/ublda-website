@@ -16,8 +16,8 @@ export type Recap = {
   byVideo?: boolean;
   /** `focus` is the part of the picture to keep when it is cropped. */
   photo?: { focus: string; src: string; width: number; height: number; alt: string };
-  /** Photos from the room for EveningPhotos. The first one ends up filling the frame. */
-  evening?: { id: string; widths: number[]; width: number; height: number; alt: string }[];
+  /** The group photo for EveningPhoto. */
+  evening?: { id: string; widths: number[]; width: number; height: number; alt: string };
   parts: Beat[];
   next: [label: string, to: string];
 };
@@ -31,15 +31,10 @@ export const recaps: Record<string, Recap> = {
     where: "Room R1210, Michigan Ross",
     intro: "At Disability, Business & Opportunity, a Michigan Supreme Court justice, a Ross professor, a filmmaker and an MBA student talked about hiring, disclosure and who managers see as talented.",
     people: ["page", "bernstein", "joshi", "damon", "wathore"],
-    evening: [
-      { id: "together", widths: [1100, 2000, 3000], width: 3000, height: 1636, alt: "Rashi Wathore, Scott Page, Richard Bernstein and Zach Damon with UBLDA members after the panel, arms around each other" },
-      { id: "page", widths: [900], width: 900, height: 900, alt: "Scott Page sits on the edge of a desk and gives the opening remarks" },
-      { id: "wathore", widths: [1100], width: 1100, height: 750, alt: "Rashi Wathore gestures while speaking beside Richard Bernstein" },
-      { id: "panel", widths: [1100, 1600], width: 1600, height: 696, alt: "Rashi Wathore and Zach Damon turn toward Richard Bernstein as he speaks" },
-      { id: "hosts", widths: [1100, 1600], width: 1600, height: 699, alt: "Aparna Joshi talks with moderators Sam Bodine and Alexa Chiang" },
-      { id: "damon", widths: [1000], width: 1000, height: 680, alt: "Zach Damon smiles beside Richard Bernstein" },
-      { id: "joshi", widths: [880], width: 880, height: 880, alt: "Aparna Joshi speaks from a chair among the panelists" },
-    ],
+    evening: {
+      id: "together", widths: [1200, 2200, 3600], width: 3600, height: 2794,
+      alt: "Rashi Wathore, Scott Page, Richard Bernstein and Zach Damon with UBLDA members after the panel, arms around each other",
+    },
     parts: [
       {
         key: "room", stop: "Arrive", when: "6:00 PM", ground: "navy",
