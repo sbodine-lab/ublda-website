@@ -48,7 +48,7 @@ export function CoffeeChats() {
   return (
     <section className="chats" id="coffee" aria-labelledby={`${uid}-h`} data-here={here}>
       <div className="chats-top">
-        <h2 id={`${uid}-h`}>Connect with our team</h2>
+        <h2 id={`${uid}-h`}>Connect with our team!</h2>
         <p>Email anyone or find them on LinkedIn.</p>
         <div className="chat-arrows">
           <button type="button" aria-label="Previous people" aria-disabled={end === "start"} onClick={() => slide(-1)}>
