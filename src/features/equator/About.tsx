@@ -75,7 +75,7 @@ export function About() {
             <p className="ab-glass">
               We are Undergraduate Business Leaders for Diverse Abilities, a
               Michigan Ross club where students with and without disabilities
-              build community and awareness around disability in&nbsp;business.
+              study how businesses hire, design products and reach customers.
             </p>
           </div>
           <section className="ab-glass ab-start" aria-labelledby="ab-start-h">
@@ -94,7 +94,7 @@ export function About() {
             <div className="ab-glass ab-words">
               <h2>We bring in speakers</h2>
               <p>
-                Our first speakers came from business, law, film and research.
+                At our December panel, Ross professor Aparna Joshi explored how unwritten rules shape hiring decisions.
               </p>
               <Link to="/speakers">Meet our speakers</Link>
             </div>

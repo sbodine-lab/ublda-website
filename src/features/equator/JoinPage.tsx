@@ -53,16 +53,16 @@ export function JoinPage() {
     {
       id: "membership",
       title: "General membership",
-      line: <>Open to all undergraduates. <br />No dues, rush or application.</>,
+      line: <>Open to all undergraduates. <br />No dues or application.</>,
       act: "Join now",
       form: { title: "General membership", note: <>For undergraduates. Graduate students can come to every event and join our <a href={EMAIL_LIST}>email list</a>.</> },
     },
     {
       id: "consulting",
       title: "Consulting",
-      line: <>Work for a real client. <br />{rush}</>,
+      line: <>Apply to be an analyst. <br />{rush}</>,
       act: "I’m interested",
-      form: { title: CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form", note: `${rush} We take all majors.` },
+      form: { title: CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form", note: `${rush} All undergraduate majors are welcome.` },
     },
   ];
 
@@ -164,12 +164,12 @@ const next = [
 ];
 
 const questions: [question: string, answer: ReactNode][] = [
-  ["What do members do?", "Members get invitations to our events by email and can help pick our next speaker. If you want to work with a client, rush for consulting too."],
+  ["What do members do?", "You’ll get event invitations by email and can help choose our next speaker. Consulting analysts apply separately."],
   ["Do I need to have a disability to join?", "No. UBLDA is for students with and without disabilities."],
   [
     "Can graduate students join?",
     <>
-      We love graduate students, and you’re welcome at all of our events. Email{" "}
+      Graduate students are welcome at every event. Email{" "}
       <a href={EMAIL_LIST}>snaber@umich.edu</a> to join our email list.
       Membership is for undergraduates, and{" "}
       <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a> is the club
@@ -179,7 +179,7 @@ const questions: [question: string, answer: ReactNode][] = [
   [
     "Do I need consulting experience?",
     <>
-      No. We do expect motivation to learn and effort throughout recruiting. To
+      No. You can apply without prior experience. To
       practice case interviews, we recommend{" "}
       <a href="https://www.youtube.com/@HackingtheCaseInterview">
         Hacking the Case Interview on YouTube

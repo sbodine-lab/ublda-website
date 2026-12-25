@@ -36,9 +36,9 @@ const cardFor = (route: string): [file: string, alt: string] => {
 /** Keys are paths without the leading slash; '' is the home page. Titles are in pageTitles.ts. */
 const DESCRIPTIONS: Record<string, string> = {
   '':
-    'A Michigan Ross club where students with and without disabilities build awareness of disability in business through speakers, consulting and networking.',
+    'Join UBLDA at Michigan Ross for conversations about disability and business, student consulting projects and a community open to every U-M undergraduate.',
   about:
-    'Meet the Michigan Ross students building community and awareness around disability in business through speakers, consulting and networking.',
+    'Meet the students who started UBLDA at Michigan Ross and learn how a conversation with Arc Thrift Stores led to our first consulting project.',
   roadmap:
     'What UBLDA wants to build at Michigan Ross, from a bigger community and more career paths to leaders who understand disability.',
   events:
@@ -86,9 +86,9 @@ const DESCRIPTIONS: Record<string, string> = {
   'events/nestidd':
     'Ross alum Andrew Parker joined UBLDA’s first fireside chat by video to talk about building a housing company for people with disabilities.',
   consulting:
-    'U-M undergraduates work with disability-forward organizations and companies that want to be more accessible to employees and customers.',
+    'U-M undergraduates advise disability organizations and companies on semester-long projects at no charge.',
   'consulting/practice':
-    'UBLDA Consulting is the club’s student team. It works with disability-forward organizations and companies that want to be more accessible.',
+    'Learn how UBLDA analysts research business decisions, compare costs and recommend ways to make hiring and products more accessible.',
   'consulting/work':
     'In Fall 2026, UBLDA analysts studied whether Arc Thrift Stores’ employee classes could reach learners nationwide and cover their costs.',
   'consulting/team':

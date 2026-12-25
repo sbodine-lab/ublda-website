@@ -46,12 +46,11 @@ export function Opening() {
         <article className="scene-panel">
           <div>
             <h2>
-              We work with <span className="keep">disability-forward</span>{" "}
-              organizations and with companies that want to be more accessible to
-              employees and&nbsp;customers.
+              We advise disability organizations on business decisions and work with
+              companies to make jobs and products more&nbsp;accessible.
             </h2>
             <p className="scene-next">
-              In Winter 2027 our client is a large consumer brands company.
+              We’re planning a Winter 2027 project with a consumer goods company.
             </p>
           </div>
         </article>

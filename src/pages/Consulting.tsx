@@ -18,7 +18,7 @@ import { ArcQuestion } from './consulting/arc/ArcQuestion'
 export { ConsultingFooter } from './consulting/ConsultingFooter'
 
 const home = '/consulting'
-const client = 'Our Winter 2027 client is a large consumer brands company.'
+const client = 'We’re planning a Winter 2027 project with a consumer goods company.'
 const pages = {
   '': 'UBLDA Consulting',
   practice: 'About UBLDA Consulting',
@@ -58,7 +58,7 @@ function Projects() {
         <h2>Arc University</h2>
         <div>
           <p>Arc Thrift Stores runs dozens of stores and sells donated goods to fund disability advocacy. About 600 of its employees have intellectual and developmental disabilities, according to president and CEO Lloyd Lewis.</p>
-          <p>Since 2012, many of those employees have attended Arc University, a monthly program of classes held at work. Topics range from finance and transportation to photography and sign language.</p>
+          <p>Arc University offers monthly classes on topics like managing money and using public transportation. Employees join by Zoom from classrooms at work.</p>
           <p><a href="https://arcthrift.com/university">Explore Arc University</a></p>
         </div>
       </section>
@@ -66,11 +66,11 @@ function Projects() {
         <h2>Fall 2026</h2>
         <div>
           <ul>
-            <li data-reveal>How many learners would it take to cover the cost?</li>
-            <li data-reveal>How would funding change that?</li>
-            <li data-reveal>What do live classes cost next to recorded ones?</li>
+            <li data-reveal>The enrollment needed to cover costs</li>
+            <li data-reveal>How outside funding could lower that threshold</li>
+            <li data-reveal>The cost of live classes compared with recorded lessons</li>
           </ul>
-          <p>UBLDA analysts worked on these questions through the fall. <Link to="/consulting/team">Meet the team</Link></p>
+          <p>Seven UBLDA analysts studied whether Arc could expand nationwide and cover its costs. <Link to="/consulting/team">Meet the team</Link></p>
         </div>
       </section>
       <section className="report-grid">
@@ -90,12 +90,12 @@ function Overview() {
     <section className="program-doors" aria-label="Who we work with">
       <div>
         <h2>For organizations</h2>
-        <p>Disability-forward organizations can bring us any business question. Other companies can ask us how to make their workplace or products more accessible. A team of undergraduates under student project managers works through it with the organization and recommends what to do. Projects are pro bono and run for one semester.</p>
+        <p>Bring us a business decision. Our students work with disability organizations on questions such as the cost of expanding a program. We also advise companies on workplace and product accessibility. Each project runs for one semester at no charge.</p>
         <Link className="club-btn is-navy" to="/consulting/contact">Propose a project</Link>
       </div>
       <div>
         <h2>For students</h2>
-        <p>As an analyst you research a client’s question and present a recommendation with your team. Any U-{'\u2060'}M undergraduate can apply. {applications}</p>
+        <p>As an analyst, you’ll research a client’s question, compare options and present your team’s recommendation. Any U-{'\u2060'}M undergraduate can apply. {applications}</p>
         <Link className="club-btn is-navy" to="/consulting/apply">{form}</Link>
       </div>
     </section>
@@ -108,14 +108,14 @@ function Practice() {
     <section className="report-grid">
       <h2>Who we work with</h2>
       <div>
-        <p>UBLDA Consulting is the club’s student team. It works with disability-forward organizations and with companies that want to be more accessible to employees and customers. Projects are pro bono and run for one semester.</p>
+        <p>Our student teams advise organizations focused on disability and companies working to make their workplaces or products more accessible. We take on semester-long projects at no charge.</p>
         <p><Link className="club-btn is-navy" to="/consulting/contact">Propose a project</Link></p>
       </div>
     </section>
     <section className="report-grid">
       <h2>What we do</h2>
       <div>
-        <p>A disability-forward organization might ask us what it would cost to expand a program. Another company might ask whether its hiring works for people with disabilities.</p>
+        <p>For Arc Thrift Stores, we compared the costs of live and recorded classes. An employer could ask us to identify barriers in its interview process and recommend changes.</p>
         <p>When a question is about access, we want people with disabilities in the work from the first conversation to the final recommendation.</p>
         <p>You get research and advice from students, not legal advice or an accessibility certification.</p>
         <p><Link to="/consulting/work">Read about the Arc Thrift project</Link></p>
@@ -135,7 +135,7 @@ function Recruitment() {
       <section className="report-grid">
         <h2>Winter 2027 team</h2>
         <div>
-          <p>{client} Analysts work under student project managers from the first research to the final recommendation.</p>
+          <p>{client} You’ll work with fellow analysts and a student project manager to research the client’s options and present your recommendation.</p>
           <p><Link to="/consulting/work">See our projects</Link></p>
         </div>
       </section>
