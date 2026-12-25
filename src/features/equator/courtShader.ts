@@ -252,11 +252,14 @@ float shadows(vec3 p, vec3 d, float pixel, float away) {
   float base = hall ? HALL : LOWER, soft = max(.032 + .035 * (length(d) / max(d.z, .15) - 1.), pixel);
   // Facing the glass you look right in. From down the courtyard only what is near it shows.
   vec2 slope = d.xy / max(d.z, .05) * mix(.15, 1., smoothstep(.35, .9, uDive));
-  float dark = passers(p.xy - vec2(0., base), slope, seenFrom(d.x / d.z), base, soft);
+  // Close by, where people are large, their edges blur more. They are fainter there, and also
+  // far down the wall, where they are small and would look sharp. At the corner they fade away.
+  float near = smoothstep(17., 10., away), dark = passers(p.xy - vec2(0., base), slope, seenFrom(d.x / d.z), base, max(soft, .12 * near));
+  dark *= mix(1., .72, near) * mix(1., .55, smoothstep(20., 34., away)) * smoothstep(.2, 1.8, p.x);
   vec2 q = p.xy + slope * .9 - vec2(0., base);
   // From afar the tables are only a hint. They come out as you get close.
   float deep = max(-q.y, 0.), close = smoothstep(24., 8., away);
-  if (q.y < 2.) dark = max(dark, mix(.30, .80, close) * hallTables(vec2(q.x, base + abs(q.y)), max(soft, mix(.13, .05, close)) + min(deep, .04) + .12 * deep));
+  if (q.y < 2.) dark = max(dark, mix(.18, .42, close) * hallTables(vec2(q.x, base + abs(q.y)), max(soft, .13) + min(deep, .04) + .12 * deep));
   // The slab between the two rooms hides whatever is behind it.
   return dark * (1. - (hall ? smoothstep(.10, .0, p.y - HALL) : max(smoothstep(.55, .42, HALL - p.y), smoothstep(.08, .0, p.y - LOWER))));
 }
@@ -333,8 +336,6 @@ vec3 court(vec3 o, vec3 d, float px) {
     // Glass mirrors the sky that is over it now. The sun itself is only a soft glow in it.
     if (what != OUT && is.shine > .012)
       l += min(sky(reflect(v, what == SIDE ? vec3(0., 0., -1.) : vec3(-1., 0., 0.))), 1.5) * is.shine * mix(1.4, 1., uDay);
-    // People at the clear end are shadows without a color too, whatever the glass mirrors.
-    if (what == END && p.y > HALL && p.y < HALL + 2.4) { float grey = dot(l, vec3(.2126, .7152, .0722)); l = mix(vec3(grey) * .7, l, smoothstep(.06, .22, grey)); }
     if (uRain > 0.) {
       if (what == CLAY_WALL) l *= mix(vec3(1.), vec3(.74, .68, .66), wet);
       if (drop.z > 0.) {

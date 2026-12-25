@@ -150,9 +150,9 @@ float lamps(vec3 d) {
 }
 
 // People crossing the glass box, half a metre behind the panes, where nothing
-// but the bars between them stands in front. As on the home page they are only
-// shadows on the lit glass, and this is how dark. From down here the edge of the
-// floor hides their feet.
+// but the bars between them stands in front. As on the home page they are few,
+// slow and only faint shadows on the lit glass, and this is how dark. From down
+// here the edge of the floor hides their feet.
 float walkers(vec3 d, float px) {
   const float BEHIND = .55;
   float slope = d.x / d.z, s = (BOX_Z - EYE.z) / d.z;
@@ -162,17 +162,17 @@ float walkers(vec3 d, float px) {
   if (g.x < BOX_X || g.y < base + .10 || y > 2.) return 0.;
   float pixel = s * px, bar = (fract((g.x - BOX_X) / PANE + .5) - .5) * PANE, clear = 1. - smoothstep(-.03 - pixel, -.03 + pixel, bar) * smoothstep(.03 + slope * .14 + pixel, .03 + slope * .14 - pixel, bar);
   float dark = 0.;
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < 2; i++) {
     float f = float(i) + (upstairs ? 3. : 0.), way = i == 1 ? -1. : 1.;
-    int who = i == 0 ? (upstairs ? 3 : 1) : i == 1 ? (upstairs ? 7 : 5) : (upstairs ? 2 : 0);
-    float walked = PERSON[who].y * .94 * (uTime - START), at = mod((f == 0. ? -6. : f == 1. ? 27. : f == 2. ? 21. : f == 3. ? 12. : f == 4. ? 44. : -9.) + way * walked + 4., 60.) - 4.;
+    int who = i == 0 ? (upstairs ? 3 : 1) : (upstairs ? 7 : 5);
+    float walked = PERSON[who].y * .52 * (uTime - START), at = mod((f == 0. ? -4. : f == 1. ? 27. : f == 3. ? 12. : 40.) + way * walked + 4., 60.) - 4.;
     float along = (x - at) * way;
-    if (abs(along) > PERSON[who].z + .05) continue;
-    dark = max(dark, person(who, walked, vec2(along, y), max(.05, pixel)));
+    if (abs(along) > PERSON[who].z + .16) continue;
+    dark = max(dark, person(who, walked, vec2(along, y), max(.06, pixel)));
   }
   // Nobody is there in the still, so they come into view with the drawing.
   // The lines printed on the glass veil them, most of all close to the floor.
-  return dark * clear * (.90 - .30 * smoothstep(1.1, 0., g.y - base)) * smoothstep(START + .3, START + 2.5, uTime);
+  return dark * clear * (.60 - .18 * smoothstep(1.1, 0., g.y - base)) * smoothstep(START + .3, START + 2.5, uTime);
 }
 
 // What the glass box mirrors at a point the ray d meets, and how much of it: the
