@@ -32,7 +32,7 @@ The web app address is public by design. Anyone who has it can add a row, as wit
 
 Set `APPLICATIONS` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions and `/join` calls it the consulting application. It goes back to the interest form by itself once rush is over (`RUSH.over` in `src/lib/recruiting.ts`). Entries keep going to the Consulting tab. Check the wording of the questions first. The "not open yet" lines in `src/pages/Consulting.tsx` change with the switch. The privacy policy doesn't, so add the new questions to `src/features/equator/Privacy.tsx`.
 
-## Coffee chats
+## Connect with our team
 
 There is no booking or request form. `src/features/equator/CoffeeChats.tsx` shows members on the home page with their contacts, and visitors write to them directly. Nothing is collected.
 

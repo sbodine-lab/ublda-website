@@ -158,7 +158,7 @@ export function JoinPage() {
 
 const next = [
   ["Why join UBLDA?", "/#why-join"],
-  ["Talk to a member", "/#coffee"],
+  ["Connect with our team", "/#coffee"],
   ["Come to our events", "/events"],
   ["See our consulting work", "/consulting/work"],
 ];
