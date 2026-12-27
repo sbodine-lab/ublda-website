@@ -8,7 +8,7 @@ export type Resource = {
   where?: string;
   /** Everyday words people type for this, comma separated. Search only. */
   find?: string;
-  /** Safety lines that search must find but the directory leaves out. */
+  /** Offices that search must find but the directory, which is about disability, leaves out. */
   searchOnly?: boolean;
 };
 // Checked on 2026-12-21 against each office's own page. Three federal pages
@@ -360,6 +360,16 @@ export const resources: Resource[] = [
       "urgent"
     ],
     "phone": "734-763-1131"
+  },
+  {
+    "category": "Health and wellbeing",
+    "name": "Pregnancy and Parenting (ECRT)",
+    "searchOnly": true,
+    "find": "pregnant, pregnancy, childbirth, giving birth, baby, postpartum, miscarriage, parenting, maternity leave",
+    "summary": "Ask about adjustments in class, time away your doctor says you need and making up missed work.",
+    "url": "https://ecrt.umich.edu/get-help-support/pregnancy-parenting",
+    "needs": [],
+    "phone": "734-763-0235"
   },
   {
     "category": "Health and wellbeing",

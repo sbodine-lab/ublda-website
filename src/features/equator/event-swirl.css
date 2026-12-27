@@ -28,6 +28,7 @@
 .eq-site .swirl-picks button:hover { box-shadow:inset 0 0 0 3px var(--ink); }
 .eq-site .swirl-picks button[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
 .eq-site .edition .journal.swirl-after { padding-top:48px; padding-bottom:0; }
+.eq-site .journal.swirl-after p a { color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; }
 .eq-site .journal.swirl-after::before, .eq-site .journal.swirl-after::after { content:none; }
 @media (max-width:899px) {
   .eq-site .swirl { grid-template-rows:auto max(280px,min(100vw,46svh)) auto auto; min-height:0; padding:108px var(--edge,24px) 48px; }
