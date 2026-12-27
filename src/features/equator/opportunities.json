@@ -1658,14 +1658,14 @@
     "fields": [
       "Startups"
     ],
-    "hook": "$10,000 for disabled entrepreneurs",
+    "hook": "$10,000 for entrepreneurs with disabilities",
     "summary": "National awards for entrepreneurs with disabilities, with a $10,000 top prize and a gala in Atlanta.",
     "writeup": "The EDDIE Awards recognize entrepreneurs with disabilities in six categories including Techpreneur, Social Impact and Newcomer. Entrepreneur of the Year receives $10,000. Finalists and winners get round-trip travel and a hotel stay in Atlanta plus mentorship and network connections.",
     "who": "Entrepreneurs with disabilities",
     "get": "$10,000 for Entrepreneur of the Year; travel and hotel in Atlanta for finalists and winners",
     "when": "Applications open each September; gala Apr 15, 2027",
     "url": "https://synergieswork.org/eddie-awards/",
-    "checked": "2026-12-20",
+    "checked": "2026-12-27",
     "applyUrl": "https://synergieswork.org/eddie-awards-application/",
     "verify": true,
     "logo": "/opportunities/logos/synergies-work.png",
@@ -2741,13 +2741,13 @@
     "fields": [],
     "michigan": true,
     "hook": "A 15-credit minor in LSA",
-    "summary": "An LSA minor centered on the lived experience of disabled people and how to make the world more accessible.",
+    "summary": "An LSA minor centered on the lived experience of people with disabilities and how to make the world more accessible.",
     "writeup": "The minor takes 15 credits, including Introduction to Disability Studies and Advanced Topics in Disability Studies. The other nine credits are electives from across the university. There are no prerequisites to declare.",
     "who": "U-M students who want to add an LSA minor",
     "get": "A minor on your transcript",
     "when": "Declare anytime",
     "url": "https://lsa.umich.edu/english/undergraduate/disability-studies-minor.html",
-    "checked": "2026-12-21",
+    "checked": "2026-12-27",
     "mark": "Disability Studies",
     "open": "U-M students"
   },
@@ -3410,6 +3410,47 @@
     "url": "https://moveunitedsport.org/edcon27/",
     "mark": "Move United",
     "tags": "adaptive sports paralympics michigan nonprofit management",
+    "open": "Everyone",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "specialisterne-academy",
+    "name": "Specialisterne Academy",
+    "org": "Specialisterne USA",
+    "type": "Classes and groups",
+    "fields": [
+      "Tech"
+    ],
+    "hook": "Free online IT and AI training",
+    "summary": "A free eight-week online course in IT, AI and job skills for autistic adults.",
+    "writeup": "The course covers IT support, security basics and how AI is used at work, then ends with an applied project. It also covers interviews, accommodations and career direction. Plan on about 30 hours a week, with live sessions in Eastern Time.",
+    "who": "Autistic adults 18 or older with a high school diploma or equivalent who are authorized to work in the U.S.",
+    "get": "Free training, a finished project and a personal website",
+    "when": "Rolling; next cohort March 2027",
+    "url": "https://us.specialisterne.com/academy/",
+    "mark": "Specialisterne",
+    "tags": "autism neurodivergent technology artificial intelligence",
+    "open": "Specific disability",
+    "only": "autistic adults",
+    "checked": "2026-12-27"
+  },
+  {
+    "id": "accenture-disability-inclusion-imperative",
+    "name": "The Disability Inclusion Imperative",
+    "org": "Accenture",
+    "type": "Reading",
+    "fields": [
+      "Consulting",
+      "Operations and HR"
+    ],
+    "hook": "Accenture on inclusion and profit",
+    "summary": "Accenture's research on how companies that lead in disability inclusion perform against their peers.",
+    "writeup": "Published in November 2023. Companies that led on disability inclusion had 1.6 times more revenue and 2.6 times more net income than others over five years. Useful evidence for consulting and HR interviews.",
+    "who": "Anyone",
+    "get": "Figures you can cite and a link to the full report",
+    "when": "Published Nov 2023",
+    "url": "https://newsroom.accenture.com/news/2023/companies-that-lead-in-disability-inclusion-outperform-peers-financially-reveals-new-research-from-accenture",
+    "mark": "Accenture",
     "open": "Everyone",
     "checked": "2026-12-27"
   }
