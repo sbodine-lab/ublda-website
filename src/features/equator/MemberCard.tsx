@@ -62,7 +62,7 @@ export function MemberCard({ id, values, done = false, since, gradient }: Member
   }, [drawing, drawn]);
 
   return (
-    <div className="mcard" data-card={id} data-done={done}>
+    <div className="mcard" translate="no" data-card={id} data-done={done}>
       <div className="mcard-art" ref={art} style={{ ...Object.fromEntries(look.colors.map((color, i) => [`--c${i}`, color])), "--grown": look.grown } as CSSProperties} />
       <div className="mcard-top">
         <img src={consulting ? "/logo-symbol-dark.svg" : "/logo-symbol.svg"} alt="" />

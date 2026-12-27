@@ -64,7 +64,7 @@ export function Welcome({ values, note, children }: { values: Values; note: stri
     <div className="welcome" ref={card}>
       <div className="welcome-words">
         <p className="welcome-title" role="heading" aria-level={2} ref={title} tabIndex={-1}>
-          Welcome, <strong>{nameWords(name)[0]}</strong>
+          Welcome, <strong translate="no">{nameWords(name)[0]}</strong>
         </p>
         <p>{note}</p>
         <button type="button" className="welcome-save" onClick={save}>
