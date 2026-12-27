@@ -7,7 +7,7 @@ Everything on `/opportunities` comes from `src/features/equator/opportunities.js
 - A listing leaves the page a week after its deadline or last day.
 - Every Sunday, `opportunities-report.yml` opens each program's page and updates the "Opportunities report" issue.
 - A weekly Claude run then follows `.claude/skills/update-opportunities/SKILL.md` and opens a pull request from an `opportunities/` branch. Anyone can follow the same steps by hand or with their own agent.
-- `opportunities-update.yml` looks for the quotes in `proof.json` on each program's page. If every change is confirmed, it merges and publishes the pull request. If not, the pull request waits for a person.
+- `opportunities-update.yml` looks for the quotes in `proof.json` on each program's page. If every change is confirmed, it merges and publishes the pull request. If not, the weekly run takes out what could not be confirmed and tries it again the next week.
 
 `facts.mjs` holds the rules, `read.mjs` opens pages, `verify.mjs` judges a change and `check.mjs` writes the report. Run the report yourself with `npm run opportunities:check`.
 
