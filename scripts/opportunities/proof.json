@@ -1,4 +1,21 @@
 {
+  "180-medical-college-scholarship": [
+    {
+      "url": "https://www.180medical.com/scholarships/",
+      "quote": "Applications for the 2027 scholarship will be accepted January 1 through June 1",
+      "shows": [
+        "opens",
+        "deadline"
+      ]
+    },
+    {
+      "url": "https://www.180medical.com/scholarships/",
+      "quote": "seven $1,000 college scholarships annually",
+      "shows": [
+        "pay"
+      ]
+    }
+  ],
   "aapd-fall-internship-program": [
     {
       "url": "https://www.aapd.com/fall-internship-program/",
@@ -27,7 +44,7 @@
   "beyond-the-cure-ambassador-scholarship": [
     {
       "url": "https://thenccs.org/scholarship/",
-      "quote": "January 1 – March 31, 2027",
+      "quote": "open from January 1 – March 31, 2027",
       "shows": [
         "opens",
         "deadline"
@@ -40,6 +57,31 @@
       "quote": "Deadline: Friday, April 9th, 2027",
       "shows": [
         "deadline"
+      ]
+    }
+  ],
+  "broadfutures-national-internships": [
+    {
+      "url": "https://broadfutures.org/national-internships/",
+      "quote": "January 29, 2027",
+      "shows": [
+        "deadline"
+      ]
+    }
+  ],
+  "disability-belongs-entertainment-lab": [
+    {
+      "url": "https://disabilitybelongs.org/Lab",
+      "quote": "Applications for the 2027 Lab will open on January 4th",
+      "shows": [
+        "opens"
+      ]
+    },
+    {
+      "url": "https://disabilitybelongs.org/Lab",
+      "quote": "Applicants must have a personal connection to disability",
+      "shows": [
+        "who"
       ]
     }
   ],
@@ -63,6 +105,16 @@
       ]
     }
   ],
+  "disability-leadership-summit": [
+    {
+      "url": "https://www.disabilitylead.org/summit",
+      "quote": "Disability Leadership Summit on March 3 - 4, 2027",
+      "shows": [
+        "starts",
+        "ends"
+      ]
+    }
+  ],
   "hydrocephalus-association-scholarship": [
     {
       "url": "https://www.hydroassoc.org/Scholarship/",
@@ -76,6 +128,29 @@
       "quote": "The award amount is $1,000 US Dollars",
       "shows": [
         "pay"
+      ]
+    }
+  ],
+  "irts-summer-fellowship": [
+    {
+      "url": "https://irtsfoundation.org/academic-programs/irts-summer-fellowship-program/",
+      "quote": "Submit by January 15",
+      "shows": [
+        "deadline"
+      ]
+    },
+    {
+      "url": "https://irtsfoundation.org/academic-programs/irts-summer-fellowship-program/",
+      "quote": "The 2027 Application is OPEN!",
+      "shows": [
+        "deadline"
+      ]
+    },
+    {
+      "url": "https://irtsfoundation.org/academic-programs/irts-summer-fellowship-program/",
+      "quote": "who has not graduated before April 2027",
+      "shows": [
+        "who"
       ]
     }
   ],
@@ -95,6 +170,30 @@
       "quote": "Ends on Fri, Jan 29, 2027",
       "shows": [
         "deadline"
+      ]
+    }
+  ],
+  "move-united-education-conference-2027": [
+    {
+      "url": "https://moveunitedsport.org/edcon27/",
+      "quote": "May 11 - 13, 2027",
+      "shows": [
+        "starts",
+        "ends"
+      ]
+    },
+    {
+      "url": "https://moveunitedsport.org/edcon27/",
+      "quote": "Event registration will launch Feb. 1 2027",
+      "shows": [
+        "opens"
+      ]
+    },
+    {
+      "url": "https://moveunitedsport.org/edcon27/",
+      "quote": "appropriate for all experience levels who are working toward inclusivity in sport",
+      "shows": [
+        "who"
       ]
     }
   ],
@@ -123,6 +222,22 @@
       "shows": [
         "starts",
         "ends"
+      ]
+    }
+  ],
+  "paul-g-hearne-emerging-leader-award-aapd": [
+    {
+      "url": "https://www.aapd.com/paul-g-hearne-emerging-leader-award/",
+      "quote": "Identify as a person with a disability",
+      "shows": [
+        "who"
+      ]
+    },
+    {
+      "url": "https://www.aapd.com/paul-g-hearne-emerging-leader-award/",
+      "quote": "Award Amount Increased to $25,000 in 2026",
+      "shows": [
+        "pay"
       ]
     }
   ],

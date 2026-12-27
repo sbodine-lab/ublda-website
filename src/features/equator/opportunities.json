@@ -46,13 +46,13 @@
     "summary": "Paid part-time virtual internship with mentoring, August to December 2027.",
     "when": "Apply by Feb 4, 2027",
     "url": "https://www.aapd.com/fall-internship-program/",
-    "checked": "2026-12-22",
+    "checked": "2026-12-27",
     "deadline": "2027-02-04",
     "logo": "/opportunities/logos/aapd.png",
     "logoDark": false,
     "org": "AAPD",
     "writeup": "AAPD's Fall Internship Program is a fully virtual, part-time internship for students with disabilities and recent graduates. Interns work remotely about 15 hours a week for 14 weeks at a placement such as a Congressional office, federal agency, nonprofit or company and join weekly Friday community events.",
-    "who": "Students and recent graduates (fall 2022 or later) of U.S. programs who identify as disabled and are based in the U.S., degree-seeking status not required",
+    "who": "Students and recent graduates (fall 2022 or later) of U.S. programs who identify as having a disability and are based in the U.S. You don't need to be seeking a degree.",
     "get": "At least $20 an hour, a one-on-one mentor and paid travel and hotel for an optional D.C. gathering",
     "applyUrl": "https://www.surveymonkey.com/r/FIP27",
     "links": [
@@ -373,10 +373,10 @@
       "Nonprofits and social impact"
     ],
     "hook": "$25,000 for your project",
-    "summary": "Funds emerging disabled leaders to run a year-long community project.",
+    "summary": "Funds emerging leaders with disabilities to run a year-long community project.",
     "when": "Opens fall 2027",
     "url": "https://www.aapd.com/paul-g-hearne-emerging-leader-award/",
-    "checked": "2026-12-20",
+    "checked": "2026-12-27",
     "logo": "/opportunities/logos/aapd.png",
     "logoDark": false,
     "org": "AAPD",
@@ -1334,9 +1334,9 @@
     "writeup": "BroadFutures places neurodivergent college students with corporate employers and supports them remotely with training and coaching. Interns pay no fee and earn competitive pay set by the employer. Open now: GE Vernova in Washington, DC with its university recruiting team (apply by January 29) and General Dynamics Mission Systems engineering roles in several U.S. cities (rolling).",
     "who": "Neurodivergent students ages 20 to 26 at four-year colleges or graduate school, or recent graduates; major must fit the role",
     "get": "Competitive employer-set pay; no participation fee",
-    "when": "GE Vernova by Jan 29, 2027; GDMS rolling",
+    "when": "GE Vernova by Jan 29, 2027; General Dynamics rolling",
     "url": "https://broadfutures.org/national-internships/",
-    "checked": "2026-12-20",
+    "checked": "2026-12-27",
     "deadline": "2027-01-29",
     "applyUrl": "https://broadfutures.pinpointhq.com/",
     "links": [
@@ -1373,7 +1373,7 @@
     "get": "Stipend plus an all-expense-paid trip to the National Neurodiversity Leadership Summit",
     "when": "Opens Feb 2027; final deadline Apr 2027",
     "url": "https://thendalliance.org/paid-internships/",
-    "checked": "2026-12-20",
+    "checked": "2026-12-27",
     "logo": "/opportunities/logos/neurodiversity-alliance.png",
     "logoDark": true,
     "tags": "neurodivergent autism adhd",
@@ -1856,7 +1856,7 @@
     "get": "Paid work experience with mentoring; possible direct hire by the sponsor",
     "when": "Rolling",
     "url": "https://benderconsult.com/careers/careers2b/",
-    "checked": "2026-12-20",
+    "checked": "2026-12-27",
     "applyUrl": "https://benderconsult.com/careers/register/",
     "links": [
       {
@@ -1984,7 +1984,7 @@
     "get": "$5,625 each; eight awards",
     "when": "2027 dates not posted; usually May",
     "url": "https://www.aapd.com/nbcuniversal-tony-coelho-media-scholarship/",
-    "checked": "2026-12-20",
+    "checked": "2026-12-27",
     "links": [
       {
         "label": "2026 scholars",
@@ -2014,7 +2014,7 @@
     "get": "$20 per hour for 15 hours per week",
     "when": "Fall 2026 cohort closed; next cohort not posted",
     "url": "https://disabilitybelongs.org/fellowship",
-    "checked": "2026-12-20",
+    "checked": "2026-12-27",
     "verify": true,
     "logo": "/opportunities/logos/disability-belongs.png",
     "logoDark": true,
@@ -2031,13 +2031,13 @@
       "Marketing and media"
     ],
     "hook": "Free route into film and TV",
-    "summary": "A free May to September lab connecting disabled creatives with studio, network and production company experts.",
+    "summary": "A free May to September lab where people with a personal connection to disability learn from studio, network and production company experts.",
     "writeup": "The Lab is for people with a personal connection to disability who want behind-the-scenes careers in television, film or streaming. Weekly sessions bring in experts from major studios and networks, and fellows get feedback on a script or short film. There is no education requirement and no cost.",
     "who": "People with a personal connection to disability pursuing writing, directing, producing, animation or other production roles; no education requirement",
     "get": "Free; weekly sessions with industry experts, project feedback and alumni network",
     "when": "Applications open Jan 4; Lab runs May to September 2027",
     "url": "https://disabilitybelongs.org/Lab",
-    "checked": "2026-12-21",
+    "checked": "2026-12-27",
     "links": [
       {
         "label": "2026 fellows",
@@ -2195,7 +2195,7 @@
     "get": "One of 50 scholarships. Amount not posted.",
     "when": "Open Jan 1 to Mar 31, 2027",
     "url": "https://thenccs.org/scholarship/",
-    "checked": "2026-12-23",
+    "checked": "2026-12-27",
     "deadline": "2027-03-31",
     "mark": "NCCS",
     "tags": "cancer chronic illness",
@@ -2240,7 +2240,7 @@
     "get": "$1,000",
     "when": "Open Jan 1 to Jun 1, 2027",
     "url": "https://www.180medical.com/scholarships/",
-    "checked": "2026-12-21",
+    "checked": "2026-12-27",
     "deadline": "2027-06-01",
     "mark": "180 Medical",
     "tags": "mobility spinal cord injury spina bifida ostomy",
@@ -2572,18 +2572,17 @@
     "org": "Disability Lead",
     "type": "Events",
     "fields": [],
-    "hook": "Two virtual days for disabled professionals",
-    "summary": "A virtual event on leadership and careers, designed by and for disabled professionals.",
+    "hook": "Two virtual days on disability leadership",
+    "summary": "A virtual event on leadership and careers, designed by and for professionals with disabilities.",
     "writeup": "Sessions cover personal branding, storytelling and vulnerability as a leader. The second day has networking by industry and topic. This is the fourth annual summit.",
     "who": "Emerging and established leaders with disabilities",
-    "get": "Talks by disabled leaders and structured networking",
+    "get": "Talks by leaders with disabilities and structured networking",
     "when": "Mar 3 to 4, 2027, virtual",
     "starts": "2027-03-03",
     "ends": "2027-03-04",
     "place": "Online",
     "url": "https://www.disabilitylead.org/summit",
-    "checked": "2026-12-21",
-    "deadline": "2027-03-03",
+    "checked": "2026-12-27",
     "mark": "Disability Lead",
     "logo": "/opportunities/logos/disability-lead.svg",
     "logoRatio": 1.0,
@@ -3216,7 +3215,7 @@
     "fields": [
       "Marketing and media"
     ],
-    "checked": "2026-12-21",
+    "checked": "2026-12-27",
     "logo": "/opportunities/logos/irts.png",
     "logoRatio": 3.14,
     "general": true
@@ -3357,7 +3356,7 @@
     "writeup": "Researchers, neurodivergent leaders and employers meet at the University of Maryland to compare what they know about neurodiversity at work. It suits anyone thinking about HR, management or research on hiring.",
     "who": "Not posted yet",
     "get": "Talks from researchers and employers",
-    "when": "Jun 21 to 23, 2027; registration not open yet",
+    "when": "Jun 21 to 23, 2027; registration details due in February",
     "starts": "2027-06-21",
     "ends": "2027-06-23",
     "place": "College Park, MD",
@@ -3365,7 +3364,7 @@
     "mark": "Neurodiversity at Work",
     "tags": "autism adhd human resources management",
     "verify": true,
-    "checked": "2026-12-22"
+    "checked": "2026-12-27"
   },
   {
     "id": "disability-inclusion-summit-2027",
@@ -3389,5 +3388,29 @@
     "tags": "human resources workplace accommodations",
     "verify": true,
     "checked": "2026-12-22"
+  },
+  {
+    "id": "move-united-education-conference-2027",
+    "name": "Move United Education Conference 2027",
+    "org": "Move United",
+    "type": "Events",
+    "fields": [
+      "Nonprofits and social impact"
+    ],
+    "hook": "Adaptive sports leaders in Ann Arbor",
+    "summary": "A national conference on running adaptive sports programs, held mainly at the Michigan Union.",
+    "writeup": "People who run adaptive sports organizations, parks programs and Paralympic teams meet for more than 90 sessions. Past topics include leadership, coaching and competition. Students who want to explore the field are welcome.",
+    "who": "Anyone working toward inclusion in sport, at any experience level",
+    "get": "More than 90 sessions, keynotes and an exhibitor hall",
+    "when": "May 11 to 13, 2027; registration opens Feb 1",
+    "opens": "2027-02-01",
+    "starts": "2027-05-11",
+    "ends": "2027-05-13",
+    "place": "Ann Arbor",
+    "url": "https://moveunitedsport.org/edcon27/",
+    "mark": "Move United",
+    "tags": "adaptive sports paralympics michigan nonprofit management",
+    "open": "Everyone",
+    "checked": "2026-12-27"
   }
 ]
