@@ -102,7 +102,7 @@ export function Writeup({
               Program page <ArrowUpRight aria-hidden="true" />
             </a>
             <button type="button" className={saved ? "opps-keep is-on" : "opps-keep"} onClick={() => onSave(o.id)}>
-              <Bookmark aria-hidden="true" /> {saved ? "Saved" : "Save"}
+              <Bookmark aria-hidden="true" /> <span>{saved ? "Saved" : "Save"}</span>
             </button>
           </div>
           <p className="opps-writeup">{o.writeup || o.summary}</p>

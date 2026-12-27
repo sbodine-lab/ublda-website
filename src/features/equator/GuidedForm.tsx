@@ -167,9 +167,7 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
                   <ArrowLeft aria-hidden="true" /> Back
                 </button>
               )}
-              <p>
-                Step {at + 1} of {steps.length}
-              </p>
+              <p>{`Step ${at + 1} of ${steps.length}`}</p>
             </div>
           )}
           {step.title && <h3 id={`${uid}-q`}>{step.title}{!fields[0].required && " (optional)"}</h3>}

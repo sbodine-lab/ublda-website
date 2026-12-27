@@ -51,13 +51,13 @@ function applyStyles() {
 /** Brings the code and the styles. On a connection that drops it keeps trying,
     and the words stay up for reading meanwhile. */
 async function ready() {
-  for (let wait = 1000; ; wait *= 2) {
+  for (let tries = 1, wait = 1000; ; tries++, wait *= 2) {
     try {
       await Promise.all([fullStyles(), loadPage(location.pathname)])
       await fullStyles()
       return
     } catch (error) {
-      if (await reloadIfOutdated(error)) return new Promise<void>(() => {})
+      if (await reloadIfOutdated(error, tries > 2)) return new Promise<void>(() => {})
       await new Promise((done) => setTimeout(done, Math.min(wait, 30_000)))
     }
   }
