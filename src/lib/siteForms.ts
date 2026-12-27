@@ -209,35 +209,50 @@ export const toColumns = (id: SiteFormId, values: Values): Values =>
 
 /** A slow Sheet can take half a minute. After this the reply isn't coming. */
 const WAIT_MS = 60_000
+/** Google turns some entries away when many arrive at once, so one that didn't
+    get through is sent again after about this long. The script saves an
+    identical entry once, however often it arrives. */
+const AGAIN_MS = [2000, 6000]
 
 export type Reply = { ok: boolean; error?: string; fields?: string[] }
 
 /** Sends one entry. Says ok only when the Sheet has saved it. */
-export async function sendForm(id: SiteFormId, values: Values, seconds: number): Promise<Reply> {
+export async function sendForm(id: SiteFormId, values: Values, seconds: number, again = AGAIN_MS): Promise<Reply> {
   const giveUp = new AbortController()
   const timer = setTimeout(() => giveUp.abort(), WAIT_MS)
+  const body = JSON.stringify({ ...toColumns(id, values), form: id, seconds })
   try {
-    // text/plain keeps this a simple request; Apps Script cannot answer a preflight.
-    const response = await fetch(FORM_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...toColumns(id, values), form: id, seconds }),
-      credentials: 'omit',
-      // Finishes even if the visitor closes the page straight after pressing the button.
-      keepalive: true,
-      signal: giveUp.signal,
-    })
-    if (!response.ok) throw new Error(String(response.status))
-    const reply = await response.json() as Reply & { service?: string }
-    // The script answers a visit with its name and ok. That means a redirect lost the entry.
-    if (reply.service) throw new Error('Not saved')
-    // Only fields the visitor can see. The rest is a fault of ours, shown as one line.
-    const fields = siteForms[id].fields.filter((f) => reply.fields?.includes(f.column ?? f.name)).map((f) => f.name)
-    return { ...reply, fields: reply.fields && fields }
-  } catch (error) {
-    if (giveUp.signal.aborted) return { ok: false, error: 'We didn’t hear back. Your answers are still here.' }
-    throw error
+    for (let tries = 0; ; tries++) {
+      try {
+        return await post(id, body, giveUp.signal)
+      } catch (error) {
+        if (giveUp.signal.aborted) return { ok: false, error: 'We didn’t hear back. Your answers are still here.' }
+        if (tries >= again.length || globalThis.navigator?.onLine === false) throw error
+        // Spread out, so a room full of people doesn't come back all at once.
+        await new Promise((done) => setTimeout(done, again[tries] * (0.5 + Math.random())))
+      }
+    }
   } finally {
     clearTimeout(timer)
   }
+}
+
+async function post(id: SiteFormId, body: string, signal: AbortSignal): Promise<Reply> {
+  // text/plain keeps this a simple request; Apps Script cannot answer a preflight.
+  const response = await fetch(FORM_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body,
+    credentials: 'omit',
+    // Finishes even if the visitor closes the page straight after pressing the button.
+    keepalive: true,
+    signal,
+  })
+  if (!response.ok) throw new Error(String(response.status))
+  const reply = await response.json() as Reply & { service?: string }
+  // The script answers a visit with its name and ok. That means a redirect lost the entry.
+  if (reply.service) throw new Error('Not saved')
+  // Only fields the visitor can see. The rest is a fault of ours, shown as one line.
+  const fields = siteForms[id].fields.filter((f) => reply.fields?.includes(f.column ?? f.name)).map((f) => f.name)
+  return { ...reply, fields: reply.fields && fields }
 }

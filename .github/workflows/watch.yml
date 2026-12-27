@@ -1,0 +1,72 @@
+# Every morning, checks the live site, its forms and its domain. A problem opens
+# one GitHub issue, which emails the owner. The issue closes by itself once
+# everything works again. What it checks: scripts/watch/check.mjs.
+name: Watch the live site
+
+on:
+  schedule:
+    # 8:17 AM in Ann Arbor in winter, 9:17 AM in summer.
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/watch/**
+      - .github/workflows/watch.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch-${{ github.event.pull_request.number || 'live' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      problems: ${{ steps.check.outputs.problems }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # It needs no packages, so a broken one can't stop the check.
+      - id: check
+        run: |
+          code=0
+          node --experimental-strip-types scripts/watch/check.mjs || code=$?
+          # Without the file the check itself broke, which is worth an issue too.
+          [ -f problems.md ] || echo "- The check could not finish. See its log on the Actions page." > problems.md
+          { echo "problems<<END_OF_PROBLEMS"; cat problems.md; echo "END_OF_PROBLEMS"; } >> "$GITHUB_OUTPUT"
+          # On a pull request there is no issue, so a problem shows as a failed check.
+          [ "$GITHUB_EVENT_NAME" != pull_request ] || exit $code
+
+  tell:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          TITLE: The website needs attention
+          PROBLEMS: ${{ needs.check.outputs.problems }}
+        run: |
+          number=$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq "map(select(.title == \"$TITLE\" and .pull_request == null))[0].number // empty")
+          printf '%s\n\nWhat to do for each one: [When something breaks](https://github.com/%s/blob/main/docs/when-something-breaks.md). This issue closes by itself once it is fixed.\n' "$PROBLEMS" "$GH_REPO" > body.md
+          if [ -z "$PROBLEMS" ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "Everything works again."; fi
+          elif [ -z "$number" ]; then
+            gh issue create --title "$TITLE" --assignee "$OWNER" --body-file body.md
+          elif [ "$(gh issue view "$number" --json body --jq .body | tr -d '\r')" != "$(cat body.md)" ]; then
+            # A comment sends an email. An edited issue doesn't.
+            gh issue edit "$number" --body-file body.md
+            gh issue comment "$number" --body-file body.md
+          fi
