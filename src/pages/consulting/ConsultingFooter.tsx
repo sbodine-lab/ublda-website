@@ -33,7 +33,7 @@ export function ConsultingFooter() {
         </div>
         <div className="end-words">
           <h2>{contact ? "Join our team" : "Work with us"}</h2>
-          <Link to={contact ? "/consulting/apply" : "/consulting/contact"} className="club-btn is-navy">
+          <Link to={contact ? "/consulting/apply#interest" : "/consulting/contact"} className="club-btn is-navy">
             {!contact ? "Propose a project" : CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form"}
           </Link>
         </div>

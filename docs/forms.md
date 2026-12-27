@@ -30,7 +30,7 @@ The web app address is public by design. Anyone who has it can add a row, as wit
 
 ## Opening consulting applications
 
-Set `APPLICATIONS` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions and `/join` calls it the consulting application. It goes back to the interest form by itself once rush is over (`RUSH.over` in `src/lib/recruiting.ts`). Entries keep going to the Consulting tab. Check the wording of the questions first. The "not open yet" lines in `src/pages/Consulting.tsx` and the button on `/join` change with the switch. The privacy policy already names what the application asks for, so change it only if the questions change.
+Set `APPLICATIONS` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions and `/join` calls it the consulting application. It goes back to the interest form by itself once rush is over (`RUSH.over` in `src/lib/recruiting.ts`). Entries keep going to the Consulting tab. Check the wording of the questions first. The line that says when applications open (`applicationsLine` in the same file) and the button on `/join` change with the switch. The privacy policy already names what the application asks for, so change it only if the questions change.
 
 ## Connect with our team
 

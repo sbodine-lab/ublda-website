@@ -10,8 +10,8 @@ import { Roster } from "../features/equator/Roster"
 import { Opening } from "./consulting/Opening"
 import { PageHeading } from "../features/equator/PageHeading"
 import { LEADERS } from '../lib/consultingTeam'
-import { RUSH } from '../lib/recruiting'
-import { CONSULTING_APPLICATIONS_OPEN } from '../lib/siteForms'
+import { MEET_THE_CLUBS, RUSH } from '../lib/recruiting'
+import { applicationsLine, CONSULTING_APPLICATIONS_OPEN } from '../lib/siteForms'
 import { useClock } from '../lib/useClock'
 import { ArcQuestion } from './consulting/arc/ArcQuestion'
 
@@ -30,12 +30,7 @@ const pages = {
 type Page = keyof typeof pages
 const form = CONSULTING_APPLICATIONS_OPEN ? 'Consulting application' : 'Consulting interest form'
 const useRushOver = () => useClock(RUSH.over) >= RUSH.over
-/** Where recruiting stands, in a sentence. It changes when applications open
-    and once rush is over. */
-function useApplications() {
-  if (useRushOver()) return 'Applications are closed.'
-  return CONSULTING_APPLICATIONS_OPEN ? 'Winter 2027 applications are open.' : 'Winter 2027 applications are not open yet.'
-}
+const useApplications = () => applicationsLine(useClock(MEET_THE_CLUBS.over, RUSH.over))
 const links = [
   ['Overview', home], ['About', '/consulting/practice'], ['Projects', '/consulting/work'], ['Team', '/consulting/team'],
   ['Recruitment', '/consulting/apply'], ['Contact', '/consulting/contact'],
@@ -96,7 +91,7 @@ function Overview() {
       <div>
         <h2>For students</h2>
         <p>As an analyst, you’ll research a client’s question, compare options and present your team’s recommendation. Any U-{'\u2060'}M undergraduate can apply. {applications}</p>
-        <Link className="club-btn is-navy" to="/consulting/apply">{form}</Link>
+        <Link className="club-btn is-navy" to="/consulting/apply#interest">{form}</Link>
       </div>
     </section>
     <ArcQuestion link />

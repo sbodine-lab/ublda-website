@@ -59,7 +59,7 @@ export default function Table() {
           <section className="tb-card tb-card--primary" aria-labelledby="tb-apply">
             <h2 id="tb-apply" className="tb-card__title">UBLDA Consulting</h2>
             <div className="tb-qrwrap">
-              <Qr qr={QR_CONSULTING} label="QR code that opens ublda.org/consulting" />
+              <Qr qr={QR_CONSULTING} label="QR code that opens the consulting form at ublda.org/consulting/apply" />
             </div>
           </section>
 

@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { checkForm, initials, nameWords, sendForm, siteForms, tidy, toColumns, uniqnameProblem, CONTACT_TOPICS, FORM_ENDPOINT, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
+import { applicationsLine, checkForm, initials, nameWords, sendForm, siteForms, tidy, toColumns, uniqnameProblem, CONSULTING_APPLICATIONS_OPEN, CONTACT_TOPICS, FORM_ENDPOINT, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
+import { MEET_THE_CLUBS, RUSH } from '../src/lib/recruiting.ts'
 
 /** Runs google-apps-script.js against a small stand-in for Google's services. */
 function script() {
@@ -208,4 +209,11 @@ test('only a saved entry counts as sent', async (t) => {
   const late = await waiting
   assert.equal(late.ok, false)
   assert.match(late.error!, /didn’t hear back/)
+})
+
+test('the consulting line gives the opening day until it passes, or says applications are open', () => {
+  assert.equal(applicationsLine(RUSH.over), 'Applications are closed.')
+  if (CONSULTING_APPLICATIONS_OPEN) return assert.equal(applicationsLine(RUSH.over - 1), 'Winter 2027 applications are open.')
+  assert.equal(applicationsLine(MEET_THE_CLUBS.over - 1), `Winter 2027 applications open at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}.`)
+  assert.equal(applicationsLine(MEET_THE_CLUBS.over), 'Winter 2027 applications are not open yet.')
 })
