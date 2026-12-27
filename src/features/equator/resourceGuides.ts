@@ -268,7 +268,7 @@ export const guides: Guide[] = [
       { label: "Report it in Access U-M", url: "https://disability.umich.edu/resources/access-app/" },
     ],
     steps: [
-      { text: "Say which building and which elevator or door is broken. Use the same number for snow or ice blocking your way." },
+      { text: "Say which building and which elevator or door is broken." },
       {
         text: "Ask your instructor to move the exam or let you join another way. Call SSD if you cannot reach them or the exam cannot move.",
         links: [{ label: "SSD", phone: "734-763-3000" }],
@@ -276,17 +276,46 @@ export const guides: Guide[] = [
       { text: "Report it in the Access U-M app with a photo so there is a record. You can stay anonymous." },
       { text: "In a residence hall, tell your resident advisor (RA) or building manager too." },
     ],
-    find: "elevator, lift, door, door opener, door wont, broken, out of order, not working, stuck, snow, ice, icy, sidewalk, ramp, stairs, upstairs, blocked, broken elevator, elevator out, elevator working, elevator down, broken door, cant get in, inaccessible, barrier",
+    find: "elevator, lift, door, door opener, door wont, broken, out of order, not working, stuck, ramp, stairs, upstairs, blocked, broken elevator, elevator out, elevator working, elevator down, broken door, cant get in, inaccessible, barrier",
     next: ["ride-on-crutches", "letter-ignored", "accessible-parking"],
     also: ["Report a Barrier Form (Disability Equity Office)", "Facilities & Parking Map"],
     sources: [
       `${SSD}/ssd`,
       `${SSD}/university-resources`,
       `${SSD}/paratransit`,
-      "https://cgs.fo.umich.edu/grounds-services/request-snow-removal/",
       "https://disability.umich.edu/resources/access-app/",
     ],
     checked,
+  },
+  {
+    id: "snow-or-ice",
+    title: "Snow or ice is in my way",
+    need: "barrier",
+    answer: "On campus, call the Facilities Service Center and say where the snow or ice is. Off campus, report the sidewalk to the city.",
+    actions: [
+      { label: "Facilities", phone: "734-647-2059" },
+      { label: "Report it to the city", url: "https://www.a2gov.org/a2fixit" },
+    ],
+    steps: [
+      {
+        text: "In Ann Arbor, whoever owns or lives in a home has 24 hours to clear its sidewalk after more than an inch of snow. You can also report one by phone on weekdays, 7 a.m. to 3:30 p.m.",
+        links: [{ label: "Community Standards", phone: "734-794-6942" }],
+      },
+      {
+        text: "If you can’t use the regular campus buses, ask SSD about paratransit. Rides run on weekdays and are booked at least one business day ahead.",
+        links: [{ label: "How to get approved", url: `${SSD}/paratransit` }],
+      },
+      { text: "If you can’t get to class, tell your instructor and ask to join another way." },
+    ],
+    find: "snow, snowy, snowstorm, ice, icy, slippery, slip, sidewalk, plow, plowed, shovel, shoveled, salt, blizzard, ramp, blocked, blocking, snow bank, not shoveled",
+    next: ["ride-on-crutches", "elevator-out", "accessible-parking"],
+    also: ["Broken Elevators, Doors and Snow (Facilities Service Center)", "Report a Barrier Form (Disability Equity Office)", "Facilities & Parking Map"],
+    sources: [
+      "https://cgs.fo.umich.edu/grounds-services/winter-maintenance/",
+      "https://www.a2gov.org/police-department/divisions/sidewalk-snow-and-ice-removal/",
+      `${SSD}/paratransit`,
+    ],
+    checked: "2026-12-27",
   },
   {
     id: "talk-to-someone",

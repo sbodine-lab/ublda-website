@@ -91,7 +91,8 @@ export function matcher(query: string): ((text: Searchable) => boolean) | null {
   const wholeGroup = related(q);
   const kept = q.split(" ").filter((w) => !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
   const asked = (kept.length ? kept : q.split(" ")).map(related);
-  // Only what was typed may match the start of a longer word.
+  // Only what was typed may match the start of a longer word. Apple is not a
+  // misspelled "apply", which is in nearly every listing.
   const hit = ({ text, words, has }: Searchable, terms: string[]) =>
     terms.some((t) => (t.includes(" ") ? text.includes(t) : has.has(t) || has.has(`${t}s`))) ||
     (terms[0].length > 3 && words.some((w) => w.startsWith(terms[0])));
@@ -100,7 +101,7 @@ export function matcher(query: string): ((text: Searchable) => boolean) | null {
     asked.every(
       (alts) =>
         hit(item, alts) ||
-        (alts[0].length >= 5 && item.words.some((w) => w.length >= 4 && oneOff(w.slice(0, alts[0].length + 1), alts[0]))),
+        (alts[0].length >= 5 && item.words.some((w) => w.length >= 4 && w !== "apply" && oneOff(w.slice(0, alts[0].length + 1), alts[0]))),
     );
 }
 
