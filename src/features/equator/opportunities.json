@@ -3412,26 +3412,5 @@
     "tags": "adaptive sports paralympics michigan nonprofit management",
     "open": "Everyone",
     "checked": "2026-12-27"
-  },
-  {
-    "id": "specialisterne-academy",
-    "name": "Specialisterne Academy",
-    "org": "Specialisterne USA",
-    "type": "Classes and groups",
-    "fields": [
-      "Tech"
-    ],
-    "hook": "Free online IT and AI training",
-    "summary": "A free eight-week online course in IT, AI and job skills for autistic adults.",
-    "writeup": "The course covers IT support, security basics and how AI is used at work, then ends with an applied project. It also covers interviews, accommodations and career direction. Plan on about 30 hours a week, with live sessions in Eastern Time.",
-    "who": "Autistic adults 18 or older with a high school diploma or equivalent who are authorized to work in the U.S.",
-    "get": "Free training, a finished project and a personal website",
-    "when": "Rolling; next cohort March 2027",
-    "url": "https://us.specialisterne.com/academy/",
-    "mark": "Specialisterne",
-    "tags": "autism neurodivergent technology artificial intelligence",
-    "open": "Specific disability",
-    "only": "autistic adults",
-    "checked": "2026-12-27"
   }
 ]
