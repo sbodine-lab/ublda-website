@@ -1,7 +1,8 @@
 /** The site's own forms. Entries go to a private Google Sheet through the
     Apps Script in google-apps-script.js. Setup: docs/forms.md. */
 
-import { RUSH } from './recruiting.ts'
+import { MEET_THE_CLUBS, RUSH } from './recruiting.ts'
+import { INSTAGRAM } from './social.ts'
 
 /** The deployed web app address (ends in /exec). It only adds rows. */
 export const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyXo2DmEvW3u2ahKebIVag3JnDL3y1T0ga2KPR0E4oLYkwk-FbRi0h9ReTekN9oPrlHOg/exec'
@@ -50,6 +51,16 @@ const APPLICATIONS: boolean = false
 /** Applications end with rush, when the pages say it is over. */
 export const CONSULTING_APPLICATIONS_OPEN = APPLICATIONS && Date.now() < RUSH.over
 
+/** Where consulting applications stand, in a sentence. They open on UBLDA's day
+    at Meet the Clubs. */
+export function applicationsLine(now = Date.now()): string {
+  if (now >= RUSH.over) return 'Applications are closed.'
+  if (CONSULTING_APPLICATIONS_OPEN) return 'Winter 2027 applications are open.'
+  return now < MEET_THE_CLUBS.over
+    ? `Winter 2027 applications open at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.ours}.`
+    : 'Winter 2027 applications are not open yet.'
+}
+
 const consultingQuestions: Field[] = CONSULTING_APPLICATIONS_OPEN
   ? [
       { name: 'interest', label: 'Why UBLDA?', kind: 'textarea', required: true, words: 150, max: 2000 },
@@ -96,7 +107,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
     ],
     submit: 'Join UBLDA',
     doneTitle: 'You’re a member. Look for our next event in your U-M email.',
-    next: [['Browse opportunities', '/opportunities'], ['See our events', '/events']],
+    next: [['Browse opportunities', '/opportunities'], ['See our events', '/events'], ['Follow us on Instagram', INSTAGRAM]],
   },
   consulting: {
     fields: [
@@ -111,7 +122,7 @@ export const siteForms: Record<SiteFormId, SiteFormSpec> = {
       ...consultingQuestions.map((f) => ({ title: f.label, fields: [f.name] })),
     ],
     submit: CONSULTING_APPLICATIONS_OPEN ? 'Send application' : 'Send my interest',
-    doneTitle: CONSULTING_APPLICATIONS_OPEN ? 'Application received.' : 'You’re on the consulting interest list.',
+    doneTitle: CONSULTING_APPLICATIONS_OPEN ? 'Application received.' : `You’re on the consulting interest list. ${applicationsLine()}`,
     next: [['Read about our work', '/consulting/work'], ['Join as a member', '/join?program=membership']],
   },
   partner: {
@@ -198,35 +209,50 @@ export const toColumns = (id: SiteFormId, values: Values): Values =>
 
 /** A slow Sheet can take half a minute. After this the reply isn't coming. */
 const WAIT_MS = 60_000
+/** Google turns some entries away when many arrive at once, so one that didn't
+    get through is sent again after about this long. The script saves an
+    identical entry once, however often it arrives. */
+const AGAIN_MS = [2000, 6000]
 
 export type Reply = { ok: boolean; error?: string; fields?: string[] }
 
 /** Sends one entry. Says ok only when the Sheet has saved it. */
-export async function sendForm(id: SiteFormId, values: Values, seconds: number): Promise<Reply> {
+export async function sendForm(id: SiteFormId, values: Values, seconds: number, again = AGAIN_MS): Promise<Reply> {
   const giveUp = new AbortController()
   const timer = setTimeout(() => giveUp.abort(), WAIT_MS)
+  const body = JSON.stringify({ ...toColumns(id, values), form: id, seconds })
   try {
-    // text/plain keeps this a simple request; Apps Script cannot answer a preflight.
-    const response = await fetch(FORM_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...toColumns(id, values), form: id, seconds }),
-      credentials: 'omit',
-      // Finishes even if the visitor closes the page straight after pressing the button.
-      keepalive: true,
-      signal: giveUp.signal,
-    })
-    if (!response.ok) throw new Error(String(response.status))
-    const reply = await response.json() as Reply & { service?: string }
-    // The script answers a visit with its name and ok. That means a redirect lost the entry.
-    if (reply.service) throw new Error('Not saved')
-    // Only fields the visitor can see. The rest is a fault of ours, shown as one line.
-    const fields = siteForms[id].fields.filter((f) => reply.fields?.includes(f.column ?? f.name)).map((f) => f.name)
-    return { ...reply, fields: reply.fields && fields }
-  } catch (error) {
-    if (giveUp.signal.aborted) return { ok: false, error: 'We didn’t hear back. Your answers are still here.' }
-    throw error
+    for (let tries = 0; ; tries++) {
+      try {
+        return await post(id, body, giveUp.signal)
+      } catch (error) {
+        if (giveUp.signal.aborted) return { ok: false, error: 'We didn’t hear back. Your answers are still here.' }
+        if (tries >= again.length || globalThis.navigator?.onLine === false) throw error
+        // Spread out, so a room full of people doesn't come back all at once.
+        await new Promise((done) => setTimeout(done, again[tries] * (0.5 + Math.random())))
+      }
+    }
   } finally {
     clearTimeout(timer)
   }
+}
+
+async function post(id: SiteFormId, body: string, signal: AbortSignal): Promise<Reply> {
+  // text/plain keeps this a simple request; Apps Script cannot answer a preflight.
+  const response = await fetch(FORM_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body,
+    credentials: 'omit',
+    // Finishes even if the visitor closes the page straight after pressing the button.
+    keepalive: true,
+    signal,
+  })
+  if (!response.ok) throw new Error(String(response.status))
+  const reply = await response.json() as Reply & { service?: string }
+  // The script answers a visit with its name and ok. That means a redirect lost the entry.
+  if (reply.service) throw new Error('Not saved')
+  // Only fields the visitor can see. The rest is a fault of ours, shown as one line.
+  const fields = siteForms[id].fields.filter((f) => reply.fields?.includes(f.column ?? f.name)).map((f) => f.name)
+  return { ...reply, fields: reply.fields && fields }
 }

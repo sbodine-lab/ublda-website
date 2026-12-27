@@ -171,7 +171,7 @@ export function Opportunities() {
             At Michigan
           </button>
           <button type="button" aria-pressed={Boolean(shortlist)} onClick={() => setShortlist(shortlist ? null : saved)}>
-            <Bookmark aria-hidden="true" /> Saved{saved.length > 0 ? ` ${saved.length}` : ""}
+            <Bookmark aria-hidden="true" /> <span>{saved.length > 0 ? `Saved ${saved.length}` : "Saved"}</span>
           </button>
         </div>
         {!browsing && (

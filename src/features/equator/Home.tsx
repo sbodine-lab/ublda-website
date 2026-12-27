@@ -14,6 +14,8 @@ import { useSky } from "./sky/useSky";
 import { CareersAndSupport, WhatWeDo } from "./WhatWeDo";
 import { WhyJoin } from "./WhyJoin";
 import { YearSteps } from "./YearSteps";
+import { MEET_THE_CLUBS } from "../../lib/recruiting";
+import { useClock } from "../../lib/useClock";
 
 /* This switch is for a film with sound. To show its card and player, add
    trailer.mp4, trailer-clean.mp4 and their posters, then set it to true. */
@@ -30,6 +32,7 @@ const PROOF = [
 
 export function Home() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const fair = useClock(MEET_THE_CLUBS.over) < MEET_THE_CLUBS.over;
   const scene = useScene();
   const sky = useSky(SCENES[scene].outdoors);
   // In daylight the glass is light and the words are navy.
@@ -81,6 +84,11 @@ export function Home() {
                 </button>
                 )}
               </div>
+              {fair && (
+                <p className="hero-fair">
+                  <Link to="/events#upcoming-events">Find us at {MEET_THE_CLUBS.name}, {MEET_THE_CLUBS.ours}</Link>
+                </p>
+              )}
             </div>
           </section>
         </div>

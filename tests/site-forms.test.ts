@@ -3,7 +3,8 @@ import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
-import { checkForm, initials, nameWords, sendForm, siteForms, tidy, toColumns, uniqnameProblem, CONTACT_TOPICS, FORM_ENDPOINT, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
+import { applicationsLine, checkForm, initials, nameWords, sendForm, siteForms, tidy, toColumns, uniqnameProblem, CONSULTING_APPLICATIONS_OPEN, CONTACT_TOPICS, FORM_ENDPOINT, PARTNER_WAYS, type SiteFormId } from '../src/lib/siteForms.ts'
+import { MEET_THE_CLUBS, RUSH } from '../src/lib/recruiting.ts'
 
 /** Runs google-apps-script.js against a small stand-in for Google's services. */
 function script() {
@@ -189,7 +190,7 @@ test('only a saved entry counts as sent', async (t) => {
     assert.equal(new Headers(init.headers).get('content-type'), 'text/plain;charset=utf-8')
     return new Promise((done, stop) => { init.signal!.addEventListener('abort', () => stop(init.signal!.reason)); reply().then(done, stop) })
   })
-  const send = () => sendForm('contact', filled('contact'), 9)
+  const send = (again: number[] = []) => sendForm('contact', filled('contact'), 9, again)
   reply = async () => Response.json({ ok: true })
   assert.equal((await send()).ok, true)
   reply = async () => Response.json({ ok: false, error: 'Please fill in every required field.', fields: ['message', 'school'] })
@@ -201,6 +202,14 @@ test('only a saved entry counts as sent', async (t) => {
     reply = async () => answer
     await assert.rejects(send())
   }
+  // Google turns entries away in a rush. The same entry goes again, and an answer ends it.
+  let tries = 0
+  reply = async () => { tries++; return tries < 3 ? new Response('', { status: 429 }) : Response.json({ ok: true }) }
+  assert.equal((await send([0, 0])).ok, true)
+  assert.equal(tries, 3)
+  reply = async () => { tries++; return Response.json({ ok: false, error: 'The form is busy.' }) }
+  assert.equal((await send([0, 0])).ok, false)
+  assert.equal(tries, 4)
   t.mock.timers.enable({ apis: ['setTimeout'] })
   reply = () => new Promise(() => {})
   const waiting = send()
@@ -208,4 +217,11 @@ test('only a saved entry counts as sent', async (t) => {
   const late = await waiting
   assert.equal(late.ok, false)
   assert.match(late.error!, /didn’t hear back/)
+})
+
+test('the consulting line gives the opening day until it passes, or says applications are open', () => {
+  assert.equal(applicationsLine(RUSH.over), 'Applications are closed.')
+  if (CONSULTING_APPLICATIONS_OPEN) return assert.equal(applicationsLine(RUSH.over - 1), 'Winter 2027 applications are open.')
+  assert.equal(applicationsLine(MEET_THE_CLUBS.over - 1), `Winter 2027 applications open at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.ours}.`)
+  assert.equal(applicationsLine(MEET_THE_CLUBS.over), 'Winter 2027 applications are not open yet.')
 })

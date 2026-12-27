@@ -26,7 +26,7 @@ let codeTries = 0
 addEventListener('error', ({ target }) => {
   if (target instanceof HTMLScriptElement) {
     setTimeout(async () => {
-      if (await reloadIfOutdated('module')) return
+      if (await reloadIfOutdated('module', codeTries > 2)) return
       const code = document.createElement('script')
       code.type = 'module'
       code.crossOrigin = ''

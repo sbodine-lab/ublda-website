@@ -20,7 +20,7 @@ Joining is the only way to sign up. Rows in the Membership tab marked "Email lis
 - `src/features/equator/MemberCard.tsx` is the white card that appears once someone starts typing in the membership form. Year gives it a shape and major its colours, both set in `cardLooks.ts`. A new major in the form needs colours in `majorColors` there, and a test fails until it has them. The black consulting card is kept in the code for people who make the team, but no page shows it. Its moving gradient is in `cardGradient.ts` and loads only then. Browsers without WebGL show a plain gradient instead.
 - `src/features/equator/Welcome.tsx` is what a new member sees. Their card stays on the page and "Save your card" makes a picture of it with `cardPicture.ts`. The picture is drawn in the browser and nothing is sent. The consulting form has no card, because sending it only shows interest.
 - `src/features/equator/SiteForm.tsx` draws the partner and contact forms. A link such as `/contact?topic=speaker` skips the topic question.
-- `src/features/equator/useSend.ts` sends every form. It gives up after a minute without an answer.
+- `src/features/equator/useSend.ts` sends every form. It gives up after a minute without an answer. An entry Google turned away is sent again twice by itself (`sendForm` in `siteForms.ts`), which is safe because the script saves an identical entry once.
 - `src/lib/drafts.ts` keeps unsent answers while the tab stays open, so leaving a form and coming back loses nothing. A sent form is forgotten. Someone who leaves while a form sends finds out how it went when they come back (`useSend.ts`). Nothing is saved on the device.
 - The hidden field in `FormParts.tsx` catches bots. A browser can fill it for a real person, so the page empties it and asks them to press the button again.
 - `src/lib/recruiting.ts` holds the recruiting timeline and the Meet the Clubs dates.
@@ -30,7 +30,7 @@ The web app address is public by design. Anyone who has it can add a row, as wit
 
 ## Opening consulting applications
 
-Set `APPLICATIONS` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions and `/join` calls it the consulting application. It goes back to the interest form by itself once rush is over (`RUSH.over` in `src/lib/recruiting.ts`). Entries keep going to the Consulting tab. Check the wording of the questions first. The "not open yet" lines in `src/pages/Consulting.tsx` and the button on `/join` change with the switch. The privacy policy already names what the application asks for, so change it only if the questions change.
+Set `APPLICATIONS` to `true` in `src/lib/siteForms.ts` and publish the site. The form then asks the application questions and `/join` calls it the consulting application. It goes back to the interest form by itself once rush is over (`RUSH.over` in `src/lib/recruiting.ts`). Entries keep going to the Consulting tab. Check the wording of the questions first. The line that says when applications open (`applicationsLine` in the same file) and the button on `/join` change with the switch. The privacy policy already names what the application asks for, so change it only if the questions change.
 
 ## Connect with our team
 

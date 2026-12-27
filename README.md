@@ -144,13 +144,18 @@ The Ross picture at the top of the home page and the footer of every page follow
 - **Privacy:** everything in this repository is public. Never commit passwords, private Sheet links, form answers or a person's details without their OK. If a form, a stored preference or an outside service changes, change `/privacy` in the same pull request. See `docs/privacy.md`.
 - **Photos:** use only photos the club took or has permission to use and record credits in `public/prints/credits.txt`. Don't use the Block M or any U-M or Ross logo.
 
+## If something breaks
+
+The live site, its forms and its domain are checked every morning. A problem opens a GitHub issue. What to do for each one is in [When something breaks](docs/when-something-breaks.md).
+
 ## Accounts a new webmaster needs
 
 Ask the current co-presidents for access. Don't write passwords here.
 
 - GitHub: the repository, its Actions and its Pages settings.
-- The ublda.org domain: the registrar and its DNS records.
-- The U-M Google account that owns the two Sheets, their Apps Script projects, the older Google Forms and the unsubscribe form. They stop working if that account closes, so move them before the owner graduates.
+- The ublda.org domain: the GoDaddy account it is registered in, its DNS records and the card that renews it each December.
+- The U-M Google account that owns the two Sheets, their Apps Script projects, the older Google Forms and the unsubscribe form. They stop working if that account closes, so move them before the owner graduates. U-M cuts a graduate's storage to 15 GB and later deletes accounts over that.
+- The UBLDAMembers email group on MCommunity: at least two owners. It expires unless an owner renews it.
 
 ## Each semester
 
@@ -158,11 +163,13 @@ Ask the current co-presidents for access. Don't write passwords here.
 2. Update `src/lib/recruiting.ts` and the wording on `/join` and `/consulting/apply`.
 3. Add new events and move past ones to recaps.
 4. Submit each form with the name TEST and delete the row.
-5. Check that the weekly opportunities update still runs on the repository's Actions page.
-6. Update packages with the Dependabot pull requests.
+5. Check on the repository's Actions page that the daily check and the weekly opportunities report still run. GitHub turns them off after 60 days without activity.
+6. Add dates that need someone, such as the email group's renewal, to `scripts/watch/dates.mjs`.
+7. Update packages with the Dependabot pull requests.
 
 ## More guides
 
+- [When something breaks](docs/when-something-breaks.md)
 - [Forms](docs/forms.md)
 - [Visitor counts](docs/visitor-counts.md)
 - [Privacy](docs/privacy.md)

@@ -1,12 +1,13 @@
 import { Component, type ReactNode } from 'react'
-import { reloadIfOutdated } from '../lib/outdated'
+import { missingFile, reloadIfOutdated } from '../lib/outdated'
 
 /** Shown in place of a blank page when something fails to load or draw. A page
-    left open through an update can ask for files that are gone, so it reloads
-    itself once first. With `inside` it stands within the site's own frame, so the
+    left open through an update can ask for files that are gone, and a connection
+    can drop, so it reloads itself once the files can be had. With `inside` it stands within the site's own frame, so the
     menu still works. */
 export class PageError extends Component<{ children: ReactNode; inside?: boolean }, { failed: boolean }> {
   state = { failed: false }
+  gone = false
 
   static getDerivedStateFromError() {
     return { failed: true }
@@ -15,7 +16,29 @@ export class PageError extends Component<{ children: ReactNode; inside?: boolean
   componentDidCatch(error: unknown) {
     // Without the site around it nothing answers Back and Forward.
     if (!this.props.inside) addEventListener('popstate', () => window.location.reload())
-    void reloadIfOutdated(error, true)
+    void this.comeBack(error)
+  }
+
+  componentDidMount() {
+    this.gone = false
+  }
+
+  componentWillUnmount() {
+    this.gone = true
+  }
+
+  /** Asks again until the page can be had, and at once when the line returns. */
+  async comeBack(error: unknown) {
+    for (let wait = 2000; missingFile(error) && !this.gone; wait = Math.min(wait * 2, 30_000)) {
+      if (await reloadIfOutdated(error, true)) return
+      await new Promise<unknown>((again) => {
+        addEventListener('online', again, { once: true })
+        setTimeout(() => {
+          removeEventListener('online', again)
+          again(undefined)
+        }, wait)
+      })
+    }
   }
 
   render() {

@@ -4,6 +4,8 @@
 export const MEET_THE_CLUBS = {
   name: 'Meet the Clubs',
   dates: 'January 19 to\u00a020',
+  /** When to find UBLDA there. One day of the two, so "or" until it is settled. */
+  ours: 'January 19 or\u00a020',
   /** Which of the two days UBLDA has a table. */
   ourDay: 'Our day is\u00a0TBD',
   /** Midnight in Ann Arbor after the second day. */
