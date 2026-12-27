@@ -24,7 +24,7 @@
 .eq-site .is-day .club-film::after { opacity: .1; }
 .eq-site .is-day .club-film .film-color { background: var(--veil); }
 .eq-site .is-day :is(h1, .club-story-copy) { text-shadow: none; }
-.eq-site .is-day .club-hero :is(.hero-what, .film-actions a.hero-second) { color: var(--navy); }
+.eq-site .is-day .club-hero :is(.hero-what, .film-actions a.hero-second, .hero-fair a) { color: var(--navy); }
 .eq-site .is-day a.club-btn { background: var(--navy); color: #fff; }
 .eq-site .is-day a.club-btn:hover { background: #1a5651; }
 .eq-site .is-day .club-story-copy::before { background: linear-gradient(currentColor var(--read, 0%), #0a365833 0); }

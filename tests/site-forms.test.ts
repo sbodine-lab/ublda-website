@@ -214,6 +214,6 @@ test('only a saved entry counts as sent', async (t) => {
 test('the consulting line gives the opening day until it passes, or says applications are open', () => {
   assert.equal(applicationsLine(RUSH.over), 'Applications are closed.')
   if (CONSULTING_APPLICATIONS_OPEN) return assert.equal(applicationsLine(RUSH.over - 1), 'Winter 2027 applications are open.')
-  assert.equal(applicationsLine(MEET_THE_CLUBS.over - 1), `Winter 2027 applications open at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}.`)
+  assert.equal(applicationsLine(MEET_THE_CLUBS.over - 1), `Winter 2027 applications open at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.ours}.`)
   assert.equal(applicationsLine(MEET_THE_CLUBS.over), 'Winter 2027 applications are not open yet.')
 })

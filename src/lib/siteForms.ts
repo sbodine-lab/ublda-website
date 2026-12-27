@@ -57,7 +57,7 @@ export function applicationsLine(now = Date.now()): string {
   if (now >= RUSH.over) return 'Applications are closed.'
   if (CONSULTING_APPLICATIONS_OPEN) return 'Winter 2027 applications are open.'
   return now < MEET_THE_CLUBS.over
-    ? `Winter 2027 applications open at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.dates}.`
+    ? `Winter 2027 applications open at ${MEET_THE_CLUBS.name}, ${MEET_THE_CLUBS.ours}.`
     : 'Winter 2027 applications are not open yet.'
 }
 
