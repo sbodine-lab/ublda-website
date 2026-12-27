@@ -12,7 +12,8 @@ const topicFor: Record<string, string> = {
 
 export function Contact() {
   const { search, key } = useLocation();
-  const topic = topicFor[new URLSearchParams(search).get("topic") ?? ""] ?? "";
+  const asked = new URLSearchParams(search).get("topic") ?? "";
+  const topic = Object.hasOwn(topicFor, asked) ? topicFor[asked] : "";
   return (
     <div className="report">
       <PageHeading>{CONTACT_PROMPTS[topic]?.title ?? "Contact UBLDA"}</PageHeading>

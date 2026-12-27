@@ -27,7 +27,7 @@ export function MorphLink({ to, onClick, ...rest }: Omit<LinkProps, "to"> & { to
       const drawn = nextArrival();
       void navigate(to);
       return drawn;
-    });
+    }).ready.catch(() => {}); // A quicker click elsewhere skips it.
   }
   return <Link to={to} onClick={(event) => void go(event)} {...rest} />;
 }
