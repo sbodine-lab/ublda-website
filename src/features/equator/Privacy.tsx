@@ -19,6 +19,7 @@ export function Privacy() {
           </p>
           <ul>
             <li>The membership and consulting forms ask for your name, uniqname, year and major.</li>
+            <li>Consulting applications also ask for written answers. You can add a resume link and anything you need during recruiting.</li>
             <li>Partner and contact forms ask for your name, email and message. Partners also give an organization.</li>
             <li>The unsubscribe form asks which address to take off our email list.</li>
             <li>Anonymous feedback saves your message and nothing about you.</li>
@@ -104,7 +105,7 @@ export function Privacy() {
         <h2>Changes</h2>
         <div>
           <p>
-            In effect since <time dateTime="2026-12-24">December 24, 2026</time>.
+            In effect since <time dateTime="2026-12-27">December 27, 2026</time>.
             If this policy changes, we will update this page and the date.
           </p>
         </div>

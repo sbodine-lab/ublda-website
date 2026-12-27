@@ -61,7 +61,7 @@ export function JoinPage() {
       id: "consulting",
       title: "Consulting",
       line: <>Apply to be an analyst. <br />{rush}</>,
-      act: "I’m interested",
+      act: CONSULTING_APPLICATIONS_OPEN ? "Apply now" : "I’m interested",
       form: { title: CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form", note: `${rush} All undergraduate majors are welcome.` },
     },
   ];
