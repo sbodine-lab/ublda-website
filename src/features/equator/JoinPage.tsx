@@ -10,8 +10,8 @@ import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import { under } from "./sky/overhead";
 import { useSky } from "./sky/useSky";
-import { RUSH } from "../../lib/recruiting";
-import { CONSULTING_APPLICATIONS_OPEN, type Values } from "../../lib/siteForms";
+import { MEET_THE_CLUBS, RUSH } from "../../lib/recruiting";
+import { applicationsLine, CONSULTING_APPLICATIONS_OPEN, type Values } from "../../lib/siteForms";
 import { useClock } from "../../lib/useClock";
 import "./join.css";
 
@@ -23,7 +23,7 @@ const EMAIL_LIST = "mailto:snaber@umich.edu?subject=Add%20me%20to%20the%20UBLDA%
 /** The two ways to join fill the opening view. Picking one opens its form
     where it stands and folds the other to a line. */
 export function JoinPage() {
-  const now = useClock(RUSH.over);
+  const now = useClock(MEET_THE_CLUBS.over, RUSH.over);
   const paused = useMotionPaused();
   const sky = useSky(SCENES.join.outdoors, SCENES.join.night);
   const still = useDeviceReducedMotion() || paused;
@@ -62,7 +62,7 @@ export function JoinPage() {
       title: "Consulting",
       line: <>Apply to be an analyst. <br />{rush}</>,
       act: CONSULTING_APPLICATIONS_OPEN ? "Apply now" : "I’m interested",
-      form: { title: CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form", note: `${rush} All undergraduate majors are welcome.` },
+      form: { title: CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form", note: `${applicationsLine(now)} All undergraduate majors are welcome.` },
     },
   ];
 
@@ -141,7 +141,7 @@ export function JoinPage() {
           <h2>Questions</h2>
         </div>
         <div>
-          {questions.map(([q, a]) => (
+          {questions(now).map(([q, a]) => (
             <details key={q}>
               <summary>
                 {q}
@@ -163,8 +163,9 @@ const next = [
   ["See our consulting work", "/consulting/work"],
 ];
 
-const questions: [question: string, answer: ReactNode][] = [
+const questions = (now: number): [question: string, answer: ReactNode][] => [
   ["What do members do?", "You’ll get event invitations by email and can help choose our next speaker. Consulting analysts apply separately."],
+  ["When can I join?", `Membership is open all year. Consulting has its own application. ${applicationsLine(now)}`],
   ["Do I need to have a disability to join?", "No. UBLDA is for students with and without disabilities."],
   [
     "Can graduate students join?",

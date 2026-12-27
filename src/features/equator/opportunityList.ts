@@ -1,6 +1,7 @@
 // Listings live in opportunities.json so they can be refreshed without touching
 // the page. `npm run opportunities:check` reports dead links, passed deadlines
 // and entries that have not been re-read recently (scripts/opportunities).
+import { applicationsLine } from "../../lib/siteForms.ts";
 import { daysUntil } from "./calendarDay.ts";
 import data from "./opportunities.json" with { type: "json" };
 
@@ -85,6 +86,8 @@ export const allOpportunities = data.map((entry) =>
   // The file has the plain apostrophes people type. The page shows curly ones.
   Object.fromEntries(Object.entries(entry).map(([key, value]) => [key, typeof value === "string" && !/url$/i.test(key) ? value.replaceAll("'", "’") : value])),
 ) as unknown as Opportunity[];
+// Our own applications open and close in one place, siteForms.ts.
+allOpportunities.find((o) => o.id === "ublda-consulting")!.when = applicationsLine().slice(0, -1);
 
 /**
  * What a student wants to go into. The order follows where Ross BBAs go:
