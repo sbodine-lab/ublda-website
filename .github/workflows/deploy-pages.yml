@@ -47,6 +47,9 @@ jobs:
       - name: Prepare static files for GitHub Pages
         run: node --experimental-strip-types scripts/prepare-github-pages.mjs
 
+      - name: Open every page
+        run: npm run check:pages
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5

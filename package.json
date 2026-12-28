@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test tests/**/*.test.ts",
+    "check:pages": "node --experimental-strip-types scripts/check-pages.mjs",
     "preview": "vite preview",
     "opportunities:check": "node --experimental-strip-types scripts/opportunities/check.mjs"
   },

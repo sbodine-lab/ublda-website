@@ -80,6 +80,7 @@ jobs:
       - run: npm run build
       # The same step the deploy runs. A change that can't be drawn must not merge itself.
       - run: node --experimental-strip-types scripts/prepare-github-pages.mjs
+      - run: npm run check:pages
 
   comment:
     needs: facts
