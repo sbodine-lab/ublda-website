@@ -417,7 +417,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
         slow = last && passed > 45 * pace && now - began > 2500 ? slow + (passed > 180 ? 4 : 1) : Math.max(0, slow - 1);
         if (bands || slow > 12) divide(bands || 4);
       }
-      const step = last ? Math.min(passed, parts ? 1000 : 100) / 1000 : 0;
+      const step = last ? Math.min(passed, parts ? 2500 : 100) / 1000 : 0;
       last = now;
       clock.current += step;
       drift += step * breeze * (1 + 3 * (shown?.wind ?? 0.2));
@@ -441,7 +441,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       }
       fit(gliding ? parts.hurried : 1);
       pose();
-      if (gliding) parts.hurry();
+      if (gliding) parts.hurry(now);
       else parts.begin(now);
       if (parts.shown) cover();
     };

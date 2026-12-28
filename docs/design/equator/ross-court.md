@@ -72,7 +72,8 @@ browser that can't draw in 3D at all.
   never write a size down in one.
 - `parts.ts` draws the picture in bands over several frames for a card that needs
   more than 30 milliseconds for one, and without a graphics card. While the camera
-  moves it draws whole pictures with fewer dots.
+  moves it draws whole pictures with fewer dots. A card rests at least half of the
+  time, so phones stay cool and scrolling has it to itself.
 - A card that runs out of memory starts over once with the light copies.
 - The people behind the glass are one grey picture (`people.avif`). The colored
   one is in `archive/public/film`.

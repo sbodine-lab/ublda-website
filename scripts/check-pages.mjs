@@ -169,9 +169,11 @@ async function visitor(fault, device, { runs = withGraphics, missing = false, te
   return { page, sent, leave: () => context.close() }
 }
 
-/** Until the site's own code has taken the place of the drawn page. */
-const ready = (page) => page.waitForFunction(() => document.querySelector('#root')?.firstElementChild
-  && !document.getElementById('first-styles') && !('first' in document.documentElement.dataset) && document.querySelector('h1'))
+/** Until the site's own code has taken the place of the drawn page and moves it with the
+    scroll. Where the processor stands in for a graphics card the second part comes after a lot
+    of drawing, so there it isn't waited for. The other visits see to it. */
+const ready = (page, moving = true) => page.waitForFunction((moving) => document.querySelector('#root')?.firstElementChild
+  && !document.getElementById('first-styles') && !(moving && 'first' in document.documentElement.dataset) && document.querySelector('h1'), moving)
 
 async function look(page, fault) {
   // A page's own scenes and pictures arrive as someone scrolls.
@@ -300,7 +302,7 @@ const visit = (where, device, address, steps, { at, ...options } = {}) => tasks.
   try {
     if (at) await page.clock.setFixedTime(at)
     await page.goto(base + address)
-    await ready(page)
+    await ready(page, options.runs !== withGraphics)
     await steps(page, fault, sent)
   } finally {
     await leave()

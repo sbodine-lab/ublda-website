@@ -23,6 +23,9 @@ const MOST = 32;
 /** Where the processor does the drawing, it gets a band this many milliseconds, so most of
     its time stays free. */
 const GENTLE = { gap: 140, bands: 8 };
+/** A card gets one every other frame at most and rests as long as the last one took. So
+    a phone stays cool, and the page has the card to itself half of the time. */
+const PACE = 30;
 /** How much of the width a picture has while the camera moves, at first and at least. */
 const HURRIED = [0.5, 0.35];
 
@@ -58,7 +61,8 @@ export function stopwatch(gl: WebGL2RenderingContext) {
       // The first picture also waits for the card to prepare the drawing. A
       // screen that is on a low rate, as in a phone's low power mode, isn't slow.
       if (left < 4) quickest = Math.min(quickest, frames > 1 ? performance.now() - from : 0);
-      return left > 0 || quickest < 30 ? 0 : Math.min(MOST, Math.ceil(quickest / 10));
+      // Far too slow is clear at once, before it holds the page up again.
+      return (left > 0 && !(quickest > 100 && left < 4)) || quickest < 30 ? 0 : Math.min(MOST, Math.ceil(quickest / 10));
     },
   };
 }
@@ -115,9 +119,12 @@ export function inParts(gl: WebGL2RenderingContext, main: WebGLProgram, start: n
   // How many pictures must go by before the number changes again, and how many the next time.
   let rest = 0, patience = 8;
   let row = -1; // Where the next band begins, or -1 between pictures.
-  let begun = 0;
   let last = 0, tick = 100; // The last frame, and the time between two when all is well.
   let drawn = 0; // When the last band was.
+  let took = 0; // How long the card has been busy with it. Time in the background doesn't count.
+  let asked = 0; // When that was last looked up.
+  let banded = false; // Whether it was a band and not a whole small picture.
+  let [busy, counted] = [0, 0]; // Its time with the bands since the last change, and how many those were.
   let late = 0;
   let hurried = HURRIED[0];
   let sync: WebGLSync | null = null;
@@ -125,25 +132,31 @@ export function inParts(gl: WebGL2RenderingContext, main: WebGLProgram, start: n
 
   /** Whether the card is done with the last band. The next one waits for that, so work
       never piles up and the page gets its turn. */
-  const free = () => {
+  const free = (time: number) => {
     if (!sync) return true;
+    took += Math.min(500, time - asked);
+    asked = time;
     if (gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED) {
       if (++waited === 1) late++;
       return false;
     }
     gl.deleteSync(sync);
     sync = null;
+    if (banded) [busy, counted] = [busy + took, counted + 1];
     return true;
   };
-  const sent = () => {
+  const sent = (time: number, band: boolean) => {
     sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.flush();
-    waited = 0;
+    waited = took = 0;
+    drawn = asked = time;
+    banded = band;
   };
   /** Suits the number of bands to how long each took in the last picture. */
-  const adapt = (time: number) => {
+  const adapt = () => {
     if (gentle) return;
-    const each = (time - begun) / bands, before = trial;
+    const each = busy / Math.max(1, counted), before = trial;
+    busy = counted = 0;
     trial = undefined;
     weak = bands;
     if (before && before.each - each < 0.3 * before.each * (1 - before.bands / bands)) {
@@ -218,7 +231,7 @@ export function inParts(gl: WebGL2RenderingContext, main: WebGLProgram, start: n
     /** Starts a picture. Until it is whole nobody may change what it is drawn from. */
     begin(time: number) {
       row = 0;
-      begun = time;
+      busy = counted = 0;
       this.more(time);
     },
     /** Draws the next band. Answers false on a device that takes far too long even so. */
@@ -226,8 +239,8 @@ export function inParts(gl: WebGL2RenderingContext, main: WebGLProgram, start: n
       if (last && time > last) tick = Math.max(6, Math.min(tick * 1.002, time - last));
       last = time;
       if (gentle && time - drawn < GENTLE.gap) return true;
-      if (!free()) return time - begun < 15_000;
-      drawn = time;
+      if (!free(time)) return busy + took < 15_000;
+      if (!gentle && time - drawn < Math.max(PACE, 2 * took)) return true;
       target(1);
       const high = Math.ceil(tall / bands);
       gl.enable(gl.SCISSOR_TEST);
@@ -241,22 +254,22 @@ export function inParts(gl: WebGL2RenderingContext, main: WebGLProgram, start: n
       if (row >= tall) {
         finish();
         if (!before) show(1);
-        adapt(time);
+        adapt();
       }
-      sent();
+      sent(time, true);
       return true;
     },
     /** Draws a whole picture at once with fewer dots, for a camera that moves. */
-    hurry() {
+    hurry(time: number) {
       row = -1;
-      if (!free()) return;
+      if (!free(time)) return;
       if (late > 4) hurried = HURRIED[1];
       target(hurried);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       finish();
       show(1);
-      sent();
+      sent(time, false);
     },
     /** With `well` the next drawing starts with whole pictures again. */
     close(well = false) {

@@ -451,7 +451,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       slow = last && passed > 45 * pace ? slow + (passed > 180 ? 4 : 1) : Math.max(0, slow - 1);
       if (bands || slow > 12) divide(bands || 4);
     }
-    const step = last ? Math.min(passed, parts ? 1000 : 100) / 1000 : 0;
+    const step = last ? Math.min(passed, parts ? 2500 : 100) / 1000 : 0;
     last = now;
     clock += step;
     drift += step * (1 + 3 * (light?.wind ?? 0.2));
@@ -471,7 +471,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       return show();
     }
     pose(step, card, gliding ? parts.hurried : 1);
-    if (gliding) parts.hurry();
+    if (gliding) parts.hurry(now);
     else parts.begin(now);
     if (parts.shown) show();
   };
