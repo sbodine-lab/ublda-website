@@ -33,8 +33,9 @@ SCENES = {
 # Without the rest of the page, whose blurred glass is slow to draw in software.
 FILL = """.club-film[data-scene] img { inset: 0 !important; width: 100% !important; height: 100% !important; }
 .club-film > div, .club-hero > *, .club-head, main > :not(.club-opening), footer { visibility: hidden !important; backdrop-filter: none !important; }"""
-# The page turns software drawing down. For stills it is fine.
-ALLOW = """const get = HTMLCanvasElement.prototype.getContext;
+# The page draws gently in software and may take lighter pictures. For stills it takes the full ones, whole.
+ALLOW = """window.forStills = true;
+const get = HTMLCanvasElement.prototype.getContext;
 HTMLCanvasElement.prototype.getContext = function (kind, how) {
   return get.call(this, kind, how && { ...how, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true });
 };

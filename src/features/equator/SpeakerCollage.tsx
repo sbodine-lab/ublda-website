@@ -66,9 +66,9 @@ export function SpeakerCollage() {
 export function SpeakerTiles() {
   return (
     <span className="work-photo speaker-tiles" role="img" aria-label="Portraits of our seven guest speakers">
-      {["bernstein", "joshi", "damon", "page"].map((id) => <Cutout key={id} id={id} sizes="140px" lazy />)}
+      {["bernstein", "joshi", "damon", "page"].map((id) => <Cutout key={id} id={id} sizes="(max-width: 767px) 29vw, 140px" lazy />)}
       <span className="tiles-mark"><img src="/logo-symbol.svg" alt="" loading="lazy" decoding="async" /></span>
-      {["wathore", "lewis", "parker"].map((id) => <Cutout key={id} id={id} sizes="140px" lazy />)}
+      {["wathore", "lewis", "parker"].map((id) => <Cutout key={id} id={id} sizes="(max-width: 767px) 29vw, 140px" lazy />)}
     </span>
   );
 }

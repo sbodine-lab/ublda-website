@@ -11,11 +11,10 @@
  *  7  man in a blue sweater on forearm crutches
  *  PERSON[who] is (metres walked in one full cycle, natural speed in metres a
  *  second, half width in metres). `person(who, walked, p, soft)` is how much of
- *  the view they cover, for drawing them as shadows. The sheet holds their
- *  colours too, which nothing reads now. At most four texture reads. The
- *  texture needs mipmaps, linear filters and v running up. Coverage is in its
- *  alpha, so load it from an Image, or from createImageBitmap with
- *  premultiplyAlpha 'none'. */
+ *  the view they cover, for drawing them as shadows. At most four texture
+ *  reads. The texture is grey and needs mipmaps, linear filters and v running
+ *  up. The sheet with their colours is archive/public/film/people.avif, and
+ *  scripts/images/sheets.py makes this one of it. */
 export const PEOPLE = `
 uniform sampler2D uPeople;
 const int PERSONS = 8;
@@ -28,7 +27,8 @@ const vec3 PERSON[8] = vec3[8](
   vec3(1.0821, 1.0821, .53),
   vec3(2.6, 1.3, .52),
   vec3(1.1751, .8276, .5));
-// Where each person's drawings sit in the sheet: left, top, width, height, in dots.
+// Where each person's drawings sit in the sheet: left, top, width, height, in dots. They are
+// kept at half that size, because glass always blurs them.
 const vec4 FRAME[8] = vec4[8](
   vec4(1568., 0., 80., 112.),
   vec4(0., 1112., 72., 112.),
@@ -50,11 +50,11 @@ const vec4 CYCLE[8] = vec4[8](
   vec4(1.0821, 28., 4., 84.),
   vec4(2.6, 8., 2., 98.),
   vec4(.5876, 24., 4., 102.));
-const vec2 CROWD = vec2(2048., 1608.);
+const vec2 CROWD = vec2(2048., 996.);
 const float GRAIN = 56., BELOW = .09;        // sharp drawings: dots to the metre, room below the floor
 const float REACH = 2.6667, FAR_BELOW = .42; // blurred ones: metres across, room below the floor
 
-float dotAt(vec2 at, float level) { return textureLod(uPeople, vec2(at.x, CROWD.y - at.y) / CROWD, level).a; }
+float dotAt(vec2 at, float level) { return textureLod(uPeople, vec2(at.x, CROWD.y - at.y) / CROWD, level).r; }
 
 // The two drawings on either side of a moment in the loop, and how far between.
 vec3 around(float moment, float many) {
@@ -71,7 +71,7 @@ vec2 placeOf(float drawing, float across) {
 float sharp(int who, float drawing, vec2 q, float level) {
   vec4 cell = FRAME[who];
   float across = CYCLE[who].z;
-  return dotAt(cell.xy + cell.zw * placeOf(drawing, across) + q, level);
+  return dotAt((cell.xy + cell.zw * placeOf(drawing, across) + q) * .5, max(level - 1., 0.));
 }
 
 // Part of the sheet holds copies already blurred by .1, .2 and .4 m, called 0, 1
@@ -79,7 +79,7 @@ float sharp(int who, float drawing, vec2 q, float level) {
 float misty(float which, float drawing, vec2 p) {
   float cell = 64. * exp2(-which);
   vec2 q = clamp(vec2(.5 + p.x / REACH, 1. - (p.y + FAR_BELOW) / REACH) * cell, .5, cell - .5);
-  vec2 from = vec2(which > 1.5 ? 1024. : 0., which > .5 ? 1480. : 1224.);
+  vec2 from = vec2(which > 1.5 ? 1024. : 0., which > .5 ? 868. : 612.);
   return dotAt(from + placeOf(drawing, 32.) * cell + q, 0.);
 }
 

@@ -37,22 +37,22 @@ const panel: Photo = {
   alt: "Board members with the December panel’s speakers, including Rashi Wathore of BLDA",
 };
 
-const booth = moment("about-booth", [700, 1400], 933, "Two board members smiling on either side of the UBLDA banner");
-const table = moment("about-table", [700, 1400], 933, "Two board members with their arms around each other in front of a handmade UBLDA poster");
+const booth = moment("about-booth", [700, 1050, 1400], 933, "Two board members smiling on either side of the UBLDA banner");
+const table = moment("about-table", [700, 1050, 1400], 933, "Two board members with their arms around each other in front of a handmade UBLDA poster");
 
 // Two rows that pass each other as the page scrolls.
 const rows: Photo[][] = [
   [
     table,
     moment("kitchen", [900, 1600], 1067, "Two board members laughing together in a kitchen"),
-    moment("laugh", [700, 1395], 1140, "A board member in a baseball cap laughing on a couch"),
-    moment("duo", [700, 1400], 1013, "Two board members side by side in a lecture hall"),
+    moment("laugh", [700, 1050, 1395], 1140, "A board member in a baseball cap laughing on a couch"),
+    moment("duo", [700, 1050, 1400], 1013, "Two board members side by side in a lecture hall"),
   ],
   [
     moment("floor", [700, 1100], 734, "Three board members sitting together with their arms around each other"),
     booth,
-    moment("selfie", [700, 1400], 1167, "Two board members smiling close together in a selfie"),
-    moment("wolverine", [700, 1400], 1012, "Three board members with their arms around each other below a stuffed wolverine in a glass case"),
+    moment("selfie", [700, 1050, 1400], 1167, "Two board members smiling close together in a selfie"),
+    moment("wolverine", [700, 1050, 1400], 1012, "Three board members with their arms around each other below a stuffed wolverine in a glass case"),
     moment("banner", [700, 1100], 734, "Two board members in front of the UBLDA banner, one holding a laptop"),
   ],
 ];

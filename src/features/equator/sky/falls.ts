@@ -125,7 +125,7 @@ export type Fall = {
 
 /** Lets rain, snow and fog fall in the canvas while the drawing beside it shows
     none. `drawing` says so itself: data-live once it covers the still, and
-    data-frozen when it has stopped moving. */
+    data-dry when it leaves rain and snow to this one. */
 export function falls(el: HTMLCanvasElement, drawing: HTMLCanvasElement, read: () => Fall | undefined) {
   const on = el.getContext("2d");
   if (!on) return { wake() {}, stop() {} };
@@ -141,7 +141,7 @@ export function falls(el: HTMLCanvasElement, drawing: HTMLCanvasElement, read: (
   let paced = 1; // Fewer pixels where even this is slow.
   let slow = 0;
 
-  const covered = () => "live" in drawing.dataset && !("frozen" in drawing.dataset);
+  const covered = () => "live" in drawing.dataset && !("dry" in drawing.dataset);
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = el;
     scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(MOST_PIXELS / (w * h || 1))) * paced;
@@ -166,7 +166,8 @@ export function falls(el: HTMLCanvasElement, drawing: HTMLCanvasElement, read: (
     const { width: w, height: h } = el;
     on.setTransform(1, 0, 0, 1, 0, 0);
     on.clearRect(0, 0, w, h);
-    if (light.fog > 0.02) {
+    // A drawing without rain and snow still has its own fog.
+    if (light.fog > 0.02 && !("live" in drawing.dataset)) {
       const { fog } = colors(light), haze = on.createLinearGradient(0, 0, 0, h);
       haze.addColorStop(0, fog(0.25 * light.fog));
       haze.addColorStop(1, fog(0.6 * light.fog));
@@ -239,7 +240,7 @@ export function falls(el: HTMLCanvasElement, drawing: HTMLCanvasElement, read: (
   });
   size.observe(el);
   sight.observe(el);
-  change.observe(drawing, { attributeFilter: ["data-live", "data-frozen"] });
+  change.observe(drawing, { attributeFilter: ["data-live", "data-dry"] });
   document.addEventListener("visibilitychange", wake);
   return {
     wake,

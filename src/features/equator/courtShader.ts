@@ -29,6 +29,8 @@ export { courtPictures as ART } from "./courtPictures";
 /** Dots the drawing may have on sharp screens. It reads pictures, so it can
     afford more of them than one that works everything out. */
 export const MOST_PIXELS = 4_200_000;
+export const SHARE = (wide: number, tall: number, upright: boolean, still: number) =>
+  upright ? still / 2.5 / 1000 : Math.max(tall, wide * 0.4286) / 1600;
 
 // The three cameras of the renders: where the page opens, half way in and at the glass. A
 // direction is FORWARD * lens + SIDEWAYS * (q.x + shift) + up * (q.y + shift),
@@ -104,6 +106,7 @@ const float LOWER = 3.85, HALL = 8.65;                                     // fl
 // Right before the lens a flake would be a white blot on the building.
 #define SNOW_UP_TO 5
 #define COLUMNS_SHOWN
+#define TABLES_ALONE
 // A few people who take their time.
 #define QUIET
 ${PLANE}${NOISE}${SKY}${MOON}${STAR}${FALLING}${WEATHER}${PEOPLE}${PASSERS}${ROOMS}${TONE}
@@ -146,8 +149,11 @@ const float LAMPS = 1.5;                                        // what a full d
 // The same light on one dot: from an even sky, the sun and the lamps. Then
 // whether the dot is solid or sky, and how much of the open sky it mirrors.
 struct Dot { vec3 sky, sun, lamps; float solid, shine; };
+// A light copy (lighter.ts) has fewer dots. Places and levels are counted in those of the full
+// picture, and this is the level that has as many as the copy.
+float least = 0., leastWay = 0.;
 vec3 light(sampler2D from, vec2 uv, float level) { return pow(textureLod(from, uv, level).rgb, vec3(2.2)); }
-float mask(vec2 at, float level) { return textureLod(uMask, at / (uUpright ? MASK_TALL : MASK), level).r; }
+float mask(vec2 at, float level) { return textureLod(uMask, at / (uUpright ? MASK_TALL : MASK), max(level, least) - least).r; }
 // Where a camera saw a point that lies this way from it, as on its picture plane.
 vec2 shot(int from, vec3 r) { return vec2(dot(r, SIDEWAYS[from]), r.y) / max(dot(r, FORWARD[from]), .01) * LENSES[from].x - LENSES[from].yz; }
 
@@ -156,14 +162,16 @@ Dot blend(Dot a, Dot b, float k) { return Dot(mix(a.sky, b.sky, k), mix(a.sun, b
 Dot fromOpening(vec2 q, float level) {
   // Below its edge lie only the words. The building goes on there as its mirror image, out of focus.
   float below = COURT.y - q.y;
+  level = max(level, least);
   if (below > 0.) { q.y = COURT.y + .11 * (1. - exp(-below / .11)); level = max(level, min(1. + 14. * below, 5.)); }
   vec2 at = uUpright ? (q - COURT_TALL) * UNIT_TALL : vec2(q.x < COURT.x ? (q.x - COURT.x) * STRIP / .70 + STRIP : (q.x - COURT.x) * UNIT + STRIP, (q.y - COURT.y) * UNIT);
   // Past its left edge, far behind the words on the widest screens, it goes on in a soft mirror.
   if (at.x < 0.) { level = max(level, min(-at.x * .06, 3.5)); at.x = -at.x; }
   at = clamp(at, vec2(.5 * exp2(level)), (uUpright ? vec2(1280., 1000.) : vec2(2336., 1600.)) - .5 * exp2(level));
   vec2 uv = (at + vec2(0., uUpright ? 500. : 800.)) / (uUpright ? TALL : WIDE);
+  float l = level - least;
   // Only twigs reach its top, and above it is open sky.
-  return Dot(light(uBySky, uv, level), light(uBySun, uv, level), light(uByLamps, uv, level) * LAMPS,
+  return Dot(light(uBySky, uv, l), light(uBySun, uv, l), light(uByLamps, uv, l) * LAMPS,
     mask(at + vec2(0., uUpright ? 1500. : 2400.), level) * smoothstep(.455, .415, q.y), mask(at * .5, max(level - 1., 0.)));
 }
 // Where one of the pictures for the way in begins on its picture plane.
@@ -174,7 +182,9 @@ float shows(int from, vec2 q) {
   return clamp((min(min(low.x, low.y), min(high.x, high.y)) - .002) / .05, 0., 1.);
 }
 Dot onTheWay(int from, vec2 q, float level) {
+  level = max(level, leastWay);
   vec2 size = uUpright ? WAY_HIGH : WAY_WIDE, at = clamp((q - corner(from)) * (uUpright ? WAY_UNIT_TALL : WAY_UNIT), vec2(.5 * exp2(level)), size - .5 * exp2(level));
+  level -= leastWay;
   vec2 uv = (at + vec2(0., from == 1 ? size.y : 0.)) / (size * vec2(1., 2.)), masks = textureLod(uWayMask, uv, level).rg;
   return Dot(light(uWaySky, uv, level), light(uWaySun, uv, level), light(uWayLamps, uv, level) * LAMPS, masks.x, masks.y);
 }
@@ -367,7 +377,7 @@ vec3 court(vec3 o, vec3 d, float px) {
       float cover = 1. - pow(1. - clamp(1.02 * mask(g * unit + vec2(0., uUpright ? 500. : 800.), level) - .02, 0., 1.), 1.7);
       if (cover > 0.) {
         vec2 uv = g * unit * .5 / (uUpright ? TALL : WIDE);
-        level = max(level - 1., 0.);
+        level = max(level - 1. - least, 0.);
         Dot tree = Dot(light(uBySky, uv, level), light(uBySun, uv, level), light(uByLamps, uv, level) * LAMPS, 1., 0.);
         vec3 oak = mix(vec3(1.), vec3(.88, .97, 1.14), uSettled * (1. - uDay)) * lit(tree, mix(1., smoothstep(-2.5, 2.5, q.y * 14.6 + 10.5 - uShadow), smoothstep(.24, .14, uFrom.y)), 1.) * mix(1., .72, wet * step(uSettled, .3));
         // The small trees stand nearer than the oak does, always before what is behind them.
@@ -385,6 +395,8 @@ vec3 court(vec3 o, vec3 d, float px) {
 void main() {
   vec2 at = gl_FragCoord.xy / uRes;
   float px = 1. / (frame.z * lens.x);
+  least = log2((uUpright ? TALL.x : WIDE.x) / float(textureSize(uBySky, 0).x));
+  leastWay = log2((uUpright ? WAY_HIGH.x : WAY_WIDE.x) / float(textureSize(uWaySky, 0).x));
   vec2 across_ = ((gl_FragCoord.xy - frame.xy) / frame.z + lens.yz) / lens.x;
   vec3 way = ahead + right * across_.x + vec3(0., across_.y, 0.);
   if (uFog > 0.) drifting(eye, way);

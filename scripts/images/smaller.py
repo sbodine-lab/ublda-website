@@ -11,6 +11,8 @@ from PIL import Image
 
 PUBLIC = Path(__file__).parents[2] / "public"
 SMALLER = {
+    # The two rows of photos on /about, on phones.
+    1050: [f"team/moments/{name}" for name in ("about-booth", "about-table", "duo", "laugh", "selfie", "wolverine")],
     # The year on the home page, and the evening two of the speakers came.
     1100: ["guests/parker-wide", "events/after-lewis-close", "events/panel-four", "events/board-2026",
            "events/bernstein-group", "events/damon", "consulting/arc-ambassadors"],
@@ -18,8 +20,8 @@ SMALLER = {
     600: [f"guests/{name}" for name in ("bernstein", "damon", "joshi", "lewis", "page", "parker", "wathore")] + ["consulting/ross-sky"],
 }
 
-# These two carry the width of their full size in the name.
-FULL = {"consulting/arc-ambassadors": "consulting/arc-ambassadors-1400", "consulting/ross-sky": "consulting/ross-sky-1000"}
+# These carry the width of their full size in the name.
+FULL = {**{name: f"{name}-{1395 if name.endswith('laugh') else 1400}" for name in SMALLER[1050]}, "consulting/arc-ambassadors": "consulting/arc-ambassadors-1400", "consulting/ross-sky": "consulting/ross-sky-1000"}
 
 for width, photos in SMALLER.items():
     for name in photos:

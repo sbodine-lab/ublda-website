@@ -81,6 +81,8 @@ const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath
 const chunkFor = (source) => manifest[source]
   ?? Object.values(manifest).find((chunk) => chunk.name === path.parse(source).name && !chunk.isEntry)
 const SHELL = 'src/features/equator/site.ts'
+// Comes last, because pages open without it (src/features/equator/motion.ts).
+const SCENES = 'src/features/equator/scrollScenes.ts'
 const club = (name) => `src/features/equator/${name}.tsx`
 const PAGE_FILES = {
   '': club('Home'), about: club('About'), events: club('EventsPage'), join: club('JoinPage'),
@@ -109,12 +111,15 @@ const filesFor = (source) => {
   }
   add(chunkFor(SHELL))
   add(chunkFor(source))
-  return { files: [...files], sheets: [...sheets] }
+  const first = files.size
+  add(chunkFor(SCENES))
+  return { files: [...files].slice(0, first), scenes: [...files].slice(first), sheets: [...sheets] }
 }
+const preload = (file) => `<link rel="modulepreload" crossorigin fetchpriority="low" href="/${file}" />`
 // The words come first. Everything here waits its turn behind them and their fonts.
 const preloadsFor = (files) => [
   ...PAGE_FONTS.map((font) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}" />`),
-  ...files.map((file) => `<link rel="modulepreload" crossorigin fetchpriority="low" href="/${file}" />`),
+  ...files.map(preload),
 ].join('\n    ')
 // The full styles stand after the words. Chrome never ranks a stylesheet below the
 // picture at the top of a page, so they are asked for after it.
@@ -230,7 +235,7 @@ const htmlFor = async (route, like = route) => {
   const source = pageFile(like)
   if (!source) return page
   const words = await wordsFor(like)
-  const { files, sheets } = filesFor(source)
+  const { files, scenes, sheets } = filesFor(source)
   const first = STYLESHEET.exec(page)
   if (!first || !REST.test(page) || !page.includes('<div id="root"></div>')) throw new Error('index.html has changed shape. Update htmlFor in scripts/prepare-github-pages.mjs.')
   const all = [first[2], ...sheets]
@@ -242,7 +247,7 @@ const htmlFor = async (route, like = route) => {
     .replace('<script type="module"', '$& fetchpriority="low"')
     .replace('</head>', () => `  ${preloadsFor(files)}\n    <style id="first-styles">${styles}</style>\n    ${early.tag}\n  </head>`)
     .replace(REST, () => `<noscript>${all.map((file) => `<link rel="stylesheet" href="/${file}" />`).join('')}${NOTE}</noscript>`)
-    .replace('<div id="root"></div>', () => `<div id="root">${words}</div>${lateStyles(all)}`)
+    .replace('<div id="root"></div>', () => `<div id="root">${words}</div>${lateStyles(all)}${scenes.map((file) => `\n    ${preload(file)}`).join('')}`)
   const hashes = [early, opening, catalog].filter(({ tag }) => page.includes(tag)).map(({ hash }) => hash)
   return page.replace("script-src 'self'", () => `script-src 'self' ${hashes.join(' ')}`)
 }
@@ -252,7 +257,7 @@ const leadTo = (route, address, name) => withMeta(html, route)
   .replace('<div id="root"></div>', `<div id="root"></div>\n    <p style="margin: 2rem; font: 1.125rem/1.5 sans-serif"><a href="${escapeAttr(address)}">${name}</a></p>`)
 const LEADS = { unsubscribe: [REMOVAL_FORM_URL, 'Unsubscribe from UBLDA emails'], admin: [VISITORS_URL, 'Website visitors'] }
 
-for (const source of new Set([SHELL, club('EventRecap'), ...Object.values(PAGE_FILES)])) {
+for (const source of new Set([SHELL, SCENES, club('EventRecap'), ...Object.values(PAGE_FILES)])) {
   if (!chunkFor(source)) console.warn(`No manifest entry for ${source}; its pages ship without a full preload.`)
 }
 

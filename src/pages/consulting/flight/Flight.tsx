@@ -4,6 +4,7 @@ import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { holdPlace, useMotionPaused } from "../../../features/equator/motionPreference";
 import { byHand } from "../../../features/equator/webgl";
+import { bring, insist } from "../../../lib/insist";
 import { savingData } from "../../../lib/network";
 import { noCard, pacer } from "../webgl";
 import { follow, placeOn, spring, type Page } from "./follow";
@@ -42,8 +43,7 @@ function onThePage() {
 async function loadGround(phone: boolean): Promise<Ground | undefined> {
   for (const type of ["avif", "webp"])
     try {
-      const answer = await fetch(`/consulting/ross-ground${phone ? "-mobile" : ""}.${type}`);
-      const picture = await createImageBitmap(await answer.blob());
+      const picture = await createImageBitmap(await bring(`/consulting/ross-ground${phone ? "-mobile" : ""}.${type}`));
       return { picture, covers: phone ? [-40, -150, 190, 115] : [-190, -150, 190, 115] };
     } catch {
       /* The next format. */
@@ -170,7 +170,7 @@ export function Flight() {
         // A processor would need a tenth of a second for each view. The courtyard's
         // own photograph climbs just as far with it and never stutters.
         if (plain() || (byHand() && !(window as { softClouds?: boolean }).softClouds)) throw new Error("pictures are enough");
-        const { createFlight } = await import("./renderer");
+        const { createFlight } = await insist(() => import("./renderer"));
         upright = isUpright(el.clientWidth / el.clientHeight);
         drawing = await createFlight(el, isPhone(), upright, () => gone);
         size();

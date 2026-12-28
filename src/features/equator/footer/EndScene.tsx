@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { sparing } from "../../../lib/network";
+import { insist } from "../../../lib/insist";
+import { savingData } from "../../../lib/network";
+import { lookForKept, strain } from "../lighter";
 import { useMotionPaused } from "../motionPreference";
 import { useFading } from "../sky/changing";
 import { Falls } from "../sky/Falls";
@@ -7,6 +9,7 @@ import { weatherOf } from "../sky/ground";
 import { useSky, watchWeather } from "../sky/useSky";
 import type { State } from "./endScene";
 import { FOLDER, UPRIGHT } from "./endView";
+import { lean } from "./lean";
 
 /** The end of every page: the 6th floor gallery at Ross, looking out over Ann
     Arbor at the hour and in the weather there now. */
@@ -21,8 +24,8 @@ export function EndScene() {
   const [near, setNear] = useState(false);
   const [close, setClose] = useState(false);
   const [restored, setRestored] = useState(0);
-  // Nothing will move, so the picture scrolls with the page.
-  const [plain, setPlain] = useState(false);
+  // The camera won't move, so the page moves the picture: one that is drawn, or the still.
+  const [resting, setResting] = useState<"drawn" | "still">();
 
   useEffect(() => {
     const el = canvas.current!;
@@ -39,7 +42,8 @@ export function EndScene() {
     const lost = (event: Event) => {
       event.preventDefault();
       delete el.dataset.live;
-      delete el.dataset.frozen;
+      delete el.dataset.dry;
+      strain();
     };
     const found = () => setRestored((count) => count + 1);
     sight.observe(el);
@@ -62,13 +66,13 @@ export function EndScene() {
     if (!near) return;
     let gone = false;
     let scene: ReturnType<typeof import("./endScene").startScene>;
-    const load = sparing() ? Promise.reject() : import("./endScene");
-    load.then(({ startScene }) => {
+    const load = savingData() ? Promise.reject() : Promise.all([insist(() => import("./endScene")), lookForKept()]);
+    load.then(([{ startScene }]) => {
       if (gone) return;
-      scene = startScene(canvas.current!, () => state.current!, { gaveUp: () => setPlain(true) });
+      scene = startScene(canvas.current!, () => state.current!, { settled: (drawn) => setResting(drawn ? "drawn" : "still") });
       wake.current = scene?.wake;
-      setPlain(!scene);
-    }).catch(() => setPlain(true));
+      setResting(scene ? undefined : "still");
+    }).catch(() => setResting("still"));
     return () => {
       gone = true;
       wake.current = undefined;
@@ -76,13 +80,15 @@ export function EndScene() {
     };
   }, [near, restored]);
 
+  useEffect(() => (resting && !paused ? lean(canvas.current!.parentElement!) : undefined), [resting, paused]);
+
   // The words are white until the sun is nearly up, so they need the dark still.
   const still = near && sky ? `${FOLDER}still-${sky.bright ? sky.hour : "night"}${sky.light.settled > 0.5 ? "-snow" : ""}` : undefined;
   const weather = sky ? weatherOf(sky.light, sky.light.settled > 0.5 ? "snow" : "bare") : "fair";
   const under = still && still + (weather === "fair" ? "" : `-${weather}`);
   useFading(picture, under);
   return (
-    <div className="end-scene" data-still={plain || paused ? "" : undefined} aria-hidden="true">
+    <div className="end-scene" data-still={paused ? "" : undefined} data-resting={resting} aria-hidden="true">
       {still && (
         <picture>
           <source media={UPRIGHT} srcSet={`${under}-portrait.avif`} type="image/avif" />

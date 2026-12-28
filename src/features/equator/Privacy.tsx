@@ -51,8 +51,9 @@ export function Privacy() {
             remembers paused animation, saved opportunities, event RSVPs, your
             place on a page and which club photos and featured opportunities you
             have seen. That stays on your device. So does anything you type in the
-            resources search. It also keeps some of the site’s own files, so the
-            next page opens faster. Answers you haven’t sent stay in the open tab until you
+            resources search. It also keeps the pages you
+            read and some of the site’s own files, so they open faster and
+            without a connection. Answers you haven’t sent stay in the open tab until you
             close or reload it.
           </p>
           <p>
@@ -105,7 +106,7 @@ export function Privacy() {
         <h2>Changes</h2>
         <div>
           <p>
-            In effect since <time dateTime="2026-12-27">December 27, 2026</time>.
+            In effect since <time dateTime="2026-12-28">December 28, 2026</time>.
             If this policy changes, we will update this page and the date.
           </p>
         </div>

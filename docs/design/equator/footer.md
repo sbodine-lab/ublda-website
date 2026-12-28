@@ -13,7 +13,13 @@ All pages share it. Only the words change. The consulting pages have their own
 - `src/features/equator/footer/EndScene.tsx` shows a still and loads the drawing
   when a reader is about a screen away.
 - `endScene.ts` loads the pictures, follows the card with the links and draws. A
-  device that falls behind gets fewer pixels, then the still.
+  device that falls behind gets fewer pixels, then a drawing in bands. See "Slow
+  lines and weak devices" in `ross-court.md`.
+- `lean.ts` moves the finished picture as the card rises, where the camera can't:
+  while the processor draws and over the still. It ends on the same view.
+- `strips.ts` cuts the pictures up for the graphics card. In Firefox a strip of an
+  upright picture stays empty, so they are opened upside down and each strip turns back.
+  Check the footer in Firefox after any change there.
 - `endShader.ts` mixes the pictures with the live sky and draws rain, snow, fog,
   the sun and the moon. Its `pane()` turns a point of the picture into metres on
   the glass, so it has the place of the camera in it.
@@ -45,6 +51,8 @@ All pages share it. Only the words change. The consulting pages have their own
   scripts/end-stills/make.py` and again with `snow` and the four hours,
   with `rain grey` and with `snow grey`. The ones with `-snow` are for snow on
   the ground, those with `-rain` and `-grey` for that weather.
+- After changing `room-*`, `ledge-*` or `city-*`, run `python scripts/images/light.py
+  end` for the light copies.
 - `glass*` is the part of the stills that is clear glass, from
   `scripts/end-stills/glass.py`. Rain and snow fall behind it (see "Weather
   without the live drawing" in `ross-court.md`).

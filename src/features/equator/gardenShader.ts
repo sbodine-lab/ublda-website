@@ -28,6 +28,11 @@ export const ART: Art[] = [
   picture("uTallMasks", "tall-masks"),
 ];
 
+export const SHARE = (wide: number, tall: number, upright: boolean) => {
+  const [w, h, dots] = upright ? [0.4, 0.56, 960] : [0.88, 0.55, 1200];
+  return tall / (2 * Math.min(h, (w * tall) / wide)) / dots;
+};
+
 export const VERTEX = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uPointer;
@@ -94,13 +99,13 @@ out vec4 color;
 ${NOISE}${SKY}${MOON}${STAR}${TONE}
 const vec3 FROM = vec3(0., 1.6, 2.);                              // where the pictures were taken
 const float ROOF = 15.17, BAY = 5.1, TABLES = 23.;
-const float PER = 1200.;                                          // dots of a picture in one unit of the view
+float per;                                                        // dots of a picture in one unit of the view
 float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
 
 // Where a point of the room is in the pictures, and which sharpness suits it.
 vec2 seen(vec3 p) { return (p.xy - FROM.xy) / (p.z - FROM.z); }
 vec2 on(vec2 q) { return uUpright ? vec2((q.x + .58) / 1.16, (q.y + .2) / 1.6) : vec2((q.x + .95) / 1.9, (q.y + .2) / 1.6); }
-float level(vec3 p) { return log2(pixel * (p.z - eye.z) / (p.z - FROM.z) * PER * (uUpright ? .8 : 1.)) - .35; }
+float level(vec3 p) { return log2(pixel * (p.z - eye.z) / (p.z - FROM.z) * per) - .35; }
 float mask(sampler2D masks, vec2 uv, float which, float l) { return textureLod(masks, vec2((clamp(uv.x, .002, .998) + which) / 3., uv.y), l).r; }
 vec3 lit(sampler2D day, sampler2D lamp, sampler2D masks, vec2 uv, float l) {
   vec3 d = textureLod(day, uv, l).rgb, w = textureLod(lamp, uv, l - .4).rgb;
@@ -210,6 +215,7 @@ vec3 above(vec3 d) {
 }
 
 void main() {
+  per = float(textureSize(uRoomDay, 0).x) / (uUpright ? 1.16 : 1.9);
   vec3 d = vec3(at, 1.);
   standing(d);
   vec3 c = held.rgb;

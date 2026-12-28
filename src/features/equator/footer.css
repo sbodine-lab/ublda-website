@@ -32,7 +32,8 @@
   overflow: clip;
   background: var(--solid);
 }
-.end-scene :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.end-scene :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; transform: var(--lean, none); transform-origin: 0 0; }
+.end-scene[data-resting] { background: var(--floor); }
 /* As in footer/endView.ts, so the drawing takes over from the still unseen. */
 .eq-site .end-scene img { max-width: none; object-fit: cover; object-position: 35% 50%; border-radius: 0; filter: none; }
 .end-scene canvas { opacity: 0; }
@@ -55,14 +56,14 @@
 @media (max-height: 800px) {
   .club-invite { gap: 18px; padding-top: 90px; }
 }
-/* Low windows and large text: one thing below the other. The same without a
-   live drawing, which has to follow the card. */
+/* Low windows and large text: one thing below the other. The same with motion
+   paused, because the picture would have to follow the card. */
 @media (max-height: 34.99em) {
   .end-scene { grid-row: 1; position: relative; height: auto; }
   .club-invite { position: relative; padding-block: 76px 24px; }
 }
 .end-scene[data-still] { grid-row: 1; position: relative; height: auto; }
-.end-scene[data-still] + .end-invite .club-invite { position: relative; }
+.end-scene:is([data-still], [data-resting="still"]) + .end-invite .club-invite { position: relative; }
 /* Upright, the words stand over the town and leave as the card comes. */
 @media (max-aspect-ratio: 21/20) {
   .eq-site .end-scene img { object-position: 61.5% 40%; }

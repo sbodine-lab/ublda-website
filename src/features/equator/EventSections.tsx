@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useClock } from "../../lib/useClock";
 import { buildGCalUrl } from "../../lib/calendarLinks";
 import { events, EVENT_BOUNDARIES, isPastEvent, type ClubEvent } from "../../lib/events";
 import { MEET_THE_CLUBS } from "../../lib/recruiting";
 import { BLDA_URL } from "./content";
+import { measure } from "./motion";
 import { markFormOpened, useRsvpRecord } from "../../lib/rsvpStatus";
 
 // Meet the Clubs is a student fair, so it has no listing of its own. The empty
@@ -69,7 +69,7 @@ function EventRecap({ event, preview }: { event: ClubEvent; preview: boolean }) 
     if (!preview && hash === `#${event.id}` && detail.current) detail.current.open = true;
   }, [event.id, hash, preview, locationKey]);
   return (
-    <details className="eq-event-recap" ref={detail} id={preview ? undefined : event.id} onToggle={() => ScrollTrigger.refresh(true)}>
+    <details className="eq-event-recap" ref={detail} id={preview ? undefined : event.id} onToggle={() => measure(true)}>
       <summary>
         <time dateTime={event.isoDate}>{event.date}</time>
         <div className="eq-event-recap-heading">

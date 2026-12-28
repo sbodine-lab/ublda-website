@@ -1,17 +1,21 @@
 // Draws the room at the end of every page. EndScene.tsx loads this once a reader
 // gets near, and shows a still until the first frame is ready.
+import { bring } from "../../../lib/insist";
 import { gallery } from "../art";
+import { addressOf, LIGHT, lighter } from "../lighter";
+import { bandsNeeded, inParts, stopwatch } from "../parts";
 import { between, type Light, mix } from "../sky/light";
 import { wanted } from "../sky/overhead";
 import { plates } from "../sky/plates";
 import type { Sun } from "../sky/sun";
 import { shootingStars, stillness } from "../sky/stillness";
 import { awaitingWeather, type Sky } from "../sky/useSky";
-import { inStrips } from "../strips";
-import { goPlain } from "../webgl";
+import { inStrips, modern } from "../strips";
+import { drawingOn, goPlain } from "../webgl";
 import { roomLight, townOf } from "./endLight";
 import { FRAGMENT, PACK, VERTEX } from "./endShader";
-import { CITY, CITY_SCALE, CITY_SCALE_UPRIGHT, CITY_UPRIGHT, FOLDER, LEDGE, LEDGE_UPRIGHT, ROOM, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
+import { CITY, CITY_UPRIGHT, END, LEDGE, LEDGE_UPRIGHT, ROOM, ROOM_SCALE, ROOM_SCALE_UPRIGHT, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
+import { covered, isPinned, leanOf } from "./lean";
 import { mist } from "./mist";
 
 const FRAME = 1000 / 30;
@@ -42,27 +46,22 @@ function link(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   return program;
 }
 
-const PLAIN: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
+/** Opened upside down where that can be trusted. Its strips turn back (see strips.ts). */
+const TURNED = modern();
+const PLAIN: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none", ...(TURNED && { imageOrientation: "flipY" }) };
 const nextFrame = () => new Promise(requestAnimationFrame);
 
 type Options = {
   /** Seconds that have already passed in the picture. */
   clock?: number;
-  /** Called when nothing moves any more: the still is back, or one picture of this sky stays. */
-  gaveUp?: () => void;
+  /** Called when the camera stays at rest, so lean.ts moves the picture. `drawn` is false when the still is back. */
+  settled?: (drawn: boolean) => void;
 };
 
 /** Starts drawing in the canvas. Returns undefined where the still is better. */
-export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 0, gaveUp }: Options = {}) {
-  // Without a graphics card the still stays.
-  const gl = el.getContext("webgl2", {
-    alpha: false,
-    antialias: false,
-    depth: false,
-    powerPreference: "low-power",
-    failIfMajorPerformanceCaveat: true,
-  });
-  if (!gl) goPlain();
+export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 0, settled }: Options = {}) {
+  // Without WebGL the still stays.
+  const { gl, gently } = drawingOn(el);
   if (!gl || gl.isContextLost()) return;
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const packer = link(gl, VERTEX, PACK);
@@ -81,9 +80,11 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   let live = false; // The drawing covers the still.
   let visible = true;
   let last = 0;
-  let quality = 1;
   let slow = 0;
-  let tired = false; // Too slow to move, so one picture of each new sky. Rain and snow go on in Falls.tsx.
+  let parts: ReturnType<typeof inParts> | undefined; // On a device that needs several frames for a picture.
+  let resting = false; // The camera stays at rest and the page moves the picture (lean.ts).
+  let tired = false; // Too slow even for that, so one picture of each new sky. In both rain and snow fall in Falls.tsx.
+  const watch = stopwatch(gl);
   let halted = false;
   let drift = 32 + clock * 1.6;
   let risen = -1;
@@ -120,7 +121,9 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   // The clouds are shared with the opening of the home page. Their helper works
   // in unit 0 and hangs them in units 1 and 2. Ours follow, then those being packed.
   const art = gallery(gl, program);
-  const clouds = plates(art);
+  // The full pictures, or light copies where those do as well or the line is slow.
+  let folder = "";
+  const clouds = plates(art, (file) => folder + file);
   const UNITS = ["uRoomDay", "uRoomLamps", "uRoomMasks", "uCityDay", "uCityNight", "uCityMasks", "uTrail", "uLedge"];
   const [WORK, OURS, PACKING] = [0, 3, 3 + UNITS.length];
   const [CITIES, TRAIL, SNOW] = [3, 6, 7]; // Where in UNITS these start.
@@ -157,15 +160,11 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
   };
-  const picture = async (name: string) => {
-    const answer = await fetch(`${FOLDER}${name}.avif`, { signal: leaving.signal });
-    if (!answer.ok) throw new Error(name);
-    return createImageBitmap(await answer.blob(), PLAIN);
-  };
+  const picture = async (name: string) => createImageBitmap(await bring(await addressOf(folder + END + name), leaving.signal), PLAIN);
   const upload = async (image: ImageBitmap, mips: boolean, part?: number[]) => {
     at(WORK);
     const made = texture(mips);
-    const strips = inStrips(gl, made, image, { mips, part });
+    const strips = inStrips(gl, made, image, { mips, part, turned: TURNED });
     do {
       await nextFrame();
       if (gone) throw new Error("The reader has left.");
@@ -179,6 +178,11 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     } finally {
       image.close();
     }
+  };
+  const choose = () => {
+    const tall = el.clientHeight, turned = upright.matches;
+    const dots = (tall * Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (el.clientWidth * tall || 1)))) / (2 * viewOf(el.clientWidth / tall || 1, turned).h);
+    folder = lighter(dots / (turned ? ROOM_SCALE_UPRIGHT : ROOM_SCALE), LIGHT.end[turned ? "upright" : "wide"], `${END}room${turned ? "-upright" : ""}-day`) ? "light/" : "";
   };
   /** Loads a picture of four gray tiles and joins them in one texture. The whole
       can be larger than a phone's graphics take. */
@@ -238,6 +242,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   const gather = async () => {
     if (loading || missing) return;
     loading = true;
+    choose();
     try {
       const need = lacking();
       const part = upright.matches ? "-upright" : "";
@@ -266,19 +271,21 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = el;
-    sharp = Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (w * h || 1))) * quality;
+    sharp = Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (w * h || 1)));
+    parts?.drop();
     const [wide, tall] = [Math.max(1, Math.round(w * sharp)), Math.max(1, Math.round(h * sharp))];
     if (el.width !== wide || el.height !== tall) [el.width, el.height] = [wide, tall];
     round = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
   };
-  /** How much of the picture the card covers, now and when the page ends. */
-  const covered = () => {
-    const box = el.getBoundingClientRect();
-    const end = footer.getBoundingClientRect().bottom;
-    const over = card.getBoundingClientRect();
-    const tall = box.height || 1;
-    const part = (y: number) => Math.min(1, Math.max(0, y / tall));
-    return { box, over, now: part(box.bottom - over.top), most: pinned ? part(end - over.top) : 0 };
+  const scene = el.parentElement!;
+  /** How much of the picture the card covers, as far as the camera has to know. */
+  const cover = () => {
+    const over = covered(scene, pinned);
+    return resting ? { ...over, now: 0, leaning: over.now } : { ...over, leaning: 0 };
+  };
+  const rest = () => {
+    resting = true;
+    settled?.(true);
   };
   /** Answers whether the sky changed. */
   const settle = (step: number) => {
@@ -307,9 +314,10 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     set("uTurned", outside().turned);
     return true;
   };
-  const paint = (step: number, { box, over, now, most } = covered()) => {
+  /** Sets everything the drawing needs to know for a picture of this share of the canvas. */
+  const pose = (step: number, { box, over, now, most, leaning } = cover(), share = 1) => {
     gl.useProgram(program);
-    gl.viewport(0, 0, el.width, el.height);
+    const [tall, dots] = [Math.round(el.height * share), sharp * share];
     risen = risen < 0 || !step ? now : risen + (now - risen) * (1 - Math.exp(-step * 14));
     view = viewOf(el.width / el.height, upright.matches, risen, most);
     // The camera breathes a little and leans with the pointer.
@@ -323,15 +331,30 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     set("uCity", ...(cut(loaded.town) ? CITY_UPRIGHT : CITY));
     set("uLedgeAt", ...(cut(loaded.ledge) ? LEDGE_UPRIGHT : LEDGE));
     set("uPiled", loaded.ledge ? 1 : 0);
-    set("uPixel", (2 * view.h) / el.height);
-    set("uSharp", Math.max(0, Math.log2(((cut(loaded.town) ? CITY_SCALE_UPRIGHT : CITY_SCALE) * 2 * view.h) / el.height) - 0.5));
+    set("uPixel", (2 * view.h) / tall);
+    set("uSharp", folder ? -Math.log2(LIGHT.end[cut(loaded.room) ? "upright" : "wide"]) : 0);
     set("uTime", clock);
     set("uDrift", drift);
-    set("uCard", (over.left - box.left + 1) * sharp, (over.right - box.left - 1) * sharp, (box.bottom - over.bottom + round) * sharp, (box.bottom - over.top - round) * sharp);
+    // A picture that the page moves is drawn whole, because the card uncovers it again.
+    if (resting) set("uCard", 0, 0, 0, 0);
+    else set("uCard", (over.left - box.left + 1) * dots, (over.right - box.left - 1) * dots, (box.bottom - over.bottom + round) * dots, (box.bottom - over.top - round) * dots);
     const copy = words.firstElementChild!.getBoundingClientRect();
-    set("uWords", ((copy.left + copy.right) / 2 - box.left) * sharp, (box.bottom - (copy.top + copy.bottom) / 2) * sharp, (copy.width / 2) * sharp, (copy.height / 2) * sharp);
-    set("uSoft", Math.min(210, 0.22 * box.height) * sharp);
+    // Where the words are in the picture as it was drawn.
+    const { scale, x, y } = leanOf(el.width / el.height, upright.matches, leaning, leaning && most);
+    const [across, down] = [((copy.left + copy.right) / 2 - box.left - x * box.width) / scale, ((copy.top + copy.bottom) / 2 - box.top - y * box.height) / scale];
+    set("uWords", across * dots, (box.height - down) * dots, (copy.width / 2 / scale) * dots, (copy.height / 2 / scale) * dots);
+    set("uSoft", Math.min(210, 0.22 * box.height) * dots);
+  };
+  const paint = (step: number, over = cover()) => {
+    pose(step, over);
+    gl.viewport(0, 0, el.width, el.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  /** From now on each picture takes several frames. */
+  const divide = (bands: number | "gently") => {
+    goPlain();
+    gl.useProgram(program);
+    parts = inParts(gl, program, bands);
   };
   // The trail of the mouse in the mist. It is small, so it goes in anew each time.
   const trace = () => {
@@ -352,6 +375,10 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       set("uHalted", 0);
       ready = true;
       resize();
+      if (gently) {
+        divide("gently");
+        rest();
+      } else if (bandsNeeded()) divide(bandsNeeded());
     }
     gl.useProgram(program);
     const busy = art.receive();
@@ -365,15 +392,33 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     return !busy && !!loaded.town && (live ? !lacking().room : !short());
   };
   const show = () => {
+    if (halted) el.dataset.dry = "";
+    else delete el.dataset.dry;
     if (!live) el.dataset.live = "true";
     live = true;
   };
   const draw = (now: number) => {
     if (gl.isContextLost()) return;
     request = requestAnimationFrame(draw);
+    const bands = watch.look();
+    if (parts?.going) {
+      // The view moves on, so what was begun is out of date.
+      if (holding() || Math.abs(cover().now - risen) > 0.0005) parts.drop();
+      else {
+        gl.useProgram(program);
+        const able = parts.more(now);
+        if (parts.shown) show();
+        // Under the card, stopping would be a jump, so that waits for the card to leave.
+        if (able || risen > 0.02) return;
+        parts.close();
+        parts = undefined;
+        tired = true;
+        rest();
+      }
+    }
     if (!prepared()) return;
     const { sky } = state();
-    const stopped = tired && !state().held;
+    const stopped = (tired || !!parts) && !state().held;
     if (stopped !== halted) {
       halted = stopped;
       set("uHalted", halted ? 1 : 0);
@@ -384,8 +429,6 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       if (settle(0) || !last) {
         set("uAge", -1);
         paint(0);
-        if (halted) el.dataset.frozen = "";
-        else delete el.dataset.frozen;
         show();
       }
       last = now;
@@ -396,36 +439,19 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     const passed = now - last;
     const still = idle.seconds(now);
     const clear = !!light && light.day < 0.01 && light.cover < 0.5 && !(light.rain + light.fog) && light.snow < 0.25;
-    const star = falling(now, still, clear, !!light && light.moon[2] > 0);
+    const star = parts ? undefined : falling(now, still, clear, !!light && light.moon[2] > 0);
     // Thirty frames a second suit the slow light. The view follows the scroll,
     // so it gets every frame while it moves.
-    const card = covered();
-    const gliding = (!!star || Math.abs(card.now - risen) > 0.0005) && quality === 1;
+    const card = cover();
+    const gliding = !!star || Math.abs(card.now - risen) > 0.0005;
     // A page left open for minutes draws half as often.
     const pace = still > 300 ? 2 : 1;
-    if (last && !gliding && passed < FRAME * pace - 4) return;
-    // A device that can't keep up gets fewer pixels, then a picture that doesn't
-    // move. One without a graphics card shows it in a few frames.
-    const crawling = passed > 180;
-    slow = last && passed > 45 * pace ? slow + (crawling ? 4 : 1) : Math.max(0, slow - 1);
-    if (slow > 12) {
-      slow = 0;
-      quality *= crawling ? 0.5 : 0.8;
-      // Under the card it would be a jump, so that waits for the card to leave.
-      if (quality < 0.5 && risen < 0.02) {
-        tired = true;
-        goPlain();
-        quality = 1;
-        resize();
-        paint(0, card);
-        last = 0;
-        gaveUp?.();
-        return;
-      }
-      quality = Math.max(quality, 0.5);
-      resize();
+    if (last && !gliding && passed < (parts ? 500 * (pace - 1) : FRAME * pace - 4)) return;
+    if (!parts) {
+      slow = last && passed > 45 * pace ? slow + (passed > 180 ? 4 : 1) : Math.max(0, slow - 1);
+      if (bands || slow > 12) divide(bands || 4);
     }
-    const step = last ? Math.min(passed, 100) / 1000 : 0;
+    const step = last ? Math.min(passed, parts ? 2500 : 100) / 1000 : 0;
     last = now;
     clock += step;
     drift += step * (1 + 3 * (light?.wind ?? 0.2));
@@ -439,15 +465,22 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     set("uAge", star ? star.age : -1);
     // Its path is laid out for the hero. Here it falls past the panes beside the words.
     if (star) set("uPath", ...star.path.map((v, i) => (i % 2 ? v - 0.8 : v + 0.78)));
-    paint(step, card);
-    show();
+    if (!parts) {
+      paint(step, card);
+      watch.start();
+      return show();
+    }
+    pose(step, card, gliding ? parts.hurried : 1);
+    if (gliding) parts.hurry(now);
+    else parts.begin(now);
+    if (parts.shown) show();
   };
 
   const run = () => {
     cancelAnimationFrame(request);
     last = 0;
     if (gone || gl.isContextLost() || !visible || document.hidden) return;
-    pinned = getComputedStyle(el.parentElement!).position === "sticky";
+    pinned = isPinned(scene);
     if (short()) void gather();
     request = requestAnimationFrame(draw);
   };
@@ -490,6 +523,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     size.disconnect();
     sight.disconnect();
     art.close();
+    parts?.close();
     all.forEach(drop);
     gl.deleteProgram(program);
     gl.deleteProgram(packer);
@@ -500,7 +534,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   };
   const giveUp = () => {
     stop();
-    gaveUp?.();
+    settled?.(false);
   };
   size.observe(el);
   size.observe(words);

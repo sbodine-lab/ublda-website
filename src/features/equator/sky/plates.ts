@@ -10,8 +10,8 @@ const CHANGE = 6; // Seconds for one photograph of clouds to give way to the nex
 
 /** Looks after the clouds in one drawing. Only the photograph that the hour
     and the weather call for is loaded. glsl/sky.ts reads it, and the one
-    before it while that fades. */
-export function plates(on: ReturnType<typeof gallery>) {
+    before it while that fades. `named` says which copy of a file to load. */
+export function plates(on: ReturnType<typeof gallery>, named = (file: string) => file) {
   const upright = matchMedia(UPRIGHT);
   // Its place in PHOTOS, its kind of sky and its file.
   type Plate = { photo: number; kind: number; file: string };
@@ -20,7 +20,7 @@ export function plates(on: ReturnType<typeof gallery>) {
   let forming = 1;
   const pick = (hour: Hour, cover: number): Plate => {
     const photo = photoFor(hour, cover);
-    return { photo, kind: kindFor(cover), file: PHOTOS[photo].file + (upright.matches ? "-portrait" : "") };
+    return { photo, kind: kindFor(cover), file: named(PHOTOS[photo].file + (upright.matches ? "-portrait" : "")) };
   };
   const art = ({ file }: Plate): Art => ({ name: "uClouds", file });
   return {

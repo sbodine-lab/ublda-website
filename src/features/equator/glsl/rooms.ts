@@ -10,18 +10,31 @@
     Upload the sheet flipped (v up), with mipmaps, trilinear, clamped both ways
     and without premultiplied alpha: the tables keep their coverage in it.
     pixel is always the size of a pixel in metres where the ray lands. It picks
-    the mipmap, so nothing depends on neighbouring pixels and no seams show. */
+    the mipmap, so nothing depends on neighbouring pixels and no seams show.
+    A scene that defines TABLES_ALONE only wants hallTables() with COLUMNS_SHOWN, up to head
+    height. It gets by with tables.avif, a grey sheet cut from the other by scripts/images/sheets.py. */
 export const ROOMS = `
 uniform sampler2D uRooms;
+#ifdef TABLES_ALONE
+const vec2 SHEET = vec2(312., 1792.);
+#define COVER r
+#else
 const vec2 SHEET = vec2(1424., 1792.);
+#define COVER a
+#endif
 // Where each picture lies in the sheet: left, bottom, width and height.
 const vec4 END_LAMPS = vec4(8., 28., 384., 1756.);
 const vec4 END_SKY = vec4(408., 28., 384., 1756.);
 const vec4 REAR = vec4(1008., 1110., 400., 666.);
 const vec4 REAR_SOFT = vec4(1208., 922., 160., 160.);
+#ifdef TABLES_ALONE
+const vec4 TABLES = vec4(8., 8., 176., 1776.);
+const vec4 NEAR_SOFT = vec4(200., 8., 104., 160.);
+#else
 const vec4 TABLES = vec4(808., 8., 176., 1776.);
-const vec4 POSTS = vec4(1208., 434., 134., 296.);
 const vec4 NEAR_SOFT = vec4(1208., 746., 104., 160.);
+#endif
+const vec4 POSTS = vec4(1208., 434., 134., 296.);
 const vec4 OFFICE = vec4(996., 894., 96., 192.);
 // The hall repeats every six panes, from the joint at x 2.33 on.
 const float HALL_START = 2.33, HALL_LONG = 22.2, HALL_BAY = 3.7;
@@ -70,9 +83,9 @@ float hallTables(vec2 xy, float soft) {
   if (xy.y < 8.55) xy = vec2(2. * (HALL_START + HALL_BAY) - xy.x, xy.y + 4.8);
   float along = (xy.x - HALL_START) / HALL_LONG, wide = smoothstep(.14, .75, soft);
   bool low = xy.y < 10.65;
-  float a = low ? dots(TABLES, vec2((xy.y - 8.55) / 2.2, fract(along)), clamp(log2(soft * 45.), 0., 3.)).a
-    : dots(POSTS, vec2((xy.y - 10.55) / 6.7, fract(along * 6. + .5)), clamp(log2(soft * 22.), 0., 3.)).a;
-  if (wide > 0.) a = mix(a, dots(NEAR_SOFT, vec2((xy.y - 8.55) / 8.7, fract(along)), 0.).a, wide);
+  float a = low ? dots(TABLES, vec2((xy.y - 8.55) / 2.2, fract(along)), clamp(log2(soft * 45.), 0., 3.)).COVER
+    : dots(POSTS, vec2((xy.y - 10.55) / 6.7, fract(along * 6. + .5)), clamp(log2(soft * 22.), 0., 3.)).COVER;
+  if (wide > 0.) a = mix(a, dots(NEAR_SOFT, vec2((xy.y - 8.55) / 8.7, fract(along)), 0.).COVER, wide);
 #ifdef QUIET
   // Two of the nine tables stay. The others are cut in the gaps between them.
   float seat = fract(along) * HALL_LONG;

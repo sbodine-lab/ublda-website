@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { Check } from "lucide-react";
 import type { Values } from "../../lib/siteForms";
 import { consultantLook, isLong, memberLook, studies } from "./cardLooks";
+import { insist } from "../../lib/insist";
 import type { CardGradient } from "./cardGradient";
 import { useDeviceReducedMotion, useMotionPaused } from "./motionPreference";
 import "./memberCard.css";
@@ -38,7 +39,7 @@ export function MemberCard({ id, values, done = false, since, gradient }: Member
     const { drawing, still } = now.current;
     // Without WebGL the plain gradient underneath stays. It comes back if a
     // phone short of memory takes the drawing away.
-    import("./cardGradient")
+    insist(() => import("./cardGradient"))
       .then(({ drawCard }) => (left ? null : drawCard(art.current!, words.current!, JSON.parse(drawing), still, stop)))
       .then((card) => {
         if (!card) return;

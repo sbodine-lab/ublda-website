@@ -4,6 +4,16 @@ import { savingData } from "../../lib/network";
 /** Marks the site for falls.css: this device has no graphics card, or a weak one. */
 export const goPlain = () => void (document.documentElement.dataset.plain = "");
 
+/** The WebGL of a live picture of Ross. `gently` is true where the processor has to draw it. */
+export function drawingOn(canvas: HTMLCanvasElement) {
+  const ask = (failIfMajorPerformanceCaveat: boolean) =>
+    canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "low-power", failIfMajorPerformanceCaveat });
+  const card = ask(true), gl = card ?? ask(false);
+  if (window.forStills) return { gl, gently: false };
+  if (!card) goPlain();
+  return { gl, gently: !card || byHand() };
+}
+
 let found: "nothing" | "card" | "processor" | undefined;
 /** What this device draws 3D with. Most browsers refuse a processor when asked
     to, and the others give its name. */

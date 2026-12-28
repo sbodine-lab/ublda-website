@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { roomLight, townOf } from '../src/features/equator/footer/endLight.ts'
 import { CITY, CITY_UPRIGHT, LEDGE, LEDGE_UPRIGHT, ROOM, ROOM_UPRIGHT, viewOf } from '../src/features/equator/footer/endView.ts'
+import { leanOf } from '../src/features/equator/footer/lean.ts'
 import { FAIR, lightOf, seasonOf } from '../src/features/equator/sky/light.ts'
 import { moonAt } from '../src/features/equator/sky/moon.ts'
 
@@ -40,6 +41,25 @@ test('when the page ends the town and the sill stand above the card', () => {
     // On a phone the menu covers the top.
     const menu = upright(w, h) ? 2 * view.h * (62 / h) : 0
     assert.ok(view.y + view.h - menu > 0.08, `${w} x ${h}: towers`)
+  }
+})
+
+test('a picture that the page moves shows what the camera would see', () => {
+  for (const [w, h, card] of [[1440, 900, 395], [1920, 1080, 395], [1024, 768, 420], [768, 1024, 440], [390, 844, 557]]) {
+    const [aspect, most] = [w / h, card / h]
+    const from = viewOf(aspect, upright(w, h))
+    for (const risen of [0, most / 3, most]) {
+      const to = viewOf(aspect, upright(w, h), risen, most), { scale, x, y } = leanOf(aspect, upright(w, h), risen, most)
+      const name = `${w} x ${h} at ${risen.toFixed(2)}`
+      for (const [across, down] of [[0.2, 0.1], [0.7, 0.5]]) {
+        // The same point of the room, from where it is on the screen through the picture at rest.
+        const [u, v] = [(across - x) / scale, (down - y) / scale]
+        assert.ok(Math.abs(from.x - from.w + 2 * from.w * u - (to.x - to.w + 2 * to.w * across)) < 1e-9, name)
+        assert.ok(Math.abs(from.y + from.h - 2 * from.h * v - (to.y + to.h - 2 * to.h * down)) < 1e-9, name)
+      }
+      // It reaches the sides, the top and the card.
+      assert.ok(x < 1e-9 && x + scale > 1 - 1e-9 && y < 1e-9 && y + scale > 1 - risen - 1e-9, name)
+    }
   }
 })
 

@@ -31,7 +31,7 @@ const PEOPLE = "https://michiganross.umich.edu/faculty-research/faculty/";
 const ARC_REPORT = "https://ss-usa.s3.amazonaws.com/c/204801/media/19006b2966d93925788633410692394/2026%20arc%20Thrift%20Stores%20Annual%20Report.pdf";
 
 /** Every width of someone's cut-out headshot, for srcset. scripts/images/cutouts.py makes the smaller two. */
-export const cutoutSet = (id: string) => [420, 640, 900].map((w) => `/guests/${id}-cut-${w}.webp ${w}w`).join(", ");
+export const cutoutSet = (id: string) => [300, 420, 640, 900].map((w) => `/guests/${id}-cut-${w}.webp ${w}w`).join(", ");
 
 export const speakers: Profile[] = [
   {

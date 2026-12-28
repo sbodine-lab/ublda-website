@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMotionPaused } from "./motionPreference";
+import { insist } from "../../lib/insist";
 import type { Stage } from "./stories/models/engine";
 import { useSaver, watchLoss } from "./webgl";
 import "./community.css";
@@ -54,7 +55,7 @@ function Building() {
     const start = async () => {
       started = true;
       try {
-        const [{ createStage }, { models }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/roadmap")]);
+        const [{ createStage }, { models }] = await insist(() => Promise.all([import("./stories/models/engine"), import("./stories/models/roadmap")]));
         await quiet();
         if (gone) return;
         const made = createStage(surface, models);

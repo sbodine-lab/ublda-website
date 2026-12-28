@@ -36,8 +36,9 @@ def stills(hours, snow, weather):
         browser = p.chromium.launch(executable_path=os.environ.get("CHROME"), args=["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         for name, (w, h), most, small, words in SHAPES:
             page = browser.new_page(viewport={"width": w, "height": h})
-            # The page turns software drawing down. For stills it is fine.
-            page.add_init_script("""const get = HTMLCanvasElement.prototype.getContext;
+            # The page draws gently in software and may take lighter pictures. For stills it takes the full ones, whole.
+            page.add_init_script("""window.forStills = true;
+                const get = HTMLCanvasElement.prototype.getContext;
                 HTMLCanvasElement.prototype.getContext = function (kind, how) {
                   return get.call(this, kind, how && { ...how, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true });
                 };
