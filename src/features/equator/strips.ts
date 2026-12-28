@@ -1,18 +1,15 @@
-const PIXELS = 1_000_000; // In one strip.
+import type { Opened } from "./opener";
 
-/** Browsers from before this can't be trusted to turn a picture upside down and
-    leave its colors alone. */
-export const modern = () => "popover" in HTMLElement.prototype;
+const PIXELS = 1_000_000; // In one strip.
 
 /** Fills a texture with a picture, or with a part of it given as left, top,
     width and height. A grey one takes a quarter of the room. A whole photo at once holds the page up, often while
-    someone scrolls, so it goes in as strips. Call `fill` once a frame.
-    Firefox hands over nothing from a strip of a picture unless one of the two was turned upside
-    down. So a picture that has to stay upright is opened `turned`, and each strip turns back. */
+    someone scrolls, so it goes in as strips. Call `fill` once a frame. With `turned` the texture
+    gets it upside down. */
 export function inStrips(
   gl: WebGL2RenderingContext,
   texture: WebGLTexture,
-  picture: ImageBitmap,
+  picture: Opened,
   { mips = false, grey = false, turned = false, part = [0, 0, picture.width, picture.height] }: { mips?: boolean; grey?: boolean; turned?: boolean; part?: number[] } = {},
 ) {
   const [left, top, wide, tall] = part;
@@ -26,11 +23,7 @@ export function inStrips(
   };
   const cut = () => {
     const high = Math.min(rows, tall - done), from = top + done;
-    createImageBitmap(picture, left, turned ? picture.height - from - high : from, wide, high, {
-      premultiplyAlpha: "none",
-      colorSpaceConversion: "none",
-      ...(turned && { imageOrientation: "flipY" }),
-    }).then((it) => (strip = it), () => (failed = true));
+    picture.cut([left, turned ? picture.height - from - high : from, wide, high], turned).then((it) => (strip = it), () => (failed = true));
   };
   bind();
   gl.texStorage2D(gl.TEXTURE_2D, mips ? Math.floor(Math.log2(Math.max(wide, tall))) + 1 : 1, grey ? gl.R8 : gl.RGBA8, wide, tall);
