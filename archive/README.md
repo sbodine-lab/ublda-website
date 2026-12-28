@@ -12,6 +12,7 @@ Each file has the path it used to have. To bring one back, move `archive/src/pag
 | `src/features/equator/ClassList.tsx` | The classes Scott Page teaches, with a cut paper picture for each. |
 | `src/features/equator/catalogMotion.ts` | The script that moved /opportunities with the scroll before `opportunityCatalog.css` did it. |
 | `src/features/equator/stories` | A button that ran Page's team experiment on a new puzzle, and the older `models/table.ts` with a round table and speech bubbles. |
+| `src/features/equator/stories/models/props.ts` | Coins, birds, a flag, confetti, puffs of smoke and a table that no 3D scene uses. |
 | `public/stories` | The scenes that stood behind each speaker's headshot and an older picture of the December panel. |
 | `tests/team-model.test.ts` | The test for Page's team experiment. |
 | `src/features/equator/About.tsx`, `about.css`, `scenes/about.ts` | The About page over the terracotta wall, with one pane of glass that the story slid through. |

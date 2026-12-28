@@ -39,20 +39,19 @@ function useTicker(target: number) {
   return now;
 }
 
-function countdownParts(ms: number): [number, string][] {
+/** What is left of a wait, in whole days, hours, minutes and seconds. */
+function split(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
-  const d = Math.floor(s / 86400);
-  const h = Math.floor((s % 86400) / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  return d > 0 ? [[d, "d"], [h, "h"], [m, "m"]] : [[h, "h"], [m, "m"], [sec, "s"]];
+  return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
+}
+
+function countdownParts(ms: number): [number, string][] {
+  const { d, h, m, s } = split(ms);
+  return d > 0 ? [[d, "d"], [h, "h"], [m, "m"]] : [[h, "h"], [m, "m"], [s, "s"]];
 }
 
 function countdownSentence(ms: number) {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  const d = Math.floor(s / 86400);
-  const h = Math.floor((s % 86400) / 3600);
-  const m = Math.floor((s % 3600) / 60);
+  const { d, h, m } = split(ms);
   if (d > 0) return `Starts in ${d} ${d === 1 ? "day" : "days"} and ${h} ${h === 1 ? "hour" : "hours"}`;
   if (h > 0) return `Starts in ${h} ${h === 1 ? "hour" : "hours"} and ${m} ${m === 1 ? "minute" : "minutes"}`;
   return `Starts in ${Math.max(1, m)} ${m <= 1 ? "minute" : "minutes"}`;
