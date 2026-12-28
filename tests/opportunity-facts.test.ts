@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-// @ts-expect-error a plain script without types
 import { htmlText, judge, monthDays, plain, site } from '../scripts/opportunities/facts.mjs'
 
 const today = '2027-01-10'

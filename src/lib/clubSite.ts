@@ -9,6 +9,6 @@ export async function loadPage(pathname: string) {
   const { pageAt, ConsultingFooter } = await site()
   const address = canonicalPublicPath(pathname)
   const parts = [EquatorSite, pageAt(address), address.startsWith('/consulting') ? ConsultingFooter : undefined]
-  const here = await Promise.all(parts.map((part) => part?.load() ?? true))
+  const here = await Promise.all(parts.map((part) => part ? part.load() : Promise.resolve(true)))
   if (here.includes(false)) throw new Error('A module of this page did not load')
 }

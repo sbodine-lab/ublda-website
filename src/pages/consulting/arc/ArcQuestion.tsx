@@ -82,7 +82,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
       if (here === seen) return;
       seen = here;
       if (seen) {
-        load();
+        void load();
         // Someone who comes back finds it as it is there, not on its way.
         camera.set(-scene.getBoundingClientRect().top);
         gsap.ticker.add(tick);

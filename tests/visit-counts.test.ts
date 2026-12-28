@@ -70,7 +70,7 @@ test('compares with the period before only when all of it was counted', () => {
 test('junk is dropped', () => {
   const s = script()
   for (const body of [{}, { page: '/x?q=1' }, { page: '=1+1' }, { page: 5 }, { form: 'constructor' }, { form: 'nope' }]) s.post(body)
-  assert.equal(s.tabs.Counts, undefined)
+  assert.ok(!('Counts' in s.tabs))
   s.post({ page: '/', source: '=HYPERLINK()', device: 'Phone', email: 'a@b.co' })
   assert.deepEqual(s.tabs.Counts.slice(1).map((r) => [...r]), [['2026-12-22', 'page', '/', 1]])
   for (let i = 0; i < 200; i++) s.post({ page: `/junk-${i}` })

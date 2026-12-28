@@ -21,6 +21,17 @@ export default defineConfig([
     },
   },
   {
+    // Work that finishes later has to be waited for, or marked with `void` when it
+    // looks after its own errors. A forgotten one fails without anyone noticing.
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: { parserOptions: { project: './tsconfig.app.json', tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
+      '@typescript-eslint/await-thenable': 'error',
+    },
+  },
+  {
     // Build steps and checks. The functions they hand to a page run in a browser.
     files: ['scripts/**/*.mjs', 'eslint.config.js'],
     extends: [js.configs.recommended],

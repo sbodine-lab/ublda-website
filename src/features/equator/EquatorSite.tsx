@@ -83,7 +83,7 @@ export default function EquatorSite() {
     document.title = titleFor(pathname);
     let disposed = false;
     // `true` waits for scrolling to end, so measuring never stops a flick.
-    document.fonts.ready.then(() => {
+    void document.fonts.ready.then(() => {
       if (!disposed) ScrollTrigger.refresh(true);
     });
     return () => {

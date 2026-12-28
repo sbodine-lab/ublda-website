@@ -117,6 +117,8 @@ export function Flight() {
       shown = "";
       size();
     };
+    /** For a photograph that came later. If it was swapped again or got lost, the next one asks again. */
+    const redress = () => void dress().catch(() => { dressing = dressed; });
     let landing = false;
     const land = async () => {
       if (landing || !drawing) return;
@@ -196,8 +198,8 @@ export function Flight() {
       const place = placeOn(page, at);
       follow.timeline?.progress(place.climb);
       const ending = y + innerHeight * 2.5 > page.endFrom;
-      if (ending || (y > 0 && page.climbTo !== undefined)) start();
-      if (ending) land();
+      if (ending || (y > 0 && page.climbTo !== undefined)) void start();
+      if (ending) void land();
       // A little past the opening, so it is there before it comes back into view.
       const climbing = page.climbTo !== undefined && at < page.climbTo + page.screen * 1.4;
       const here = ready && drawing && !drawing.lost() && (climbing ? dressed : place.land > 0 && drawing.hasGround());
@@ -242,7 +244,7 @@ export function Flight() {
       measure();
       // The next page starts where it is, not on the way there from this one.
       camera.set(scrollY);
-      dress();
+      redress();
     };
     measure();
     gsap.ticker.add(tick);
@@ -250,7 +252,7 @@ export function Flight() {
       measure();
       // A canvas that changes size is empty, so it is drawn again before anyone sees it.
       if (size() && el.dataset.live) drawing!.draw(shot(placeOn(page, camera.to(scrollY, 0)), el.width / el.height), clock);
-      dress();
+      redress();
       clearTimeout(turning);
       turning = window.setTimeout(() => {
         turned = upright !== undefined && isUpright(el.clientWidth / el.clientHeight) !== upright;
@@ -260,14 +262,14 @@ export function Flight() {
     sizing.observe(document.body);
     // A turned or zoomed screen fetches the photograph again in another size.
     const arrived = ({ target }: Event) => {
-      if ((target as Element).closest?.(".ross-layer")) dress();
+      if ((target as Element).closest?.(".ross-layer")) redress();
     };
     document.addEventListener("load", arrived, true);
     // The clouds are worked out once the first view is up and all is quiet.
     let idle = 0;
     const settled = () => {
       idle = window.setTimeout(() => {
-        if (page.climbTo !== undefined) start();
+        if (page.climbTo !== undefined) void start();
       }, 700);
     };
     if (document.readyState === "complete") settled();
