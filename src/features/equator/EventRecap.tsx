@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { MorphLink } from "./MorphLink";
+import { Extra } from "../../components/Extra";
 import { EveningPhoto } from "./EveningPhoto";
 import { Cutout } from "./SpeakerCollage";
 import { speakers } from "./speakerProfiles";
@@ -57,7 +58,7 @@ export function EventRecap({ path }: { path: string }) {
         </ul>
       </header>
       <Story label="What happened" beats={recap.parts} load={models[recap.id]} pictures={`/stories/${recap.id}`} />
-      {recap.evening && <EveningPhoto {...recap.evening} />}
+      {recap.evening && <Extra><EveningPhoto {...recap.evening} /></Extra>}
       {recap.photo && (
         <figure className="recap-photo"><img {...photo} style={{ objectPosition: focus }} loading="lazy" decoding="async" /></figure>
       )}

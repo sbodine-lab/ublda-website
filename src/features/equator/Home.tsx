@@ -6,6 +6,7 @@ import { FilmPlayer, FilmReel } from "./ClubFilm";
 import { CoffeeChats } from "./CoffeeChats";
 import { BLDA_URL } from "./content";
 import { Conversations } from "./Conversations";
+import { Extra } from "../../components/Extra";
 import { HeroScene } from "./HeroScene";
 import { SCENES, useScene } from "./heroScenes";
 import { Growing } from "./HomeCommunity";
@@ -49,7 +50,7 @@ export function Home() {
     <>
       {FILM_READY && <FilmPlayer dialog={dialog} />}
       <div className={"club-opening" + light}>
-        <HeroScene key={scene} scene={scene} />
+        <Extra><HeroScene key={scene} scene={scene} /></Extra>
         <div className="club-first">
           <section className="club-hero">
             <div>

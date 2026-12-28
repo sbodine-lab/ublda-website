@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Extra } from "../../components/Extra";
 import { PhotoLogo } from "./PhotoLogo";
 import "./whyJoin.css";
 
@@ -33,7 +34,7 @@ export function WhyJoin() {
         <Link className="club-btn is-navy" to="/join">Join UBLDA</Link>
       </div>
       <div className="why-body">
-        <PhotoLogo />
+        <Extra><PhotoLogo /></Extra>
         <ol className="why-reasons">
           {reasons.map(({ title, text }) => (
             <li key={title}>

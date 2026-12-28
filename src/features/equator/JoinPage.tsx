@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { BLDA_URL } from "./content";
 import { GuidedForm } from "./GuidedForm";
+import { Extra } from "../../components/Extra";
 import { HeroScene } from "./HeroScene";
 import { SCENES } from "./heroScenes";
 import { MeetTheClubs, RecruitingTimeline } from "./Recruiting";
@@ -101,7 +102,7 @@ export function JoinPage() {
   return (
     <div className="joinup">
       <div className={"joinup-open" + under(sky)}>
-        <HeroScene scene="join" />
+        <Extra><HeroScene scene="join" /></Extra>
         <h1>Join UBLDA</h1>
         <div className="joinup-ways" id="sign-up" ref={root} data-open={open.program ?? ""}>
           {programs.map(({ id, title, line, act, form }) => (

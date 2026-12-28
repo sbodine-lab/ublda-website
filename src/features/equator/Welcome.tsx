@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { nameWords, type Values } from "../../lib/siteForms";
 import type { CardGradient } from "./cardGradient";
 import { isLong, memberLook, studies } from "./cardLooks";
+import { Extra } from "../../components/Extra";
 import { MemberCard } from "./MemberCard";
 import "./welcome.css";
 
@@ -74,7 +75,7 @@ export function Welcome({ values, note, children }: { values: Values; note: stri
         {children}
       </div>
       <div className="welcome-card" role="img" aria-label={`Your membership card. ${name}. ${about}. ${since}.`}>
-        <MemberCard id="membership" values={values} since={since} gradient={gradient} />
+        <Extra><MemberCard id="membership" values={values} since={since} gradient={gradient} /></Extra>
       </div>
       <div className="welcome-scene" aria-hidden="true">
         <svg viewBox="-600 0 2400 380">

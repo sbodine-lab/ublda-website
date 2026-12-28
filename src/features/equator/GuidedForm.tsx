@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { drafts } from "../../lib/drafts";
 import { bareUniqname, checkForm, countWords, nameWords, siteForms, tidy, type Field, type Values } from "../../lib/siteForms";
 import { FormProblem, FormTrap } from "./FormParts";
+import { Extra } from "../../components/Extra";
 import { MemberCard } from "./MemberCard";
 import { useMotionPaused } from "./motionPreference";
 import { showField, useSend } from "./useSend";
@@ -142,7 +143,7 @@ export function GuidedForm({ id, title, note, start, onChange, sent, onSent }: G
       )}
       {begun && id === "membership" && (
         <div className="guided-stage" aria-hidden="true">
-          <MemberCard id="membership" values={values} />
+          <Extra><MemberCard id="membership" values={values} /></Extra>
         </div>
       )}
       {state === "done" ? (
