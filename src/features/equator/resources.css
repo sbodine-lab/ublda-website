@@ -221,7 +221,7 @@
 .eq-site .res-names a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
 /* Feedback */
-.res-feedback form { display: grid; gap: 12px; max-width: 640px; padding: 4px 4px 28px; }
+.res-feedback form { display: grid; gap: 12px; max-width: 640px; padding: 4px 0 28px; }
 .res-feedback textarea { padding: 14px 16px; border: 1px solid #0a365899; border-radius: 16px; background: #fff; color: #0a3658; font: 1.0625rem/1.5 ClubSans, system-ui, sans-serif; resize: vertical; }
 .eq-site .res-feedback button {
   justify-self: start; min-height: 48px; padding: 0 28px; border: 0; border-radius: 99px; background: #0a3658; color: #faf9f6;

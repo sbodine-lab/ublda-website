@@ -36,9 +36,10 @@ export function board(root: HTMLElement, scenes: Scenes) {
         { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.5, ease: "power2.out", stagger: 0.035 },
         0.06,
       )
-      .fromTo(shots, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none", stagger: 0.035 }, 0.06)
+      // They show up as they come out from under the title, so it can always be read.
+      .fromTo(shots, { opacity: 0 }, { opacity: 1, duration: 0.14, ease: "none", stagger: 0.035 }, 0.2)
       // Before that nobody can point at them. The keyboard still can, see below.
-      .set(shots, { pointerEvents: "auto", stagger: 0.035 }, 0.1)
+      .set(shots, { pointerEvents: "auto", stagger: 0.035 }, 0.27)
       .fromTo(".board-title a", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "none" }, 0.72)
       .to({}, { duration: 0.12 });
     // Keyboard focus moves on to the settled photos, so it is never on a hidden

@@ -1,10 +1,3 @@
-/* Meet the Clubs, lined up under the join panel. */
-.mtc { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 0 12px; margin: 72px 24px 0; padding: 30px 0; border-radius: 28px; background: #0a3658; color: #fff; }
-.eq-site .edition .mtc p { margin: 0; padding: 0 var(--in); color: inherit; }
-.eq-site .edition .mtc .mtc-date { font: 400 clamp(2rem, 3.4vw, 3rem)/1 var(--serif); letter-spacing: -.03em; white-space: nowrap; }
-.eq-site .edition .mtc .mtc-words { font-size: 1.125rem; line-height: 1.4; text-wrap: balance; }
-.mtc-words strong { display: block; margin-bottom: 4px; font: 400 1.75rem/1.15 var(--serif); letter-spacing: -.02em; }
-
 .rush { container: rush / inline-size; padding: 88px 24px 0; color: var(--navy); }
 .program .rush { padding: 0 var(--edge) 72px; }
 .eq-site .edition .rush h2 { margin: 0 0 26px; font-size: var(--t-section); color: var(--navy); }
@@ -63,14 +56,10 @@
 @keyframes rush-draw { from { clip-path: inset(-20px 90% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
 
 @media (max-width: 767px) {
-  .mtc { gap: 10px; margin: 40px var(--edge) 0; padding: 20px 0 22px; border-radius: 22px; }
-  .eq-site .edition .mtc .mtc-date { white-space: normal; }
-  .mtc-words strong { font-size: 1.375rem; }
-  .eq-site .edition .mtc .mtc-words { font-size: 1rem; }
   .rush { padding: 64px var(--edge) 0; }
   .program .rush { padding-bottom: 56px; }
   .rush-contact { flex-wrap: wrap; }
   .rush-contact p { flex: 1 1 60%; }
   .eq-site .edition .rush .rush-contact a { width: 100%; justify-content: center; padding: 0 12px; }
 }
-@media (forced-colors: active) { .mtc, .rush-when { border: 1px solid CanvasText; } }
+@media (forced-colors: active) { .rush-when { border: 1px solid CanvasText; } }

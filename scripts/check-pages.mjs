@@ -9,8 +9,9 @@
 // 1. Every link, picture, font and script that a page or the code names has to be in dist/.
 // 2. Every address has to open on a phone without 3D and on a laptop with it: the code
 //    takes over from the drawn page, nothing throws, every file and picture arrives and
-//    nothing hangs over the side.
-// 3. The menu, Back, the page for unknown addresses and the forms have to work, and the
+//    nothing hangs over the side. No words may lie on top of other words anywhere on
+//    the way down.
+// 3. The panels on /join have to line up. The menu, Back, the page for unknown addresses and the forms have to work, and the
 //    pages that follow the calendar have to open later in the year.
 //
 // Nothing leaves the computer. Google gets a stand-in, so no form is really sent.
@@ -23,6 +24,7 @@ import { chromium } from 'playwright'
 import { menuPages } from '../src/features/equator/menuPages.ts'
 import { PUBLISHED_ROUTES } from '../src/lib/publishedRoutes.ts'
 import { canonicalPublicPath, movedTo } from '../src/lib/publicRoutes.ts'
+import { MEET_THE_CLUBS } from '../src/lib/recruiting.ts'
 import { CONSULTING_APPLICATIONS_OPEN, FORM_ENDPOINT, siteForms } from '../src/lib/siteForms.ts'
 
 const dist = path.resolve(import.meta.dirname, '../dist')
@@ -32,6 +34,7 @@ const LEAVES = ['/admin', '/unsubscribe']
 const ADDRESSES = ['/', ...PUBLISHED_ROUTES.map((route) => `/${route}`)].filter((address) => !LEAVES.includes(address))
 const PHONE = { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }
 const LAPTOP = { viewport: { width: 1440, height: 900 } }
+const TABLET = { viewport: { width: 820, height: 1100 }, isMobile: true, hasTouch: true }
 /** Pages opened at once. */
 const AT_ONCE = 4
 
@@ -196,6 +199,100 @@ async function look(page, fault) {
   for (const it of seen.broken) fault(`shows a broken picture, ${it.replace(base, '')}`)
 }
 
+/** Runs in the page: the pairs of texts that are drawn over each other on this screen. */
+const wordsOnWords = () => {
+  const { clientWidth, clientHeight } = document.documentElement
+  // How clearly an element shows, and the part of the screen it can show in.
+  const known = new Map([[document.documentElement, { clear: 1, box: [0, 0, clientWidth, clientHeight] }]])
+  const showing = (el) => {
+    if (known.has(el)) return known.get(el)
+    const around = showing(el.parentElement)
+    const style = getComputedStyle(el)
+    let { box } = around
+    if (style.position === 'fixed') box = [0, 0, clientWidth, clientHeight]
+    if (el !== document.body && (style.clipPath !== 'none' || /hidden|clip|auto|scroll/.test(style.overflow))) {
+      const it = el.getBoundingClientRect()
+      box = [Math.max(box[0], it.left), Math.max(box[1], it.top), Math.min(box[2], it.right), Math.min(box[3], it.bottom)]
+    }
+    const its = { clear: style.visibility === 'visible' ? around.clear * Number(style.opacity) : 0, box }
+    known.set(el, its)
+    return its
+  }
+  const lines = []
+  const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  while (all.nextNode()) {
+    const words = all.currentNode
+    const el = words.parentElement
+    // The menu lies over the page on purpose.
+    if (!words.data.trim() || el.closest('script, style, noscript, svg, option, .club-head')) continue
+    const { clear, box } = showing(el)
+    if (clear < 0.12) continue
+    const range = document.createRange()
+    range.selectNodeContents(words)
+    const size = parseFloat(getComputedStyle(el).fontSize)
+    for (const it of range.getClientRects()) {
+      // The letters fill the middle of their line.
+      const air = Math.max(0, (it.height - size * 0.72) / 2)
+      const at = [Math.max(it.left, box[0]), Math.max(it.top + air, box[1]), Math.min(it.right, box[2]), Math.min(it.bottom - air, box[3])]
+      if (at[2] - at[0] > 4 && at[3] - at[1] > 4) lines.push({ words, el, at })
+    }
+  }
+  // Words under a panel or a picture can't be seen.
+  const covers = (el) => {
+    const { opacity, backgroundColor } = getComputedStyle(el)
+    const [, , , see = '1'] = backgroundColor.match(/[\d.]+/g) ?? []
+    return Number(opacity) > 0.9 && (/^(IMG|CANVAS|VIDEO)$/.test(el.tagName) || Number(see) > 0.6)
+  }
+  const whole = (el) => (el.closest('p, li, h1, h2, h3, a, button, label, dd, dt') ?? el).textContent.trim().slice(0, 50)
+  const pairs = new Set()
+  lines.forEach((one, i) => {
+    for (const two of lines.slice(i + 1)) {
+      if (one.words === two.words) continue
+      const at = [Math.max(one.at[0], two.at[0]), Math.max(one.at[1], two.at[1]), Math.min(one.at[2], two.at[2]), Math.min(one.at[3], two.at[3])]
+      if (at[2] - at[0] < 3 || at[3] - at[1] < 3) continue
+      const stack = document.elementsFromPoint((at[0] + at[2]) / 2, (at[1] + at[3]) / 2)
+      const [top, low] = [stack.indexOf(one.el), stack.indexOf(two.el)].sort((a, b) => a - b)
+      if (top < 0 || stack.slice(top, low).some((el) => covers(el) && !el.contains(stack[low]))) continue
+      pairs.add(`"${whole(one.el)}" and "${whole(two.el)}"`)
+    }
+  })
+  return [...pairs]
+}
+
+/** Every text on the page can be read, all the way down. */
+async function read(page, fault) {
+  // elementsFromPoint leaves out what the pointer can't touch.
+  await page.addStyleTag({ content: '* { pointer-events: auto !important; }' })
+  for (let y = 0, end = 1; y < end; ) {
+    end = await page.evaluate((top) => {
+      scrollTo({ top, behavior: 'instant' })
+      return document.documentElement.scrollHeight - innerHeight
+    }, y)
+    await page.waitForTimeout(120)
+    // What still moves is over in a second, or in a few on a busy computer. What
+    // stays is a fault.
+    let [pair] = await page.evaluate(wordsOnWords)
+    for (let wait = 0; pair && wait < 12; wait++) {
+      await page.waitForTimeout(500)
+      ;[pair] = await page.evaluate(wordsOnWords)
+    }
+    if (pair) return fault(`draws words over words, ${pair}, ${Math.round(y)} pixels down`)
+    y += page.viewportSize().height * 0.35
+  }
+  const tall = await page.evaluate(() => [...document.querySelectorAll('main :is(p, li, dd) > a')].find((link) => {
+    const { top, bottom, height } = link.getBoundingClientRect()
+    if (link.getClientRects().length > 1 || height < parseFloat(getComputedStyle(link.parentElement).lineHeight) * 1.3) return false
+    // Only beside other words. A link on a line of its own can be as tall as it likes.
+    return [...link.parentElement.childNodes].some((it) => {
+      if (it.nodeType !== 3 || !it.data.trim()) return false
+      const range = document.createRange()
+      range.selectNodeContents(it)
+      return [...range.getClientRects()].some((line) => line.width > 1 && line.top + line.height / 2 > top && line.top + line.height / 2 < bottom)
+    })
+  })?.textContent)
+  if (tall) fault(`has a link that pushes the lines of its sentence apart, "${tall}"`)
+}
+
 const tasks = []
 /** One visit: opens an address, waits for the site and goes on with `steps`. */
 const visit = (where, device, address, steps, { at, ...options } = {}) => tasks.push([where, async (fault) => {
@@ -217,8 +314,10 @@ for (const address of only.length ? only : ADDRESSES) {
       const expected = movedTo(address) ?? address
       if (landed !== expected) fault(`went to ${landed}, not ${expected}`)
       await look(page, fault)
+      if (runs === noGraphics) await read(page, fault)
     }, { runs })
   }
+  visit(`${address} read on a laptop`, LAPTOP, address, read, { runs: noGraphics })
 }
 
 if (!only.length) {
@@ -229,6 +328,27 @@ if (!only.length) {
     for (const address of ['/', '/events', '/join', '/consulting/apply']) {
       visit(`${address} in ${days} days`, PHONE, address, look, { runs: noGraphics, at: new Date(Date.now() + days * 86_400_000) })
     }
+  }
+
+  // Meet the Clubs stands on the same columns as the two ways to join above it.
+  for (const [name, device] of [['phone', PHONE], ['tablet', TABLET], ['laptop', LAPTOP]]) {
+    visit(`The panels on /join on a ${name}`, device, '/join', async (page, fault) => {
+      const uneven = await page.evaluate(() => {
+        const edges = (what) => {
+          const range = document.createRange()
+          range.selectNodeContents(document.querySelector(what))
+          return range.getBoundingClientRect()
+        }
+        const panel = (what) => document.querySelector(what).getBoundingClientRect()
+        return {
+          'left side': panel('.joinup-ways').left - panel('.mtc').left,
+          'right side': panel('.joinup-ways').right - panel('.mtc').right,
+          date: edges('[data-way=membership] h2').left - edges('.mtc-date').left,
+          text: edges('[data-way=consulting] h2').left - edges('.mtc-words strong').left,
+        }
+      })
+      for (const [what, by] of Object.entries(uneven)) if (Math.abs(by) > 1) fault(`the ${what} of Meet the Clubs is ${Math.round(Math.abs(by))} pixels off`)
+    }, { runs: noGraphics, at: new Date(MEET_THE_CLUBS.over - 86_400_000) })
   }
 
   visit('The menu', PHONE, '/', async (page) => {

@@ -70,9 +70,11 @@
 .eq-site .eq-events-empty .club-btn { margin: 0; }
 .eq-event-recap { border-top: 1px solid #0a365850; scroll-margin-top: 90px; }
 .eq-event-recap:last-child { border-bottom: 1px solid #0a365850; }
+/* The dates' column, wide enough for the longest one on a single line. */
+:is(.eq-event-recap, .eq-fair) { --date: max(11.25rem, (100% - 150px) * .65 / 3); }
 .eq-event-recap summary {
   display: grid;
-  grid-template-columns: minmax(130px, 0.65fr) minmax(0, 2.35fr) 86px;
+  grid-template-columns: var(--date) minmax(0, 1fr) 86px;
   gap: 32px;
   align-items: start;
   padding: 38px 0;
@@ -96,7 +98,7 @@
 .eq-event-recap summary:hover .eq-event-expand, .eq-event-recap[open] .eq-event-expand { background: var(--eq-navy); color: var(--eq-gold); }
 .eq-event-recap[open] .eq-event-expand svg { transform: rotate(45deg); }
 .eq-event-recap-copy {
-  margin-left: calc((100% - 150px) * .65 / 3 + 32px);
+  margin-left: calc(var(--date) + 32px);
   padding: 0 118px 40px 0;
   max-width: 960px;
 }
@@ -152,7 +154,7 @@
 [data-motion-paused="true"] .eq-recap-still img { transition:none; scale:none; }
 
 /* The club fair, set like a row of the past events under it */
-.eq-fair { display: grid; grid-template-columns: minmax(130px, 0.65fr) minmax(0, 2.35fr) 86px; gap: 20px 32px; align-items: start; padding: 38px 0; border-block: 1px solid #0a365850; }
+.eq-fair { display: grid; grid-template-columns: var(--date) minmax(0, 1fr) 86px; gap: 20px 32px; align-items: start; padding: 38px 0; border-block: 1px solid #0a365850; }
 .eq-site .eq-fair-date { padding-top: 6px; font-size: 1.25rem; }
 .eq-site .eq-fair h3 { font-size: clamp(1.75rem, 2.8vw, 2.625rem); }
 .eq-site .eq-fair h3 + p { max-width: 640px; margin-top: 14px; font-size: 1.125rem; }

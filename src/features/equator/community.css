@@ -10,7 +10,7 @@
 .eq-site :is(.commons, .growing) a:not(.club-btn, .commons-clubs a):hover { text-decoration-thickness: 2px; }
 
 /* Home: the way into the roadmap. The building stands on the section's bottom edge. */
-.growing { position: relative; display: grid; align-items: center; min-height: clamp(620px, 100svh, 1040px); margin-top: clamp(80px, 10vw, 168px); padding: clamp(40px, 5vw, 80px) max(var(--edge, 24px), 9vw); background: #b0d9cf; color: #0a3658; overflow: clip; }
+.growing { position: relative; display: grid; align-items: center; min-height: clamp(620px, 100svh, 1040px); margin-top: clamp(80px, 10vw, 168px); padding: clamp(40px, 5vw, 80px) max(var(--edge, 24px), var(--align)); background: #b0d9cf; color: #0a3658; overflow: clip; }
 .growing > div:first-child { position: relative; z-index: 1; width: min(100%, 33vw); }
 .growing-art { position: absolute; inset: 0; display: flex; justify-content: flex-end; align-items: flex-end; }
 .growing-art canvas { width: 100%; height: 100%; }

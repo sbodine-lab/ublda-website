@@ -128,7 +128,7 @@ export function JoinPage() {
       </div>
       {open.program === "consulting" ? <RecruitingTimeline /> : <MeetTheClubs />}
       <section className="joinup-us" aria-labelledby="joinup-us-h">
-        <h2 id="joinup-us-h">Meet the club</h2>
+        <h2 id="joinup-us-h">Get to know us</h2>
         <ul>
           {next.map(([label, to]) => (
             <li key={to}>

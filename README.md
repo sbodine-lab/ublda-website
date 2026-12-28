@@ -42,7 +42,7 @@ To undo a bad change, open its pull request on GitHub, choose Revert and merge t
 | --- | --- |
 | `src/main.tsx`, `src/App.tsx` | Start of the app and the addresses outside the main site, such as `/table` and `/unsubscribe`. |
 | `src/features/equator/` | The public site. `EquatorSite.tsx` is the frame around every page. Each page has its own file. |
-| `src/features/equator/scenes/` | What moves as someone scrolls the home, about and consulting pages. |
+| `src/features/equator/scenes/` | What moves as someone scrolls the home, about and consulting pages. A scene that clears a section away takes everything in it, never a list of names, or a line added later stays on the screen. |
 | `src/features/equator/stories/` | The 3D stories. `models/` has one model for each speaker, event and scene. `copy.ts` has the speaker stories' words. |
 | `src/features/equator/sky/` | The hour, weather and moon behind the Ross picture. |
 | `src/pages/Consulting.tsx` | Every UBLDA Consulting page. |
@@ -130,7 +130,7 @@ The Ross picture at the top of the home page and the footer of every page follow
 ## Checks
 
 - `npm test` covers the listings, forms, dates, addresses and writing rules.
-- `npm run check:pages` opens every page as it is about to be published, on a phone without 3D and on a laptop with it. It fails on errors, missing files, broken pictures, 3D scenes that can't be drawn, pages wider than the screen and a menu or form that doesn't work. It needs the build and the prepare step first and takes about two minutes. Pull requests and the deploy run it, so a broken page never goes live. `npm run check:pages -- /join` opens one page.
+- `npm run check:pages` opens every page as it is about to be published, on a phone without 3D and on a laptop with it. It fails on errors, missing files, broken pictures, 3D scenes that can't be drawn, pages wider than the screen, words that lie on top of other words anywhere on the way down, panels on /join that don't line up and a menu or form that doesn't work. It needs the build and the prepare step first and takes about three minutes. Pull requests and the deploy run it, so a broken page never goes live. `npm run check:pages -- /join` opens one page.
 - `node --experimental-strip-types scripts/audit-public-accessibility.mjs http://localhost:4173 outputs/a11y` runs axe on every page while the preview is running. It opens the Chrome on your computer.
 - `scripts/unused-css/` finds styles that nothing uses (`find.mjs`), deletes them (`remove.mjs`) and checks that no page looks different after a change to the stylesheets (`compare.mjs`). Each file starts with how to run it.
 - Look at each change on a phone, with reduced motion turned on and with only the keyboard.
