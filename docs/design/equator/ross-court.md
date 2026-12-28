@@ -74,6 +74,10 @@ browser that can't draw in 3D at all.
   more than 30 milliseconds for one, and without a graphics card. While the camera
   moves it draws whole pictures with fewer dots. A card rests at least half of the
   time, so phones stay cool and scrolling has it to itself.
+- `opener.ts` opens the pictures in a worker, because a large one can hold a slow
+  phone up for a quarter of a second. Safari's engine gets empty strips from a
+  worker, so there the page opens them. Look at the hero and the footer in Chrome,
+  Firefox and Safari's engine after any change there or in `strips.ts`.
 - A card that runs out of memory starts over once with the light copies.
 - The people behind the glass are one grey picture (`people.avif`). The colored
   one is in `archive/public/film`.

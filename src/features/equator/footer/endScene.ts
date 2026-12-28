@@ -3,6 +3,7 @@
 import { bring } from "../../../lib/insist";
 import { gallery } from "../art";
 import { addressOf, LIGHT, lighter } from "../lighter";
+import { inFirefox, type Opened, openPicture } from "../opener";
 import { bandsNeeded, inParts, stopwatch } from "../parts";
 import { between, type Light, mix } from "../sky/light";
 import { wanted } from "../sky/overhead";
@@ -10,7 +11,7 @@ import { plates } from "../sky/plates";
 import type { Sun } from "../sky/sun";
 import { shootingStars, stillness } from "../sky/stillness";
 import { awaitingWeather, type Sky } from "../sky/useSky";
-import { inStrips, modern } from "../strips";
+import { inStrips } from "../strips";
 import { drawingOn, goPlain } from "../webgl";
 import { roomLight, townOf } from "./endLight";
 import { FRAGMENT, PACK, VERTEX } from "./endShader";
@@ -46,9 +47,9 @@ function link(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   return program;
 }
 
-/** Opened upside down where that can be trusted. Its strips turn back (see strips.ts). */
-const TURNED = modern();
-const PLAIN: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none", ...(TURNED && { imageOrientation: "flipY" }) };
+/** Firefox hands over nothing from a strip of a picture unless one of the two was turned upside
+    down. So there the pictures are opened upside down and their strips turn back. */
+const TURNED = inFirefox();
 const nextFrame = () => new Promise(requestAnimationFrame);
 
 type Options = {
@@ -160,8 +161,8 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
   };
-  const picture = async (name: string) => createImageBitmap(await bring(await addressOf(folder + END + name), leaving.signal), PLAIN);
-  const upload = async (image: ImageBitmap, mips: boolean, part?: number[]) => {
+  const picture = async (name: string) => openPicture(bring(await addressOf(folder + END + name), leaving.signal), TURNED);
+  const upload = async (image: Opened, mips: boolean, part?: number[]) => {
     at(WORK);
     const made = texture(mips);
     const strips = inStrips(gl, made, image, { mips, part, turned: TURNED });

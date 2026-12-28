@@ -18,8 +18,8 @@ All pages share it. Only the words change. The consulting pages have their own
 - `lean.ts` moves the finished picture as the card rises, where the camera can't:
   while the processor draws and over the still. It ends on the same view.
 - `strips.ts` cuts the pictures up for the graphics card. In Firefox a strip of an
-  upright picture stays empty, so they are opened upside down and each strip turns back.
-  Check the footer in Firefox after any change there.
+  upright picture stays empty, so there they are opened upside down and each strip
+  turns back. Check the footer in Firefox after any change there.
 - `endShader.ts` mixes the pictures with the live sky and draws rain, snow, fog,
   the sun and the moon. Its `pane()` turns a point of the picture into metres on
   the glass, so it has the place of the camera in it.

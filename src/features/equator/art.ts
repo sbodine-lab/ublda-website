@@ -4,7 +4,8 @@
 
 import { bring } from "../../lib/insist";
 import { addressOf } from "./lighter";
-import { inStrips, modern } from "./strips";
+import { type Opened, openPicture } from "./opener";
+import { inStrips } from "./strips";
 
 export type Art = {
   /** The uniform that reads it. */
@@ -21,23 +22,22 @@ export type Art = {
   late?: boolean;
 };
 
+// Browsers from before this can't be trusted to turn a picture upside down and leave
+// its colors alone, so they do it in WebGL, which holds the page up a little.
+const modern = () => "popover" in HTMLElement.prototype;
+
 async function open(file: string, gone: AbortSignal) {
   const address = await addressOf(file);
-  // An older browser flips it in WebGL, which holds the page up a little.
   if (!modern()) {
     const image = new Image();
     image.src = URL.createObjectURL(await bring(address, gone));
     await image.decode().finally(() => URL.revokeObjectURL(image.src));
     return image;
   }
-  return createImageBitmap(await bring(address, gone), {
-    imageOrientation: "flipY",
-    premultiplyAlpha: "none",
-    colorSpaceConversion: "none",
-  });
+  return openPicture(bring(address, gone));
 }
 
-type Arrival = { art: Art; picture: ImageBitmap | HTMLImageElement; texture?: WebGLTexture; strips?: ReturnType<typeof inStrips> };
+type Arrival = { art: Art; picture: Opened | HTMLImageElement; texture?: WebGLTexture; strips?: ReturnType<typeof inStrips> };
 
 /** Fetches pictures for one drawing and hands them to the graphics card one at
     a time, so no frame waits long. */
@@ -56,7 +56,7 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, shrinks ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeats ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (picture instanceof ImageBitmap) return { texture, strips: inStrips(gl, texture, picture, { mips: shrinks, grey }) };
+    if ("cut" in picture) return { texture, strips: inStrips(gl, texture, picture, { mips: shrinks, grey, turned: true }) };
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, grey ? gl.R8 : gl.RGBA, grey ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, picture);
@@ -64,7 +64,7 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
     return { texture };
   };
   const hang = ({ art: { name, file }, picture, texture }: Arrival) => {
-    if (picture instanceof ImageBitmap) picture.close();
+    if ("cut" in picture) picture.close();
     hung.set(file, texture!);
     asked.set(file, "here");
     if (!units.includes(name)) show({ name, file });
@@ -85,7 +85,7 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
         asked.set(art.file, "coming");
         open(art.file, closed.signal).then(
           (picture) => {
-            if (closed.signal.aborted) (picture as ImageBitmap).close?.();
+            if (closed.signal.aborted) (picture as Partial<Opened>).close?.();
             else arrived.push({ art, picture });
           },
           () => asked.set(art.file, "missing"),
@@ -124,7 +124,7 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
     close() {
       closed.abort();
       for (const { picture, texture } of arrived) {
-        (picture as ImageBitmap).close?.();
+        (picture as Partial<Opened>).close?.();
         gl.deleteTexture(texture ?? null);
       }
       hung.forEach((texture) => gl.deleteTexture(texture));
