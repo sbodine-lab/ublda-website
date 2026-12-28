@@ -18,7 +18,7 @@
   "dependencies": {
     "@paper-design/shaders": "0.0.84",
     "gsap": "^3.15.1",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.96.0",
     "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
