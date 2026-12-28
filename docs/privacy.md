@@ -8,6 +8,10 @@ Requests come through `/contact?topic=privacy` as a contact entry with the topic
 
 A half-finished form keeps its answers in the open tab (`src/lib/drafts.ts`). They are never written to storage and go when the form is sent or the tab is reloaded or closed.
 
+## Pages kept on the device
+
+The site keeps its code, its fonts, the pictures of the live drawings and up to 60 pages that someone has read, so they open on a bad connection (`src/lib/keepFiles.ts`). Nothing about it is sent anywhere.
+
 ## Weather for the Ross picture
 
 The picture at the top of the home page shows the hour, weather and moon in Ann Arbor to everyone (`src/features/equator/sky`).

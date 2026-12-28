@@ -46,6 +46,9 @@ the notes there say, then:
 2. `npx vite --port 5199`, then `python scripts/ross-court/stills.py` for the
    stills `public/film/court*` and `ross-join*`. Do this after any change to the shader or the sky too.
 
+3. `python scripts/images/light.py court` (or `join`) for the light copies. Do this
+   whenever a picture changes, or slow lines go on showing the old one.
+
 The cameras are written down twice, in the render script and at `PLANE` in
 `courtShader.ts`. They must agree.
 
@@ -58,10 +61,28 @@ The drawing before this one is still there at `?hero=glass`. To open on it again
 change `OPENING` in `heroScenes.ts`. For a day this picture stood further back and
 showed the whole court with its ground. That version is commit ac7aa67.
 
+## Slow lines and weak devices
+
+Everyone gets the live drawing. The still stays only with Data Saver on or in a
+browser that can't draw in 3D at all.
+
+- `lighter.ts` picks light copies of the pictures for a slow line, a phone with
+  little memory or a screen that can't show more. They have fewer dots and about a
+  third of the weight. Shaders ask each picture for its size (`textureSize`), so
+  never write a size down in one.
+- `parts.ts` draws the picture in bands over several frames for a card that needs
+  more than 30 milliseconds for one, and without a graphics card. While the camera
+  moves it draws whole pictures with fewer dots.
+- A card that runs out of memory starts over once with the light copies.
+- The people behind the glass are one grey picture (`people.avif`). The colored
+  one is in `archive/public/film`.
+- Pictures that didn't arrive are asked for again (`src/lib/insist.ts`), and the
+  ones that did stay on the device (`src/lib/keepFiles.ts`).
+
 ## Weather without the live drawing
 
-Everyone sees the weather over Ann Arbor, also while the drawing is on its way,
-with Data Saver on, without a graphics card or on a device that can't keep up.
+Everyone sees the weather over Ann Arbor, also while the drawing is on its way or
+with Data Saver on.
 
 - `sky/opening.ts` asks for the weather while the page's code still loads. The
   answer is kept for half an hour (`sky/weather.ts`). Without one the hour alone
@@ -70,4 +91,5 @@ with Data Saver on, without a graphics card or on a device that can't keep up.
 - Scenes listed in `WEATHERED` (`sky/ground.ts`) have stills for rain and for a
   grey sky, without any drops or flakes in them.
 - `sky/falls.ts` lets rain, snow and fog fall over the still, or over a drawing
-  that has stopped. It is a small 2D canvas and stops when the drawing runs.
+  that has stopped or is drawn in bands. It is a small 2D canvas and stops when the
+  drawing runs whole.

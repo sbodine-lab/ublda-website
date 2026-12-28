@@ -6,4 +6,6 @@ interface Window {
   tapped?: HTMLButtonElement
   /** True while files are asked for ahead of time. See quietAhead in vite.config.ts. */
   ahead?: boolean
+  /** Set by the scripts that make the stills. They take the full pictures, drawn whole. */
+  forStills?: boolean
 }

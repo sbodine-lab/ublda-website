@@ -9,6 +9,7 @@ export function drawingOn(canvas: HTMLCanvasElement) {
   const ask = (failIfMajorPerformanceCaveat: boolean) =>
     canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "low-power", failIfMajorPerformanceCaveat });
   const card = ask(true), gl = card ?? ask(false);
+  if (window.forStills) return { gl, gently: false };
   if (!card) goPlain();
   return { gl, gently: !card || byHand() };
 }

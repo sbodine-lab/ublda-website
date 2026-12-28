@@ -33,6 +33,7 @@ export async function lookForKept() {
     have. `full` is one of the full pictures. */
 export function lighter(share: number, left: number, full: string) {
   const { deviceMemory = 8 } = navigator as Navigator & { deviceMemory?: number };
+  if (window.forStills) return false;
   if (strained || deviceMemory <= 2 || share <= left * 1.1) return true;
   return thinLine() && !kept.has(`/film/${full}.avif`);
 }

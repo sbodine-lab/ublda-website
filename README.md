@@ -101,9 +101,10 @@ If a page can't be drawn, the build stops and names it. `npm run dev` doesn't us
 
 ## Slow and dropped connections
 
-- **Order:** words, fonts and the picture at the top come first, then the code. Pages fetched ahead wait behind everything else (`quietAhead` in `vite.config.ts`).
-- **Lost files:** `src/lib/early.ts` asks again for code and pictures that didn't arrive. `src/lib/outdated.ts` reloads a page only when an update took its code away.
-- **Second visits:** GitHub Pages makes browsers fetch every file again after each update. So `src/lib/keepFiles.ts` keeps the code and fonts on the device and `public/sw.js` hands them back. Pages and pictures always come from the network. To turn it off for everyone, set `KEEP` to `false` in `keepFiles.ts` and publish. Leave `public/sw.js` where it is.
+- **Order:** words, fonts and the picture at the top come first, then the code of the page. The code that moves things with the scroll and draws the live pictures comes last (`SCENES` in `scripts/prepare-github-pages.mjs`), so nobody waits for it to press a button. Pages fetched ahead wait behind everything else (`quietAhead` in `vite.config.ts`).
+- **Lost files:** `src/lib/early.ts` asks again for code and pictures that didn't arrive. Once the page works, wrap anything that loads later in `insist` or `bring` (`src/lib/insist.ts`). They ask again for about two minutes, also on a line that went silent. `src/lib/outdated.ts` reloads a page only when an update took its code away.
+- **Live drawings:** everyone gets them, also on 2G. Slow lines and small devices get light copies of the pictures (`src/features/equator/lighter.ts`), and slow graphics cards draw a picture in bands (`parts.ts`). After changing a picture in `public/film` that a drawing reads, run `python scripts/images/light.py`. A test fails if a copy is missing.
+- **Second visits:** GitHub Pages makes browsers fetch every file again after each update. So `src/lib/keepFiles.ts` keeps the code and fonts on the device and `public/sw.js` hands them back. It does the same with the pictures of the live drawings, which have a version in their address. Other pictures always come from the network, and so does a page. The page someone read before opens from the device only if the line is gone or says nothing for four seconds. To turn it off for everyone, set `KEEP` to `false` in `keepFiles.ts` and publish. Leave `public/sw.js` where it is.
 - **New photos:** one that is shown well below its full size gets a smaller copy. Add it to `scripts/images/smaller.py` and `src/features/equator/photoSizes.ts`.
 
 ## Switches
