@@ -19,7 +19,7 @@ import { TREES } from "./glsl/trees";
 import { WEATHER } from "./glsl/weather";
 
 export const ART: Art[] = [
-  { name: "uPeople", file: "people", shrinks: true },
+  { name: "uPeople", file: "people", shrinks: true, grey: true },
   { name: "uRooms", file: "rooms", shrinks: true },
 ];
 

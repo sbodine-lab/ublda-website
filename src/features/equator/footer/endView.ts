@@ -7,17 +7,18 @@ export type Rect = readonly [number, number, number, number];
 export const ROOM: Rect = [-1.01, 1.04, -0.78, 0.87];
 /** The part of the room that phones load. */
 export const ROOM_UPRIGHT: Rect = [-0.54, 0.66, -0.78, 0.87];
+/** Pixels in a unit of the full pictures of the room. */
+export const ROOM_SCALE = 1500;
+export const ROOM_SCALE_UPRIGHT = 1300;
 export const CITY: Rect = [-1.04, 0.8, -0.4, 0.2];
 /** The part of the town that phones load. */
 export const CITY_UPRIGHT: Rect = [-0.6, 0.72, -0.4, 0.2];
-/** Pixels in a unit of the city pictures. */
-export const CITY_SCALE = 1800;
-export const CITY_SCALE_UPRIGHT = 1300;
 /** The snow on the sill outside and on the glass. */
 export const LEDGE: Rect = [-1.01, 1.04, -0.46, 0.25];
 export const LEDGE_UPRIGHT: Rect = [-0.54, 0.66, -0.46, 0.25];
 
-export const FOLDER = "/film/end/";
+export const END = "end/"; // In public/film.
+export const FOLDER = `/film/${END}`;
 
 /** Upright windows see three panes. Wider ones see the whole row. */
 export const UPRIGHT = "(max-aspect-ratio: 21/20)";

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight } from "lucide-react";
 import {
   beyondFrame,
@@ -16,6 +15,7 @@ import {
   whoLabel,
   type Opportunity,
 } from "./opportunityList";
+import { measure } from "./motion";
 import { Logo } from "./OpportunityLogo";
 import { OpportunityPhoto } from "./OpportunityPhoto";
 import { atMichigan, programs, sums, weekDates, type Featured } from "./opportunityPicks";
@@ -100,7 +100,7 @@ export function Deadlines({ show }: { show: Show }) {
   const soon = useMemo(() => closingSoon().filter((o) => !o.general), []);
   const [all, setAll] = useState(false);
   // The list grows, so sections below need measuring again.
-  useEffect(() => ScrollTrigger.refresh(), [all]);
+  useEffect(() => measure(), [all]);
   if (!soon.length) return null;
   return (
     <section className="cat-soon" aria-labelledby="cat-soon-h">

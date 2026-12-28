@@ -2,6 +2,7 @@
    clouds. They are sent for once the still is up, and only by drawings that
    will really run. */
 
+import { addressOf } from "./lighter";
 import { inStrips } from "./strips";
 
 export type Art = {
@@ -24,7 +25,7 @@ export type Art = {
 const modern = () => "popover" in HTMLElement.prototype;
 
 async function open(file: string) {
-  const address = `/film/${file}.avif`;
+  const address = await addressOf(file);
   if (!modern()) {
     const image = new Image();
     image.src = address;

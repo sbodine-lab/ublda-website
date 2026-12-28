@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import type { ReactNode } from 'react'
 import { loadPage } from './clubSite'
-import { firstLook } from './firstLook'
+import { firstLook, noteRows } from './firstLook'
 import { reloadIfOutdated } from './outdated'
 
 /* Each page's file already holds its words and pictures (src/prerender.tsx), so
@@ -41,11 +41,17 @@ function fullStyles() {
 }
 const LATER = 'not all'
 
+/** Reload, Back and links to a part of the page go to a place that is only right
+    once the page has its full height (useArrive.ts). */
+const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+const straight = !location.hash && (!visit || visit.type === 'navigate')
+
 /** Puts the full styles in the place of the page's first ones. */
 function applyStyles() {
   for (const { media } of [...document.styleSheets]) if (media.mediaText === LATER) media.mediaText = 'all'
   document.getElementById('first-styles')?.remove()
-  delete document.documentElement.dataset.first
+  // Otherwise motion.ts does this, once the page's scenes are here.
+  if (!straight) delete document.documentElement.dataset.first
 }
 
 /** Brings the code and the styles. On a connection that drops it keeps trying,
@@ -53,7 +59,7 @@ function applyStyles() {
 async function ready() {
   for (let tries = 1, wait = 1000; ; tries++, wait *= 2) {
     try {
-      await Promise.all([fullStyles(), loadPage(location.pathname)])
+      await Promise.all([fullStyles(), loadPage(location.pathname, !straight)])
       await fullStyles()
       return
     } catch (error) {
@@ -127,8 +133,7 @@ function remember(root: HTMLElement) {
       animation.currentTime = Math.min(performance.now() - shown, Number(time.endTime))
     }
     // Back, Reload and links to a part of the page are put right by useArrive.
-    const visit = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    const part = placed && !location.hash && (!visit || visit.type === 'navigate') ? placed.find() : undefined
+    const part = placed && straight ? placed.find() : undefined
     const off = part ? part.getBoundingClientRect().top - placed!.top : 0
     if (part && off) {
       const before = scrollY
@@ -143,10 +148,12 @@ function remember(root: HTMLElement) {
 export async function takeOver(root: HTMLElement, app: ReactNode) {
   await ready()
   const carryOn = remember(root)
+  noteRows(root)
   firstLook.seen = true
   applyStyles() // First, so the page measures itself once and in its own styles.
   flushSync(() => createRoot(root).render(app))
   delete document.documentElement.dataset.still
   carryOn()
   firstLook.seen = false
+  firstLook.rows = []
 }

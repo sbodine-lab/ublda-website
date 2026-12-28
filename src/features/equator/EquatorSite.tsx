@@ -8,25 +8,21 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useLocation } from "react-router-dom";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./styles";
 import { Extra } from "../../components/Extra";
 import { PageError } from "../../components/PageError";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { measure, moveWithScroll } from "./motion";
 import { MotionPreference, holdPlace, useDeviceReducedMotion } from "./motionPreference";
 import { fetchOnIntent, fetchRest } from "./pageLoading";
 import { ConsultingFooter, EventPromo, everyPage, pageAt } from "./pages";
-import { scrollScenes } from "./scrollScenes";
 import { useArrive } from "./useArrive";
 import { useTurn } from "./useTurn";
-import { alreadySeen } from "../../lib/firstLook";
 import { EVENT_BOUNDARIES, featuredEvent } from "../../lib/events";
 import { titleFor } from "../../lib/pageTitles";
 import { useClock } from "../../lib/useClock";
 
-gsap.registerPlugin(ScrollTrigger);
 export default function EquatorSite() {
   const { pathname } = useLocation();
   const root = useRef<HTMLDivElement>(null);
@@ -61,31 +57,14 @@ export default function EquatorSite() {
   const consulting = pathname.startsWith("/consulting");
   const upcoming = featuredEvent(useClock(...EVENT_BOUNDARIES));
   useLayoutEffect(() => {
-    if (motionPaused) return;
-    const context = gsap.context(() => {
-      const media = gsap.matchMedia();
-      media.add("(prefers-reduced-motion: no-preference)", () => {
-        const clean = scrollScenes(root.current!);
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").filter((el) => !alreadySeen(el)).forEach((el) =>
-          gsap.from(el, {
-            y: 24,
-            duration: 0.65,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 92%", once: true },
-          }),
-        );
-        return clean;
-      });
-      return () => media.revert();
-    }, root);
-    return () => context.revert();
+    if (!motionPaused) return moveWithScroll(root.current!);
+    delete document.documentElement.dataset.first;
   }, [motionPaused, pathname]);
   useEffect(() => {
     document.title = titleFor(pathname);
     let disposed = false;
-    // `true` waits for scrolling to end, so measuring never stops a flick.
     void document.fonts.ready.then(() => {
-      if (!disposed) ScrollTrigger.refresh(true);
+      if (!disposed) measure(true);
     });
     return () => {
       disposed = true;
@@ -102,7 +81,7 @@ export default function EquatorSite() {
       const first = !height;
       height = next;
       clearTimeout(timer);
-      if (!first) timer = setTimeout(() => ScrollTrigger.refresh(true), 250);
+      if (!first) timer = setTimeout(() => measure(true), 250);
     });
     watch.observe(root.current!);
     return () => {

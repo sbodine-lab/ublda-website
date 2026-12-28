@@ -32,8 +32,11 @@ export const ART: Art[] = [
   lit("Lamps"),
   lit("Sky"),
   { name: "uMask", file: "ross-join-mask", shrinks: true },
-  { name: "uPeople", file: "people", shrinks: true },
+  { name: "uPeople", file: "people", shrinks: true, grey: true },
 ];
+
+export const SHARE = (wide: number, tall: number, upright: boolean) =>
+  Math.max(wide / (upright ? 1170 : 2400), tall / (upright ? 1977 : 1152));
 
 // The picture plane: a direction is AHEAD * LENS + RIGHT * q.x + up * (q.y + LIFT).
 // UNIT dots of any picture make one unit of q, and q is zero at WIDE_AT and
@@ -100,15 +103,18 @@ const float GROUND = -1.2;
 // The building at q by its own lamps, and by a white sky. The pictures are kept
 // as (light / scale) ^ (1 / 2.2). level picks a smaller, softer copy.
 vec2 place(vec2 q) { return uUpright ? (q * UNIT + TALL_AT) / TALL : (q * UNIT + WIDE_AT) / WIDE; }
-vec3 byLamps(vec2 q, float level) { vec2 at = place(q); return pow(uUpright ? textureLod(uLampsTall, at, level).rgb : textureLod(uLampsWide, at, level).rgb, vec3(2.2)) * 3.; }
-vec3 bySky(vec2 q, float level) { vec2 at = place(q); return pow(uUpright ? textureLod(uSkyTall, at, level).rgb : textureLod(uSkyWide, at, level).rgb, vec3(2.2)); }
+// A light copy (lighter.ts) has fewer dots. Levels are counted from the full
+// picture, and the copy begins at this one.
+float least;
+vec3 byLamps(vec2 q, float level) { vec2 at = place(q); level -= least; return pow(uUpright ? textureLod(uLampsTall, at, level).rgb : textureLod(uLampsWide, at, level).rgb, vec3(2.2)) * 3.; }
+vec3 bySky(vec2 q, float level) { vec2 at = place(q); level -= least; return pow(uUpright ? textureLod(uSkyTall, at, level).rgb : textureLod(uSkyWide, at, level).rgb, vec3(2.2)); }
 // Four grey pictures at half size stand above each other in one: from the top
 // down how much of a dot is sky, how much is ground or a ledge where snow lies,
 // how brightly the lamps light that, and how much more the morning sun lights a
 // place than the sky does.
 float mask(vec2 q, float row, float level) {
   vec2 at = clamp((q * UNIT + vec2(1884., 576.)) / vec2(2472., 1296.), .001, .999);
-  return textureLod(uMask, vec2(at.x, (row + at.y) / 4.), level).r;
+  return textureLod(uMask, vec2(at.x, (row + at.y) / 4.), level - least).r;
 }
 // The sky in a direction. Its sun moves by the compass, with z to the north.
 vec3 air(vec3 d) { return sky(vec3(d.xy, -d.z)); }
@@ -220,6 +226,7 @@ vec3 mirrored(vec3 p, vec3 d) {
 }
 
 void main() {
+  least = log2(uUpright ? TALL.x / float(textureSize(uSkyTall, 0).x) : WIDE.x / float(textureSize(uSkyWide, 0).x));
   // Where the dot is on the building, and in the air and the sky.
   vec2 q = (gl_FragCoord.xy - near.xy) / near.z, far_ = (gl_FragCoord.xy - frame.xy) / frame.z;
   vec3 d = AHEAD * LENS + RIGHT * q.x + vec3(0., q.y + LIFT, 0.), up_ = AHEAD * LENS + RIGHT * far_.x + vec3(0., far_.y + LIFT, 0.);

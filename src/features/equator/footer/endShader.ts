@@ -44,7 +44,7 @@ uniform vec4 uCard;                                             // left, right, 
 uniform vec4 uWords;                                            // middle and half size of the words, in pixels
 uniform vec4 uWhole;                                            // the whole room, which the trail in the mist is laid out on
 uniform vec2 uShift;                                            // how far the room has moved in front of the view
-uniform float uTime, uPixel, uSharp;                            // seconds, size of a pixel, sharpness level of the city
+uniform float uTime, uPixel, uSharp;                            // seconds, size of a pixel, sharpness level of the full pictures at which these begin
 uniform float uInk, uSoft, uMost;                               // 1 for dark words, 0 for white ones, how softly their place ends and how light it may be
 uniform float uWiped, uDay, uOpen, uLamp, uNight, uHaze, uGrey, uFog, uSettled, uTurned;
 uniform float uPassing;                                         // whether clouds pass in front of the sun
@@ -147,7 +147,7 @@ vec3 outside(vec2 p, float blur) {
   vec2 uv = within(p, uCity);
   uv.y = min(uv.y, .995);
   if (uv.y > -.02) {
-    float level = uSharp + blur;
+    float level = max(log2(uPixel * float(textureSize(uCityDay, 0).x) / (uCity.y - uCity.x)) - .5, 0.) + blur;
     vec4 s = textureLod(uCityMasks, uv, level);
     s.r *= smoothstep(-.02, .0, uv.y);
     open = 1. - s.r;
@@ -236,7 +236,7 @@ void main() {
       vec2 l = within(q, uLedgeAt);
       vec4 s = texture(uLedge, l, -.5);
       float on = s.r * smoothstep(.0, .5, uSettled) * smoothstep(uLedgeAt.w, uLedgeAt.w - .06, q.y);
-      on *= mix(.45, 1., smoothstep(.25, .6, textureLod(uLedge, l, 5.).r));     // crumbs are thin
+      on *= mix(.45, 1., smoothstep(.25, .6, textureLod(uLedge, l, 5. - uSharp).r));     // crumbs are thin
       if (on > .003) {
         // Light that has gone through snow comes out a little blue. Crumbs on the glass are no brighter than the sky behind them.
         vec3 body = square(vec3(s.g)) * uAir * 1.12 + (s.b * s.b * uBack + s.a * s.a * uFront) * 3. * sunny;
@@ -248,7 +248,7 @@ void main() {
     c += o * clear;
   }
   // A lens and an eye both let bright panes spill a little light over the dark frames beside them.
-  float glare = .6 * (1. - textureLod(uRoomMasks, uv, 5.).r) + .4 * (1. - textureLod(uRoomMasks, uv, 7.).r);
+  float glare = .6 * (1. - textureLod(uRoomMasks, uv, 5. - uSharp).r) + .4 * (1. - textureLod(uRoomMasks, uv, 7. - uSharp).r);
   c += mix(uHorizon, mix(uDim, uBright, .6), max(uGrey, .3)) * uOpen * glare * .035 * cover;
   // Low sun spills over the frames around it.
   if (uSunAt.z > 0.) { float d = length(at - uSunAt.xy); c += uSunlight * uSunAt.z * (.14 * exp(-d * 10.) + .05 * exp(-d * 2.5)); }

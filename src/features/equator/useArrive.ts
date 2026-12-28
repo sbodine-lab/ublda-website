@@ -1,6 +1,5 @@
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const STORE = "ublda-scroll";
 /** One entry in the browser's history: the router's key and the address. */
@@ -45,8 +44,7 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
   const smooth = useEffectEvent(() => (still ? ("instant" as const) : ("smooth" as const)));
 
   useLayoutEffect(() => {
-    // Through ScrollTrigger, which otherwise puts its own setting back.
-    ScrollTrigger.clearScrollMemory("manual");
+    history.scrollRestoration = "manual";
     const onScroll = () => {
       const at = place();
       if (at !== shown) return;
@@ -63,7 +61,7 @@ export function useArrive(root: RefObject<HTMLElement | null>, still: boolean) {
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("pagehide", save);
     return () => {
-      ScrollTrigger.clearScrollMemory("auto");
+      history.scrollRestoration = "auto";
       removeEventListener("scroll", onScroll);
       removeEventListener("pagehide", save);
     };
