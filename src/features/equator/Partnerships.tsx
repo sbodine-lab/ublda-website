@@ -49,7 +49,7 @@ export function Partnerships() {
     <div className="journal relate">
       <div className="edition-title">
         <h1>Corporate relations</h1>
-        <p>Share job openings, speak at Ross or bring our student consultants a business decision to research.</p>
+        <p>Share job openings, speak at Ross or work with our student consultants.</p>
         <address>
           {companyContact.name}, {companyContact.role}
           <a href={`mailto:${companyContact.email}`}><EmailText of={companyContact.email} /></a>

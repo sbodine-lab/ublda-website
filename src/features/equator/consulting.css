@@ -23,8 +23,6 @@
 .eq-site .edition .program-doors p { margin: 0 0 32px; max-width: 44ch; font-size: 1.125rem; line-height: 1.5; }
 .eq-site .program-doors .club-btn { min-width: min(100%, 210px); margin-top: auto; padding: 0 32px; }
 
-.eq-site .edition .arc-study ul { margin: 0 0 40px; padding: 0; list-style: none; }
-.eq-site .edition .arc-study li { margin: 0; padding: 0 0 clamp(20px, 2.4vw, 36px); max-width: 17em; font: 400 var(--t-title)/1.06 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
 
 .program-guest { display: grid; grid-template-columns: 42% 58%; align-items: center; margin: 24px var(--edge) 48px; border-radius: 24px; background: #e4ebde; overflow: hidden; }
 .eq-site .edition .program-guest img { width: 100%; height: min(600px, 74svh); object-fit: cover; object-position: 50% 18%; border-radius: 0; filter: grayscale(1) contrast(1.06); transition: filter .5s; }

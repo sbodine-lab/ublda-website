@@ -108,8 +108,8 @@ export function Growing() {
       <div>
         <h2 id="growing-h">Where we’re going</h2>
         <p>
-          We started in January 2026 and have a lot left to do. We are looking for
-          motivated people to build UBLDA with us.
+          We started in January 2026 and there is a lot left to build. Come build
+          it with us.
         </p>
         <Link className="club-btn" to="/roadmap">See our roadmap</Link>
       </div>

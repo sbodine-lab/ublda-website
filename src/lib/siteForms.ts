@@ -88,7 +88,7 @@ export const PARTNER_PROMPTS: Record<string, { label: string }> = {
   [PARTNER_WAYS[0]]: { label: 'What are you recruiting for?' },
   [PARTNER_WAYS[1]]: { label: 'Who would speak, and what would students learn?' },
   [PARTNER_WAYS[2]]: { label: 'What kind of event do you have in mind?' },
-  [PARTNER_WAYS[3]]: { label: 'What are you deciding, who is affected and when do you need an answer?' },
+  [PARTNER_WAYS[3]]: { label: 'Tell us about your organization and what you’re working on.' },
 }
 
 export const siteForms: Record<SiteFormId, SiteFormSpec> = {

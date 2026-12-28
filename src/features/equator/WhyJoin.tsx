@@ -6,23 +6,23 @@ import "./whyJoin.css";
 const reasons = [
   {
     title: "Join a fun community",
-    text: "Get to know students who care about this as much as you do.",
+    text: "Meet students who care about this too.",
   },
   {
     title: "Make an impact",
-    text: "There is plenty left to shape. Help pick our next speaker or bring an idea of your own.",
+    text: "We’re a new club, so your ideas can shape what we do next.",
   },
   {
     title: "Build your resume",
-    text: "Work for a real client. Arc Thrift Stores was our first and you could work for the next.",
+    text: "Apply to our consulting team and work on a client project. No experience needed.",
   },
   {
     title: "Find great opportunities",
-    text: "We find new programs every week, from paid internships to startup accelerators.",
+    text: "Browse internships, scholarships and programs, updated every week.",
   },
   {
-    title: "Make work better for all of\u00a0us",
-    text: "At our first client, people with and without disabilities work side by side. Work with us to make that normal.",
+    title: "Lead with accessibility in\u00a0mind",
+    text: "Learn how disability shapes hiring, products and workplaces, whatever field you choose.",
   },
 ];
 export function WhyJoin() {
@@ -30,7 +30,7 @@ export function WhyJoin() {
     <section className="why-join plogo-in" id="why-join" aria-labelledby="why-join-title">
       <div className="why-head">
         <h2 id="why-join-title">Why join UBLDA?</h2>
-        <p>Ross BBAs had no club for disability in business until us.</p>
+        <p>Open to all undergraduates, with no dues.</p>
         <Link className="club-btn is-navy" to="/join">Join UBLDA</Link>
       </div>
       <div className="why-body">

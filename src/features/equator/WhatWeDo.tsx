@@ -9,22 +9,22 @@ import { SpeakerTiles } from "./SpeakerCollage";
 const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string; art?: ReactNode }[] = [
   {
     title: "Speakers",
-    text: "Our guests have discussed starting a housing company and fighting for accessible seating at Michigan Stadium.",
+    text: "We hear from founders, executives, professors and advocates about disability in business.",
     art: <SpeakerTiles />,
     link: "Meet the speakers",
     to: "/speakers",
   },
   {
     title: "Consulting",
-    text: "Seven student analysts studied what it would cost for Arc Thrift Stores to offer its employee classes nationwide.",
+    text: "Our student team works with organizations on questions of disability and accessibility.",
     link: "See UBLDA Consulting",
     to: "/consulting",
     image: "/consulting/ross-sky-1000.webp",
     alt: "The courtyard at the Ross School of Business",
   },
   {
-    title: "Networking",
-    text: "Meet Ross MBA students through BLDA, the Ross MBA club.",
+    title: "Community",
+    text: "Get to know other undergraduates and meet Ross MBA students through BLDA.",
     link: "See our community",
     to: "/community",
     art: <NetworkTiles />,
@@ -66,9 +66,8 @@ export function CareersAndSupport() {
       <div>
         <h2 id="careers-title">Careers and support</h2>
         <p>
-          Our website lists over 100 opportunities, from internships and
-          scholarships to conferences, plus a guide to U&#8288;-&#8288;M
-          disability resources.
+          Find internships, scholarships and conferences, along with a guide to
+          U&#8288;-&#8288;M disability resources.
         </p>
         <Link to="/opportunities">Browse opportunities</Link>
         <Link to="/resources">Find disability resources</Link>
