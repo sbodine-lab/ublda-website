@@ -25,18 +25,14 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const paused = useMotionPaused();
   const [failed, setFailed] = useState(weak);
-  const short = useSyncExternalStore(subscribe, () => matchMedia(low).matches, () => false);
-  const still = paused || failed || short;
+  const picture = useSyncExternalStore(subscribe, () => matchMedia(low).matches || savingData() || matchMedia("(forced-colors:active)").matches, () => false);
+  const still = paused || failed || picture;
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (still) return;
     const el = canvas.current!;
     const stage = el.parentElement!, scene = stage.parentElement!, title = stage.querySelector("h2")!;
     const narrow = matchMedia("(max-width:767px)");
-    if (savingData() || matchMedia("(forced-colors:active)").matches) {
-      setFailed(true);
-      return;
-    }
     let seats: Seats | undefined;
     let gone = false;
     // The picture is shorter than the scene.
