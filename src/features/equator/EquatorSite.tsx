@@ -11,6 +11,7 @@ import { useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import "./styles";
+import { Extra } from "../../components/Extra";
 import { PageError } from "../../components/PageError";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -146,7 +147,7 @@ export default function EquatorSite() {
           <PageError inside key={consulting ? "consulting" : pathname}>{createElement(pageAt(pathname), { path: pathname })}</PageError>
         </main>
         {consulting ? <ConsultingFooter /> : <Footer />}
-        {!consulting && upcoming && <Suspense><EventPromo key={upcoming.id} event={upcoming} /></Suspense>}
+        {!consulting && upcoming && <Extra key={upcoming.id}><Suspense><EventPromo event={upcoming} /></Suspense></Extra>}
       </div>
     </MotionPreference>
   );

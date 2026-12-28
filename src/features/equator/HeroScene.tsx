@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { attempt } from "../../lib/attempt";
 import { sparing } from "../../lib/network";
 import { type Art, gallery } from "./art";
 import { type Scene, SCENES, type Shader } from "./heroScenes";
@@ -106,7 +107,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     wake.current?.();
   }, [paused, sky]);
 
-  useEffect(() => {
+  useEffect(() => attempt(() => {
     const el = canvas.current;
     if (!el || !shader || (shader.ART && sparing())) return;
     // Without a graphics card the still picture stays.
@@ -470,7 +471,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       art.close();
       gl.deleteProgram(program);
     };
-  }, [restored, shader, day, samples, dive, breeze, whole, outdoors]);
+  }), [restored, shader, day, samples, dive, breeze, whole, outdoors]);
 
   const ground = sky && groundOf(sky.light);
   const dressed = ground === "snow" || (ground === "spring" && leaves) ? `-${ground}` : "";

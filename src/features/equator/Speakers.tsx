@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { MorphLink } from "./MorphLink";
 import { Nestidd } from "./Nestidd";
 import { copies } from "./photoSizes";
+import { Extra } from "../../components/Extra";
 import { SpeakerCollage } from "./SpeakerCollage";
 import { speakers, type Profile } from "./speakerProfiles";
 import { SpeakerStory } from "./stories/SpeakerStory";
@@ -41,7 +42,7 @@ export function Speakers() {
   if (old) return <Navigate to={page(old.id)} replace />;
   return (
     <>
-      <SpeakerCollage />
+      <Extra><SpeakerCollage /></Extra>
       <section className="nights" id="panel" aria-label="Talks in 2026">
         {nights.map((n) => (
           <article key={n.to}>

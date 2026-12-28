@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { attempt } from "../../lib/attempt";
 import { about, aboutTeam } from "./scenes/about";
 import { cards, collage, headings, reel } from "./scenes/arrivals";
 import { board } from "./scenes/board";
@@ -18,25 +19,31 @@ export type Scenes = gsap.MatchMedia;
     its height before fonts load. */
 export function scrollScenes(root: HTMLElement) {
   const scenes = gsap.matchMedia();
-  const playOpening = opening(root, scenes);
+  // A scene that fails is undone, and the page stands still there. GSAP must not
+  // see the error, because it would stop halfway and mix up later scenes.
+  const add = scenes.add.bind(scenes);
+  scenes.add = (when, setUp, scope) => add(when, (context, event) => {
+    let whole = false;
+    const cleanUp = attempt(() => {
+      const made = setUp(context, event);
+      whole = true;
+      return made;
+    });
+    if (!whole) context.revert();
+    return cleanUp;
+  }, scope);
+  const playOpening = attempt(() => opening(root, scenes)) ?? (() => {});
   // Splitting its words keeps a phone busy for a moment, and at the top of the
   // page they look the same either way. So it waits until the page is at rest or
   // someone starts to scroll.
   if (scrollY > 0) playOpening();
   else addEventListener("scroll", playOpening, { once: true, passive: true });
-  climb(root, scenes);
-  board(root, scenes);
-  about(root, scenes);
-  aboutTeam(root, scenes);
-  collage(root, scenes);
-  evening(root, scenes);
-  reel(root);
-  cards(root, scenes);
+  for (const scene of [climb, board, about, aboutTeam, collage, evening, reel, cards]) attempt(() => scene(root, scenes));
   // The headings are all further down, so splitting them into letters waits
   // until the page has opened.
   const rest = () => {
     playOpening();
-    headings(root, scenes);
+    attempt(() => headings(root, scenes));
   };
   const idle = "requestIdleCallback" in window;
   const later = idle ? requestIdleCallback(rest, { timeout: 2000 }) : setTimeout(rest, 300);

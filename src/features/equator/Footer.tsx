@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { Extra } from "../../components/Extra";
 import { FooterLinks } from "./FooterLinks";
 import { EndScene } from "./footer/EndScene";
 import { under } from "./sky/overhead";
@@ -12,7 +13,7 @@ export function Footer() {
   const asked = pathname === "/join" || pathname === "/partnerships";
   return (
     <footer className={"club-end end-room" + under(sky)}>
-      <EndScene />
+      <Extra><EndScene /></Extra>
       <div className="end-invite">
         <div className="club-invite">
           {asked ? (

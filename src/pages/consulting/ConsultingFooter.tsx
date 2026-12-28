@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { Extra } from "../../components/Extra";
 import { FooterLinks } from "../../features/equator/FooterLinks";
 import { CONSULTING_APPLICATIONS_OPEN } from "../../lib/siteForms";
 import { Flight } from "./flight/Flight";
@@ -17,7 +18,7 @@ export function ConsultingFooter() {
   const contact = pathname === "/consulting/contact";
   return (
     <>
-      <Flight />
+      <Extra><Flight /></Extra>
       <footer className="club-end consulting-end" data-sky={status}>
         <div className="end-view">
           {!faded && (

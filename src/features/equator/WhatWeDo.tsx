@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { Extra } from "../../components/Extra";
 import { CareerBoard } from "./CareerBoard";
 import { NetworkTiles } from "./NetworkTiles";
 import { copies } from "./photoSizes";
@@ -61,7 +62,7 @@ export function WhatWeDo() {
 export function CareersAndSupport() {
   return (
     <section className="club-careers" aria-labelledby="careers-title">
-      <CareerBoard />
+      <Extra><CareerBoard /></Extra>
       <div>
         <h2 id="careers-title">Careers and support</h2>
         <p>

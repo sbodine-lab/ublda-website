@@ -123,8 +123,28 @@ const withGraphics = () => {
   })
 }
 
+/** Runs in the page: a graphics card whose driver fails as soon as it is used. */
+const badGraphics = () => {
+  withGraphics()
+  WebGL2RenderingContext.prototype.createProgram = () => { throw new Error('The driver failed') }
+}
+/** Runs in the page: puts all words in tags of their own, as Google Translate does. */
+const translated = () => addEventListener('load', () => {
+  const change = () => {
+    const all = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    const words = []
+    while (all.nextNode()) if (all.currentNode.data.trim() && !all.currentNode.parentElement.closest('font, script, style, noscript, template')) words.push(all.currentNode)
+    for (const it of words) {
+      const outer = document.createElement('font')
+      outer.appendChild(document.createElement('font')).textContent = it.data
+      it.replaceWith(outer)
+    }
+  }
+  setInterval(change, 100)
+})
+
 /** A visitor of their own, whose page reports what goes wrong on it. */
-async function visitor(fault, device, { flat = false, missing = false } = {}) {
+async function visitor(fault, device, { runs = withGraphics, missing = false, tells = true } = {}) {
   const context = await browser.newContext({ timezoneId: 'America/Detroit', serviceWorkers: 'block', ...device })
   const sent = []
   await context.route((url) => url.origin !== base, (route) => {
@@ -132,16 +152,16 @@ async function visitor(fault, device, { flat = false, missing = false } = {}) {
     if (request.url() === FORM_ENDPOINT) sent.push(JSON.parse(request.postData()))
     return route.fulfill({ json: { ok: true }, headers: { 'access-control-allow-origin': '*' } })
   })
-  await context.addInitScript(flat ? noGraphics : withGraphics)
+  await context.addInitScript({ content: `{ const withGraphics = ${withGraphics}; (${runs})() }` })
   const page = await context.newPage()
   page.setDefaultTimeout(20_000)
-  page.on('pageerror', (error) => fault(`threw "${error.message}"`))
+  if (tells) page.on('pageerror', (error) => fault(`threw "${error.message}"`))
   page.on('response', (response) => {
     if (response.status() >= 400 && !(missing && response.request().isNavigationRequest())) fault(`got ${response.status()} for ${response.url().replace(base, '')}`)
   })
   page.on('console', (message) => {
     // A file that didn't arrive is already told apart above, with its address.
-    if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) fault(`logged "${message.text()}"`)
+    if (tells && message.type() === 'error' && !message.text().startsWith('Failed to load resource')) fault(`logged "${message.text()}"`)
   })
   return { page, sent, leave: () => context.close() }
 }
@@ -191,23 +211,23 @@ const visit = (where, device, address, steps, { at, ...options } = {}) => tasks.
 }])
 
 for (const address of only.length ? only : ADDRESSES) {
-  for (const [name, device, flat] of [['phone', PHONE, true], ['laptop', LAPTOP, false]]) {
+  for (const [name, device, runs] of [['phone', PHONE, noGraphics], ['laptop', LAPTOP, withGraphics]]) {
     visit(`${address} on a ${name}`, device, address, async (page, fault) => {
       const landed = new URL(page.url()).pathname
       const expected = movedTo(address) ?? address
       if (landed !== expected) fault(`went to ${landed}, not ${expected}`)
       await look(page, fault)
-    }, { flat })
+    }, { runs })
   }
 }
 
 if (!only.length) {
-  visit('An unknown address', LAPTOP, '/no-such-page', look, { flat: true, missing: true })
+  visit('An unknown address', LAPTOP, '/no-such-page', look, { runs: noGraphics, missing: true })
 
   // Events, recruiting and applications pass, and these pages change with them.
   for (const days of [14, 45, 120, 400]) {
     for (const address of ['/', '/events', '/join', '/consulting/apply']) {
-      visit(`${address} in ${days} days`, PHONE, address, look, { flat: true, at: new Date(Date.now() + days * 86_400_000) })
+      visit(`${address} in ${days} days`, PHONE, address, look, { runs: noGraphics, at: new Date(Date.now() + days * 86_400_000) })
     }
   }
 
@@ -221,10 +241,13 @@ if (!only.length) {
     await page.goBack()
     await page.waitForURL(base + menuPages.at(-2)[1])
     await page.locator('h1').first().waitFor()
-  }, { flat: true })
+  }, { runs: noGraphics })
+
+  // A scene that fails leaves its still picture. Everything else on the page has to stay.
+  for (const address of ['/', '/roadmap', '/consulting']) visit(`${address} when 3D fails`, LAPTOP, address, look, { runs: badGraphics, tells: false })
 
   /** Fills in what is on screen and goes on, until the form is sent. */
-  const form = (id, address, answers) => visit(`The ${id} form`, PHONE, address, async (page, fault, sent) => {
+  const form = (id, address, answers, when = '', options = { runs: noGraphics }) => visit(`The ${id} form${when}`, PHONE, address, async (page, fault, sent) => {
     const box = page.locator('main form').first()
     for (const step of answers) {
       for (const [label, answer] of Object.entries(step)) {
@@ -237,8 +260,11 @@ if (!only.length) {
     // Only shown once the Sheet has said that it saved the entry.
     await page.getByText(siteForms[id].doneTitle).first().waitFor()
     if (sent.length !== 1 || sent[0].form !== id) fault(`sent ${JSON.stringify(sent)}`)
-  }, { flat: true })
-  form('membership', '/join?program=membership', [{ 'Full name': 'Test', Uniqname: 'test' }, { Junior: true }, { Business: true }])
+  }, options)
+  const member = ['membership', '/join?program=membership', [{ 'Full name': 'Test', Uniqname: 'test' }, { Junior: true }, { Business: true }]]
+  form(...member)
+  form(...member, ' when 3D fails', { runs: badGraphics, tells: false })
+  form(...member, ' while translated', { runs: translated })
   form('consulting', '/consulting/apply', [
     { 'Full name': 'Test', Uniqname: 'test', Junior: true, 'Major or intended major': 'Business' },
     // The resume and what someone needs from us can stay empty.
