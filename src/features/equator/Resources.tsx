@@ -40,7 +40,7 @@ const listed = resources.filter((r) => !r.searchOnly);
 const categories = [...new Set(listed.map((r) => r.category))];
 const common = COMMON.flatMap((id) => guides.filter((g) => g.id === id));
 const others = guides.filter((g) => !COMMON.includes(g.id) && g.id !== CRISIS);
-const knownNeed = (need: string | null) => (need && need in NEEDS ? need : "");
+const knownNeed = (need: string | null) => (need && Object.hasOwn(NEEDS, need) ? need : "");
 
 const describe = (best: Entry | null, more: number, exact: boolean) =>
   best ? `${exact ? "Best match" : "Closest match"}: ${title(best)}. ${more} more below.` : "Nothing found.";

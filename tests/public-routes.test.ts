@@ -11,6 +11,9 @@ test('public URL variants reach the current club design', () => {
   assert.equal(canonicalPublicPath('/'), '/')
   assert.equal(canonicalPublicPath('/index.html'), '/')
   assert.equal(canonicalPublicPath('/about/index.html'), '/about')
+  assert.equal(canonicalPublicPath('/join.html'), '/join')
+  assert.equal(canonicalPublicPath('//join'), '/join')
+  assert.equal(canonicalPublicPath('//'), '/')
 })
 
 test('consulting URL variants retain their destination', () => {
@@ -30,6 +33,9 @@ test('a link that took the punctuation around it still opens', () => {
   assert.equal(canonicalPublicPath('/join),'), '/join')
   assert.equal(canonicalPublicPath('/consulting/apply/.'), '/consulting/apply')
   assert.equal(canonicalPublicPath('/nowhere.'), '/nowhere.')
+  assert.equal(canonicalPublicPath('/join%20'), '/join')
+  assert.equal(canonicalPublicPath('/join%E2%80%9D.'), '/join')
+  assert.equal(canonicalPublicPath('/events/nestidd%22'), '/events/nestidd')
 })
 
 test('unrelated routes and case-sensitive identifiers remain untouched', () => {
