@@ -128,6 +128,15 @@
   transform: translateX(-50%);
   top: 24px;
 }
+/* Once words pass under it, the bar is all but solid and has an edge. On a pale
+   page it is the color of the page, so large letters showed through it and
+   seemed cut in half. */
+.club-head:not(.at-top) {
+  --glass: #faf9f6fa;
+}
+.club-head:not(.at-top) nav {
+  box-shadow: 0 0 0 1px #0a365814, 0 6px 22px #0a36581f;
+}
 .club-brand {
   display: inline-flex;
   align-items: center;
@@ -288,7 +297,7 @@
 }
 .club-deck {
   --out: 4vw;
-  margin: 96px calc(-1 * var(--edge)) -22px calc(8vw - var(--out));
+  margin: 96px calc(-1 * var(--edge)) -22px calc(var(--align) - var(--edge) - var(--out));
 }
 @keyframes appear {
   from {
@@ -326,7 +335,7 @@
 }
 .club-controls {
   display: flex;
-  margin: 22px 0 180px 8vw;
+  margin: 22px 0 180px calc(var(--align) - var(--edge));
   gap: 8px;
 }
 .club-controls button {
@@ -617,7 +626,7 @@ body:has(.club-player[open]) {
 }
 /* On the consulting pages the name stands on two lines beside a larger mark.
    The bar is less clear there, so a blue sky doesn't dull the mark's colors. */
-.club-head:has(.is-consulting) {
+.club-head.at-top:has(.is-consulting) {
   --glass: #faf9f6ee;
 }
 .club-brand.is-consulting {
@@ -855,7 +864,7 @@ body:has(.club-player[open]) {
 /* Headings start on the same line as the cards under them. */
 @media (min-width: 768px) {
   .club-work .club-row { grid-template-columns: 0 1fr auto; }
-  .club-talks .club-row { grid-template-columns: 8vw 1fr auto; }
+  .club-talks .club-row { grid-template-columns: calc(var(--align) - var(--edge)) 1fr auto; }
 }
 .club-work ul { list-style: none; margin: clamp(28px, 3.4vw, 52px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 1.7vw, 28px); }
 .eq-site .club-work li a { display: flex; flex-direction: column; height: 100%; color: var(--navy, #0a3658); text-decoration: none; }

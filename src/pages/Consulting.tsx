@@ -65,7 +65,8 @@ function Projects() {
             <li data-reveal>How outside funding could lower that threshold</li>
             <li data-reveal>The cost of live classes compared with recorded lessons</li>
           </ul>
-          <p>Seven UBLDA analysts studied whether Arc could expand nationwide and cover its costs. <Link to="/consulting/team">Meet the team</Link></p>
+          <p>Seven UBLDA analysts studied whether Arc could expand nationwide and cover its costs.</p>
+          <p><Link to="/consulting/team">Meet the team</Link></p>
         </div>
       </section>
       <section className="report-grid">

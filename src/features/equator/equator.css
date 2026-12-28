@@ -16,6 +16,8 @@
   font-size: var(--eq-body);
   line-height: 1.2;
   letter-spacing: -0.02em;
+  /* No paragraph ends on a word by itself. */
+  text-wrap: pretty;
   color: var(--eq-navy);
   background: var(--eq-cream);
   width: 100%;

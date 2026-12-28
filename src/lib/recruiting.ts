@@ -3,11 +3,13 @@
     time, floor and table once Ross sends them. */
 export const MEET_THE_CLUBS = {
   name: 'Meet the Clubs',
+  /** The name inside a sentence, where it stays on one line. */
+  inline: 'Meet\u00a0the\u00a0Clubs',
   dates: 'January 19 to\u00a020',
   /** When to find UBLDA there. One day of the two, so "or" until it is settled. */
-  ours: 'January 19 or\u00a020',
+  ours: 'January\u00a019\u00a0or\u00a020',
   /** Which of the two days UBLDA has a table. */
-  ourDay: 'Our day is\u00a0TBD',
+  ourDay: 'Our\u00a0day\u00a0is\u00a0TBD',
   /** Midnight in Ann Arbor after the second day. */
   over: Date.parse('2027-01-21T00:00:00-05:00'),
 }

@@ -14,10 +14,12 @@ export function opening(root: HTMLElement, scenes: Scenes) {
     scenes.add(
       "(min-height:600px) and (prefers-reduced-motion:no-preference)",
       () => {
-        const title = SplitText.create(opening.querySelector("h1")!, {
-          type: "words",
-          tag: "span",
-        });
+        const heading = opening.querySelector("h1")!;
+        const words = heading.parentElement!;
+        // Everything under the title leaves together, whatever is there. A line
+        // left out of this stays on the screen over the story.
+        const below = [...words.children].filter((el) => el !== heading);
+        const title = SplitText.create(heading, { type: "words", tag: "span" });
         const story = SplitText.create(
           // Splitting would hide the link inside from screen readers.
           opening.querySelectorAll(".club-story-copy p:not(.story-blda)"),
@@ -51,13 +53,9 @@ export function opening(root: HTMLElement, scenes: Scenes) {
             { opacity: 0, filter: "blur(16px)", stagger: 0.08, duration: 0.4 },
             0.05,
           )
-          .to(
-            ".club-hero .hero-what,.club-hero .film-actions",
-            { opacity: 0, filter: "blur(16px)", duration: 0.4 },
-            0.51,
-          )
+          .to(below, { opacity: 0, filter: "blur(16px)", duration: 0.4 }, 0.51)
           // Out of the pointer's way once they can't be seen.
-          .set(".club-hero .film-actions", { pointerEvents: "none" }, 0.8)
+          .set(below, { pointerEvents: "none" }, 0.8)
           // The view moves in first, then the glass closes over it. The still,
           // and a scene that cannot move its own camera, are enlarged instead.
           .to(film("picture"), { scale: 1.5, duration: 1, ease: "sine.inOut" }, 0)
@@ -101,13 +99,12 @@ export function opening(root: HTMLElement, scenes: Scenes) {
             2.2,
           );
         // Going back with the keyboard, the links come into view again.
-        const actions = opening.querySelector<HTMLElement>(".film-actions");
         const reveal = (event: FocusEvent) => {
           if ((event.target as Element).matches(":focus-visible") && exit.time() > 0.5) scrollTo({ top: 0, behavior: "instant" });
         };
-        actions?.addEventListener("focusin", reveal);
+        words.addEventListener("focusin", reveal);
         return () => {
-          actions?.removeEventListener("focusin", reveal);
+          words.removeEventListener("focusin", reveal);
           title.revert();
           story.revert();
           spoken.forEach((copy) => copy.remove());

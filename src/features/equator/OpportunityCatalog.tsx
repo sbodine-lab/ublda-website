@@ -272,7 +272,9 @@ export function FullIndex({ order, show, all }: { order: (a: Opportunity, b: Opp
 
 /** Photos on the opening view carry their credit here and in the write-up. */
 export function PhotoCredits({ tiles, lead }: Featured) {
-  const used = [tiles.find((t) => t.look === "photo")?.o, lead].filter((o) => o !== undefined);
+  const shown = [tiles.find((t) => t.look === "photo")?.o, lead].filter((o) => o !== undefined);
+  // Two photos from one source share a line. Each write-up credits its own.
+  const used = shown.filter(({ photo }, i) => shown.findIndex((o) => o.photo!.credit === photo!.credit && o.photo!.license === photo!.license) === i);
   if (!used.length) return null;
   return (
     <span className="cat-credits">
