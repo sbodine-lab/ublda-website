@@ -20,11 +20,8 @@ const opening = (
   <header className="roadmap-open">
     <div>
       <h1>Where we’re going</h1>
-      <p>We want disability in every room where Michigan students learn to lead.</p>
-      <p>
-        People who think alike get stuck in the same place. Someone who has always
-        had to find another way around may already know the way out.
-      </p>
+      <p>We want disability to be part of how Michigan students learn to lead.</p>
+      <p>We’re a new club with big plans.</p>
       <p>Each floor is a goal. We’re on the ground floor.</p>
     </div>
     <img src="/stories/roadmap/home.webp" alt="" width="1200" height="1200" loading="lazy" />

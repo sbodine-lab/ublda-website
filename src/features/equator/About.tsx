@@ -74,8 +74,8 @@ export function About() {
             <h1 className="eq-sr-only">About UBLDA</h1>
             <p className="ab-glass">
               We are Undergraduate Business Leaders for Diverse Abilities, a
-              Michigan Ross club where students with and without disabilities
-              study how businesses hire, design products and reach customers.
+              Michigan Ross club for students with and without disabilities who
+              want business to work for everyone.
             </p>
           </div>
           <section className="ab-glass ab-start" aria-labelledby="ab-start-h">
@@ -94,7 +94,7 @@ export function About() {
             <div className="ab-glass ab-words">
               <h2>We bring in speakers</h2>
               <p>
-                At our December panel, Ross professor Aparna Joshi explored how unwritten rules shape hiring decisions.
+                We hear from founders, executives, professors and advocates about disability in business.
               </p>
               <Link to="/speakers">Meet our speakers</Link>
             </div>
@@ -106,10 +106,8 @@ export function About() {
             <div className="ab-glass ab-words">
               <h2>We work with clients</h2>
               <p>
-                After Lloyd Lewis, CEO of Arc Thrift Stores, spoke with us in
-                April, he asked whether the classes his employees take at work
-                could reach people across the country. That became our first
-                consulting project.
+                Our first project came out of a conversation with Lloyd Lewis, CEO
+                of Arc Thrift Stores, after he spoke with us in April.
               </p>
               <Link to="/consulting/work">See our consulting work</Link>
             </div>

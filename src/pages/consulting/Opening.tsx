@@ -46,8 +46,8 @@ export function Opening() {
         <article className="scene-panel">
           <div>
             <h2>
-              We advise disability organizations on business decisions and work with
-              companies to make jobs and products more&nbsp;accessible.
+              We work with organizations on business questions related to
+              disability and&nbsp;accessibility.
             </h2>
             <p className="scene-next">
               We’re planning a Winter 2027 project with a consumer goods company.

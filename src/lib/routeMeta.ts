@@ -86,9 +86,9 @@ const DESCRIPTIONS: Record<string, string> = {
   'events/nestidd':
     'Ross alum Andrew Parker joined UBLDA’s first fireside chat by video to talk about building a housing company for people with disabilities.',
   consulting:
-    'U-M undergraduates advise disability organizations and companies on semester-long projects at no charge.',
+    'U-M undergraduates work with disability organizations and companies on semester-long projects at no charge.',
   'consulting/practice':
-    'Learn how UBLDA analysts research business decisions, compare costs and recommend ways to make hiring and products more accessible.',
+    'Who UBLDA Consulting works with and how our semester-long student projects work.',
   'consulting/work':
     'In Fall 2026, UBLDA analysts studied whether Arc Thrift Stores’ employee classes could reach learners nationwide and cover their costs.',
   'consulting/team':
@@ -96,7 +96,7 @@ const DESCRIPTIONS: Record<string, string> = {
   'consulting/apply':
     'The Winter 2027 recruiting timeline and interest form. U-M undergraduates of any major or class year are welcome.',
   'consulting/contact':
-    'Tell us what question your organization needs answered. Use the form or email a UBLDA Consulting project manager.',
+    'Tell us about your organization. Use the form or email a UBLDA Consulting project manager.',
 }
 
 export const ROUTE_META: Record<string, RouteMeta> = Object.fromEntries(

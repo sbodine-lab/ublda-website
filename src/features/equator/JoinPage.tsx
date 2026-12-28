@@ -165,7 +165,7 @@ const next = [
 ];
 
 const questions = (now: number): [question: string, answer: ReactNode][] => [
-  ["What do members do?", "You’ll get event invitations by email and can help choose our next speaker. Consulting analysts apply separately."],
+  ["What do members do?", "Members come to events, meet other students and help choose our speakers. Consulting analysts apply separately."],
   ["When can I join?", `Membership is open all year. Consulting has its own application. ${applicationsLine(now)}`],
   ["Do I need to have a disability to join?", "No. UBLDA is for students with and without disabilities."],
   [

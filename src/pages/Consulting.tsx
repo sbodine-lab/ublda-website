@@ -57,15 +57,10 @@ function Projects() {
           <p><a href="https://arcthrift.com/university">Explore Arc University</a></p>
         </div>
       </section>
-      <section className="report-grid arc-study">
+      <section className="report-grid">
         <h2>Fall 2026</h2>
         <div>
-          <ul>
-            <li data-reveal>The enrollment needed to cover costs</li>
-            <li data-reveal>How outside funding could lower that threshold</li>
-            <li data-reveal>The cost of live classes compared with recorded lessons</li>
-          </ul>
-          <p>Seven UBLDA analysts studied whether Arc could expand nationwide and cover its costs.</p>
+          <p>Our analysts studied the costs and options of taking Arc University nationwide.</p>
           <p><Link to="/consulting/team">Meet the team</Link></p>
         </div>
       </section>
@@ -86,12 +81,12 @@ function Overview() {
     <section className="program-doors" aria-label="Who we work with">
       <div>
         <h2>For organizations</h2>
-        <p>Bring us a business decision. Our students work with disability organizations on questions such as the cost of expanding a program. We also advise companies on workplace and product accessibility. Each project runs for one semester at no charge.</p>
+        <p>We work with disability organizations and with companies that want to be more accessible. Projects run for one semester at no charge.</p>
         <Link className="club-btn is-navy" to="/consulting/contact">Propose a project</Link>
       </div>
       <div>
         <h2>For students</h2>
-        <p>As an analyst, you’ll research a client’s question, compare options and present your team’s recommendation. Any U-{'\u2060'}M undergraduate can apply. {applications}</p>
+        <p>Join a student team on a client project. Any U-{'\u2060'}M undergraduate can apply. {applications}</p>
         <Link className="club-btn is-navy" to="/consulting/apply#interest">{form}</Link>
       </div>
     </section>
@@ -104,14 +99,14 @@ function Practice() {
     <section className="report-grid">
       <h2>Who we work with</h2>
       <div>
-        <p>Our student teams advise organizations focused on disability and companies working to make their workplaces or products more accessible. We take on semester-long projects at no charge.</p>
+        <p>Our student teams work with disability organizations and with companies that want to be more accessible. Projects run for one semester at no charge.</p>
         <p><Link className="club-btn is-navy" to="/consulting/contact">Propose a project</Link></p>
       </div>
     </section>
     <section className="report-grid">
       <h2>What we do</h2>
       <div>
-        <p>For Arc Thrift Stores, we compared the costs of live and recorded classes. An employer could ask us to identify barriers in its interview process and recommend changes.</p>
+        <p>We research your question and recommend a way forward.</p>
         <p>When a question is about access, we want people with disabilities in the work from the first conversation to the final recommendation.</p>
         <p>You get research and advice from students, not legal advice or an accessibility certification.</p>
         <p><Link to="/consulting/work">Read about the Arc Thrift project</Link></p>
@@ -131,7 +126,7 @@ function Recruitment() {
       <section className="report-grid">
         <h2>Winter 2027 team</h2>
         <div>
-          <p>{client} You’ll work with fellow analysts and a student project manager to research the client’s options and present your recommendation.</p>
+          <p>{client} You’ll work alongside fellow analysts and a student project manager.</p>
           <p><Link to="/consulting/work">See our projects</Link></p>
         </div>
       </section>

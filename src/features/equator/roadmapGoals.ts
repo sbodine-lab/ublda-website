@@ -19,7 +19,7 @@ export const roadmap: Beat[] = [
   {
     key: "careers", ground: "sea", stop: "Careers",
     title: "Open more career paths",
-    line: "Consulting came first. Fall 2026 was our first analyst class. We want partners who will work with us on a more accessible Ross and offer hands-on work in any field.",
+    line: "Consulting came first. We want to offer hands-on work in any field and find partners to build it with us.",
     picture: "The third floor is full of students doing different kinds of work, side by side. One place on the wall is a dashed outline with a plus sign, kept open for any other field.",
     choices: { label: "Fields", play: true, options: [
       { label: "Consulting", picture: "Students connect notes on a board." },
@@ -60,7 +60,7 @@ export const roadmap: Beat[] = [
   {
     key: "leaders", ground: "paper", stop: "Leaders",
     title: "Send out better leaders",
-    line: "Michigan graduates end up running things. We want more of those leaders to be people with disabilities and all of them to be better teammates.",
+    line: "We want more people with disabilities leading companies and every Michigan graduate ready to make business more accessible.",
     picture: "The building is finished and full of people, with the UBLDA mark on its roof. Behind it stand 30 company towers with a person on top of each.",
   },
 ];

@@ -4,19 +4,19 @@ export const guests = [
     "Richard H. Bernstein",
     "bernstein",
     "Justice, Michigan Supreme Court",
-    "Justice Bernstein described his fight for accessible seating at Michigan Stadium and the role of the courts in disability rights.",
+    "Justice Bernstein spoke about accessible seating at Michigan Stadium and the role of the courts in disability rights.",
   ],
   [
     "Aparna Joshi",
     "joshi",
     "Professor of Business Administration, Michigan Ross",
-    "Professor Joshi examined the unwritten rules that shape how employers see job candidates.",
+    "Professor Joshi spoke about the unwritten rules that shape hiring.",
   ],
   [
     "Scott E. Page",
     "page",
     "Distinguished University Professor, U\u2060-\u2060M",
-    "Professor Page opened our December panel by explaining how someone who approaches a problem differently can catch what the rest of a team missed.",
+    "Professor Page opened our December panel by explaining why teams gain from different ways of thinking.",
   ],
   [
     "Zach Damon",
@@ -28,7 +28,7 @@ export const guests = [
     "Lloyd Lewis",
     "lewis",
     "President and CEO, Arc Thrift Stores",
-    "Lewis’s April talk on employment at Arc led to our first consulting project, about the classes Arc runs for its employees.",
+    "Lewis spoke with us in April about employment at Arc, which became our first consulting client.",
   ],
   [
     "Rashi Wathore",
@@ -40,6 +40,6 @@ export const guests = [
     "Andrew Parker",
     "parker",
     "Co-founder and CEO, Nestidd",
-    "Parker joined by video to explain how he built a real estate business around housing for people with intellectual and developmental disabilities.",
+    "Parker spoke about building a housing company for people with intellectual and developmental disabilities.",
   ],
 ];
