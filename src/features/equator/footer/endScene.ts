@@ -10,11 +10,12 @@ import { plates } from "../sky/plates";
 import type { Sun } from "../sky/sun";
 import { shootingStars, stillness } from "../sky/stillness";
 import { awaitingWeather, type Sky } from "../sky/useSky";
-import { inStrips } from "../strips";
+import { inStrips, modern } from "../strips";
 import { drawingOn, goPlain } from "../webgl";
 import { roomLight, townOf } from "./endLight";
 import { FRAGMENT, PACK, VERTEX } from "./endShader";
 import { CITY, CITY_UPRIGHT, END, LEDGE, LEDGE_UPRIGHT, ROOM, ROOM_SCALE, ROOM_SCALE_UPRIGHT, ROOM_UPRIGHT, UPRIGHT, type View, viewOf } from "./endView";
+import { covered, isPinned, leanOf } from "./lean";
 import { mist } from "./mist";
 
 const FRAME = 1000 / 30;
@@ -45,14 +46,16 @@ function link(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   return program;
 }
 
-const PLAIN: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
+/** Opened upside down where that can be trusted. Its strips turn back (see strips.ts). */
+const TURNED = modern();
+const PLAIN: ImageBitmapOptions = { premultiplyAlpha: "none", colorSpaceConversion: "none", ...(TURNED && { imageOrientation: "flipY" }) };
 const nextFrame = () => new Promise(requestAnimationFrame);
 
 type Options = {
   /** Seconds that have already passed in the picture. */
   clock?: number;
-  /** Called when the view stays as it is: the still is back, or the device can't move the camera. */
-  settled?: () => void;
+  /** Called when the camera stays at rest, so lean.ts moves the picture. `drawn` is false when the still is back. */
+  settled?: (drawn: boolean) => void;
 };
 
 /** Starts drawing in the canvas. Returns undefined where the still is better. */
@@ -79,6 +82,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   let last = 0;
   let slow = 0;
   let parts: ReturnType<typeof inParts> | undefined; // On a device that needs several frames for a picture.
+  let resting = false; // The camera stays at rest and the page moves the picture (lean.ts).
   let tired = false; // Too slow even for that, so one picture of each new sky. In both rain and snow fall in Falls.tsx.
   const watch = stopwatch(gl);
   let halted = false;
@@ -160,7 +164,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   const upload = async (image: ImageBitmap, mips: boolean, part?: number[]) => {
     at(WORK);
     const made = texture(mips);
-    const strips = inStrips(gl, made, image, { mips, part });
+    const strips = inStrips(gl, made, image, { mips, part, turned: TURNED });
     do {
       await nextFrame();
       if (gone) throw new Error("The reader has left.");
@@ -273,14 +277,15 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     if (el.width !== wide || el.height !== tall) [el.width, el.height] = [wide, tall];
     round = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
   };
-  /** How much of the picture the card covers, now and when the page ends. */
-  const covered = () => {
-    const box = el.getBoundingClientRect();
-    const end = footer.getBoundingClientRect().bottom;
-    const over = card.getBoundingClientRect();
-    const tall = box.height || 1;
-    const part = (y: number) => Math.min(1, Math.max(0, y / tall));
-    return { box, over, now: part(box.bottom - over.top), most: pinned ? part(end - over.top) : 0 };
+  const scene = el.parentElement!;
+  /** How much of the picture the card covers, as far as the camera has to know. */
+  const cover = () => {
+    const over = covered(scene, pinned);
+    return resting ? { ...over, now: 0, leaning: over.now } : { ...over, leaning: 0 };
+  };
+  const rest = () => {
+    resting = true;
+    settled?.(true);
   };
   /** Answers whether the sky changed. */
   const settle = (step: number) => {
@@ -310,7 +315,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     return true;
   };
   /** Sets everything the drawing needs to know for a picture of this share of the canvas. */
-  const pose = (step: number, { box, over, now, most } = covered(), share = 1) => {
+  const pose = (step: number, { box, over, now, most, leaning } = cover(), share = 1) => {
     gl.useProgram(program);
     const [tall, dots] = [Math.round(el.height * share), sharp * share];
     risen = risen < 0 || !step ? now : risen + (now - risen) * (1 - Math.exp(-step * 14));
@@ -330,12 +335,17 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     set("uSharp", folder ? -Math.log2(LIGHT.end[cut(loaded.room) ? "upright" : "wide"]) : 0);
     set("uTime", clock);
     set("uDrift", drift);
-    set("uCard", (over.left - box.left + 1) * dots, (over.right - box.left - 1) * dots, (box.bottom - over.bottom + round) * dots, (box.bottom - over.top - round) * dots);
+    // A picture that the page moves is drawn whole, because the card uncovers it again.
+    if (resting) set("uCard", 0, 0, 0, 0);
+    else set("uCard", (over.left - box.left + 1) * dots, (over.right - box.left - 1) * dots, (box.bottom - over.bottom + round) * dots, (box.bottom - over.top - round) * dots);
     const copy = words.firstElementChild!.getBoundingClientRect();
-    set("uWords", ((copy.left + copy.right) / 2 - box.left) * dots, (box.bottom - (copy.top + copy.bottom) / 2) * dots, (copy.width / 2) * dots, (copy.height / 2) * dots);
+    // Where the words are in the picture as it was drawn.
+    const { scale, x, y } = leanOf(el.width / el.height, upright.matches, leaning, leaning && most);
+    const [across, down] = [((copy.left + copy.right) / 2 - box.left - x * box.width) / scale, ((copy.top + copy.bottom) / 2 - box.top - y * box.height) / scale];
+    set("uWords", across * dots, (box.height - down) * dots, (copy.width / 2 / scale) * dots, (copy.height / 2 / scale) * dots);
     set("uSoft", Math.min(210, 0.22 * box.height) * dots);
   };
-  const paint = (step: number, over = covered()) => {
+  const paint = (step: number, over = cover()) => {
     pose(step, over);
     gl.viewport(0, 0, el.width, el.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -367,7 +377,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
       resize();
       if (gently) {
         divide("gently");
-        settled?.();
+        rest();
       } else if (bandsNeeded()) divide(bandsNeeded());
     }
     gl.useProgram(program);
@@ -393,7 +403,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     const bands = watch.look();
     if (parts?.going) {
       // The view moves on, so what was begun is out of date.
-      if (holding() || Math.abs(covered().now - risen) > 0.0005) parts.drop();
+      if (holding() || Math.abs(cover().now - risen) > 0.0005) parts.drop();
       else {
         gl.useProgram(program);
         const able = parts.more(now);
@@ -403,7 +413,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
         parts.close();
         parts = undefined;
         tired = true;
-        settled?.();
+        rest();
       }
     }
     if (!prepared()) return;
@@ -432,7 +442,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     const star = parts ? undefined : falling(now, still, clear, !!light && light.moon[2] > 0);
     // Thirty frames a second suit the slow light. The view follows the scroll,
     // so it gets every frame while it moves.
-    const card = covered();
+    const card = cover();
     const gliding = !!star || Math.abs(card.now - risen) > 0.0005;
     // A page left open for minutes draws half as often.
     const pace = still > 300 ? 2 : 1;
@@ -470,7 +480,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     cancelAnimationFrame(request);
     last = 0;
     if (gone || gl.isContextLost() || !visible || document.hidden) return;
-    pinned = getComputedStyle(el.parentElement!).position === "sticky";
+    pinned = isPinned(scene);
     if (short()) void gather();
     request = requestAnimationFrame(draw);
   };
@@ -524,7 +534,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   };
   const giveUp = () => {
     stop();
-    settled?.();
+    settled?.(false);
   };
   size.observe(el);
   size.observe(words);

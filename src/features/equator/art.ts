@@ -4,7 +4,7 @@
 
 import { bring } from "../../lib/insist";
 import { addressOf } from "./lighter";
-import { inStrips } from "./strips";
+import { inStrips, modern } from "./strips";
 
 export type Art = {
   /** The uniform that reads it. */
@@ -21,12 +21,9 @@ export type Art = {
   late?: boolean;
 };
 
-// Browsers from before this can't be trusted to open a picture flipped and with
-// its colors untouched, so they do it in WebGL, which holds the page up a little.
-const modern = () => "popover" in HTMLElement.prototype;
-
 async function open(file: string, gone: AbortSignal) {
   const address = await addressOf(file);
+  // An older browser flips it in WebGL, which holds the page up a little.
   if (!modern()) {
     const image = new Image();
     image.src = URL.createObjectURL(await bring(address, gone));
