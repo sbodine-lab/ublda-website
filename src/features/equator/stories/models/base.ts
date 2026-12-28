@@ -252,8 +252,6 @@ export function sign(text: string, h = 0.7, ink: string = C.navy, back: string =
   }, [0, 0, 0], back);
 }
 
-/** A pile of coins. */
-export const coins = (n: number, r = 0.32) => group([0, 0, 0], ...range(n).map((i) => rod(r, r, 0.1, i % 2 ? C.gold : C.honey, [noise(i) * 0.04, i * 0.115, noise(i, 2) * 0.04])));
 /** How a piece comes onto the stage. Pieces standing on the ground fold up like
     a pop-up book by themselves, unless they are too deep to, and wide flat ones
     unroll. `rise` comes straight up, `whole` rises in one piece, `drop` comes

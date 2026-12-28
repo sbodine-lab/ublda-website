@@ -1,5 +1,5 @@
 // Turns the hero's light into light for a room that looks west.
-import { type Light, mix } from "../sky/light.ts";
+import { blend, type Light, mix, step } from "../sky/light.ts";
 import type { Moon } from "../sky/moon";
 import { rad, type Sun } from "../sky/sun.ts";
 
@@ -27,13 +27,8 @@ const PALE: { horizon: Color; zenith: Color } = { horizon: [0.52, 0.61, 0.79], z
 const DAWN: { horizon: Color; zenith: Color } = { horizon: [0.8, 0.56, 0.6], zenith: [0.2, 0.27, 0.46] };
 const DEEP: { horizon: Color; zenith: Color } = { horizon: [0.17, 0.2, 0.36], zenith: [0.012, 0.05, 0.18] };
 
-const step = (from: number, to: number, x: number) => {
-  const k = Math.min(1, Math.max(0, (x - from) / (to - from)));
-  return k * k * (3 - 2 * k);
-};
 const times = (c: Color, k: number): Color => [c[0] * k, c[1] * k, c[2] * k];
 const add = (...all: Color[]): Color => all.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]);
-const blend = (a: Color, b: Color, k: number): Color => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 const luma = (c: Color) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 /** The hue of a color at another strength. Eyes get used to a tint, so some of it goes. */
 const hue = (c: Color, strength: number, keep: number): Color => {

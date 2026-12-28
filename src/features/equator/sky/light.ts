@@ -86,9 +86,9 @@ export type Light = Tones & Weather & {
 };
 
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const blend = (a: Color, b: Color, k: number): Color =>
+export const blend = (a: Color, b: Color, k: number): Color =>
   [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
-const step = (from: number, to: number, x: number) => {
+export const step = (from: number, to: number, x: number) => {
   const k = Math.min(1, Math.max(0, (x - from) / (to - from)));
   return k * k * (3 - 2 * k);
 };
