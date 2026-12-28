@@ -1,9 +1,10 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { attempt } from "../../lib/attempt";
+import { insist } from "../../lib/insist";
 import { savingData } from "../../lib/network";
 import { type Art, gallery } from "./art";
 import { type Scene, SCENES, type Shader } from "./heroScenes";
-import { lighter, strain } from "./lighter";
+import { lighter, lookForKept, strain } from "./lighter";
 import { useMotionPaused } from "./motionPreference";
 import { bandsNeeded, inParts, stopwatch } from "./parts";
 import { useFading } from "./sky/changing";
@@ -61,7 +62,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
   const [shader, setShader] = useState<Shader>();
   useEffect(() => {
     let gone = false;
-    source().then((it) => {
+    void Promise.all([insist(source), lookForKept()]).then(([it]) => {
       if (!gone) setShader(it);
     }, () => {}); // The still stays.
     return () => {
@@ -156,8 +157,8 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
     const at: Record<string, WebGLUniformLocation | null> = {};
     const upright = matchMedia(UPRIGHT);
     // The pictures this light calls for, and the files of those on show.
-    const needs = () =>
-      (typeof shader.ART === "function" ? shader.ART(light.current!) : (shader.ART ?? [])).map((it) => ({ ...it, name: it.name, file: named(it.file) }));
+    const all = () => (typeof shader.ART === "function" ? shader.ART(light.current!) : (shader.ART ?? []));
+    const needs = () => all().map((it) => ({ ...it, file: named(it.file) }));
     const listed = (pictures: Art[]) => pictures.map(({ file }) => file).join();
     let hung: string | undefined;
     const sent = new Set<string>();
@@ -199,7 +200,7 @@ export function HeroScene({ scene, whole }: { scene: Scene; whole?: boolean }) {
       // It is asked again when a screen is turned or a window becomes much larger.
       if (turned === upright.matches && (!folder || share <= left * 1.5)) return;
       turned = upright.matches;
-      folder = lighter(share, left) ? "light/" : "";
+      folder = lighter(share, left, all()[0].file) ? "light/" : "";
     };
     const shut = () => glass.style.getPropertyValue("--wipe") === "100%";
     // How far scrolling has taken the camera in, from 0 to 1.

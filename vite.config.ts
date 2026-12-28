@@ -1,6 +1,8 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { clipOrHide, hoverWithPointer, viewportUnits } from './scripts/deviceCss.ts'
 
@@ -26,7 +28,18 @@ const quietAhead = (): Plugin => ({
   },
 })
 
+/** A short name for all the pictures in public/film as they are now. It goes into
+    their addresses (lighter.ts), so a device can keep them until one changes. */
+function film() {
+  const folder = path.resolve(__dirname, 'public/film')
+  const hash = createHash('sha1')
+  for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' }).sort())
+    if (/\.(avif|webp)$/.test(name)) hash.update(name).update(readFileSync(path.join(folder, name)))
+  return hash.digest('hex').slice(0, 8)
+}
+
 export default defineConfig({
+  define: { __FILM__: JSON.stringify(film()) },
   plugins: [react(), tailwindcss(), noSecondEngine(), quietAhead()],
   resolve: {
     alias: {

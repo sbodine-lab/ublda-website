@@ -1,3 +1,6 @@
+/** The version of the pictures in public/film. See vite.config.ts. */
+declare const __FILM__: string
+
 interface Window {
   /** The last button pressed before the site's code arrived. See lib/early.ts. */
   tapped?: HTMLButtonElement

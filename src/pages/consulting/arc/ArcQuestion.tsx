@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import gsap from "gsap";
 import { holdPlace, useMotionPaused } from "../../../features/equator/motionPreference";
 import { byHand, watchLoss } from "../../../features/equator/webgl";
+import { insist } from "../../../lib/insist";
 import { savingData } from "../../../lib/network";
 import { spring } from "../flight/follow";
 import { noCard, pacer } from "../webgl";
@@ -90,7 +91,7 @@ export function ArcQuestion({ link = false }: { link?: boolean }) {
       if (asked) return;
       asked = true;
       try {
-        const { createSeats } = await import("./renderer");
+        const { createSeats } = await insist(() => import("./renderer"));
         if (gone) return;
         seats = await createSeats(el, narrow.matches, () => gone);
         size();

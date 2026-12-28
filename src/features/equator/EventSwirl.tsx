@@ -7,6 +7,7 @@ import { useClock } from "../../lib/useClock";
 import { useMotionPaused } from "./motionPreference";
 import { past } from "./pastEvents";
 import type { Stage } from "./stories/models/engine";
+import { insist } from "../../lib/insist";
 import type { push } from "./stories/models/events";
 import { useSaver, watchLoss } from "./webgl";
 import "./event-swirl.css";
@@ -78,7 +79,7 @@ export function EventSwirl() {
     });
     void (async () => {
       try {
-        const [{ createStage }, { models, push }] = await Promise.all([import("./stories/models/engine"), import("./stories/models/events")]);
+        const [{ createStage }, { models, push }] = await insist(() => Promise.all([import("./stories/models/engine"), import("./stories/models/events")]));
         if (gone) return;
         const made = createStage(surface, models);
         stage.current = made;

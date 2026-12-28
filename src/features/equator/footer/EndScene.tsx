@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { insist } from "../../../lib/insist";
 import { savingData } from "../../../lib/network";
-import { strain } from "../lighter";
+import { lookForKept, strain } from "../lighter";
 import { useMotionPaused } from "../motionPreference";
 import { useFading } from "../sky/changing";
 import { Falls } from "../sky/Falls";
@@ -64,8 +65,8 @@ export function EndScene() {
     if (!near) return;
     let gone = false;
     let scene: ReturnType<typeof import("./endScene").startScene>;
-    const load = savingData() ? Promise.reject() : import("./endScene");
-    load.then(({ startScene }) => {
+    const load = savingData() ? Promise.reject() : Promise.all([insist(() => import("./endScene")), lookForKept()]);
+    load.then(([{ startScene }]) => {
       if (gone) return;
       scene = startScene(canvas.current!, () => state.current!, { settled: () => setPlain(true) });
       wake.current = scene?.wake;

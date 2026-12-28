@@ -2,6 +2,7 @@
    clouds. They are sent for once the still is up, and only by drawings that
    will really run. */
 
+import { bring } from "../../lib/insist";
 import { addressOf } from "./lighter";
 import { inStrips } from "./strips";
 
@@ -24,17 +25,15 @@ export type Art = {
 // its colors untouched, so they do it in WebGL, which holds the page up a little.
 const modern = () => "popover" in HTMLElement.prototype;
 
-async function open(file: string) {
+async function open(file: string, gone: AbortSignal) {
   const address = await addressOf(file);
   if (!modern()) {
     const image = new Image();
-    image.src = address;
-    await image.decode();
+    image.src = URL.createObjectURL(await bring(address, gone));
+    await image.decode().finally(() => URL.revokeObjectURL(image.src));
     return image;
   }
-  const answer = await fetch(address);
-  if (!answer.ok) throw new Error(address);
-  return createImageBitmap(await answer.blob(), {
+  return createImageBitmap(await bring(address, gone), {
     imageOrientation: "flipY",
     premultiplyAlpha: "none",
     colorSpaceConversion: "none",
@@ -50,7 +49,7 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
   const arrived: Arrival[] = [];
   const asked = new Map<string, "coming" | "here" | "missing">();
   const hung = new Map<string, WebGLTexture>();
-  let closed = false;
+  const closed = new AbortController();
 
   /** Makes the texture. An older browser's picture goes in whole. */
   const start = ({ art: { shrinks, repeats, grey }, picture }: Arrival) => {
@@ -87,9 +86,9 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
       const art = { ...wanted }; // A phone may turn, and then ask for another file.
       if (!asked.has(art.file)) {
         asked.set(art.file, "coming");
-        open(art.file).then(
+        open(art.file, closed.signal).then(
           (picture) => {
-            if (closed) (picture as ImageBitmap).close?.();
+            if (closed.signal.aborted) (picture as ImageBitmap).close?.();
             else arrived.push({ art, picture });
           },
           () => asked.set(art.file, "missing"),
@@ -126,7 +125,7 @@ export function gallery(gl: WebGL2RenderingContext, program: WebGLProgram) {
     /** Lets pictures that couldn't be had be sent for again. */
     retry: () => asked.forEach((state, file) => state === "missing" && asked.delete(file)),
     close() {
-      closed = true;
+      closed.abort();
       for (const { picture, texture } of arrived) {
         (picture as ImageBitmap).close?.();
         gl.deleteTexture(texture ?? null);

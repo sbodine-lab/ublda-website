@@ -9,7 +9,7 @@ for path in sys.argv[1:]:
     px = np.asarray(Image.open(path).convert("RGBA")).astype(np.float32) / 255
     # Scaled with the color weighted by its alpha, so no fringe appears along the cut.
     px[..., :3] *= px[..., 3:]
-    for width in (420, 640):
+    for width in (300, 420, 640):
         height = round(width * px.shape[0] / px.shape[1])
         out = np.stack([np.asarray(Image.fromarray(px[..., i]).resize((width, height), Image.LANCZOS)) for i in range(4)], -1).clip(0, 1)
         alpha = out[..., 3:]

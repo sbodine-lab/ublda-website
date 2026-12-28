@@ -3,18 +3,13 @@
    (data-first in motion.css), and its scenes begin once the code is here. If it never
    comes, the page stays as it is and everything on it still works. */
 import { firstLook } from "../../lib/firstLook";
+import { insist } from "../../lib/insist";
 import { holdPlace } from "./motionPreference";
 
 let here: typeof import("./scrollScenes") | undefined;
 
 /** Brings that code. */
 export const motion = async () => void (here ??= await import("./scrollScenes"));
-
-/** The same on a line that drops it, where it keeps asking. */
-const inTheEnd = async () => {
-  for (let wait = 1000; !here; wait = Math.min(wait * 2, 30_000))
-    await motion().catch(() => new Promise((done) => setTimeout(done, wait)));
-};
 
 /** Once the page holds still, so no flick of the thumb is cut short. */
 const atRest = () =>
@@ -42,7 +37,7 @@ export function moveWithScroll(root: HTMLElement) {
   };
   if (here && !("first" in dataset)) begin();
   else
-    void inTheEnd().then(atRest).then(() => {
+    void insist(motion).then(atRest).then(() => {
       if (ended) return;
       // The scenes make some parts of the page taller, and what someone is
       // reading doesn't arrive a second time.
@@ -52,7 +47,7 @@ export function moveWithScroll(root: HTMLElement) {
       begin();
       firstLook.seen = false;
       putBack();
-    });
+    }, () => {}); // It stays as it is.
   return () => {
     ended = true;
     end();

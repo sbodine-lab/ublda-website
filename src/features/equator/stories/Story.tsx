@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { firstLook } from "../../../lib/firstLook";
+import { insist } from "../../../lib/insist";
 import { reloadIfOutdated } from "../../../lib/outdated";
 import { holdPlace, useMotionPaused } from "../motionPreference";
 import { quietly } from "../pageLoading";
@@ -154,7 +155,7 @@ export function Story({ label, beats, load, pictures, extras = {}, world = false
     const start = async () => {
       started = true;
       try {
-        const [{ createStage }, { models }] = await Promise.all([quietly(() => import("./models/engine")), quietly(load), document.fonts.load("500 20px ClubSans").catch(() => [])]);
+        const [{ createStage }, { models }] = await Promise.all([insist(() => quietly(() => import("./models/engine"))), insist(() => quietly(load)), document.fonts.load("500 20px ClubSans").catch(() => [])]);
         if (gone) return;
         const made = createStage(surface, models);
         stage.current = made;

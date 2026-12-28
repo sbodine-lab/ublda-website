@@ -1,5 +1,6 @@
 // Draws the room at the end of every page. EndScene.tsx loads this once a reader
 // gets near, and shows a still until the first frame is ready.
+import { bring } from "../../../lib/insist";
 import { gallery } from "../art";
 import { addressOf, LIGHT, lighter } from "../lighter";
 import { bandsNeeded, inParts, stopwatch } from "../parts";
@@ -155,11 +156,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, from);
   };
-  const picture = async (name: string) => {
-    const answer = await fetch(await addressOf(folder + END + name), { signal: leaving.signal });
-    if (!answer.ok) throw new Error(name);
-    return createImageBitmap(await answer.blob(), PLAIN);
-  };
+  const picture = async (name: string) => createImageBitmap(await bring(await addressOf(folder + END + name), leaving.signal), PLAIN);
   const upload = async (image: ImageBitmap, mips: boolean, part?: number[]) => {
     at(WORK);
     const made = texture(mips);
@@ -181,7 +178,7 @@ export function startScene(el: HTMLCanvasElement, state: () => State, { clock = 
   const choose = () => {
     const tall = el.clientHeight, turned = upright.matches;
     const dots = (tall * Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / (el.clientWidth * tall || 1)))) / (2 * viewOf(el.clientWidth / tall || 1, turned).h);
-    folder = lighter(dots / (turned ? ROOM_SCALE_UPRIGHT : ROOM_SCALE), LIGHT.end[turned ? "upright" : "wide"]) ? "light/" : "";
+    folder = lighter(dots / (turned ? ROOM_SCALE_UPRIGHT : ROOM_SCALE), LIGHT.end[turned ? "upright" : "wide"], `${END}room${turned ? "-upright" : ""}-day`) ? "light/" : "";
   };
   /** Loads a picture of four gray tiles and joins them in one texture. The whole
       can be larger than a phone's graphics take. */

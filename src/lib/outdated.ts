@@ -1,6 +1,13 @@
 /** True for a file that never arrived, not for a fault in the page itself. */
 export const missingFile = (error: unknown) => /import|module|preload/i.test(String(error))
 
+/** True once an update has taken this page's own code away. Every update gives that
+    file a new name, whatever it changes. */
+export async function isOutdated() {
+  const code = document.querySelector<HTMLScriptElement>('script[type="module"]')!.src
+  return (await fetch(code, { method: 'HEAD', cache: 'no-store' })).status === 404
+}
+
 /** Whether the site now answers for every piece of code this page has asked for. */
 async function allHere() {
   const files = document.querySelectorAll<HTMLScriptElement | HTMLLinkElement>('script[type="module"][src], link[rel="modulepreload"]')
@@ -25,10 +32,7 @@ export async function reloadIfOutdated(error: unknown, stuck = false) {
   const rested = performance.now() > 60_000
   if (!missingFile(error) || !visit || (visit.type === 'reload' && !rested)) return false
   try {
-    // Every update gives this file a new name, whatever it changes.
-    const code = document.querySelector<HTMLScriptElement>('script[type="module"]')!.src
-    const { status } = await fetch(code, { method: 'HEAD', cache: 'no-store' })
-    if (status !== 404 && !(stuck && (await allHere()))) return false
+    if (!(await isOutdated()) && !(stuck && (await allHere()))) return false
   } catch {
     return false
   }
