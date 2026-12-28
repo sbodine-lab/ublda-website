@@ -15,6 +15,11 @@ All pages share it. Only the words change. The consulting pages have their own
 - `endScene.ts` loads the pictures, follows the card with the links and draws. A
   device that falls behind gets fewer pixels, then a drawing in bands. See "Slow
   lines and weak devices" in `ross-court.md`.
+- `lean.ts` moves the finished picture as the card rises, where the camera can't:
+  while the processor draws and over the still. It ends on the same view.
+- `strips.ts` cuts the pictures up for the graphics card. In Firefox a strip of an
+  upright picture stays empty, so they are opened upside down and each strip turns back.
+  Check the footer in Firefox after any change there.
 - `endShader.ts` mixes the pictures with the live sky and draws rain, snow, fog,
   the sun and the moon. Its `pane()` turns a point of the picture into metres on
   the glass, so it has the place of the camera in it.
