@@ -104,6 +104,7 @@ export function near(text, quote) {
  * read(url) resolves to { status, text, links } where text is plain() text and
  * links is every address on the page. It must not throw.
  * Returns { added, updated, removed, held: { id: [reasons] } }.
+ * @param {{ before: any[], after: any[], proof: any, sources?: { url: string }[], read: (url: string) => Promise<any>, today: string, isCurrent: (listing: any) => boolean }} change
  */
 export async function judge({ before, after, proof, sources = [], read, today, isCurrent }) {
   const old = new Map(before.map((o) => [o.id, o]));

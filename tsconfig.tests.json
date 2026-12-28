@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tests.tsbuildinfo",
+    "types": ["vite/client", "node"],
+    // The build scripts that some tests import are plain JavaScript.
+    "allowJs": true
+  },
+  "include": ["tests", "src/window.d.ts"]
+}

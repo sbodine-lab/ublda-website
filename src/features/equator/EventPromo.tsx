@@ -97,7 +97,7 @@ export function EventPromo({ event }: { event: ClubEvent }) {
     markGoing(event.id);
     params.delete("rsvp");
     const search = params.toString();
-    navigate({ pathname: location.pathname, search: search ? `?${search}` : "", hash: location.hash }, { replace: true });
+    void navigate({ pathname: location.pathname, search: search ? `?${search}` : "", hash: location.hash }, { replace: true });
   }, [event.id, location.hash, location.pathname, location.search, navigate]);
 
   const openForm = () => markFormOpened(event.id);
