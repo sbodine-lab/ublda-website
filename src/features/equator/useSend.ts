@@ -73,6 +73,7 @@ export function useSend(id: SiteFormId, { draft, about = draft, sent, onSent }: 
   useEffect(() => {
     opened.current = performance.now();
     here.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- An earlier try is already shown as sending. This only waits for its answer.
     resume();
     return () => { here.current = false; };
   }, []);
