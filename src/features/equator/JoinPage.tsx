@@ -54,7 +54,7 @@ export function JoinPage() {
     {
       id: "membership",
       title: "General membership",
-      line: <>Open to all undergraduates. <br />No dues or application.</>,
+      line: <>Open to all U-M undergraduates. <br />No application required.</>,
       act: "Join the club",
       form: { title: "General membership", note: <>For undergraduates. Graduate students can come to every event and join our <a href={EMAIL_LIST}>email list</a>.</> },
     },
@@ -137,9 +137,9 @@ export function JoinPage() {
           ))}
         </ul>
       </section>
-      <section className="ledger">
+      <section className="ledger" id="faq" aria-labelledby="join-faq-title">
         <div>
-          <h2>Questions</h2>
+          <h2 id="join-faq-title">Frequently asked questions</h2>
         </div>
         <div>
           {questions(now).map(([q, a]) => (
@@ -165,7 +165,8 @@ const next = [
 ];
 
 const questions = (now: number): [question: string, answer: ReactNode][] => [
-  ["What do members do?", "Members come to events, meet other students and help choose our speakers. Consulting analysts apply separately."],
+  ["What do members do?", "Meet other students, help choose speakers and ask business leaders about their work. You can also apply separately for consulting projects."],
+  ["Does UBLDA charge membership dues?", "No. There’s no cost to join."],
   ["When can I join?", `Membership is open all year. Consulting has its own application. ${applicationsLine(now)}`],
   ["Do I need to have a disability to join?", "No. UBLDA is for students with and without disabilities."],
   [

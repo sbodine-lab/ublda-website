@@ -60,10 +60,10 @@ export function Home() {
                 work for everyone.
               </h1>
               <p className="hero-what">
-                UBLDA is a Michigan Ross club where students with and without disabilities
-                work together to make campus life and business more accessible.{" "}
+                UBLDA is a Michigan Ross club where students meet leaders in business and disability advocacy,
+                make friends and explore career paths.{" "}
                 <span className="hero-wide">
-                  All U-M undergraduates are welcome.
+                  We welcome U-M undergraduates with and without disabilities.
                 </span>
               </p>
               <div className="film-actions">
@@ -95,10 +95,10 @@ export function Home() {
           <div id="intro">
             <h2 className="sr-only">Why UBLDA?</h2>
             <div className="club-story-copy">
-              <p className="story-ask">Access starts on campus.</p>
+              <p className="story-ask">From a talk to a project.</p>
               <p>
-                Can everyone follow a lecture, sign up for a club or buy a ticket to the Big House?
-                Those questions shape how we design products, run services and lead teams.
+                When Arc Thrift Stores CEO Lloyd Lewis visited Ross, he asked if his company
+                could take its classes online. That became our first consulting project.
               </p>
               <p className="story-blda">
                 We are the undergraduate counterpart to{" "}

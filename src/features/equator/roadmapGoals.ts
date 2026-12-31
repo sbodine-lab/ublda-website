@@ -19,7 +19,7 @@ export const roadmap: Beat[] = [
   {
     key: "careers", ground: "sea", stop: "Careers",
     title: "Open more career paths",
-    line: "We started with consulting. We want members in any field to practice making decisions about access.",
+    line: "We want students in any field to meet people doing work that interests them and find ways to try it themselves.",
     picture: "The third floor is full of students doing different kinds of work, side by side. One place on the wall is a dashed outline with a plus sign, kept open for any other field.",
     choices: { label: "Fields", play: true, options: [
       { label: "Consulting", picture: "Students connect notes on a board." },
@@ -37,7 +37,7 @@ export const roadmap: Beat[] = [
   {
     key: "social", ground: "mint", stop: "Social",
     title: "Get together more",
-    line: "We want social events often enough that members become friends.",
+    line: "We want members who meet at a panel to keep in touch over coffee, study breaks and club socials.",
     picture: "On the fourth floor, people share a long table under strings of lights.",
   },
   {

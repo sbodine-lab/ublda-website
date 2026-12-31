@@ -73,15 +73,15 @@ export function About() {
           <div className="ab-open">
             <h1 className="eq-sr-only">About UBLDA</h1>
             <p className="ab-glass">
-              Our mission is to bring students with and without disabilities together
-              to make learning, campus life and business more accessible at Michigan and beyond.
+              Our mission is to connect Michigan students with and without disabilities
+              so we can learn from one another and lead together on campus and in business.
             </p>
           </div>
           <section className="ab-glass ab-start" aria-labelledby="ab-start-h">
             <h2 id="ab-start-h" className="eq-sr-only">How we started</h2>
             <p>
-              We started Undergraduate Business Leaders for Diverse Abilities at Michigan Ross
-              in January 2026. We wanted a place to talk about disability in our lives as students and in business.
+              In January 2026, we started Undergraduate Business Leaders for Diverse Abilities
+              at Michigan Ross. We wanted a place to talk about disability in our classes, our clubs and our careers.
             </p>
             {/* Everyone from the April meeting. Phones get the six board members. */}
             <picture className="ab-club">
@@ -91,9 +91,9 @@ export function About() {
           </section>
           <section className="ab-pair">
             <div className="ab-glass ab-words">
-              <h2>We learn from speakers</h2>
+              <h2>We hear from Michigan leaders</h2>
               <p>
-                Our December panel featured Justice Richard Bernstein, who fought for accessible seating at Michigan Stadium.
+                Our December panel brought together Justice Richard Bernstein, who fought for accessible seating at the Big House, and filmmaker Zach Damon, who tells the story of disability rights in Ann Arbor.
               </p>
               <Link to="/speakers">Meet our speakers</Link>
             </div>
@@ -103,7 +103,7 @@ export function About() {
           </section>
           <section className="ab-pair ab-turned">
             <div className="ab-glass ab-words">
-              <h2>We work with clients</h2>
+              <h2>We take on client projects</h2>
               <p>
                 Could Arc Thrift Stores reach more people by offering its courses
                 online and still cover costs? Our consulting team studied that question.
@@ -119,12 +119,12 @@ export function About() {
               <Picture photo={panel} sizes="96vw" />
             </div>
             <div className="ab-glass ab-words">
-              <h2>We meet Ross MBAs</h2>
+              <h2>We get to know Ross MBAs</h2>
               <div>
                 <p>
-                  We are the undergraduate counterpart to{" "}
+                  Through our MBA counterpart,{" "}
                   <a href={BLDA_URL}>Business Leaders for Diverse Abilities</a>,
-                  the Ross MBA club.
+                  we meet students like Rashi Wathore, who spoke on our December panel after working in audit and IT consulting.
                 </p>
                 <Link to="/community">See our community</Link>
               </div>

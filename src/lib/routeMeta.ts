@@ -36,9 +36,9 @@ const cardFor = (route: string): [file: string, alt: string] => {
 /** Keys are paths without the leading slash; '' is the home page. Titles are in pageTitles.ts. */
 const DESCRIPTIONS: Record<string, string> = {
   '':
-    'Join UBLDA at Michigan Ross for conversations about disability and business, student consulting projects and a community open to every U-M undergraduate.',
+    'Meet leaders in business and disability advocacy, connect with U-M students and explore internships and consulting projects through UBLDA at Michigan Ross.',
   about:
-    'Meet the Michigan Ross club where students with and without disabilities work together to make learning, campus life and business more accessible.',
+    'Learn why Michigan students started UBLDA and how speakers, friendships and client projects connect disability and business at Ross.',
   roadmap:
     'Explore UBLDA’s goals for accessible student events, community across U-M and careers in business.',
   events:
@@ -62,7 +62,7 @@ const DESCRIPTIONS: Record<string, string> = {
   team:
     'Meet the executive board and consulting team of UBLDA, Michigan Ross’s undergraduate club for disability in business.',
   join:
-    'U-M undergraduates in any major can join, with or without a disability. Membership has no dues and no application.',
+    'Join UBLDA in any major, with or without a disability. General membership is open year-round to U-M undergraduates. Consulting has a separate application.',
   partnerships:
     'Recruit members of UBLDA at Michigan Ross, speak with students, sponsor or co-host an event or propose a consulting project.',
   resources:
