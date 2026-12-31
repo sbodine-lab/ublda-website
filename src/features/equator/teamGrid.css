@@ -34,6 +34,9 @@
   .team-role { font-size:0.875rem; letter-spacing:-.02em; }
 }
 @media (max-width:22rem) { .team-grid { --across:2; } }
+/* Keep both halves of board titles readable at narrower widths. */
+@media (max-width:56rem) { .roster #team .team-grid { --across:3; } }
+@media (max-width:30rem) { .roster #team .team-grid { --across:2; } }
 @media print { .team-grid li { break-inside:avoid; } }
 @media (prefers-reduced-motion:reduce) { .team-grid strong svg { transition:none; } }
 .team-last { white-space:nowrap; }

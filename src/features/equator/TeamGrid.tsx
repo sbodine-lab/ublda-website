@@ -65,6 +65,7 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
       <ul className="team-grid">
         {people.map(({ name, role, program, linkedin }) => {
           const known = !!teamProfiles[name];
+          const split = role.indexOf(" & ");
           const body = (
             <>
               <Portrait name={name} sizes="(max-width: 767px) 33vw, 210px" />
@@ -75,7 +76,11 @@ export function TeamGrid({ people }: { people: TeamPerson[] }) {
                   {known ? <Plus aria-hidden="true" /> : linkedin && <ArrowUpRight aria-hidden="true" />}
                 </span>
               </strong>
-              <span className="team-role">{role}</span>
+              <span className="team-role">
+                {split < 0 ? role : (
+                  <>{role.slice(0, split)}<br />{role.slice(split + 1)}</>
+                )}
+              </span>
               {program && <span className="team-role">{program}</span>}
             </>
           );
