@@ -1,16 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Pause, Play, ChevronDown, Landmark, Map, Mic, Users, BriefcaseBusiness, Handshake, GraduationCap, MessagesSquare, BookOpen, Mail } from "lucide-react";
+import { Pause, Play, ChevronDown } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Brand } from "./Brand";
 import { menuPages } from "./menuPages";
 import { useMotionPaused } from "./motionPreference";
-
-const menuIcons: Record<string, typeof Landmark> = {
-  "/about": Landmark, "/roadmap": Map, "/speakers": Mic, "/team": Users,
-  "/consulting": BriefcaseBusiness, "/partnerships": Handshake,
-  "/opportunities": GraduationCap, "/community": MessagesSquare, "/resources": BookOpen, "/contact": Mail,
-};
 
 export function Header({
   home,
@@ -132,24 +126,20 @@ export function Header({
             Explore <ChevronDown aria-hidden="true" size={14} />
           </button>
           <div hidden={!expanded} id="club-menu">
-            {menuPages.map(([label, url]) => {
-              const Icon = menuIcons[url] ?? Landmark;
-              return (
-                <Link
-                  key={url}
-                  to={url}
-                  aria-current={here(url)}
-                  className={url === "/about" || url === "/consulting" ? "club-narrow" : undefined}
-                  onClick={() => {
-                    setOpen(false);
-                    setHover(false);
-                  }}
-                >
-                  <Icon size={18} strokeWidth={1.65} aria-hidden="true" />
-                  {label}
-                </Link>
-              );
-            })}
+            {menuPages.map(([label, url]) => (
+              <Link
+                key={url}
+                to={url}
+                aria-current={here(url)}
+                className={url === "/about" || url === "/consulting" ? "club-narrow" : undefined}
+                onClick={() => {
+                  setOpen(false);
+                  setHover(false);
+                }}
+              >
+                {label}
+              </Link>
+            ))}
           </div>
         </div>
         <Link className="club-wide" to="/consulting" aria-current={here("/consulting")}>
