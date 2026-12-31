@@ -40,3 +40,10 @@ test('facts for search engines match the site', () => {
   }
   assert.equal(structuredData('table'), null)
 })
+
+test('public pages have text alternatives for both link preview formats', () => {
+  for (const [route, meta] of Object.entries(ROUTE_META)) {
+    assert.ok(meta.imageAlt.trim(), route || 'home')
+    if (meta.image === '/og/consulting.jpg') assert.match(meta.imageAlt, /UBLDA Consulting/)
+  }
+})

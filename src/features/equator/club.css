@@ -68,7 +68,7 @@
   --glass: rgba(250, 249, 246, 0.83);
   --edge: 24px;
   --align: 9.8vw;
-  --navy: #0a3658;
+  --navy: var(--color-navy);
   /* The type scale. Hero opens a page, display opens a large section, title is
      a page or story title, section and item are the headings inside a page. The
      width cap only counts when the browser's text size is turned up on a phone:

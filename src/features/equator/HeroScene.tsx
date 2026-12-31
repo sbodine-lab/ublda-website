@@ -8,7 +8,7 @@ import { lighter, lookForKept, strain } from "./lighter";
 import { useMotionPaused } from "./motionPreference";
 import { bandsNeeded, inParts, stopwatch } from "./parts";
 import { useFading } from "./sky/changing";
-import { Falls } from "./sky/Falls";
+import { Falls } from "./sky/Falls.tsx";
 import { groundOf, weatherOf, WEATHERED } from "./sky/ground";
 import { between, type Light } from "./sky/light";
 import { plates } from "./sky/plates";

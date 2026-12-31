@@ -1,8 +1,8 @@
 .eq-site {
-  --eq-teal: #67b8b3;
-  --eq-navy: #0a3658;
-  --eq-cream: #faf9f6;
-  --eq-gold: #ead69f;
+  --eq-teal: var(--color-teal);
+  --eq-navy: var(--color-navy);
+  --eq-cream: var(--color-cream);
+  --eq-gold: var(--color-gold-pale);
   --eq-muted: #1f4560;
   --eq-margin: 50px;
   --eq-h1: 6rem;
@@ -11,7 +11,7 @@
   --eq-h4: 2.25rem;
   --eq-body: 1.3125rem;
   --eq-small: 1.125rem;
-  font-family: ClubSans, Arial, sans-serif;
+  font-family: var(--font-body);
   font-weight: 400;
   font-size: var(--eq-body);
   line-height: 1.2;

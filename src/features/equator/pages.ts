@@ -29,7 +29,7 @@ const PAGES = {
   "/partnerships": at(() => import("./Partnerships").then((m) => m.Partnerships)),
   "/privacy": at(() => import("./Privacy").then((m) => m.Privacy)),
   "/resources": at(() => import("./Resources").then((m) => m.Resources)),
-  "/resources/did-you-know": at(() => import("./DidYouKnow").then((m) => m.DidYouKnow)),
+  "/resources/did-you-know": at(() => import("./DidYouKnow.tsx").then((m) => m.DidYouKnow)),
   "/roadmap": at(() => import("./Roadmap").then((m) => m.Roadmap)),
   "/speakers": at(() => speakers().then((m) => m.Speakers)),
   "/team": at(() => import("./Roster").then(({ Roster }) => () => createElement(Roster))),

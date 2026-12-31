@@ -4,7 +4,7 @@ import { savingData } from "../../../lib/network";
 import { lookForKept, strain } from "../lighter";
 import { useMotionPaused } from "../motionPreference";
 import { useFading } from "../sky/changing";
-import { Falls } from "../sky/Falls";
+import { Falls } from "../sky/Falls.tsx";
 import { weatherOf } from "../sky/ground";
 import { useSky, watchWeather } from "../sky/useSky";
 import type { State } from "./endScene";

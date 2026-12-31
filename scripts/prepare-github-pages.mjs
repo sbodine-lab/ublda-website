@@ -144,6 +144,7 @@ const withMeta = (source, route) => {
   set(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
   set(/(<meta property="og:image" content=")[^"]*/, `$1${image}`)
   set(/(<meta property="og:image:alt" content=")[^"]*/, `$1${escapeAttr(meta.imageAlt)}`)
+  set(/(<meta name="twitter:image:alt" content=")[^"]*/, `$1${escapeAttr(meta.imageAlt)}`)
   set(/(<meta name="twitter:title" content=")[^"]*/, `$1${escapeAttr(meta.title)}`)
   set(/(<meta name="twitter:description" content=")[^"]*/, `$1${escapeAttr(meta.description)}`)
   set(/(<meta name="twitter:image" content=")[^"]*/, `$1${image}`)

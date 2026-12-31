@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Extra } from "../../components/Extra";
 import { FooterLinks } from "./FooterLinks";
-import { EndScene } from "./footer/EndScene";
+import { EndScene } from "./footer/EndScene.tsx";
 import { under } from "./sky/overhead";
 import { useSky } from "./sky/useSky";
 

@@ -1,7 +1,8 @@
-/* Shared values for the reset in global.css and the /table screen. The public
-   site sets its own colors, sizes and fonts on .eq-site in club.css. */
+/* Shared club and Consulting palette. Keep the mark’s gold distinct from the pale accent. */
 :root {
   --color-navy:       #0A3658;
+  --color-teal:       #67B8B3;
+  --color-gold-pale:  #EAD69F;
   --color-teal-muted: #67B8B340;
   --color-gold:       #D2A54B;
   --color-cream:      #FAF9F6;
