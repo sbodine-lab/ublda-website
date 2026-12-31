@@ -5,15 +5,15 @@ import "./whyJoin.css";
 
 const reasons = [
   {
-    title: "Join a fun community",
-    text: "Meet students who care about this too.",
+    title: "Find your community",
+    text: "Meet other U-M students who want to talk about disability on campus and in business.",
   },
   {
-    title: "Make an impact",
-    text: "We’re a new club, so your ideas can shape what we do next.",
+    title: "Shape the club",
+    text: "Suggest a speaker or bring an access issue you’ve noticed in class or at a campus event.",
   },
   {
-    title: "Build your resume",
+    title: "Try consulting",
     text: "Apply to our consulting team and work on a client project. No experience needed.",
   },
   {
@@ -22,7 +22,7 @@ const reasons = [
   },
   {
     title: "Lead with accessibility in\u00a0mind",
-    text: "Learn how disability shapes hiring, products and workplaces, whatever field you choose.",
+    text: "Explore how people with disabilities shape products, services and workplaces.",
   },
 ];
 export function WhyJoin() {

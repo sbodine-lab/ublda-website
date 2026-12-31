@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { CONSULTANTS, type Consultant } from "../../lib/consultingTeam";
 import { alreadySeen, orderSeen } from "../../lib/firstLook";
 import { mixed } from "../../lib/mixed";
-import { board, teamPhoto, type Member } from "./content";
+import { board, portraitStyle, teamPhoto, type Member } from "./content";
 import { useMotionPaused } from "./motionPreference";
 import "./coffeeChats.css";
 
@@ -66,7 +66,7 @@ export function CoffeeChats() {
         {people.map(({ name, role, linkedin, email }, i) => (
           <li key={name} onFocus={follow} style={{ "--i": Math.min(i, 8) } as CSSProperties}>
             <span className="chat-person" aria-hidden="true">
-              <img src={teamPhoto(name)} srcSet={`${teamPhoto(name, "medium/")} 400w, ${teamPhoto(name)} 800w`} sizes="(max-width: 1100px) 164px, 15vw" alt="" width="800" height="800" loading="lazy" decoding="async" />
+              <img style={portraitStyle(name)} src={teamPhoto(name)} srcSet={`${teamPhoto(name, "medium/")} 400w, ${teamPhoto(name)} 800w`} sizes="(max-width: 1100px) 164px, 15vw" alt="" width="800" height="800" loading="lazy" decoding="async" />
               <Cup />
             </span>
             <div className="chat-card">

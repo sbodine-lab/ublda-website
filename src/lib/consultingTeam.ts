@@ -17,6 +17,6 @@ export const CONSULTANTS: Consultant[] = [
 ]
 
 export const LEADERS = [
-  { name: 'Alex Forstner', program: 'VP of\u00a0Education, BBA\u00a0’29', role: 'Project manager', email: 'alexfors@umich.edu', linkedin: 'https://www.linkedin.com/in/alex-forstner/' },
-  { name: 'Solomon DeYoung', program: 'VP of Outreach & Partnerships, BBA\u00a0’29', role: 'Project manager', email: 'sdeyoun@umich.edu', linkedin: 'https://www.linkedin.com/in/solomon-deyoung/' },
+  { name: 'Alex Forstner', program: 'BBA\u00a0’29', role: 'Project manager', email: 'alexfors@umich.edu', linkedin: 'https://www.linkedin.com/in/alex-forstner/' },
+  { name: 'Solomon DeYoung', program: 'BBA\u00a0’29', role: 'Project manager', email: 'sdeyoun@umich.edu', linkedin: 'https://www.linkedin.com/in/solomon-deyoung/' },
 ]

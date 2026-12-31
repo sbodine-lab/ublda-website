@@ -73,16 +73,15 @@ export function About() {
           <div className="ab-open">
             <h1 className="eq-sr-only">About UBLDA</h1>
             <p className="ab-glass">
-              We are Undergraduate Business Leaders for Diverse Abilities, a
-              Michigan Ross club for students with and without disabilities who
-              want business to work for everyone.
+              Our mission is to bring students with and without disabilities together
+              to make learning, campus life and business more accessible at Michigan and beyond.
             </p>
           </div>
           <section className="ab-glass ab-start" aria-labelledby="ab-start-h">
             <h2 id="ab-start-h" className="eq-sr-only">How we started</h2>
             <p>
-              Ross undergraduates had no club for disability in business, so we
-              started one in January 2026.
+              We started Undergraduate Business Leaders for Diverse Abilities at Michigan Ross
+              in January 2026. We wanted a place to talk about disability in our lives as students and in business.
             </p>
             {/* Everyone from the April meeting. Phones get the six board members. */}
             <picture className="ab-club">
@@ -92,9 +91,9 @@ export function About() {
           </section>
           <section className="ab-pair">
             <div className="ab-glass ab-words">
-              <h2>We bring in speakers</h2>
+              <h2>We learn from speakers</h2>
               <p>
-                We hear from founders, executives, professors and advocates about disability in business.
+                Our December panel featured Justice Richard Bernstein, who fought for accessible seating at Michigan Stadium.
               </p>
               <Link to="/speakers">Meet our speakers</Link>
             </div>
@@ -106,8 +105,8 @@ export function About() {
             <div className="ab-glass ab-words">
               <h2>We work with clients</h2>
               <p>
-                Our first project came out of a conversation with Lloyd Lewis, CEO
-                of Arc Thrift Stores, after he spoke with us in April.
+                Could Arc Thrift Stores reach more people by offering its courses
+                online and still cover costs? Our consulting team studied that question.
               </p>
               <Link to="/consulting/work">See our consulting work</Link>
             </div>
@@ -145,8 +144,7 @@ export function About() {
           <p>
             Activists with disabilities pushed Berkeley to build curb cuts in
             the early 1970s. People with strollers, carts and suitcases use them
-            too. Hiring, products and workplaces can work the same way when
-            people with disabilities design them from the start.
+            too. Think of captions on a lecture video. Deaf and hard of hearing students can follow the discussion, and anyone can look up a term they missed.
           </p>
           <p>
             <a href="https://ssir.org/articles/entry/the_curb_cut_effect">

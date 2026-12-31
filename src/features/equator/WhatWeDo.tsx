@@ -9,14 +9,14 @@ import { SpeakerTiles } from "./SpeakerCollage";
 const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string; art?: ReactNode }[] = [
   {
     title: "Speakers",
-    text: "We hear from founders, executives, professors and advocates about disability in business.",
+    text: "Hear how people with disabilities shape everything from housing to seating at Michigan Stadium.",
     art: <SpeakerTiles />,
     link: "Meet the speakers",
     to: "/speakers",
   },
   {
     title: "Consulting",
-    text: "Our student team works with organizations on questions of disability and accessibility.",
+    text: "Our first team studied whether Arc Thrift Stores could reach more people by taking its courses online.",
     link: "See UBLDA Consulting",
     to: "/consulting",
     image: "/consulting/ross-sky-1000.webp",
@@ -24,7 +24,7 @@ const work: { title: string; text: string; link: string; to: string; image?: str
   },
   {
     title: "Community",
-    text: "Get to know other undergraduates and meet Ross MBA students through BLDA.",
+    text: "Meet students across U-M who care about disability and business, including Ross MBAs through BLDA.",
     link: "See our community",
     to: "/community",
     art: <NetworkTiles />,

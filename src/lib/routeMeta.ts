@@ -38,9 +38,9 @@ const DESCRIPTIONS: Record<string, string> = {
   '':
     'Join UBLDA at Michigan Ross for conversations about disability and business, student consulting projects and a community open to every U-M undergraduate.',
   about:
-    'Meet the students who started UBLDA at Michigan Ross and learn how a conversation with Arc Thrift Stores led to our first consulting project.',
+    'Meet the Michigan Ross club where students with and without disabilities work together to make learning, campus life and business more accessible.',
   roadmap:
-    'What UBLDA wants to build at Michigan Ross, from a bigger community and more career paths to leaders who understand disability.',
+    'Explore UBLDA’s goals for accessible student events, community across U-M and careers in business.',
   events:
     'Two fireside chats and a panel at Michigan Ross in 2026, with speakers from business, law, film and research.',
   speakers:

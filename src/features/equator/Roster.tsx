@@ -3,13 +3,6 @@ import { board } from "./content";
 import { PageHeading } from "./PageHeading";
 import { TeamGrid } from "./TeamGrid";
 
-// On the club's team page the project managers appear once, on the board.
-const boardWithProjects = board.map((person) =>
-  LEADERS.some(({ name }) => name === person.name)
-    ? { ...person, program: "Consulting project manager" }
-    : person,
-);
-
 export function Roster({ program = false }: { program?: boolean }) {
   return (
     <div className="roster">
@@ -20,7 +13,7 @@ export function Roster({ program = false }: { program?: boolean }) {
             <h2>Executive board</h2>
           </div>
           <div>
-            <TeamGrid people={boardWithProjects} />
+            <TeamGrid people={board} />
           </div>
         </section>
       )}
@@ -30,7 +23,7 @@ export function Roster({ program = false }: { program?: boolean }) {
           {!program && <p>Fall 2026</p>}
         </div>
         <div>
-          <TeamGrid people={program ? [...LEADERS, ...CONSULTANTS] : CONSULTANTS} />
+          <TeamGrid people={[...LEADERS, ...CONSULTANTS]} />
         </div>
       </section>
     </div>

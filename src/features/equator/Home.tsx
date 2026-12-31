@@ -60,9 +60,10 @@ export function Home() {
                 work for everyone.
               </h1>
               <p className="hero-what">
-                Undergraduate Business Leaders for Diverse Abilities is Michigan Ross&rsquo;s undergraduate club for disability in business.{" "}
+                UBLDA is a Michigan Ross club where students with and without disabilities
+                work together to make campus life and business more accessible.{" "}
                 <span className="hero-wide">
-                  Students with and without disabilities meet speakers and work on consulting projects together.
+                  All U-M undergraduates are welcome.
                 </span>
               </p>
               <div className="film-actions">
@@ -94,10 +95,10 @@ export function Home() {
           <div id="intro">
             <h2 className="sr-only">Why UBLDA?</h2>
             <div className="club-story-copy">
-              <p className="story-ask">Disability is part of business.</p>
+              <p className="story-ask">Access starts on campus.</p>
               <p>
-                People with disabilities are founders, managers, colleagues and customers.
-                At UBLDA, we explore what that means for the careers ahead of us.
+                Can everyone follow a lecture, sign up for a club or buy a ticket to the Big House?
+                Those questions shape how we design products, run services and lead teams.
               </p>
               <p className="story-blda">
                 We are the undergraduate counterpart to{" "}

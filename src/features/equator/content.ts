@@ -27,3 +27,25 @@ export const teamPhoto = (name: string, size = "") =>
 
 /** BLDA, the MBA club. */
 export const BLDA_URL = "https://mbablda.org/";
+
+// Keep the originals intact. Adjust only the display of each source photo.
+const portraitStyles: Record<string, { filter: string; scale?: string }> = {
+  "Sam Bodine": { filter: "saturate(.82) brightness(1.03)" },
+  "Alexa Chiang": { filter: "saturate(.88)", scale: "1.06" },
+  "Cooper Perry": { filter: "saturate(.80) contrast(1.04)" },
+  "Lindsey Ye": { filter: "brightness(1.10) saturate(.9)" },
+  "Landon Miller": { filter: "saturate(.81) brightness(1.04)" },
+  "Alex Forstner": { filter: "saturate(.88) contrast(.97)" },
+  "Samantha Naber": { filter: "saturate(.94) contrast(1.03)", scale: "1.22" },
+  "Solomon DeYoung": { filter: "saturate(.9)", scale: "1.18" },
+  "Andrew Sackett": { filter: "saturate(.88)", scale: "1.14" },
+  "Abram Freilich": { filter: "saturate(.76) sepia(.09)" },
+  "Alex Cohen": { filter: "saturate(.72)", scale: "1.14" },
+  "Anthony Cavallario": { filter: "saturate(.80) brightness(1.04)", scale: "1.17" },
+  "Colin Park": { filter: "saturate(.8) brightness(1.07)" },
+  "Laith Kasim": { filter: "brightness(1.05) contrast(1.04)", scale: "1.14" },
+  "Lena Sbaschnig": { filter: "saturate(.89)" },
+  "Paige O’Neill": { filter: "saturate(.81) brightness(1.04)" },
+};
+
+export const portraitStyle = (name: string) => portraitStyles[name];

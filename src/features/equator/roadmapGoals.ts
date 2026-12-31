@@ -12,14 +12,14 @@ export const roadmap: Beat[] = [
   },
   {
     key: "community", ground: "pine", stop: "Community",
-    title: "Fill the building",
-    line: "We want a huge community of business-minded students, from Ross and from every other part of U\u2060-\u2060M.",
+    title: "Find your people",
+    line: "We want students from every U\u2060-\u2060M school to find peers they can talk to about disability in class, in clubs and at work.",
     picture: "The second floor goes up and fills with students. Some use wheelchairs and some carry white canes. A glass elevator reaches every floor.",
   },
   {
     key: "careers", ground: "sea", stop: "Careers",
     title: "Open more career paths",
-    line: "Consulting came first. We want to offer hands-on work in any field and find partners to build it with us.",
+    line: "We started with consulting. We want members in any field to practice making decisions about access.",
     picture: "The third floor is full of students doing different kinds of work, side by side. One place on the wall is a dashed outline with a plus sign, kept open for any other field.",
     choices: { label: "Fields", play: true, options: [
       { label: "Consulting", picture: "Students connect notes on a board." },
@@ -42,14 +42,14 @@ export const roadmap: Beat[] = [
   },
   {
     key: "newcomers", ground: "sand", stop: "New people",
-    title: "Reach people new to this",
-    line: "Plenty of students have never thought about disability in business. We want to meet them and work on it together.",
+    title: "Work with other clubs",
+    line: "We want to help other U-M clubs plan accessible events, from the sign-up form to the room layout.",
     picture: "On the fifth floor, new students come out of the elevator and walk through a gold arch to a room full of people.",
   },
   {
     key: "case", ground: "honey", stop: "Business",
     title: "Make the business case",
-    line: "The moral case matters. We want business leaders to know the numbers too.",
+    line: "We want members to use data to explain who a business might overlook and what that costs.",
     picture: "The sixth floor shows 67 shopping bags worth $10 billion each, 24 people with 7 in gold, or two bars where one is 2.6 times as tall.",
     choices: { label: "See the case", options: [
       { label: "Customers", figure: "$674 billion", text: "The after-tax income of working-age Americans with disabilities in 2024.", source: { label: "American Institutes for Research, 2026", url: "https://air.org/sites/default/files/2026-06/The-Purchasing-Power-of-Working-Age-Adults-With-Disabilities-Final-Report-April-2026.pdf" } },
@@ -59,8 +59,8 @@ export const roadmap: Beat[] = [
   },
   {
     key: "leaders", ground: "paper", stop: "Leaders",
-    title: "Send out better leaders",
-    line: "We want more people with disabilities leading companies and every Michigan graduate ready to make business more accessible.",
+    title: "Start at Michigan",
+    line: "We want students with disabilities to lead change in our clubs and classrooms and in the businesses we build.",
     picture: "The building is finished and full of people, with the UBLDA mark on its roof. Behind it stand 30 company towers with a person on top of each.",
   },
 ];

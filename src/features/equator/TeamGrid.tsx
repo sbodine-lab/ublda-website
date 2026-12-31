@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Plus, X } from "lucide-react";
-import { teamPhoto } from "./content";
+import { portraitStyle, teamPhoto } from "./content";
 import { teamProfiles } from "./teamProfiles";
 import "./teamGrid.css";
 
@@ -27,7 +27,7 @@ function Portrait({ name, sizes }: { name: string; sizes: string }) {
         <span>{initials(name)}</span>
       ) : (
         <img
-          src={teamPhoto(name)}
+          style={portraitStyle(name)} src={teamPhoto(name)}
           srcSet={`${teamPhoto(name, "medium/")} 400w, ${teamPhoto(name)} 800w`}
           sizes={sizes}
           width="800"
