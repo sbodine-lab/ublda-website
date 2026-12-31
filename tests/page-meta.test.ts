@@ -23,6 +23,7 @@ test('tabs use the same titles', () => {
   assert.equal(titleFor('/'), PAGE_TITLES[''])
   assert.equal(titleFor('/events/nestidd'), PAGE_TITLES['events/nestidd'])
   assert.equal(titleFor('/nowhere'), 'Page not found | UBLDA')
+  assert.equal(titleFor('/constructor'), 'Page not found | UBLDA')
 })
 
 test('facts for search engines match the site', () => {

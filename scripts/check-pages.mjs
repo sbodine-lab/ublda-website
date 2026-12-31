@@ -353,6 +353,16 @@ if (!only.length) {
     }, { runs: noGraphics, at: new Date(MEET_THE_CLUBS.over - 86_400_000) })
   }
 
+  visit('Explore with a keyboard and mouse', LAPTOP, '/', async (page, fault) => {
+    const explore = page.getByRole('button', { name: 'Explore' })
+    await explore.focus()
+    await explore.hover()
+    await page.keyboard.press('Tab')
+    await page.mouse.move(0, 0)
+    if (!await page.locator('#club-menu a:focus').isVisible()) fault('Leaving the menu hid the keyboard focus')
+    await page.keyboard.press('Escape')
+  }, { runs: noGraphics })
+
   visit('The menu', PHONE, '/', async (page, fault) => {
     const explore = page.getByRole('button', { name: 'Explore' })
     await explore.press('ArrowDown')
@@ -366,6 +376,10 @@ if (!only.length) {
       await page.locator('#club-menu').getByRole('link', { name: label, exact: true }).click()
       await page.waitForURL(base + address)
       await page.locator('h1').first().waitFor()
+      await page.waitForFunction(path => {
+        const canonical = document.querySelector('link[rel="canonical"]')?.href
+        return canonical === 'https://ublda.org' + path && document.querySelector('meta[property="og:url"]')?.content === canonical
+      }, address)
     }
     await page.goBack()
     await page.waitForURL(base + menuPages.at(-2)[1])

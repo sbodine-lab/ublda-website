@@ -23,10 +23,11 @@ export function opening(root: HTMLElement, scenes: Scenes) {
         const story = SplitText.create(
           // Splitting would hide the link inside from screen readers.
           opening.querySelectorAll(".club-story-copy p:not(.story-blda)"),
-          { type: "words,chars", tag: "span", aria: "hidden" },
+          { type: "words", tag: "span", aria: "hidden" },
         );
-        // Screen readers get each paragraph whole instead of letter by letter.
-        const spoken = [...opening.querySelectorAll(".club-story-copy p:not(.story-blda)")].map((p) => {
+        // Keep each paragraph whole for screen readers. The decorative
+        // “About UBLDA” label already has a matching accessible heading.
+        const spoken = [...opening.querySelectorAll(".club-story-copy p:not(.story-blda, .story-ask)")].map((p) => {
           const copy = document.createElement("p");
           copy.className = "sr-only";
           copy.textContent = p.textContent;
@@ -65,7 +66,7 @@ export function opening(root: HTMLElement, scenes: Scenes) {
         const fixed = opening.querySelector(".club-film canvas:not([data-dive], .sky-falls)");
         if (fixed) exit.to(fixed, { scale: 1.3, duration: 1.6, ease: "sine.inOut" }, 0);
         gsap.set(story.words, { opacity: 0, y: 24 });
-        gsap.set(story.chars, { opacity: 0.62 });
+
         const read = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -79,11 +80,11 @@ export function opening(root: HTMLElement, scenes: Scenes) {
         read
           .to(
             story.words,
-            { opacity: 1, y: 0, stagger: { amount: 0.6 }, duration: 0.5 },
+            { opacity: 0.62, y: 0, stagger: { amount: 0.6 }, duration: 0.5 },
             0.6,
           )
           .to(
-            story.chars,
+            story.words,
             {
               opacity: 1,
               stagger: { amount: 1.6 },

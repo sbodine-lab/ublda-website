@@ -91,7 +91,10 @@ export function Header({
             if (e.pointerType === "mouse") setHover(true);
           }}
           onPointerLeave={(e) => {
-            if (e.pointerType === "mouse") setHover(false);
+            if (e.pointerType !== "mouse") return;
+            // Tabbing into a hover-opened menu must keep the focused link visible.
+            if (e.currentTarget.querySelector("a:focus")) setOpen(true);
+            setHover(false);
           }}
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) {

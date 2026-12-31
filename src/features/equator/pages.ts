@@ -36,8 +36,9 @@ const PAGES = {
 };
 const NotFound = at(() => import("./NotFound").then((m) => m.NotFound));
 
-/** Every page a visitor can go to next, for fetchRest. */
-export const everyPage = [...Object.values(PAGES), Consulting, SpeakerPage, EventRecap, NotFound];
+/** Only warm the primary actions. The Explore menu, catalogs and profiles
+    load on pointer, touch or keyboard intent instead of on every visit. */
+export const primaryPages = [PAGES["/join"], PAGES["/events"], Consulting];
 
 /** The page for an address. */
 export function pageAt(path: string) {

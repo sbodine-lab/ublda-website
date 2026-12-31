@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { PageHeading } from "./PageHeading";
 import { keepTurn, openingTurn, TURNS } from "./catalogTurn";
 import { PhotoCredits } from "./OpportunityCatalog";
-import { fields, readSaved, types, writeSaved, type Opportunity } from "./opportunityList";
+import { fields, readSaved, SAVED_OPPORTUNITIES, types, writeSaved, type Opportunity } from "./opportunityList";
 import { feature } from "./opportunityPicks";
 import { Found } from "./OpportunityResults";
 import { Writeup } from "./OpportunitySheet";
@@ -76,14 +76,20 @@ export function Opportunities() {
       row.scrollLeft = on ? on.offsetLeft - row.offsetLeft - 24 : 0;
     }
   }, [field, type, browsing]);
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === SAVED_OPPORTUNITIES || event.key === null) setSaved(readSaved());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
   const toggleSaved = useCallback((id: string) => {
-    // Read again first: another tab may have changed the list.
-    const now = readSaved();
-    const base = now.length ? now : saved;
+    // Another tab may have removed the last listing.
+    const base = readSaved();
     const next = base.includes(id) ? base.filter((x) => x !== id) : [...base, id];
     writeSaved(next);
     setSaved(next);
-  }, [saved]);
+  }, []);
 
   const clear = useCallback(() => {
     setView(everything);

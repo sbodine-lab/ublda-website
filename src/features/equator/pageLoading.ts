@@ -48,29 +48,28 @@ function wait(arrival: Promise<unknown>) {
   arrival.then(done, done);
 }
 
-/** Fetches the other pages once this one is done, so links open at once. They
-    come one at a time in quiet moments, so nothing on screen stutters, and behind
-    the pictures. */
+/** Warm primary links one at a time when the browser is idle. */
 export function fetchRest(pages: { load: () => Promise<unknown> }[]) {
   let timer = 0;
+  let idle: number | undefined;
   let stopped = false;
   const next = (i: number) => {
     if (stopped || i === pages.length) return;
     const load = () => {
+      if (stopped || document.hidden || slowNetwork()) return;
       void quietly(pages[i].load).then(() => next(i + 1));
     };
-    if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 2000 });
+    if ("requestIdleCallback" in window) idle = requestIdleCallback(load, { timeout: 2000 });
     else timer = setTimeout(load, 120);
   };
   const begin = () => {
-    timer = setTimeout(() => {
-      if (!slowNetwork()) next(0);
-    }, 1500);
+    timer = setTimeout(() => next(0), 1500);
   };
   if (document.readyState === "complete") begin();
   else addEventListener("load", begin, { once: true });
   return () => {
     stopped = true;
+    if (idle !== undefined) cancelIdleCallback(idle);
     clearTimeout(timer);
     removeEventListener("load", begin);
   };
@@ -81,7 +80,9 @@ export function fetchRest(pages: { load: () => Promise<unknown> }[]) {
 export function fetchOnIntent(load: (path: string) => void) {
   const reach = ({ target }: Event) => {
     const link = (target as Element).closest?.<HTMLAnchorElement>("a[href]");
-    if (link && link.origin === location.origin) load(link.pathname);
+    if (link && link.origin === location.origin && link.pathname !== location.pathname && !link.hasAttribute("download")) {
+      load(link.pathname);
+    }
   };
   const ways = ["pointerover", "touchstart", "focusin"];
   for (const way of ways) addEventListener(way, reach, { passive: true });

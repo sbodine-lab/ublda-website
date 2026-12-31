@@ -7,6 +7,8 @@
    out of date. A page itself comes from the network. The kept one is for a line that
    is gone or says nothing for four seconds (public/sw.js). */
 
+import { offlineAsset } from './offlineAsset.ts'
+
 /** Turns it off for everyone, also for people who already have it, on their next visit. */
 const KEEP = true
 /** The fonts keep their names, so raise this number when one of them changes. */
@@ -42,22 +44,33 @@ async function keepPage() {
 export async function keepFiles() {
   if (!('serviceWorker' in navigator) || !('caches' in window) || !import.meta.env.PROD) return
   try {
-    for (const place of await caches.keys()) if (!KEEP || !(place in MOST)) await caches.delete(place)
+    for (const place of await caches.keys()) {
+      if (/^ublda-(files|pages|film)-\d+$/.test(place) && (!KEEP || !(place in MOST))) await caches.delete(place)
+    }
     if (!KEEP) {
-      for (const helper of await navigator.serviceWorker.getRegistrations()) await helper.unregister()
+      const helper = await navigator.serviceWorker.getRegistration('/')
+      if (helper?.active?.scriptURL === location.origin + '/sw.js') await helper.unregister()
       return
     }
     const used = new Set(performance.getEntriesByType('resource').map(({ name }) => name))
-    for (const name of used) {
-      const place = placeFor(name, location.origin)
-      if (!place) continue
-      const kept = await caches.open(place)
-      if (!(await kept.match(name))) await kept.add(name).catch(() => {}) // Gone after an update.
-    }
     await keepPage().catch(() => {})
     for (const [place, most] of Object.entries(MOST)) {
       const kept = await caches.open(place)
-      const files = await kept.keys()
+      const files = [...await kept.keys()]
+      const known = new Set(files.map(({ url }) => url))
+      for (const name of used) {
+        if (known.has(name) || placeFor(name, location.origin) !== place) continue
+        // Reuse the HTTP response even on hosts that require revalidation.
+        const request = new Request(name, { cache: 'force-cache' })
+        try {
+          const response = await fetch(request)
+          if (response.status !== 200 || response.redirected) continue
+          await kept.put(request, offlineAsset(response))
+          files.push(request)
+        } catch {
+          // A missing file should not stop the rest being saved.
+        }
+      }
       // The oldest go first, but none that this page needs.
       for (const old of files.filter(({ url }) => !used.has(url)).slice(0, Math.max(0, files.length - most))) await kept.delete(old)
     }

@@ -360,12 +360,13 @@ export function calendarFile(list: Opportunity[], now = new Date()) {
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UBLDA//Opportunities//EN", ...events, "END:VCALENDAR", ""].map(fold).join("\r\n");
 }
 
-const STORE = "ublda:saved-opportunities";
+export const SAVED_OPPORTUNITIES = "ublda:saved-opportunities";
+let unsynced: string[] | undefined;
 
 /** The shortlist lives only in this browser. Private modes can refuse storage. */
 export function readSaved(): string[] {
   try {
-    const ids: unknown = JSON.parse(localStorage.getItem(STORE) ?? "[]");
+    const ids: unknown = unsynced ?? JSON.parse(localStorage.getItem(SAVED_OPPORTUNITIES) ?? "[]");
     return Array.isArray(ids) ? opportunities.filter((o) => ids.includes(o.id)).map((o) => o.id) : [];
   } catch {
     return [];
@@ -373,8 +374,10 @@ export function readSaved(): string[] {
 }
 export function writeSaved(ids: string[]) {
   try {
-    localStorage.setItem(STORE, JSON.stringify(ids));
+    localStorage.setItem(SAVED_OPPORTUNITIES, JSON.stringify(ids));
+    unsynced = undefined;
   } catch {
-    // The list still works until the page is closed.
+    // A failed write must not lose edits when storage still allows reads.
+    unsynced = ids;
   }
 }

@@ -16,7 +16,7 @@ import { Header } from "./Header";
 import { measure, moveWithScroll } from "./motion";
 import { MotionPreference, holdPlace, useDeviceReducedMotion } from "./motionPreference";
 import { fetchOnIntent, fetchRest } from "./pageLoading";
-import { ConsultingFooter, EventPromo, everyPage, pageAt } from "./pages";
+import { ConsultingFooter, EventPromo, primaryPages, pageAt } from "./pages";
 import { useArrive } from "./useArrive";
 import { useTurn } from "./useTurn";
 import { EVENT_BOUNDARIES, featuredEvent } from "../../lib/events";
@@ -63,13 +63,21 @@ export default function EquatorSite() {
   useEffect(() => {
     document.title = titleFor(pathname);
     let disposed = false;
+    // The initial page already has its metadata. Only fetch the descriptions
+    // and structured data when the visitor changes pages within the site.
+    const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical || new URL(canonical.href).pathname !== pathname) {
+      void import("../../lib/updatePageMeta").then(({ updatePageMeta }) => {
+        if (!disposed) updatePageMeta(pathname);
+      }, () => {}); // Offline navigation still works.
+    }
     void document.fonts.ready.then(() => {
       if (!disposed) measure(true);
     });
     return () => {
       disposed = true;
     };
-  }, [consulting, home, pathname]);
+  }, [pathname]);
   // Scroll animations are measured in page heights, so measure again after
   // something opens, closes or arrives late.
   useEffect(() => {
@@ -91,7 +99,7 @@ export default function EquatorSite() {
   }, []);
   useArrive(root, motionPaused);
   useTurn(root);
-  useEffect(() => fetchRest(everyPage), []);
+  useEffect(() => fetchRest(primaryPages), []);
   useEffect(() => fetchOnIntent((path) => void pageAt(path).load()), []);
   return (
     <MotionPreference value={motionPaused}>
