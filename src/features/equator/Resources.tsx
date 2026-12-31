@@ -164,7 +164,7 @@ export function Resources() {
             showAnswer();
           }}
         >
-          <label htmlFor={fieldId}>What’s going on?</label>
+          <label htmlFor={fieldId}>What do you need help with?</label>
           <Speak
             onText={(said) => {
               search(said.slice(0, LONGEST), "");
@@ -175,6 +175,7 @@ export function Resources() {
               <div className="res-field">
                 <textarea
                   id={fieldId}
+                  placeholder="Try “extra time”"
                   ref={input}
                   rows={1}
                   maxLength={LONGEST}

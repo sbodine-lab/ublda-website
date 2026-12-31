@@ -49,20 +49,20 @@ export function JoinPage() {
   const picked = useRef(-1000);
   const root = useRef<HTMLDivElement>(null);
 
-  const rush = now < RUSH.over ? `Rush runs ${RUSH.starts} to ${RUSH.ends}.` : "Applications are closed.";
+  const rush = now < RUSH.over ? `Recruitment is ${RUSH.starts} to ${RUSH.ends}.` : "Applications are closed.";
   const programs: { id: Program; title: string; line: ReactNode; act: string; form: { title: string; note: ReactNode } }[] = [
     {
       id: "membership",
       title: "General membership",
       line: <>Open to all undergraduates. <br />No dues or application.</>,
-      act: "Join now",
+      act: "Join the club",
       form: { title: "General membership", note: <>For undergraduates. Graduate students can come to every event and join our <a href={EMAIL_LIST}>email list</a>.</> },
     },
     {
       id: "consulting",
       title: "Consulting",
-      line: <>Apply to be an analyst. <br />{rush}</>,
-      act: CONSULTING_APPLICATIONS_OPEN ? "Apply now" : "I’m interested",
+      line: <>Apply separately for client work. <br />{rush}</>,
+      act: CONSULTING_APPLICATIONS_OPEN ? "Apply now" : "Join the interest list",
       form: { title: CONSULTING_APPLICATIONS_OPEN ? "Consulting application" : "Consulting interest form", note: `${applicationsLine(now)} All undergraduate majors are welcome.` },
     },
   ];

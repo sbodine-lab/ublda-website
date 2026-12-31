@@ -1,10 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, ChevronDown, Landmark, Map, Mic, Users, BriefcaseBusiness, Handshake, GraduationCap, MessagesSquare, BookOpen, Mail } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { Brand } from "./Brand";
 import { menuPages } from "./menuPages";
 import { useMotionPaused } from "./motionPreference";
+
+const menuIcons: Record<string, typeof Landmark> = {
+  "/about": Landmark, "/roadmap": Map, "/speakers": Mic, "/team": Users,
+  "/consulting": BriefcaseBusiness, "/partnerships": Handshake,
+  "/opportunities": GraduationCap, "/community": MessagesSquare, "/resources": BookOpen, "/contact": Mail,
+};
 
 export function Header({
   home,
@@ -94,7 +100,10 @@ export function Header({
             if (e.pointerType === "mouse") setHover(false);
           }}
           onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setOpen(false);
+              setHover(false);
+            }
           }}
           onKeyDown={(e) => {
             if (e.key === "Escape" && expanded) {
@@ -108,34 +117,45 @@ export function Header({
             ref={trigger}
             aria-expanded={expanded}
             aria-controls="club-menu"
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowDown") return;
+              e.preventDefault();
+              flushSync(() => setOpen(true));
+              const links = menu.current?.querySelectorAll<HTMLAnchorElement>("a");
+              Array.from(links ?? []).find((link) => link.getClientRects().length)?.focus();
+            }}
             onClick={() => {
               setHover(false);
               setOpen(!open);
             }}
           >
-            Explore
+            Explore <ChevronDown aria-hidden="true" size={14} />
           </button>
           <div hidden={!expanded} id="club-menu">
-            {menuPages.map(([label, url]) => (
-              <Link
-                key={url}
-                to={url}
-                aria-current={here(url)}
-                className={url === "/about" || url === "/consulting" ? "club-narrow" : undefined}
-                onClick={() => {
-                  setOpen(false);
-                  setHover(false);
-                }}
-              >
-                {label}
-              </Link>
-            ))}
+            {menuPages.map(([label, url]) => {
+              const Icon = menuIcons[url] ?? Landmark;
+              return (
+                <Link
+                  key={url}
+                  to={url}
+                  aria-current={here(url)}
+                  className={url === "/about" || url === "/consulting" ? "club-narrow" : undefined}
+                  onClick={() => {
+                    setOpen(false);
+                    setHover(false);
+                  }}
+                >
+                  <Icon size={18} strokeWidth={1.65} aria-hidden="true" />
+                  {label}
+                </Link>
+              );
+            })}
           </div>
         </div>
         <Link className="club-wide" to="/consulting" aria-current={here("/consulting")}>
           Consulting
         </Link>
-        <Link to="/join" aria-current={here("/join")}>Join</Link>
+        <Link className="club-join" to="/join" aria-current={here("/join")}>Join</Link>
         {!systemMotion && (
           <button
             className="club-pause"

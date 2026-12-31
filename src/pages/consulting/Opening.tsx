@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useFlightStatus } from "./flight/status";
 
 // The courtyard photograph in two layers, so the camera can rise past the
@@ -55,6 +56,10 @@ export function Opening() {
           </div>
         </article>
       </div>
+      <nav className="scene-paths" aria-label="Consulting shortcuts">
+        <Link to="/consulting/contact">Propose a project</Link>
+        <Link to="/consulting/apply">Student recruitment</Link>
+      </nav>
     </section>
   );
 }

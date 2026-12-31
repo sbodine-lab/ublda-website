@@ -139,7 +139,7 @@ export function Opportunities() {
 
   return (
     <div className="opps">
-      <PageHeading>Every field has an accessibility side.</PageHeading>
+      <PageHeading>Internships, scholarships and programs</PageHeading>
       <div className="opps-tools" ref={tools} role="search" aria-label="Opportunities" tabIndex={-1}>
         <label className="opps-search">
           <Search aria-hidden="true" />

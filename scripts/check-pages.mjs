@@ -353,7 +353,14 @@ if (!only.length) {
     }, { runs: noGraphics, at: new Date(MEET_THE_CLUBS.over - 86_400_000) })
   }
 
-  visit('The menu', PHONE, '/', async (page) => {
+  visit('The menu', PHONE, '/', async (page, fault) => {
+    const explore = page.getByRole('button', { name: 'Explore' })
+    await explore.press('ArrowDown')
+    if (!await page.locator('#club-menu a:focus').count()) fault('Explore should focus the first visible link')
+    await page.keyboard.press('Escape')
+    if (!await explore.evaluate(button => button === document.activeElement && button.getAttribute('aria-expanded') === 'false')) {
+      fault('Escape should close Explore and return focus')
+    }
     for (const [label, address] of menuPages) {
       await page.getByRole('button', { name: 'Explore' }).click()
       await page.locator('#club-menu').getByRole('link', { name: label, exact: true }).click()

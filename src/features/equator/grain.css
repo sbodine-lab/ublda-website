@@ -64,7 +64,12 @@
 .eq-site .opps .edition-title { margin-inline: calc(-1 * var(--edge, 24px)); padding-inline: var(--edge, 24px); }
 .eq-site .opps { padding-top: 0; }
 .eq-site .opps .edition-title { padding-top: clamp(190px, 27vh, 280px); padding-bottom: 48px; }
-.eq-site .opps .edition-title h1 { max-width: 20ch; }
+.eq-site .opps .edition-title h1 { max-width: 27ch; }
+
+@media (max-width: 767px) {
+  .eq-site .opps .edition-title { padding-block: clamp(104px, 14svh, 148px) 28px; }
+  .eq-site .opps .edition-title h1 { font-size: clamp(2rem, 8.8vw, 3rem); text-wrap: balance; }
+}
 
 /* Behind the speaker deck, the swell is an oval, as on their testing page. */
 .eq-site .club-talks::before {
@@ -182,10 +187,9 @@
 }
 /* Phones: the words keep to the bottom of the screen and the glass only covers
    what is behind them, so most of the screen is Ross. */
-.hero-narrow { display: none; }
+.hero-fair svg { margin-right: 8px; flex: none; }
 @media (max-width: 767px) and (orientation: portrait) {
   .hero-wide { display: none; }
-  .hero-narrow { display: inline; }
   .eq-site .club-hero { padding: 0 20px max(20px, env(safe-area-inset-bottom)); }
   .eq-site .club-hero h1 { max-width: none; font-size: min(clamp(1.75rem, 9.8vw, 2.75rem), 10.4vw); white-space: nowrap; }
   .club-hero > div { min-width: 0; max-width: 100%; }

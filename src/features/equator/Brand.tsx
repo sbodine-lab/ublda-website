@@ -10,7 +10,7 @@ export function Brand() {
       <Link to="/" className="club-brand is-consulting" aria-label="UBLDA Consulting, UBLDA home">
         <AnimatedMark />
         <span>
-          UBLDA
+          UBLDA{" "}
           <small>Consulting</small>
         </span>
       </Link>

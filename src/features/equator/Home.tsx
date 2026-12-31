@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Play } from "lucide-react";
+import { CalendarDays, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { BoardPhotos } from "./BoardPhotos";
 import { FilmPlayer, FilmReel } from "./ClubFilm";
@@ -60,11 +60,9 @@ export function Home() {
                 work for everyone.
               </h1>
               <p className="hero-what">
-                We are Undergraduate Business Leaders for Diverse Abilities,
-                Michigan Ross&rsquo;s undergraduate club for disability in business.{" "}
+                Undergraduate Business Leaders for Diverse Abilities is Michigan Ross&rsquo;s undergraduate club for disability in business.{" "}
                 <span className="hero-wide">
-                  We host speakers, take on consulting projects and bring together
-                  students with and without disabilities.
+                  Students with and without disabilities meet speakers and work on consulting projects together.
                 </span>
               </p>
               <div className="film-actions">
@@ -72,8 +70,7 @@ export function Home() {
                   Join UBLDA
                 </Link>
                 <Link className="hero-second" to="/consulting">
-                  <span className="hero-wide">Work with our consulting team</span>
-                  <span className="hero-narrow">Our consulting team</span>
+                  UBLDA Consulting
                 </Link>
                 {FILM_READY && (
                 <button
@@ -87,7 +84,7 @@ export function Home() {
               </div>
               {fair && (
                 <p className="hero-fair">
-                  <Link to="/events#upcoming-events">Find us at {MEET_THE_CLUBS.name}, {MEET_THE_CLUBS.ours}</Link>
+                  <Link to="/events#upcoming-events"><CalendarDays size={17} aria-hidden="true" />{MEET_THE_CLUBS.name}, {MEET_THE_CLUBS.ours}</Link>
                 </p>
               )}
             </div>
