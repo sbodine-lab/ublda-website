@@ -36,9 +36,9 @@ const cardFor = (route: string): [file: string, alt: string] => {
 /** Keys are paths without the leading slash; '' is the home page. Titles are in pageTitles.ts. */
 const DESCRIPTIONS: Record<string, string> = {
   '':
-    'Meet leaders in business and disability advocacy, connect with U-M students and explore internships and consulting projects through UBLDA at Michigan Ross.',
+    'UBLDA is a Michigan Ross student organization focused on disability and business. Explore events, networking and career opportunities for U-M undergraduates.',
   about:
-    'Learn why Michigan students started UBLDA and how speakers, friendships and client projects connect disability and business at Ross.',
+    'Learn about UBLDA at Michigan Ross, our guest speakers, connections with Ross MBA students and student consulting program.',
   roadmap:
     'Explore UBLDA’s goals for accessible student events, community across U-M and careers in business.',
   events:

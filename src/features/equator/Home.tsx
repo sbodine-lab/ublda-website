@@ -60,11 +60,8 @@ export function Home() {
                 work for everyone.
               </h1>
               <p className="hero-what">
-                UBLDA is a Michigan Ross club where students meet leaders in business and disability advocacy,
-                make friends and explore career paths.{" "}
-                <span className="hero-wide">
-                  We welcome U-M undergraduates with and without disabilities.
-                </span>
+                Undergraduate Business Leaders for Diverse Abilities (UBLDA) is a student
+                organization at Michigan Ross focused on disability and business.
               </p>
               <div className="film-actions">
                 <Link className="club-btn" to="/join">
@@ -93,12 +90,13 @@ export function Home() {
         </div>
         <section className="club-why" id="our-story">
           <div id="intro">
-            <h2 className="sr-only">Why UBLDA?</h2>
+            <h2 className="sr-only">About UBLDA</h2>
             <div className="club-story-copy">
-              <p className="story-ask">From a talk to a project.</p>
+              <p className="story-ask" aria-hidden="true">About UBLDA</p>
               <p>
-                When Arc Thrift Stores CEO Lloyd Lewis visited Ross, he asked if his company
-                could take its classes online. That became our first consulting project.
+                All U-M undergraduates can join, with or without a disability.
+                Members hear from leaders in business and disability advocacy, meet other
+                students and professionals, and learn about internships and scholarships.
               </p>
               <p className="story-blda">
                 We are the undergraduate counterpart to{" "}

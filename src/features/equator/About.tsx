@@ -91,7 +91,7 @@ export function About() {
           </section>
           <section className="ab-pair">
             <div className="ab-glass ab-words">
-              <h2>We hear from Michigan leaders</h2>
+              <h2>Guest speakers</h2>
               <p>
                 Our December panel brought together Justice Richard Bernstein, who fought for accessible seating at the Big House, and filmmaker Zach Damon, who tells the story of disability rights in Ann Arbor.
               </p>
@@ -103,10 +103,10 @@ export function About() {
           </section>
           <section className="ab-pair ab-turned">
             <div className="ab-glass ab-words">
-              <h2>We take on client projects</h2>
+              <h2>UBLDA Consulting</h2>
               <p>
-                Could Arc Thrift Stores reach more people by offering its courses
-                online and still cover costs? Our consulting team studied that question.
+                Our student consulting team works with companies and disability organizations
+                on semester-long projects. Any U-M undergraduate can apply.
               </p>
               <Link to="/consulting/work">See our consulting work</Link>
             </div>
@@ -119,7 +119,7 @@ export function About() {
               <Picture photo={panel} sizes="96vw" />
             </div>
             <div className="ab-glass ab-words">
-              <h2>We get to know Ross MBAs</h2>
+              <h2>Ross MBA community</h2>
               <div>
                 <p>
                   Through our MBA counterpart,{" "}

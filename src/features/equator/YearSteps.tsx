@@ -18,7 +18,7 @@ const panel = ["bernstein", "damon", "joshi", "page", "wathore"].map((id) => gue
 const year: [string, string, string, string?, string?, string?, (typeof guests)?][] = [
   ["March 11", "A founder on building a company", "Ross alum Andrew Parker joined our first fireside chat to talk about co-founding Nestidd.", "careers", "/events/nestidd", "Event details"],
   ["April 16", "A CEO on hiring people with disabilities", "Lloyd Lewis of Arc Thrift Stores talked about running stores that employ hundreds of people with intellectual and developmental disabilities.", "events", "/events/arc-thrift", "Event details"],
-  ["October", "Our first client, Arc Thrift Stores", "Our consulting team worked with Arc Thrift Stores on the future of Arc University, its education program for employees.", "consulting", "/consulting/work", "See the project"],
+  ["October", "UBLDA Consulting", "Two project managers and seven analysts began our first project with Arc Thrift Stores.", "consulting", "/consulting/work", "See the project"],
   ["December 3", "Five speakers on disability and careers", "Our panel talked about getting hired, disclosure and life at work.", "recent-events", "/events/december-panel", "Event details", panel],
   [MEET_THE_CLUBS.dates, `Find us at ${MEET_THE_CLUBS.name}`, `Ask us about membership or consulting. ${MEET_THE_CLUBS.ourDay}.`, "what-we-stand-for", "/join", "Join UBLDA"],
 ];

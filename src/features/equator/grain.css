@@ -189,7 +189,6 @@
    what is behind them, so most of the screen is Ross. */
 .hero-fair svg { margin-right: 8px; flex: none; }
 @media (max-width: 767px) and (orientation: portrait) {
-  .hero-wide { display: none; }
   .eq-site .club-hero { padding: 0 20px max(20px, env(safe-area-inset-bottom)); }
   .eq-site .club-hero h1 { max-width: none; font-size: min(clamp(1.75rem, 9.8vw, 2.75rem), 10.4vw); white-space: nowrap; }
   .club-hero > div { min-width: 0; max-width: 100%; }

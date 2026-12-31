@@ -9,14 +9,14 @@ import { SpeakerTiles } from "./SpeakerCollage";
 const work: { title: string; text: string; link: string; to: string; image?: string; alt?: string; art?: ReactNode }[] = [
   {
     title: "Speakers",
-    text: "Ask founders, executives and advocates about the decisions that shaped their work.",
+    text: "Meet founders, executives and disability advocates and ask questions about their work.",
     art: <SpeakerTiles />,
     link: "Meet the speakers",
     to: "/speakers",
   },
   {
     title: "Consulting",
-    text: "Apply to work with a student team on a question a client needs to answer.",
+    text: "Students can apply separately to work on semester-long projects with client organizations.",
     link: "See UBLDA Consulting",
     to: "/consulting",
     image: "/consulting/ross-sky-1000.webp",
